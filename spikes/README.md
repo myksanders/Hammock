@@ -7,7 +7,7 @@ which is recorded below and in an ADR. Nothing in `spikes/` is shipped.
 |---|---|---|
 | [Text layout](#text-layout-spike) | ✅ Done | [ADR 0003](../docs/adr/0003-compose-text-layout.md): Route A (Avalonia text formatter) |
 | [Print PDF](#print-pdf-spike) (CMYK, PDF/X-4) | ✅ Done — passes Acrobat Preflight PDF/X-4 | [ADR 0007](../docs/adr/0007-own-print-pdf-writer.md): Hammock's own PDF/X-4 writer + LittleCMS |
-| Document model + undo at scale | ⏳ | — |
+| [Document model + undo at scale](#document-model-spike) | ✅ Done | [ADR 0008](../docs/adr/0008-immutable-document-and-undo.md): immutable project tree, undo restores versions |
 | Avalonia canvas performance | ⏳ | — |
 
 ## Running a spike
@@ -17,6 +17,7 @@ spikes/assets/fonts/fetch-fonts.sh
 dotnet run --project spikes/TextLayout -- --route both
 dotnet run --project spikes/PrintPdf                     # Linux: needs liblcms2-2 and colord-data
 python3 -I spikes/PrintPdf/verify/plates.py spikes/out/print/single-card.pdf spikes/out/print/plates
+dotnet run --project spikes/DocumentModel -c Release   # options: --cards 1000 --edits 10000 --seed 7
 ```
 
 Output goes to `spikes/out/` (git-ignored): a PNG per card at 300 dpi, a vector `cards.pdf`,
@@ -131,3 +132,46 @@ They are expected for an X-4 file.
 PDF/X-1a output (transparency flattening); live (embedded, subset) fonts as an alternative to outlines; imposition onto press sheets (n-up with gutters);
 spot UV and white ink (same mechanism as foil); rich black for large areas; total-ink preflight; drop
 shadows and bevels (same raster-effect path as the glow).
+
+## Document model spike
+
+**Question:** can "the project is one immutable tree, undo restores the previous version" carry a
+real set — 1,000 cards, 10,000 edits — fast enough to feel instant, and restore everything exactly?
+
+**What it does:** builds a project (schema, 1,000 cards, a template with nested layer groups) and makes
+10,000 random edits: text, numbers, choices, renames, bulk edits of 50 cards, adding, duplicating and
+deleting cards, adding and reordering schema fields, nudging, hiding and regrouping layers, 60-frame
+drags (one undo step each) and cancelled drags — with undo and redo mixed in at random. After every step
+it fingerprints the whole project's content (SHA-256) and checks undo and redo against an independent
+record. Then it undoes everything, checks it is back at the start, redoes everything, and checks it is
+back at the end. A background thread reads the project the whole time with no locks, like a renderer.
+
+**Result** (1,000 cards, 10,000 edits, Linux container): **all checks passed.**
+
+| Measure | Median | 99th percentile | Worst |
+|---|---|---|---|
+| Edit, including change detection | 0.24 ms | 1.1 ms | 8.6 ms (target < 16 ms) |
+| Drag frame | 0.001 ms | 0.007 ms | 2.1 ms |
+| Undo | 0.25 ms | 1.1 ms | 4.3 ms |
+
+- History of 8,690 undo steps: 15.7 MB, about 1.8 KB per step. Undo all took about 1 s.
+- 864,000 lock-free reads by the background thread, none inconsistent.
+- **The test catches broken undo:** with undo deliberately sabotaged (1 in 50 undos does nothing),
+  the run fails and exits non-zero.
+- Headroom, 10,000 cards × 3,000 edits: median edit 2.3 ms, 99th percentile 6.6 ms, worst 25 ms; all
+  checks pass.
+
+### Findings
+1. **Undo by keeping versions works** and is correct by construction: features never write undo code.
+   See ADR 0008.
+2. **Change detection must come from the edit**, not from comparing the whole project afterwards. The
+   spike compares every card, which is why edits cost ~2 ms at 10,000 cards. The production document
+   records which cards, fields and layers a transaction touched.
+3. **Snapshots are naturally thread-safe**, so background rendering and export need no locking.
+4. **Undo stays exact even if something goes wrong mid-history**, because each step restores a stored
+   version rather than replaying changes.
+
+### Not covered yet
+Saving and reopening (file format, snapshots, version history), merging changes from Google Sheets,
+history limits for very long sessions, and selection/view state (which is deliberately *not* undoable
+project data).

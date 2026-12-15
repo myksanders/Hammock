@@ -13,3 +13,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0005](0005-rectangular-cards-first.md) | Rectangular cards only, until the core is excellent | Accepted |
 | [0006](0006-one-skiasharp-version.md) | One SkiaSharp version, set by Avalonia | Accepted |
 | [0007](0007-own-print-pdf-writer.md) | Own PDF/X-4 writer + LittleCMS colour management | Accepted (passes Acrobat PDF/X-4 Preflight) |
+| [0008](0008-immutable-document-and-undo.md) | Immutable project tree; undo restores earlier versions | Accepted |
