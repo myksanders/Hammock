@@ -220,6 +220,10 @@ at worst.
    the machine, and should count graphics-card memory too.
 6. **Window size matters for software drawing.** The CI window is small, so the lead's full-screen runs
    are the real test.
+7. **One CI run hung** until GitHub cancelled it, with no log. It did not happen again in later runs, and
+   could not be reproduced in the container. The benchmark now writes a progress log, has a stall watchdog
+   (no frame for 30 s: save a partial report and quit), and CI caps the run at 6 minutes, so any repeat
+   shows exactly where it stopped. If it recurs, it is a finding about the canvas, not just CI.
 
 ### Not covered yet
 Drawing card vectors directly at very high zoom; selection, hover and handles on top of the grid;
