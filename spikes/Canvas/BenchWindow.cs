@@ -27,6 +27,7 @@ public sealed class BenchWindow : Window
     private int _edits;
     private double _firstGridMs;
     private long _lastStatus;
+    private int _startFrames;
     private long _lastFrame = Stopwatch.GetTimestamp();
     private readonly Timer _watchdog;
     private int _finished;
@@ -40,7 +41,8 @@ public sealed class BenchWindow : Window
         _cache = cache;
         _canvas = new CardCanvas(cache, _log);
         Title = "Hammock canvas benchmark — please don't touch the mouse or keyboard";
-        WindowState = WindowState.Maximized;
+        WindowState = options.Window is null ? WindowState.Maximized : WindowState.Normal;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Brushes.Black;
         Content = new Panel
         {
@@ -63,6 +65,12 @@ public sealed class BenchWindow : Window
         _editTimer.Tick += (_, _) => Edit();
         Opened += (_, _) =>
         {
+            if (options.Window is { } px)
+            {
+                // Sizes are in screen pixels; Avalonia works in units scaled by Windows display scaling.
+                ClientSize = new Size(px.Width / RenderScaling, px.Height / RenderScaling);
+            }
+
             RunLog.Write($"Window opened: {Bounds.Width:0} x {Bounds.Height:0} at {RenderScaling * 100:0}% scaling");
             RequestAnimationFrame(OnFrame);
         };
@@ -107,9 +115,10 @@ public sealed class BenchWindow : Window
         var size = _canvas.Bounds.Size;
         switch (_stage)
         {
-            case "start" when size.Width > 0:
+            case "start" when size.Width > 0 && ++_startFrames > 5: // let any resize settle
                 _phases = Scenario.Build(_cache.Count, size.Width, size.Height, _options.Speed);
                 _canvas.Camera = _phases[0].Move(0);
+                _cache.PrefetchKept();
                 _cache.Prefetch(ThumbnailCache.TierFor(CardCanvas.Card.Width * _canvas.Camera.Zoom * RenderScaling));
                 _clock = Stopwatch.StartNew();
                 _stage = "preparing";
@@ -117,7 +126,9 @@ public sealed class BenchWindow : Window
                 break;
             case "preparing":
                 Status($"Preparing {_cache.Count} card thumbnails…");
-                if (_cache.AllReady(ThumbnailCache.TierFor(CardCanvas.Card.Width * _canvas.Camera.Zoom * RenderScaling)) || _clock.Elapsed.TotalSeconds > 120)
+                var ready = Enumerable.Range(0, ThumbnailCache.KeptTiers).All(_cache.AllHave)
+                    && _cache.AllReady(ThumbnailCache.TierFor(CardCanvas.Card.Width * _canvas.Camera.Zoom * RenderScaling));
+                if (ready || _clock.Elapsed.TotalSeconds > 120)
                 {
                     _firstGridMs = _clock.Elapsed.TotalMilliseconds;
                     _clock.Restart();
@@ -211,7 +222,7 @@ public sealed class BenchWindow : Window
         var stats = Report.Analyse(frames, _phases);
         var scale = _canvas.PixelScale;
         var markdown = Report.Markdown(_options, MachineInfo.Detect(), stats, _cache, _firstGridMs, _edits,
-            _canvas.Bounds.Width * scale, _canvas.Bounds.Height * scale, scale, _canvas.GpuAccelerated);
+            _canvas.Bounds.Width * scale, _canvas.Bounds.Height * scale, scale, _canvas.GpuAccelerated, _canvas.GpuName);
         if (partial)
         {
             markdown = $"**INCOMPLETE RUN:** the window stopped receiving frames during stage \"{_stage}\", phase {_phase + 1}. See last-run-log.txt.\n\n" + markdown;

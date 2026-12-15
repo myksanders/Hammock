@@ -1,8 +1,7 @@
 # 0009. The canvas draws cached multi-resolution thumbnails, rendered in the background
 
-- **Status:** Proposed. Borderline on a GitHub Windows machine with no graphics card (0.4% and 2.0%
-  stutters in two runs, against a 1% limit); awaiting runs on the project lead's PC (normal, integrated
-  graphics, software with 4 threads)
+- **Status:** Proposed. Round 1 on the project lead's PC failed and led to the changes below; round 2
+  is pending
 - **Date:** 2026-12-15
 
 ## Context
@@ -17,10 +16,12 @@ scratch each frame cannot hold 60 fps. Edits must still appear on screen almost 
 - Requests are prioritised: a card the user just edited first, then what is on screen now, smaller
   resolutions before larger ones. Requests for cards that have scrolled away are dropped.
 - Card layout (Route A, ADR 0003) runs on those background threads, not on the UI thread.
-- A memory budget evicts the least recently drawn large images; the smallest size is always kept so
-  the overview is instant.
-- Very large zoom (a card bigger than 2,048 px) will draw the card's vectors directly instead. That
-  path is not built yet.
+- A memory budget evicts the least recently drawn large images. The two smallest sizes (64 and 128 px)
+  are kept for every card, so no card is ever blank.
+- With a graphics card, cards wider than 1,024 px on screen are drawn from their vectors each frame.
+  Without one (software drawing), the largest image size (2,048 px) is used instead.
+- Hammock sets Skia's graphics-card image memory explicitly (Avalonia's default, 28 MB, is far too small
+  for a thumbnail grid), matched to the thumbnail budget.
 
 ## Consequences
 - Pan and zoom cost depends on the number of cards visible, not on how complex each card is.

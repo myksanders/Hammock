@@ -193,9 +193,9 @@ Since no mid-range laptop is to hand, the same test is run in steps from easy to
 
 | Where | Drawing | Result |
 |---|---|---|
-| Lead's PC (RTX 5070) | graphics card | ⏳ |
-| Lead's PC | integrated graphics, if the processor has it | ⏳ |
-| Lead's PC | software only, 4 processor threads | ⏳ |
+| Lead's PC (Core Ultra 7 270K, RTX 5070), 4K at 150% | graphics card | ❌ round 1: 27–68% stutters per phase, 31–46 fps. Round 2 ⏳ |
+| Lead's PC, 4K | "integrated graphics" (switch unconfirmed) | ❌ round 1: 17–90% stutters; results match the RTX run, so the switch may not have applied. Round 2 (laptop-sized window) ⏳ |
+| Lead's PC, 4K | software only, 4 threads | ❌ round 1: ~30 fps throughout. Round 2 (laptop-sized window) ⏳ |
 | GitHub Windows machine (CI), 4 threads, no graphics card, 1024 × 697 window | software only | 🟡 Varies: one run smooth (0.4% stutters), a later one not (2.0%). ~62 fps either way |
 | This Linux container, 2 threads, virtual display 1440 × 756 | software only | ✅ Smooth: 61 fps, 0.1% stutters |
 
@@ -229,6 +229,26 @@ at worst.
    (no frame for 30 s: save a partial report and quit), and CI caps the run at 6 minutes, so any repeat
    shows exactly where it stopped. If it recurs, it is a finding about the canvas, not just CI.
 
-### Not covered yet
-Drawing card vectors directly at very high zoom; selection, hover and handles on top of the grid;
+### Round 1 on the lead's PC, and what changed
+All three runs on a fast desktop with a 4K screen were not smooth, which exposed three real problems:
+
+1. **Avalonia lets Skia keep only 28 MB of images on the graphics card** (`SkiaOptions.MaxGpuResourceSizeBytes`
+   default). The 4K overview needs ~110 MB of thumbnails, so images were most likely evicted and re-uploaded every
+   frame. That would explain why an RTX 5070 stuttered, and why "integrated graphics" looked the same.
+   Now 512 MB; launcher 4 re-runs with the old setting to confirm the cause. The production canvas sets this
+   deliberately, sized to the thumbnail budget.
+2. **Blank cards (up to 57% while panning close up).** Eviction protected only the smallest size, but at 4K the
+   overview uses a larger one, so cards lost every image. Now the two smallest sizes (64 and 128 px) are kept
+   for every card at all times, rendered at start-up (they are small: ~0.1 MB per card).
+3. **Huge thumbnails** (2,048 px, 23 MB each, 57–67 ms to make) for close-ups on a 4K screen. With a graphics
+   card, cards wider than 1,024 px on screen are now drawn straight from their vectors. Without one, vectors cost
+   ~15 ms per large card per frame (measured), so software drawing still uses the big image.
+
+Also: the report now names the graphics chip (to check the integrated-graphics switch), and runs 2 and 3 use a
+1920 × 1080 window, since a laptop drives its own screen, not a 4K monitor.
+
+**Software drawing at 4K is out of scope:** even showing only small images, the processor must fill 8 million
+pixels per frame (~18 fps in the container). No laptop draws a 4K screen without graphics.
+
+### Not covered yet selection, hover and handles on top of the grid;
 grids larger than 300 cards; macOS (the app runs there, but it has not been measured).

@@ -5,6 +5,7 @@
     <RootNamespace>Hammock.Spikes.Canvas</RootNamespace>
     <AssemblyName>HammockCanvasBenchmark</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />

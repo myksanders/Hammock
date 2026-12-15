@@ -37,6 +37,9 @@ public sealed class CardCanvas(ThumbnailCache cache, FrameLog log) : Control
     /// <summary>True if the last frame was drawn by the graphics card (set by the render thread).</summary>
     public bool? GpuAccelerated { get; private set; }
 
+    /// <summary>The graphics backend and chip, e.g. "OpenGL: ANGLE (NVIDIA, …)" (set by the render thread).</summary>
+    public string? GpuName { get; private set; }
+
     /// <summary>Screen pixels per Avalonia unit (Windows display scaling), seen by the render thread.</summary>
     public double PixelScale { get; private set; } = 1;
 
@@ -74,6 +77,11 @@ public sealed class CardCanvas(ThumbnailCache cache, FrameLog log) : Control
             using var skia = lease.Lease();
             var canvas = skia.SkCanvas;
             owner.GpuAccelerated = skia.GrContext is not null;
+            if (owner.GpuName is null && skia.GrContext is { } gr)
+            {
+                owner.GpuName = gr.Backend + (gr.Backend == GRBackend.OpenGL && GpuInfo.OpenGlRenderer() is { } name ? ": " + name : "");
+            }
+
             var pixelScale = canvas.TotalMatrix.ScaleX;
             owner.PixelScale = pixelScale;
             var cache = owner._cache;
@@ -89,6 +97,11 @@ public sealed class CardCanvas(ThumbnailCache cache, FrameLog log) : Control
             var cardW = Card.Width * zoom;
             var cardH = Card.Height * zoom;
             var tier = ThumbnailCache.TierFor(cardW * pixelScale);
+            var vectors = skia.GrContext is not null && cardW * pixelScale > ThumbnailCache.VectorAbovePx;
+            if (vectors)
+            {
+                tier = ThumbnailCache.VectorStandInTier; // stand-in only; never request huge images
+            }
             var strideX = (Card.Width + GapPt) * zoom;
             var strideY = (Card.Height + GapPt) * zoom;
 
@@ -113,7 +126,14 @@ public sealed class CardCanvas(ThumbnailCache cache, FrameLog log) : Control
                     }
 
                     var dest = SKRect.Create(originX + col * strideX, originY + row * strideY, cardW, cardH);
+                    drawn++;
+                    if (vectors && cache.TryDrawVectors(canvas, i, dest, zoom))
+                    {
+                        continue;
+                    }
+
                     var (image, standIn) = cache.Get(i, tier);
+                    standIn |= vectors;
                     if (image is null)
                     {
                         canvas.DrawRoundRect(dest, 3 * CardTemplate.MmToPt * zoom, 3 * CardTemplate.MmToPt * zoom, placeholder);
@@ -124,7 +144,6 @@ public sealed class CardCanvas(ThumbnailCache cache, FrameLog log) : Control
                         canvas.DrawImage(image, dest, sampling);
                     }
 
-                    drawn++;
                     if (standIn)
                     {
                         standIns++;

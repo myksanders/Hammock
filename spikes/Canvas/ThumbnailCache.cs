@@ -13,12 +13,34 @@ public sealed record TierImage(SKImage Image, int Version, long Bytes);
 /// <summary>
 /// Live card thumbnails at several resolutions ("tiers": 64, 128 … 2048 px wide), rendered on background
 /// threads from each card's display list. The canvas asks for the tier it needs and draws the best one
-/// it has meanwhile, so panning and zooming never wait for rendering.
+/// it has meanwhile, so panning and zooming never wait for rendering. With a graphics card, cards wider
+/// than <see cref="VectorAbovePx"/> are drawn straight from their vectors instead (<see cref="TryDrawVectors"/>).
 /// </summary>
 public sealed class ThumbnailCache : IDisposable
 {
     public const int TierCount = 6;
     public const int SmallestTierPx = 64;
+
+    /// <summary>
+    /// With a graphics card, cards wider than this on screen are drawn from vectors: the GPU redraws text
+    /// and shapes cheaply, and huge images would cost memory and uploads. Without one, vectors are slow
+    /// (~15 ms per large card at 4K), so the largest tier (2048 px) is used instead.
+    /// </summary>
+    public const int VectorAbovePx = 1024;
+
+    /// <summary>The largest tier needed when drawing vectors: what to show while a layout is prepared.</summary>
+    public static readonly int VectorStandInTier = TierFor(VectorAbovePx);
+
+    /// <summary>The smallest tiers are kept for every card, always: no card is ever blank once prepared.</summary>
+    public const int KeptTiers = 2;
+
+    /// <summary>A request for a card's layout only (for vector drawing), not an image.</summary>
+    private const int LayoutOnly = -1;
+
+    /// <summary>Requests that must not be dropped when the card is off screen (the kept tiers).</summary>
+    private const long Pinned = -1;
+
+    private sealed record LayoutEntry(int Version, DisplayList List);
 
     private sealed class Slot
     {
@@ -28,7 +50,7 @@ public sealed class ThumbnailCache : IDisposable
         public int Version;
         public long EditedAt;
         public long LastSeenFrame;
-        public (int Version, DisplayList List)? Layout;
+        public LayoutEntry? Layout; // swapped as a whole, so readers never see half of one
     }
 
     private readonly Slot[] _slots;
@@ -117,29 +139,14 @@ public sealed class ThumbnailCache : IDisposable
     {
         var slot = _slots[card];
         var frame = Interlocked.Read(ref _frame);
-        var editedAt = Volatile.Read(ref slot.EditedAt);
-        if (editedAt != 0 && slot.LastSeenFrame < frame - 1)
-        {
-            // Left the screen since the edit: nobody waited to see this change.
-            Volatile.Write(ref slot.EditedAt, 0);
-            editedAt = 0;
-            _editsScrolledAway++;
-        }
-
-        slot.LastSeenFrame = frame;
+        var editedAt = Seen(slot, frame);
         var exact = Volatile.Read(ref slot.Tiers[tier]);
         if (exact is not null)
         {
             slot.LastDrawn[tier] = frame;
             if (exact.Version == Volatile.Read(ref slot.Version))
             {
-                // First frame showing an edit: how long the user waited to see their change.
-                if (editedAt != 0)
-                {
-                    Volatile.Write(ref slot.EditedAt, 0);
-                    _editLatencyMs.Add(Stopwatch.GetElapsedTime(editedAt).TotalMilliseconds);
-                }
-
+                ShownUpToDate(slot, editedAt);
                 return (exact.Image, false);
             }
 
@@ -167,6 +174,72 @@ public sealed class ThumbnailCache : IDisposable
         }
 
         return (null, true);
+    }
+
+    /// <summary>
+    /// Render thread: draws a card from its vectors (for cards bigger on screen than the largest tier).
+    /// Returns false if the card's current layout isn't ready yet; the caller then draws an image.
+    /// </summary>
+    public bool TryDrawVectors(SKCanvas canvas, int card, SKRect dest, float pointsToScreen)
+    {
+        var slot = _slots[card];
+        var frame = Interlocked.Read(ref _frame);
+        var editedAt = Seen(slot, frame);
+        var layout = Volatile.Read(ref slot.Layout);
+        if (layout is null || layout.Version != Volatile.Read(ref slot.Version))
+        {
+            Want(card, LayoutOnly, frame);
+            return false;
+        }
+
+        canvas.Save();
+        canvas.Translate(dest.Left, dest.Top);
+        canvas.Scale(pointsToScreen);
+        SkiaRenderer.Draw(canvas, layout.List, _symbols);
+        canvas.Restore();
+        ShownUpToDate(slot, editedAt);
+        return true;
+    }
+
+    // Tracks whether an edited card stays on screen until its change is shown.
+    private long Seen(Slot slot, long frame)
+    {
+        var editedAt = Volatile.Read(ref slot.EditedAt);
+        if (editedAt != 0 && slot.LastSeenFrame < frame - 1)
+        {
+            // Left the screen since the edit: nobody waited to see this change.
+            Volatile.Write(ref slot.EditedAt, 0);
+            editedAt = 0;
+            _editsScrolledAway++;
+        }
+
+        slot.LastSeenFrame = frame;
+        return editedAt;
+    }
+
+    // First frame showing an edit: how long the user waited to see their change.
+    private void ShownUpToDate(Slot slot, long editedAt)
+    {
+        if (editedAt != 0)
+        {
+            Volatile.Write(ref slot.EditedAt, 0);
+            _editLatencyMs.Add(Stopwatch.GetElapsedTime(editedAt).TotalMilliseconds);
+        }
+    }
+
+    /// <summary>True once every card has an image at exactly <paramref name="tier"/> (any version).</summary>
+    public bool AllHave(int tier) => _slots.All(s => Volatile.Read(ref s.Tiers[tier]) is not null);
+
+    /// <summary>Requests the kept tiers for every card. These requests survive the card being off screen.</summary>
+    public void PrefetchKept()
+    {
+        for (var i = 0; i < _slots.Length; i++)
+        {
+            for (var t = 0; t < KeptTiers; t++)
+            {
+                Want(i, t, Pinned);
+            }
+        }
     }
 
     /// <summary>True once every card has an up-to-date image at <paramref name="tier"/> or better.</summary>
@@ -202,7 +275,7 @@ public sealed class ThumbnailCache : IDisposable
     private void Want(int card, int tier, long frame)
     {
         var added = false;
-        _wanted.AddOrUpdate((card, tier), _ => { added = true; return frame; }, (_, _) => frame);
+        _wanted.AddOrUpdate((card, tier), _ => { added = true; return frame; }, (_, old) => old == Pinned ? Pinned : frame);
         if (added)
         {
             _work.Release();
@@ -241,9 +314,11 @@ public sealed class ThumbnailCache : IDisposable
         key = default;
         long best = long.MinValue;
         var found = false;
-        foreach (var (k, wantedAt) in _wanted)
+        foreach (var (k, requested) in _wanted)
         {
-            if (wantedAt < frame - 20)
+            // Pinned requests rank like something seen a little while ago: after what's on screen now.
+            var wantedAt = requested == Pinned ? frame - 10 : requested;
+            if (requested != Pinned && wantedAt < frame - 20)
             {
                 _wanted.TryRemove(k, out _);
                 continue;
@@ -265,19 +340,25 @@ public sealed class ThumbnailCache : IDisposable
     {
         var slot = _slots[card];
         var version = Volatile.Read(ref slot.Version);
-        if (Volatile.Read(ref slot.Tiers[tier]) is { } existing && existing.Version == version)
+        if (tier != LayoutOnly && Volatile.Read(ref slot.Tiers[tier]) is { } existing && existing.Version == version)
         {
             return;
         }
 
-        var layout = slot.Layout;
+        var layout = Volatile.Read(ref slot.Layout);
         if (layout?.Version != version)
         {
             var sw = Stopwatch.StartNew();
-            var list = CardTemplate.Render(slot.Card, route, _context, TextRulePipeline.Default, new CardRenderOptions { Art = _art }).List;
+            var content = slot.Card; // read after the version: at worst newer content under an older version, redone later
+            var list = CardTemplate.Render(content, route, _context, TextRulePipeline.Default, new CardRenderOptions { Art = _art }).List;
             _layoutMs.Add(sw.Elapsed.TotalMilliseconds);
-            layout = (version, list);
-            slot.Layout = layout;
+            layout = new LayoutEntry(version, list);
+            Volatile.Write(ref slot.Layout, layout);
+        }
+
+        if (tier == LayoutOnly)
+        {
+            return;
         }
 
         var raster = Stopwatch.StartNew();
@@ -289,7 +370,7 @@ public sealed class ThumbnailCache : IDisposable
         {
             surface.Canvas.Clear(SKColors.Transparent);
             surface.Canvas.Scale(scale);
-            SkiaRenderer.Draw(surface.Canvas, layout.Value.List, _symbols);
+            SkiaRenderer.Draw(surface.Canvas, layout.List, _symbols);
             image = surface.Snapshot();
         }
 
@@ -311,7 +392,7 @@ public sealed class ThumbnailCache : IDisposable
         _retired.Enqueue((Interlocked.Read(ref _frame), image));
     }
 
-    // Least recently drawn first; never the smallest tier, which keeps the overview instant.
+    // Least recently drawn first; never the kept tiers, so every card always has something to show.
     private void EvictIfOverBudget()
     {
         if (Bytes <= _budgetBytes)
@@ -325,7 +406,7 @@ public sealed class ThumbnailCache : IDisposable
             var candidates = new List<(long LastDrawn, Slot Slot, int Tier)>();
             foreach (var s in _slots)
             {
-                for (var t = 1; t < TierCount; t++)
+                for (var t = KeptTiers; t < TierCount; t++)
                 {
                     if (Volatile.Read(ref s.Tiers[t]) is not null && s.LastDrawn[t] < frame - 2)
                     {

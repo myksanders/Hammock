@@ -28,6 +28,13 @@ internal static class Program
         var builder = AppBuilder.Configure(() => new BenchApp(options, fonts, assets))
             .UsePlatformDetect()
             .With(RouteA.FontOptions(fonts));
+        if (options.GpuCacheMb > 0)
+        {
+            // Avalonia's default (28 MB) is far too small for a grid of thumbnails on a large screen:
+            // images get evicted and re-uploaded to the graphics card every frame.
+            builder = builder.With(new SkiaOptions { MaxGpuResourceSizeBytes = options.GpuCacheMb * 1024L * 1024 });
+        }
+
         if (options.Render == RenderMode.Software)
         {
             builder = builder

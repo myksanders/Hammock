@@ -40,6 +40,12 @@ public sealed record BenchOptions
 
     public string? Csv { get; init; }
 
+    /// <summary>Graphics-card memory Skia may keep for images, in MB. 0 = Avalonia's default (28 MB).</summary>
+    public int GpuCacheMb { get; init; } = 512;
+
+    /// <summary>Window size in screen pixels, e.g. 1920x1080 (a laptop screen). Null = maximised.</summary>
+    public (int Width, int Height)? Window { get; init; }
+
     public static BenchOptions Parse(string[] args)
     {
         string? Arg(string name)
@@ -65,6 +71,8 @@ public sealed record BenchOptions
             Label = Arg("--label") ?? "",
             OutDir = Arg("--out"),
             Csv = Arg("--csv"),
+            GpuCacheMb = int.Parse(Arg("--gpu-cache-mb") ?? "512", inv),
+            Window = Arg("--window") is { } w && w.Split('x') is [var ww, var hh] ? (int.Parse(ww, inv), int.Parse(hh, inv)) : null,
         };
     }
 }

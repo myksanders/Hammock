@@ -52,7 +52,7 @@ public static class Report
         && stats.All(s => s.Frames > 1 && s.Stutters <= MaxPhaseStutterShare * (s.Frames - 1));
 
     public static string Markdown(BenchOptions options, MachineInfo machine, IReadOnlyList<PhaseStats> stats, ThumbnailCache cache,
-        double firstGridMs, int edits, double windowWidthPx, double windowHeightPx, double pixelScale, bool? gpu)
+        double firstGridMs, int edits, double windowWidthPx, double windowHeightPx, double pixelScale, bool? gpu, string? gpuName)
     {
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
@@ -66,7 +66,8 @@ public static class Report
         sb.AppendLine(inv, $"- Machine: {machine.Os}; {machine.Cpu}; {machine.LogicalCores} logical processors, {machine.MemoryGb:0} GB memory");
         sb.AppendLine(inv, $"- Processors used: {(options.Cores > 0 ? options.Cores.ToString(inv) : "all")}; thumbnail workers: {cache.WorkerCount}");
         sb.AppendLine(inv, $"- Drawing: requested {options.Render.ToString().ToLowerInvariant()}; actually {(gpu is true ? "graphics card (GPU)" : gpu is false ? "processor only (software)" : "unknown")}");
-        sb.AppendLine(inv, $"- Window: {windowWidthPx:0} × {windowHeightPx:0} px at {pixelScale * 100:0}% display scaling");
+        sb.AppendLine(inv, $"- Graphics: {gpuName ?? "none"}; image memory on the graphics card: {(options.GpuCacheMb > 0 ? options.GpuCacheMb + " MB" : "Avalonia default (28 MB)")}");
+        sb.AppendLine(inv, $"- Window: {windowWidthPx:0} × {windowHeightPx:0} px at {pixelScale * 100:0}% display scaling{(options.Window is null ? " (maximised)" : " (fixed size)")}");
         sb.AppendLine(inv, $"- Cards: {cache.Count}; text route {options.Text.ToUpperInvariant()}; {edits} live edits during the run (a card on screen changed every 0.2 s)");
         sb.AppendLine();
         sb.AppendLine("## Frames");
@@ -89,7 +90,7 @@ public static class Report
         sb.AppendLine(inv, $"- Thumbnail memory at the end: {cache.Bytes / 1024.0 / 1024.0:0} MB");
         sb.AppendLine(inv, $"- Background errors: {(cache.WorkerError is null ? "none" : cache.WorkerError.GetType().Name + ": " + cache.WorkerError.Message)}");
         sb.AppendLine();
-        sb.AppendLine("Typical = median. \"Stand-in resolution\" = a sharper thumbnail was still being rendered, so a lower- or higher-resolution one was shown meanwhile.");
+        sb.AppendLine("Typical = median. \"Stand-in resolution\" = a sharper thumbnail (or, with a graphics card, the vectors of a card over 1,024 px wide) was still being prepared, so a lower- or higher-resolution image was shown meanwhile.");
         return sb.ToString();
     }
 
