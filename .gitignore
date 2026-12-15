@@ -1,6 +1,7 @@
 # Private data — never commit
 private/
 *.csv
+!spikes/assets/sample-cards.csv
 
 # .NET build output
 bin/

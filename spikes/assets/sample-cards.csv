@@ -1,0 +1,8 @@
+#,DeckName,Cardname,Type,Target,Effect,CardArt,Level 2,Level 3,Flavor,Flavor Attribution or Source
+1,Scout,Quiet Step,Movement,Self,"Concealment : The Scout fades from view. Gain +(x) movement and stay concealed for (x) turns. (Concealed hunters skip encounters.)",20001,,,"""Nobody looks up.""",Hammock sample text
+2,Scout,Signal Flare,Movement,Group,"Every hunter within range 3 gains +2 movement until end of turn. If ""Quiet Step"" was played this round, also gain 1 REP.",20002,,,,
+3,Scout,Second Look,Special,Self,"Look at the top X cards of the encounter deck and put them back in any order.",20003,,,,
+4,Guard,Hold the Line,Defense,Other Not Self,"Ignore the next 2 DMG dealt to a team-mate within range 1. If ""Shield Wall"" is played this turn, ignore 4 instead.",20004,,,"""Not today.""",Hammock sample text
+5,Guard,Overload,Attack,Self,"Overkill : For each point of ATK above the threshold, gain 1 REP. Add 3 ATK. If ""quiet step"" or ""Long Shot"" was played this round, add (x) ATK.",,,,,
+6,Guard,Everything At Once,Attack,All,"All hunters in line of sight gain +2 ATK and +1 movement this turn, lose 1 REP at the end of the round, and may redraw up to two cards from the discard pile. Hunters who are concealed gain an additional +(x) ATK, but take (x) DMG from each encounter they resolve while the bonus lasts (this damage cannot be prevented). At the end of the round, each hunter who gained the bonus discards a card, then every other hunter in range 2 may move one tile toward the nearest encounter and gain 1 REP for each card discarded this way.",20006,,,"""Sometimes the plan is simply: more.""",Hammock sample text
+7,Guard,Brace,Defense,Self,Gain {Shield} until the start of your next turn.,20007,,,,
