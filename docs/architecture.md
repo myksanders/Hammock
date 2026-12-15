@@ -1,0 +1,233 @@
+# Hammock — Architecture
+
+> Status: draft v0.1, 2026-12-15. Decisions here become Architecture Decision Records (ADRs)
+> in `docs/adr/` once confirmed. An ADR is a short file: context → decision → consequences.
+
+## 1. Technology stack
+
+| Concern | Choice | License | Why |
+|---|---|---|---|
+| Language / runtime | **C# on .NET 10 (LTS)** | MIT | Strong typing catches errors early (important when an AI writes most code and a non-specialist reviews it); first-class Windows; good on macOS; excellent tooling. |
+| UI framework | **Avalonia** (current stable) | MIT | Mature cross-platform desktop UI; MVVM; custom-drawn controls for canvas and node editor. |
+| 2D rendering (screen, PNG) | **SkiaSharp** | MIT | Chrome/Android's engine; GPU-accelerated; paths, clipping, blend modes, image filters. |
+| Text shaping | **HarfBuzzSharp** | MIT | Industry-standard OpenType shaping for every script. |
+| Text layout | **Composed from proven parts** (see §6) | MIT / Apache-2.0 | HarfBuzz shapes; existing open-source implementations supply Unicode line-breaking and bidi; Hammock writes only the card-specific parts (rules, inline symbols, fitting). |
+| Colour management | **LittleCMS 2** (native, via P/Invoke) | MIT | The standard open-source ICC engine: RGB↔CMYK conversion, soft-proofing, rendering intents. |
+| Print PDF | **Own PDF/X-4 writer** over our display list (spike to confirm vs PDFsharp) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
+| Image import | **Magick.NET** (PSD layers, TIFF, etc.), **Svg.Skia** (SVG) | Apache-2.0 / MIT | PSD layers import as images; SVG imports as editable vectors. |
+| Versioning | **LibGit2Sharp** (embedded libgit2) | MIT | Git without needing git installed or understood. |
+| Google Sheets (later) | Google.Apis.Sheets.v4 | Apache-2.0 | Official client. |
+| Testing | xUnit + Verify (snapshot tests) + golden-image tests | MIT | See §10. |
+
+All dependencies are permissively licensed so the app can later be distributed either open-source or commercially.
+
+## 2. Layered structure
+
+Dependencies point **downward only**. Nothing below the App layer knows the UI exists, so all the
+hard logic is testable headlessly (including in CI on Linux).
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ App (Avalonia)  — windows, panels, view-models, canvas & node-editor   │
+│                  controls, input tools. Thin: no business logic.       │
+├──────────────────────────────────────────────────────────────────────┤
+│ Services        — Import/Export (CSV, Sheets), Versioning (git),        │
+│                  Preflight, Search, Analytics, Output jobs              │
+├──────────────────────────────────────────────────────────────────────┤
+│ Evaluation      — Variant resolution, bindings, node-graph evaluator,   │
+│                  Text Rules → produces a DISPLAY LIST per card          │
+├──────────────────────┬─────────────────────┬─────────────────────────┤
+│ Text engine          │ Graph runtime       │ Color (LittleCMS wrapper) │
+├──────────────────────┴─────────────────────┴─────────────────────────┤
+│ Document model  — immutable project state, transactions, undo/redo     │
+├──────────────────────────────────────────────────────────────────────┤
+│ Persistence     — project folder format, versioned schema, migrations  │
+└──────────────────────────────────────────────────────────────────────┘
+                 Render backends (consume the display list):
+          SkiaBackend (screen, PNG, TTS)   PdfBackend (PDF/X-4, CMYK)
+```
+
+Each box is a separate .NET project (assembly), so a wrong-direction dependency is a compile error,
+not a code-review judgement call.
+
+## 3. Units and coordinates
+
+- The model stores **physical units**: lengths in a fixed-point micrometre integer type, or a
+  `Length` value type with an explicit unit (decide in Phase 0; leaning to `double` points with a
+  strongly-typed `Length` wrapper). **Never pixels.**
+- Pixels exist only inside render backends at a chosen DPI.
+- Effect parameters (shadow distance, glow radius, stroke width) are physical too, so a 0.5 mm
+  glow looks identical at 72 dpi preview and 1200 dpi print.
+
+## 4. Document model and undo
+
+- The whole project state is an **immutable tree** of records (C# `record` types with immutable collections).
+  An edit produces a new tree that shares unchanged parts with the old one (cheap).
+- All edits go through **transactions**: `doc.Edit("Rename card", tx => …)`. A committed transaction
+  pushes the previous root onto the undo stack. Undo = restore the previous root. This makes undo
+  *correct by construction* for every feature, including ones not yet written.
+- Continuous gestures (dragging, slider scrubbing) coalesce into one undo step.
+- Immutable state means the render workers can read a consistent snapshot while the user keeps
+  editing — no locks, no half-updated cards.
+- The UI observes document changes through a change-notification layer that diffs old vs new roots
+  and tells view-models exactly what changed.
+
+## 5. Template model: scene tree + bindings + graphs
+
+A template is:
+1. **A scene tree** of layers (group, shape, image, text frame, symbol instance, clip group) with
+   properties — familiar to Illustrator/Photoshop users and edited directly on the canvas.
+2. **Bindings** on any property: a constant (default), a field reference (`card.name`), or a **graph**.
+3. **Variant rules**: an ordered list of `condition → template / layer-visibility / property overrides`.
+4. **Effect stacks** per layer, which are graphs.
+
+Rendering a card is a pure function:
+
+```
+render(project, card, template, outputProfile) → DisplayList
+```
+
+- **Resolve variant** → pick template and overrides.
+- **Evaluate bindings/graphs** with the card record as input.
+- **Lay out text** via the text engine (with Text Rules).
+- **Emit a display list**: a flat, resolution-independent list of drawing operations
+  (paths with fills/strokes in a defined colour space, glyph runs, images with transforms, clip
+  pushes/pops, effect groups).
+
+**The display list is the key seam.** The screen, PNG, PDF and future exporters all consume the same
+list, which is how "what you see is what prints" is guaranteed. It is also cacheable per card
+(keyed by a hash of its inputs), so a 300-card set re-renders only what changed.
+
+### Node graph runtime
+- Typed ports (Text, RichText, Number, Color, Bool, Image, Path, Length, List<T>…); connections
+  type-checked in the editor.
+- Graphs are pure (no side effects), evaluated lazily with memoization.
+- Nodes are defined in code via a small registration API, so the node catalogue grows without
+  touching the runtime. (Later: user-defined node groups; possibly a plugin API.)
+- Friendly forms (e.g. "Keyword styling" panel) generate and edit standard graphs — one model, two views.
+
+## 6. Text engine (the product's heart)
+
+**We do not write a general-purpose text engine.** We compose one from proven parts and write only
+what no library offers. See ADR 0003.
+
+| Part | Source | Effort |
+|---|---|---|
+| Font loading, glyph outlines | SkiaSharp / FreeType | Use as-is |
+| Shaping (ligatures, kerning, complex scripts) | HarfBuzzSharp | Use as-is |
+| Unicode line breaking (UAX #14), bidi (UAX #9), script itemizing | Existing permissive implementations (Avalonia's text stack, MIT; or Topten.RichTextKit, Apache-2.0), validated against Unicode's official test files | Reuse / adapt |
+| **Text Rules** (keywords, symbols, patterns, self-reference) | Hammock | Ours — no library does this |
+| **Line filling into a card text box, inline symbols, shrink-to-fit, overset** | Hammock | Ours — small, because card text is small |
+
+Why this is tractable: card text is a *tiny* subset of typesetting. One rectangular box, a few
+paragraphs, no pagination, no text flowing between frames, no vertical text, no hyphenation dictionaries
+at first. The hard 80% (shaping, Unicode algorithms) is already solved by others.
+
+Phase 0 evaluates two routes against the same test cards, then an ADR records the choice:
+- **Route A:** Avalonia's built-in text formatter (WPF-style, supports custom inline runs), with its glyph
+  runs converted into Hammock's display list.
+- **Route B:** a thin layout layer of our own over HarfBuzz + reused Unicode algorithms.
+
+Route A is less code; Route B gives full control and keeps text independent of the UI framework.
+The spike is time-boxed; if neither meets the bar, we stop and rethink rather than sink effort.
+
+Pipeline for one text frame (whichever route):
+
+```
+raw field text
+  → Text Rules (ordered graph): keyword match → symbol substitution
+      → pattern (regex) styles → self-reference → conditional rules
+  → Attributed text: runs of {text | inline symbol} with character style
+  → Itemize (script, bidi, font fallback) → Shape (HarfBuzz)
+  → Line-break and justify → place inline symbols on the baseline
+  → Fit loop: shrink size / tracking / leading within allowed ranges
+  → Result: positioned glyph runs + inline symbols + OVERSET flag + fit report
+```
+
+Requirements:
+- Deterministic output on Windows and macOS: fonts load from the project's own font files.
+- Glyph outlines available for "convert to outlines" in PDF and for vector effects.
+- Golden layout tests for Latin first; Arabic and Japanese before localization ships.
+
+## 7. Colour
+
+- Every colour value stores its colour space: `Rgb(sRGB|AdobeRGB…)`, `Cmyk(profile)`, later `Spot(name, alt)`.
+- Images keep their embedded ICC profile.
+- **Screen**: everything converted to the display space; optional **soft-proof** through the output
+  profile (see how the CMYK print will look, with out-of-gamut warnings).
+- **PDF output**: vectors defined in CMYK pass through unchanged (so a 100% K black stays pure black);
+  RGB content is converted with the profile's rendering intent; effects (shadows, glows, bevels)
+  are rasterized at output DPI in the working space, then converted. Output intent embedded (PDF/X-4).
+
+## 7a. Special finishes and 3D preview
+
+- **Finish layers** (foil, spot UV, white ink, emboss height) are part of the template model from the
+  start: each is a mask channel in the display list, alongside the colour artwork.
+- PDF backend writes each finish as a named spot-colour separation (overprinting), as print shops expect.
+- **3D preview** (late phase) consumes the same display list: colour → albedo, foil → metallic/anisotropic
+  mask, varnish → roughness, emboss → height/normal map. Rendered with a GPU PBR viewer embedded in the app
+  (Avalonia hosts an OpenGL/Vulkan surface, e.g. via Silk.NET). Because finishes are data from day one,
+  this becomes an additive feature, not a rewrite.
+
+## 8. Project format on disk
+
+A project is a folder (and a git repository). Everything is human-readable JSON with a format version.
+
+```
+MyGame/
+  project.json            # format version, name, default settings
+  schema.json             # field definitions
+  sets/
+    core-set/set.json
+  cards/
+    01HX…QZ.json          # one file per card, named by stable ID → clean git diffs
+  templates/
+    creature.template.json
+  rules/
+    text-rules.json       # keyword glossary, symbol rules, pattern rules
+  styles/styles.json
+  symbols/                # symbol definitions + their SVG/PNG
+  assets/                 # art, frames, textures (git LFS for large files)
+  fonts/
+  output-profiles/
+  .hammock/            # caches; git-ignored
+```
+
+- A loader per format version + explicit migrations; old projects always open.
+- JSON is written with stable key order and formatting so diffs are minimal.
+
+## 9. Versioning, explained for a git newcomer
+
+- **Git** keeps every saved state of the project folder. The app embeds it; you never type git commands.
+- **Snapshot** = a commit. The app suggests a message ("Edited 4 cards, changed Creature template").
+- **Playtest build** = a tag on a snapshot + the exported PDFs stored alongside.
+- **Card history** = the app reads git history for one card file and shows rendered before/after.
+- **Collaboration later**: push/pull to a remote (e.g. a private GitHub repo). One file per card means
+  two people editing different cards never conflict; same-card conflicts are resolved field by field in the app.
+- **Large binaries** (PSDs, high-res art) go in Git LFS so the repository stays fast.
+
+## 10. Quality and engineering practice
+
+Because Claude Code writes the code and the lead reviews behaviour more than code, guardrails are automated:
+
+- `Nullable` enabled, analyzers on, **warnings are errors**. Consistent style enforced by `.editorconfig`.
+- **Tests**:
+  - Unit tests for model, transactions, rules, graph nodes.
+  - **Golden-image tests**: reference cards rendered to PNG and compared to approved images.
+    Changes produce a visual diff for the lead to approve or reject — reviewable by a designer.
+  - PDF tests: structural checks (colour spaces, output intent, fonts) + rasterized comparison.
+  - Round-trip tests: load → save → identical files.
+  - Property tests for undo: random edit sequences, undo all → original state.
+- **CI** (GitHub Actions): build + all tests on Windows and macOS for every pull request.
+- **Workflow**: small branches and pull requests, each with a description of what to check visually.
+  `main` is protected; nothing merges with red CI.
+- **CLAUDE.md** in the repo records conventions, so every Claude session works the same way.
+- **ADRs** for every significant decision, so the "why" survives.
+
+## 11. Open questions / decisions pending
+
+1. Licence for Hammock's own code (free + donations decided; open-source or not is still open — ADR 0004).
+2. Text route A vs B — settle in Phase 0 spike (ADR 0003).
+3. Source of truth when Google Sheets sync exists: proposal is the app is the source of truth, Sheets is a synced view.
+4. Length representation (§3) — settle in Phase 0.
+5. PDF writer: own vs PDFsharp — settle in Phase 0 spike.

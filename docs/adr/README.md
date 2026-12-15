@@ -1,0 +1,13 @@
+# Architecture Decision Records
+
+An ADR is a short note recording one significant decision: the **context**, the **decision**, and its
+**consequences**. ADRs are never edited after acceptance; a new ADR supersedes an old one.
+Copy [0000-template.md](0000-template.md) to add one.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-record-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-desktop-stack.md) | C# / .NET 10, Avalonia, SkiaSharp | Accepted |
+| [0003](0003-compose-text-layout.md) | Compose text layout from proven parts | Proposed — settled by Phase 0 spike |
+| [0004](0004-free-with-donations.md) | Free with donations; permissive dependencies only | Accepted (licence TBD) |
+| [0005](0005-rectangular-cards-first.md) | Rectangular cards only, until the core is excellent | Accepted |

@@ -1,0 +1,18 @@
+# Private data — never commit
+private/
+*.csv
+
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+
+# Hammock caches
+.hammock/
+
+# OS
+.DS_Store
+Thumbs.db
