@@ -100,6 +100,12 @@ name and a foil border. A new PDF backend writes PDF/X-4; a LittleCMS binding do
 
 All six automated plate checks pass; CI re-runs them on every push.
 
+**Acrobat Preflight (Acrobat 26.003, Preflight 18.6), first run — profile "Convert to PDF/X-1a (Coated FOGRA39)":**
+Acrobat recognised the file as PDF/X-4 with exactly five plates (Cyan, Magenta, Yellow, Black, Foil), and
+found no RGB objects and no missing page boxes. The only three errors are rules of PDF/X-1a, the older
+standard that bans transparency: the PDF/X version entry, soft masks (the glow), and transparency groups.
+They are expected for an X-4 file. A run with "Verify compliance with PDF/X-4" is still to be done.
+
 ### Findings
 1. **Owning the writer was the right size of job.** About 600 lines for PDF objects, content operators,
    page boxes, separations, soft masks, output intent and XMP. General PDF libraries would still need
@@ -115,7 +121,11 @@ All six automated plate checks pass; CI re-runs them on every push.
    build artefacts). The FOGRA39 test profile from Ubuntu's colord is GPL and must not be shipped; Hammock
    needs redistributable profiles (e.g. ECI/FOGRA profiles, whose terms allow free distribution) — to confirm.
 
+7. **Many printers still ask for PDF/X-1a.** X-1a forbids transparency, so Hammock needs a flattening step
+   for that target: glows, shadows and soft-masked art composited into opaque CMYK images or vector pieces
+   before writing. Output profiles should offer PDF/X-4 (native) and PDF/X-1a (flattened).
+
 ### Not covered yet
-Live (embedded, subset) fonts as an alternative to outlines; imposition onto press sheets (n-up with gutters);
+PDF/X-1a output (transparency flattening); live (embedded, subset) fonts as an alternative to outlines; imposition onto press sheets (n-up with gutters);
 spot UV and white ink (same mechanism as foil); rich black for large areas; total-ink preflight; drop
 shadows and bevels (same raster-effect path as the glow).

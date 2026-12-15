@@ -139,7 +139,7 @@ Because the schema is typed, analytics are generic: there's no hard-coded "rarit
   conflict resolution per field; role-based workspaces.
 
 ### 5.10 Output
-- MVP: **print PDF** — PDF/X-4, CMYK via ICC profile, text as live fonts or outlines (choice),
+- MVP: **print PDF** — PDF/X-4 (native) and PDF/X-1a (transparency flattened, for printers that require it), CMYK via ICC profile, text as live fonts or outlines (choice),
   bleed, crop marks, single-card or imposed sheets (n-up with gutters), any card size.
 - MVP: PNG per card at any DPI.
 - Later: Tabletop Simulator deck sheets; print-and-play presets (Letter/A4 home printing); printer presets library.
