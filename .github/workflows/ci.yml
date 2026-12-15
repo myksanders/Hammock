@@ -39,3 +39,35 @@ jobs:
         with:
           name: text-spike-${{ matrix.os }}
           path: spikes/out/
+
+  print-spike:
+    name: Print PDF spike (Linux, with plate checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install LittleCMS, Ghostscript and colour profiles
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q liblcms2-2 ghostscript colord-data
+          pip install pillow
+
+      - name: Fetch large fonts
+        run: spikes/assets/fonts/fetch-fonts.sh
+
+      - name: Build and write print PDFs from the sample cards
+        run: dotnet run --project spikes/PrintPdf --configuration Release
+
+      - name: Separate plates and check them
+        run: python3 -I spikes/PrintPdf/verify/plates.py spikes/out/print/single-card.pdf spikes/out/print/plates
+
+      - name: Upload print PDFs, plates and soft proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: print-spike
+          path: spikes/out/print/

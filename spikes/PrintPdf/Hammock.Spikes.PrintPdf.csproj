@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phase 0 spike: colour-managed, print-ready PDF/X-4 from Hammock's display list. See spikes/README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Hammock.Spikes.PrintPdf</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TextLayout/Hammock.Spikes.TextLayout.csproj" />
+  </ItemGroup>
+</Project>

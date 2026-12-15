@@ -71,7 +71,7 @@ public sealed class RouteA : ITextLayoutRoute
             if (para.RuleAbove)
             {
                 var ry = lineTop - paragraphGap;
-                ops.Add(new LineOp(new SKPoint(spec.Bounds.MidX - spec.Bounds.Width * 0.3f, ry), new SKPoint(spec.Bounds.MidX + spec.Bounds.Width * 0.3f, ry), new SKColor(0x88, 0x88, 0x88), 0.4f));
+                ops.Add(new LineOp(new SKPoint(spec.Bounds.MidX - spec.Bounds.Width * 0.3f, ry), new SKPoint(spec.Bounds.MidX + spec.Bounds.Width * 0.3f, ry), new CmykInk(0, 0, 0, 0.45f), 0.4f));
             }
 
             foreach (var line in layout.TextLines)

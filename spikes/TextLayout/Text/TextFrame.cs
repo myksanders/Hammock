@@ -33,13 +33,14 @@ public static class RoleStyles
         _ => Face.Regular,
     };
 
-    public static SKColor ColorOf(CharStyle s) => s.Role switch
+    /// <summary>Body text is 100% K: pure black ink only, the print-correct default for small text.</summary>
+    public static Ink ColorOf(CharStyle s) => s.Role switch
     {
-        TextRole.Reminder => new SKColor(0x55, 0x55, 0x55),
-        TextRole.CardReference => new SKColor(0x1d, 0x3f, 0x8a),
-        TextRole.BrokenCardReference => new SKColor(0xc0, 0x10, 0x10),
-        TextRole.Flavor or TextRole.Attribution => new SKColor(0x33, 0x33, 0x33),
-        _ => SKColors.Black,
+        TextRole.Reminder => new CmykInk(0, 0, 0, 0.7f),
+        TextRole.CardReference => new CmykInk(1, 0.75f, 0, 0.2f),
+        TextRole.BrokenCardReference => new CmykInk(0, 1, 1, 0.1f),
+        TextRole.Flavor or TextRole.Attribution => new CmykInk(0, 0, 0, 0.85f),
+        _ => CmykInk.Black,
     };
 
     /// <summary>Inline symbols are sized relative to the text size and centred on the lowercase height.</summary>

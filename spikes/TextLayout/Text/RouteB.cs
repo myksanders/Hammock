@@ -61,7 +61,7 @@ public sealed class RouteB(FontLibrary fonts) : ITextLayoutRoute
             {
                 var ry = spec.Bounds.Top + offsetY + top - paragraphGap;
                 var cx = spec.Bounds.MidX;
-                ops.Add(new LineOp(new SKPoint(cx - width * 0.3f, ry), new SKPoint(cx + width * 0.3f, ry), new SKColor(0x88, 0x88, 0x88), 0.4f));
+                ops.Add(new LineOp(new SKPoint(cx - width * 0.3f, ry), new SKPoint(cx + width * 0.3f, ry), new CmykInk(0, 0, 0, 0.45f), 0.4f));
             }
 
             for (var i = 0; i < lines.Count; i++)

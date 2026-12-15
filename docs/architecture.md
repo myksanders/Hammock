@@ -13,7 +13,7 @@
 | Text shaping | **HarfBuzzSharp** | MIT | Industry-standard OpenType shaping for every script. |
 | Text layout | **Avalonia's text formatter** + Hammock's Text Rules (see §6, ADR 0003) | MIT | HarfBuzz shapes; existing open-source implementations supply Unicode line-breaking and bidi; Hammock writes only the card-specific parts (rules, inline symbols, fitting). |
 | Colour management | **LittleCMS 2** (native, via P/Invoke) | MIT | The standard open-source ICC engine: RGB↔CMYK conversion, soft-proofing, rendering intents. |
-| Print PDF | **Own PDF/X-4 writer** over our display list (spike to confirm vs PDFsharp) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
+| Print PDF | **Own PDF/X-4 writer** over our display list (ADR 0007) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
 | Image import | **Magick.NET** (PSD layers, TIFF, etc.), **Svg.Skia** (SVG) | Apache-2.0 / MIT | PSD layers import as images; SVG imports as editable vectors. |
 | Versioning | **LibGit2Sharp** (embedded libgit2) | MIT | Git without needing git installed or understood. |
 | Google Sheets (later) | Google.Apis.Sheets.v4 | Apache-2.0 | Official client. |
@@ -230,4 +230,4 @@ Because Claude Code writes the code and the lead reviews behaviour more than cod
 2. Text route A vs B — settle in Phase 0 spike (ADR 0003).
 3. Source of truth when Google Sheets sync exists: proposal is the app is the source of truth, Sheets is a synced view.
 4. Length representation (§3) — settle in Phase 0.
-5. PDF writer: own vs PDFsharp — settle in Phase 0 spike.
+5. Redistributable CMYK ICC profiles to ship with Hammock (ADR 0007).

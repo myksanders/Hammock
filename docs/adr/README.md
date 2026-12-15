@@ -12,3 +12,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0004](0004-free-with-donations.md) | Free with donations; permissive dependencies only | Accepted (licence TBD) |
 | [0005](0005-rectangular-cards-first.md) | Rectangular cards only, until the core is excellent | Accepted |
 | [0006](0006-one-skiasharp-version.md) | One SkiaSharp version, set by Avalonia | Accepted |
+| [0007](0007-own-print-pdf-writer.md) | Own PDF/X-4 writer + LittleCMS colour management | Accepted (Acrobat Preflight pending) |

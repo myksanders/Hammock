@@ -6,7 +6,7 @@ which is recorded below and in an ADR. Nothing in `spikes/` is shipped.
 | Spike | Status | Decision |
 |---|---|---|
 | [Text layout](#text-layout-spike) | ✅ Done | [ADR 0003](../docs/adr/0003-compose-text-layout.md): Route A (Avalonia text formatter) |
-| Print PDF (CMYK, PDF/X-4) | ⏳ Next | — |
+| [Print PDF](#print-pdf-spike) (CMYK, PDF/X-4) | ✅ Done — awaiting Acrobat Preflight | [ADR 0007](../docs/adr/0007-own-print-pdf-writer.md): Hammock's own PDF/X-4 writer + LittleCMS |
 | Document model + undo at scale | ⏳ | — |
 | Avalonia canvas performance | ⏳ | — |
 
@@ -15,6 +15,8 @@ which is recorded below and in an ADR. Nothing in `spikes/` is shipped.
 ```bash
 spikes/assets/fonts/fetch-fonts.sh
 dotnet run --project spikes/TextLayout -- --route both
+dotnet run --project spikes/PrintPdf                     # Linux: needs liblcms2-2 and colord-data
+python3 -I spikes/PrintPdf/verify/plates.py spikes/out/print/single-card.pdf spikes/out/print/plates
 ```
 
 Output goes to `spikes/out/` (git-ignored): a PNG per card at 300 dpi, a vector `cards.pdf`,
@@ -69,3 +71,51 @@ symbol (`{Flying}`), and needed no manual styling on any card.
 
 ### Not covered (later phases)
 Hyphenation, justification, per-card manual overrides, text on a path, editing text on the canvas.
+
+## Print PDF spike
+
+**Question:** can Hammock produce files a commercial printer accepts: CMYK with a colour profile,
+PDF/X-4, bleed and crop marks, text as outlines, raster effects at print resolution, special-finish plates?
+
+**Setup:** the same display list and card template as the text spike, now with colours that carry their
+colour space (`Ink`: sRGB, CMYK or a named spot ink), 3 mm bleed, placed artwork, a glow behind the card
+name and a foil border. A new PDF backend writes PDF/X-4; a LittleCMS binding does the colour conversion
+(FOGRA39 profile for the test). Output: `cards-print.pdf` (9 real cards), `single-card.pdf`,
+`proof-comparison.png`, and plate separations from Ghostscript.
+
+### What the PDF contains
+| Requirement | How | Verified by |
+|---|---|---|
+| PDF/X-4 identification | XMP metadata + Info, PDF 1.6, document ID, `Trapped` | structure check (qpdf); **Acrobat Preflight pending** |
+| Output intent | Embedded CMYK ICC profile, condition `FOGRA39` | pdfinfo |
+| Trim / bleed | TrimBox 63 × 88 mm, BleedBox +3 mm, background runs into the bleed | pdfinfo, render |
+| Crop marks + slug | Registration colour (`All` separation), outside the bleed | plate check: marks on every plate |
+| Text as outlines | Exact glyph outlines from the font files; no fonts in the PDF | pdffonts: none |
+| Black text | 100% K only, **overprinting** (no white halos if plates shift) | plate check: no text on C/M/Y, paper tint intact under text |
+| Designer CMYK swatches | Passed through unchanged | content stream |
+| sRGB colours and artwork | Converted by ICC: relative colorimetric for vectors, perceptual for images | soft proof |
+| Symbols | Real vectors from the SVG model; colours converted | render at 600 dpi |
+| Glow | Rendered at 300 dpi as a soft mask over solid CMYK; radius in mm | render at 600 dpi |
+| Foil | `Separation /Foil` spot plate, overprinting | plate check: foil only inside the trim |
+
+All six automated plate checks pass; CI re-runs them on every push.
+
+### Findings
+1. **Owning the writer was the right size of job.** About 600 lines for PDF objects, content operators,
+   page boxes, separations, soft masks, output intent and XMP. General PDF libraries would still need
+   custom code for outlines, spot plates and output intents. See ADR 0007.
+2. **Colours must carry their colour space** in the display list (now done: `Ink`). Otherwise a designer's
+   CMYK swatch would be round-tripped through RGB and changed.
+3. **Soft proof by default.** The plain RGB preview shows greens and blues no press can print; the soft
+   proof shows the truth. Hammock's canvas should default to soft proof for print projects.
+4. **Overprint black text** by default (policy setting), as prepress houses expect.
+5. **Total ink coverage**: artwork converted through the profile respects the press ink limit automatically;
+   hand-picked CMYK swatches do not. Preflight needs a total-ink check (e.g. FOGRA39 ≈ 330%).
+6. **Open packaging/licensing items:** LittleCMS must be bundled for Windows and macOS (it is MIT; we need
+   build artefacts). The FOGRA39 test profile from Ubuntu's colord is GPL and must not be shipped; Hammock
+   needs redistributable profiles (e.g. ECI/FOGRA profiles, whose terms allow free distribution) — to confirm.
+
+### Not covered yet
+Live (embedded, subset) fonts as an alternative to outlines; imposition onto press sheets (n-up with gutters);
+spot UV and white ink (same mechanism as foil); rich black for large areas; total-ink preflight; drop
+shadows and bevels (same raster-effect path as the glow).
