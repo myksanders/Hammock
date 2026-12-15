@@ -1,6 +1,6 @@
 # 0003. Compose text layout from proven parts
 
-- **Status:** Proposed — to be accepted or revised after the Phase 0 text spike
+- **Status:** Accepted (after the Phase 0 text spike, 2026-12-15)
 - **Date:** 2026-12-15
 
 ## Context
@@ -21,3 +21,14 @@ Phase 0 compares, on the same test cards, in a fixed time box:
 - The hard 80% (shaping, Unicode algorithms) comes from mature projects.
 - Text Rules are ours either way; no library offers them.
 - If neither route meets the bar within the time box, stop and revisit (including ADR 0002's fallback).
+
+## Outcome of the spike (2026-12-15)
+Both routes were built and run on the full real card set (see `spikes/README.md`).
+**Route A is chosen**: Avalonia's text formatter, fed by Hammock's Text Rules, with symbols as custom
+inline runs and lines converted into Hammock's display list. It handled every test including mixed
+right-to-left text, with less code than Route B.
+
+Conditions attached to the choice:
+- Text layout stays behind a Hammock interface; nothing outside the text module touches Avalonia text types.
+- Golden-image tests lock the output, so an Avalonia upgrade that changes layout is caught immediately.
+- Route B stays in `spikes/` as a known-good fallback.

@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/spikes/">
+    <Project Path="spikes/TextLayout/Hammock.Spikes.TextLayout.csproj" />
+  </Folder>
+</Solution>

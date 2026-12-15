@@ -11,7 +11,7 @@
 | UI framework | **Avalonia** (current stable) | MIT | Mature cross-platform desktop UI; MVVM; custom-drawn controls for canvas and node editor. |
 | 2D rendering (screen, PNG) | **SkiaSharp** | MIT | Chrome/Android's engine; GPU-accelerated; paths, clipping, blend modes, image filters. |
 | Text shaping | **HarfBuzzSharp** | MIT | Industry-standard OpenType shaping for every script. |
-| Text layout | **Composed from proven parts** (see §6) | MIT / Apache-2.0 | HarfBuzz shapes; existing open-source implementations supply Unicode line-breaking and bidi; Hammock writes only the card-specific parts (rules, inline symbols, fitting). |
+| Text layout | **Avalonia's text formatter** + Hammock's Text Rules (see §6, ADR 0003) | MIT | HarfBuzz shapes; existing open-source implementations supply Unicode line-breaking and bidi; Hammock writes only the card-specific parts (rules, inline symbols, fitting). |
 | Colour management | **LittleCMS 2** (native, via P/Invoke) | MIT | The standard open-source ICC engine: RGB↔CMYK conversion, soft-proofing, rendering intents. |
 | Print PDF | **Own PDF/X-4 writer** over our display list (spike to confirm vs PDFsharp) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
 | Image import | **Magick.NET** (PSD layers, TIFF, etc.), **Svg.Skia** (SVG) | Apache-2.0 / MIT | PSD layers import as images; SVG imports as editable vectors. |
@@ -123,7 +123,7 @@ Why this is tractable: card text is a *tiny* subset of typesetting. One rectangu
 paragraphs, no pagination, no text flowing between frames, no vertical text, no hyphenation dictionaries
 at first. The hard 80% (shaping, Unicode algorithms) is already solved by others.
 
-Phase 0 evaluates two routes against the same test cards, then an ADR records the choice:
+Phase 0 evaluated two routes against the same test cards; **Route A was chosen** (ADR 0003, `spikes/README.md`):
 - **Route A:** Avalonia's built-in text formatter (WPF-style, supports custom inline runs), with its glyph
   runs converted into Hammock's display list.
 - **Route B:** a thin layout layer of our own over HarfBuzz + reused Unicode algorithms.

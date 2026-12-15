@@ -15,6 +15,8 @@ Throwaway-quality code allowed *only* here; the goal is to learn and decide.
 
 Output: ADRs for stack, units, PDF writer, text architecture.
 
+**Status:** text spike done (ADR 0003, ADR 0006); see `spikes/README.md` for results.
+
 ## Phase 1 — Foundation
 - Solution structure (layered projects), CI on Windows + macOS, analyzers, CLAUDE.md.
 - Document model + transactions + undo/redo.

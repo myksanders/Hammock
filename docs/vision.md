@@ -167,6 +167,18 @@ art at print size, content outside safe zone, out-of-gamut colours, unused symbo
 - Card data: fields can be marked *translatable*; each card then stores one value per language,
   and output can be generated per language. Templates must cope with longer text (fitting, preflight).
 
+## 5.14 Lessons from real card data
+Profiling a real 113-card set shaped these requirements:
+- **Card cross-references**: cards name other cards in quotes. Hammock links them, flags broken ones
+  (case and punctuation differences included) and updates them when a card is renamed.
+- **Design placeholders**: values such as `(x)` are written many inconsistent ways. Hammock recognises them,
+  highlights them while designing, and preflight counts the ones still unresolved.
+- **Typed fields prevent drift**: free-text columns accumulate variants (`Special`/`special`, `Modifier`/`Modfier`).
+  Choice fields stop this; CSV import offers to merge variants.
+- **Import preview**: real sheets contain test rows, blank separator rows and stray whitespace; import lets
+  the designer choose rows to skip and trims automatically.
+- **Flavour + attribution** is a common two-field pattern that a template lays out as one block.
+
 ## 6. Explicit non-goals (for now)
 - Raster painting/retouching (that stays in Photoshop/Krita).
 - Full illustration tooling to replace Illustrator for artwork creation.
