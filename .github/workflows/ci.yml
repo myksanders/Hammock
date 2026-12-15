@@ -50,11 +50,10 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Install LittleCMS, Ghostscript and colour profiles
+      - name: Install LittleCMS, Ghostscript, colour profiles and Pillow
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q liblcms2-2 ghostscript colord-data
-          pip install pillow
+          sudo apt-get install -y -q liblcms2-2 ghostscript colord-data python3-pil
 
       - name: Fetch large fonts
         run: spikes/assets/fonts/fetch-fonts.sh

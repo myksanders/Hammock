@@ -16,6 +16,11 @@ import sys
 
 from PIL import Image, ImageDraw, ImageOps
 
+
+def pixels(image):
+    """Flat pixel list; works with old (getdata) and new (get_flattened_data) Pillow."""
+    return list(getattr(image, "get_flattened_data", image.getdata)())
+
 pdf, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
 base = os.path.join(out, "sep")
@@ -44,10 +49,10 @@ check("registration marks on every plate", all(p.crop(corner).getextrema()[1] > 
 # Rules text sits in the lower part of the card. Where K is solid (text), C/M/Y must equal the
 # surrounding paper tint (no text shapes): compare max ink under text vs. the box background.
 box = (int(W * 0.25), int(H * 0.60), int(W * 0.75), int(H * 0.78))
-k = list(plates["Black"].crop(box).get_flattened_data())
+k = pixels(plates["Black"].crop(box))
 text_px = [i for i, v in enumerate(k) if v > 230]
 for ch in ["Cyan", "Magenta", "Yellow"]:
-    data = list(plates[ch].crop(box).get_flattened_data())
+    data = pixels(plates[ch].crop(box))
     paper = max(set(data), key=data.count)  # the rules-box paper tint: the most common value
     under = [data[i] for i in text_px]
     worst = max(under) if under else 0
