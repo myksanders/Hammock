@@ -15,7 +15,7 @@ Throwaway-quality code allowed *only* here; the goal is to learn and decide.
 
 Output: ADRs for stack, units, PDF writer, text architecture.
 
-**Status:** text spike done (ADR 0003, ADR 0006); print PDF spike done (ADR 0007), pending Acrobat Preflight and a print-shop test. See `spikes/README.md`.
+**Status:** text spike done (ADR 0003, ADR 0006); print PDF spike done (ADR 0007) and passes Acrobat PDF/X-4 Preflight; a real print-shop proof is still worth doing. See `spikes/README.md`.
 
 ## Phase 1 — Foundation
 - Solution structure (layered projects), CI on Windows + macOS, analyzers, CLAUDE.md.

@@ -1,6 +1,6 @@
 # 0007. Hammock writes its own print PDF (PDF/X-4), with LittleCMS for colour
 
-- **Status:** Accepted (pending Acrobat Preflight confirmation of PDF/X-4 compliance)
+- **Status:** Accepted — confirmed: Acrobat Preflight "Verify compliance with PDF/X-4" reports no problems
 - **Date:** 2026-12-15
 
 ## Context

@@ -6,7 +6,7 @@ which is recorded below and in an ADR. Nothing in `spikes/` is shipped.
 | Spike | Status | Decision |
 |---|---|---|
 | [Text layout](#text-layout-spike) | ✅ Done | [ADR 0003](../docs/adr/0003-compose-text-layout.md): Route A (Avalonia text formatter) |
-| [Print PDF](#print-pdf-spike) (CMYK, PDF/X-4) | ✅ Done — awaiting Acrobat Preflight | [ADR 0007](../docs/adr/0007-own-print-pdf-writer.md): Hammock's own PDF/X-4 writer + LittleCMS |
+| [Print PDF](#print-pdf-spike) (CMYK, PDF/X-4) | ✅ Done — passes Acrobat Preflight PDF/X-4 | [ADR 0007](../docs/adr/0007-own-print-pdf-writer.md): Hammock's own PDF/X-4 writer + LittleCMS |
 | Document model + undo at scale | ⏳ | — |
 | Avalonia canvas performance | ⏳ | — |
 
@@ -86,7 +86,7 @@ name and a foil border. A new PDF backend writes PDF/X-4; a LittleCMS binding do
 ### What the PDF contains
 | Requirement | How | Verified by |
 |---|---|---|
-| PDF/X-4 identification | XMP metadata + Info, PDF 1.6, document ID, `Trapped` | structure check (qpdf); **Acrobat Preflight pending** |
+| PDF/X-4 identification | XMP metadata + Info, PDF 1.6, document ID, `Trapped` | qpdf; **Acrobat Preflight PDF/X-4: no problems** |
 | Output intent | Embedded CMYK ICC profile, condition `FOGRA39` | pdfinfo |
 | Trim / bleed | TrimBox 63 × 88 mm, BleedBox +3 mm, background runs into the bleed | pdfinfo, render |
 | Crop marks + slug | Registration colour (`All` separation), outside the bleed | plate check: marks on every plate |
@@ -104,7 +104,9 @@ All six automated plate checks pass; CI re-runs them on every push.
 Acrobat recognised the file as PDF/X-4 with exactly five plates (Cyan, Magenta, Yellow, Black, Foil), and
 found no RGB objects and no missing page boxes. The only three errors are rules of PDF/X-1a, the older
 standard that bans transparency: the PDF/X version entry, soft masks (the glow), and transparency groups.
-They are expected for an X-4 file. A run with "Verify compliance with PDF/X-4" is still to be done.
+They are expected for an X-4 file.
+
+**Acrobat Preflight, "Verify compliance with PDF/X-4": no problems found** (2026-12-15).
 
 ### Findings
 1. **Owning the writer was the right size of job.** About 600 lines for PDF objects, content operators,
