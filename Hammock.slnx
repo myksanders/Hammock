@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/spikes/">
+    <Project Path="spikes/Canvas/Hammock.Spikes.Canvas.csproj" />
     <Project Path="spikes/DocumentModel/Hammock.Spikes.DocumentModel.csproj" />
     <Project Path="spikes/PrintPdf/Hammock.Spikes.PrintPdf.csproj" />
     <Project Path="spikes/TextLayout/Hammock.Spikes.TextLayout.csproj" />

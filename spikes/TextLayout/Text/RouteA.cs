@@ -193,6 +193,18 @@ public sealed class RouteA : ITextLayoutRoute
               ?? throw new InvalidOperationException($"Avalonia chose a font Hammock didn't load: {typeface.FamilyName}");
     }
 
+    /// <summary>
+    /// Font settings a host app passes to its AppBuilder, so Route A can share that app's Avalonia
+    /// instead of starting its own headless one.
+    /// </summary>
+    public static FontManagerOptions FontOptions(FontLibrary fonts) => new()
+    {
+        DefaultFamilyName = $"{CollectionKey}#{fonts.Primary(Face.Regular).Typeface.FamilyName}",
+        FontFallbacks = fonts.AllFiles.Skip(4)
+            .Select(f => new FontFallback { FontFamily = new FontFamily($"{CollectionKey}#{f.Typeface.FamilyName}") })
+            .ToList(),
+    };
+
     private static void EnsureAvalonia(FontLibrary fonts)
     {
         lock (InitLock)
@@ -202,14 +214,15 @@ public sealed class RouteA : ITextLayoutRoute
                 return;
             }
 
-            var fallbacks = fonts.AllFiles.Skip(4)
-                .Select(f => new FontFallback { FontFamily = new FontFamily($"{CollectionKey}#{f.Typeface.FamilyName}") })
-                .ToList();
-            AppBuilder.Configure<Application>()
-                .UseSkia()
-                .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
-                .With(new FontManagerOptions { DefaultFamilyName = $"{CollectionKey}#{fonts.Primary(Face.Regular).Typeface.FamilyName}", FontFallbacks = fallbacks })
-                .SetupWithoutStarting();
+            // A desktop app has already set Avalonia up (with FontOptions); a command-line tool has not.
+            if (Application.Current is null)
+            {
+                AppBuilder.Configure<Application>()
+                    .UseSkia()
+                    .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+                    .With(FontOptions(fonts))
+                    .SetupWithoutStarting();
+            }
 
             var collection = new FileFontCollection(new Uri(CollectionKey));
             foreach (var file in fonts.AllFiles)

@@ -60,6 +60,47 @@ jobs:
           name: document-model-spike
           path: spikes/out/document-model/
 
+  canvas-spike:
+    name: Canvas benchmark (Windows, no graphics card) and download package
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Fetch large fonts
+        shell: bash
+        run: spikes/assets/fonts/fetch-fonts.sh
+
+      - name: Build the ready-to-run Windows package
+        run: dotnet publish spikes/Canvas --configuration Release --runtime win-x64 --self-contained --output publish/HammockCanvasBenchmark
+
+      - name: Run the benchmark (software drawing; GitHub's machines have no graphics card)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath publish/HammockCanvasBenchmark/HammockCanvasBenchmark.exe `
+            -ArgumentList '--render','software','--label','"github windows, software"','--exit','--out',"$PWD/spikes/out/canvas" `
+            -Wait -PassThru
+          Get-Content spikes/out/canvas/*.md | Add-Content $env:GITHUB_STEP_SUMMARY
+          Get-Content spikes/out/canvas/*.md
+          exit $p.ExitCode
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canvas-spike-report
+          path: spikes/out/canvas/
+
+      - name: Upload the benchmark for running on your own PC
+        uses: actions/upload-artifact@v4
+        with:
+          name: HammockCanvasBenchmark-windows
+          path: publish/HammockCanvasBenchmark/
+
   print-spike:
     name: Print PDF spike (Linux, with plate checks)
     runs-on: ubuntu-latest
