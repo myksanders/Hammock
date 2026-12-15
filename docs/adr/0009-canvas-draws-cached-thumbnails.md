@@ -1,7 +1,8 @@
 # 0009. The canvas draws cached multi-resolution thumbnails, rendered in the background
 
-- **Status:** Proposed — passes on a GitHub Windows machine with no graphics card; awaiting runs on the
-  project lead's PC (normal, integrated graphics, software with 4 threads)
+- **Status:** Proposed. Borderline on a GitHub Windows machine with no graphics card (0.4% and 2.0%
+  stutters in two runs, against a 1% limit); awaiting runs on the project lead's PC (normal, integrated
+  graphics, software with 4 threads)
 - **Date:** 2026-12-15
 
 ## Context

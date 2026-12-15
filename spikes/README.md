@@ -8,7 +8,7 @@ which is recorded below and in an ADR. Nothing in `spikes/` is shipped.
 | [Text layout](#text-layout-spike) | ✅ Done | [ADR 0003](../docs/adr/0003-compose-text-layout.md): Route A (Avalonia text formatter) |
 | [Print PDF](#print-pdf-spike) (CMYK, PDF/X-4) | ✅ Done — passes Acrobat Preflight PDF/X-4 | [ADR 0007](../docs/adr/0007-own-print-pdf-writer.md): Hammock's own PDF/X-4 writer + LittleCMS |
 | [Document model + undo at scale](#document-model-spike) | ✅ Done | [ADR 0008](../docs/adr/0008-immutable-document-and-undo.md): immutable project tree, undo restores versions |
-| [Canvas performance](#canvas-spike) (300 live thumbnails) | 🟡 Passes on a GitHub Windows machine with no graphics card; awaiting runs on the lead's PC | [ADR 0009](../docs/adr/0009-canvas-draws-cached-thumbnails.md) (proposed) |
+| [Canvas performance](#canvas-spike) (300 live thumbnails) | 🟡 Borderline on a GitHub Windows machine with no graphics card; awaiting runs on the lead's PC | [ADR 0009](../docs/adr/0009-canvas-draws-cached-thumbnails.md) (proposed) |
 
 ## Running a spike
 
@@ -196,7 +196,7 @@ Since no mid-range laptop is to hand, the same test is run in steps from easy to
 | Lead's PC (RTX 5070) | graphics card | ⏳ |
 | Lead's PC | integrated graphics, if the processor has it | ⏳ |
 | Lead's PC | software only, 4 processor threads | ⏳ |
-| GitHub Windows machine (CI), 4 threads, no graphics card, 1024 × 697 window | software only | ✅ Smooth: 63 fps, 8 stutters in 1,950 frames (0.4%) |
+| GitHub Windows machine (CI), 4 threads, no graphics card, 1024 × 697 window | software only | 🟡 Varies: one run smooth (0.4% stutters), a later one not (2.0%). ~62 fps either way |
 | This Linux container, 2 threads, virtual display 1440 × 756 | software only | ✅ Smooth: 61 fps, 0.1% stutters |
 
 CI builds a ready-to-run Windows package (`HammockCanvasBenchmark-windows` artifact) with three
@@ -218,9 +218,13 @@ at worst.
    work queue, and its tests cover this.
 5. **Memory:** about 430 MB of thumbnails after the zoom-heavy run. Production needs a budget suited to
    the machine, and should count graphics-card memory too.
-6. **Window size matters for software drawing.** The CI window is small, so the lead's full-screen runs
+6. **Stutters are not in the card drawing.** In the CI run that failed (2.0% stutters), drawing 300 cards
+   still took ~2.5 ms. The stutters were single missed refreshes (~31 ms frames), so the time went elsewhere:
+   presenting the frame without a graphics card, or other load on GitHub's shared machine. Next step if
+   this matters on real machines: measure the whole frame (UI thread, composition, presenting), not just drawing.
+7. **Window size matters for software drawing.** The CI window is small, so the lead's full-screen runs
    are the real test.
-7. **One CI run hung** until GitHub cancelled it, with no log. It did not happen again in later runs, and
+8. **One CI run hung** until GitHub cancelled it, with no log. It did not happen again in later runs, and
    could not be reproduced in the container. The benchmark now writes a progress log, has a stall watchdog
    (no frame for 30 s: save a partial report and quit), and CI caps the run at 6 minutes, so any repeat
    shows exactly where it stopped. If it recurs, it is a finding about the canvas, not just CI.
