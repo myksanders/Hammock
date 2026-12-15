@@ -8,7 +8,7 @@ which is recorded below and in an ADR. Nothing in `spikes/` is shipped.
 | [Text layout](#text-layout-spike) | ✅ Done | [ADR 0003](../docs/adr/0003-compose-text-layout.md): Route A (Avalonia text formatter) |
 | [Print PDF](#print-pdf-spike) (CMYK, PDF/X-4) | ✅ Done — passes Acrobat Preflight PDF/X-4 | [ADR 0007](../docs/adr/0007-own-print-pdf-writer.md): Hammock's own PDF/X-4 writer + LittleCMS |
 | [Document model + undo at scale](#document-model-spike) | ✅ Done | [ADR 0008](../docs/adr/0008-immutable-document-and-undo.md): immutable project tree, undo restores versions |
-| Avalonia canvas performance | ⏳ | — |
+| [Canvas performance](#canvas-spike) (300 live thumbnails) | 🟡 Passes on a GitHub Windows machine with no graphics card; awaiting runs on the lead's PC | [ADR 0009](../docs/adr/0009-canvas-draws-cached-thumbnails.md) (proposed) |
 
 ## Running a spike
 
@@ -18,6 +18,7 @@ dotnet run --project spikes/TextLayout -- --route both
 dotnet run --project spikes/PrintPdf                     # Linux: needs liblcms2-2 and colord-data
 python3 -I spikes/PrintPdf/verify/plates.py spikes/out/print/single-card.pdf spikes/out/print/plates
 dotnet run --project spikes/DocumentModel -c Release   # options: --cards 1000 --edits 10000 --seed 7
+dotnet run --project spikes/Canvas -c Release -- --render software --cores 4 --exit   # opens a window
 ```
 
 Output goes to `spikes/out/` (git-ignored): a PNG per card at 300 dpi, a vector `cards.pdf`,
@@ -175,3 +176,51 @@ back at the end. A background thread reads the project the whole time with no lo
 Saving and reopening (file format, snapshots, version history), merging changes from Google Sheets,
 history limits for very long sessions, and selection/view state (which is deliberately *not* undoable
 project data).
+
+## Canvas spike
+
+**Question:** can Hammock's canvas pan and zoom a grid of 300 live card thumbnails smoothly on a
+mid-range Windows laptop, while cards are being edited?
+
+**How it is tested:** the benchmark app (`spikes/Canvas`) opens a window and plays a fixed 31-second
+script. It shows all 300 cards, zooms in to three cards across, tours the set close up, zooms in and out
+fast between the whole set and one card, then shows one card filling the window. A card on screen is
+edited every 0.2 s throughout. Every frame is timed on the render thread. A frame over 25 ms is a
+visible stutter. **Smooth = at most 1% of frames stutter overall and 3% in any phase.** The report
+also records how long edits take to appear, and how often a lower-resolution stand-in was shown.
+
+Since no mid-range laptop is to hand, the same test is run in steps from easy to harsh:
+
+| Where | Drawing | Result |
+|---|---|---|
+| Lead's PC (RTX 5070) | graphics card | ⏳ |
+| Lead's PC | integrated graphics, if the processor has it | ⏳ |
+| Lead's PC | software only, 4 processor threads | ⏳ |
+| GitHub Windows machine (CI), 4 threads, no graphics card, 1024 × 697 window | software only | ✅ Smooth: 63 fps, 8 stutters in 1,950 frames (0.4%) |
+| This Linux container, 2 threads, virtual display 1440 × 756 | software only | ✅ Smooth: 61 fps, 0.1% stutters |
+
+CI builds a ready-to-run Windows package (`HammockCanvasBenchmark-windows` artifact) with three
+double-click launchers and a README for these runs. It also runs the benchmark on every push.
+
+**GitHub Windows machine, in detail:** drawing all 300 cards takes 2.7 ms of a 16.7 ms frame; all 300
+thumbnails are ready 1.8 s after opening; an edited card shows its change after 18 ms typically, 34 ms
+at worst.
+
+### Findings so far
+1. **Cached thumbnails at several resolutions make movement independent of card complexity.** Drawing
+   300 cards from images costs ~3 ms per frame even without a graphics card. See ADR 0009.
+2. **Route A text layout works on background threads** (hundreds of layouts across worker threads, no
+   errors), so the chosen text route does not tie layout to the UI thread.
+3. **Edits must jump the queue.** Without priority, an edited card waited behind every newly visible
+   thumbnail during fast movement; with it, the change shows within 2–3 frames.
+4. **Background work scheduling is easy to get subtly wrong.** The first version could lose a request
+   when two workers raced for it, leaving cards blank until the next wake-up. Production code uses a proper
+   work queue, and its tests cover this.
+5. **Memory:** about 430 MB of thumbnails after the zoom-heavy run. Production needs a budget suited to
+   the machine, and should count graphics-card memory too.
+6. **Window size matters for software drawing.** The CI window is small, so the lead's full-screen runs
+   are the real test.
+
+### Not covered yet
+Drawing card vectors directly at very high zoom; selection, hover and handles on top of the grid;
+grids larger than 300 cards; macOS (the app runs there, but it has not been measured).
