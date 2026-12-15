@@ -81,11 +81,17 @@ jobs:
       - name: Run the benchmark (software drawing; GitHub's machines have no graphics card)
         shell: pwsh
         run: |
+          $out = "$PWD/spikes/out/canvas"
           $p = Start-Process -FilePath publish/HammockCanvasBenchmark/HammockCanvasBenchmark.exe `
-            -ArgumentList '--render','software','--label','"github windows, software"','--exit','--out',"$PWD/spikes/out/canvas" `
-            -Wait -PassThru
-          Get-Content spikes/out/canvas/*.md | Add-Content $env:GITHUB_STEP_SUMMARY
-          Get-Content spikes/out/canvas/*.md
+            -ArgumentList '--render','software','--label','"github windows, software"','--exit','--out',$out -PassThru
+          # The run takes about a minute; the app has its own 30-second stall watchdog as well.
+          $finished = $p.WaitForExit(360000)
+          if (-not $finished) { Stop-Process -Id $p.Id -Force; Write-Host "::error::Benchmark did not finish within 6 minutes" }
+          Write-Host "--- progress log ---"
+          Get-Content "$out/last-run-log.txt" -ErrorAction SilentlyContinue
+          Get-Content "$out/*.md" -ErrorAction SilentlyContinue | Add-Content $env:GITHUB_STEP_SUMMARY
+          Get-Content "$out/*.md" -ErrorAction SilentlyContinue
+          if (-not $finished) { exit 1 }
           exit $p.ExitCode
 
       - name: Upload report

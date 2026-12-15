@@ -10,6 +10,7 @@ using Avalonia.Threading;
 namespace Hammock.Spikes.Canvas;
 
 /// <summary>Runs the scripted benchmark: prepare thumbnails, settle, play each phase, report.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "The watchdog is disposed when the run finishes or the window closes.")]
 public sealed class BenchWindow : Window
 {
     private readonly BenchOptions _options;
@@ -26,6 +27,12 @@ public sealed class BenchWindow : Window
     private int _edits;
     private double _firstGridMs;
     private long _lastStatus;
+    private long _lastFrame = Stopwatch.GetTimestamp();
+    private readonly Timer _watchdog;
+    private int _finished;
+
+    /// <summary>No frame for this long means the run is stuck: report what we have and quit.</summary>
+    private static readonly TimeSpan StallLimit = TimeSpan.FromSeconds(30);
 
     public BenchWindow(BenchOptions options, ThumbnailCache cache)
     {
@@ -54,13 +61,49 @@ public sealed class BenchWindow : Window
             },
         };
         _editTimer.Tick += (_, _) => Edit();
-        Opened += (_, _) => RequestAnimationFrame(OnFrame);
+        Opened += (_, _) =>
+        {
+            RunLog.Write($"Window opened: {Bounds.Width:0} x {Bounds.Height:0} at {RenderScaling * 100:0}% scaling");
+            RequestAnimationFrame(OnFrame);
+        };
+        Dispatcher.UIThread.UnhandledException += (_, e) => RunLog.Write($"CRASH on UI thread: {e.Exception}");
+        _watchdog = new Timer(_ => Watch(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+        Closed += (_, _) =>
+        {
+            Volatile.Write(ref _finished, 1);
+            _watchdog.Dispose();
+            RunLog.Write("Window closed");
+        };
+    }
+
+    // Runs on a timer thread, independent of the UI and render threads.
+    private void Watch()
+    {
+        var quiet = Stopwatch.GetElapsedTime(Volatile.Read(ref _lastFrame));
+        if (quiet < StallLimit || Volatile.Read(ref _finished) != 0)
+        {
+            return;
+        }
+
+        _watchdog.Dispose();
+        RunLog.Write($"STALLED: no frame for {quiet.TotalSeconds:0} s (stage {_stage}, phase {_phase + 1}). Frames recorded: {_log.Snapshot().Count}. Saving a partial report and quitting.");
+        try
+        {
+            WriteReport(partial: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            RunLog.Write($"Could not save the partial report: {e.Message}");
+        }
+
+        Environment.Exit(3);
     }
 
     public int ExitCode { get; private set; }
 
     private void OnFrame(TimeSpan _)
     {
+        Volatile.Write(ref _lastFrame, Stopwatch.GetTimestamp());
         var size = _canvas.Bounds.Size;
         switch (_stage)
         {
@@ -70,6 +113,7 @@ public sealed class BenchWindow : Window
                 _cache.Prefetch(ThumbnailCache.TierFor(CardCanvas.Card.Width * _canvas.Camera.Zoom * RenderScaling));
                 _clock = Stopwatch.StartNew();
                 _stage = "preparing";
+                RunLog.Write($"First frame; preparing thumbnails for a {size.Width:0} x {size.Height:0} canvas");
                 break;
             case "preparing":
                 Status($"Preparing {_cache.Count} card thumbnails…");
@@ -78,6 +122,7 @@ public sealed class BenchWindow : Window
                     _firstGridMs = _clock.Elapsed.TotalMilliseconds;
                     _clock.Restart();
                     _stage = "settling";
+                    RunLog.Write($"Thumbnails ready after {_firstGridMs:0} ms");
                 }
 
                 break;
@@ -85,6 +130,7 @@ public sealed class BenchWindow : Window
                 _clock.Restart();
                 _editTimer.Start();
                 _stage = "running";
+                RunLog.Write($"Phase 1: {_phases[0].Name}");
                 break;
             case "running":
                 var phase = _phases[_phase];
@@ -101,6 +147,7 @@ public sealed class BenchWindow : Window
 
                     phase = _phases[_phase];
                     t = 0;
+                    RunLog.Write($"Phase {_phase + 1}: {phase.Name}");
                 }
 
                 _canvas.Phase = _phase;
@@ -128,25 +175,15 @@ public sealed class BenchWindow : Window
 
     private void Finish()
     {
+        Volatile.Write(ref _finished, 1);
+        _watchdog.Dispose();
         _editTimer.Stop();
         _canvas.Phase = -1;
         _stage = "done";
-        var frames = _log.Snapshot();
-        var stats = Report.Analyse(frames, _phases);
-        var scale = _canvas.PixelScale;
-        var markdown = Report.Markdown(_options, MachineInfo.Detect(), stats, _cache, _firstGridMs, _edits,
-            _canvas.Bounds.Width * scale, _canvas.Bounds.Height * scale, scale, _canvas.GpuAccelerated);
-
-        var dir = _options.OutDir ?? Path.Combine(AppContext.BaseDirectory, "results");
-        Directory.CreateDirectory(dir);
-        var name = $"canvas-{Slug(_options.Label.Length > 0 ? _options.Label : _options.Render.ToString())}-{DateTime.Now:yyyyMMdd-HHmmss}";
-        var reportPath = Path.Combine(dir, name + ".md");
-        File.WriteAllText(reportPath, markdown);
-        File.WriteAllText(Path.Combine(dir, name + "-frames.csv"), FramesCsv(frames));
-        Console.WriteLine(markdown);
-
+        RunLog.Write("All phases done; writing the report");
+        var (reportPath, stats) = WriteReport(partial: false);
         var passed = Report.Passed(stats);
-        ExitCode = _cache.WorkerError is not null || frames.Count == 0 ? 1 : 0;
+        ExitCode = _cache.WorkerError is not null || stats.Sum(x => x.Frames) == 0 ? 1 : 0;
         var summary = new StringBuilder();
         summary.AppendLine(passed ? "SMOOTH" : "NOT SMOOTH");
         foreach (var s in stats)
@@ -160,10 +197,34 @@ public sealed class BenchWindow : Window
         _status.FontSize = 20;
         _status.Text = summary.ToString();
         _canvas.InvalidateVisual();
+        RunLog.Write($"Report saved: {reportPath}");
         if (_options.Exit)
         {
+            RunLog.Write("Closing the window");
             Close();
         }
+    }
+
+    private (string Path, IReadOnlyList<Report.PhaseStats> Stats) WriteReport(bool partial)
+    {
+        var frames = _log.Snapshot();
+        var stats = Report.Analyse(frames, _phases);
+        var scale = _canvas.PixelScale;
+        var markdown = Report.Markdown(_options, MachineInfo.Detect(), stats, _cache, _firstGridMs, _edits,
+            _canvas.Bounds.Width * scale, _canvas.Bounds.Height * scale, scale, _canvas.GpuAccelerated);
+        if (partial)
+        {
+            markdown = $"**INCOMPLETE RUN:** the window stopped receiving frames during stage \"{_stage}\", phase {_phase + 1}. See last-run-log.txt.\n\n" + markdown;
+        }
+
+        var dir = _options.ResultsDir;
+        Directory.CreateDirectory(dir);
+        var name = $"canvas-{Slug(_options.Label.Length > 0 ? _options.Label : _options.Render.ToString())}-{DateTime.Now:yyyyMMdd-HHmmss}{(partial ? "-incomplete" : "")}";
+        var reportPath = Path.Combine(dir, name + ".md");
+        File.WriteAllText(reportPath, markdown);
+        File.WriteAllText(Path.Combine(dir, name + "-frames.csv"), FramesCsv(frames));
+        Console.WriteLine(markdown);
+        return (reportPath, stats);
     }
 
     private void Status(string text)

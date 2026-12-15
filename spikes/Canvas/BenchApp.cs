@@ -44,14 +44,17 @@ public sealed class BenchApp(BenchOptions options, FontLibrary fonts, string ass
         _ = route(); // set up Route A's fonts on the UI thread before the workers start
         _cache = new ThumbnailCache(cards, _symbols, route, context, c => _art[Math.Abs(c.Number.GetHashCode(StringComparison.Ordinal)) % _art.Count], workers, 768L * 1024 * 1024);
 
+        RunLog.Write($"Thumbnail workers started: {workers}");
         var window = new BenchWindow(options, _cache);
         desktop.MainWindow = window;
         desktop.Exit += (_, e) =>
         {
             e.ApplicationExitCode = window.ExitCode;
+            RunLog.Write("Shutting down: stopping thumbnail workers");
             _cache.Dispose();
             _symbols.Dispose();
             _art.ForEach(a => a.Dispose());
+            RunLog.Write("Shut down cleanly");
         };
         base.OnFrameworkInitializationCompleted();
     }

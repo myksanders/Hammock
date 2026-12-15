@@ -15,6 +15,9 @@ internal static class Program
     public static int Main(string[] args)
     {
         var options = BenchOptions.Parse(args);
+        RunLog.Start(Path.Combine(options.ResultsDir, "last-run-log.txt"));
+        RunLog.Write($"Starting: {string.Join(' ', args)}");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => RunLog.Write($"CRASH: {e.ExceptionObject}");
         if (options.Cores > 0)
         {
             LimitProcessors(options.Cores);
@@ -35,6 +38,7 @@ internal static class Program
 
         var code = builder.StartWithClassicDesktopLifetime(args);
         fonts.Dispose();
+        RunLog.Write($"Exited with code {code}");
         return code;
     }
 

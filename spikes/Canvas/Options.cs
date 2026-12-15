@@ -35,6 +35,9 @@ public sealed record BenchOptions
 
     public string? OutDir { get; init; }
 
+    /// <summary>Where reports go: --out, or a "results" folder next to the app.</summary>
+    public string ResultsDir => OutDir ?? Path.Combine(AppContext.BaseDirectory, "results");
+
     public string? Csv { get; init; }
 
     public static BenchOptions Parse(string[] args)
