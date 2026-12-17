@@ -1,7 +1,6 @@
 # 0009. The canvas draws cached multi-resolution thumbnails, rendered in the background
 
-- **Status:** Proposed. Round 1 on the project lead's PC failed and led to the changes below; round 2
-  is pending
+- **Status:** Accepted — round 2 on the project lead's PC judged responsive by the lead (see `spikes/README.md`)
 - **Date:** 2026-12-15
 
 ## Context
@@ -29,3 +28,5 @@ scratch each frame cannot hold 60 fps. Edits must still appear on screen almost 
 - While zooming, cards can briefly appear slightly soft until the sharper image arrives.
 - Thumbnail memory needs a budget that suits the machine; the spike used up to ~430 MB.
 - Background scheduling needs a proper work queue; the spike found that "one wake-up per request" loses work.
+- Remaining hitches happen while zooming, when new image sizes are uploaded mid-frame; a per-frame upload
+  limit is the planned polish.

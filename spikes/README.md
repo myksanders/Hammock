@@ -8,7 +8,7 @@ which is recorded below and in an ADR. Nothing in `spikes/` is shipped.
 | [Text layout](#text-layout-spike) | ✅ Done | [ADR 0003](../docs/adr/0003-compose-text-layout.md): Route A (Avalonia text formatter) |
 | [Print PDF](#print-pdf-spike) (CMYK, PDF/X-4) | ✅ Done — passes Acrobat Preflight PDF/X-4 | [ADR 0007](../docs/adr/0007-own-print-pdf-writer.md): Hammock's own PDF/X-4 writer + LittleCMS |
 | [Document model + undo at scale](#document-model-spike) | ✅ Done | [ADR 0008](../docs/adr/0008-immutable-document-and-undo.md): immutable project tree, undo restores versions |
-| [Canvas performance](#canvas-spike) (300 live thumbnails) | 🟡 Borderline on a GitHub Windows machine with no graphics card; awaiting runs on the lead's PC | [ADR 0009](../docs/adr/0009-canvas-draws-cached-thumbnails.md) (proposed) |
+| [Canvas performance](#canvas-spike) (300 live thumbnails) | ✅ Done — judged good enough by the project lead, watching it run | [ADR 0009](../docs/adr/0009-canvas-draws-cached-thumbnails.md): cached multi-resolution thumbnails |
 
 ## Running a spike
 
@@ -193,9 +193,10 @@ Since no mid-range laptop is to hand, the same test is run in steps from easy to
 
 | Where | Drawing | Result |
 |---|---|---|
-| Lead's PC (Core Ultra 7 270K, RTX 5070), 4K at 150% | graphics card | ❌ round 1: 27–68% stutters per phase, 31–46 fps. Round 2 ⏳ |
-| Lead's PC, 4K | "integrated graphics" (switch unconfirmed) | ❌ round 1: 17–90% stutters; results match the RTX run, so the switch may not have applied. Round 2 (laptop-sized window) ⏳ |
-| Lead's PC, 4K | software only, 4 threads | ❌ round 1: ~30 fps throughout. Round 2 (laptop-sized window) ⏳ |
+| Lead's PC (Core Ultra 7 270K, RTX 5070 Ti), 4K | graphics card | Round 1: 27–68% stutters per phase. **Round 2: ~59 fps, 1.7% stutters overall** (0–6% per phase) |
+| Lead's PC, 4K, old 28 MB graphics memory setting | graphics card | Round 2 check: 53% stutters in the overview (0.2% with the fix) — **cause confirmed** |
+| Lead's PC, 2854 × 1448 window | graphics card (the integrated-graphics switch did not apply) | Round 2: ~59 fps, 1.1% stutters overall |
+| Lead's PC, 2854 × 1448 window | software only, 4 threads | Round 2: 48–58 fps, 11% stutters (beyond the target: no laptop draws without graphics) |
 | GitHub Windows machine (CI), 4 threads, no graphics card, 1024 × 697 window | software only | 🟡 Varies: one run smooth (0.4% stutters), a later one not (2.0%). ~62 fps either way |
 | This Linux container, 2 threads, virtual display 1440 × 756 | software only | ✅ Smooth: 61 fps, 0.1% stutters |
 
@@ -250,5 +251,23 @@ Also: the report now names the graphics chip (to check the integrated-graphics s
 **Software drawing at 4K is out of scope:** even showing only small images, the processor must fill 8 million
 pixels per frame (~18 fps in the container). No laptop draws a 4K screen without graphics.
 
-### Not covered yet selection, hover and handles on top of the grid;
+### Round 2 on the lead's PC, and the verdict
+- **The graphics memory setting was the main cause.** Same PC, same run: Avalonia's 28 MB default gives 53%
+  stutters in the overview; 512 MB gives 0.2%.
+- **No card was ever blank**, and edits showed within ~20–30 ms typically, 58 ms at worst.
+- **The remaining hitches are while zooming** (zoom-in 6%, fast zoom 3.4% on the RTX run), when new
+  thumbnail sizes are uploaded to the graphics card mid-frame (draw time 99th percentile 14–26 ms). A
+  per-frame upload limit should smooth this; it is a polish item for the production canvas, not a risk.
+- **Two test-harness shortcomings, not app problems:** the integrated-graphics switch did not take effect
+  (ANGLE still chose the RTX), and the "laptop-sized" 1920 × 1080 window opened at 2854 × 1448 at 200%
+  display scaling (setting the size on open was ignored). Neither changes the verdict.
+
+**Verdict (project lead, 2026-12-16):** having watched all four runs, the lead judged the responsiveness
+good: cards loaded and stayed loaded, and the few hitches still "made sense" as motion. Buttery smooth is the
+goal, but designing around an extreme case would be too narrow. The 1%-stutter bar was Claude's own, stricter
+than the roadmap's "smoothly"; from here, **smoothness is judged by the lead watching the app on
+representative hardware**, and the benchmark numbers are kept to track regressions and improvements.
+
+### Not covered yet
+Selection, hover and handles on top of the grid; a per-frame limit on uploads to the graphics card;
 grids larger than 300 cards; macOS (the app runs there, but it has not been measured).
