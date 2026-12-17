@@ -1,6 +1,6 @@
 # Phase 1 plan — Foundation
 
-> Status: **draft for the project lead's review**, 2026-12-17. Builds on Phase 0 (`spikes/README.md`, ADRs 0001–0009).
+> Status: **agreed**, 2026-12-17; decisions A–D below were made by the project lead. Builds on Phase 0 (`spikes/README.md`, ADRs 0001–0009).
 
 ## Goal
 The first real Hammock: a desktop app that holds a game's card data properly. No card rendering
@@ -75,7 +75,7 @@ referenced by production code.
 - A format version in every file, with a migration framework from day one: a test project in format
   "v0" must open as v1.
 - **Saving is atomic:** write to a temporary file, then swap it in. A crash mid-save never corrupts a project.
-- **When it saves:** see decision A below.
+- **When it saves:** autosave, a moment after each change (decision A).
 - Tests:
   - load → save → byte-identical files;
   - a corrupted or newer-version file gives a clear message, never a crash.
@@ -100,7 +100,7 @@ referenced by production code.
   - rows to skip (blank rows, test rows);
   - whitespace trimming;
   - choice-variant merging.
-- **Re-importing updates, it does not duplicate.** Matching (decision B below):
+- **Re-importing updates, it does not duplicate.** Matching (decision B):
   - by a `Hammock ID` column if the CSV has one (Hammock adds it on export);
   - otherwise by a column the lead picks, defaulting to the card name.
 
@@ -122,7 +122,7 @@ referenced by production code.
   (12.3.4) declares no licence, so it is excluded until that is clear (ADR 0004: permissive licences only).
 - Keyboard first: arrow keys, Enter to edit, Ctrl+Z / Ctrl+Y, Ctrl+F for filter.
 - The UI layer stays thin: every action is a command in `Hammock.Services`/`Hammock.Model`, tested without the UI.
-- **Look and feel:** see decision C below.
+- **Look and feel:** a plain standard layout first, for the lead to redesign (decision C).
 
 ### 8. Snapshots and history
 - Embedded git through LibGit2Sharp (MIT). The project folder is a git repository; the lead never sees git.
@@ -139,31 +139,21 @@ referenced by production code.
   CI with Avalonia's headless mode.
 - The lead runs the same steps on their real CSV with a CI-built app, and judges it.
 
-## Decisions for the lead
-These change what gets built. Everything else uses the defaults above.
-
-- **A. When does Hammock save?**
-  - **Recommended:** autosave continuously, like Figma or Google Sheets, so there's no Save button and
-    no lost work. Snapshots are the deliberate checkpoints.
-  - Alternative: classic Save (Ctrl+S), with a "you have unsaved changes" prompt.
-- **B. Matching cards on re-import.** Your sheet's `#` restarts in each deck, so it can't identify a card.
-  - **Recommended:** match by card name the first time, then by the `Hammock ID` column. Hammock adds
-    that column when you export; paste it into your sheet once.
-- **C. Look and feel.** Phase 1 is the first real UI.
-  - **Recommended:** I build a plain, standard layout first (set list | grid | detail panel, light and dark
-    themes following the system), and you redesign it once you can click around.
-  - Alternative: you sketch the layout first.
-- **D. Is "DeckName" a set, or a field?**
-  - In Hammock a *set* is a release or expansion; a *field* describes a card.
-  - Recon, Support, Sniper and General look like classes, so the default is a **choice field**, with all
-    113 cards in one set.
+## Decisions by the lead (2026-12-17)
+- **A. Saving: autosave.** Every change is saved within moments; there is no Save button. Snapshots are
+  the deliberate checkpoints. Undo history lasts for the session.
+- **B. Re-import matching:** by card name the first time, then by the `Hammock ID` column. Hammock's CSV
+  export adds that column, to be pasted into the sheet once.
+- **C. Layout:** Claude builds a plain standard layout first (set list | card grid | detail panel, light and
+  dark themes following the system); the lead redesigns it once it can be used.
+- **D. DeckName is a choice field.** All 113 cards sit in one set.
 
 ## Decisions Claude will record as ADRs
 - 0010 Layered projects; Persistence above the model (corrects architecture §2).
 - 0011 `Length` type: points in a `double`, physical units only.
 - 0012 Project format v1 and migrations.
 - 0013 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
-- 0014 Saving model (after decision A).
+- 0014 Autosave; snapshots as the deliberate checkpoints (decision A).
 
 ## Risks and how they're handled
 | Risk | Handling |
