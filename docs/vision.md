@@ -139,7 +139,7 @@ Because the schema is typed, analytics are generic: there's no hard-coded "rarit
   conflict resolution per field; role-based workspaces.
 
 ### 5.10 Output
-- MVP: **print PDF** — PDF/X-4, CMYK via ICC profile, text as live fonts or outlines (choice),
+- MVP: **print PDF** — PDF/X-4 (native) and PDF/X-1a (transparency flattened, for printers that require it), CMYK via ICC profile, text as live fonts or outlines (choice),
   bleed, crop marks, single-card or imposed sheets (n-up with gutters), any card size.
 - MVP: PNG per card at any DPI.
 - Later: Tabletop Simulator deck sheets; print-and-play presets (Letter/A4 home printing); printer presets library.
@@ -166,6 +166,18 @@ art at print size, content outside safe zone, out-of-gamut colours, unused symbo
 - The app UI is localizable from day one (all strings in resource tables).
 - Card data: fields can be marked *translatable*; each card then stores one value per language,
   and output can be generated per language. Templates must cope with longer text (fitting, preflight).
+
+## 5.14 Lessons from real card data
+Profiling a real 113-card set shaped these requirements:
+- **Card cross-references**: cards name other cards in quotes. Hammock links them, flags broken ones
+  (case and punctuation differences included) and updates them when a card is renamed.
+- **Design placeholders**: values such as `(x)` are written many inconsistent ways. Hammock recognises them,
+  highlights them while designing, and preflight counts the ones still unresolved.
+- **Typed fields prevent drift**: free-text columns accumulate variants (`Special`/`special`, `Modifier`/`Modfier`).
+  Choice fields stop this; CSV import offers to merge variants.
+- **Import preview**: real sheets contain test rows, blank separator rows and stray whitespace; import lets
+  the designer choose rows to skip and trims automatically.
+- **Flavour + attribution** is a common two-field pattern that a template lays out as one block.
 
 ## 6. Explicit non-goals (for now)
 - Raster painting/retouching (that stays in Photoshop/Krita).

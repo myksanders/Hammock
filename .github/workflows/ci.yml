@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  build:
+    name: Build and run spikes (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Fetch large fonts
+        shell: bash
+        run: spikes/assets/fonts/fetch-fonts.sh
+
+      - name: Build
+        run: dotnet build Hammock.slnx --configuration Release
+
+      - name: Run text-layout spike on the sample cards
+        run: dotnet run --project spikes/TextLayout --configuration Release --no-build -- --route both
+
+      - name: Upload rendered cards
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-spike-${{ matrix.os }}
+          path: spikes/out/
+
+  document-model-spike:
+    name: Document model spike (1,000 cards, 10,000 edits, undo all)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Run random edits, undo all, redo all
+        run: dotnet run --project spikes/DocumentModel --configuration Release
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-model-spike
+          path: spikes/out/document-model/
+
+  canvas-spike:
+    name: Canvas benchmark (Windows, no graphics card) and download package
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Fetch large fonts
+        shell: bash
+        run: spikes/assets/fonts/fetch-fonts.sh
+
+      - name: Build the ready-to-run Windows package
+        run: dotnet publish spikes/Canvas --configuration Release --runtime win-x64 --self-contained --output publish/HammockCanvasBenchmark
+
+      - name: Run the benchmark (software drawing; GitHub's machines have no graphics card)
+        shell: pwsh
+        run: |
+          $out = "$PWD/spikes/out/canvas"
+          $p = Start-Process -FilePath publish/HammockCanvasBenchmark/HammockCanvasBenchmark.exe `
+            -ArgumentList '--render','software','--label','"github windows, software"','--exit','--out',$out -PassThru
+          # The run takes about a minute; the app has its own 30-second stall watchdog as well.
+          $finished = $p.WaitForExit(360000)
+          if (-not $finished) { Stop-Process -Id $p.Id -Force; Write-Host "::error::Benchmark did not finish within 6 minutes" }
+          Write-Host "--- progress log ---"
+          Get-Content "$out/last-run-log.txt" -ErrorAction SilentlyContinue
+          Get-Content "$out/*.md" -ErrorAction SilentlyContinue | Add-Content $env:GITHUB_STEP_SUMMARY
+          Get-Content "$out/*.md" -ErrorAction SilentlyContinue
+          if (-not $finished) { exit 1 }
+          exit $p.ExitCode
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canvas-spike-report
+          path: spikes/out/canvas/
+
+      - name: Upload the benchmark for running on your own PC
+        uses: actions/upload-artifact@v4
+        with:
+          name: HammockCanvasBenchmark-windows
+          path: publish/HammockCanvasBenchmark/
+
+  print-spike:
+    name: Print PDF spike (Linux, with plate checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install LittleCMS, Ghostscript, colour profiles and Pillow
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q liblcms2-2 ghostscript colord-data python3-pil
+
+      - name: Fetch large fonts
+        run: spikes/assets/fonts/fetch-fonts.sh
+
+      - name: Build and write print PDFs from the sample cards
+        run: dotnet run --project spikes/PrintPdf --configuration Release
+
+      - name: Separate plates and check them
+        run: python3 -I spikes/PrintPdf/verify/plates.py spikes/out/print/single-card.pdf spikes/out/print/plates
+
+      - name: Upload print PDFs, plates and soft proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: print-spike
+          path: spikes/out/print/

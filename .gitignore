@@ -1,6 +1,7 @@
 # Private data — never commit
 private/
 *.csv
+!spikes/assets/sample-cards.csv
 
 # .NET build output
 bin/
@@ -16,3 +17,7 @@ TestResults/
 # OS
 .DS_Store
 Thumbs.db
+
+# Spike outputs (may contain private card text) and large fonts
+spikes/out/
+spikes/assets/fonts/NotoSerifJP-*.ttf

@@ -8,6 +8,10 @@ Copy [0000-template.md](0000-template.md) to add one.
 |---|---|---|
 | [0001](0001-record-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-desktop-stack.md) | C# / .NET 10, Avalonia, SkiaSharp | Accepted |
-| [0003](0003-compose-text-layout.md) | Compose text layout from proven parts | Proposed — settled by Phase 0 spike |
+| [0003](0003-compose-text-layout.md) | Compose text layout from proven parts (Avalonia's formatter) | Accepted |
 | [0004](0004-free-with-donations.md) | Free with donations; permissive dependencies only | Accepted (licence TBD) |
 | [0005](0005-rectangular-cards-first.md) | Rectangular cards only, until the core is excellent | Accepted |
+| [0006](0006-one-skiasharp-version.md) | One SkiaSharp version, set by Avalonia | Accepted |
+| [0007](0007-own-print-pdf-writer.md) | Own PDF/X-4 writer + LittleCMS colour management | Accepted (passes Acrobat PDF/X-4 Preflight) |
+| [0008](0008-immutable-document-and-undo.md) | Immutable project tree; undo restores earlier versions | Accepted |
+| [0009](0009-canvas-draws-cached-thumbnails.md) | Canvas draws cached multi-resolution thumbnails, rendered in the background | Accepted |
