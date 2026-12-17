@@ -118,8 +118,8 @@ referenced by production code.
   - a schema editor;
   - an undo/redo menu with labels;
   - recent projects.
-- Grid control: Avalonia's DataGrid (MIT), unless it proves too limited. TreeDataGrid has moved to a
-  paid licence and is excluded by ADR 0004.
+- Grid control: Avalonia's DataGrid (MIT), unless it proves too limited. TreeDataGrid's current package
+  (12.3.4) declares no licence, so it is excluded until that is clear (ADR 0004: permissive licences only).
 - Keyboard first: arrow keys, Enter to edit, Ctrl+Z / Ctrl+Y, Ctrl+F for filter.
 - The UI layer stays thin: every action is a command in `Hammock.Services`/`Hammock.Model`, tested without the UI.
 - **Look and feel:** see decision C below.
