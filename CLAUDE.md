@@ -29,7 +29,12 @@ Set `AVALONIA_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` where
 ## Conventions
 - User-visible text goes in `src/Hammock.App/Resources/Strings.resx`, never in `.axaml` or `.cs` (a test checks).
 - Test names read as sentences: `Undo_restores_the_previous_version`.
-- Each change is a small pull request whose description says what the lead should check.
+- Work moves step by step on a branch; Claude opens and merges pull requests at natural milestones (not
+  every step), once CI passes on every platform. Each description says what changed and what the lead can
+  check or try.
+- The lead does not review code: tests, analyzers and the architecture tests are the review. Claude works
+  on until a decision is genuinely the lead's (product behaviour, look and feel, priorities, anything
+  hard to reverse), and asks then.
 
 ## The project lead
 A graphic designer (Adobe, 2D/3D/motion) with some IT, Python, bash and SQL background, new to git.
