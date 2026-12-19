@@ -1,0 +1,103 @@
+using System.Collections.Immutable;
+using Hammock.Model;
+using Hammock.Model.Editing;
+
+namespace Hammock.Services.Snapshots;
+
+/// <summary>A field or set that was renamed.</summary>
+public sealed record Rename(string From, string To);
+
+/// <summary>
+/// What changed between two versions of a project, in the terms a person thinks in: cards added, edited and
+/// removed; fields and sets by name. The app turns it into words, e.g. a snapshot's suggested message.
+/// </summary>
+public sealed record ChangeSummary(
+    int CardsAdded,
+    int CardsEdited,
+    int CardsRemoved,
+    ImmutableArray<string> FieldsAdded,
+    ImmutableArray<string> FieldsRemoved,
+    ImmutableArray<Rename> FieldsRenamed,
+    ImmutableArray<string> FieldsOtherwiseChanged,
+    bool FieldsReordered,
+    ImmutableArray<string> SetsAdded,
+    ImmutableArray<string> SetsRemoved,
+    ImmutableArray<Rename> SetsRenamed,
+    ImmutableArray<string> SetsOtherwiseChanged,
+    Rename? ProjectRenamed)
+{
+    public bool IsEmpty =>
+        CardsAdded + CardsEdited + CardsRemoved == 0 && FieldsAdded.IsEmpty && FieldsRemoved.IsEmpty && FieldsRenamed.IsEmpty
+        && FieldsOtherwiseChanged.IsEmpty && !FieldsReordered && SetsAdded.IsEmpty && SetsRemoved.IsEmpty && SetsRenamed.IsEmpty
+        && SetsOtherwiseChanged.IsEmpty && ProjectRenamed is null;
+
+    /// <summary>
+    /// Summarizes the difference between <paramref name="before"/> and <paramref name="after"/>. Cards that only
+    /// lost a value because its field was removed count under the field, not as edited cards.
+    /// </summary>
+    public static ChangeSummary Between(Project before, Project after)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        var changes = ChangeSet.Compare(before, after);
+        var removedFields = changes.Fields.Removed.ToHashSet();
+        var edited = changes.Cards.Changed.Count(id => !OnlyLostRemovedFields(before.Cards[id], after.Cards[id], removedFields));
+
+        List<Rename> fieldRenames = [], setRenames = [];
+        List<string> fieldOther = [], setOther = [];
+        foreach (var id in changes.Fields.Changed)
+        {
+            var (b, a) = (before.Schema.Find(id)!, after.Schema.Find(id)!);
+            if (b.Name != a.Name)
+            {
+                fieldRenames.Add(new Rename(b.Name, a.Name));
+            }
+
+            if (b.Type != a.Type || !b.Choices.SequenceEqual(a.Choices))
+            {
+                fieldOther.Add(a.Name);
+            }
+        }
+
+        foreach (var id in changes.Sets.Changed)
+        {
+            var (b, a) = (before.FindSet(id)!, after.FindSet(id)!);
+            if (b.Name != a.Name)
+            {
+                setRenames.Add(new Rename(b.Name, a.Name));
+            }
+
+            if (b.CardSize != a.CardSize)
+            {
+                setOther.Add(a.Name);
+            }
+        }
+
+        return new ChangeSummary(
+            changes.Cards.Added.Length,
+            edited,
+            changes.Cards.Removed.Length,
+            [.. Ordered(after.Schema.Fields, changes.Fields.Added, f => f.Id, f => f.Name)],
+            [.. Ordered(before.Schema.Fields, changes.Fields.Removed, f => f.Id, f => f.Name)],
+            [.. fieldRenames],
+            [.. fieldOther],
+            changes.FieldOrderChanged,
+            [.. Ordered(after.Sets, changes.Sets.Added, s => s.Id, s => s.Name)],
+            [.. Ordered(before.Sets, changes.Sets.Removed, s => s.Id, s => s.Name)],
+            [.. setRenames],
+            [.. setOther],
+            before.Name != after.Name ? new Rename(before.Name, after.Name) : null);
+    }
+
+    private static bool OnlyLostRemovedFields(Card before, Card after, HashSet<FieldId> removed) =>
+        before.Set == after.Set
+        && after.Values.All(kv => before.Values.TryGetValue(kv.Key, out var v) && v.Equals(kv.Value))
+        && before.Values.Keys.Where(k => !after.Values.ContainsKey(k)).All(removed.Contains);
+
+    // Names in the order they appear in the project, not in ID order.
+    private static IEnumerable<string> Ordered<T, TId>(IEnumerable<T> items, ImmutableArray<TId> ids, Func<T, TId> id, Func<T, string> name)
+    {
+        var wanted = ids.ToHashSet();
+        return items.Where(i => wanted.Contains(id(i))).Select(name);
+    }
+}

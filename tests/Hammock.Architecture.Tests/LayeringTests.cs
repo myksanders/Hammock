@@ -32,7 +32,7 @@ public sealed class LayeringTests
     {
         ["Hammock.Model"] = [],
         ["Hammock.Persistence"] = [],
-        ["Hammock.Services"] = [],
+        ["Hammock.Services"] = ["LibGit2Sharp"],
         ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm"],
     };
 

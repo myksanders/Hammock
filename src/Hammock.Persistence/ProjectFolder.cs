@@ -45,7 +45,7 @@ public sealed class ProjectFolder
 
         Directory.CreateDirectory(path);
         var files = ProjectWriter.AllFiles(project);
-        files[ProjectFormat.GitIgnoreFile] = "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
+        files[ProjectFormat.GitIgnoreFile] = ProjectFormat.GitIgnoreContent();
         AtomicCommit.Commit(path, files, []);
         return new ProjectFolder(path, project, ProjectFormat.CurrentVersion);
     }

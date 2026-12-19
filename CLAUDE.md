@@ -30,6 +30,9 @@ Set `AVALONIA_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` where
 - User-visible text goes in `src/Hammock.App/Resources/Strings.resx`, never in `.axaml` or `.cs` (a test checks).
   Lower layers hold keys, not text: undo labels are `EditLabels` keys shown via `Edit_<key>` resources.
 - Test names read as sentences: `Undo_restores_the_previous_version`.
+- A document or project session belongs to one thread (the UI thread). Tests that `await` while using one
+  run inside `UiThread.Run` (`tests/Shared`) or as `[AvaloniaFact]`; otherwise they pass or fail by timing.
+- Licences that must ship with the app live in `licenses/` and are copied next to it.
 - Work moves step by step on a branch; Claude opens and merges pull requests at natural milestones (not
   every step), once CI passes on every platform. Each description says what changed and what the lead can
   check or try.

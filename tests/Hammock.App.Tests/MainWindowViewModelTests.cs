@@ -185,4 +185,8 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
     [AvaloniaFact]
     public void Settings_live_at_a_full_path_even_on_a_fresh_system() =>
         Assert.True(Path.IsPathFullyQualified(App.SettingsFile("recent-projects.json")));
+
+    [AvaloniaFact]
+    public void The_libgit2_licence_ships_next_to_the_app() =>
+        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "licenses", "libgit2.txt")));
 }
