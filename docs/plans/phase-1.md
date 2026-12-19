@@ -70,7 +70,9 @@ referenced by production code.
   its snapshots, not the undo history (like Photoshop and Illustrator).
 - Tests: property tests (random edits, undo all → identical) ported from the spike and run in CI.
 
-### 4. Project format v1
+### 4. Project format v1 ✅
+- Built in `src/Hammock.Persistence` (`ProjectFolder`, `ProjectReader`, `ProjectWriter`, `AtomicCommit`) and
+  `src/Hammock.Services/Autosaver.cs`. Sets live in `project.json` rather than a `sets/` folder (ADR 0012).
 - A folder per project, as in architecture §8:
   - `project.json`, `schema.json`, `sets/…`, and `cards/<id>.json` (one file per card);
   - stable key order and formatting, so snapshots show clean, readable changes.
@@ -82,7 +84,7 @@ referenced by production code.
 - Tests:
   - load → save → byte-identical files;
   - a corrupted or newer-version file gives a clear message, never a crash.
-- (ADR 0012, project format v1.)
+- (ADR 0012, project format v1; ADR 0013, autosave.)
 
 ### 5. Schema, sets and cards
 - Field types for Phase 1: text, multi-line text, number, choice, multi-choice, yes/no.
@@ -134,7 +136,7 @@ referenced by production code.
 - **Restore a snapshot:** it becomes an ordinary, undoable edit of the current project. History is never
   rewritten, so restoring can't lose work.
 - `.hammock/` (caches) is excluded from snapshots.
-- **Open question for Phase 2:** git LFS for large art files. libgit2 has no LFS support; ADR 0013 records
+- **Open question for Phase 2:** git LFS for large art files. libgit2 has no LFS support; ADR 0014 records
   the choice of LibGit2Sharp and this follow-up.
 
 ### 9. Phase 1 exit demo
@@ -155,8 +157,8 @@ referenced by production code.
 - 0010 Layered projects; Persistence above the model (corrects architecture §2).
 - 0011 `Length` type: whole EMUs, physical units only.
 - 0012 Project format v1 and migrations.
-- 0013 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
-- 0014 Autosave; snapshots as the deliberate checkpoints (decision A).
+- 0013 Autosave; snapshots as the deliberate checkpoints (decision A).
+- 0014 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
 
 ## Risks and how they're handled
 | Risk | Handling |

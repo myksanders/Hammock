@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Persistence/Hammock.Persistence.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Hammock.Model.Tests/Editing/Sample.cs" Link="Shared/Sample.cs" />
+    <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />
+    <None Include="TestData/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

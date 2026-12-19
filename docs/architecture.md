@@ -178,10 +178,8 @@ A project is a folder (and a git repository). Everything is human-readable JSON 
 
 ```
 MyGame/
-  project.json            # format version, name, default settings
+  project.json            # format version, name, sets in order
   schema.json             # field definitions
-  sets/
-    core-set/set.json
   cards/
     01HX…QZ.json          # one file per card, named by stable ID → clean git diffs
   templates/
@@ -198,6 +196,7 @@ MyGame/
 
 - A loader per format version + explicit migrations; old projects always open.
 - JSON is written with stable key order and formatting so diffs are minimal.
+- Saves are incremental and atomic (journalled); the details are in ADR 0012. Saving is automatic (ADR 0013).
 
 ## 9. Versioning, explained for a git newcomer
 

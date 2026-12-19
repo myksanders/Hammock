@@ -1,0 +1,106 @@
+using Hammock.Model.Tests.Editing;
+using Hammock.Tests.Shared;
+
+namespace Hammock.Persistence.Tests;
+
+public sealed class RoundTripTests
+{
+    [Fact]
+    public void A_saved_project_opens_with_exactly_the_same_content()
+    {
+        using var temp = new TempFolder();
+        var project = Golden.Project();
+
+        ProjectFolder.Create(temp.Sub("game"), project);
+        var opened = ProjectFolder.Open(temp.Sub("game"));
+
+        Assert.Equal(Sample.Fingerprint(project), Sample.Fingerprint(opened.Saved));
+        Assert.Equal(1, opened.OpenedVersion);
+        Assert.False(opened.NeedsUpgrade);
+    }
+
+    [Fact]
+    public void Opening_and_saving_again_writes_byte_identical_files()
+    {
+        using var temp = new TempFolder();
+        ProjectFolder.Create(temp.Sub("a"), Golden.Project());
+
+        ProjectFolder.Create(temp.Sub("b"), ProjectFolder.Open(temp.Sub("a")).Saved);
+
+        Assert.Equal(Snapshot(temp.Sub("a")), Snapshot(temp.Sub("b")));
+    }
+
+    [Fact]
+    public void The_file_format_has_not_changed_by_accident()
+    {
+        // TestData/format-v1 holds the golden project as Hammock 1 wrote it. If this fails, the files Hammock
+        // writes changed: either undo that, or introduce format 2 with a migration (ADR 0012).
+        var expected = Snapshot(Golden.Folder);
+
+        var written = ProjectWriter.AllFiles(Golden.Project());
+
+        Assert.Equal(expected.Keys.Where(k => k != ".gitignore"), written.Keys);
+        foreach (var (path, bytes) in written)
+        {
+            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 1.");
+        }
+    }
+
+    [Fact]
+    public void The_golden_files_open_as_the_golden_project()
+    {
+        using var temp = new TempFolder();
+        CopyFolder(Golden.Folder, temp.Sub("game"));
+
+        var opened = ProjectFolder.Open(temp.Sub("game"));
+
+        Assert.Equal(Sample.Fingerprint(Golden.Project()), Sample.Fingerprint(opened.Saved));
+    }
+
+    [Fact]
+    public void Numbers_keep_the_digits_they_were_written_with()
+    {
+        var text = System.Text.Encoding.UTF8.GetString(ProjectWriter.CardFile(Golden.Project().Cards.Values.First()));
+
+        Assert.Contains(": 1.50", text, StringComparison.Ordinal);
+        Assert.Contains("Ragà", text, StringComparison.Ordinal);
+        Assert.Contains("\\\"Grin\\\"", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("\r", text, StringComparison.Ordinal);
+        Assert.EndsWith("}\n", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_new_project_folder_keeps_working_files_out_of_snapshots()
+    {
+        using var temp = new TempFolder();
+
+        ProjectFolder.Create(temp.Sub("game"), Golden.Project());
+
+        Assert.Contains(".hammock/", File.ReadAllText(Path.Combine(temp.Sub("game"), ".gitignore")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_project_is_only_created_in_an_empty_folder()
+    {
+        using var temp = new TempFolder();
+        File.WriteAllText(temp.Sub("something.txt"), "keep me");
+
+        Assert.Throws<IOException>(() => ProjectFolder.Create(temp.Path, Golden.Project()));
+    }
+
+    internal static SortedDictionary<string, byte[]> Snapshot(string folder) => new(
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Where(f => !Path.GetRelativePath(folder, f).StartsWith(".hammock", StringComparison.Ordinal))
+            .ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes),
+        StringComparer.Ordinal);
+
+    internal static void CopyFolder(string from, string to)
+    {
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
+    }
+}
