@@ -59,8 +59,11 @@ referenced by production code.
 - A `Length` value type, stored as whole EMUs so mm, pt and in convert exactly; created and shown in mm/cm/pt/pc/in.
   This settles open question 4 in architecture §11. Phase 1 needs it for card size per set. (ADR 0011.)
 
-### 3. Document model (production version of the spike)
+### 3. Document model (production version of the spike) ✅
 - Immutable project tree; `Document.Edit(label, …)`; gestures; undo/redo; change notifications.
+- Built in `src/Hammock.Model` (types) and `src/Hammock.Model/Editing` (document, transactions, rules).
+  Every edit is checked against the project's rules before it is accepted (`ProjectValidator`); a refused
+  or failed edit changes nothing. Edits are made on the thread that opened the document; any thread may read.
 - **From the spike's findings:** transactions record what they touched (cards, fields, sets), instead of
   comparing the whole project afterwards.
 - Undo history is per session and unlimited for now. Saving, closing and reopening keeps the project and

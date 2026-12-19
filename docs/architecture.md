@@ -70,8 +70,10 @@ draft of this diagram).
 - Continuous gestures (dragging, slider scrubbing) coalesce into one undo step.
 - Immutable state means the render workers can read a consistent snapshot while the user keeps
   editing — no locks, no half-updated cards.
-- The UI observes document changes through a change-notification layer that diffs old vs new roots
-  and tells view-models exactly what changed.
+- Every edit is checked against the project's rules before it is accepted; a refused edit changes nothing.
+- The UI observes document changes through `Document.Changed`: each edit records the cards, fields and
+  sets it touched, and the published change set lists exactly which of them were added, changed or
+  removed, so view-models update only those (ADR 0008).
 
 ## 5. Template model: scene tree + bindings + graphs
 
