@@ -1,10 +1,30 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Hammock.App.App"
-             RequestedThemeVariant="Default">
-  <!-- "Default" follows the operating system's light or dark setting. -->
+             RequestedThemeVariant="Dark">
+  <!-- Hammock has one look, dark (ADR 0016): the Fluent controls, recoloured by Theme/Palette.axaml. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Hammock/Theme/Palette.axaml" />
+        <ResourceInclude Source="avares://Hammock/Theme/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark"
+                               Accent="#B6F22E"
+                               AltHigh="#050506" AltLow="#050506" AltMedium="#050506" AltMediumHigh="#050506" AltMediumLow="#050506"
+                               BaseHigh="#F2F3F5" BaseLow="#2A2E35" BaseMedium="#8A9099" BaseMediumHigh="#B4B9C1" BaseMediumLow="#6B717B"
+                               ChromeAltLow="#B4B9C1" ChromeBlackHigh="#000000" ChromeBlackLow="#B4B9C1" ChromeBlackMedium="#050506"
+                               ChromeBlackMediumLow="#0A0B0D" ChromeDisabledHigh="#2A2E35" ChromeDisabledLow="#6B717B" ChromeGray="#8A9099"
+                               ChromeHigh="#41464E" ChromeLow="#14161A" ChromeMedium="#191B1F" ChromeMediumLow="#1E2126" ChromeWhite="#F2F3F5"
+                               ListLow="#1E2126" ListMedium="#2A2E35" RegionColor="#0F1013" ErrorText="#FF7A7A" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <StyleInclude Source="avares://Hammock/Theme/Controls.axaml" />
   </Application.Styles>
 </Application>

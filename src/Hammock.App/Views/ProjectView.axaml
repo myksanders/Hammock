@@ -2,96 +2,134 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:Hammock.App.Resources"
              xmlns:vm="using:Hammock.App.ViewModels"
+             xmlns:c="using:Hammock.App.Controls"
              x:Class="Hammock.App.Views.ProjectView"
              x:DataType="vm:ProjectViewModel">
-  <Grid ColumnDefinitions="220,4,*,4,340">
+  <Grid ColumnDefinitions="250,6,*,6,360">
     <!-- Sets -->
-    <DockPanel Grid.Column="0" Margin="8">
-      <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Sets_Heading}" FontWeight="SemiBold" Margin="4,0,0,8" />
-      <Button DockPanel.Dock="Bottom" Content="{x:Static res:Strings.Sets_Add}" Command="{Binding AddSetCommand}" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+    <c:HammockPanel Grid.Column="0" Header="{x:Static res:Strings.Sets_Heading}" Padding="8">
+      <c:HammockPanel.Tools>
+        <Button Classes="tool" Command="{Binding AddSetCommand}" ToolTip.Tip="{x:Static res:Strings.Sets_Add}" Padding="5">
+          <c:Icon Data="{StaticResource Icon.Add}" />
+        </Button>
+      </c:HammockPanel.Tools>
       <ListBox x:Name="SetList" ItemsSource="{Binding Sets}" SelectedItem="{Binding SelectedSet}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:SetItem">
-            <StackPanel>
-              <StackPanel.ContextMenu>
+            <DockPanel Background="Transparent">
+              <DockPanel.ContextMenu>
                 <ContextMenu>
                   <MenuItem Header="{x:Static res:Strings.Sets_Rename}" Command="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).RenameSetCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="{x:Static res:Strings.Sets_CardSize}" Command="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).ChangeCardSizeCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="{x:Static res:Strings.Sets_Delete}" Command="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).DeleteSetCommand}" CommandParameter="{Binding}" />
                 </ContextMenu>
-              </StackPanel.ContextMenu>
-              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-              <TextBlock Opacity="0.6" FontSize="12">
-                <Run Text="{Binding CardCount}" /><Run Text=" · " /><Run Text="{Binding CardSize}" />
-              </TextBlock>
-            </StackPanel>
+              </DockPanel.ContextMenu>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding CardCount}" Classes="dim" VerticalAlignment="Top" Margin="8,0,0,0" />
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding CardSize}" Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" />
+              </StackPanel>
+            </DockPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-    </DockPanel>
+    </c:HammockPanel>
 
     <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
     <!-- Cards -->
-    <DockPanel Grid.Column="2" Margin="0,8">
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6">
-          <Button Content="{x:Static res:Strings.Grid_AddCard}" Command="{Binding AddCardCommand}" Classes="accent" />
-          <Button Content="{x:Static res:Strings.Grid_Duplicate}" Command="{Binding DuplicateCardsCommand}" />
-          <Button Content="{x:Static res:Strings.Grid_Delete}" Command="{Binding DeleteCardsCommand}" />
-          <Button Content="{x:Static res:Strings.Grid_MoveTo}" Command="{Binding MoveCardsCommand}" />
-        </StackPanel>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Grid.CountText}" VerticalAlignment="Center" Opacity="0.7" Margin="8,0" />
-        <TextBox x:Name="FilterBox" Text="{Binding Grid.Filter}" Watermark="{x:Static res:Strings.Grid_Filter}" Margin="12,0,0,0" />
+    <c:HammockPanel Grid.Column="2" Header="{Binding SelectedSet.Name, FallbackValue={x:Null}}" Padding="0">
+      <c:HammockPanel.Tools>
+        <TextBlock Text="{Binding Grid.CountText}" Classes="dim" VerticalAlignment="Center" />
+      </c:HammockPanel.Tools>
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="8,8,12,8">
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="2">
+            <Button Classes="tool primary" Command="{Binding AddCardCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Data="{StaticResource Icon.Add}" />
+                <TextBlock Text="{x:Static res:Strings.Grid_AddCard}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding DuplicateCardsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Data="{StaticResource Icon.Duplicate}" />
+                <TextBlock Text="{x:Static res:Strings.Grid_Duplicate}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding MoveCardsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Data="{StaticResource Icon.MoveTo}" />
+                <TextBlock Text="{x:Static res:Strings.Grid_MoveTo}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tool" Command="{Binding DeleteCardsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:Icon Data="{StaticResource Icon.Delete}" />
+                <TextBlock Text="{x:Static res:Strings.Grid_Delete}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <TextBox x:Name="FilterBox" Text="{Binding Grid.Filter}" PlaceholderText="{x:Static res:Strings.Grid_Filter}"
+                   HorizontalAlignment="Right" MinWidth="240" Margin="12,0,0,0">
+            <TextBox.InnerLeftContent>
+              <c:Icon Data="{StaticResource Icon.Search}" Margin="10,0,0,0" Foreground="{StaticResource Hammock.TextDim}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+        </DockPanel>
+        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Hammock.LineSoft}" />
+        <DataGrid x:Name="CardGrid" ItemsSource="{Binding Grid.Rows}" SelectionMode="Extended"
+                  CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+                  GridLinesVisibility="Horizontal" IsReadOnly="False" Margin="4,0,4,12" />
       </DockPanel>
-      <DataGrid x:Name="CardGrid" ItemsSource="{Binding Grid.Rows}" SelectionMode="Extended"
-                CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
-                GridLinesVisibility="Horizontal" IsReadOnly="False" />
-    </DockPanel>
+    </c:HammockPanel>
 
     <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
 
     <!-- Details of the selected cards -->
-    <DockPanel Grid.Column="4" Margin="8">
-      <TextBlock DockPanel.Dock="Top" x:Name="DetailHeading" Text="{Binding Detail.Heading}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" />
-      <ScrollViewer IsVisible="{Binding Detail.HasSelection}">
-        <ItemsControl ItemsSource="{Binding Detail.Editors}">
-          <ItemsControl.DataTemplates>
-            <DataTemplate x:DataType="vm:TextEditor">
-              <StackPanel Margin="0,0,0,10" Spacing="2">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" Watermark="{Binding MixedHint}"
-                         AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap" />
-              </StackPanel>
-            </DataTemplate>
-            <DataTemplate x:DataType="vm:ChoiceEditor">
-              <StackPanel Margin="0,0,0,10" Spacing="2">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" PlaceholderText="{Binding MixedHint}" HorizontalAlignment="Stretch" />
-              </StackPanel>
-            </DataTemplate>
-            <DataTemplate x:DataType="vm:MultiChoiceEditor">
-              <StackPanel Margin="0,0,0,10" Spacing="2">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding MixedHint}" Opacity="0.6" IsVisible="{Binding IsMixed}" />
-                <ItemsControl ItemsSource="{Binding Options}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ChoiceOption">
-                      <CheckBox Content="{Binding Choice}" IsChecked="{Binding IsChecked}" Margin="0,0,12,0" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </DataTemplate>
-            <DataTemplate x:DataType="vm:YesNoEditor">
-              <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" IsThreeState="True" Margin="0,0,0,10" />
-            </DataTemplate>
-          </ItemsControl.DataTemplates>
-        </ItemsControl>
-      </ScrollViewer>
-    </DockPanel>
+    <c:HammockPanel Grid.Column="4" Header="{x:Static res:Strings.Detail_PanelTitle}" Padding="16,12,8,12">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" x:Name="DetailHeading" Text="{Binding Detail.Heading}" TextWrapping="Wrap"
+                   Classes="label" Margin="0,0,8,14" />
+        <ScrollViewer IsVisible="{Binding Detail.HasSelection}">
+          <ItemsControl ItemsSource="{Binding Detail.Editors}">
+            <ItemsControl.DataTemplates>
+              <DataTemplate x:DataType="vm:TextEditor">
+                <StackPanel Margin="0,0,0,14" Spacing="5">
+                  <TextBlock Text="{Binding Name}" Classes="dim" />
+                  <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding MixedHint}"
+                           AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+              <DataTemplate x:DataType="vm:ChoiceEditor">
+                <StackPanel Margin="0,0,0,14" Spacing="5">
+                  <TextBlock Text="{Binding Name}" Classes="dim" />
+                  <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" PlaceholderText="{Binding MixedHint}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </DataTemplate>
+              <DataTemplate x:DataType="vm:MultiChoiceEditor">
+                <StackPanel Margin="0,0,0,14" Spacing="5">
+                  <TextBlock Text="{Binding Name}" Classes="dim" />
+                  <TextBlock Text="{Binding MixedHint}" Classes="dim" IsVisible="{Binding IsMixed}" />
+                  <ItemsControl ItemsSource="{Binding Options}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ChoiceOption">
+                        <CheckBox Content="{Binding Choice}" IsChecked="{Binding IsChecked}" Margin="0,0,12,0" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+              <DataTemplate x:DataType="vm:YesNoEditor">
+                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" IsThreeState="True" Margin="0,0,0,14" />
+              </DataTemplate>
+            </ItemsControl.DataTemplates>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </c:HammockPanel>
   </Grid>
 </UserControl>

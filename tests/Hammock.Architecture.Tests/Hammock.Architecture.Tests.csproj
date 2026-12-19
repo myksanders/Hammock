@@ -6,4 +6,7 @@
     <ProjectReference Include="../../src/Hammock.Services/Hammock.Services.csproj" />
     <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Repo.cs" Link="Shared/Repo.cs" />
+  </ItemGroup>
 </Project>

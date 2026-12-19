@@ -32,6 +32,9 @@ Set `AVALONIA_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` where
 - Test names read as sentences: `Undo_restores_the_previous_version`.
 - A document or project session belongs to one thread (the UI thread). Tests that `await` while using one
   run inside `UiThread.Run` (`tests/Shared`) or as `[AvaloniaFact]`; otherwise they pass or fail by timing.
+- The look lives in `src/Hammock.App/Theme/` (ADR 0016). Views use palette keys (`Hammock.*`), never colour
+  values; panels are `HammockPanel`s; icons are `Icon`s with keys from `Theme/Icons.axaml`, which
+  `tools/make-icons.py` generates (add an icon there, never by hand).
 - Licences that must ship with the app live in `licenses/` and are copied next to it.
 - Work moves step by step on a branch; Claude opens and merges pull requests at natural milestones (not
   every step), once CI passes on every platform. Each description says what changed and what the lead can

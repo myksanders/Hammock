@@ -16,10 +16,11 @@
 | Print PDF | **Own PDF/X-4 writer** over our display list (ADR 0007) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
 | Image import | **Magick.NET** (PSD layers, TIFF, etc.), **Svg.Skia** (SVG) | Apache-2.0 / MIT | PSD layers import as images; SVG imports as editable vectors. |
 | Versioning | **LibGit2Sharp** (embedded libgit2) | MIT wrapper; libgit2 is GPLv2 with a linking exception, shipped unmodified (ADR 0004 amendment, ADR 0015) | Git without needing git installed or understood. |
+| Look: fonts and icons | **IBM Plex Mono**, **Chakra Petch**; **Tabler Icons** (ADR 0016) | SIL OFL 1.1 / MIT | Open fonts built into the app, so it looks the same everywhere; one consistent outline icon set. |
 | Google Sheets (later) | Google.Apis.Sheets.v4 | Apache-2.0 | Official client. |
 | Testing | xUnit + Verify (snapshot tests) + golden-image tests | MIT | See §10. |
 
-All dependencies are permissively licensed, or (libgit2 only) copyleft with a linking exception and
+All dependencies are permissively licensed (fonts: SIL OFL, ADR 0004 clarification), or (libgit2 only) copyleft with a linking exception and
 used unmodified, so the app can later be distributed either open source or commercially (ADR 0004).
 
 ## 2. Layered structure

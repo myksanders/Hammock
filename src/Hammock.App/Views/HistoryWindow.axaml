@@ -2,26 +2,27 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:Hammock.App.Resources"
         xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.HistoryWindow"
         x:DataType="vm:HistoryViewModel"
         Title="{x:Static res:Strings.History_Title}"
-        Width="640" Height="520" WindowStartupLocation="CenterOwner">
+        Width="640" Height="520" WindowStartupLocation="CenterOwner" Classes="dialog">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button x:Name="RestoreButton" Content="{x:Static res:Strings.History_Restore}" Command="{Binding RestoreCommand}" Classes="accent" />
       <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" />
     </StackPanel>
     <Panel>
-      <TextBlock Text="{x:Static res:Strings.History_Empty}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Opacity="0.7" />
+      <TextBlock Text="{x:Static res:Strings.History_Empty}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Classes="dim" />
       <ListBox x:Name="SnapshotList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:SnapshotItem">
             <StackPanel Spacing="2">
               <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Opacity="0.6" Margin="12,0,0,0" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Classes="dim" Margin="12,0,0,0" />
                 <TextBlock Text="{Binding Message}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
               </DockPanel>
-              <TextBlock Text="{Binding Changes}" Opacity="0.7" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Changes}" Classes="dim" TextWrapping="Wrap" />
             </StackPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>

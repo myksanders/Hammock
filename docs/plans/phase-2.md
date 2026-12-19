@@ -62,11 +62,15 @@ What "done" looks like to the lead, concretely:
 ## How the work is split
 Each step is tested on its own. Pull requests at natural milestones, as in Phase 1.
 
-### 0. Look and feel (needs the lead)
+### 0. Look and feel (needs the lead) ✅ built; the lead's verdict decides
 Restyle the Phase 1 screens toward the reference the lead likes (DATABOi, by Andreas), before Phase 2
 adds many new panels. That way the canvas, the layers panel and the properties panel are built in the
 right style once, not restyled later. Needs screenshots from the lead, or the lead's PC connected.
 Hammock borrows the feel (layout, spacing, colour, type), not files. Can move later if the lead prefers.
+
+Built from the lead's screenshot (ADR 0016): dark palette with a lime accent, IBM Plex Mono and Chakra
+Petch, Tabler icons, cut-corner panels with title tabs, and a top bar with the menus, mode tabs, the
+project's name and snapshot buttons. The toolbar, canvas and library come with the features that use them.
 
 ### 1. Template model and format v2
 - Templates in the model:
@@ -164,10 +168,11 @@ stays where the lead keeps it, outside the project, like InDesign's links.
   handle the card art is outside the app."
 
 ## Decisions Claude will record as ADRs
-- 0016 Template model: scene tree, bindings, variant rules.
-- 0017 Evaluation and rendering layers; display list v1; golden-image testing.
-- 0018 Project graphics and linked card art: formats, libraries, links and what snapshots keep.
-- 0019 Fonts and plain text frames.
+- 0016 Look and feel (step 0) ✅.
+- 0017 Template model: scene tree, bindings, variant rules.
+- 0018 Evaluation and rendering layers; display list v1; golden-image testing.
+- 0019 Project graphics and linked card art: formats, libraries, links and what snapshots keep.
+- 0020 Fonts and plain text frames.
 - ADR 0010 amendment for the new layers; ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 

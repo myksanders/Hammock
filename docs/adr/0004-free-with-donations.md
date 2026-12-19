@@ -18,6 +18,11 @@ The exception must free the combined program from the licence's terms, as libgit
 exception does. Its licence text ships with the app. The first such library is libgit2, through
 LibGit2Sharp (ADR 0015). Each further case is still checked before it is added.
 
+## Clarification (2026-12-19): fonts
+Fonts under the **SIL Open Font License 1.1** count as permissive here. The OFL lets a font be bundled with
+any software, free or sold. It forbids only selling the font on its own, and requires a changed font to be
+renamed. Hammock ships its fonts unchanged, with their licence (ADR 0016).
+
 ## Consequences
 - Every new dependency's licence is checked before it is added.
 - Open: whether Hammock's own source is open (e.g. MIT, MPL-2.0, GPL-3.0) or closed. Decide before public release.

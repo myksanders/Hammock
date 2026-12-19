@@ -30,6 +30,10 @@
                       PublicClass="true" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The theme's fonts (SIL Open Font License, licenses/ibm-plex-mono.txt and licenses/chakra-petch.txt). -->
+    <AvaloniaResource Include="Assets/Fonts/*.ttf" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Licences that must travel with the app (ADR 0004 amendment, ADR 0015). -->
     <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

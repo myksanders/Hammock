@@ -3,12 +3,15 @@
         xmlns:res="using:Hammock.App.Resources"
         xmlns:vm="using:Hammock.App.ViewModels"
         xmlns:views="using:Hammock.App.Views"
+        xmlns:c="using:Hammock.App.Controls"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
         xmlns:sp="using:Hammock.Services.Projects"
         x:Class="Hammock.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1280" Height="800" MinWidth="800" MinHeight="500"
-        WindowStartupLocation="CenterScreen">
+        Width="1440" Height="880" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True">
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
@@ -17,72 +20,135 @@
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
   </Window.KeyBindings>
   <DockPanel>
-    <Menu DockPanel.Dock="Top">
-      <MenuItem Header="{x:Static res:Strings.Menu_File}">
-        <MenuItem Header="{x:Static res:Strings.Menu_NewProject}" Command="{Binding NewProjectCommand}" InputGesture="Ctrl+N" />
-        <MenuItem Header="{x:Static res:Strings.Menu_OpenProject}" Command="{Binding OpenProjectCommand}" InputGesture="Ctrl+O" />
-        <MenuItem Header="{x:Static res:Strings.Menu_CloseProject}" Command="{Binding CloseProjectCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.Menu_ImportCsv}" Command="{Binding ImportCsvCommand}" />
-        <MenuItem Header="{x:Static res:Strings.Menu_ExportCsv}" Command="{Binding ExportCsvCommand}" />
-      </MenuItem>
-      <MenuItem Header="{x:Static res:Strings.Menu_Edit}">
-        <MenuItem x:Name="UndoMenu" Header="{Binding UndoText}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
-        <MenuItem Header="{Binding RedoText}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
-      </MenuItem>
-      <MenuItem Header="{x:Static res:Strings.Menu_Project}" IsEnabled="{Binding HasProject}">
-        <MenuItem Header="{x:Static res:Strings.Menu_EditFields}" Command="{Binding EditFieldsCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.Menu_TakeSnapshot}" Command="{Binding TakeSnapshotCommand}" />
-        <MenuItem Header="{x:Static res:Strings.Menu_History}" Command="{Binding ShowHistoryCommand}" />
-      </MenuItem>
-    </Menu>
+    <!--
+      The top bar replaces the system title bar. Its background is the drag area that moves the window;
+      the menu, tabs and buttons on it are marked as "User" so they take clicks instead. The system's own
+      window buttons stay where the system draws them: TopBar's padding leaves room for them (code-behind).
+    -->
+    <Panel DockPanel.Dock="Top" x:Name="TopBar" Height="52">
+      <Border Background="{StaticResource Hammock.Base}" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+      <DockPanel x:Name="TopBarContent" Margin="16,0,8,0">
+        <TextBlock DockPanel.Dock="Left" Classes="wordmark" Text="{Binding Source={x:Static res:Strings.AppTitle}, Converter={x:Static c:Caps.Converter}}" Margin="0,0,16,0" />
+        <Menu DockPanel.Dock="Left" Classes="topbar" chrome:WindowDecorationProperties.ElementRole="User">
+          <MenuItem Header="{x:Static res:Strings.Menu_File}">
+            <MenuItem Header="{x:Static res:Strings.Menu_NewProject}" Command="{Binding NewProjectCommand}" InputGesture="Ctrl+N">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.New}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{x:Static res:Strings.Menu_OpenProject}" Command="{Binding OpenProjectCommand}" InputGesture="Ctrl+O">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Open}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{x:Static res:Strings.Menu_CloseProject}" Command="{Binding CloseProjectCommand}" />
+            <Separator />
+            <MenuItem Header="{x:Static res:Strings.Menu_ImportCsv}" Command="{Binding ImportCsvCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Import}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{x:Static res:Strings.Menu_ExportCsv}" Command="{Binding ExportCsvCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Export}" /></MenuItem.Icon>
+            </MenuItem>
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.Menu_Edit}">
+            <MenuItem x:Name="UndoMenu" Header="{Binding UndoText}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+            <MenuItem Header="{Binding RedoText}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.Menu_Project}" IsEnabled="{Binding HasProject}">
+            <MenuItem Header="{x:Static res:Strings.Menu_EditFields}" Command="{Binding EditFieldsCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Fields}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="{x:Static res:Strings.Menu_TakeSnapshot}" Command="{Binding TakeSnapshotCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Snapshot}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{x:Static res:Strings.Menu_History}" Command="{Binding ShowHistoryCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.History}" /></MenuItem.Icon>
+            </MenuItem>
+          </MenuItem>
+        </Menu>
+
+        <!-- Modes. Phase 2 adds Templates here; each mode is a different set of panels. -->
+        <Border DockPanel.Dock="Left" Margin="12,0,0,0" Padding="4" VerticalAlignment="Center" IsVisible="{Binding HasProject}"
+                Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="1"
+                CornerRadius="{StaticResource Hammock.Corner}">
+          <TabStrip x:Name="Modes" Classes="modes" SelectedIndex="0" chrome:WindowDecorationProperties.ElementRole="User">
+            <TabStripItem Content="{Binding Source={x:Static res:Strings.Mode_Cards}, Converter={x:Static c:Caps.Converter}}" />
+          </TabStrip>
+        </Border>
+
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                    IsVisible="{Binding HasProject}" chrome:WindowDecorationProperties.ElementRole="User">
+          <Button Classes="square" Command="{Binding TakeSnapshotCommand}" ToolTip.Tip="{x:Static res:Strings.Menu_TakeSnapshot}">
+            <c:Icon Data="{StaticResource Icon.Snapshot}" Width="18" Height="18" />
+          </Button>
+          <Button Classes="square" Command="{Binding ShowHistoryCommand}" ToolTip.Tip="{x:Static res:Strings.Menu_History}">
+            <c:Icon Data="{StaticResource Icon.History}" Width="18" Height="18" />
+          </Button>
+        </StackPanel>
+
+        <!-- The open project's name, like a document title. -->
+        <TextBlock x:Name="ProjectName" Text="{Binding Project.Name, FallbackValue={x:Null}}" Margin="20,0" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource Hammock.Text}" FontSize="14" />
+      </DockPanel>
+    </Panel>
 
     <!-- Messages: errors and explanations, until dismissed. -->
-    <Border DockPanel.Dock="Top" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"
-            Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" Padding="12,8">
+    <Border DockPanel.Dock="Top" Classes="message" Margin="6,0,6,6" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Button_Close}" Command="{Binding DismissMessageCommand}" />
+        <Button DockPanel.Dock="Right" Classes="tool" Command="{Binding DismissMessageCommand}" ToolTip.Tip="{x:Static res:Strings.Button_Close}">
+          <c:Icon Data="{StaticResource Icon.Close}" />
+        </Button>
         <TextBlock x:Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
       </DockPanel>
     </Border>
 
-    <Border DockPanel.Dock="Bottom" Padding="12,4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <TextBlock x:Name="SaveStatusText" Text="{Binding SaveStatus}" Opacity="0.7" />
+    <Border DockPanel.Dock="Bottom" Padding="16,5">
+      <TextBlock x:Name="SaveStatusText" Text="{Binding SaveStatus}" Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" />
     </Border>
 
     <Panel>
       <!-- Start page -->
-      <Grid IsVisible="{Binding !HasProject}" ColumnDefinitions="*,Auto,*" RowDefinitions="*,Auto,*">
-        <StackPanel Grid.Column="1" Grid.Row="1" Spacing="12" Width="420">
-          <TextBlock x:Name="EmptyHeading" Text="{x:Static res:Strings.NoProjectHeading}" FontSize="24" />
-          <TextBlock Text="{x:Static res:Strings.NoProjectHint}" Opacity="0.7" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="{x:Static res:Strings.Start_New}" Command="{Binding NewProjectCommand}" Classes="accent" />
-            <Button Content="{x:Static res:Strings.Start_Open}" Command="{Binding OpenProjectCommand}" />
+      <Grid IsVisible="{Binding !HasProject}" ColumnDefinitions="*,Auto,*" RowDefinitions="*,Auto,2*">
+        <c:ChamferBorder Grid.Column="1" Grid.Row="1" Width="480" Padding="28,24" Chamfer="16"
+                         Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}">
+          <StackPanel Spacing="12">
+            <TextBlock x:Name="EmptyHeading" Text="{x:Static res:Strings.NoProjectHeading}" Classes="title" FontSize="22" LetterSpacing="0.5" />
+            <TextBlock Text="{x:Static res:Strings.NoProjectHint}" Classes="dim" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+              <Button Command="{Binding NewProjectCommand}" Classes="accent">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Data="{StaticResource Icon.New}" />
+                  <TextBlock Text="{x:Static res:Strings.Start_New}" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding OpenProjectCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Data="{StaticResource Icon.Open}" />
+                  <TextBlock Text="{x:Static res:Strings.Start_Open}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,12,0,4" />
+            <TextBlock Text="{Binding Source={x:Static res:Strings.Start_Recent}, Converter={x:Static c:Caps.Converter}}" Classes="label" />
+            <TextBlock Text="{x:Static res:Strings.Start_NoRecent}" Classes="dim" IsVisible="{Binding !Recent.Count}" />
+            <ItemsControl ItemsSource="{Binding Recent}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="sp:RecentProject">
+                  <Button Classes="tool" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="-8,1" Padding="8,6"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Name}" Foreground="{StaticResource Hammock.Text}" />
+                      <TextBlock Text="{Binding Path}" Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
-          <TextBlock Text="{x:Static res:Strings.Start_Recent}" FontWeight="SemiBold" Margin="0,12,0,0" />
-          <TextBlock Text="{x:Static res:Strings.Start_NoRecent}" Opacity="0.7" IsVisible="{Binding !Recent.Count}" />
-          <ItemsControl ItemsSource="{Binding Recent}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="sp:RecentProject">
-                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2"
-                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
-                        CommandParameter="{Binding}">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Path}" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
+        </c:ChamferBorder>
       </Grid>
 
       <!-- The open project -->
       <Panel IsVisible="{Binding HasProject}">
-        <views:ProjectView x:Name="ProjectView" DataContext="{Binding Project}" />
+        <views:ProjectView x:Name="ProjectView" DataContext="{Binding Project}" Margin="6,0,6,0" />
       </Panel>
     </Panel>
   </DockPanel>

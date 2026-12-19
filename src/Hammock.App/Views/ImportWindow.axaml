@@ -2,10 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:Hammock.App.Resources"
         xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.ImportWindow"
         x:DataType="vm:ImportViewModel"
         Title="{Binding FileName}"
-        Width="1000" Height="720" WindowStartupLocation="CenterOwner">
+        Width="1000" Height="720" WindowStartupLocation="CenterOwner" Classes="dialog">
   <DockPanel Margin="16">
     <!-- Summary and buttons -->
     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
@@ -15,7 +16,7 @@
       </StackPanel>
       <StackPanel Spacing="4">
         <TextBlock x:Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
-        <TextBlock Text="{Binding Warnings}" TextWrapping="Wrap" Opacity="0.8" />
+        <TextBlock Text="{Binding Warnings}" TextWrapping="Wrap" Classes="dim" />
       </StackPanel>
     </DockPanel>
 
@@ -77,14 +78,14 @@
 
       <!-- Rows -->
       <DockPanel Grid.Row="2">
-        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Import_RowsHeading}" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Source={x:Static res:Strings.Import_RowsHeading}, Converter={x:Static c:Caps.Converter}}" Classes="label" Margin="0,0,0,4" />
         <ListBox ItemsSource="{Binding Rows}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ImportRow">
               <DockPanel>
                 <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Include}" />
-                <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="40" Opacity="0.6" VerticalAlignment="Center" />
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Width="200" VerticalAlignment="Center" Opacity="0.8" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="40" Classes="dim" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Width="200" VerticalAlignment="Center" Classes="dim" />
                 <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                            FontStyle="{Binding IsNameless, Converter={x:Static vm:FieldTypeText.ItalicIfTrue}}" />
               </DockPanel>
