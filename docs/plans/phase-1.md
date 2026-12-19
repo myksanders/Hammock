@@ -55,9 +55,9 @@ referenced by production code.
   Persistence reads and writes model types, so it depends on the model. Persistence sits above it.
   (ADR 0010.)
 
-### 2. Units
-- A `Length` value type (stored as points in a `double`, created and shown in mm/pt/in). This settles
-  open question 4 in architecture §11. Phase 1 needs it for card size per set. (ADR 0011.)
+### 2. Units ✅
+- A `Length` value type, stored as whole EMUs so mm, pt and in convert exactly; created and shown in mm/cm/pt/pc/in.
+  This settles open question 4 in architecture §11. Phase 1 needs it for card size per set. (ADR 0011.)
 
 ### 3. Document model (production version of the spike)
 - Immutable project tree; `Document.Edit(label, …)`; gestures; undo/redo; change notifications.
@@ -150,7 +150,7 @@ referenced by production code.
 
 ## Decisions Claude will record as ADRs
 - 0010 Layered projects; Persistence above the model (corrects architecture §2).
-- 0011 `Length` type: points in a `double`, physical units only.
+- 0011 `Length` type: whole EMUs, physical units only.
 - 0012 Project format v1 and migrations.
 - 0013 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
 - 0014 Autosave; snapshots as the deliberate checkpoints (decision A).
