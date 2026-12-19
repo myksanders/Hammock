@@ -78,10 +78,11 @@ public sealed class ImportPlan
     /// cards are matched by the name column.
     /// </summary>
     /// <param name="unnamedColumn">A name for columns without a header, with {0} for the column number, e.g. "Column {0}".</param>
-    public static ImportOptions Suggest(Project project, CsvTable table, SetId targetSet, string unnamedColumn, CultureInfo culture, YesNoWords words)
+    public static ImportOptions Suggest(Project project, CsvSheet sheet, SetId targetSet, string unnamedColumn, CultureInfo culture, YesNoWords words)
     {
         ArgumentNullException.ThrowIfNull(project);
-        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(sheet);
+        var table = sheet.Table;
         var columns = ImmutableArray.CreateBuilder<ColumnMapping>();
         var newNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var c = 0; c < table.ColumnCount; c++)
@@ -127,10 +128,11 @@ public sealed class ImportPlan
         return (named ?? columns.FirstOrDefault(m => m.Target is ColumnTarget.Field or ColumnTarget.NewField && TypeOf(m) == FieldType.Text))?.Column;
     }
 
-    public static ImportPlan Create(Project project, CsvTable table, ImportOptions options, CultureInfo culture, YesNoWords words)
+    public static ImportPlan Create(Project project, CsvSheet sheet, ImportOptions options, CultureInfo culture, YesNoWords words)
     {
         ArgumentNullException.ThrowIfNull(project);
-        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(sheet);
+        var table = sheet.Table;
         ArgumentNullException.ThrowIfNull(options);
         var problems = CheckOptions(project, table, options);
         if (problems.Any(p => p.Problem is OptionProblem.HeaderRowOutOfRange or OptionProblem.UnknownSet or OptionProblem.UnknownField))

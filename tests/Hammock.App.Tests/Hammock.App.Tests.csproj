@@ -4,6 +4,10 @@
     <PackageReference Include="Avalonia.Headless.XUnit" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../Hammock.Model.Tests/Editing/Sample.cs" Link="Shared/Sample.cs" />
+    <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
   </ItemGroup>
 </Project>

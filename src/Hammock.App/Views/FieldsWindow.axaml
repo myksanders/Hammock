@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        x:Class="Hammock.App.Views.FieldsWindow"
+        x:DataType="vm:FieldsEditorViewModel"
+        Title="{x:Static res:Strings.Fields_WindowTitle}"
+        Width="720" Height="520" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" x:Name="CloseButton" Margin="0,12,0,0" />
+    <Grid ColumnDefinitions="*,16,*">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Fields_Heading}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+          <Button Content="{x:Static res:Strings.Fields_Add}" Command="{Binding AddFieldCommand}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Fields_Rename}" Command="{Binding RenameFieldCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Fields_ChangeType}" Command="{Binding ChangeTypeCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Fields_Delete}" Command="{Binding DeleteFieldCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Fields_Up}" Command="{Binding MoveFieldUpCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Fields_Down}" Command="{Binding MoveFieldDownCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+        </WrapPanel>
+        <ListBox ItemsSource="{Binding Fields}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FieldItem">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Type}" Opacity="0.6" />
+                <TextBlock Text="{Binding Name}" />
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <DockPanel Grid.Column="2" IsVisible="{Binding SelectedHasChoices}">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Choices_Heading}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+          <Button Content="{x:Static res:Strings.Choices_Add}" Command="{Binding AddChoiceCommand}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Choices_Rename}" Command="{Binding RenameChoiceCommand}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Choices_Remove}" Command="{Binding RemoveChoiceCommand}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Fields_Up}" Command="{Binding MoveChoiceUpCommand}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Fields_Down}" Command="{Binding MoveChoiceDownCommand}" Margin="0,0,6,6" />
+        </WrapPanel>
+        <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

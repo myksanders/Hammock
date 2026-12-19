@@ -1,0 +1,54 @@
+using Hammock.App.ViewModels;
+
+namespace Hammock.App.Tests;
+
+/// <summary>Answers the view models' dialogs from a script, and records what was asked.</summary>
+internal sealed class FakeDialogs : IDialogs
+{
+    public Queue<string?> Folders { get; } = [];
+
+    public Queue<string?> Files { get; } = [];
+
+    public Queue<string?> Prompts { get; } = [];
+
+    public Queue<int?> Choices { get; } = [];
+
+    /// <summary>What to do in the import window before pressing Import (true) or Cancel (false).</summary>
+    public Func<ImportViewModel, bool> Import { get; set; } = _ => true;
+
+    public List<string> Asked { get; } = [];
+
+    public Task<string?> PickProjectFolderAsync(string title) => Answer(title, Folders);
+
+    public Task<string?> PickCsvToOpenAsync(string title) => Answer(title, Files);
+
+    public Task<string?> PickCsvToSaveAsync(string title, string suggestedName) => Answer(title, Files);
+
+    public Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate)
+    {
+        Asked.Add(title);
+        var answer = Prompts.Dequeue();
+        Assert.True(answer is null || validate(answer) is null, $"The prompt would refuse \"{answer}\".");
+        return Task.FromResult(answer);
+    }
+
+    public Task<int?> ChooseAsync(string title, string message, IReadOnlyList<DialogOption> options) => Answer(title, Choices);
+
+    public Task ShowFieldsEditorAsync(FieldsEditorViewModel editor)
+    {
+        Asked.Add(nameof(ShowFieldsEditorAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> ShowImportAsync(ImportViewModel import)
+    {
+        Asked.Add(nameof(ShowImportAsync));
+        return Task.FromResult(Import(import));
+    }
+
+    private Task<T> Answer<T>(string title, Queue<T> answers)
+    {
+        Asked.Add(title);
+        return Task.FromResult(answers.Dequeue());
+    }
+}

@@ -33,7 +33,7 @@ public sealed class LayeringTests
         ["Hammock.Model"] = [],
         ["Hammock.Persistence"] = [],
         ["Hammock.Services"] = [],
-        ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent"],
+        ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm"],
     };
 
     public static TheoryData<string> ProjectNames => [.. Allowed.Keys];

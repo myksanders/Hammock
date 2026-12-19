@@ -1,0 +1,238 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Hammock.App.Editing;
+using Hammock.App.Resources;
+using Hammock.Model.Editing;
+using Hammock.Services;
+using Hammock.Services.Csv;
+using Hammock.Services.Projects;
+
+namespace Hammock.App.ViewModels;
+
+/// <summary>
+/// The main window: the start page when no project is open, the project when one is. Owns the open
+/// <see cref="ProjectSession"/>, the Edit menu's undo/redo, the save status and messages.
+/// </summary>
+internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
+{
+    private readonly IDialogs _dialogs;
+    private readonly RecentProjects _recent;
+    private readonly TimeProvider _time;
+
+    public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null)
+    {
+        _dialogs = dialogs;
+        _recent = recent;
+        _time = time ?? TimeProvider.System;
+        RefreshRecent();
+    }
+
+    public ObservableCollection<RecentProject> Recent { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProject), nameof(Title))]
+    private ProjectViewModel? _project;
+
+    /// <summary>A message for the person: an error, or why something didn't happen. Null when there is none.</summary>
+    [ObservableProperty]
+    private string? _message;
+
+    [ObservableProperty]
+    private string _saveStatus = "";
+
+    [ObservableProperty]
+    private bool _saveFailed;
+
+    public bool HasProject => Project is not null;
+
+    public string Title => Project is null ? Strings.AppTitle : Text.Format(Strings.WindowTitle, Project.Name);
+
+    public string UndoText => Project?.Document.UndoLabel is { } l ? Text.Format(Strings.Menu_UndoWhat, EditLabelText.For(l)) : Strings.Menu_Undo;
+
+    public string RedoText => Project?.Document.RedoLabel is { } l ? Text.Format(Strings.Menu_RedoWhat, EditLabelText.For(l)) : Strings.Menu_Redo;
+
+    [RelayCommand]
+    private async Task NewProjectAsync()
+    {
+        var folder = await _dialogs.PickProjectFolderAsync(Strings.Dialog_NewProjectFolder);
+        if (folder is null)
+        {
+            return;
+        }
+
+        var name = await _dialogs.PromptAsync(Strings.Dialog_NewProjectTitle, Strings.Dialog_ProjectName,
+            Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
+            n => string.IsNullOrWhiteSpace(n) ? Strings.Name_Empty : null);
+        if (name is null)
+        {
+            return;
+        }
+
+        await RunAsync(() => ProjectSession.Create(folder, name, Strings.DefaultSetName, _time));
+    }
+
+    [RelayCommand]
+    private async Task OpenProjectAsync()
+    {
+        if (await _dialogs.PickProjectFolderAsync(Strings.Dialog_OpenProjectFolder) is { } folder)
+        {
+            await OpenAsync(folder);
+        }
+    }
+
+    [RelayCommand]
+    private Task OpenRecentAsync(RecentProject recent) => OpenAsync(recent.Path);
+
+    public async Task OpenAsync(string folder) => await RunAsync(() => ProjectSession.Open(folder, _time));
+
+    [RelayCommand(CanExecute = nameof(HasProject))]
+    private async Task CloseProjectAsync()
+    {
+        if (Project is { } open)
+        {
+            Project = null;
+            await open.DisposeAsync();
+        }
+
+        SaveStatus = "";
+        RefreshMenus();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private void Undo() => Project?.Document.Undo();
+
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private void Redo() => Project?.Document.Redo();
+
+    private bool CanUndo() => Project?.Document.CanUndo == true;
+
+    private bool CanRedo() => Project?.Document.CanRedo == true;
+
+    [RelayCommand(CanExecute = nameof(HasProject))]
+    private async Task EditFieldsAsync()
+    {
+        if (Project is { } p)
+        {
+            await _dialogs.ShowFieldsEditorAsync(new FieldsEditorViewModel(p.Session.Commands, _dialogs, ShowError));
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasProject))]
+    private async Task ImportCsvAsync()
+    {
+        if (Project is not { } p || await _dialogs.PickCsvToOpenAsync(Strings.Dialog_ImportCsv) is not { } file)
+        {
+            return;
+        }
+
+        try
+        {
+            var import = ImportViewModel.Load(file, p.Document, p.SelectedSet?.Id ?? p.Document.Current.Sets[0].Id);
+            if (await _dialogs.ShowImportAsync(import) && import.Plan is { CanApply: true } plan)
+            {
+                p.Document.Edit(Services.Editing.EditLabels.ImportCsv, plan.Apply);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or CsvSheetException or InvalidEditException)
+        {
+            ShowError(Text.Format(Strings.Error_ImportFailed, e.Message));
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasProject))]
+    private async Task ExportCsvAsync()
+    {
+        if (Project is not { } p || await _dialogs.PickCsvToSaveAsync(Strings.Dialog_ExportCsv, p.Name + ".csv") is not { } file)
+        {
+            return;
+        }
+
+        try
+        {
+            await File.WriteAllBytesAsync(file, CsvExport.Write(p.Document.Current, null, Text.Culture, Text.YesNo));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowError(Text.Format(Strings.Error_ExportFailed, e.Message));
+        }
+    }
+
+    [RelayCommand]
+    private void DismissMessage() => Message = null;
+
+    public void ShowError(string message) => Message = message;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (Project is { } p)
+        {
+            await p.DisposeAsync();
+        }
+    }
+
+    // Opens or creates a project, closing the current one first; any failure becomes a message.
+    private async Task RunAsync(Func<ProjectSession> open)
+    {
+        ProjectSession session;
+        try
+        {
+            session = open();
+        }
+        catch (ProjectOpenException e)
+        {
+            ShowError(Text.Format(Strings.Error_OpenFailed, Text.Of(e.Problem), e.File ?? "", string.Join(" ", e.Details)));
+            return;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowError(Text.Format(Strings.Error_CreateFailed, e.Message));
+            return;
+        }
+
+        await CloseProjectAsync();
+        Message = null;
+        var project = new ProjectViewModel(session, _dialogs, ShowError);
+        project.Document.HistoryChanged += (_, _) => RefreshMenus();
+        project.Document.Changed += (_, _) => OnPropertyChanged(nameof(Title));
+        session.Autosaver.StateChanged += (_, state) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowSaveState(state));
+        session.Autosaver.SaveFailed += (_, e) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowError(Text.Format(Strings.Error_SaveFailed, e.Message)));
+        Project = project;
+        ShowSaveState(SaveState.Saved);
+        _recent.Add(session.Path, session.Document.Current.Name, _time.GetUtcNow());
+        RefreshRecent();
+        RefreshMenus();
+    }
+
+    private void ShowSaveState(SaveState state)
+    {
+        SaveFailed = state == SaveState.Failed;
+        SaveStatus = state switch
+        {
+            SaveState.Saved => Strings.Save_Saved,
+            SaveState.Pending or SaveState.Saving => Strings.Save_Saving,
+            _ => Strings.Save_Failed,
+        };
+    }
+
+    private void RefreshRecent()
+    {
+        Recent.Clear();
+        foreach (var item in _recent.Items)
+        {
+            Recent.Add(item);
+        }
+    }
+
+    private void RefreshMenus()
+    {
+        OnPropertyChanged(nameof(UndoText));
+        OnPropertyChanged(nameof(RedoText));
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+        CloseProjectCommand.NotifyCanExecuteChanged();
+        EditFieldsCommand.NotifyCanExecuteChanged();
+        ImportCsvCommand.NotifyCanExecuteChanged();
+        ExportCsvCommand.NotifyCanExecuteChanged();
+    }
+}

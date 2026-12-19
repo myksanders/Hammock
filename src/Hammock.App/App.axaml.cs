@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Hammock.App.ViewModels;
 using Hammock.App.Views;
+using Hammock.Services.Projects;
 
 namespace Hammock.App;
 
@@ -13,9 +15,28 @@ public sealed class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            var window = new MainWindow();
+            var main = new MainWindowViewModel(new Dialogs(window), new RecentProjects(SettingsFile("recent-projects.json")));
+            window.DataContext = main;
+            desktop.MainWindow = window;
+
+            // "Hammock <project folder>" opens that project (and is what "Open with" will use).
+            if (desktop.Args is [var folder])
+            {
+                window.Opened += async (_, _) => await main.OpenAsync(folder);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// A file in Hammock's settings folder (e.g. %APPDATA%\Hammock on Windows). The system settings folder is
+    /// created if it doesn't exist yet; on the rare system with none, the temporary folder stands in.
+    /// </summary>
+    internal static string SettingsFile(string name)
+    {
+        var settings = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create);
+        return Path.Combine(settings.Length > 0 ? settings : Path.GetTempPath(), "Hammock", name);
     }
 }

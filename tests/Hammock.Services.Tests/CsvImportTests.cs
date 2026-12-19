@@ -3,7 +3,6 @@ using System.Text;
 using Hammock.Model;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
-using Hammock.Persistence.Csv;
 using Hammock.Services.Csv;
 
 namespace Hammock.Services.Tests;
@@ -30,12 +29,12 @@ public sealed class CsvImportTests
 
     private SetId Core => _doc.Current.Sets[0].Id;
 
-    private static CsvTable Table(string text = Sheet) => CsvReader.Read(Encoding.UTF8.GetBytes(text));
+    private static CsvSheet Table(string text = Sheet) => CsvSheet.Read(Encoding.UTF8.GetBytes(text));
 
-    private ImportOptions Suggest(CsvTable table) =>
+    private ImportOptions Suggest(CsvSheet table) =>
         ImportPlan.Suggest(_doc.Current, table, Core, "Column {0}", English, YesNoWords.English);
 
-    private ImportPlan Plan(CsvTable table, ImportOptions options) =>
+    private ImportPlan Plan(CsvSheet table, ImportOptions options) =>
         ImportPlan.Create(_doc.Current, table, options, English, YesNoWords.English);
 
     private void Import(string text = Sheet, Func<ImportOptions, ImportOptions>? adjust = null)
@@ -173,7 +172,7 @@ public sealed class CsvImportTests
     {
         Import();
         var before = _doc.Current;
-        var table = CsvReader.Read(CsvExport.Write(before, null, English, YesNoWords.English));
+        var table = CsvSheet.Read(CsvExport.Write(before, null, English, YesNoWords.English));
 
         var plan = Plan(table, Suggest(table));
 
@@ -281,5 +280,25 @@ public sealed class CsvImportTests
         Assert.Equal([2], plan.NamelessRows);
         Assert.Equal(3, plan.NewCount);
         Assert.Empty(Plan(table, Suggest(table) with { SkippedRows = [2] }).NamelessRows);
+    }
+
+    [Fact]
+    public void A_sheet_that_is_not_valid_csv_says_on_which_line_reading_stopped()
+    {
+        var e = Assert.Throws<CsvSheetException>(() => CsvSheet.Read("Name,Rules\nWolf,\"Bites\nBear,Hugs\n"u8));
+
+        Assert.Equal(2, e.Line);
+    }
+
+    [Fact]
+    public void A_sheet_shows_its_cells_as_written_and_short_rows_read_as_empty()
+    {
+        var sheet = CsvSheet.Read("Name,Cost\n Wolf ,3\nBear\n"u8);
+
+        Assert.Equal((3, 2), (sheet.RowCount, sheet.ColumnCount));
+        Assert.Equal(" Wolf ", sheet.Cell(1, 0));
+        Assert.Equal("", sheet.Cell(2, 1));
+        Assert.Equal(["Bear"], sheet.Row(2));
+        Assert.False(sheet.ReadAsLatin1);
     }
 }

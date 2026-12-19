@@ -121,7 +121,7 @@ referenced by production code.
 - Tests: fixtures covering quotes, line breaks inside cells, a BOM, leading spaces in headers, and blank rows.
   The lead's real CSV stays in `private/`; tests use invented data.
 
-### 7. App shell, card grid and detail form
+### 7. App shell, card grid and detail form ✅
 - **Main window:**
   - a set list;
   - a card grid (virtualised for large sets): sort, filter, multi-select, inline edit, bulk edit;
@@ -134,6 +134,10 @@ referenced by production code.
 - Keyboard first: arrow keys, Enter to edit, Ctrl+Z / Ctrl+Y, Ctrl+F for filter.
 - The UI layer stays thin: every action is a command in `Hammock.Services`/`Hammock.Model`, tested without the UI.
 - **Look and feel:** a plain standard layout first, for the lead to redesign (decision C).
+- *As built:* `ProjectSession` (services) ties a project folder to its document, commands and autosaver.
+  The App reaches CSV files and load errors only through services types (`CsvSheet`,
+  `ProjectOpenException`), as ADR 0010 requires. View models are tested with scripted dialogs
+  (`FakeDialogs`); `Hammock <folder>` on the command line opens that project.
 
 ### 8. Snapshots and history
 - Embedded git through LibGit2Sharp (MIT). The project folder is a git repository; the lead never sees git.
