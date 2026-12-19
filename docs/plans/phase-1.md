@@ -163,6 +163,10 @@ referenced by production code.
 - An end-to-end test on the invented sample CSV: import, edit, undo, snapshot, save, reopen. It runs in
   CI with Avalonia's headless mode.
 - The lead runs the same steps on their real CSV with a CI-built app, and judges it.
+- *As built:* the automated demo is `tests/Hammock.App.Tests/ExitDemoTests.cs`. It covers the seven points
+  under "What done looks like" on an invented sheet with the real sheet's quirks (`TestData/`), through the
+  app's own view models and a headless window. It found that a repeated list ("Fast, Guard" on two cards)
+  was guessed as one choice; lists are now checked first. **The lead's own run is still to come.**
 
 ## Decisions by the lead (2026-12-17)
 - **A. Saving: autosave.** Every change is saved within moments; there is no Save button. Snapshots are

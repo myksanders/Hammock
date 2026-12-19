@@ -34,14 +34,8 @@ public static class TypeGuess
             return FieldType.Number;
         }
 
-        var distinct = values.Distinct(StringComparer.OrdinalIgnoreCase).Count();
-        var few = Math.Max(3, Math.Min(30, values.Count / 2));
-        if (values.Count >= 4 && distinct <= few && distinct < values.Count && values.All(v => v.Length <= 40))
-        {
-            return FieldType.Choice;
-        }
-
-        // Lists like "Fast, Flying" drawn from a small vocabulary: several choices.
+        // Lists like "Fast, Flying" drawn from a small vocabulary: several choices. Checked before single
+        // choices, because a list that repeats ("Fast, Guard" on two cards) would otherwise look like one choice.
         var listed = values.Count(v => v.AsSpan().IndexOfAny(',', ';') >= 0);
         if (listed * 10 >= values.Count * 3)
         {
@@ -51,6 +45,13 @@ public static class TypeGuess
             {
                 return FieldType.MultiChoice;
             }
+        }
+
+        var distinct = values.Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        var few = Math.Max(3, Math.Min(30, values.Count / 2));
+        if (values.Count >= 4 && distinct <= few && distinct < values.Count && values.All(v => v.Length <= 40))
+        {
+            return FieldType.Choice;
         }
 
         return FieldType.Text;
