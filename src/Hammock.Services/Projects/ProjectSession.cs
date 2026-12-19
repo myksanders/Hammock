@@ -2,6 +2,7 @@ using Hammock.Model;
 using Hammock.Model.Editing;
 using Hammock.Persistence;
 using Hammock.Services.Editing;
+using Hammock.Services.Snapshots;
 
 namespace Hammock.Services.Projects;
 
@@ -17,6 +18,7 @@ public sealed class ProjectSession : IAsyncDisposable
         Document = new Document(folder.Saved);
         Commands = new ProjectCommands(Document);
         Autosaver = new Autosaver(Document, folder, time);
+        Snapshots = new ProjectSnapshots(folder.Path, time);
     }
 
     internal ProjectFolder Folder { get; }
@@ -29,6 +31,8 @@ public sealed class ProjectSession : IAsyncDisposable
     public ProjectCommands Commands { get; }
 
     public Autosaver Autosaver { get; }
+
+    public ProjectSnapshots Snapshots { get; }
 
     /// <summary>Opens a project folder. Throws <see cref="ProjectOpenException"/> with the reason if it can't.</summary>
     public static ProjectSession Open(string path, TimeProvider? time = null)
@@ -46,6 +50,46 @@ public sealed class ProjectSession : IAsyncDisposable
     /// <summary>Creates a new project, with one empty set, in a new or empty folder.</summary>
     public static ProjectSession Create(string path, string name, string firstSetName, TimeProvider? time = null) =>
         new(ProjectFolder.Create(path, Project.Create(name.Trim(), firstSetName.Trim())), time);
+
+    /// <summary>
+    /// What changed since the latest snapshot, worked out off the UI thread; null when there is no snapshot yet.
+    /// </summary>
+    public async Task<ChangeSummary?> ChangesSinceSnapshotAsync()
+    {
+        var current = Document.Current;
+        return await Task.Run(() => Snapshots.ReadLatest() is { } latest ? ChangeSummary.Between(latest, current) : null);
+    }
+
+    /// <summary>Takes a snapshot of the project as it is now, off the UI thread.</summary>
+    public async Task<SnapshotResult> TakeSnapshotAsync(string message)
+    {
+        var current = Document.Current;
+        return await Task.Run(() => Snapshots.Take(current, message));
+    }
+
+    /// <summary>
+    /// Restores a snapshot as one undoable edit. If the project has changed since the latest snapshot, that state
+    /// is snapshotted first (with <paramref name="safetyMessage"/>), so restoring never loses work, even after
+    /// the undo history is gone. Throws <see cref="ProjectOpenException"/> if the snapshot can't be read.
+    /// Call on the UI thread.
+    /// </summary>
+    public async Task RestoreSnapshotAsync(string snapshotId, string safetyMessage)
+    {
+        var current = Document.Current;
+        var restored = await Task.Run(() =>
+        {
+            var snapshot = Snapshots.Read(snapshotId);
+            Snapshots.Take(current, safetyMessage);
+            return snapshot;
+        });
+        if (!ReferenceEquals(Document.Current, current))
+        {
+            // Edited while the snapshot was being read: keep those edits too.
+            Snapshots.Take(Document.Current, safetyMessage);
+        }
+
+        Commands.RestoreSnapshot(restored);
+    }
 
     public ValueTask DisposeAsync() => Autosaver.DisposeAsync();
 }

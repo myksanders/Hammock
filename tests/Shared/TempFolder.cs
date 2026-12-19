@@ -13,9 +13,15 @@ internal sealed class TempFolder : IDisposable
     {
         try
         {
+            // Git stores its objects read-only, and Windows won't delete read-only files.
+            foreach (var file in Directory.EnumerateFiles(Path, "*", SearchOption.AllDirectories))
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+            }
+
             Directory.Delete(Path, recursive: true);
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // A leftover temp folder is harmless.
         }

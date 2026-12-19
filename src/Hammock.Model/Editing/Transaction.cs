@@ -155,6 +155,17 @@ public sealed class Transaction
         Touched.Cards.Add(id);
     }
 
+    /// <summary>
+    /// Replaces everything (name, sets, fields, cards) with <paramref name="replacement"/>, e.g. when a snapshot
+    /// is restored. Every item present before or after counts as touched.
+    /// </summary>
+    public void ReplaceProject(Project replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+        Touched.UnionWith(Touched.Everything(Project, replacement));
+        Project = replacement;
+    }
+
     public Card GetCard(CardId id) =>
         Project.Cards.TryGetValue(id, out var card) ? card : throw new KeyNotFoundException($"Card {id} doesn't exist.");
 

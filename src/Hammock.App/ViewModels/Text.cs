@@ -48,5 +48,11 @@ internal static class Text
         _ => null,
     };
 
+    /// <summary>"1 card", "3 cards".</summary>
+    public static string Cards(int count) => count == 1 ? Strings.Count_OneCard : Format(Strings.Grid_Count, count);
+
+    /// <summary>Names joined into a list: "Cost, Rules".</summary>
+    public static string List(IEnumerable<string> names) => string.Join(Strings.List_Separator, names);
+
     public static IReadOnlyList<FieldType> AllTypes { get; } = Enum.GetValues<FieldType>();
 }

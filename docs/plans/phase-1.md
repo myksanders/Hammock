@@ -134,13 +134,17 @@ referenced by production code.
 - Keyboard first: arrow keys, Enter to edit, Ctrl+Z / Ctrl+Y, Ctrl+F for filter.
 - The UI layer stays thin: every action is a command in `Hammock.Services`/`Hammock.Model`, tested without the UI.
 - **Look and feel:** a plain standard layout first, for the lead to redesign (decision C).
+  - Reference for the redesign: the lead loves the style of DATABOi, an app by their friend Andreas
+    (installed on the lead's Windows PC). Borrow its feel (layout, spacing, colours, type), not its files,
+    unless Andreas agrees.
 - *As built:* `ProjectSession` (services) ties a project folder to its document, commands and autosaver.
   The App reaches CSV files and load errors only through services types (`CsvSheet`,
   `ProjectOpenException`), as ADR 0010 requires. View models are tested with scripted dialogs
   (`FakeDialogs`); `Hammock <folder>` on the command line opens that project.
 
-### 8. Snapshots and history
-- Embedded git through LibGit2Sharp (MIT). The project folder is a git repository; the lead never sees git.
+### 8. Snapshots and history ✅
+- Embedded git through LibGit2Sharp (MIT wrapper; libgit2 itself is GPLv2 with a linking exception, allowed
+  by the ADR 0004 amendment the lead approved). The project folder is a git repository; the lead never sees git.
 - **Take snapshot:** a suggested message ("Edited 4 cards; added field Cooldown"), editable before saving.
 - **History list:** snapshots with date, message and a summary of what changed.
 - **Restore a snapshot:** it becomes an ordinary, undoable edit of the current project. History is never
@@ -148,11 +152,21 @@ referenced by production code.
 - `.hammock/` (caches) is excluded from snapshots.
 - **Open question for Phase 2:** git LFS for large art files. libgit2 has no LFS support; ADR 0015 records
   the choice of LibGit2Sharp and this follow-up.
+- *As built (ADR 0015):*
+  - Snapshots are built from the project in memory.
+  - Before restoring, any unsnapshotted work is kept in a snapshot first, so restoring can't lose work
+    even after the undo history is gone.
+  - A snapshot with nothing new isn't taken.
+  - Under a second at 10,000 cards.
 
 ### 9. Phase 1 exit demo
 - An end-to-end test on the invented sample CSV: import, edit, undo, snapshot, save, reopen. It runs in
   CI with Avalonia's headless mode.
 - The lead runs the same steps on their real CSV with a CI-built app, and judges it.
+- *As built:* the automated demo is `tests/Hammock.App.Tests/ExitDemoTests.cs`. It covers the seven points
+  under "What done looks like" on an invented sheet with the real sheet's quirks (`TestData/`), through the
+  app's own view models and a headless window. It found that a repeated list ("Fast, Guard" on two cards)
+  was guessed as one choice; lists are now checked first. **The lead's own run is still to come.**
 
 ## Decisions by the lead (2026-12-17)
 - **A. Saving: autosave.** Every change is saved within moments; there is no Save button. Snapshots are

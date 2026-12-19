@@ -43,11 +43,40 @@ public static class ProjectReader
 
         foreach (var path in paths)
         {
-            files.Files[path] = Parse(folder, path);
+            files.Files[path] = Parse(path, () => File.ReadAllBytes(Path.Combine(folder, path)));
         }
 
         return files;
     }
+
+    /// <summary>
+    /// Parses project files held in memory (e.g. from a snapshot), keyed by their path in the folder with
+    /// forward slashes. Files that aren't part of the format are ignored, as they are in a folder.
+    /// </summary>
+    public static ProjectFiles ReadFiles(IReadOnlyDictionary<string, byte[]> contents)
+    {
+        ArgumentNullException.ThrowIfNull(contents);
+        if (!contents.ContainsKey(ProjectFormat.ProjectFile))
+        {
+            throw new ProjectLoadException(LoadProblem.NotAProject, null, $"There is no {ProjectFormat.ProjectFile}.");
+        }
+
+        var files = new ProjectFiles();
+        foreach (var (path, bytes) in contents)
+        {
+            if (path == ProjectFormat.ProjectFile || path == ProjectFormat.SchemaFile || IsCardFile(path))
+            {
+                files.Files[path] = Parse(path, () => bytes);
+            }
+        }
+
+        return files;
+    }
+
+    private static bool IsCardFile(string path) =>
+        path.StartsWith(ProjectFormat.CardsFolder + "/", StringComparison.Ordinal)
+        && path.EndsWith(".json", StringComparison.Ordinal)
+        && path.IndexOf('/', ProjectFormat.CardsFolder.Length + 1) < 0;
 
     /// <summary>Upgrades the files to the current format and decodes them into a valid project.</summary>
     /// <returns>The project, and the format version the files were in.</returns>
@@ -62,11 +91,11 @@ public static class ProjectReader
         return problems.Count > 0 ? throw new ProjectLoadException(LoadProblem.BreaksRules, problems) : (project, version);
     }
 
-    private static JsonObject Parse(string folder, string path)
+    private static JsonObject Parse(string path, Func<byte[]> read)
     {
         try
         {
-            var bytes = File.ReadAllBytes(Path.Combine(folder, path));
+            var bytes = read();
             return JsonNode.Parse(bytes, documentOptions: ProjectFormat.ReaderOptions) as JsonObject
                 ?? throw new ProjectLoadException(LoadProblem.Corrupt, path, "The file isn't a JSON object.");
         }

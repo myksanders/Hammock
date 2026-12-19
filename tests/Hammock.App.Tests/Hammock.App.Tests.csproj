@@ -8,6 +8,9 @@
     <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="TestData/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
   </ItemGroup>
 </Project>

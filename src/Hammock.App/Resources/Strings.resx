@@ -113,6 +113,9 @@
     <value>Edit Values</value>
     <comment>Undo label: shown as "Undo Edit Values" in the Edit menu.</comment>
   </data>
+  <data name="Edit_RestoreSnapshot" xml:space="preserve">
+    <value>Restore Snapshot</value>
+  </data>
   <data name="Edit_ImportCsv" xml:space="preserve">
     <value>Import CSV</value>
     <comment>Undo label: shown as "Undo Import CSV" in the Edit menu.</comment>
@@ -663,5 +666,173 @@
   </data>
   <data name="Import_RowAmbiguous" xml:space="preserve">
     <value>Several cards have this name</value>
+  </data>
+  <data name="Count_OneCard" xml:space="preserve">
+    <value>1 card</value>
+  </data>
+  <data name="Menu_TakeSnapshot" xml:space="preserve">
+    <value>Take snapshot…</value>
+  </data>
+  <data name="Menu_History" xml:space="preserve">
+    <value>Snapshot history…</value>
+  </data>
+  <data name="Snapshot_Title" xml:space="preserve">
+    <value>Take snapshot</value>
+  </data>
+  <data name="Snapshot_Label" xml:space="preserve">
+    <value>Describe this snapshot, so you can find it again later:</value>
+    <comment>Label above the box for a snapshot's message.</comment>
+  </data>
+  <data name="Snapshot_First" xml:space="preserve">
+    <value>First snapshot: {0}</value>
+    <comment>{0} is a card count, e.g. "115 cards".</comment>
+  </data>
+  <data name="Snapshot_NothingNew" xml:space="preserve">
+    <value>Nothing has changed since the last snapshot, so there is nothing new to keep.</value>
+  </data>
+  <data name="Snapshot_Taken" xml:space="preserve">
+    <value>Snapshot taken</value>
+  </data>
+  <data name="Snapshot_BeforeRestore" xml:space="preserve">
+    <value>Before restoring “{0}”</value>
+    <comment>Message of the automatic snapshot taken before a restore. {0} is the restored snapshot's message.</comment>
+  </data>
+  <data name="Snapshot_Separator" xml:space="preserve">
+    <value>; </value>
+    <comment>Between the parts of a suggested snapshot message.</comment>
+  </data>
+  <data name="Sum_CardsAdded" xml:space="preserve">
+    <value>added {0}</value>
+    <comment>{0} is a card count, e.g. "3 cards". Parts are joined into a sentence; the first letter is capitalized.</comment>
+  </data>
+  <data name="Sum_CardsEdited" xml:space="preserve">
+    <value>edited {0}</value>
+    <comment>{0} is a card count.</comment>
+  </data>
+  <data name="Sum_CardsRemoved" xml:space="preserve">
+    <value>deleted {0}</value>
+    <comment>{0} is a card count.</comment>
+  </data>
+  <data name="Sum_FieldAdded" xml:space="preserve">
+    <value>added field {0}</value>
+    <comment>{0} is a field name.</comment>
+  </data>
+  <data name="Sum_FieldsAdded" xml:space="preserve">
+    <value>added fields {0}</value>
+    <comment>{0} is a list of field names.</comment>
+  </data>
+  <data name="Sum_FieldRemoved" xml:space="preserve">
+    <value>deleted field {0}</value>
+    <comment>{0} is a field name.</comment>
+  </data>
+  <data name="Sum_FieldsRemoved" xml:space="preserve">
+    <value>deleted fields {0}</value>
+    <comment>{0} is a list of field names.</comment>
+  </data>
+  <data name="Sum_FieldRenamed" xml:space="preserve">
+    <value>renamed field {0} to {1}</value>
+    <comment>{0} old name, {1} new name.</comment>
+  </data>
+  <data name="Sum_FieldChanged" xml:space="preserve">
+    <value>changed field {0}</value>
+    <comment>Type or choices changed. {0} is a field name.</comment>
+  </data>
+  <data name="Sum_FieldsChanged" xml:space="preserve">
+    <value>changed fields {0}</value>
+    <comment>{0} is a list of field names.</comment>
+  </data>
+  <data name="Sum_FieldsReordered" xml:space="preserve">
+    <value>reordered fields</value>
+  </data>
+  <data name="Sum_SetAdded" xml:space="preserve">
+    <value>added set {0}</value>
+    <comment>{0} is a set name.</comment>
+  </data>
+  <data name="Sum_SetsAdded" xml:space="preserve">
+    <value>added sets {0}</value>
+    <comment>{0} is a list of set names.</comment>
+  </data>
+  <data name="Sum_SetRemoved" xml:space="preserve">
+    <value>deleted set {0}</value>
+    <comment>{0} is a set name.</comment>
+  </data>
+  <data name="Sum_SetsRemoved" xml:space="preserve">
+    <value>deleted sets {0}</value>
+    <comment>{0} is a list of set names.</comment>
+  </data>
+  <data name="Sum_SetRenamed" xml:space="preserve">
+    <value>renamed set {0} to {1}</value>
+    <comment>{0} old name, {1} new name.</comment>
+  </data>
+  <data name="Sum_SetResized" xml:space="preserve">
+    <value>changed the card size of {0}</value>
+    <comment>{0} is a set name or a list of them.</comment>
+  </data>
+  <data name="Sum_ProjectRenamed" xml:space="preserve">
+    <value>renamed the project to {0}</value>
+    <comment>{0} is the new name.</comment>
+  </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>, </value>
+    <comment>Between names in a list.</comment>
+  </data>
+  <data name="History_Title" xml:space="preserve">
+    <value>Snapshot history</value>
+  </data>
+  <data name="History_Empty" xml:space="preserve">
+    <value>No snapshots yet. Take one from the Project menu whenever you reach a point you may want to come back to.</value>
+  </data>
+  <data name="History_Restore" xml:space="preserve">
+    <value>Restore…</value>
+  </data>
+  <data name="History_CardsAdded" xml:space="preserve">
+    <value>{0} added</value>
+    <comment>{0} is a card count, e.g. "3 cards".</comment>
+  </data>
+  <data name="History_CardsEdited" xml:space="preserve">
+    <value>{0} edited</value>
+    <comment>{0} is a card count.</comment>
+  </data>
+  <data name="History_CardsRemoved" xml:space="preserve">
+    <value>{0} deleted</value>
+    <comment>{0} is a card count.</comment>
+  </data>
+  <data name="History_FieldsChanged" xml:space="preserve">
+    <value>fields changed</value>
+  </data>
+  <data name="History_ProjectChanged" xml:space="preserve">
+    <value>sets or project name changed</value>
+  </data>
+  <data name="History_First" xml:space="preserve">
+    <value>first snapshot, {0}</value>
+    <comment>{0} is a card count.</comment>
+  </data>
+  <data name="History_Separator" xml:space="preserve">
+    <value> · </value>
+    <comment>Between the parts of a snapshot's change list.</comment>
+  </data>
+  <data name="History_ConfirmTitle" xml:space="preserve">
+    <value>Restore snapshot</value>
+  </data>
+  <data name="History_ConfirmMessage" xml:space="preserve">
+    <value>Make the project what it was in “{0}”?
+
+This is one step, which you can undo. Anything you changed since the last snapshot is kept in a snapshot first, so nothing is lost.</value>
+    <comment>{0} is the snapshot's message.</comment>
+  </data>
+  <data name="History_ConfirmButton" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Error_SnapshotFailed" xml:space="preserve">
+    <value>The snapshot couldn't be taken: {0}</value>
+    <comment>{0} is the system's explanation.</comment>
+  </data>
+  <data name="Error_HistoryFailed" xml:space="preserve">
+    <value>The snapshot history couldn't be read: {0}</value>
+    <comment>{0} is the system's explanation.</comment>
+  </data>
+  <data name="Error_RestoreFailed" xml:space="preserve">
+    <value>The snapshot couldn't be restored: {0}</value>
+    <comment>{0} is the system's explanation.</comment>
   </data>
 </root>

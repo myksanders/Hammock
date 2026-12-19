@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        x:Class="Hammock.App.Views.HistoryWindow"
+        x:DataType="vm:HistoryViewModel"
+        Title="{x:Static res:Strings.History_Title}"
+        Width="640" Height="520" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="RestoreButton" Content="{x:Static res:Strings.History_Restore}" Command="{Binding RestoreCommand}" Classes="accent" />
+      <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" />
+    </StackPanel>
+    <Panel>
+      <TextBlock Text="{x:Static res:Strings.History_Empty}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Opacity="0.7" />
+      <ListBox x:Name="SnapshotList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SnapshotItem">
+            <StackPanel Spacing="2">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Opacity="0.6" Margin="12,0,0,0" />
+                <TextBlock Text="{Binding Message}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <TextBlock Text="{Binding Changes}" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Panel>
+  </DockPanel>
+</Window>

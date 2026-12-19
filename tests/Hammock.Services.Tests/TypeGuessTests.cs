@@ -26,6 +26,10 @@ public sealed class TypeGuessTests
         Assert.Equal(FieldType.MultiChoice, Guess("Fast, Guard", "Guard", "Fast", "Fast, Flying", "Guard, Flying", "Flying", "Fast", "Guard", "Fast, Guard"));
 
     [Fact]
+    public void Lists_that_repeat_are_several_choices_not_one() =>
+        Assert.Equal(FieldType.MultiChoice, Guess("Fast, Guard", "", "Guard", "Fast", "Fast, Guard"));
+
+    [Fact]
     public void Yes_and_no_are_yes_no() => Assert.Equal(FieldType.YesNo, Guess("yes", "no", "", "x", "No"));
 
     [Fact]

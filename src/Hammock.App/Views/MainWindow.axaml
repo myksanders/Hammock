@@ -32,6 +32,9 @@
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.Menu_Project}" IsEnabled="{Binding HasProject}">
         <MenuItem Header="{x:Static res:Strings.Menu_EditFields}" Command="{Binding EditFieldsCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.Menu_TakeSnapshot}" Command="{Binding TakeSnapshotCommand}" />
+        <MenuItem Header="{x:Static res:Strings.Menu_History}" Command="{Binding ShowHistoryCommand}" />
       </MenuItem>
     </Menu>
 
