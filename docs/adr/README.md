@@ -20,3 +20,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0012](0012-project-format-v1.md) | Project format v1: stable JSON files, versioned, saved atomically | Accepted |
 | [0013](0013-autosave.md) | Autosave; snapshots are the deliberate checkpoints | Accepted |
 | [0014](0014-csv-import-export.md) | CSV import and export: previewed, matched, one undo step | Accepted |
+| [0015](0015-snapshots-with-libgit2.md) | Snapshots are git commits, made with LibGit2Sharp; LFS deferred | Accepted |

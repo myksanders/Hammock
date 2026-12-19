@@ -15,11 +15,12 @@
 | Colour management | **LittleCMS 2** (native, via P/Invoke) | MIT | The standard open-source ICC engine: RGB↔CMYK conversion, soft-proofing, rendering intents. |
 | Print PDF | **Own PDF/X-4 writer** over our display list (ADR 0007) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
 | Image import | **Magick.NET** (PSD layers, TIFF, etc.), **Svg.Skia** (SVG) | Apache-2.0 / MIT | PSD layers import as images; SVG imports as editable vectors. |
-| Versioning | **LibGit2Sharp** (embedded libgit2) | MIT | Git without needing git installed or understood. |
+| Versioning | **LibGit2Sharp** (embedded libgit2) | MIT wrapper; libgit2 is GPLv2 with a linking exception, shipped unmodified (ADR 0004 amendment, ADR 0015) | Git without needing git installed or understood. |
 | Google Sheets (later) | Google.Apis.Sheets.v4 | Apache-2.0 | Official client. |
 | Testing | xUnit + Verify (snapshot tests) + golden-image tests | MIT | See §10. |
 
-All dependencies are permissively licensed so the app can later be distributed either open-source or commercially.
+All dependencies are permissively licensed, or (libgit2 only) copyleft with a linking exception and
+used unmodified, so the app can later be distributed either open source or commercially (ADR 0004).
 
 ## 2. Layered structure
 

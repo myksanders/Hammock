@@ -122,7 +122,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
         }
 
         var total = p.Cards.Values.Count(c => c.Set == set);
-        CountText = Rows.Count == total ? Text.Format(Resources.Strings.Grid_Count, total) : Text.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
+        CountText = Rows.Count == total ? Text.Cards(total) : Text.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
         Selection = [.. Selection.Where(_rows.ContainsKey)];
         SelectRequested?.Invoke(this, Selection);
     }

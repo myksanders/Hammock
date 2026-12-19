@@ -7,6 +7,7 @@ using Hammock.Model.Editing;
 using Hammock.Services;
 using Hammock.Services.Csv;
 using Hammock.Services.Projects;
+using Hammock.Services.Snapshots;
 
 namespace Hammock.App.ViewModels;
 
@@ -115,6 +116,52 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         if (Project is { } p)
         {
             await _dialogs.ShowFieldsEditorAsync(new FieldsEditorViewModel(p.Session.Commands, _dialogs, ShowError));
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasProject))]
+    private async Task TakeSnapshotAsync()
+    {
+        if (Project is not { } p)
+        {
+            return;
+        }
+
+        try
+        {
+            var changes = await p.Session.ChangesSinceSnapshotAsync();
+            if (changes is { IsEmpty: true })
+            {
+                Message = Strings.Snapshot_NothingNew;
+                return;
+            }
+
+            var message = await _dialogs.PromptAsync(Strings.Snapshot_Title, Strings.Snapshot_Label, SnapshotText.Suggest(changes, p.Document.Current),
+                m => string.IsNullOrWhiteSpace(m) ? Strings.Name_Empty : null);
+            if (message is null)
+            {
+                return;
+            }
+
+            await p.Session.TakeSnapshotAsync(message);
+            SaveStatus = Strings.Snapshot_Taken;
+        }
+        catch (Exception e) when (e is SnapshotException or ProjectOpenException)
+        {
+            ShowError(Text.Format(Strings.Error_SnapshotFailed, e.Message));
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasProject))]
+    private async Task ShowHistoryAsync()
+    {
+        if (Project is { } p)
+        {
+            var history = new HistoryViewModel(p.Session, _dialogs, ShowError);
+            if (await history.LoadAsync())
+            {
+                await _dialogs.ShowHistoryAsync(history);
+            }
         }
     }
 
@@ -233,6 +280,8 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         CloseProjectCommand.NotifyCanExecuteChanged();
         EditFieldsCommand.NotifyCanExecuteChanged();
         ImportCsvCommand.NotifyCanExecuteChanged();
+        TakeSnapshotCommand.NotifyCanExecuteChanged();
+        ShowHistoryCommand.NotifyCanExecuteChanged();
         ExportCsvCommand.NotifyCanExecuteChanged();
     }
 }

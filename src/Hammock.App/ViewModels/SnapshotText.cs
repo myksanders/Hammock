@@ -1,0 +1,89 @@
+using Hammock.App.Resources;
+using Hammock.Model;
+using Hammock.Services.Snapshots;
+
+namespace Hammock.App.ViewModels;
+
+/// <summary>Snapshot wording: suggested messages and the history's change lists.</summary>
+internal static class SnapshotText
+{
+    /// <summary>
+    /// A suggested message for a new snapshot, e.g. "Edited 4 cards; added field Cooldown". With no snapshot yet
+    /// (<paramref name="changes"/> null) it says it is the first.
+    /// </summary>
+    public static string Suggest(ChangeSummary? changes, Project current)
+    {
+        if (changes is null)
+        {
+            return Text.Format(Strings.Snapshot_First, Text.Cards(current.Cards.Count));
+        }
+
+        List<string> parts = [];
+        Add(parts, changes.CardsAdded, Strings.Sum_CardsAdded);
+        Add(parts, changes.CardsEdited, Strings.Sum_CardsEdited);
+        Add(parts, changes.CardsRemoved, Strings.Sum_CardsRemoved);
+        Names(parts, changes.FieldsAdded, Strings.Sum_FieldAdded, Strings.Sum_FieldsAdded);
+        Names(parts, changes.FieldsRemoved, Strings.Sum_FieldRemoved, Strings.Sum_FieldsRemoved);
+        parts.AddRange(changes.FieldsRenamed.Select(r => Text.Format(Strings.Sum_FieldRenamed, r.From, r.To)));
+        Names(parts, changes.FieldsOtherwiseChanged, Strings.Sum_FieldChanged, Strings.Sum_FieldsChanged);
+        if (changes.FieldsReordered)
+        {
+            parts.Add(Strings.Sum_FieldsReordered);
+        }
+
+        Names(parts, changes.SetsAdded, Strings.Sum_SetAdded, Strings.Sum_SetsAdded);
+        Names(parts, changes.SetsRemoved, Strings.Sum_SetRemoved, Strings.Sum_SetsRemoved);
+        parts.AddRange(changes.SetsRenamed.Select(r => Text.Format(Strings.Sum_SetRenamed, r.From, r.To)));
+        Names(parts, changes.SetsOtherwiseChanged, Strings.Sum_SetResized, Strings.Sum_SetResized);
+        if (changes.ProjectRenamed is { } p)
+        {
+            parts.Add(Text.Format(Strings.Sum_ProjectRenamed, p.To));
+        }
+
+        return Capitalize(string.Join(Strings.Snapshot_Separator, parts));
+    }
+
+    /// <summary>What a snapshot changed, for the history list: "3 cards added · 1 card edited".</summary>
+    public static string Describe(SnapshotChanges changes)
+    {
+        if (changes.IsFirst)
+        {
+            return Text.Format(Strings.History_First, Text.Cards(changes.CardsAdded));
+        }
+
+        List<string> parts = [];
+        Add(parts, changes.CardsAdded, Strings.History_CardsAdded);
+        Add(parts, changes.CardsChanged, Strings.History_CardsEdited);
+        Add(parts, changes.CardsRemoved, Strings.History_CardsRemoved);
+        if (changes.FieldsChanged)
+        {
+            parts.Add(Strings.History_FieldsChanged);
+        }
+
+        if (changes.ProjectChanged)
+        {
+            parts.Add(Strings.History_ProjectChanged);
+        }
+
+        return string.Join(Strings.History_Separator, parts);
+    }
+
+    private static void Add(List<string> parts, int cards, string format)
+    {
+        if (cards > 0)
+        {
+            parts.Add(Text.Format(format, Text.Cards(cards)));
+        }
+    }
+
+    private static void Names(List<string> parts, IReadOnlyCollection<string> names, string one, string many)
+    {
+        if (names.Count > 0)
+        {
+            parts.Add(Text.Format(names.Count == 1 ? one : many, Text.List(names)));
+        }
+    }
+
+    private static string Capitalize(string text) =>
+        text.Length == 0 ? text : char.ToUpper(text[0], Text.Culture) + text[1..];
+}

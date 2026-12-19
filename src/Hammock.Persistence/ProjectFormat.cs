@@ -25,6 +25,9 @@ public static class ProjectFormat
     public const string WorkFolder = ".hammock";
     public const string GitIgnoreFile = ".gitignore";
 
+    /// <summary>The .gitignore every project folder gets: Hammock's working files are never part of a snapshot.</summary>
+    public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
+
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>. None yet: v1 is the first format.</summary>
     public static IReadOnlyList<Migration> Migrations { get; } = [];
 

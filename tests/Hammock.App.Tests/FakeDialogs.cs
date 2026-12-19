@@ -40,6 +40,15 @@ internal sealed class FakeDialogs : IDialogs
         return Task.CompletedTask;
     }
 
+    /// <summary>What to do in the history window before it closes.</summary>
+    public Func<HistoryViewModel, Task> History { get; set; } = _ => Task.CompletedTask;
+
+    public async Task ShowHistoryAsync(HistoryViewModel history)
+    {
+        Asked.Add(nameof(ShowHistoryAsync));
+        await History(history);
+    }
+
     public Task<bool> ShowImportAsync(ImportViewModel import)
     {
         Asked.Add(nameof(ShowImportAsync));

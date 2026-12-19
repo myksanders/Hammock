@@ -4,26 +4,32 @@ using Hammock.App.ViewModels;
 
 namespace Hammock.App.Views;
 
-/// <summary>The real dialogs, shown over the main window.</summary>
-internal sealed class Dialogs(Window owner) : IDialogs
+/// <summary>
+/// The real dialogs. Each one opens over the window on top (the main window, or a dialog such as the fields
+/// editor that asked for it), so a question never hides behind the window that asked it.
+/// </summary>
+internal sealed class Dialogs(Window main) : IDialogs
 {
     private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
+    private readonly Stack<Window> _open = [];
+
+    private Window Top => _open.Count > 0 ? _open.Peek() : main;
 
     public async Task<string?> PickProjectFolderAsync(string title)
     {
-        var folders = await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        var folders = await Top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
         return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
     }
 
     public async Task<string?> PickCsvToOpenAsync(string title)
     {
-        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, FileTypeFilter = [CsvType] });
+        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, FileTypeFilter = [CsvType] });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
     public async Task<string?> PickCsvToSaveAsync(string title, string suggestedName)
     {
-        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        var file = await Top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = title,
             SuggestedFileName = suggestedName,
@@ -34,18 +40,39 @@ internal sealed class Dialogs(Window owner) : IDialogs
     }
 
     public Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate) =>
-        new PromptWindow(title, label, initial, validate).ShowDialog<string?>(owner);
+        ShowAsync<string?>(new PromptWindow(title, label, initial, validate));
 
     public Task<int?> ChooseAsync(string title, string message, IReadOnlyList<DialogOption> options) =>
-        new ChooseWindow(title, message, options).ShowDialog<int?>(owner);
+        ShowAsync<int?>(new ChooseWindow(title, message, options));
 
     public async Task ShowFieldsEditorAsync(FieldsEditorViewModel editor)
     {
         using (editor)
         {
-            await new FieldsWindow { DataContext = editor, Dialogs = new Dialogs(owner) }.ShowDialog(owner);
+            await ShowAsync<object?>(new FieldsWindow { DataContext = editor });
         }
     }
 
-    public Task<bool> ShowImportAsync(ImportViewModel import) => new ImportWindow { DataContext = import }.ShowDialog<bool>(owner);
+    public Task ShowHistoryAsync(HistoryViewModel history)
+    {
+        var window = new HistoryWindow { DataContext = history };
+        history.Restored += (_, _) => window.Close();
+        return ShowAsync<object?>(window);
+    }
+
+    public Task<bool> ShowImportAsync(ImportViewModel import) => ShowAsync<bool>(new ImportWindow { DataContext = import });
+
+    private async Task<T> ShowAsync<T>(Window dialog)
+    {
+        var owner = Top;
+        _open.Push(dialog);
+        try
+        {
+            return await dialog.ShowDialog<T>(owner);
+        }
+        finally
+        {
+            _open.Pop();
+        }
+    }
 }

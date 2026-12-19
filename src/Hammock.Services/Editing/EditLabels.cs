@@ -31,6 +31,8 @@ public static class EditLabels
     public const string EditValues = nameof(EditValues);
     public const string ImportCsv = nameof(ImportCsv);
 
+    public const string RestoreSnapshot = nameof(RestoreSnapshot);
+
     /// <summary>Every label key, for the test that checks they are all translated.</summary>
     public static IReadOnlyList<string> All { get; } =
         [.. typeof(EditLabels).GetFields().Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!)];

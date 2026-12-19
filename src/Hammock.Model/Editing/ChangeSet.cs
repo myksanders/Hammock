@@ -78,6 +78,10 @@ public sealed record ChangeSet(
         return new(label, kind, before, after, cards, fields, sets, fieldOrder, setOrder, before.Name != after.Name);
     }
 
+    /// <summary>Everything that differs between two whole projects (e.g. a snapshot and the current project).</summary>
+    public static ChangeSet Compare(Project before, Project after) =>
+        Between("", ChangeKind.Edit, before, after, Touched.Everything(before, after));
+
     private static KeyChanges<TKey> Diff<TKey, TItem>(IEnumerable<TKey> keys, Func<TKey, TItem?> before, Func<TKey, TItem?> after)
         where TKey : IEquatable<TKey>, IComparable<TKey>
         where TItem : class

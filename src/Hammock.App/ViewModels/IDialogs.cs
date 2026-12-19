@@ -24,4 +24,6 @@ internal interface IDialogs
     Task ShowFieldsEditorAsync(FieldsEditorViewModel editor);
 
     Task<bool> ShowImportAsync(ImportViewModel import);
+
+    Task ShowHistoryAsync(HistoryViewModel history);
 }

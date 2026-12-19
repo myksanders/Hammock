@@ -9,7 +9,4 @@ internal sealed partial class FieldsWindow : Window
         InitializeComponent();
         CloseButton.Click += (_, _) => Close();
     }
-
-    /// <summary>Dialogs opened from this window appear over it.</summary>
-    public Dialogs? Dialogs { get; init; }
 }

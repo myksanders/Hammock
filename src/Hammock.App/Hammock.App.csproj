@@ -30,6 +30,10 @@
                       PublicClass="true" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Licences that must travel with the app (ADR 0004 amendment, ADR 0015). -->
+    <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Hammock.App.Tests" />
   </ItemGroup>
 </Project>

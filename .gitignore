@@ -2,6 +2,8 @@
 private/
 *.csv
 !spikes/assets/sample-cards.csv
+# Invented test sheets (no real card data); keep the "invented-" prefix for anything added here.
+!tests/Hammock.App.Tests/TestData/invented-*.csv
 
 # .NET build output
 bin/

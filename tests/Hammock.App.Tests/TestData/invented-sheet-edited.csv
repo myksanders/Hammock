@@ -1,0 +1,13 @@
+Card Name, DeckName ,Cost,Type,Keywords,Rules,Art
+Goblin,Red,1,Unit,"Fast, Guard",Hits first. Cannot be blocked.,101
+Fireball,Red,(x),Spell,,"Deal X damage.
+Then draw a card.",102
+Troll,Green,4,Unit,Guard,Regenerates.,103
+,,,,,,
+Elf,Green,2,Unit,Fast,Taps for mana.,104
+Wolf,Green,3,Unit,"Fast, Guard",Pack hunter.,105
+Mirror,Blue,2,Special,,Copies a spell.,106
+Echo,Blue,1,special,,Repeats the last card.,107
+Storm,Blue,5,Spell,,Taps all units.,108
+Wyvern,Red,6,Unit,"Fast",Flies over walls.,109
+TEST ROW,Red,99,Unit,,,999

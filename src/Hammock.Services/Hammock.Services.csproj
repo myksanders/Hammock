@@ -4,6 +4,9 @@
     <RootNamespace>Hammock.Services</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="LibGit2Sharp" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
     <ProjectReference Include="../Hammock.Persistence/Hammock.Persistence.csproj" />
   </ItemGroup>

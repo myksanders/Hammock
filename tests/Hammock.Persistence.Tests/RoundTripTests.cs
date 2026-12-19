@@ -20,6 +20,27 @@ public sealed class RoundTripTests
     }
 
     [Fact]
+    public void Project_files_held_in_memory_decode_to_the_same_project_and_other_files_are_ignored()
+    {
+        var project = Golden.Project();
+        var files = new Dictionary<string, byte[]>(ProjectWriter.AllFiles(project))
+        {
+            [ProjectFormat.GitIgnoreFile] = ProjectFormat.GitIgnoreContent(),
+            ["art/wolf.png"] = [1, 2, 3],
+            ["cards/notes/readme.json"] = "not json"u8.ToArray(),
+        };
+
+        var decoded = ProjectReader.Decode(ProjectReader.ReadFiles(files), ProjectFormat.Migrations).Project;
+
+        Assert.Equal(Sample.Fingerprint(project), Sample.Fingerprint(decoded));
+    }
+
+    [Fact]
+    public void Files_held_in_memory_without_project_json_are_not_a_project() =>
+        Assert.Equal(LoadProblem.NotAProject,
+            Assert.Throws<ProjectLoadException>(() => ProjectReader.ReadFiles(new Dictionary<string, byte[]>())).Problem);
+
+    [Fact]
     public void Opening_and_saving_again_writes_byte_identical_files()
     {
         using var temp = new TempFolder();

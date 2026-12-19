@@ -251,6 +251,13 @@ public sealed class ProjectCommands(Document document)
         });
     }
 
+    /// <summary>Makes the project what it was in a snapshot, as one undoable step.</summary>
+    public void RestoreSnapshot(Project snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        Document.Edit(EditLabels.RestoreSnapshot, t => t.ReplaceProject(snapshot));
+    }
+
     private FieldDef Field(FieldId id) => Current.Schema.Find(id) ?? throw new KeyNotFoundException($"Field {id} doesn't exist.");
 
     private CardSet Set(SetId id) => Current.FindSet(id) ?? throw new KeyNotFoundException($"Set {id} doesn't exist.");
