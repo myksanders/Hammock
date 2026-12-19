@@ -16,23 +16,23 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        LeaveRoomForWindowButtons();
-    }
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == IsExtendedIntoWindowDecorationsProperty)
+        // Windows reports the change while the XAML is still being loaded, before the top bar exists, so
+        // the window only starts listening once everything is built.
+        LeaveRoomForWindowButtons(IsExtendedIntoWindowDecorations);
+        PropertyChanged += (_, e) =>
         {
-            LeaveRoomForWindowButtons();
-        }
+            if (e.Property == IsExtendedIntoWindowDecorationsProperty)
+            {
+                LeaveRoomForWindowButtons(IsExtendedIntoWindowDecorations);
+            }
+        };
     }
 
     // When the system can't put the window's content under its title bar, it draws its own title bar above
     // the top bar, and the top bar needs no extra room.
-    private void LeaveRoomForWindowButtons()
+    private void LeaveRoomForWindowButtons(bool extended)
     {
-        var extended = IsExtendedIntoWindowDecorations;
         TopBarContent.Margin = new Thickness(
             16 + (extended && OperatingSystem.IsMacOS() ? WindowButtonsLeft : 0), 0,
             8 + (extended && !OperatingSystem.IsMacOS() ? WindowButtonsRight : 0), 0);
