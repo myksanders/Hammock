@@ -30,4 +30,14 @@ public sealed partial class LocalizationTests
         Assert.NotEmpty(entries);
         Assert.All(entries, e => Assert.False(string.IsNullOrWhiteSpace((string?)e.Element("value")), (string?)e.Attribute("name")));
     }
+
+    [Fact]
+    public void Every_edit_label_has_a_translatable_text()
+    {
+        var resx = XDocument.Load(Path.Combine(Repo.Root, "src", "Hammock.App", "Resources", "Strings.resx"));
+        var names = resx.Root!.Elements("data").Select(e => (string?)e.Attribute("name")).ToHashSet();
+
+        Assert.NotEmpty(Hammock.Services.Editing.EditLabels.All);
+        Assert.All(Hammock.Services.Editing.EditLabels.All, key => Assert.Contains($"Edit_{key}", names));
+    }
 }

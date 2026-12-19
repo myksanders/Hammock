@@ -86,7 +86,11 @@ referenced by production code.
   - a corrupted or newer-version file gives a clear message, never a crash.
 - (ADR 0012, project format v1; ADR 0013, autosave.)
 
-### 5. Schema, sets and cards
+### 5. Schema, sets and cards ✅
+- Built as `Hammock.Model.Conversion` (`FieldTypeChange`: a preview of what happens to every card, and
+  look-alike choice spellings to merge) and `Hammock.Services.Editing.ProjectCommands` (every structural edit,
+  one labelled undo step each). Undo labels are keys (`EditLabels`), shown translated from `Strings.resx`;
+  a test checks every key has a text. The confirmation dialogs arrive with the screens in step 7.
 - Field types for Phase 1: text, multi-line text, number, choice, multi-choice, yes/no.
   Image fields arrive in Phase 2, with assets.
 - **Placeholders like `(x)`** are allowed in number fields as an explicit "to be decided" value. Your sheet

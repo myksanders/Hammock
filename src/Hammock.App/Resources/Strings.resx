@@ -25,4 +25,92 @@
   <data name="NoProjectHint" xml:space="preserve">
     <value>Creating, opening and importing projects arrives in the next steps of Phase 1.</value>
   </data>
+  <data name="Edit_RenameProject" xml:space="preserve">
+    <value>Rename Project</value>
+    <comment>Undo label: shown as "Undo Rename Project" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddField" xml:space="preserve">
+    <value>Add Field</value>
+    <comment>Undo label: shown as "Undo Add Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RenameField" xml:space="preserve">
+    <value>Rename Field</value>
+    <comment>Undo label: shown as "Undo Rename Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_ChangeFieldType" xml:space="preserve">
+    <value>Change Field Type</value>
+    <comment>Undo label: shown as "Undo Change Field Type" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DeleteField" xml:space="preserve">
+    <value>Delete Field</value>
+    <comment>Undo label: shown as "Undo Delete Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveField" xml:space="preserve">
+    <value>Move Field</value>
+    <comment>Undo label: shown as "Undo Move Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddChoice" xml:space="preserve">
+    <value>Add Choice</value>
+    <comment>Undo label: shown as "Undo Add Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RenameChoice" xml:space="preserve">
+    <value>Rename Choice</value>
+    <comment>Undo label: shown as "Undo Rename Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RemoveChoice" xml:space="preserve">
+    <value>Remove Choice</value>
+    <comment>Undo label: shown as "Undo Remove Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MergeChoices" xml:space="preserve">
+    <value>Merge Choices</value>
+    <comment>Undo label: shown as "Undo Merge Choices" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveChoice" xml:space="preserve">
+    <value>Move Choice</value>
+    <comment>Undo label: shown as "Undo Move Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddSet" xml:space="preserve">
+    <value>Add Set</value>
+    <comment>Undo label: shown as "Undo Add Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RenameSet" xml:space="preserve">
+    <value>Rename Set</value>
+    <comment>Undo label: shown as "Undo Rename Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_ChangeCardSize" xml:space="preserve">
+    <value>Change Card Size</value>
+    <comment>Undo label: shown as "Undo Change Card Size" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DeleteSet" xml:space="preserve">
+    <value>Delete Set</value>
+    <comment>Undo label: shown as "Undo Delete Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveSet" xml:space="preserve">
+    <value>Move Set</value>
+    <comment>Undo label: shown as "Undo Move Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveCards" xml:space="preserve">
+    <value>Move Cards to Set</value>
+    <comment>Undo label: shown as "Undo Move Cards to Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddCard" xml:space="preserve">
+    <value>Add Card</value>
+    <comment>Undo label: shown as "Undo Add Card" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DuplicateCards" xml:space="preserve">
+    <value>Duplicate Cards</value>
+    <comment>Undo label: shown as "Undo Duplicate Cards" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DeleteCards" xml:space="preserve">
+    <value>Delete Cards</value>
+    <comment>Undo label: shown as "Undo Delete Cards" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_EditValue" xml:space="preserve">
+    <value>Edit Value</value>
+    <comment>Undo label: shown as "Undo Edit Value" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_EditValues" xml:space="preserve">
+    <value>Edit Values</value>
+    <comment>Undo label: shown as "Undo Edit Values" in the Edit menu.</comment>
+  </data>
 </root>
