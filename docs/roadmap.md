@@ -25,6 +25,9 @@ Output: ADRs for stack, units, PDF writer, text architecture.
 - Embedded git: snapshots and history list.
 - **Exit**: import the lead's existing Google Sheet (as CSV), edit cards, undo anything, snapshot, reopen.
 
+**Status:** all steps built and merged (`docs/plans/phase-1.md`); the automated exit demo passes on every
+platform. The lead's own run on the real sheet is still to come.
+
 ## Phase 2 — Templates and rendering
 - Scene tree, canvas editor: select/move/scale/rotate, shapes, pen tool, fill/stroke, groups, clipping, layers panel.
 - Place PNG/SVG/PSD; art frame crop/pan; effective-ppi readout.
@@ -32,6 +35,9 @@ Output: ADRs for stack, units, PDF writer, text architecture.
 - Display list + Skia backend; per-card render cache; PNG export.
 - Golden-image test harness.
 - **Exit**: one real card type of the lead's game rebuilt fully in-app and rendered for the whole set.
+
+**Plan:** `docs/plans/phase-2.md`. The lead's decisions: card art is linked from outside the project, not
+copied; the frame is designed in Hammock; text frames are plain until Phase 3.
 
 ## Phase 3 — Text, the core
 - Production text engine from the spike: styles, Text Rules, symbol library, keyword glossary, fitting.
