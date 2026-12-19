@@ -147,42 +147,17 @@ public sealed class FieldTypeChange
         _ => [],
     };
 
-    // Every conversion goes through text, so any type can become any other. Returns null when nothing usable
-    // is left, and exact = false when the value is kept in a different form.
-    private static (FieldValue? Value, bool Exact) Convert(FieldValue value, FieldType type, CultureInfo culture, YesNoWords words)
-    {
-        var text = ValueText.ToText(value, culture, words);
-        switch (type)
+    // Every conversion goes through text, so any type can become any other; a few pairs have a more faithful
+    // direct route. Returns null when nothing usable is left, and exact = false when the value is kept in a
+    // different form.
+    private static (FieldValue? Value, bool Exact) Convert(FieldValue value, FieldType type, CultureInfo culture, YesNoWords words) =>
+        (value, type) switch
         {
-            case FieldType.Text:
-                var line = string.Join(' ', text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-                return (line.Length == 0 ? null : new TextValue(line), line == text);
-            case FieldType.MultilineText:
-                return (new TextValue(text), true);
-            case FieldType.Number:
-                if (value is YesNoValue y)
-                {
-                    return (new NumberValue(y.Value ? 1 : 0), true);
-                }
-
-                return ValueText.TryParseNumber(text, culture, out var number)
-                    ? (new NumberValue(number), true)
-                    : string.IsNullOrWhiteSpace(text) ? (null, false) : (new PlaceholderValue(text.Trim()), value is PlaceholderValue);
-            case FieldType.Choice:
-                var choice = string.Join(' ', text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Trim();
-                return (choice.Length == 0 ? null : new ChoiceValue(choice), choice == text && value is not MultiChoiceValue { Choices.Count: > 1 });
-            case FieldType.MultiChoice:
-                var choices = value is ChoiceValue single ? [single.Choice] : ValueText.SplitChoices(text);
-                return (choices.Count == 0 ? null : new MultiChoiceValue([.. choices]), true);
-            case FieldType.YesNo:
-                if (value is NumberValue n)
-                {
-                    return (new YesNoValue(n.Number != 0), n.Number is 0 or 1);
-                }
-
-                return ValueText.TryParseYesNo(text, words, out var yes) ? (new YesNoValue(yes), true) : (null, false);
-            default:
-                throw new ArgumentOutOfRangeException(nameof(type), type, null);
-        }
-    }
+            (YesNoValue y, FieldType.Number) => (new NumberValue(y.Value ? 1 : 0), true),
+            (NumberValue n, FieldType.YesNo) => (new YesNoValue(n.Number != 0), n.Number is 0 or 1),
+            (ChoiceValue c, FieldType.MultiChoice) => (new MultiChoiceValue([c.Choice]), true),
+            (MultiChoiceValue { Choices.Count: > 1 } m, FieldType.Choice) => (new ChoiceValue(ValueText.ToText(m, culture, words)), false),
+            (PlaceholderValue p, FieldType.Number) => (p, true),
+            _ => ValueText.FromText(ValueText.ToText(value, culture, words), type, culture, words),
+        };
 }

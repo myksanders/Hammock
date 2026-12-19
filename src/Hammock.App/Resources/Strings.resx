@@ -113,4 +113,8 @@
     <value>Edit Values</value>
     <comment>Undo label: shown as "Undo Edit Values" in the Edit menu.</comment>
   </data>
+  <data name="Edit_ImportCsv" xml:space="preserve">
+    <value>Import CSV</value>
+    <comment>Undo label: shown as "Undo Import CSV" in the Edit menu.</comment>
+  </data>
 </root>

@@ -19,3 +19,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0011](0011-lengths-in-emu.md) | Lengths are whole numbers of EMUs (exact mm/pt/in) | Accepted |
 | [0012](0012-project-format-v1.md) | Project format v1: stable JSON files, versioned, saved atomically | Accepted |
 | [0013](0013-autosave.md) | Autosave; snapshots are the deliberate checkpoints | Accepted |
+| [0014](0014-csv-import-export.md) | CSV import and export: previewed, matched, one undo step | Accepted |

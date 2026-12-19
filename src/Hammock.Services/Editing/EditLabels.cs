@@ -29,6 +29,7 @@ public static class EditLabels
     public const string DeleteCards = nameof(DeleteCards);
     public const string EditValue = nameof(EditValue);
     public const string EditValues = nameof(EditValues);
+    public const string ImportCsv = nameof(ImportCsv);
 
     /// <summary>Every label key, for the test that checks they are all translated.</summary>
     public static IReadOnlyList<string> All { get; } =

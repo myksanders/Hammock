@@ -102,7 +102,9 @@ referenced by production code.
 - Sets: create, rename, delete; card size per set; move cards between sets.
 - Cards: add, duplicate, delete, bulk edit.
 
-### 6. CSV import and export
+### 6. CSV import and export ✅
+- Built as `Hammock.Persistence.Csv` (reading and writing) and `Hammock.Services.Csv` (`ImportPlan`, `TypeGuess`,
+  `CsvExport`); ADR 0014. Checked privately against the lead's sheet; the preview screen arrives in step 7.
 - An import preview with:
   - column → field mapping (new fields are created from columns, typed by guessing from the data,
     and the lead can override);
@@ -140,7 +142,7 @@ referenced by production code.
 - **Restore a snapshot:** it becomes an ordinary, undoable edit of the current project. History is never
   rewritten, so restoring can't lose work.
 - `.hammock/` (caches) is excluded from snapshots.
-- **Open question for Phase 2:** git LFS for large art files. libgit2 has no LFS support; ADR 0014 records
+- **Open question for Phase 2:** git LFS for large art files. libgit2 has no LFS support; ADR 0015 records
   the choice of LibGit2Sharp and this follow-up.
 
 ### 9. Phase 1 exit demo
@@ -162,7 +164,8 @@ referenced by production code.
 - 0011 `Length` type: whole EMUs, physical units only.
 - 0012 Project format v1 and migrations.
 - 0013 Autosave; snapshots as the deliberate checkpoints (decision A).
-- 0014 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
+- 0014 CSV import and export.
+- 0015 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
 
 ## Risks and how they're handled
 | Risk | Handling |
