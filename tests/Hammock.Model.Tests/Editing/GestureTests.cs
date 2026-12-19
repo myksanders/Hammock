@@ -19,7 +19,8 @@ public sealed class GestureTests
         {
             for (var i = 1; i <= 60; i++)
             {
-                drag.Update(t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(i)));
+                // Sample costs are 0 to 4, so each of these values is a real change.
+                drag.Update(t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(100 + i)));
             }
 
             drag.Commit();
@@ -29,7 +30,7 @@ public sealed class GestureTests
         Assert.All(kinds, k => Assert.Equal(ChangeKind.GestureUpdate, k));
         Assert.Equal(1, Doc.UndoCount);
         Assert.Equal("Change cost", Doc.UndoLabel);
-        Assert.Equal(new NumberValue(60), Doc.Current.Cards[_s.CardIds[0]].Get(_s.Cost.Id));
+        Assert.Equal(new NumberValue(160), Doc.Current.Cards[_s.CardIds[0]].Get(_s.Cost.Id));
 
         Doc.Undo();
         Assert.Same(before, Doc.Current);
