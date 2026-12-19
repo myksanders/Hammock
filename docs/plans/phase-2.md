@@ -62,7 +62,7 @@ What "done" looks like to the lead, concretely:
 ## How the work is split
 Each step is tested on its own. Pull requests at natural milestones, as in Phase 1.
 
-### 0. Look and feel (needs the lead) ✅ built; the lead's verdict decides
+### 0. Look and feel (needs the lead) ✅ approved by the lead, 2026-12-19
 Restyle the Phase 1 screens toward the reference the lead likes (DATABOi, by Andreas), before Phase 2
 adds many new panels. That way the canvas, the layers panel and the properties panel are built in the
 right style once, not restyled later. Needs screenshots from the lead, or the lead's PC connected.

@@ -1,6 +1,6 @@
 # 0016. Look and feel: one dark theme, open fonts and icons, panels with cut corners
 
-- **Status:** Accepted (direction from the lead, 2026-12-19; the lead judges the result)
+- **Status:** Accepted (approved by the lead on Windows, 2026-12-19)
 - **Date:** 2026-12-19
 
 ## Context
