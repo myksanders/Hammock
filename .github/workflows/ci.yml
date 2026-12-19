@@ -44,6 +44,26 @@ jobs:
           name: text-spike-${{ matrix.os }}
           path: spikes/out/
 
+  app-windows:
+    name: Hammock for Windows (ready to run, for trying out)
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build the ready-to-run package
+        run: dotnet publish src/Hammock.App --configuration Release --runtime win-x64 --self-contained --output publish/Hammock
+
+      - name: Upload Hammock for Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hammock-windows
+          path: publish/Hammock/
+
   document-model-spike:
     name: Document model spike (1,000 cards, 10,000 edits, undo all)
     runs-on: ubuntu-latest
