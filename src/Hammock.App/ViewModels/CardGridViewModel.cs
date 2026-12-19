@@ -1,0 +1,184 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Hammock.Model;
+using Hammock.Model.Editing;
+
+namespace Hammock.App.ViewModels;
+
+/// <summary>
+/// One row of the card grid. Cells are read and written by field ID (the grid's columns bind to
+/// <c>[fieldId]</c>); writing parses the text for the field and makes one edit.
+/// </summary>
+internal sealed class CardRow(Card card, ProjectViewModel project) : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public Card Card { get; private set; } = card;
+
+    public CardId Id => Card.Id;
+
+    public string this[string field]
+    {
+        get => Text.Of(Card.Get(FieldId.Parse(field)));
+        set
+        {
+            if (value != this[field] && !project.SetFromText([Card.Id], FieldId.Parse(field), value))
+            {
+                Refresh(); // show the stored value again
+            }
+        }
+    }
+
+    public void Update(Card card)
+    {
+        Card = card;
+        Refresh();
+    }
+
+    public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+}
+
+/// <summary>
+/// The cards of the selected set, filtered and sorted. Edits elsewhere update the affected rows in place, so
+/// editing one card doesn't disturb the grid's scroll position or selection.
+/// </summary>
+internal sealed partial class CardGridViewModel(ProjectViewModel project) : ObservableObject
+{
+    private readonly Dictionary<CardId, CardRow> _rows = [];
+
+    public ObservableCollection<CardRow> Rows { get; } = [];
+
+    /// <summary>The fields, in order: the grid's columns.</summary>
+    public ObservableCollection<FieldDef> Columns { get; } = [];
+
+    /// <summary>The selected cards, kept in step with the grid by the view.</summary>
+    public IReadOnlyList<CardId> Selection { get; private set; } = [];
+
+    /// <summary>Raised when the view model wants the grid to select cards (a new or duplicated card).</summary>
+    public event EventHandler<IReadOnlyList<CardId>>? SelectRequested;
+
+    /// <summary>Raised when the columns changed and the grid must rebuild them.</summary>
+    public event EventHandler? ColumnsChanged;
+
+    [ObservableProperty]
+    private string _filter = "";
+
+    [ObservableProperty]
+    private FieldId? _sortField;
+
+    [ObservableProperty]
+    private bool _sortDescending;
+
+    [ObservableProperty]
+    private string _countText = "";
+
+    partial void OnFilterChanged(string value) => Reload();
+
+    public void ClearFilter() => Filter = "";
+
+    public void SetSelection(IReadOnlyList<CardId> cards)
+    {
+        Selection = cards;
+        project.Detail.Refresh();
+    }
+
+    public void Select(IReadOnlyList<CardId> cards)
+    {
+        SetSelection(cards);
+        SelectRequested?.Invoke(this, cards);
+    }
+
+    /// <summary>Sorts by a field; sorting by the same field again reverses the order.</summary>
+    public void SortBy(FieldId field)
+    {
+        SortDescending = SortField == field && !SortDescending;
+        SortField = field;
+        Reload();
+    }
+
+    /// <summary>Rebuilds the rows: a different set, filter or sort.</summary>
+    public void Reload()
+    {
+        RefreshColumns();
+        var p = project.Document.Current;
+        var set = project.SelectedSet?.Id;
+        var cards = p.Cards.Values.Where(c => c.Set == set && Matches(c)).ToList();
+        if (SortField is { } field && p.Schema.Find(field) is { } def)
+        {
+            var comparer = new ValueComparer(def.Type);
+            cards = [.. SortDescending
+                ? cards.OrderByDescending(c => c.Get(field), comparer)
+                : cards.OrderBy(c => c.Get(field), comparer)];
+        }
+
+        _rows.Clear();
+        Rows.Clear();
+        foreach (var card in cards)
+        {
+            var row = new CardRow(card, project);
+            _rows[card.Id] = row;
+            Rows.Add(row);
+        }
+
+        var total = p.Cards.Values.Count(c => c.Set == set);
+        CountText = Rows.Count == total ? Text.Format(Resources.Strings.Grid_Count, total) : Text.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
+        Selection = [.. Selection.Where(_rows.ContainsKey)];
+        SelectRequested?.Invoke(this, Selection);
+    }
+
+    /// <summary>Brings the grid up to date with one change: rows in place when only values changed, a rebuild otherwise.</summary>
+    public void Apply(ChangeSet changes)
+    {
+        if (!changes.Fields.IsEmpty || changes.FieldOrderChanged || !changes.Cards.Added.IsEmpty || !changes.Cards.Removed.IsEmpty
+            || changes.Cards.Changed.Any(id => _rows.TryGetValue(id, out var r) != (changes.After.Cards[id].Set == project.SelectedSet?.Id) || (r is not null && r.Card.Set != changes.After.Cards[id].Set)))
+        {
+            Reload();
+            return;
+        }
+
+        foreach (var id in changes.Cards.Changed)
+        {
+            if (_rows.TryGetValue(id, out var row))
+            {
+                row.Update(changes.After.Cards[id]);
+            }
+        }
+    }
+
+    private void RefreshColumns()
+    {
+        var fields = project.Document.Current.Schema.Fields;
+        if (fields.SequenceEqual(Columns))
+        {
+            return;
+        }
+
+        Columns.Clear();
+        foreach (var f in fields)
+        {
+            Columns.Add(f);
+        }
+
+        ColumnsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool Matches(Card card) =>
+        string.IsNullOrWhiteSpace(Filter)
+        || card.Values.Values.Any(v => Text.Of(v).Contains(Filter.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    // Empty values sort last; numbers by value (placeholders after numbers); text in the person's language.
+    private sealed class ValueComparer(FieldType type) : IComparer<FieldValue?>
+    {
+        public int Compare(FieldValue? x, FieldValue? y) => (x, y) switch
+        {
+            (null, null) => 0,
+            (null, _) => 1,
+            (_, null) => -1,
+            (NumberValue a, NumberValue b) => a.Number.CompareTo(b.Number),
+            (NumberValue, _) when type == FieldType.Number => -1,
+            (_, NumberValue) when type == FieldType.Number => 1,
+            _ => Text.Culture.CompareInfo.Compare(Text.Of(x), Text.Of(y), System.Globalization.CompareOptions.IgnoreCase),
+        };
+    }
+}

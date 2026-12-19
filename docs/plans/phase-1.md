@@ -86,7 +86,11 @@ referenced by production code.
   - a corrupted or newer-version file gives a clear message, never a crash.
 - (ADR 0012, project format v1; ADR 0013, autosave.)
 
-### 5. Schema, sets and cards
+### 5. Schema, sets and cards ✅
+- Built as `Hammock.Model.Conversion` (`FieldTypeChange`: a preview of what happens to every card, and
+  look-alike choice spellings to merge) and `Hammock.Services.Editing.ProjectCommands` (every structural edit,
+  one labelled undo step each). Undo labels are keys (`EditLabels`), shown translated from `Strings.resx`;
+  a test checks every key has a text. The confirmation dialogs arrive with the screens in step 7.
 - Field types for Phase 1: text, multi-line text, number, choice, multi-choice, yes/no.
   Image fields arrive in Phase 2, with assets.
 - **Placeholders like `(x)`** are allowed in number fields as an explicit "to be decided" value. Your sheet
@@ -98,7 +102,9 @@ referenced by production code.
 - Sets: create, rename, delete; card size per set; move cards between sets.
 - Cards: add, duplicate, delete, bulk edit.
 
-### 6. CSV import and export
+### 6. CSV import and export ✅
+- Built as `Hammock.Persistence.Csv` (reading and writing) and `Hammock.Services.Csv` (`ImportPlan`, `TypeGuess`,
+  `CsvExport`); ADR 0014. Checked privately against the lead's sheet; the preview screen arrives in step 7.
 - An import preview with:
   - column → field mapping (new fields are created from columns, typed by guessing from the data,
     and the lead can override);
@@ -115,7 +121,7 @@ referenced by production code.
 - Tests: fixtures covering quotes, line breaks inside cells, a BOM, leading spaces in headers, and blank rows.
   The lead's real CSV stays in `private/`; tests use invented data.
 
-### 7. App shell, card grid and detail form
+### 7. App shell, card grid and detail form ✅
 - **Main window:**
   - a set list;
   - a card grid (virtualised for large sets): sort, filter, multi-select, inline edit, bulk edit;
@@ -128,6 +134,10 @@ referenced by production code.
 - Keyboard first: arrow keys, Enter to edit, Ctrl+Z / Ctrl+Y, Ctrl+F for filter.
 - The UI layer stays thin: every action is a command in `Hammock.Services`/`Hammock.Model`, tested without the UI.
 - **Look and feel:** a plain standard layout first, for the lead to redesign (decision C).
+- *As built:* `ProjectSession` (services) ties a project folder to its document, commands and autosaver.
+  The App reaches CSV files and load errors only through services types (`CsvSheet`,
+  `ProjectOpenException`), as ADR 0010 requires. View models are tested with scripted dialogs
+  (`FakeDialogs`); `Hammock <folder>` on the command line opens that project.
 
 ### 8. Snapshots and history
 - Embedded git through LibGit2Sharp (MIT). The project folder is a git repository; the lead never sees git.
@@ -136,7 +146,7 @@ referenced by production code.
 - **Restore a snapshot:** it becomes an ordinary, undoable edit of the current project. History is never
   rewritten, so restoring can't lose work.
 - `.hammock/` (caches) is excluded from snapshots.
-- **Open question for Phase 2:** git LFS for large art files. libgit2 has no LFS support; ADR 0014 records
+- **Open question for Phase 2:** git LFS for large art files. libgit2 has no LFS support; ADR 0015 records
   the choice of LibGit2Sharp and this follow-up.
 
 ### 9. Phase 1 exit demo
@@ -158,7 +168,8 @@ referenced by production code.
 - 0011 `Length` type: whole EMUs, physical units only.
 - 0012 Project format v1 and migrations.
 - 0013 Autosave; snapshots as the deliberate checkpoints (decision A).
-- 0014 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
+- 0014 CSV import and export.
+- 0015 LibGit2Sharp for snapshots; LFS deferred to Phase 2.
 
 ## Risks and how they're handled
 | Risk | Handling |

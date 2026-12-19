@@ -23,6 +23,645 @@
     <value>No project open</value>
   </data>
   <data name="NoProjectHint" xml:space="preserve">
-    <value>Creating, opening and importing projects arrives in the next steps of Phase 1.</value>
+    <value>Create a project, or open one you made before.</value>
+  </data>
+  <data name="Edit_RenameProject" xml:space="preserve">
+    <value>Rename Project</value>
+    <comment>Undo label: shown as "Undo Rename Project" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddField" xml:space="preserve">
+    <value>Add Field</value>
+    <comment>Undo label: shown as "Undo Add Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RenameField" xml:space="preserve">
+    <value>Rename Field</value>
+    <comment>Undo label: shown as "Undo Rename Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_ChangeFieldType" xml:space="preserve">
+    <value>Change Field Type</value>
+    <comment>Undo label: shown as "Undo Change Field Type" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DeleteField" xml:space="preserve">
+    <value>Delete Field</value>
+    <comment>Undo label: shown as "Undo Delete Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveField" xml:space="preserve">
+    <value>Move Field</value>
+    <comment>Undo label: shown as "Undo Move Field" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddChoice" xml:space="preserve">
+    <value>Add Choice</value>
+    <comment>Undo label: shown as "Undo Add Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RenameChoice" xml:space="preserve">
+    <value>Rename Choice</value>
+    <comment>Undo label: shown as "Undo Rename Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RemoveChoice" xml:space="preserve">
+    <value>Remove Choice</value>
+    <comment>Undo label: shown as "Undo Remove Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MergeChoices" xml:space="preserve">
+    <value>Merge Choices</value>
+    <comment>Undo label: shown as "Undo Merge Choices" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveChoice" xml:space="preserve">
+    <value>Move Choice</value>
+    <comment>Undo label: shown as "Undo Move Choice" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddSet" xml:space="preserve">
+    <value>Add Set</value>
+    <comment>Undo label: shown as "Undo Add Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_RenameSet" xml:space="preserve">
+    <value>Rename Set</value>
+    <comment>Undo label: shown as "Undo Rename Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_ChangeCardSize" xml:space="preserve">
+    <value>Change Card Size</value>
+    <comment>Undo label: shown as "Undo Change Card Size" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DeleteSet" xml:space="preserve">
+    <value>Delete Set</value>
+    <comment>Undo label: shown as "Undo Delete Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveSet" xml:space="preserve">
+    <value>Move Set</value>
+    <comment>Undo label: shown as "Undo Move Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_MoveCards" xml:space="preserve">
+    <value>Move Cards to Set</value>
+    <comment>Undo label: shown as "Undo Move Cards to Set" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_AddCard" xml:space="preserve">
+    <value>Add Card</value>
+    <comment>Undo label: shown as "Undo Add Card" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DuplicateCards" xml:space="preserve">
+    <value>Duplicate Cards</value>
+    <comment>Undo label: shown as "Undo Duplicate Cards" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_DeleteCards" xml:space="preserve">
+    <value>Delete Cards</value>
+    <comment>Undo label: shown as "Undo Delete Cards" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_EditValue" xml:space="preserve">
+    <value>Edit Value</value>
+    <comment>Undo label: shown as "Undo Edit Value" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_EditValues" xml:space="preserve">
+    <value>Edit Values</value>
+    <comment>Undo label: shown as "Undo Edit Values" in the Edit menu.</comment>
+  </data>
+  <data name="Edit_ImportCsv" xml:space="preserve">
+    <value>Import CSV</value>
+    <comment>Undo label: shown as "Undo Import CSV" in the Edit menu.</comment>
+  </data>
+  <data name="WindowTitle" xml:space="preserve">
+    <value>{0} — Hammock</value>
+    <comment>{0} is the project name.</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="DefaultSetName" xml:space="preserve">
+    <value>Core set</value>
+    <comment>Name of the first set in a new project.</comment>
+  </data>
+  <data name="DefaultNewSetName" xml:space="preserve">
+    <value>New set</value>
+  </data>
+  <data name="DefaultFieldName" xml:space="preserve">
+    <value>New field</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>_File</value>
+  </data>
+  <data name="Menu_NewProject" xml:space="preserve">
+    <value>_New Project…</value>
+  </data>
+  <data name="Menu_OpenProject" xml:space="preserve">
+    <value>_Open Project…</value>
+  </data>
+  <data name="Menu_CloseProject" xml:space="preserve">
+    <value>_Close Project</value>
+  </data>
+  <data name="Menu_ImportCsv" xml:space="preserve">
+    <value>_Import CSV…</value>
+  </data>
+  <data name="Menu_ExportCsv" xml:space="preserve">
+    <value>_Export CSV…</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>_Edit</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Menu_Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Menu_UndoWhat" xml:space="preserve">
+    <value>Undo {0}</value>
+    <comment>{0} is what will be undone, e.g. Rename Field.</comment>
+  </data>
+  <data name="Menu_RedoWhat" xml:space="preserve">
+    <value>Redo {0}</value>
+    <comment>{0} is what will be redone.</comment>
+  </data>
+  <data name="Menu_Project" xml:space="preserve">
+    <value>_Project</value>
+  </data>
+  <data name="Menu_EditFields" xml:space="preserve">
+    <value>_Fields…</value>
+  </data>
+  <data name="Menu_Filter" xml:space="preserve">
+    <value>_Find Cards</value>
+  </data>
+  <data name="Start_New" xml:space="preserve">
+    <value>New project…</value>
+  </data>
+  <data name="Start_Open" xml:space="preserve">
+    <value>Open project…</value>
+  </data>
+  <data name="Start_Recent" xml:space="preserve">
+    <value>Recent projects</value>
+  </data>
+  <data name="Start_NoRecent" xml:space="preserve">
+    <value>Projects you open will be listed here.</value>
+  </data>
+  <data name="Dialog_NewProjectFolder" xml:space="preserve">
+    <value>Choose an empty folder for the new project</value>
+  </data>
+  <data name="Dialog_NewProjectTitle" xml:space="preserve">
+    <value>New project</value>
+  </data>
+  <data name="Dialog_ProjectName" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="Dialog_OpenProjectFolder" xml:space="preserve">
+    <value>Open a project folder</value>
+  </data>
+  <data name="Dialog_ImportCsv" xml:space="preserve">
+    <value>Import a CSV file</value>
+  </data>
+  <data name="Dialog_ExportCsv" xml:space="preserve">
+    <value>Export cards as CSV</value>
+  </data>
+  <data name="Dialog_AddSetTitle" xml:space="preserve">
+    <value>Add set</value>
+  </data>
+  <data name="Dialog_RenameSetTitle" xml:space="preserve">
+    <value>Rename set</value>
+  </data>
+  <data name="Dialog_SetName" xml:space="preserve">
+    <value>Set name</value>
+  </data>
+  <data name="Dialog_CardSizeTitle" xml:space="preserve">
+    <value>Card size</value>
+  </data>
+  <data name="Dialog_CardSizeMessage" xml:space="preserve">
+    <value>Cards in “{0}” are {1}. Choose a new size:</value>
+    <comment>{0} set name, {1} current size.</comment>
+  </data>
+  <data name="Dialog_CardWidth" xml:space="preserve">
+    <value>Width (mm, or with a unit such as 2.5in)</value>
+  </data>
+  <data name="Dialog_CardHeight" xml:space="preserve">
+    <value>Height (mm, or with a unit such as 3.5in)</value>
+  </data>
+  <data name="Dialog_DeleteSetTitle" xml:space="preserve">
+    <value>Delete set</value>
+  </data>
+  <data name="Dialog_DeleteSetMessage" xml:space="preserve">
+    <value>“{0}” holds {1} cards. What should happen to them? You can undo this.</value>
+    <comment>{0} set name, {1} card count.</comment>
+  </data>
+  <data name="Dialog_DeleteSetMove" xml:space="preserve">
+    <value>Move them to “{0}”</value>
+    <comment>{0} another set's name.</comment>
+  </data>
+  <data name="Dialog_DeleteSetWithCards" xml:space="preserve">
+    <value>Delete the set and its {0} cards</value>
+    <comment>{0} card count.</comment>
+  </data>
+  <data name="Dialog_MoveCardsTitle" xml:space="preserve">
+    <value>Move cards</value>
+  </data>
+  <data name="Dialog_MoveCardsMessage" xml:space="preserve">
+    <value>Move {0} cards to which set?</value>
+    <comment>{0} card count.</comment>
+  </data>
+  <data name="Size_Poker" xml:space="preserve">
+    <value>Poker</value>
+  </data>
+  <data name="Size_Bridge" xml:space="preserve">
+    <value>Bridge</value>
+  </data>
+  <data name="Size_Japanese" xml:space="preserve">
+    <value>Japanese</value>
+  </data>
+  <data name="Size_Tarot" xml:space="preserve">
+    <value>Tarot</value>
+  </data>
+  <data name="Size_MiniAmerican" xml:space="preserve">
+    <value>Mini American</value>
+  </data>
+  <data name="Size_MiniEuropean" xml:space="preserve">
+    <value>Mini European</value>
+  </data>
+  <data name="Size_Preset" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>{0} preset name, {1} its size.</comment>
+  </data>
+  <data name="Size_Custom" xml:space="preserve">
+    <value>Custom size…</value>
+  </data>
+  <data name="Size_Format" xml:space="preserve">
+    <value>{0} × {1}</value>
+    <comment>{0} width, {1} height, both in millimetres.</comment>
+  </data>
+  <data name="Sets_Heading" xml:space="preserve">
+    <value>Sets</value>
+  </data>
+  <data name="Sets_Add" xml:space="preserve">
+    <value>Add set…</value>
+  </data>
+  <data name="Sets_Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Sets_CardSize" xml:space="preserve">
+    <value>Card size…</value>
+  </data>
+  <data name="Sets_Delete" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Grid_AddCard" xml:space="preserve">
+    <value>Add card</value>
+  </data>
+  <data name="Grid_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Grid_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Grid_MoveTo" xml:space="preserve">
+    <value>Move to set…</value>
+  </data>
+  <data name="Grid_Filter" xml:space="preserve">
+    <value>Find cards (Ctrl+F)</value>
+  </data>
+  <data name="Grid_Count" xml:space="preserve">
+    <value>{0} cards</value>
+    <comment>{0} card count.</comment>
+  </data>
+  <data name="Grid_CountFiltered" xml:space="preserve">
+    <value>{0} of {1} cards</value>
+    <comment>{0} shown, {1} in the set.</comment>
+  </data>
+  <data name="Detail_NoSelection" xml:space="preserve">
+    <value>Select a card to see its details.</value>
+  </data>
+  <data name="Detail_OneCard" xml:space="preserve">
+    <value>Card</value>
+  </data>
+  <data name="Detail_SeveralCards" xml:space="preserve">
+    <value>{0} cards — changes apply to all of them</value>
+    <comment>{0} number of selected cards.</comment>
+  </data>
+  <data name="Detail_SeveralValues" xml:space="preserve">
+    <value>Several values</value>
+  </data>
+  <data name="Save_Saved" xml:space="preserve">
+    <value>All changes saved</value>
+  </data>
+  <data name="Save_Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>Not saved — see the message above</value>
+  </data>
+  <data name="Name_Empty" xml:space="preserve">
+    <value>A name is needed.</value>
+  </data>
+  <data name="Name_Taken" xml:space="preserve">
+    <value>That name is already used.</value>
+  </data>
+  <data name="Error_OpenFailed" xml:space="preserve">
+    <value>The project couldn't be opened. {0} {1} {2}</value>
+    <comment>{0} the reason, {1} the file at fault (may be empty), {2} technical details.</comment>
+  </data>
+  <data name="Error_CreateFailed" xml:space="preserve">
+    <value>The project couldn't be created: {0}</value>
+    <comment>{0} technical details.</comment>
+  </data>
+  <data name="Error_SaveFailed" xml:space="preserve">
+    <value>Your changes couldn't be saved, but they are kept while Hammock is open: {0}</value>
+    <comment>{0} technical details.</comment>
+  </data>
+  <data name="Error_ImportFailed" xml:space="preserve">
+    <value>The file couldn't be imported: {0}</value>
+    <comment>{0} technical details.</comment>
+  </data>
+  <data name="Error_ExportFailed" xml:space="preserve">
+    <value>The file couldn't be written: {0}</value>
+    <comment>{0} technical details.</comment>
+  </data>
+  <data name="Error_EditRefused" xml:space="preserve">
+    <value>That change would leave the project inconsistent, so it wasn't made.</value>
+  </data>
+  <data name="Error_NotAChoice" xml:space="preserve">
+    <value>“{0}” isn't one of the choices of {1}. Add it in Project › Fields first.</value>
+    <comment>{0} the typed value, {1} the field name.</comment>
+  </data>
+  <data name="Error_NotYesNo" xml:space="preserve">
+    <value>“{0}” isn't yes or no.</value>
+    <comment>{0} the typed value.</comment>
+  </data>
+  <data name="Error_NotALength" xml:space="preserve">
+    <value>Type a length such as 63 or 2.5in.</value>
+  </data>
+  <data name="Error_LastSet" xml:space="preserve">
+    <value>A project needs at least one set.</value>
+  </data>
+  <data name="LoadProblem_NotFound" xml:space="preserve">
+    <value>The folder doesn't exist.</value>
+  </data>
+  <data name="LoadProblem_NotAProject" xml:space="preserve">
+    <value>This folder isn't a Hammock project.</value>
+  </data>
+  <data name="LoadProblem_NewerFormat" xml:space="preserve">
+    <value>It was saved by a newer version of Hammock. Update Hammock to open it.</value>
+  </data>
+  <data name="LoadProblem_Unreadable" xml:space="preserve">
+    <value>A file couldn't be read.</value>
+  </data>
+  <data name="LoadProblem_Corrupt" xml:space="preserve">
+    <value>A file is damaged.</value>
+  </data>
+  <data name="LoadProblem_BreaksRules" xml:space="preserve">
+    <value>Its files don't fit together.</value>
+  </data>
+  <data name="FieldType_Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="FieldType_MultilineText" xml:space="preserve">
+    <value>Multi-line text</value>
+  </data>
+  <data name="FieldType_Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="FieldType_Choice" xml:space="preserve">
+    <value>Choice</value>
+  </data>
+  <data name="FieldType_MultiChoice" xml:space="preserve">
+    <value>Several choices</value>
+  </data>
+  <data name="FieldType_YesNo" xml:space="preserve">
+    <value>Yes / no</value>
+  </data>
+  <data name="Fields_WindowTitle" xml:space="preserve">
+    <value>Fields</value>
+  </data>
+  <data name="Fields_Heading" xml:space="preserve">
+    <value>Fields</value>
+  </data>
+  <data name="Fields_Add" xml:space="preserve">
+    <value>Add field…</value>
+  </data>
+  <data name="Fields_Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Fields_ChangeType" xml:space="preserve">
+    <value>Change type…</value>
+  </data>
+  <data name="Fields_Delete" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Fields_Up" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Fields_Down" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Fields_AddTitle" xml:space="preserve">
+    <value>Add field</value>
+  </data>
+  <data name="Fields_RenameTitle" xml:space="preserve">
+    <value>Rename field</value>
+  </data>
+  <data name="Fields_Name" xml:space="preserve">
+    <value>Field name</value>
+  </data>
+  <data name="Fields_ChooseType" xml:space="preserve">
+    <value>What kind of field?</value>
+  </data>
+  <data name="Fields_ChangeTypeTitle" xml:space="preserve">
+    <value>Change field type</value>
+  </data>
+  <data name="Fields_ChangeTypeIntro" xml:space="preserve">
+    <value>“{0}” will change from {1} to {2}. {3} cards have a value in it.</value>
+    <comment>{0} field, {1} old type, {2} new type, {3} count.</comment>
+  </data>
+  <data name="Fields_ChangeTypeAltered" xml:space="preserve">
+    <value>{0} values will be kept in a different form (for example text that isn't a number is kept as a placeholder, line breaks are joined).</value>
+    <comment>{0} count.</comment>
+  </data>
+  <data name="Fields_ChangeTypeLost" xml:space="preserve">
+    <value>{0} values can't be kept and will be cleared.</value>
+    <comment>{0} count.</comment>
+  </data>
+  <data name="Fields_ChangeTypeMerge" xml:space="preserve">
+    <value>{0} look like “{1}”.</value>
+    <comment>{0} list of spellings, {1} the suggested one.</comment>
+  </data>
+  <data name="Fields_ChangeTypeUndo" xml:space="preserve">
+    <value>You can undo this.</value>
+  </data>
+  <data name="Fields_ChangeTypeApply" xml:space="preserve">
+    <value>Change type</value>
+  </data>
+  <data name="Fields_ChangeTypeApplyMerge" xml:space="preserve">
+    <value>Change type and merge look-alikes</value>
+  </data>
+  <data name="Fields_DeleteTitle" xml:space="preserve">
+    <value>Delete field</value>
+  </data>
+  <data name="Fields_DeleteMessage" xml:space="preserve">
+    <value>“{0}” has a value on {1} cards. Delete it anyway? You can undo this.</value>
+    <comment>{0} field, {1} count.</comment>
+  </data>
+  <data name="Fields_DeleteConfirm" xml:space="preserve">
+    <value>Delete field</value>
+  </data>
+  <data name="Choices_Heading" xml:space="preserve">
+    <value>Choices</value>
+  </data>
+  <data name="Choices_Add" xml:space="preserve">
+    <value>Add…</value>
+  </data>
+  <data name="Choices_Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Choices_Remove" xml:space="preserve">
+    <value>Remove…</value>
+  </data>
+  <data name="Choices_AddTitle" xml:space="preserve">
+    <value>Add choice</value>
+  </data>
+  <data name="Choices_RenameTitle" xml:space="preserve">
+    <value>Rename choice</value>
+  </data>
+  <data name="Choices_Name" xml:space="preserve">
+    <value>Choice</value>
+  </data>
+  <data name="Choices_RemoveTitle" xml:space="preserve">
+    <value>Remove choice</value>
+  </data>
+  <data name="Choices_RemoveMessage" xml:space="preserve">
+    <value>{1} cards use “{0}”. Remove it from them too? You can undo this.</value>
+    <comment>{0} choice, {1} count.</comment>
+  </data>
+  <data name="Choices_RemoveConfirm" xml:space="preserve">
+    <value>Remove choice</value>
+  </data>
+  <data name="Import_WindowTitle" xml:space="preserve">
+    <value>Import {0}</value>
+    <comment>{0} file name.</comment>
+  </data>
+  <data name="Import_UnnamedColumn" xml:space="preserve">
+    <value>Column {0}</value>
+    <comment>Name for a column without a heading; {0} is its number.</comment>
+  </data>
+  <data name="Import_TargetIgnore" xml:space="preserve">
+    <value>Don't import</value>
+  </data>
+  <data name="Import_TargetNew" xml:space="preserve">
+    <value>New field</value>
+  </data>
+  <data name="Import_TargetId" xml:space="preserve">
+    <value>Hammock ID</value>
+  </data>
+  <data name="Import_TargetField" xml:space="preserve">
+    <value>Field: {0}</value>
+    <comment>{0} field name.</comment>
+  </data>
+  <data name="Import_MatchNone" xml:space="preserve">
+    <value>Don't match (all rows are new cards)</value>
+  </data>
+  <data name="Import_ColumnHeader" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="Import_ColumnSample" xml:space="preserve">
+    <value>Examples</value>
+  </data>
+  <data name="Import_ColumnTarget" xml:space="preserve">
+    <value>Becomes</value>
+  </data>
+  <data name="Import_ColumnName" xml:space="preserve">
+    <value>Field name</value>
+  </data>
+  <data name="Import_ColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Import_SetLabel" xml:space="preserve">
+    <value>Into set</value>
+  </data>
+  <data name="Import_MatchLabel" xml:space="preserve">
+    <value>Find existing cards by</value>
+  </data>
+  <data name="Import_Trim" xml:space="preserve">
+    <value>Remove spaces around values</value>
+  </data>
+  <data name="Import_SkipBlank" xml:space="preserve">
+    <value>Skip empty rows</value>
+  </data>
+  <data name="Import_RemoveMissing" xml:space="preserve">
+    <value>Delete cards of this set that aren't in the file</value>
+  </data>
+  <data name="Import_MergeLookAlikes" xml:space="preserve">
+    <value>Merge look-alike choices</value>
+  </data>
+  <data name="Import_RowsHeading" xml:space="preserve">
+    <value>Rows (untick to leave one out)</value>
+  </data>
+  <data name="Import_Button" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Import_Summary" xml:space="preserve">
+    <value>{0} new, {1} changed, {2} unchanged, {3} skipped, {4} removed.</value>
+    <comment>Counts of cards.</comment>
+  </data>
+  <data name="Import_Problem" xml:space="preserve">
+    <value>{0} {1}</value>
+    <comment>{0} the problem, {1} the column.</comment>
+  </data>
+  <data name="Import_ProblemTwoColumns" xml:space="preserve">
+    <value>Two columns go into the same field:</value>
+  </data>
+  <data name="Import_ProblemTwoIds" xml:space="preserve">
+    <value>Only one column can be the Hammock ID.</value>
+  </data>
+  <data name="Import_ProblemOther" xml:space="preserve">
+    <value>Check the column:</value>
+  </data>
+  <data name="Import_WarnLatin1" xml:space="preserve">
+    <value>This file isn't UTF-8, so it was read as Western European text. Check that accents look right.</value>
+  </data>
+  <data name="Import_WarnNameless" xml:space="preserve">
+    <value>{0} rows have no card name (rows {1}). Untick them if they aren't cards.</value>
+    <comment>{0} count, {1} row numbers.</comment>
+  </data>
+  <data name="Import_WarnNotes" xml:space="preserve">
+    <value>{0} values will be kept in a different form; {1} can't be kept.</value>
+    <comment>Counts.</comment>
+  </data>
+  <data name="Import_WarnMissing" xml:space="preserve">
+    <value>{0} cards in this set aren't in the file. They will be kept.</value>
+    <comment>{0} count.</comment>
+  </data>
+  <data name="Import_LookAlike" xml:space="preserve">
+    <value>{0}: {1} look like “{2}”.</value>
+    <comment>{0} column, {1} spellings, {2} suggested spelling.</comment>
+  </data>
+  <data name="Import_Merged" xml:space="preserve">
+    <value>{0}: {1} will become “{2}”.</value>
+    <comment>{0} column, {1} spellings, {2} the one kept.</comment>
+  </data>
+  <data name="Import_RowNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Import_RowChanged" xml:space="preserve">
+    <value>Changed</value>
+  </data>
+  <data name="Import_RowUnchanged" xml:space="preserve">
+    <value>Unchanged</value>
+  </data>
+  <data name="Import_RowSkipped" xml:space="preserve">
+    <value>Left out</value>
+  </data>
+  <data name="Import_RowBlank" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="Import_RowBadId" xml:space="preserve">
+    <value>Unreadable Hammock ID</value>
+  </data>
+  <data name="Import_RowDuplicate" xml:space="preserve">
+    <value>Same card as an earlier row</value>
+  </data>
+  <data name="Import_RowAmbiguous" xml:space="preserve">
+    <value>Several cards have this name</value>
   </data>
 </root>

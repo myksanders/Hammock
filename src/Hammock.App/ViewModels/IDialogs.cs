@@ -1,0 +1,27 @@
+namespace Hammock.App.ViewModels;
+
+/// <summary>One choice in a <see cref="IDialogs.Choose"/> dialog.</summary>
+internal sealed record DialogOption(string Text, bool IsDefault = false, bool IsDestructive = false);
+
+/// <summary>
+/// The dialogs view models ask for. The app shows real windows; tests answer with a script. Every method
+/// returns null (or false) when the person cancels.
+/// </summary>
+internal interface IDialogs
+{
+    Task<string?> PickProjectFolderAsync(string title);
+
+    Task<string?> PickCsvToOpenAsync(string title);
+
+    Task<string?> PickCsvToSaveAsync(string title, string suggestedName);
+
+    /// <summary>Asks for a line of text; <paramref name="validate"/> returns an error to show, or null when the text is fine.</summary>
+    Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate);
+
+    /// <summary>Shows a message with buttons; returns the index of the button chosen, or null if closed.</summary>
+    Task<int?> ChooseAsync(string title, string message, IReadOnlyList<DialogOption> options);
+
+    Task ShowFieldsEditorAsync(FieldsEditorViewModel editor);
+
+    Task<bool> ShowImportAsync(ImportViewModel import);
+}

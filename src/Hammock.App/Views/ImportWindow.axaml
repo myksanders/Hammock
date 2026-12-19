@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        x:Class="Hammock.App.Views.ImportWindow"
+        x:DataType="vm:ImportViewModel"
+        Title="{Binding FileName}"
+        Width="1000" Height="720" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <!-- Summary and buttons -->
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+        <Button x:Name="ImportButton" Content="{x:Static res:Strings.Import_Button}" IsEnabled="{Binding CanImport}" IsDefault="True" Classes="accent" />
+        <Button x:Name="CancelButton" Content="{x:Static res:Strings.Button_Cancel}" IsCancel="True" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock x:Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Warnings}" TextWrapping="Wrap" Opacity="0.8" />
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Options -->
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+      <StackPanel Margin="0,0,16,8" Spacing="2">
+        <TextBlock Text="{x:Static res:Strings.Import_SetLabel}" />
+        <ComboBox ItemsSource="{Binding Sets}" SelectedItem="{Binding TargetSet}" MinWidth="160" />
+      </StackPanel>
+      <StackPanel Margin="0,0,16,8" Spacing="2">
+        <TextBlock Text="{x:Static res:Strings.Import_MatchLabel}" />
+        <ComboBox ItemsSource="{Binding MatchChoices}" SelectedItem="{Binding Match}" MinWidth="200" />
+      </StackPanel>
+      <StackPanel Margin="0,0,16,8" Spacing="0">
+        <CheckBox Content="{x:Static res:Strings.Import_Trim}" IsChecked="{Binding Trim}" />
+        <CheckBox Content="{x:Static res:Strings.Import_SkipBlank}" IsChecked="{Binding SkipBlankRows}" />
+      </StackPanel>
+      <StackPanel Margin="0,0,16,8" Spacing="0">
+        <CheckBox Content="{x:Static res:Strings.Import_MergeLookAlikes}" IsChecked="{Binding MergeLookAlikes}" />
+        <CheckBox Content="{x:Static res:Strings.Import_RemoveMissing}" IsChecked="{Binding RemoveMissing}" />
+      </StackPanel>
+    </WrapPanel>
+
+    <Grid RowDefinitions="*,8,*">
+      <!-- Columns -->
+      <DataGrid ItemsSource="{Binding Columns}" CanUserSortColumns="False" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="{x:Static res:Strings.Import_ColumnHeader}" Binding="{Binding Header}" IsReadOnly="True" Width="160" />
+          <DataGridTextColumn Header="{x:Static res:Strings.Import_ColumnSample}" Binding="{Binding Sample}" IsReadOnly="True" Width="*" />
+          <DataGridTemplateColumn Header="{x:Static res:Strings.Import_ColumnTarget}" Width="200">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:ImportColumn">
+                <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" HorizontalAlignment="Stretch" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="{x:Static res:Strings.Import_ColumnName}" Width="180">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:ImportColumn">
+                <TextBox Text="{Binding NewName, UpdateSourceTrigger=LostFocus}" IsVisible="{Binding IsNew}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="{x:Static res:Strings.Import_ColumnType}" Width="170">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:ImportColumn">
+                <ComboBox ItemsSource="{x:Static vm:ImportViewModel.Types}" SelectedItem="{Binding NewType}" IsVisible="{Binding IsNew}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Converter={x:Static vm:FieldTypeText.Converter}}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <!-- Rows -->
+      <DockPanel Grid.Row="2">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Import_RowsHeading}" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <ListBox ItemsSource="{Binding Rows}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ImportRow">
+              <DockPanel>
+                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Include}" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="40" Opacity="0.6" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Width="200" VerticalAlignment="Center" Opacity="0.8" />
+                <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           FontStyle="{Binding IsNameless, Converter={x:Static vm:FieldTypeText.ItalicIfTrue}}" />
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>
