@@ -1,0 +1,77 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text;
+using Hammock.Model.Editing;
+
+namespace Hammock.Model.Tests.Editing;
+
+/// <summary>A small game used by the editing tests: six fields, one set, some cards.</summary>
+internal sealed class Sample
+{
+    public Sample(int cards = 3)
+    {
+        var project = Project.Create("Sample game", "Core set");
+        Set = project.Sets[0].Id;
+        project = project with { Schema = new Schema([Name, Cost, Type, Keywords, Rules, Rare]) };
+        var builder = project.Cards.ToBuilder();
+        for (var i = 0; i < cards; i++)
+        {
+            var card = Card.Create(Set)
+                .With(Name.Id, new TextValue($"Card {i}"))
+                .With(Cost.Id, new NumberValue(i % 5))
+                .With(Type.Id, new ChoiceValue(i % 2 == 0 ? "Unit" : "Spell"));
+            builder.Add(card.Id, card);
+        }
+
+        Document = new Document(project with { Cards = builder.ToImmutable() });
+        CardIds = [.. Document.Current.Cards.Keys];
+    }
+
+    public FieldDef Name { get; } = FieldDef.Create("Name", FieldType.Text);
+
+    public FieldDef Cost { get; } = FieldDef.Create("Cost", FieldType.Number);
+
+    public FieldDef Type { get; } = FieldDef.Create("Type", FieldType.Choice, "Unit", "Spell");
+
+    public FieldDef Keywords { get; } = FieldDef.Create("Keywords", FieldType.MultiChoice, "Fast", "Flying", "Guard");
+
+    public FieldDef Rules { get; } = FieldDef.Create("Rules", FieldType.MultilineText);
+
+    public FieldDef Rare { get; } = FieldDef.Create("Rare", FieldType.YesNo);
+
+    public SetId Set { get; }
+
+    public Document Document { get; }
+
+    public ImmutableArray<CardId> CardIds { get; }
+
+    /// <summary>A description of everything in a project, built from its content alone.</summary>
+    public static string Fingerprint(Project project)
+    {
+        var text = new StringBuilder();
+        text.Append(project.Name).Append('\n');
+        foreach (var f in project.Schema.Fields)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"F {f.Id} {f.Name} {f.Type} [{string.Join('|', f.Choices)}]\n");
+        }
+
+        foreach (var s in project.Sets)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"S {s.Id} {s.Name} {s.CardSize}\n");
+        }
+
+        foreach (var c in project.Cards.Values)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"C {c.Id} {c.Set}");
+            foreach (var (field, value) in c.Values.OrderBy(kv => kv.Key))
+            {
+                var shown = value is MultiChoiceValue m ? string.Join('|', m.Choices) : value.ToString();
+                text.Append(CultureInfo.InvariantCulture, $" {field}={shown}");
+            }
+
+            text.Append('\n');
+        }
+
+        return text.ToString();
+    }
+}

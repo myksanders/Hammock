@@ -15,5 +15,7 @@
     <Project Path="tests/Hammock.App.Tests/Hammock.App.Tests.csproj" />
     <Project Path="tests/Hammock.Architecture.Tests/Hammock.Architecture.Tests.csproj" />
     <Project Path="tests/Hammock.Model.Tests/Hammock.Model.Tests.csproj" />
+    <Project Path="tests/Hammock.Persistence.Tests/Hammock.Persistence.Tests.csproj" />
+    <Project Path="tests/Hammock.Services.Tests/Hammock.Services.Tests.csproj" />
   </Folder>
 </Solution>

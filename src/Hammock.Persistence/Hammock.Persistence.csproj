@@ -4,6 +4,9 @@
     <RootNamespace>Hammock.Persistence</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.Persistence.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
   </ItemGroup>
 </Project>

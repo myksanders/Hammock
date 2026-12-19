@@ -1,0 +1,31 @@
+using System.Text.Json.Nodes;
+
+namespace Hammock.Persistence;
+
+/// <summary>
+/// A project's files as parsed JSON, keyed by path relative to the project folder ("project.json",
+/// "cards/0193….json"). Migrations rewrite these before the project is read.
+/// </summary>
+public sealed class ProjectFiles
+{
+    public SortedDictionary<string, JsonObject> Files { get; } = new(StringComparer.Ordinal);
+
+    public JsonObject Project => Files[ProjectFormat.ProjectFile];
+
+    public IEnumerable<KeyValuePair<string, JsonObject>> Cards =>
+        Files.Where(f => f.Key.StartsWith(ProjectFormat.CardsFolder + "/", StringComparison.Ordinal));
+}
+
+/// <summary>
+/// Upgrades a project from one format version to the next. Every format change ships with one, so a project
+/// saved by any earlier Hammock still opens. Migrations run in memory; the files on disk are rewritten in the
+/// new format (after a backup) only when the project is next saved.
+/// </summary>
+public abstract class Migration
+{
+    /// <summary>The version this migration reads; it produces <c>FromVersion + 1</c>.</summary>
+    public abstract int FromVersion { get; }
+
+    /// <summary>Rewrites the files in place. Don't touch the "format" numbers: the loader updates them.</summary>
+    public abstract void Apply(ProjectFiles files);
+}

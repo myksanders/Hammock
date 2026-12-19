@@ -70,8 +70,10 @@ draft of this diagram).
 - Continuous gestures (dragging, slider scrubbing) coalesce into one undo step.
 - Immutable state means the render workers can read a consistent snapshot while the user keeps
   editing — no locks, no half-updated cards.
-- The UI observes document changes through a change-notification layer that diffs old vs new roots
-  and tells view-models exactly what changed.
+- Every edit is checked against the project's rules before it is accepted; a refused edit changes nothing.
+- The UI observes document changes through `Document.Changed`: each edit records the cards, fields and
+  sets it touched, and the published change set lists exactly which of them were added, changed or
+  removed, so view-models update only those (ADR 0008).
 
 ## 5. Template model: scene tree + bindings + graphs
 
@@ -176,10 +178,8 @@ A project is a folder (and a git repository). Everything is human-readable JSON 
 
 ```
 MyGame/
-  project.json            # format version, name, default settings
+  project.json            # format version, name, sets in order
   schema.json             # field definitions
-  sets/
-    core-set/set.json
   cards/
     01HX…QZ.json          # one file per card, named by stable ID → clean git diffs
   templates/
@@ -196,6 +196,7 @@ MyGame/
 
 - A loader per format version + explicit migrations; old projects always open.
 - JSON is written with stable key order and formatting so diffs are minimal.
+- Saves are incremental and atomic (journalled); the details are in ADR 0012. Saving is automatic (ADR 0013).
 
 ## 9. Versioning, explained for a git newcomer
 

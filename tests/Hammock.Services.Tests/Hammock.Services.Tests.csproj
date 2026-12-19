@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Services/Hammock.Services.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Hammock.Model.Tests/Editing/Sample.cs" Link="Shared/Sample.cs" />
+    <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />
+  </ItemGroup>
+</Project>

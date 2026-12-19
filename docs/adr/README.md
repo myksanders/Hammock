@@ -17,3 +17,5 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0009](0009-canvas-draws-cached-thumbnails.md) | Canvas draws cached multi-resolution thumbnails, rendered in the background | Accepted |
 | [0010](0010-layered-projects.md) | One project per layer; dependency rules checked by tests | Accepted |
 | [0011](0011-lengths-in-emu.md) | Lengths are whole numbers of EMUs (exact mm/pt/in) | Accepted |
+| [0012](0012-project-format-v1.md) | Project format v1: stable JSON files, versioned, saved atomically | Accepted |
+| [0013](0013-autosave.md) | Autosave; snapshots are the deliberate checkpoints | Accepted |

@@ -29,3 +29,15 @@ view of the project while the user keeps editing.
   The spike found them by comparing all cards, which costs ~2 ms per edit at 10,000 cards and grows
   with set size; the production model records touched keys inside the transaction instead.
 - Undo history is per session for now; saved version history (snapshots) is a separate feature.
+
+## Production design (Phase 1, step 3)
+- `Hammock.Model.Editing.Document` implements this decision. An edit is a `Transaction` on a private copy;
+  it records the cards, fields and sets it touched, and the `ChangeSet` it publishes compares only those
+  (so adding and removing a card in one edit is no change at all).
+- Before an edit is accepted, `ProjectValidator` checks the rules it could have broken: all of them when
+  fields, sets or the project name changed, otherwise only the touched cards. Every reachable version is
+  therefore valid, and undo can never land on a broken one.
+- Edits, undo and redo happen on the thread that created the document; `Current` is readable from any thread.
+  Changing the document while it announces a change is refused, so handlers can't start edit loops.
+- A randomized test makes 1,500 random edits on 300 cards, checks every change set against the real
+  difference, then undoes and redoes everything, comparing each version's full content.

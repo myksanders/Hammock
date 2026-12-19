@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "name": "Golden game",
+  "sets": [
+    {
+      "id": "01900000000070008000000000000010",
+      "name": "Core set",
+      "cardWidth": "63mm",
+      "cardHeight": "88mm"
+    },
+    {
+      "id": "01900000000070008000000000000011",
+      "name": "Été — mini",
+      "cardWidth": "44mm",
+      "cardHeight": "67.5mm"
+    }
+  ]
+}
