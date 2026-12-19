@@ -41,7 +41,7 @@ Each step is one pull request: small enough to review, with "what to check" writ
 Production code lives in `src/`, tests in `tests/`. The spikes stay as reference and are never
 referenced by production code.
 
-### 1. Solution skeleton
+### 1. Solution skeleton ✅
 - Projects (one assembly per layer, so a wrong-direction dependency fails to compile):
   - `Hammock.Model` (document model, units);
   - `Hammock.Persistence` (project format);

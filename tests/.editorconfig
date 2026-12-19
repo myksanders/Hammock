@@ -1,0 +1,3 @@
+[*.cs]
+# Test names read as sentences: Undo_restores_the_previous_version.
+dotnet_diagnostic.CA1707.severity = none

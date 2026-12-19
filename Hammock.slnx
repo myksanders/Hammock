@@ -5,4 +5,14 @@
     <Project Path="spikes/PrintPdf/Hammock.Spikes.PrintPdf.csproj" />
     <Project Path="spikes/TextLayout/Hammock.Spikes.TextLayout.csproj" />
   </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Hammock.App/Hammock.App.csproj" />
+    <Project Path="src/Hammock.Model/Hammock.Model.csproj" />
+    <Project Path="src/Hammock.Persistence/Hammock.Persistence.csproj" />
+    <Project Path="src/Hammock.Services/Hammock.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hammock.App.Tests/Hammock.App.Tests.csproj" />
+    <Project Path="tests/Hammock.Architecture.Tests/Hammock.Architecture.Tests.csproj" />
+  </Folder>
 </Solution>

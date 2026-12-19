@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The document model: immutable project state, units, transactions, undo. Pure .NET: no UI, no files. -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Model</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -15,3 +15,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0007](0007-own-print-pdf-writer.md) | Own PDF/X-4 writer + LittleCMS colour management | Accepted (passes Acrobat PDF/X-4 Preflight) |
 | [0008](0008-immutable-document-and-undo.md) | Immutable project tree; undo restores earlier versions | Accepted |
 | [0009](0009-canvas-draws-cached-thumbnails.md) | Canvas draws cached multi-resolution thumbnails, rendered in the background | Accepted |
+| [0010](0010-layered-projects.md) | One project per layer; dependency rules checked by tests | Accepted |

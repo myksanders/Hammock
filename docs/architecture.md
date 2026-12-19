@@ -39,16 +39,18 @@ hard logic is testable headlessly (including in CI on Linux).
 ├──────────────────────┬─────────────────────┬─────────────────────────┤
 │ Text engine          │ Graph runtime       │ Color (LittleCMS wrapper) │
 ├──────────────────────┴─────────────────────┴─────────────────────────┤
-│ Document model  — immutable project state, transactions, undo/redo     │
-├──────────────────────────────────────────────────────────────────────┤
 │ Persistence     — project folder format, versioned schema, migrations  │
+├──────────────────────────────────────────────────────────────────────┤
+│ Document model  — immutable project state, transactions, undo/redo     │
 └──────────────────────────────────────────────────────────────────────┘
                  Render backends (consume the display list):
           SkiaBackend (screen, PNG, TTS)   PdfBackend (PDF/X-4, CMYK)
 ```
 
 Each box is a separate .NET project (assembly), so a wrong-direction dependency is a compile error,
-not a code-review judgement call.
+not a code-review judgement call; `tests/Hammock.Architecture.Tests` also checks what each layer uses.
+Persistence sits above the model because it reads and writes model types (ADR 0010 corrects the first
+draft of this diagram).
 
 ## 3. Units and coordinates
 
