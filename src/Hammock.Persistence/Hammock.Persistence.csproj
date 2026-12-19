@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The project format on disk: reading, writing and migrating project folders. -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Persistence</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+  </ItemGroup>
+</Project>

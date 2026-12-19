@@ -39,22 +39,23 @@ hard logic is testable headlessly (including in CI on Linux).
 ├──────────────────────┬─────────────────────┬─────────────────────────┤
 │ Text engine          │ Graph runtime       │ Color (LittleCMS wrapper) │
 ├──────────────────────┴─────────────────────┴─────────────────────────┤
-│ Document model  — immutable project state, transactions, undo/redo     │
-├──────────────────────────────────────────────────────────────────────┤
 │ Persistence     — project folder format, versioned schema, migrations  │
+├──────────────────────────────────────────────────────────────────────┤
+│ Document model  — immutable project state, transactions, undo/redo     │
 └──────────────────────────────────────────────────────────────────────┘
                  Render backends (consume the display list):
           SkiaBackend (screen, PNG, TTS)   PdfBackend (PDF/X-4, CMYK)
 ```
 
 Each box is a separate .NET project (assembly), so a wrong-direction dependency is a compile error,
-not a code-review judgement call.
+not a code-review judgement call; `tests/Hammock.Architecture.Tests` also checks what each layer uses.
+Persistence sits above the model because it reads and writes model types (ADR 0010 corrects the first
+draft of this diagram).
 
 ## 3. Units and coordinates
 
-- The model stores **physical units**: lengths in a fixed-point micrometre integer type, or a
-  `Length` value type with an explicit unit (decide in Phase 0; leaning to `double` points with a
-  strongly-typed `Length` wrapper). **Never pixels.**
+- The model stores **physical units** as `Length`: a whole number of EMUs (1 mm = 36,000, 1 pt = 12,700,
+  1 in = 914,400), so millimetres, points and inches convert exactly (ADR 0011). **Never pixels.**
 - Pixels exist only inside render backends at a chosen DPI.
 - Effect parameters (shadow distance, glow radius, stroke width) are physical too, so a 0.5 mm
   glow looks identical at 72 dpi preview and 1200 dpi print.
@@ -229,5 +230,5 @@ Because Claude Code writes the code and the lead reviews behaviour more than cod
 1. Licence for Hammock's own code (free + donations decided; open-source or not is still open — ADR 0004).
 2. Text route A vs B — settle in Phase 0 spike (ADR 0003).
 3. Source of truth when Google Sheets sync exists: proposal is the app is the source of truth, Sheets is a synced view.
-4. Length representation (§3) — settle in Phase 0.
+4. ~~Length representation (§3)~~ — settled: whole EMUs (ADR 0011).
 5. Redistributable CMYK ICC profiles to ship with Hammock (ADR 0007).

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application services: commands, import/export, snapshots. Everything the UI does, testable without it. -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Services</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+    <ProjectReference Include="../Hammock.Persistence/Hammock.Persistence.csproj" />
+  </ItemGroup>
+</Project>

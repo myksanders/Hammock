@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The desktop app: windows, panels and view models. Thin: no business logic (ADR 0010). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Hammock.App</RootNamespace>
+    <AssemblyName>Hammock</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- The built-in strings are English; translations are satellite resources. -->
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+    <ProjectReference Include="../Hammock.Services/Hammock.Services.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Every user-visible string lives here, so the app can be translated (vision §5.13). -->
+    <EmbeddedResource Update="Resources/Strings.resx"
+                      StronglyTypedLanguage="CSharp"
+                      StronglyTypedClassName="Strings"
+                      StronglyTypedNamespace="Hammock.App.Resources"
+                      StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs"
+                      PublicClass="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.App.Tests" />
+  </ItemGroup>
+</Project>

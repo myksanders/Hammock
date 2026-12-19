@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        x:Class="Hammock.App.Views.MainWindow"
+        Title="{x:Static res:Strings.AppTitle}"
+        Width="1280" Height="800"
+        WindowStartupLocation="CenterScreen">
+  <!-- Placeholder until projects can be opened (Phase 1, steps 4–7). -->
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+    <TextBlock x:Name="EmptyHeading" Text="{x:Static res:Strings.NoProjectHeading}"
+               FontSize="24" HorizontalAlignment="Center" />
+    <TextBlock Text="{x:Static res:Strings.NoProjectHint}"
+               Opacity="0.7" HorizontalAlignment="Center" />
+  </StackPanel>
+</Window>

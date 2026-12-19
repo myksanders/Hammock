@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Model/Hammock.Model.csproj" />
+  </ItemGroup>
+</Project>

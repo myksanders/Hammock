@@ -11,6 +11,26 @@ making design decisions.
 - Only permissively licensed dependencies (ADR 0004).
 - Significant decisions get an ADR.
 
+## Repository layout
+- `src/` — production code, one project per layer (ADR 0010): `Hammock.Model` ← `Hammock.Persistence`
+  ← `Hammock.Services` ← `Hammock.App`. `tests/Hammock.Architecture.Tests` enforces the direction.
+- `tests/` — one test project per production project that has code worth testing, plus architecture tests.
+- `spikes/` — Phase 0 experiments. Reference only: production code never references them.
+- `docs/` — vision, architecture, roadmap, ADRs, phase plans (`docs/plans/`).
+
+## Building and testing
+```bash
+dotnet build Hammock.slnx -c Release
+dotnet test --solution Hammock.slnx -c Release --no-build
+```
+Tests use xUnit v3 on Microsoft.Testing.Platform (`global.json`); UI tests run headless (`[AvaloniaFact]`).
+Set `AVALONIA_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` where the network blocks telemetry.
+
+## Conventions
+- User-visible text goes in `src/Hammock.App/Resources/Strings.resx`, never in `.axaml` or `.cs` (a test checks).
+- Test names read as sentences: `Undo_restores_the_previous_version`.
+- Each change is a small pull request whose description says what the lead should check.
+
 ## The project lead
 A graphic designer (Adobe, 2D/3D/motion) with some IT, Python, bash and SQL background, new to git.
 Explain changes in plain language, and say what to check visually.

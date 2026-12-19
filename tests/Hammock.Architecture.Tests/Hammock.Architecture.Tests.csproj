@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Enforces the layering in docs/architecture.md §2 (ADR 0010). -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Model/Hammock.Model.csproj" />
+    <ProjectReference Include="../../src/Hammock.Persistence/Hammock.Persistence.csproj" />
+    <ProjectReference Include="../../src/Hammock.Services/Hammock.Services.csproj" />
+    <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
+  </ItemGroup>
+</Project>
