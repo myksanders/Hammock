@@ -59,13 +59,29 @@ referenced by production code.
 - A `Length` value type, stored as whole EMUs so mm, pt and in convert exactly; created and shown in mm/cm/pt/pc/in.
   This settles open question 4 in architecture §11. Phase 1 needs it for card size per set. (ADR 0011.)
 
-### 3. Document model (production version of the spike)
+### 3. Document model (production version of the spike) ✅
 - Immutable project tree; `Document.Edit(label, …)`; gestures; undo/redo; change notifications.
 - **From the spike's findings:** transactions record what they touched (cards, fields, sets), instead of
   comparing the whole project afterwards.
 - Undo history is per session and unlimited for now. Saving, closing and reopening keeps the project and
   its snapshots, not the undo history (like Photoshop and Illustrator).
 - Tests: property tests (random edits, undo all → identical) ported from the spike and run in CI.
+- **As built** (`src/Hammock.Model/Projects`, `src/Hammock.Model/Editing`):
+  - `Project` holds the name, the ordered fields, the ordered sets (each with a card size as a
+    `PhysicalSize`) and the cards. Cards, fields and sets have permanent, time-ordered IDs; IDs made in
+    one session always sort in creation order, even a hundred in one millisecond.
+  - Every change goes through a `Transaction` method (add, update, remove, move), which records what it
+    touched. The resulting `ChangeSet` lists added, changed and removed cards, fields and sets, and
+    whether an order or the project name changed; it is what views refresh and, in step 4, what autosave
+    writes. Its cost depends on the edit, not on the project's size.
+  - Rules that span several changes (a card's set exists; every value suits its field) are checked when
+    the edit ends, so "turn text into choice" can retype a field and convert its values in one step.
+    An edit that throws or breaks a rule changes nothing.
+  - Removing a field removes its values from every card in the same step; undo brings them back.
+    A set can only be removed once its cards have moved or been deleted (step 5 decides how the app asks).
+  - Undo and redo report the edit's own label; the app adds "Undo"/"Redo" in the user's language.
+    The document cannot be edited from inside a change notification, and other edits wait for an open gesture.
+  - Field types are only text, number and choice for now; step 5 adds the rest.
 
 ### 4. Project format v1
 - A folder per project, as in architecture §8:

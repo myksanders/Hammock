@@ -70,8 +70,9 @@ draft of this diagram).
 - Continuous gestures (dragging, slider scrubbing) coalesce into one undo step.
 - Immutable state means the render workers can read a consistent snapshot while the user keeps
   editing — no locks, no half-updated cards.
-- The UI observes document changes through a change-notification layer that diffs old vs new roots
-  and tells view-models exactly what changed.
+- The UI observes document changes through change notifications that say exactly what changed. They are
+  built from what the transaction touched, not by comparing old and new roots, so their cost follows the
+  size of the edit rather than the size of the project (`Hammock.Model.Editing`).
 
 ## 5. Template model: scene tree + bindings + graphs
 
