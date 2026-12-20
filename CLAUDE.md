@@ -46,6 +46,8 @@ Set `AVALONIA_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` where
 - Work moves step by step on a branch; Claude opens and merges pull requests at natural milestones (not
   every step), once CI passes on every platform. Each description says what changed and what the lead can
   check or try.
+- After merging a milestone, Claude publishes a GitHub release (`v0.N.0`, decision L) with notes in plain
+  language: what's new and what to try. `.github/workflows/release.yml` attaches the Windows zip.
 - The lead does not review code: tests, analyzers and the architecture tests are the review. Claude works
   on until a decision is genuinely the lead's (product behaviour, look and feel, priorities, anything
   hard to reverse), and asks then.
