@@ -35,7 +35,8 @@ change, a test fails.
 Opening an older project runs `Migration`s in memory (on parsed JSON, one version step at a time); the files
 are rewritten in the new format only at the next save, after the old files are copied to
 `.hammock/backups/format-<n>-<time>/`. A project from a newer Hammock is refused, never guessed at.
-Changing what Hammock writes requires a new format number and a migration.
+Changing what Hammock writes requires a new format number and a migration. (Format 2 adds templates:
+ADR 0017.)
 
 **Atomic saves.** A save writes every changed file beside its target (`*.hammock-new`), flushes them to
 disk, writes a journal listing the swaps, then swaps them in and deletes the journal. Opening a project

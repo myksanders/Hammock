@@ -34,7 +34,12 @@ internal static class SnapshotText
         Names(parts, changes.SetsAdded, Strings.Sum_SetAdded, Strings.Sum_SetsAdded);
         Names(parts, changes.SetsRemoved, Strings.Sum_SetRemoved, Strings.Sum_SetsRemoved);
         parts.AddRange(changes.SetsRenamed.Select(r => Text.Format(Strings.Sum_SetRenamed, r.From, r.To)));
-        Names(parts, changes.SetsOtherwiseChanged, Strings.Sum_SetResized, Strings.Sum_SetResized);
+        Names(parts, changes.SetsResized, Strings.Sum_SetResized, Strings.Sum_SetResized);
+        Names(parts, changes.SetsRetemplated, Strings.Sum_SetRetemplated, Strings.Sum_SetRetemplated);
+        Names(parts, changes.TemplatesAdded, Strings.Sum_TemplateAdded, Strings.Sum_TemplatesAdded);
+        Names(parts, changes.TemplatesRemoved, Strings.Sum_TemplateRemoved, Strings.Sum_TemplatesRemoved);
+        parts.AddRange(changes.TemplatesRenamed.Select(r => Text.Format(Strings.Sum_TemplateRenamed, r.From, r.To)));
+        Names(parts, changes.TemplatesEdited, Strings.Sum_TemplateEdited, Strings.Sum_TemplatesEdited);
         if (changes.ProjectRenamed is { } p)
         {
             parts.Add(Text.Format(Strings.Sum_ProjectRenamed, p.To));
@@ -58,6 +63,11 @@ internal static class SnapshotText
         if (changes.FieldsChanged)
         {
             parts.Add(Strings.History_FieldsChanged);
+        }
+
+        if (changes.TemplatesChanged)
+        {
+            parts.Add(Strings.History_TemplatesChanged);
         }
 
         if (changes.ProjectChanged)

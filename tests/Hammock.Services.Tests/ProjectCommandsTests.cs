@@ -1,5 +1,6 @@
 using Hammock.Model;
 using Hammock.Model.Editing;
+using Hammock.Model.Templates;
 using Hammock.Model.Tests.Editing;
 using Hammock.Model.Units;
 using Hammock.Services.Editing;
@@ -97,6 +98,36 @@ public sealed class ProjectCommandsTests
         Assert.Equal(["Creature", "Spell"], P.Schema.Find(_s.Type.Id)!.Choices);
         Assert.All(units, id => Assert.Equal(new ChoiceValue("Creature"), P.Cards[id].Get(_s.Type.Id)));
         Assert.Equal(new MultiChoiceValue(["Quick", "Guard"]), P.Cards[_s.CardIds[0]].Get(_s.Keywords.Id));
+    }
+
+    [Fact]
+    public void Renaming_or_merging_a_choice_follows_it_into_template_rules()
+    {
+        var isSpell = Condition.Where(Clause.Is(_s.Type.Id, new ChoiceValue("Spell")));
+        var frame = Template.Create("Frame", PhysicalSize.Cards.Poker) with { Rules = [new VariantRule(isSpell, [])] };
+        _s.Document.Edit("Add", t =>
+        {
+            t.AddTemplate(frame);
+            t.UpdateSet(t.Project.Sets[0] with { Template = frame.Id, TemplateRules = [new TemplateRule(isSpell, frame.Id)] });
+        });
+
+        _c.RenameChoice(_s.Type.Id, "Spell", "Sorcery");
+        var renamed = Condition.Where(Clause.Is(_s.Type.Id, new ChoiceValue("Sorcery")));
+        Assert.Equal(renamed, P.Templates[frame.Id].Rules[0].When);
+        Assert.Equal(renamed, P.Sets[0].TemplateRules[0].When);
+
+        _c.MergeChoices(_s.Type.Id, ["Sorcery"], "Unit");
+        Assert.Equal(Condition.Where(Clause.Is(_s.Type.Id, new ChoiceValue("Unit"))), P.Templates[frame.Id].Rules[0].When);
+    }
+
+    [Fact]
+    public void A_choice_a_template_rule_tests_for_cannot_be_removed()
+    {
+        var isSpell = Condition.Where(Clause.Is(_s.Type.Id, new ChoiceValue("Spell")));
+        _s.Document.Edit("Add", t => t.AddTemplate(Template.Create("Frame", PhysicalSize.Cards.Poker) with { Rules = [new VariantRule(isSpell, [])] }));
+
+        Assert.Throws<InvalidEditException>(() => _c.RemoveChoice(_s.Type.Id, "Spell"));
+        Assert.Equal(["Unit", "Spell"], P.Schema.Find(_s.Type.Id)!.Choices);
     }
 
     [Fact]

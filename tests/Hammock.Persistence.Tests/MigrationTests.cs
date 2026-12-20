@@ -4,8 +4,8 @@ using Hammock.Tests.Shared;
 namespace Hammock.Persistence.Tests;
 
 /// <summary>
-/// The upgrade path for older projects. Format 1 is the first real format, so these tests invent a "format 0"
-/// (fields called "title" instead of "name") and a migration for it, and check the machinery end to end.
+/// The upgrade path for older projects. These tests invent a "format 0" (fields called "title" instead of
+/// "name") and a migration for it, and check the machinery end to end through the real 1 → 2 step too.
 /// </summary>
 public sealed class MigrationTests : IDisposable
 {
@@ -35,12 +35,14 @@ public sealed class MigrationTests : IDisposable
 
     private string Game => _temp.Sub("game");
 
+    private static Migration[] Upgrades => [new TitleToName(), .. ProjectFormat.Migrations];
+
     public void Dispose() => _temp.Dispose();
 
     [Fact]
     public void An_older_project_opens_through_its_migrations()
     {
-        var opened = ProjectFolder.Open(Game, [new TitleToName()], 1);
+        var opened = ProjectFolder.Open(Game, Upgrades, ProjectFormat.CurrentVersion);
 
         Assert.Equal(0, opened.OpenedVersion);
         Assert.True(opened.NeedsUpgrade);
@@ -52,7 +54,7 @@ public sealed class MigrationTests : IDisposable
     {
         var before = RoundTripTests.Snapshot(Game);
 
-        ProjectFolder.Open(Game, [new TitleToName()], 1);
+        ProjectFolder.Open(Game, Upgrades, ProjectFormat.CurrentVersion);
 
         Assert.Equal(before, RoundTripTests.Snapshot(Game));
     }
@@ -61,13 +63,13 @@ public sealed class MigrationTests : IDisposable
     public void The_first_save_backs_up_the_old_files_then_rewrites_them_all_in_the_new_format()
     {
         var before = RoundTripTests.Snapshot(Game);
-        var opened = ProjectFolder.Open(Game, [new TitleToName()], 1);
+        var opened = ProjectFolder.Open(Game, Upgrades, ProjectFormat.CurrentVersion);
 
         var written = opened.Save(opened.Saved);
 
         Assert.Equal(before.Count - 1, written); // every file but .gitignore
         Assert.False(opened.NeedsUpgrade);
-        Assert.Equal(RoundTripTests.Snapshot(Golden.Folder), RoundTripTests.Snapshot(Game));
+        Assert.Equal(RoundTripTests.Snapshot(Golden.Folder), RoundTripTests.Snapshot(Game)); // format 2, as the golden files
         var backup = Assert.Single(Directory.GetDirectories(Path.Combine(Game, ".hammock", "backups")));
         Assert.StartsWith("format-0-", Path.GetFileName(backup), StringComparison.Ordinal);
         Assert.Equal(before.Count - 1, Directory.EnumerateFiles(backup, "*", SearchOption.AllDirectories).Count());

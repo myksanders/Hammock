@@ -29,10 +29,10 @@ public sealed class LoadErrorTests : IDisposable
     [Fact]
     public void A_project_from_a_newer_hammock_is_refused()
     {
-        Rewrite(ProjectFormat.ProjectFile, s => s.Replace("\"format\": 1", "\"format\": 2", StringComparison.Ordinal));
-        foreach (var card in Directory.EnumerateFiles(Path.Combine(Game, "cards")).Append(Path.Combine(Game, ProjectFormat.SchemaFile)))
+        var next = $"\"format\": {ProjectFormat.CurrentVersion + 1}";
+        foreach (var file in Directory.EnumerateFiles(Game, "*.json", SearchOption.AllDirectories))
         {
-            File.WriteAllText(card, File.ReadAllText(card).Replace("\"format\": 1", "\"format\": 2", StringComparison.Ordinal));
+            File.WriteAllText(file, File.ReadAllText(file).Replace($"\"format\": {ProjectFormat.CurrentVersion}", next, StringComparison.Ordinal));
         }
 
         var refused = Refusal(Game);
@@ -44,7 +44,7 @@ public sealed class LoadErrorTests : IDisposable
     [Fact]
     public void Files_from_different_format_versions_are_refused()
     {
-        Rewrite(ProjectFormat.SchemaFile, s => s.Replace("\"format\": 1", "\"format\": 0", StringComparison.Ordinal));
+        Rewrite(ProjectFormat.SchemaFile, s => s.Replace($"\"format\": {ProjectFormat.CurrentVersion}", "\"format\": 0", StringComparison.Ordinal));
 
         var refused = Refusal(Game);
 
@@ -57,6 +57,10 @@ public sealed class LoadErrorTests : IDisposable
     [InlineData("\"name\": \"Golden game\"", "\"title\": \"Golden game\"", "\"name\"")]
     [InlineData("\"cardWidth\": \"63mm\"", "\"cardWidth\": \"63px\"", "cardWidth")]
     [InlineData("\"type\": \"choice\"", "\"type\": \"colour\"", "colour")]
+    [InlineData("\"type\": \"ellipse\"", "\"type\": \"hexagon\"", "hexagon")]
+    [InlineData("\"rgb\": \"#1A2B3C\"", "\"rgb\": \"#1A2B\"", "#FF8800")]
+    [InlineData("\"join\": \"round\"", "\"join\": \"wavy\"", "wavy")]
+    [InlineData("\"path\": \"M0 0 L10 0", "\"path\": \"M0 0 Q10 0", "path")]
     public void A_file_laid_out_wrongly_names_the_file_and_the_problem(string from, string to, string mentioned)
     {
         var file = Directory.EnumerateFiles(Game, "*.json", SearchOption.AllDirectories)
@@ -77,6 +81,23 @@ public sealed class LoadErrorTests : IDisposable
         File.Move(file, Path.Combine(Game, "cards", "0190000000007000800000000000ffff.json"));
 
         Assert.Equal(LoadProblem.Corrupt, Refusal(Game).Problem);
+    }
+
+    [Fact]
+    public void A_template_file_whose_name_does_not_match_its_template_is_refused()
+    {
+        var file = Directory.EnumerateFiles(Path.Combine(Game, ProjectFormat.TemplatesFolder)).First();
+        File.Move(file, Path.Combine(Game, ProjectFormat.TemplatesFolder, "0190000000007000800000000000ffff.json"));
+
+        Assert.Equal(LoadProblem.Corrupt, Refusal(Game).Problem);
+    }
+
+    [Fact]
+    public void A_set_whose_template_is_missing_is_refused()
+    {
+        File.Delete(Path.Combine(Game, ProjectFormat.TemplatesFolder, "01900000000070008000000000000031.json"));
+
+        Assert.Equal(LoadProblem.BreaksRules, Refusal(Game).Problem);
     }
 
     [Fact]

@@ -100,7 +100,7 @@ public sealed class ProjectFolder
         {
             BackUp();
             writes = ProjectWriter.AllFiles(project);
-            deletes = [.. _saved.Cards.Keys.Where(id => !project.Cards.ContainsKey(id)).Select(ProjectFormat.CardFile)];
+            deletes = [.. ProjectWriter.AllFiles(_saved).Keys.Where(path => !writes.ContainsKey(path))];
         }
         else
         {
@@ -122,11 +122,13 @@ public sealed class ProjectFolder
     {
         var stamp = DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'", System.Globalization.CultureInfo.InvariantCulture);
         var backup = System.IO.Path.Combine(Path, ProjectFormat.WorkFolder, "backups", $"format-{OpenedVersion}-{stamp}");
+        var items = ProjectFormat.ItemFolders
+            .Select(folder => System.IO.Path.Combine(Path, folder))
+            .Where(Directory.Exists)
+            .SelectMany(folder => Directory.EnumerateFiles(folder, "*.json"));
         foreach (var file in new[] { ProjectFormat.ProjectFile, ProjectFormat.SchemaFile }
             .Select(f => System.IO.Path.Combine(Path, f))
-            .Concat(Directory.Exists(System.IO.Path.Combine(Path, ProjectFormat.CardsFolder))
-                ? Directory.EnumerateFiles(System.IO.Path.Combine(Path, ProjectFormat.CardsFolder), "*.json")
-                : []))
+            .Concat(items))
         {
             if (File.Exists(file))
             {

@@ -95,3 +95,43 @@ public readonly record struct SetId(Guid Value) : IComparable<SetId>
 
     public override string ToString() => Value.ToString("N");
 }
+
+/// <summary>The identity of a template: a card layout.</summary>
+public readonly record struct TemplateId(Guid Value) : IComparable<TemplateId>
+{
+    public static TemplateId New() => new(Uuid7.Next());
+
+    public static TemplateId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(TemplateId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(TemplateId left, TemplateId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(TemplateId left, TemplateId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(TemplateId left, TemplateId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(TemplateId left, TemplateId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
+/// <summary>The identity of a layer in a template. Variant rules refer to layers by it, so renaming a layer breaks nothing.</summary>
+public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
+{
+    public static LayerId New() => new(Uuid7.Next());
+
+    public static LayerId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(LayerId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(LayerId left, LayerId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(LayerId left, LayerId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(LayerId left, LayerId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(LayerId left, LayerId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}

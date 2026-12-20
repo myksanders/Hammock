@@ -9,6 +9,7 @@ namespace Hammock.Persistence;
 /// project.json        format version, name, sets in order
 /// schema.json         fields in order
 /// cards/&lt;id&gt;.json     one file per card
+/// templates/&lt;id&gt;.json one file per template (format 2)
 /// .hammock/           working files (save journal, backups); never part of a snapshot
 /// </code>
 /// Files are UTF-8 JSON, two-space indented, "\n" line endings, keys in a fixed order: saving the same project
@@ -17,21 +18,37 @@ namespace Hammock.Persistence;
 public static class ProjectFormat
 {
     /// <summary>The format this version of Hammock writes.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public const string ProjectFile = "project.json";
     public const string SchemaFile = "schema.json";
     public const string CardsFolder = "cards";
+    public const string TemplatesFolder = "templates";
     public const string WorkFolder = ".hammock";
     public const string GitIgnoreFile = ".gitignore";
 
     /// <summary>The .gitignore every project folder gets: Hammock's working files are never part of a snapshot.</summary>
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
-    /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>. None yet: v1 is the first format.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [];
+    /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates()];
+
+    /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
+    public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];
 
     public static string CardFile(Model.CardId id) => $"{CardsFolder}/{id}.json";
+
+    public static string TemplateFile(Model.TemplateId id) => $"{TemplatesFolder}/{id}.json";
+
+    /// <summary>Whether a path (forward slashes, relative to the project folder) is one of the format's files.</summary>
+    public static bool IsProjectFile(string path) =>
+        path == ProjectFile || path == SchemaFile || ItemFolders.Any(folder => IsFileIn(folder, path));
+
+    // "folder/name.json", directly in the folder.
+    internal static bool IsFileIn(string folder, string path) =>
+        path.StartsWith(folder + "/", StringComparison.Ordinal)
+        && path.EndsWith(".json", StringComparison.Ordinal)
+        && path.IndexOf('/', folder.Length + 1) < 0;
 
     internal static JsonWriterOptions WriterOptions { get; } = new()
     {

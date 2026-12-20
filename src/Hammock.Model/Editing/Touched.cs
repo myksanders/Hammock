@@ -1,3 +1,5 @@
+using Hammock.Model.Templates;
+
 namespace Hammock.Model.Editing;
 
 /// <summary>The keys an edit touched. Only these are compared to build its <see cref="ChangeSet"/>.</summary>
@@ -9,9 +11,11 @@ public sealed class Touched
 
     public SortedSet<SetId> Sets { get; } = [];
 
+    public SortedSet<TemplateId> Templates { get; } = [];
+
     public bool Structure { get; set; }
 
-    public bool IsEmpty => Cards.Count == 0 && Fields.Count == 0 && Sets.Count == 0 && !Structure;
+    public bool IsEmpty => Cards.Count == 0 && Fields.Count == 0 && Sets.Count == 0 && Templates.Count == 0 && !Structure;
 
     /// <summary>Every key in either project, so a comparison covers all of both.</summary>
     public static Touched Everything(Project a, Project b)
@@ -24,6 +28,7 @@ public sealed class Touched
             touched.Cards.UnionWith(p.Cards.Keys);
             touched.Fields.UnionWith(p.Schema.Fields.Select(f => f.Id));
             touched.Sets.UnionWith(p.Sets.Select(s => s.Id));
+            touched.Templates.UnionWith(p.Templates.Keys);
         }
 
         return touched;
@@ -35,6 +40,7 @@ public sealed class Touched
         Cards.UnionWith(other.Cards);
         Fields.UnionWith(other.Fields);
         Sets.UnionWith(other.Sets);
+        Templates.UnionWith(other.Templates);
         Structure |= other.Structure;
     }
 }

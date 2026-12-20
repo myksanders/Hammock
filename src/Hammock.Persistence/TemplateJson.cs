@@ -1,0 +1,785 @@
+using System.Collections.Frozen;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
+
+namespace Hammock.Persistence;
+
+/// <summary>
+/// How templates and rules are written in project files (format 2, ADR 0017). Lengths are exact millimetres
+/// ("12.5mm"), points are [x, y], colours say their space ({"rgb": "#FF8800"}, {"cmyk": [0, 0, 0, 100]}), and
+/// path outlines are SVG-like text in millimetres ("M0 0 L10 0 C… Z").
+/// </summary>
+internal static class TemplateJson
+{
+    private static readonly Names<LineJoin> Joins = new([(LineJoin.Miter, "miter"), (LineJoin.Round, "round"), (LineJoin.Bevel, "bevel")]);
+    private static readonly Names<LineCap> Caps = new([(LineCap.Butt, "butt"), (LineCap.Round, "round"), (LineCap.Square, "square")]);
+    private static readonly Names<FillRule> FillRules = new([(FillRule.NonZero, "nonZero"), (FillRule.EvenOdd, "evenOdd")]);
+    private static readonly Names<ImageFit> Fits = new([(ImageFit.Fill, "fill"), (ImageFit.Fit, "fit"), (ImageFit.Manual, "manual")]);
+    private static readonly Names<RgbSpace> Spaces = new([(RgbSpace.Srgb, "sRGB"), (RgbSpace.AdobeRgb, "adobeRGB")]);
+    private static readonly Names<TextAlignment> Alignments = new([
+        (TextAlignment.Left, "left"), (TextAlignment.Centre, "centre"), (TextAlignment.Right, "right"), (TextAlignment.Justify, "justify")]);
+    private static readonly Names<VerticalAlignment> VerticalAlignments = new([
+        (VerticalAlignment.Top, "top"), (VerticalAlignment.Middle, "middle"), (VerticalAlignment.Bottom, "bottom")]);
+    private static readonly Names<Test> Tests = new([
+        (Test.Is, "is"), (Test.IsNot, "isNot"), (Test.IsOneOf, "isOneOf"), (Test.Contains, "contains"),
+        (Test.IsEmpty, "isEmpty"), (Test.IsNotEmpty, "isNotEmpty"), (Test.LessThan, "lessThan"),
+        (Test.LessOrEqual, "lessOrEqual"), (Test.GreaterThan, "greaterThan"), (Test.GreaterOrEqual, "greaterOrEqual")]);
+
+    // --- Writing ---
+
+    public static void WriteTemplate(Utf8JsonWriter w, Template template)
+    {
+        w.WriteString("id", template.Id.ToString());
+        w.WriteString("name", template.Name);
+        w.WriteString("width", LengthText.FormatExact(template.Size.Width));
+        w.WriteString("height", LengthText.FormatExact(template.Size.Height));
+        w.WriteString("bleed", LengthText.FormatExact(template.Bleed));
+        w.WriteString("safeMargin", LengthText.FormatExact(template.SafeMargin));
+        WriteLayers(w, "layers", template.Layers);
+        w.WriteStartArray("rules");
+        foreach (var rule in template.Rules)
+        {
+            w.WriteStartObject();
+            WriteCondition(w, rule.When);
+            w.WriteStartArray("changes");
+            foreach (var change in rule.Changes)
+            {
+                WriteChange(w, change);
+            }
+
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+    }
+
+    /// <summary>A set's choice of template, in project.json; nothing when it has none.</summary>
+    public static void WriteSetTemplates(Utf8JsonWriter w, CardSet set)
+    {
+        if (set.Template is { } template)
+        {
+            w.WriteString("template", template.ToString());
+        }
+
+        if (!set.TemplateRules.IsEmpty)
+        {
+            w.WriteStartArray("templateRules");
+            foreach (var rule in set.TemplateRules)
+            {
+                w.WriteStartObject();
+                WriteCondition(w, rule.When);
+                w.WriteString("template", rule.Template.ToString());
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+        }
+    }
+
+    private static void WriteLayers(Utf8JsonWriter w, string key, ValueList<Layer> layers)
+    {
+        w.WriteStartArray(key);
+        foreach (var layer in layers)
+        {
+            WriteLayer(w, layer);
+        }
+
+        w.WriteEndArray();
+    }
+
+    private static void WriteLayer(Utf8JsonWriter w, Layer layer)
+    {
+        w.WriteStartObject();
+        w.WriteString("id", layer.Id.ToString());
+        w.WriteString("type", layer switch
+        {
+            GroupLayer => "group",
+            RectangleLayer => "rectangle",
+            EllipseLayer => "ellipse",
+            PathLayer => "path",
+            ImageLayer => "image",
+            ArtFrameLayer => "artFrame",
+            TextLayer => "text",
+            _ => throw new NotSupportedException($"No file format for {layer.GetType().Name}."),
+        });
+        w.WriteString("name", layer.Name);
+        w.WriteString("x", LengthText.FormatExact(layer.Transform.X));
+        w.WriteString("y", LengthText.FormatExact(layer.Transform.Y));
+
+        // Rotation and scale are written only when used, so most layers stay short.
+        if (layer.Transform.Rotation != 0)
+        {
+            w.WriteNumber("rotation", layer.Transform.Rotation);
+        }
+
+        if (layer.Transform.ScaleX != 1 || layer.Transform.ScaleY != 1)
+        {
+            w.WriteNumber("scaleX", layer.Transform.ScaleX);
+            w.WriteNumber("scaleY", layer.Transform.ScaleY);
+        }
+
+        w.WriteNumber("opacity", layer.Opacity);
+        w.WriteBoolean("visible", layer.Visible);
+        w.WriteBoolean("locked", layer.Locked);
+
+        switch (layer)
+        {
+            case GroupLayer g:
+                w.WriteBoolean("clips", g.Clips);
+                WriteLayers(w, "layers", g.Layers);
+                break;
+            case RectangleLayer r:
+                WriteSize(w, r.Width, r.Height);
+                w.WriteString("cornerRadius", LengthText.FormatExact(r.CornerRadius));
+                WriteFillAndStroke(w, r);
+                break;
+            case EllipseLayer e:
+                WriteSize(w, e.Width, e.Height);
+                WriteFillAndStroke(w, e);
+                break;
+            case PathLayer p:
+                w.WriteString("path", PathText.Format(p.Path));
+                w.WriteString("fillRule", FillRules.Name(p.Path.FillRule));
+                WriteFillAndStroke(w, p);
+                break;
+            case ImageLayer i:
+                w.WriteString("asset", i.Asset);
+                WriteSize(w, i.Width, i.Height);
+                w.WriteString("fit", Fits.Name(i.Fit));
+                break;
+            case ArtFrameLayer a:
+                WriteSize(w, a.Width, a.Height);
+                w.WriteString("fit", Fits.Name(a.Fit));
+                WritePoint(w, "offset", a.Offset);
+                w.WriteNumber("scale", a.Scale);
+                break;
+            case TextLayer t:
+                WriteSize(w, t.Width, t.Height);
+                w.WriteStartArray("content");
+                foreach (var part in t.Content)
+                {
+                    switch (part)
+                    {
+                        case LiteralText l:
+                            w.WriteStringValue(l.Text);
+                            break;
+                        case FieldText f:
+                            w.WriteStartObject();
+                            w.WriteString("field", f.Field.ToString());
+                            w.WriteEndObject();
+                            break;
+                        default:
+                            throw new NotSupportedException($"No file format for {part.GetType().Name}.");
+                    }
+                }
+
+                w.WriteEndArray();
+                WriteStyle(w, t.Style);
+                break;
+        }
+
+        w.WriteEndObject();
+    }
+
+    private static void WriteSize(Utf8JsonWriter w, Length width, Length height)
+    {
+        w.WriteString("width", LengthText.FormatExact(width));
+        w.WriteString("height", LengthText.FormatExact(height));
+    }
+
+    private static void WriteFillAndStroke(Utf8JsonWriter w, ShapeLayer shape)
+    {
+        if (shape.Fill is { } fill)
+        {
+            w.WritePropertyName("fill");
+            WritePaint(w, fill);
+        }
+
+        if (shape.Stroke is { } stroke)
+        {
+            w.WriteStartObject("stroke");
+            w.WritePropertyName("paint");
+            WritePaint(w, stroke.Paint);
+            w.WriteString("width", LengthText.FormatExact(stroke.Width));
+            w.WriteString("join", Joins.Name(stroke.Join));
+            w.WriteString("cap", Caps.Name(stroke.Cap));
+            if (!stroke.Dashes.IsEmpty)
+            {
+                w.WriteStartArray("dashes");
+                foreach (var dash in stroke.Dashes)
+                {
+                    w.WriteStringValue(LengthText.FormatExact(dash));
+                }
+
+                w.WriteEndArray();
+            }
+
+            w.WriteEndObject();
+        }
+    }
+
+    private static void WriteStyle(Utf8JsonWriter w, TextStyle style)
+    {
+        w.WriteStartObject("style");
+        w.WriteString("font", style.FontFamily);
+        w.WriteString("size", LengthText.FormatExact(style.Size));
+        w.WritePropertyName("colour");
+        WriteColour(w, style.Colour);
+        w.WriteString("align", Alignments.Name(style.Alignment));
+        w.WriteString("verticalAlign", VerticalAlignments.Name(style.VerticalAlignment));
+        w.WriteNumber("leading", style.Leading);
+        if (style.MinimumSize is { } min)
+        {
+            w.WriteString("minimumSize", LengthText.FormatExact(min));
+        }
+
+        w.WriteEndObject();
+    }
+
+    private static void WritePaint(Utf8JsonWriter w, Paint paint)
+    {
+        w.WriteStartObject();
+        switch (paint)
+        {
+            case SolidPaint s:
+                w.WriteString("type", "solid");
+                w.WritePropertyName("colour");
+                WriteColour(w, s.Colour);
+                break;
+            case LinearGradient l:
+                w.WriteString("type", "linear");
+                WritePoint(w, "start", l.Start);
+                WritePoint(w, "end", l.End);
+                WriteStops(w, l.Stops);
+                break;
+            case RadialGradient r:
+                w.WriteString("type", "radial");
+                WritePoint(w, "centre", r.Centre);
+                w.WriteString("radius", LengthText.FormatExact(r.Radius));
+                WriteStops(w, r.Stops);
+                break;
+            default:
+                throw new NotSupportedException($"No file format for {paint.GetType().Name}.");
+        }
+
+        w.WriteEndObject();
+    }
+
+    private static void WriteStops(Utf8JsonWriter w, ValueList<GradientStop> stops)
+    {
+        w.WriteStartArray("stops");
+        foreach (var stop in stops)
+        {
+            w.WriteStartObject();
+            w.WriteNumber("offset", stop.Offset);
+            w.WritePropertyName("colour");
+            WriteColour(w, stop.Colour);
+            w.WriteNumber("opacity", stop.Opacity);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+    }
+
+    private static void WriteColour(Utf8JsonWriter w, Colour colour)
+    {
+        w.WriteStartObject();
+        switch (colour)
+        {
+            case RgbColour rgb:
+                w.WriteString("rgb", rgb.Hex);
+                if (rgb.Space != RgbSpace.Srgb)
+                {
+                    w.WriteString("space", Spaces.Name(rgb.Space));
+                }
+
+                break;
+            case CmykColour cmyk:
+                w.WriteStartArray("cmyk");
+                w.WriteNumberValue(cmyk.C);
+                w.WriteNumberValue(cmyk.M);
+                w.WriteNumberValue(cmyk.Y);
+                w.WriteNumberValue(cmyk.K);
+                w.WriteEndArray();
+                break;
+            default:
+                throw new NotSupportedException($"No file format for {colour.GetType().Name}.");
+        }
+
+        w.WriteEndObject();
+    }
+
+    private static void WritePoint(Utf8JsonWriter w, string key, LengthPoint point)
+    {
+        w.WriteStartArray(key);
+        w.WriteStringValue(LengthText.FormatExact(point.X));
+        w.WriteStringValue(LengthText.FormatExact(point.Y));
+        w.WriteEndArray();
+    }
+
+    private static void WriteCondition(Utf8JsonWriter w, Condition condition)
+    {
+        w.WriteStartArray("when");
+        foreach (var clause in condition.AllOf)
+        {
+            w.WriteStartObject();
+            w.WriteString("field", clause.Field.ToString());
+            w.WriteString("test", Tests.Name(clause.Test));
+            if (!clause.Values.IsEmpty)
+            {
+                w.WriteStartArray("values");
+                foreach (var value in clause.Values)
+                {
+                    WriteValue(w, value);
+                }
+
+                w.WriteEndArray();
+            }
+
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+    }
+
+    private static void WriteValue(Utf8JsonWriter w, FieldValue value)
+    {
+        switch (value)
+        {
+            case TextValue t:
+                w.WriteStringValue(t.Text);
+                break;
+            case NumberValue n:
+                w.WriteNumberValue(n.Number);
+                break;
+            case PlaceholderValue p:
+                w.WriteStringValue(p.Text);
+                break;
+            case ChoiceValue c:
+                w.WriteStringValue(c.Choice);
+                break;
+            case YesNoValue y:
+                w.WriteBooleanValue(y.Value);
+                break;
+            default:
+                throw new NotSupportedException($"A rule can't compare with {value.GetType().Name}.");
+        }
+    }
+
+    private static void WriteChange(Utf8JsonWriter w, LayerChange change)
+    {
+        w.WriteStartObject();
+        w.WriteString("layer", change.Layer.ToString());
+        switch (change)
+        {
+            case ShowLayer s:
+                w.WriteBoolean("visible", s.Visible);
+                break;
+            case SetFill f when f.Fill is null:
+                w.WriteNull("fill");
+                break;
+            case SetFill f:
+                w.WritePropertyName("fill");
+                WritePaint(w, f.Fill!);
+                break;
+            case SetStrokePaint s:
+                w.WritePropertyName("strokePaint");
+                WritePaint(w, s.Paint);
+                break;
+            case SetTextColour t:
+                w.WritePropertyName("textColour");
+                WriteColour(w, t.Colour);
+                break;
+            case SetOpacity o:
+                w.WriteNumber("opacity", o.Opacity);
+                break;
+            default:
+                throw new NotSupportedException($"No file format for {change.GetType().Name}.");
+        }
+
+        w.WriteEndObject();
+    }
+
+    // --- Reading ---
+
+    public static Template ReadTemplate(Reader r, Schema schema)
+    {
+        var size = new PhysicalSize(r.Length("width"), r.Length("height"));
+        var layers = ReadLayers(r, r.Array("layers"), "layers");
+        var rules = r.Array("rules").Select((node, i) =>
+        {
+            var rule = r.Object(node, $"rules[{i}]");
+            var changes = rule.Array("changes").Select((c, j) => ReadChange(rule.Object(c, $"rules[{i}].changes[{j}]")));
+            return new VariantRule(ReadCondition(rule, schema), [.. changes]);
+        });
+        return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules]);
+    }
+
+    /// <summary>A set's template and template rules from its entry in project.json.</summary>
+    public static (TemplateId? Template, ValueList<TemplateRule> Rules) ReadSetTemplates(Reader set, Schema schema)
+    {
+        TemplateId? template = set.Has("template") ? set.TemplateId("template") : null;
+        if (!set.Has("templateRules"))
+        {
+            return (template, []);
+        }
+
+        var rules = set.Array("templateRules").Select((node, i) =>
+        {
+            var rule = set.Object(node, $"templateRules[{i}]");
+            return new TemplateRule(ReadCondition(rule, schema), rule.TemplateId("template"));
+        });
+        return (template, [.. rules]);
+    }
+
+    private static ValueList<Layer> ReadLayers(Reader r, JsonArray array, string where) =>
+        [.. array.Select((node, i) => ReadLayer(r.Object(node, $"{where}[{i}]")))];
+
+    private static Layer ReadLayer(Reader r)
+    {
+        var id = r.LayerId("id");
+        var name = r.String("name");
+        var transform = new Transform(
+            r.AnyLength("x"), r.AnyLength("y"),
+            r.Has("rotation") ? r.Double("rotation") : 0,
+            r.Has("scaleX") ? r.Double("scaleX") : 1,
+            r.Has("scaleY") ? r.Double("scaleY") : 1);
+        var opacity = r.Double("opacity");
+        var visible = r.Bool("visible");
+        var locked = r.Bool("locked");
+
+        return r.String("type") switch
+        {
+            "group" => new GroupLayer(id, name, transform, opacity, visible, locked, ReadLayers(r, r.Array("layers"), "layers"), r.Bool("clips")),
+            "rectangle" => new RectangleLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r),
+                r.AnyLength("width"), r.AnyLength("height"), r.AnyLength("cornerRadius")),
+            "ellipse" => new EllipseLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r), r.AnyLength("width"), r.AnyLength("height")),
+            "path" => new PathLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r),
+                PathText.Parse(r.String("path"), r.Name("fillRule", FillRules.Values)) ?? throw r.Fail("\"path\" isn't a readable outline.")),
+            "image" => new ImageLayer(id, name, transform, opacity, visible, locked, r.String("asset"),
+                r.AnyLength("width"), r.AnyLength("height"), r.Name("fit", Fits.Values)),
+            "artFrame" => new ArtFrameLayer(id, name, transform, opacity, visible, locked, r.AnyLength("width"), r.AnyLength("height"),
+                r.Name("fit", Fits.Values), ReadPoint(r, r.Json["offset"], "offset"), r.Double("scale")),
+            "text" => new TextLayer(id, name, transform, opacity, visible, locked, ReadContent(r), ReadStyle(r.Object(r.Json["style"], "style")),
+                r.AnyLength("width"), r.AnyLength("height")),
+            var other => throw r.Fail($"\"type\" is an unknown kind of layer \"{other}\"."),
+        };
+    }
+
+    private static Paint? Fill(Reader r) => r.Has("fill") ? ReadPaint(r, r.Json["fill"], "fill") : null;
+
+    private static Stroke? Stroke(Reader r)
+    {
+        if (!r.Has("stroke"))
+        {
+            return null;
+        }
+
+        var s = r.Object(r.Json["stroke"], "stroke");
+        ValueList<Length> dashes = s.Has("dashes") ? [.. s.Array("dashes").Select((d, i) => s.LengthValue(d, $"dashes[{i}]"))] : [];
+        return new Stroke(ReadPaint(s, s.Json["paint"], "paint"), s.AnyLength("width"), s.Name("join", Joins.Values), s.Name("cap", Caps.Values), dashes);
+    }
+
+    private static ValueList<TextPart> ReadContent(Reader r) =>
+    [
+        .. r.Array("content").Select<JsonNode?, TextPart>((node, i) => node is JsonObject
+            ? new FieldText(r.Object(node, $"content[{i}]").FieldId("field"))
+            : new LiteralText(r.StringValue(node, $"content[{i}]"))),
+    ];
+
+    private static TextStyle ReadStyle(Reader s) => new(
+        s.String("font"),
+        s.AnyLength("size"),
+        ReadColour(s, s.Json["colour"], "colour"),
+        s.Name("align", Alignments.Values),
+        s.Name("verticalAlign", VerticalAlignments.Values),
+        s.Double("leading"),
+        s.Has("minimumSize") ? s.AnyLength("minimumSize") : null);
+
+    private static Paint ReadPaint(Reader parent, JsonNode? node, string where)
+    {
+        var p = parent.Object(node, where);
+        return p.String("type") switch
+        {
+            "solid" => new SolidPaint(ReadColour(p, p.Json["colour"], "colour")),
+            "linear" => new LinearGradient(ReadPoint(p, p.Json["start"], "start"), ReadPoint(p, p.Json["end"], "end"), ReadStops(p)),
+            "radial" => new RadialGradient(ReadPoint(p, p.Json["centre"], "centre"), p.AnyLength("radius"), ReadStops(p)),
+            var other => throw p.Fail($"\"{where}\" has an unknown kind of paint \"{other}\"."),
+        };
+    }
+
+    private static ValueList<GradientStop> ReadStops(Reader p) =>
+    [
+        .. p.Array("stops").Select((node, i) =>
+        {
+            var stop = p.Object(node, $"stops[{i}]");
+            return new GradientStop(stop.Double("offset"), ReadColour(stop, stop.Json["colour"], "colour"), stop.Double("opacity"));
+        }),
+    ];
+
+    private static Colour ReadColour(Reader parent, JsonNode? node, string where)
+    {
+        var c = parent.Object(node, where);
+        if (c.Has("rgb"))
+        {
+            var space = c.Has("space") ? c.Name("space", Spaces.Values) : RgbSpace.Srgb;
+            return RgbColour.TryFromHex(c.String("rgb"), space, out var rgb) ? rgb : throw c.Fail($"\"{where}\" should be a colour like \"#FF8800\".");
+        }
+
+        var inks = c.Json["cmyk"] as JsonArray;
+        if (inks is not { Count: 4 })
+        {
+            throw c.Fail($"\"{where}\" should have \"rgb\" or four \"cmyk\" inks.");
+        }
+
+        return new CmykColour(c.DecimalValue(inks[0], "cmyk"), c.DecimalValue(inks[1], "cmyk"), c.DecimalValue(inks[2], "cmyk"), c.DecimalValue(inks[3], "cmyk"));
+    }
+
+    private static LengthPoint ReadPoint(Reader r, JsonNode? node, string where) =>
+        node is JsonArray { Count: 2 } xy
+            ? new LengthPoint(r.LengthValue(xy[0], where), r.LengthValue(xy[1], where))
+            : throw r.Fail($"\"{where}\" should be a point like [\"3mm\", \"4mm\"].");
+
+    private static Condition ReadCondition(Reader rule, Schema schema) =>
+        new([.. rule.Array("when").Select((node, i) =>
+        {
+            var clause = rule.Object(node, $"when[{i}]");
+            var fieldId = clause.FieldId("field");
+            var field = schema.Find(fieldId) ?? throw clause.Fail($"A rule looks at field {fieldId}, which isn't in the schema.");
+            ValueList<FieldValue> values = clause.Has("values")
+                ? [.. clause.Array("values").Select(v => ReadValue(clause, v, field))]
+                : [];
+            return new Clause(fieldId, clause.Name("test", Tests.Values), values);
+        })]);
+
+    // A rule compares with single values: one choice even for a multi-choice field.
+    private static FieldValue ReadValue(Reader r, JsonNode? node, FieldDef field) => (field.Type, node?.GetValueKind()) switch
+    {
+        (FieldType.Choice or FieldType.MultiChoice, JsonValueKind.String) => new ChoiceValue(node!.GetValue<string>()),
+        _ => r.Value(node, field),
+    };
+
+    private static LayerChange ReadChange(Reader c)
+    {
+        var layer = c.LayerId("layer");
+        if (c.Has("visible"))
+        {
+            return new ShowLayer(layer, c.Bool("visible"));
+        }
+
+        if (c.Has("fill"))
+        {
+            return new SetFill(layer, c.Json["fill"] is null ? null : ReadPaint(c, c.Json["fill"], "fill"));
+        }
+
+        if (c.Has("strokePaint"))
+        {
+            return new SetStrokePaint(layer, ReadPaint(c, c.Json["strokePaint"], "strokePaint"));
+        }
+
+        if (c.Has("textColour"))
+        {
+            return new SetTextColour(layer, ReadColour(c, c.Json["textColour"], "textColour"));
+        }
+
+        return c.Has("opacity") ? new SetOpacity(layer, c.Double("opacity")) : throw c.Fail("A rule's change says nothing to change.");
+    }
+
+    /// <summary>Two-way names for an enum, as the file writes them.</summary>
+    private sealed class Names<T>
+        where T : struct, Enum
+    {
+        private readonly FrozenDictionary<T, string> _names;
+
+        public Names((T Value, string Name)[] pairs)
+        {
+            _names = pairs.ToFrozenDictionary(p => p.Value, p => p.Name);
+            Values = pairs.ToFrozenDictionary(p => p.Name, p => p.Value, StringComparer.Ordinal);
+            if (Enum.GetValues<T>().Any(v => !_names.ContainsKey(v)))
+            {
+                throw new InvalidOperationException($"Every {typeof(T).Name} needs a name in the file format.");
+            }
+        }
+
+        public FrozenDictionary<string, T> Values { get; }
+
+        public string Name(T value) => _names.TryGetValue(value, out var name) ? name : throw new ArgumentOutOfRangeException(nameof(value), value, null);
+    }
+}
+
+/// <summary>
+/// A path's outline as text: absolute commands M (move), L (line), C (curve) and Z (close), with coordinates in
+/// millimetres, e.g. "M0 0 L10 0 C12 0 14 2 14 4 Z". Every figure starts with M.
+/// </summary>
+public static class PathText
+{
+    public static string Format(PathGeometry path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var text = new StringBuilder();
+        foreach (var figure in path.Figures)
+        {
+            Command(text, 'M', figure.Start);
+            foreach (var segment in figure.Segments)
+            {
+                switch (segment)
+                {
+                    case LineSegment l:
+                        Command(text, 'L', l.To);
+                        break;
+                    case CubicSegment c:
+                        Command(text, 'C', c.Control1, c.Control2, c.To);
+                        break;
+                    default:
+                        throw new NotSupportedException($"No file format for {segment.GetType().Name}.");
+                }
+            }
+
+            if (figure.Closed)
+            {
+                text.Append(text.Length > 0 ? " Z" : "Z");
+            }
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>The outline in <paramref name="text"/>, or null when it isn't one.</summary>
+    public static PathGeometry? Parse(string text, FillRule fillRule = FillRule.NonZero)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var tokens = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var figures = new List<PathFigure>();
+        LengthPoint? start = null;
+        var segments = new List<PathSegment>();
+        var closed = false;
+
+        void EndFigure()
+        {
+            if (start is { } s)
+            {
+                figures.Add(new PathFigure(s, [.. segments], closed));
+            }
+
+            segments.Clear();
+            closed = false;
+        }
+
+        var i = 0;
+        while (i < tokens.Length)
+        {
+            var command = tokens[i];
+            if (command == "Z")
+            {
+                if (start is null || closed)
+                {
+                    return null;
+                }
+
+                closed = true;
+                i++;
+                continue;
+            }
+
+            if (command.Length < 2 || !TryPoints(tokens, ref i, command[0] == 'C' ? 3 : 1, out var points))
+            {
+                return null;
+            }
+
+            switch (command[0])
+            {
+                case 'M':
+                    EndFigure();
+                    start = points[0];
+                    break;
+                case 'L' when start is not null && !closed:
+                    segments.Add(new LineSegment(points[0]));
+                    break;
+                case 'C' when start is not null && !closed:
+                    segments.Add(new CubicSegment(points[0], points[1], points[2]));
+                    break;
+                default:
+                    return null;
+            }
+        }
+
+        EndFigure();
+        return new PathGeometry([.. figures], fillRule);
+    }
+
+    // Reads `count` points. The first number is glued to its command letter ("M12.5"), the rest stand alone.
+    private static bool TryPoints(string[] tokens, ref int i, int count, out LengthPoint[] points)
+    {
+        points = new LengthPoint[count];
+        var numbers = new List<string> { tokens[i][1..] };
+        for (var n = 1; n < count * 2; n++)
+        {
+            if (i + n >= tokens.Length)
+            {
+                return false;
+            }
+
+            numbers.Add(tokens[i + n]);
+        }
+
+        for (var p = 0; p < count; p++)
+        {
+            if (!TryMm(numbers[2 * p], out var x) || !TryMm(numbers[(2 * p) + 1], out var y))
+            {
+                return false;
+            }
+
+            points[p] = new LengthPoint(x, y);
+        }
+
+        i += count * 2;
+        return true;
+    }
+
+    private static bool TryMm(string text, out Length length)
+    {
+        length = Length.Zero;
+        if (!decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var mm))
+        {
+            return false;
+        }
+
+        try
+        {
+            length = Length.Millimetre(mm);
+            return true;
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
+    }
+
+    private static void Command(StringBuilder text, char letter, params ReadOnlySpan<LengthPoint> points)
+    {
+        if (text.Length > 0)
+        {
+            text.Append(' ');
+        }
+
+        text.Append(letter);
+        for (var i = 0; i < points.Length; i++)
+        {
+            if (i > 0)
+            {
+                text.Append(' ');
+            }
+
+            text.Append(Mm(points[i].X)).Append(' ').Append(Mm(points[i].Y));
+        }
+    }
+
+    private static string Mm(Length length) =>
+        decimal.Round(length.In(LengthUnit.Millimetre), 6, MidpointRounding.ToEven).ToString("0.######", CultureInfo.InvariantCulture);
+}

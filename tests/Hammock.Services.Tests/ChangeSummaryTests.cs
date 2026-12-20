@@ -1,4 +1,5 @@
 using Hammock.Model;
+using Hammock.Model.Templates;
 using Hammock.Model.Tests.Editing;
 using Hammock.Model.Units;
 using Hammock.Services.Editing;
@@ -69,8 +70,53 @@ public sealed class ChangeSummaryTests
 
         Assert.Equal(["Expansion"], Summary.SetsAdded);
         Assert.Equal([new Rename("Core set", "Base game")], Summary.SetsRenamed);
-        Assert.Empty(Summary.SetsOtherwiseChanged); // the expansion is new, so its size isn't a change
+        Assert.Empty(Summary.SetsResized); // the expansion is new, so its size isn't a change
         Assert.Equal(new Rename("Sample game", "Wolves"), Summary.ProjectRenamed);
         Assert.True(Summary.FieldsReordered);
+    }
+
+    [Fact]
+    public void Templates_are_named_when_added_removed_renamed_or_edited_and_sets_when_their_template_changes()
+    {
+        var mm = Length.Millimetre;
+        var kept = Template.Create("Unit frame", PhysicalSize.Cards.Poker);
+        var gone = Template.Create("Old frame", PhysicalSize.Cards.Poker);
+        _s.Document.Edit("Setup", t =>
+        {
+            t.AddTemplate(kept);
+            t.AddTemplate(gone);
+        });
+        var before = _s.Document.Current;
+
+        var added = Template.Create("Spell frame", PhysicalSize.Cards.Poker);
+        _s.Document.Edit("Change", t =>
+        {
+            t.AddTemplate(added);
+            t.RemoveTemplate(gone.Id);
+            t.UpdateTemplate(kept.Id, x => x.AddLayer(RectangleLayer.Create("Box", mm(0), mm(0), mm(5), mm(5))) with { Name = "Creature frame" });
+            t.UpdateSet(t.Project.Sets[0] with { Template = kept.Id });
+        });
+        var summary = ChangeSummary.Between(before, _s.Document.Current);
+
+        Assert.Equal(["Spell frame"], summary.TemplatesAdded);
+        Assert.Equal(["Old frame"], summary.TemplatesRemoved);
+        Assert.Equal([new Rename("Unit frame", "Creature frame")], summary.TemplatesRenamed);
+        Assert.Equal(["Creature frame"], summary.TemplatesEdited);
+        Assert.Equal(["Core set"], summary.SetsRetemplated);
+        Assert.False(summary.IsEmpty);
+    }
+
+    [Fact]
+    public void A_template_that_is_only_renamed_is_not_also_edited()
+    {
+        var frame = Template.Create("Unit frame", PhysicalSize.Cards.Poker);
+        _s.Document.Edit("Add", t => t.AddTemplate(frame));
+        var before = _s.Document.Current;
+
+        _s.Document.Edit("Rename", t => t.UpdateTemplate(frame.Id, x => x with { Name = "Frame" }));
+        var summary = ChangeSummary.Between(before, _s.Document.Current);
+
+        Assert.Single(summary.TemplatesRenamed);
+        Assert.Empty(summary.TemplatesEdited);
     }
 }

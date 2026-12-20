@@ -72,7 +72,7 @@ Built from the lead's screenshot (ADR 0016): dark palette with a lime accent, IB
 Petch, Tabler icons, cut-corner panels with title tabs, and a top bar with the menus, mode tabs, the
 project's name and snapshot buttons. The toolbar, canvas and library come with the features that use them.
 
-### 1. Template model and format v2
+### 1. Template model and format v2 ✅
 - Templates in the model:
   - a scene tree of layers: group, rectangle, ellipse, path, image, art frame, text frame, clip group;
   - each layer has a transform, fill, stroke, opacity, visibility, lock and name;
@@ -84,6 +84,9 @@ project's name and snapshot buttons. The toolbar, canvas and library come with t
   fields: equals, is one of, contains, is empty, number comparisons.
 - Every change goes through transactions. ChangeSets gain template keys, so views refresh only what changed.
 - Format v2 with its migration; golden files for v2. ADR: template model.
+- Done as ADR 0017 describes. Two refinements of the plan: the template is chosen by rules on the set
+  (first match wins) rather than inside variant rules, and fields bind to text; other properties change
+  through variant rules, whose overrides are a fixed, checked set.
 
 ### 2. Display list, Skia backend and golden images
 - `render(project, card, template) → display list`: a pure function, cached by a hash of its inputs.
@@ -169,7 +172,7 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 
 ## Decisions Claude will record as ADRs
 - 0016 Look and feel (step 0) ✅.
-- 0017 Template model: scene tree, bindings, variant rules.
+- 0017 Template model: scene tree, bindings, variant rules (step 1) ✅.
 - 0018 Evaluation and rendering layers; display list v1; golden-image testing.
 - 0019 Project graphics and linked card art: formats, libraries, links and what snapshots keep.
 - 0020 Fonts and plain text frames.

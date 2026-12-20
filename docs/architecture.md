@@ -185,7 +185,7 @@ MyGame/
   cards/
     01HX…QZ.json          # one file per card, named by stable ID → clean git diffs
   templates/
-    creature.template.json
+    01HX…7K.json          # one file per template (ADR 0017)
   rules/
     text-rules.json       # keyword glossary, symbol rules, pattern rules
   styles/styles.json

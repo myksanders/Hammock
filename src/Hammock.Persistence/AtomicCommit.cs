@@ -79,7 +79,7 @@ public static class AtomicCommit
         }
 
         // Without a journal, any pending file belongs to a save that never reached step 2: discard it.
-        foreach (var dir in new[] { folder, Full(folder, ProjectFormat.CardsFolder), Full(folder, ProjectFormat.WorkFolder) })
+        foreach (var dir in ProjectFormat.ItemFolders.Select(f => Full(folder, f)).Append(folder).Append(Full(folder, ProjectFormat.WorkFolder)))
         {
             if (Directory.Exists(dir))
             {

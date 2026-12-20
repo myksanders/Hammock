@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Hammock.Model.Templates;
 
 namespace Hammock.Model.Editing;
 
@@ -109,6 +110,85 @@ public sealed class Transaction
         var set = Project.Sets[IndexOfSet(id)];
         Project = Project with { Sets = Project.Sets.Remove(set).Insert(newIndex, set) };
         Touched.Sets.Add(id);
+    }
+
+    // --- Templates ---
+
+    public void AddTemplate(Template template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        if (Project.Templates.ContainsKey(template.Id))
+        {
+            throw new ArgumentException($"Template {template.Id} already exists.", nameof(template));
+        }
+
+        PutTemplate(template);
+    }
+
+    /// <summary>Replaces the template with the same ID.</summary>
+    public void UpdateTemplate(Template template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        _ = GetTemplate(template.Id);
+        PutTemplate(template);
+    }
+
+    /// <summary>Replaces a template with what <paramref name="change"/> makes of it, e.g. one layer moved.</summary>
+    public void UpdateTemplate(TemplateId id, Func<Template, Template> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var template = change(GetTemplate(id));
+        if (template.Id != id)
+        {
+            throw new InvalidOperationException("A template's ID can't change.");
+        }
+
+        PutTemplate(template);
+    }
+
+    /// <summary>Removes a template. Sets that still use it must be changed in the same edit, or the edit is refused.</summary>
+    public void RemoveTemplate(TemplateId id)
+    {
+        _ = GetTemplate(id);
+        Project = Project with { Templates = Project.Templates.Remove(id) };
+        Touched.Templates.Add(id);
+    }
+
+    /// <summary>
+    /// Renames choices of a field wherever variant and template rules compare with them, e.g. after a choice
+    /// is renamed or merged on the field itself. <paramref name="rename"/> returns the new name, or the same one.
+    /// </summary>
+    public void RenameChoicesInRules(FieldId field, Func<string, string> rename)
+    {
+        ArgumentNullException.ThrowIfNull(rename);
+        Condition Map(Condition condition) => RuleChoices.Rename(condition, field, rename);
+
+        foreach (var template in Project.Templates.Values.ToList())
+        {
+            var rules = template.Rules.Select(r => r with { When = Map(r.When) }).ToList();
+            if (!rules.SequenceEqual(template.Rules))
+            {
+                PutTemplate(template with { Rules = [.. rules] });
+            }
+        }
+
+        foreach (var set in Project.Sets.ToList())
+        {
+            var rules = set.TemplateRules.Select(r => r with { When = Map(r.When) }).ToList();
+            if (!rules.SequenceEqual(set.TemplateRules))
+            {
+                UpdateSet(set with { TemplateRules = [.. rules] });
+            }
+        }
+    }
+
+    public Template GetTemplate(TemplateId id) =>
+        Project.Templates.TryGetValue(id, out var template) ? template : throw new KeyNotFoundException($"Template {id} doesn't exist.");
+
+    private void PutTemplate(Template template)
+    {
+        Project = Project with { Templates = Project.Templates.SetItem(template.Id, template) };
+        Touched.Templates.Add(template.Id);
     }
 
     // --- Cards ---

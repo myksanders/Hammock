@@ -13,7 +13,10 @@ public sealed class ProjectFiles
     public JsonObject Project => Files[ProjectFormat.ProjectFile];
 
     public IEnumerable<KeyValuePair<string, JsonObject>> Cards =>
-        Files.Where(f => f.Key.StartsWith(ProjectFormat.CardsFolder + "/", StringComparison.Ordinal));
+        Files.Where(f => ProjectFormat.IsFileIn(ProjectFormat.CardsFolder, f.Key));
+
+    public IEnumerable<KeyValuePair<string, JsonObject>> Templates =>
+        Files.Where(f => ProjectFormat.IsFileIn(ProjectFormat.TemplatesFolder, f.Key));
 }
 
 /// <summary>
@@ -28,4 +31,17 @@ public abstract class Migration
 
     /// <summary>Rewrites the files in place. Don't touch the "format" numbers: the loader updates them.</summary>
     public abstract void Apply(ProjectFiles files);
+}
+
+/// <summary>
+/// Format 1 → 2: templates arrive. Format 1 has none, and a set without "template" or "templateRules" has
+/// none, so the files need nothing but their new format number.
+/// </summary>
+internal sealed class AddTemplates : Migration
+{
+    public override int FromVersion => 1;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
 }
