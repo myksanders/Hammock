@@ -1827,4 +1827,319 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Prefs_UpdatesHint" xml:space="preserve">
     <value>Hammock asks GitHub, where its releases are published, whether there is a newer version. Nothing is downloaded until you choose Update and Restart.</value>
   </data>
+  <data name="Edit_BindProperty" xml:space="preserve">
+    <value>Bind to field</value>
+  </data>
+  <data name="Edit_UnbindProperty" xml:space="preserve">
+    <value>Unbind from field</value>
+  </data>
+  <data name="Edit_AddRule" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="Edit_EditRule" xml:space="preserve">
+    <value>Change rule</value>
+  </data>
+  <data name="Edit_DeleteRule" xml:space="preserve">
+    <value>Delete rule</value>
+  </data>
+  <data name="Edit_MoveRule" xml:space="preserve">
+    <value>Move rule</value>
+  </data>
+  <data name="Data_PanelTitle" xml:space="preserve">
+    <value>From card data</value>
+  </data>
+  <data name="Data_NoLayer" xml:space="preserve">
+    <value>Select one layer to take its visibility, opacity or colours from the card's fields.</value>
+  </data>
+  <data name="Data_NoFields" xml:space="preserve">
+    <value>The project has no fields yet. Add them with Project → Fields.</value>
+  </data>
+  <data name="Data_Visible" xml:space="preserve">
+    <value>Show when</value>
+  </data>
+  <data name="Data_Opacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="Data_Fill" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="Data_Outline" xml:space="preserve">
+    <value>Outline</value>
+  </data>
+  <data name="Data_TextColour" xml:space="preserve">
+    <value>Text colour</value>
+  </data>
+  <data name="Data_NotBound" xml:space="preserve">
+    <value>Not bound</value>
+  </data>
+  <data name="Data_HiddenEmpty" xml:space="preserve">
+    <value>Hidden on this card: the field is empty.</value>
+  </data>
+  <data name="Data_HiddenNo" xml:space="preserve">
+    <value>Hidden on this card: the field says no.</value>
+  </data>
+  <data name="Data_Empty" xml:space="preserve">
+    <value>The field is empty on this card, so the layer's own setting shows.</value>
+  </data>
+  <data name="Data_NotAColour" xml:space="preserve">
+    <value>"{0}" isn't a swatch name, #RRGGBB or four CMYK inks, so the layer's own colour shows on this card.</value>
+  </data>
+  <data name="Data_NotANumber" xml:space="preserve">
+    <value>"{0}" isn't a number, so the layer's own opacity shows on this card.</value>
+  </data>
+  <data name="Data_Hint" xml:space="preserve">
+    <value>"Show when" shows the layer on cards where the field has a value (a yes/no field: yes). Colours come from fields holding a swatch's name, #RRGGBB or four CMYK inks; opacity from a number in %. Variant rules win over these. Text frames take fields in their words: {Name}.</value>
+  </data>
+  <data name="Rules_Open" xml:space="preserve">
+    <value>Variant rules…</value>
+  </data>
+  <data name="Rules_OpenTip" xml:space="preserve">
+    <value>Change layers for the cards that match a condition, e.g. Type is Attack → red frame</value>
+  </data>
+  <data name="Rules_WindowTitle" xml:space="preserve">
+    <value>Variant rules: {0}</value>
+  </data>
+  <data name="Rules_Heading" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Rules_Intro" xml:space="preserve">
+    <value>Each rule changes layers on the cards that match it. Rules apply in order, so a later rule wins where two change the same thing.</value>
+  </data>
+  <data name="Rules_Number" xml:space="preserve">
+    <value>{0}.</value>
+  </data>
+  <data name="Rules_NoChanges" xml:space="preserve">
+    <value>changes nothing yet</value>
+  </data>
+  <data name="Rules_OneChange" xml:space="preserve">
+    <value>1 change</value>
+  </data>
+  <data name="Rules_Changes" xml:space="preserve">
+    <value>{0} changes</value>
+  </data>
+  <data name="Rules_MatchCount" xml:space="preserve">
+    <value>{0} of {1} cards</value>
+  </data>
+  <data name="Rules_MatchSummary" xml:space="preserve">
+    <value>Matches {0} of {1} cards. Click one to show it on the canvas.</value>
+  </data>
+  <data name="Rules_Add" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="Rules_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Rules_Up" xml:space="preserve">
+    <value>Earlier</value>
+  </data>
+  <data name="Rules_Down" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Rules_When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Rules_Then" xml:space="preserve">
+    <value>Then</value>
+  </data>
+  <data name="Rules_Matches" xml:space="preserve">
+    <value>Matching cards</value>
+  </data>
+  <data name="Rules_EveryCard" xml:space="preserve">
+    <value>Every card</value>
+  </data>
+  <data name="Rules_NoConditions" xml:space="preserve">
+    <value>No conditions: the rule applies to every card.</value>
+  </data>
+  <data name="Rules_NoChangesYet" xml:space="preserve">
+    <value>No changes yet: add one to change a layer on the matching cards.</value>
+  </data>
+  <data name="Rules_AddCondition" xml:space="preserve">
+    <value>Add condition</value>
+  </data>
+  <data name="Rules_AddChange" xml:space="preserve">
+    <value>Add change</value>
+  </data>
+  <data name="Rules_RemoveTip" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Rules_And" xml:space="preserve">
+    <value> and </value>
+  </data>
+  <data name="Rules_ValueHint" xml:space="preserve">
+    <value>Type a value, then press Enter</value>
+  </data>
+  <data name="Rules_ValuesHint" xml:space="preserve">
+    <value>Values separated by "{0}"</value>
+  </data>
+  <data name="Rules_Waiting" xml:space="preserve">
+    <value>Type a value: the condition applies once it has one.</value>
+  </data>
+  <data name="Rules_BadValue" xml:space="preserve">
+    <value>"{0}" isn't a value {1} can have.</value>
+  </data>
+  <data name="Rules_BadColour" xml:space="preserve">
+    <value>"{0}" isn't a colour: type a swatch's name, #RRGGBB or four CMYK inks.</value>
+  </data>
+  <data name="Rules_BadOpacity" xml:space="preserve">
+    <value>"{0}" isn't an opacity: type a number from 0 to 100.</value>
+  </data>
+  <data name="Rules_Gradient" xml:space="preserve">
+    <value>(gradient)</value>
+  </data>
+  <data name="Rules_TestIs" xml:space="preserve">
+    <value>is</value>
+  </data>
+  <data name="Rules_TestIsNot" xml:space="preserve">
+    <value>is not</value>
+  </data>
+  <data name="Rules_TestIsOneOf" xml:space="preserve">
+    <value>is one of</value>
+  </data>
+  <data name="Rules_TestContains" xml:space="preserve">
+    <value>contains</value>
+  </data>
+  <data name="Rules_TestIsEmpty" xml:space="preserve">
+    <value>is empty</value>
+  </data>
+  <data name="Rules_TestIsNotEmpty" xml:space="preserve">
+    <value>is not empty</value>
+  </data>
+  <data name="Rules_TestLessThan" xml:space="preserve">
+    <value>is less than</value>
+  </data>
+  <data name="Rules_TestLessOrEqual" xml:space="preserve">
+    <value>is at most</value>
+  </data>
+  <data name="Rules_TestGreaterThan" xml:space="preserve">
+    <value>is more than</value>
+  </data>
+  <data name="Rules_TestGreaterOrEqual" xml:space="preserve">
+    <value>is at least</value>
+  </data>
+  <data name="Rules_Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Rules_Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Rules_SetOpacity" xml:space="preserve">
+    <value>Opacity (%)</value>
+  </data>
+  <data name="Rules_SetFill" xml:space="preserve">
+    <value>Fill colour</value>
+  </data>
+  <data name="Rules_NoFill" xml:space="preserve">
+    <value>No fill</value>
+  </data>
+  <data name="Rules_SetOutline" xml:space="preserve">
+    <value>Outline colour</value>
+  </data>
+  <data name="Rules_SetTextColour" xml:space="preserve">
+    <value>Text colour</value>
+  </data>
+  <data name="Fields_DeleteUsedMessage" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="Choices_RemoveUsedMessage" xml:space="preserve">
+    <value>Remove “{0}”?</value>
+  </data>
+  <data name="Fields_ChangeTypeUses" xml:space="preserve">
+    <value>Templates use it in ways the new type can't keep:</value>
+  </data>
+  <data name="FieldUses_Intro" xml:space="preserve">
+    <value>Templates use it too. These go with it:</value>
+  </data>
+  <data name="FieldUses_Undo" xml:space="preserve">
+    <value>You can undo all of this in one step.</value>
+  </data>
+  <data name="FieldUses_Text" xml:space="preserve">
+    <value>the field's words in “{0}” (template “{1}”)</value>
+  </data>
+  <data name="FieldUses_Binding" xml:space="preserve">
+    <value>{2} of “{0}” taken from it (template “{1}”)</value>
+  </data>
+  <data name="FieldUses_VariantRule" xml:space="preserve">
+    <value>variant rule {0} of template “{1}”</value>
+  </data>
+  <data name="FieldUses_VariantRuleNarrowed" xml:space="preserve">
+    <value>variant rule {0} of template “{1}” stops looking for it, and keeps its other values</value>
+  </data>
+  <data name="FieldUses_TemplateRule" xml:space="preserve">
+    <value>template rule {0} of set “{1}”</value>
+  </data>
+  <data name="FieldUses_TemplateRuleNarrowed" xml:space="preserve">
+    <value>template rule {0} of set “{1}” stops looking for it, and keeps its other values</value>
+  </data>
+  <data name="Gallery_Title" xml:space="preserve">
+    <value>Set gallery</value>
+  </data>
+  <data name="Gallery_SizeTip" xml:space="preserve">
+    <value>Thumbnail size</value>
+  </data>
+  <data name="Gallery_NeedsTemplate" xml:space="preserve">
+    <value>This set has no template yet, so its cards can't be drawn. Make one in Design, and the cards show here.</value>
+  </data>
+  <data name="Export_Title" xml:space="preserve">
+    <value>Export “{0}” as PNG</value>
+  </data>
+  <data name="Export_Intro" xml:space="preserve">
+    <value>Every card of the set becomes a PNG file at print resolution. Files with the same names in the folder are replaced.</value>
+  </data>
+  <data name="Export_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Export_ChooseFolder" xml:space="preserve">
+    <value>Choose a folder for the PNG files</value>
+  </data>
+  <data name="Export_Choose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="Export_NoFolder" xml:space="preserve">
+    <value>No folder chosen yet</value>
+  </data>
+  <data name="Export_Dpi" xml:space="preserve">
+    <value>Resolution (ppi)</value>
+  </data>
+  <data name="Export_Bleed" xml:space="preserve">
+    <value>Include the bleed</value>
+  </data>
+  <data name="Export_Names" xml:space="preserve">
+    <value>File names</value>
+  </data>
+  <data name="Export_NamesHint" xml:space="preserve">
+    <value>Fields in braces, e.g. {Name}; .png is added</value>
+  </data>
+  <data name="Export_Size" xml:space="preserve">
+    <value>Each card: {0} × {1} px</value>
+  </data>
+  <data name="Export_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export_Progress" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Export_BadDpi" xml:space="preserve">
+    <value>Type a resolution between 36 and 2400 ppi.</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Wrote {0} to {1}.</value>
+  </data>
+  <data name="Export_NoTemplate" xml:space="preserve">
+    <value>{0} weren't written: their set has no template.</value>
+  </data>
+  <data name="Export_MissingPictures" xml:space="preserve">
+    <value>Drawn with a placeholder where a picture or art couldn't be found: {0}.</value>
+  </data>
+  <data name="Export_FontsMissing" xml:space="preserve">
+    <value>Drawn with a stand-in font: {0}.</value>
+  </data>
+  <data name="Export_Cancelled" xml:space="preserve">
+    <value>Stopped. The files already written are kept.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Couldn't write the files: {0}</value>
+  </data>
+  <data name="Menu_ExportPng" xml:space="preserve">
+    <value>Export set as PNG…</value>
+  </data>
 </root>

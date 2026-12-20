@@ -169,20 +169,35 @@ stays where the lead keeps it, outside the project, like InDesign's links.
   links its art by hand and scales it; Direct Selection (A) drags the art in its frame, for that card only (the
   lead's choice). Restoring a snapshot names the art it can't find.
 
-### 8. Bindings and variants in the UI
+### 8. Bindings and variants in the UI ✅
 - In the properties panel, any property can be bound to a field. A card picker shows the template with
   any card's data.
 - A variant rules editor shows which cards each rule matches.
+- Done as ADR 0025 describes, with project format 6. The **From card data** panel binds the selected layer's
+  visibility ("show when"), opacity, fill, outline colour or text colour to a field; colours come from fields naming a
+  swatch, `#RRGGBB` or CMYK inks. **Variant rules…** (canvas header) edits a template's rules, with how many cards each
+  matches and the matching cards to show on the canvas. Deleting a field or a choice, or changing a field's type,
+  lists the text, bindings and rules that use it and removes them in the same undo step.
 
-### 9. The whole set
+### 9. The whole set ✅
 - Every card rendered as a thumbnail in a set gallery next to the grid, updating as you edit (the
   prioritised background rendering from ADR 0009).
 - PNG export for a set: chosen DPI, with or without bleed, file names from a field pattern.
+- Done as ADR 0026 describes. The **Set gallery** sits beside the grid in Cards mode (the lead's choice): clicking a
+  thumbnail selects the card, a slider sets the size, and an edit redraws only the cards it changes, first.
+  **File → Export set as PNG…** writes the selected set at a chosen resolution, with or without bleed, named from a
+  pattern, and names any card drawn with a placeholder or a stand-in font.
 
 ### 10. Phase 2 exit demo
 - An end-to-end test on an invented game: draw a frame, bind it, link art by pattern and by hand, add
   variants, render the set and compare it with golden images.
 - The lead builds a real card type in a CI-built app, and judges it.
+- The end-to-end test is `tests/Hammock.App.Tests/Phase2ExitDemoTests.cs`: on the Phase 1 demo's invented sheet it
+  adds the app's open fonts and deck-coloured swatches, draws a frame (border to the bleed, panel, art frame, cost
+  disc, keyword gem, three text frames), binds the border's fill to the deck and the gem to the keywords, adds rules
+  for spells and specials, links art by pattern with one card by hand and one missing, reopens the project, and
+  exports the set at 100 ppi against eight approved pictures (`tests/Hammock.App.Tests/Golden/exit-demo-*.png`).
+  Waiting on the lead's judgement with a real card type.
 
 ## Decisions by the lead (2026-12-19)
 - **E. Card art is linked, not copied.** The main card art stays outside the project, wherever the lead
@@ -213,6 +228,8 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0022 Project graphics (step 6) ✅.
 - 0023 Card art links, project format 5 (step 7) ✅.
 - 0024 In-app updates with Velopack (asked for by the lead, outside the steps) ✅.
+- 0025 Bindings, the variant rules editor and field uses, project format 6 (step 8) ✅.
+- 0026 The set gallery and PNG export (step 9) ✅.
 - ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 

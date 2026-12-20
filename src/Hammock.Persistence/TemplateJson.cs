@@ -10,7 +10,7 @@ using Hammock.Model.Units;
 namespace Hammock.Persistence;
 
 /// <summary>
-/// How templates and rules are written in project files (format 2, ADR 0017). Lengths are exact millimetres
+/// How templates and rules are written in project files (format 2, ADR 0017; bindings, format 6, ADR 0025). Lengths are exact millimetres
 /// ("12.5mm"), points are [x, y], colours say their space ({"rgb": "#FF8800"}, {"cmyk": [0, 0, 0, 100]}), and
 /// path outlines are SVG-like text in millimetres ("M0 0 L10 0 C… Z").
 /// </summary>
@@ -29,6 +29,9 @@ internal static class TemplateJson
         (Test.Is, "is"), (Test.IsNot, "isNot"), (Test.IsOneOf, "isOneOf"), (Test.Contains, "contains"),
         (Test.IsEmpty, "isEmpty"), (Test.IsNotEmpty, "isNotEmpty"), (Test.LessThan, "lessThan"),
         (Test.LessOrEqual, "lessOrEqual"), (Test.GreaterThan, "greaterThan"), (Test.GreaterOrEqual, "greaterOrEqual")]);
+    private static readonly Names<BoundProperty> Properties = new([
+        (BoundProperty.Visible, "visible"), (BoundProperty.Opacity, "opacity"), (BoundProperty.Fill, "fill"),
+        (BoundProperty.StrokeColour, "strokeColour"), (BoundProperty.TextColour, "textColour")]);
 
     // --- Writing ---
 
@@ -41,6 +44,23 @@ internal static class TemplateJson
         w.WriteString("bleed", LengthText.FormatExact(template.Bleed));
         w.WriteString("safeMargin", LengthText.FormatExact(template.SafeMargin));
         WriteLayers(w, "layers", template.Layers);
+
+        // Left out when there are none, so a template without bindings reads as it did before format 6.
+        if (!template.Bindings.IsEmpty)
+        {
+            w.WriteStartArray("bindings");
+            foreach (var binding in template.Bindings)
+            {
+                w.WriteStartObject();
+                w.WriteString("layer", binding.Layer.ToString());
+                w.WriteString("property", Properties.Name(binding.Property));
+                w.WriteString("field", binding.Field.ToString());
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+        }
+
         w.WriteStartArray("rules");
         foreach (var rule in template.Rules)
         {
@@ -437,7 +457,16 @@ internal static class TemplateJson
             var changes = rule.Array("changes").Select((c, j) => ReadChange(rule.Object(c, $"rules[{i}].changes[{j}]")));
             return new VariantRule(ReadCondition(rule, schema), [.. changes]);
         });
-        return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules]);
+        ValueList<Binding> bindings = r.Has("bindings")
+            ? [.. r.Array("bindings").Select((node, i) =>
+            {
+                var b = r.Object(node, $"bindings[{i}]");
+                var fieldId = b.FieldId("field");
+                _ = schema.Find(fieldId) ?? throw b.Fail($"A binding uses field {fieldId}, which isn't in the schema.");
+                return new Binding(b.LayerId("layer"), b.Name("property", Properties.Values), fieldId);
+            })]
+            : [];
+        return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules], bindings);
     }
 
     /// <summary>A set's template and template rules from its entry in project.json.</summary>

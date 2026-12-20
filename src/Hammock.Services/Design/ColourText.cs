@@ -31,44 +31,6 @@ public static class ColourText
     public static bool TryParse(string? text, Project project, IFormatProvider culture, RgbSpace space, out Colour colour)
     {
         ArgumentNullException.ThrowIfNull(project);
-        colour = RgbColour.Black;
-        var trimmed = text?.Trim() ?? "";
-        if (trimmed.Length == 0)
-        {
-            return false;
-        }
-
-        if (project.Swatches.FirstOrDefault(s => string.Equals(s.Name, trimmed, StringComparison.OrdinalIgnoreCase)) is { } swatch)
-        {
-            colour = new SwatchColour(swatch.Id);
-            return true;
-        }
-
-        if (trimmed.StartsWith('#'))
-        {
-            var ok = RgbColour.TryFromHex(trimmed, space, out var rgb);
-            colour = rgb;
-            return ok;
-        }
-
-        // Inks are separated by spaces, or by semicolons where a comma is the decimal mark.
-        var separators = culture is CultureInfo { NumberFormat.NumberDecimalSeparator: "," } ? new[] { ' ', ';', '/' } : [' ', ',', ';', '/'];
-        var parts = trimmed.Split(separators, StringSplitOptions.RemoveEmptyEntries);
-        var inks = new decimal[4];
-        if (parts.Length != 4)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < 4; i++)
-        {
-            if (!decimal.TryParse(parts[i].TrimEnd('%'), NumberStyles.Number, culture, out inks[i]) || inks[i] is < 0 or > 100)
-            {
-                return false;
-            }
-        }
-
-        colour = new CmykColour(inks[0], inks[1], inks[2], inks[3]);
-        return true;
+        return ColourNames.TryParse(text, project.Swatches, culture, space, out colour);
     }
 }

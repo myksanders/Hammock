@@ -1,0 +1,127 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.RulesWindow"
+        x:DataType="vm:RulesEditorViewModel"
+        Title="{Binding Title}"
+        Width="980" Height="620" MinWidth="760" MinHeight="420" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <DockPanel Margin="16">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" x:Name="CloseButton" Margin="0,12,0,0" />
+    <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" Margin="0,0,0,12" Text="{x:Static res:Strings.Rules_Intro}" />
+    <Grid ColumnDefinitions="300,16,*">
+      <!-- The rules, in the order they apply -->
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Source={x:Static res:Strings.Rules_Heading}, Converter={x:Static c:Caps.Converter}}" Classes="label" Margin="0,0,0,8" />
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+          <Button x:Name="AddRuleButton" Content="{x:Static res:Strings.Rules_Add}" Command="{Binding AddRuleCommand}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Rules_Delete}" Command="{Binding DeleteRuleCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Rules_Up}" Command="{Binding MoveRuleUpCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+          <Button Content="{x:Static res:Strings.Rules_Down}" Command="{Binding MoveRuleDownCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6" />
+        </WrapPanel>
+        <ListBox x:Name="RuleList" ItemsSource="{Binding Rules}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RuleItem">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Classes="dim" Margin="0,0,6,0" />
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding When}" TextWrapping="Wrap" />
+                  <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}">
+                    <Run Text="{Binding Then}" /><Run Text=" · " /><Run Text="{Binding Matches}" />
+                  </TextBlock>
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- The selected rule -->
+      <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasSelection}">
+        <StackPanel Spacing="10" Margin="0,0,8,0">
+          <TextBlock Text="{Binding Source={x:Static res:Strings.Rules_When}, Converter={x:Static c:Caps.Converter}}" Classes="label" />
+          <TextBlock Classes="dim" Text="{x:Static res:Strings.Rules_NoConditions}" IsVisible="{Binding HasNoConditions}" />
+          <ItemsControl x:Name="ClauseList" ItemsSource="{Binding Clauses}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ClauseRow">
+                <StackPanel Spacing="2" Margin="0,0,0,6">
+                  <Grid ColumnDefinitions="170,6,160,6,*,6,Auto">
+                    <ComboBox ItemsSource="{Binding Fields}" SelectedItem="{Binding ChosenField}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FieldChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding Tests}" SelectedItem="{Binding Test}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TestChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Grid.Column="4" ItemsSource="{Binding Values}" SelectedItem="{Binding Value}" HorizontalAlignment="Stretch" IsVisible="{Binding PicksValue}" />
+                    <TextBox Grid.Column="4" Text="{Binding Text}" PlaceholderText="{Binding Hint}" IsVisible="{Binding TypesValue}" />
+                    <Button Grid.Column="6" Classes="tool" Padding="5" Command="{Binding $parent[Window].((vm:RulesEditorViewModel)DataContext).RemoveConditionCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{x:Static res:Strings.Rules_RemoveTip}">
+                      <c:Icon Data="{StaticResource Icon.Delete}" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Rules_Waiting}" IsVisible="{Binding Waiting}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="AddConditionButton" HorizontalAlignment="Left" Command="{Binding AddConditionCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{StaticResource Icon.Add}" /><TextBlock Text="{x:Static res:Strings.Rules_AddCondition}" /></StackPanel>
+          </Button>
+
+          <TextBlock Text="{Binding Source={x:Static res:Strings.Rules_Then}, Converter={x:Static c:Caps.Converter}}" Classes="label" Margin="0,8,0,0" />
+          <TextBlock Classes="dim" Text="{x:Static res:Strings.Rules_NoChangesYet}" IsVisible="{Binding HasNoChanges}" />
+          <ItemsControl x:Name="ChangeList" ItemsSource="{Binding Changes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ChangeRow">
+                <Grid ColumnDefinitions="170,6,160,6,*,6,Auto" Margin="0,0,0,6">
+                  <ComboBox ItemsSource="{Binding Layers}" SelectedItem="{Binding Layer}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LayerChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <ComboBox Grid.Column="2" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ChangeKindChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBox Grid.Column="4" Text="{Binding Text}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" IsVisible="{Binding TypesValue}" />
+                  <Button Grid.Column="6" Classes="tool" Padding="5" Command="{Binding $parent[Window].((vm:RulesEditorViewModel)DataContext).RemoveChangeCommand}" CommandParameter="{Binding}"
+                          ToolTip.Tip="{x:Static res:Strings.Rules_RemoveTip}">
+                    <c:Icon Data="{StaticResource Icon.Delete}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="AddChangeButton" HorizontalAlignment="Left" Command="{Binding AddChangeCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{StaticResource Icon.Add}" /><TextBlock Text="{x:Static res:Strings.Rules_AddChange}" /></StackPanel>
+          </Button>
+
+          <DockPanel IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" Margin="0,0,6,0" VerticalAlignment="Top" />
+            <TextBlock x:Name="ProblemText" Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" Text="{Binding Problem}" />
+          </DockPanel>
+
+          <TextBlock Text="{Binding Source={x:Static res:Strings.Rules_Matches}, Converter={x:Static c:Caps.Converter}}" Classes="label" Margin="0,8,0,0" />
+          <TextBlock x:Name="MatchSummaryText" Classes="dim" TextWrapping="Wrap" Text="{Binding MatchSummary}" />
+          <ItemsControl ItemsSource="{Binding Matches}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MatchedCard">
+                <Button Margin="0,0,6,6" Padding="8,3" Content="{Binding Label}"
+                        Command="{Binding $parent[Window].((vm:RulesEditorViewModel)DataContext).ShowCardCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

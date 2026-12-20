@@ -30,3 +30,5 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0022](0022-project-graphics.md) | Project graphics: assets kept in the project, pictures read by Hammock.Imaging, SVG as layers | Accepted |
 | [0023](0023-card-art-links.md) | Card art links: one art folder and a name pattern, links by hand, placement per card; project format 5 | Accepted |
 | [0024](0024-in-app-updates.md) | In-app updates with Velopack, fed from GitHub releases | Accepted |
+| [0025](0025-bindings-and-rules-editor.md) | Bindings: layer properties from card fields (project format 6); the variant rules editor; field uses | Accepted |
+| [0026](0026-set-gallery-and-png-export.md) | The set gallery beside the grid; exporting a set as PNG files | Accepted |

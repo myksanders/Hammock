@@ -68,6 +68,12 @@ public static class EditLabels
     public const string PlaceGraphic = nameof(PlaceGraphic);
     public const string MakeClippingMask = nameof(MakeClippingMask);
     public const string ReleaseClippingMask = nameof(ReleaseClippingMask);
+    public const string BindProperty = nameof(BindProperty);
+    public const string UnbindProperty = nameof(UnbindProperty);
+    public const string AddRule = nameof(AddRule);
+    public const string EditRule = nameof(EditRule);
+    public const string DeleteRule = nameof(DeleteRule);
+    public const string MoveRule = nameof(MoveRule);
     public const string AddSwatch = nameof(AddSwatch);
     public const string RenameSwatch = nameof(RenameSwatch);
     public const string RecolourSwatch = nameof(RecolourSwatch);

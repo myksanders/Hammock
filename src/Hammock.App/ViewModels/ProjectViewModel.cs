@@ -41,12 +41,20 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         WatchArtFolder();
         Grid = new CardGridViewModel(this);
         Detail = new CardDetailViewModel(this);
+        Gallery = new GalleryViewModel(this, ui);
         RefreshSets();
         SelectedSet = Sets.FirstOrDefault();
         Design = new DesignViewModel(this, dialogs);
         Document.Changed += OnChanged;
         Session.OwnFilesChanged += OnOwnFilesChanged;
+        Pictures.Changed += OnSourcesChanged;
+        ArtPictures.Changed += OnSourcesChanged;
+        Typesetter.Changed += OnSourcesChanged;
+        ArtFilesChanged += OnSourcesChanged;
+        Gallery.Refresh();
     }
+
+    private void OnSourcesChanged(object? sender, EventArgs e) => Gallery.SourcesChanged();
 
     private readonly FolderWatcher _watcher;
     private readonly SynchronizationContext _ui;
@@ -257,6 +265,9 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
     public CardDetailViewModel Detail { get; }
 
+    /// <summary>The set gallery: every card of the grid drawn with its template.</summary>
+    public GalleryViewModel Gallery { get; }
+
     /// <summary>The Design mode: templates and the canvas.</summary>
     public DesignViewModel Design { get; }
 
@@ -273,6 +284,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     {
         Document.Changed -= OnChanged;
         Session.OwnFilesChanged -= OnOwnFilesChanged;
+        Pictures.Changed -= OnSourcesChanged;
+        ArtPictures.Changed -= OnSourcesChanged;
+        Typesetter.Changed -= OnSourcesChanged;
+        ArtFilesChanged -= OnSourcesChanged;
+        Gallery.Dispose();
         _watcher.Dispose();
         _artWatcher?.Dispose();
         Design.Dispose();
@@ -281,6 +297,16 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     }
 
     public void ShowError(string message) => _showError(message);
+
+    /// <summary>Export set as PNG: the selected set's cards as print-resolution files.</summary>
+    [RelayCommand]
+    private async Task ShowExportAsync()
+    {
+        if (SelectedSet is not null)
+        {
+            await _dialogs.ShowExportAsync(new ExportViewModel(this, _dialogs));
+        }
+    }
 
     /// <summary>The Card art window: every card's art, the art folder and the file name pattern.</summary>
     [RelayCommand]
@@ -528,6 +554,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
         Grid.Apply(changes);
         Detail.Refresh();
+        Gallery.Refresh();
         Design.Refresh();
     }
 

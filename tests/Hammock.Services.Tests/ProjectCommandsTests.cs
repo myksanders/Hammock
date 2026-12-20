@@ -121,13 +121,32 @@ public sealed class ProjectCommandsTests
     }
 
     [Fact]
-    public void A_choice_a_template_rule_tests_for_cannot_be_removed()
+    public void Removing_a_choice_a_variant_rule_tests_for_takes_the_rule_with_it_in_one_undo_step()
     {
         var isSpell = Condition.Where(Clause.Is(_s.Type.Id, new ChoiceValue("Spell")));
-        _s.Document.Edit("Add", t => t.AddTemplate(Template.Create("Frame", PhysicalSize.Cards.Poker) with { Rules = [new VariantRule(isSpell, [])] }));
+        var frame = Template.Create("Frame", PhysicalSize.Cards.Poker) with { Rules = [new VariantRule(isSpell, [])] };
+        _s.Document.Edit("Add", t => t.AddTemplate(frame));
 
-        Assert.Throws<InvalidEditException>(() => _c.RemoveChoice(_s.Type.Id, "Spell"));
-        Assert.Equal(["Unit", "Spell"], P.Schema.Find(_s.Type.Id)!.Choices);
+        Assert.Equal([new FieldUse(FieldUseKind.VariantRule, "Frame", Rule: 1)], _c.UsesOf(_s.Type.Id, "Spell"));
+        _c.RemoveChoice(_s.Type.Id, "Spell");
+
+        Assert.Equal(["Unit"], P.Schema.Find(_s.Type.Id)!.Choices);
+        Assert.True(P.Templates[frame.Id].Rules.IsEmpty);
+        _s.Document.Undo();
+        Assert.Equal(frame, P.Templates[frame.Id]);
+    }
+
+    [Fact]
+    public void Deleting_a_field_lists_and_removes_the_templates_uses_of_it()
+    {
+        var frame = Template.Create("Frame", PhysicalSize.Cards.Poker)
+            .AddLayer(TextLayer.Create("Title", Length.Zero, Length.Zero, Length.Millimetre(20), Length.Millimetre(5), [new FieldText(_s.Name.Id)]));
+        _s.Document.Edit("Add", t => t.AddTemplate(frame));
+
+        Assert.Equal([new FieldUse(FieldUseKind.Text, "Frame", "Title")], _c.UsesOf(_s.Name.Id));
+        _c.DeleteField(_s.Name.Id);
+
+        Assert.True(((TextLayer)P.Templates[frame.Id].Layers[0]).Content.IsEmpty);
     }
 
     [Fact]

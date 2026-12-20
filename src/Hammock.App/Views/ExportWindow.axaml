@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.ExportWindow"
+        x:DataType="vm:ExportViewModel"
+        Title="{Binding Title}"
+        Width="560" SizeToContent="Height" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Export_Intro}" />
+    <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto">
+      <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Folder}" />
+      <DockPanel Grid.Row="0" Grid.Column="2">
+        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{x:Static res:Strings.Export_Choose}" Command="{Binding ChooseFolderCommand}" />
+        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Folder, TargetNullValue={x:Static res:Strings.Export_NoFolder}}" />
+      </DockPanel>
+      <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Dpi}" />
+      <DockPanel Grid.Row="2" Grid.Column="2">
+        <TextBox x:Name="DpiBox" Width="90" Text="{Binding Dpi}" />
+        <TextBlock Classes="dim" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding SizeText}" />
+      </DockPanel>
+      <CheckBox Grid.Row="4" Grid.Column="2" IsChecked="{Binding WithBleed}" Content="{x:Static res:Strings.Export_Bleed}" />
+      <TextBlock Grid.Row="6" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Names}" />
+      <TextBox Grid.Row="6" Grid.Column="2" x:Name="PatternBox" Text="{Binding Pattern}" PlaceholderText="{x:Static res:Strings.Export_NamesHint}" ToolTip.Tip="{x:Static res:Strings.Export_NamesHint}" />
+    </Grid>
+
+    <DockPanel IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" Margin="0,0,6,0" VerticalAlignment="Top" />
+      <TextBlock Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" Text="{Binding Problem}" />
+    </DockPanel>
+    <StackPanel Spacing="4" IsVisible="{Binding IsRunning}">
+      <ProgressBar Minimum="0" Maximum="{Binding Total}" Value="{Binding Done}" />
+      <TextBlock Classes="dim">
+        <TextBlock.Text>
+          <MultiBinding StringFormat="{x:Static res:Strings.Export_Progress}">
+            <Binding Path="Done" />
+            <Binding Path="Total" />
+          </MultiBinding>
+        </TextBlock.Text>
+      </TextBlock>
+    </StackPanel>
+    <TextBlock x:Name="ResultText" TextWrapping="Wrap" Text="{Binding Result}" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static res:Strings.Button_Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
+      <Button Classes="primary" Content="{x:Static res:Strings.Export_Export}" Command="{Binding ExportCommand}" />
+      <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" IsEnabled="{Binding !IsRunning}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

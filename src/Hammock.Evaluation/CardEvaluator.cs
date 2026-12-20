@@ -28,21 +28,31 @@ public static class CardEvaluator
     public static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter = null)
     {
         ArgumentNullException.ThrowIfNull(project);
-        ArgumentNullException.ThrowIfNull(template);
-        return Evaluate(template.MapColours(project.Resolve), card, formatter);
+        return Draw(Adapt(template, card, project.Swatches).MapColours(project.Resolve), card, formatter);
     }
 
     /// <summary>
     /// The display list for <paramref name="card"/> drawn with <paramref name="template"/>. The template must
-    /// not use swatches; use the overload with the project for one that may.
+    /// not use swatches, and fields naming swatches mean nothing; use the overload with the project for one that may.
     /// </summary>
-    public static DisplayList Evaluate(Template template, Card card, ValueFormatter? formatter = null)
+    public static DisplayList Evaluate(Template template, Card card, ValueFormatter? formatter = null) =>
+        Draw(Adapt(template, card, []), card, formatter);
+
+    /// <summary>
+    /// The template as it looks for this card: its bindings applied, then every matching variant rule in order, so a
+    /// rule wins over a binding of the same property. Fields naming a swatch give one from <paramref name="swatches"/>.
+    /// </summary>
+    public static Template Adapt(Template template, Card card, IReadOnlyList<Swatch> swatches)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(card);
-        var adapted = ApplyRules(template, card);
+        return ApplyRules(BoundValues.Apply(template, card, swatches), card);
+    }
+
+    private static DisplayList Draw(Template adapted, Card card, ValueFormatter? formatter)
+    {
         var context = new Context(card, formatter ?? ValueFormatters.Plain);
-        return new DisplayList(template.Size, template.Bleed, Draw(adapted.Layers, context));
+        return new DisplayList(adapted.Size, adapted.Bleed, Draw(adapted.Layers, context));
     }
 
     /// <summary>The template as it looks for this card: every matching variant rule applied, in order.</summary>

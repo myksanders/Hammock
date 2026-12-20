@@ -8,9 +8,12 @@
     <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />
     <Compile Include="../Shared/Repo.cs" Link="Shared/Repo.cs" />
     <Compile Include="../Shared/FakeUpdater.cs" Link="Shared/FakeUpdater.cs" />
+    <Compile Include="../Shared/GoldenImage.cs" Link="Shared/GoldenImage.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="TestData/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Open fonts (SIL OFL, licences in licenses/) that ship with the app: the exit demo adds them to its project. -->
+    <None Include="../../src/Hammock.App/Assets/Fonts/*.ttf" LinkBase="Fonts" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />

@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v5");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v6");
+
+    public static string FolderV5 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v5");
 
     public static string FolderV4 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v4");
 
@@ -43,8 +45,26 @@ internal static class Golden
 
     public static readonly LayerId Cost47 = new(Id(47));
 
-    /// <summary>The current golden project: format 4's, with card art linked by pattern, by hand and placed by hand (format 5).</summary>
+    /// <summary>The current golden project: format 5's, with a binding of every kind of property (format 6).</summary>
     public static Project Project()
+    {
+        var v5 = ProjectV5();
+        var unit = v5.Templates[new TemplateId(Id(30))] with
+        {
+            Bindings =
+            [
+                new Binding(Background, BoundProperty.Fill, Type.Id),
+                new Binding(Swirl, BoundProperty.StrokeColour, Name.Id),
+                new Binding(Title, BoundProperty.TextColour, Type.Id),
+                new Binding(Gem, BoundProperty.Visible, Rare.Id),
+                new Binding(Header, BoundProperty.Opacity, Cost.Id),
+            ],
+        };
+        return v5 with { Templates = v5.Templates.SetItem(unit.Id, unit) };
+    }
+
+    /// <summary>The format 5 golden project: format 4's, with card art linked by pattern, by hand and placed by hand.</summary>
+    public static Project ProjectV5()
     {
         var v4 = ProjectV4();
         var goblin = v4.Cards[new CardId(Id(20))].WithArt(new CardArt(

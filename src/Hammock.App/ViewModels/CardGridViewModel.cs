@@ -81,6 +81,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
     {
         Selection = cards;
         project.Detail.Refresh();
+        project.Gallery?.SyncSelection();
     }
 
     public void Select(IReadOnlyList<CardId> cards)
@@ -125,6 +126,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
         CountText = Rows.Count == total ? Wording.Cards(total) : Wording.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
         Selection = [.. Selection.Where(_rows.ContainsKey)];
         SelectRequested?.Invoke(this, Selection);
+        project.Gallery?.Refresh();
     }
 
     /// <summary>Brings the grid up to date with one change: rows in place when only values changed, a rebuild otherwise.</summary>
