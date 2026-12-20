@@ -96,6 +96,14 @@ public sealed class TemplateCommands(Document document)
     public void UpdateLayer(TemplateId id, LayerId layer, Func<Layer, Layer> change) =>
         Change(EditLabels.EditLayer, id, x => x.UpdateLayer(layer, change));
 
+    /// <summary>Binds a layer's property to a field, or unbinds it when <paramref name="field"/> is null.</summary>
+    public void Bind(TemplateId id, LayerId layer, BoundProperty property, FieldId? field) =>
+        Change(field is null ? EditLabels.UnbindProperty : EditLabels.BindProperty, id, x => x.Bind(layer, property, field));
+
+    /// <summary>Replaces the template's variant rules, as the rules editor does for each change: one undo step each.</summary>
+    public void SetRules(string label, TemplateId id, ValueList<VariantRule> rules) =>
+        Change(label, id, x => x with { Rules = rules });
+
     /// <summary>Applies a designer action (align, distribute, arrange…) as one edit.</summary>
     public void Apply(string label, TemplateId id, Func<Template, Template> change) => Change(label, id, change);
 

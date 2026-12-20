@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Hammock.Model;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
+using Hammock.Model.Templates;
 using Hammock.Model.Units;
 
 namespace Hammock.Services.Editing;
@@ -72,15 +73,47 @@ public sealed class ProjectCommands(Document document)
             throw new InvalidOperationException("The field changed after this plan was made; plan again.");
         }
 
-        Document.Edit(EditLabels.ChangeFieldType, plan.Apply);
+        Document.Edit(EditLabels.ChangeFieldType, t =>
+        {
+            plan.Apply(t);
+            t.FitTemplatesToSchema();
+        });
+    }
+
+    /// <summary>
+    /// What a planned type change takes out of templates and sets: bindings the new type can't give, rules comparing
+    /// with values it can't hold. <see cref="ChangeFieldType"/> removes them in the same step.
+    /// </summary>
+    public IReadOnlyList<FieldUse> UsesBrokenBy(FieldTypeChange plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return FieldUses.Broken(Current, WithField(plan.After));
+    }
+
+    /// <summary>The text, bindings and rules that use a field: what <see cref="DeleteField"/> takes out with it.</summary>
+    public IReadOnlyList<FieldUse> UsesOf(FieldId field) =>
+        FieldUses.Broken(Current, new Schema(Current.Schema.Fields.Remove(Field(field))));
+
+    /// <summary>The rules that compare with a choice: what <see cref="RemoveChoice"/> takes out or narrows.</summary>
+    public IReadOnlyList<FieldUse> UsesOf(FieldId field, string choice)
+    {
+        var def = Field(field);
+        return FieldUses.Broken(Current, WithField(def with { Choices = def.Choices.Remove(choice) }));
     }
 
     /// <summary>How many cards have a value in a field: what deleting it would remove (until undone).</summary>
     public int CountValues(FieldId field) => Current.Cards.Values.Count(c => c.Values.ContainsKey(field));
 
-    public void DeleteField(FieldId field) => Document.Edit(EditLabels.DeleteField, t => t.RemoveField(field));
+    /// <summary>Deletes a field, its values on every card, and what templates and sets use it (see <see cref="UsesOf(FieldId)"/>).</summary>
+    public void DeleteField(FieldId field) => Document.Edit(EditLabels.DeleteField, t =>
+    {
+        t.RemoveField(field);
+        t.FitTemplatesToSchema();
+    });
 
     public void MoveField(FieldId field, int index) => Document.Edit(EditLabels.MoveField, t => t.MoveField(field, index));
+
+    private Schema WithField(FieldDef field) => new(Current.Schema.Fields.SetItem(Current.Schema.IndexOf(field.Id), field));
 
     // --- Choices ---
 
@@ -110,12 +143,13 @@ public sealed class ProjectCommands(Document document)
             _ => false,
         });
 
-    /// <summary>Removes a choice from the field and from every card that uses it.</summary>
+    /// <summary>Removes a choice from the field, from every card that uses it, and from rules (see <see cref="UsesOf(FieldId, string)"/>).</summary>
     public void RemoveChoice(FieldId field, string choice) => Document.Edit(EditLabels.RemoveChoice, t =>
     {
         var def = Field(field);
         t.UpdateField(def with { Choices = def.Choices.RemoveAt(IndexOfChoice(def, choice)) });
         ReplaceOnCards(t, field, c => c == choice ? null : c);
+        t.FitTemplatesToSchema();
     });
 
     /// <summary>Merges choices into one: cards using any of <paramref name="from"/> get <paramref name="into"/>.</summary>

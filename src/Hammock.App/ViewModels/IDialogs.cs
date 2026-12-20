@@ -38,6 +38,9 @@ internal interface IDialogs
 
     Task ShowFieldsEditorAsync(FieldsEditorViewModel editor);
 
+    /// <summary>Shows a template's variant rules editor until it is closed.</summary>
+    Task ShowRulesEditorAsync(RulesEditorViewModel rules);
+
     Task<bool> ShowImportAsync(ImportViewModel import);
 
     Task ShowHistoryAsync(HistoryViewModel history);

@@ -70,6 +70,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Swatches = new SwatchesViewModel(this, dialogs);
         Text = new TextViewModel(this, dialogs);
         Art = new CardArtViewModel(this, dialogs);
+        Bindings = new BindingsViewModel(this);
         _project.Typesetter.Changed += OnFontsChanged;
         _project.Pictures.Changed += OnPicturesChanged;
         _project.ArtPictures.Changed += OnPicturesChanged;
@@ -94,6 +95,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>The Card art panel.</summary>
     public CardArtViewModel Art { get; }
+
+    /// <summary>The From card data panel: the selected layer's properties bound to fields.</summary>
+    public BindingsViewModel Bindings { get; }
 
     /// <summary>Runs a change; a refused edit becomes a message, and so does one the layers can't take (a clipping mask that isn't a shape, say).</summary>
     public void Do(Action action)
@@ -223,6 +227,16 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Text.Refresh();
     }
 
+    /// <summary>Opens the variant rules of the open template.</summary>
+    [RelayCommand]
+    private async Task ShowRulesAsync()
+    {
+        if (Session is { } session)
+        {
+            await _dialogs.ShowRulesEditorAsync(new RulesEditorViewModel(this, session.TemplateId));
+        }
+    }
+
     /// <summary>Brings everything up to date after any change to the project or a new set being chosen.</summary>
     public void Refresh()
     {
@@ -279,6 +293,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Appearance.Refresh();
         Text.Refresh();
         Art.Refresh();
+        Bindings.Refresh();
         ToolChanged();
     }
 
@@ -375,6 +390,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             Drawing = null;
             Sources = CardSources.None;
             Art.Refresh();
+            Bindings.Refresh();
             return;
         }
 
@@ -385,6 +401,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Sources = _project.Prepare(drawing);
         Drawing = drawing;
         Art.Refresh();
+        Bindings.Refresh();
     }
 
     private void OnFontsChanged(object? sender, EventArgs e)

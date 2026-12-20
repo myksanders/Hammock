@@ -5,6 +5,7 @@ using Hammock.App.Resources;
 using Hammock.Model;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
+using Hammock.Model.Templates;
 using Hammock.Services.Editing;
 
 namespace Hammock.App.ViewModels;
@@ -104,6 +105,11 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
 
         var merges = plan.Suggestions.Select(m => Wording.Format(Strings.Fields_ChangeTypeMerge, string.Join(", ", m.From.Select(s => $"\"{s}\"")), m.Into)).ToList();
         lines.AddRange(merges);
+        if (_commands.UsesBrokenBy(plan) is { Count: > 0 } uses)
+        {
+            lines.Add(WithUses(Strings.Fields_ChangeTypeUses, uses, undo: false));
+        }
+
         lines.Add(Strings.Fields_ChangeTypeUndo);
         List<DialogOption> options = [new(Strings.Fields_ChangeTypeApply, IsDefault: merges.Count == 0)];
         if (merges.Count > 0)
@@ -131,9 +137,11 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
         }
 
         var count = _commands.CountValues(f.Id);
-        if (count > 0)
+        var uses = _commands.UsesOf(f.Id);
+        if (count > 0 || uses.Count > 0)
         {
-            var choice = await _dialogs.ChooseAsync(Strings.Fields_DeleteTitle, Wording.Format(Strings.Fields_DeleteMessage, f.Name, count),
+            var message = count > 0 ? Wording.Format(Strings.Fields_DeleteMessage, f.Name, count) : Wording.Format(Strings.Fields_DeleteUsedMessage, f.Name);
+            var choice = await _dialogs.ChooseAsync(Strings.Fields_DeleteTitle, WithUses(message, uses),
                 [new(Strings.Fields_DeleteConfirm, IsDestructive: true), new(Strings.Button_Cancel, IsDefault: true)]);
             if (choice != 0)
             {
@@ -189,9 +197,11 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
         }
 
         var count = _commands.CountCardsUsing(f.Id, c);
-        if (count > 0)
+        var uses = _commands.UsesOf(f.Id, c);
+        if (count > 0 || uses.Count > 0)
         {
-            var choice = await _dialogs.ChooseAsync(Strings.Choices_RemoveTitle, Wording.Format(Strings.Choices_RemoveMessage, c, count),
+            var message = count > 0 ? Wording.Format(Strings.Choices_RemoveMessage, c, count) : Wording.Format(Strings.Choices_RemoveUsedMessage, c);
+            var choice = await _dialogs.ChooseAsync(Strings.Choices_RemoveTitle, WithUses(message, uses),
                 [new(Strings.Choices_RemoveConfirm, IsDestructive: true), new(Strings.Button_Cancel, IsDefault: true)]);
             if (choice != 0)
             {
@@ -229,6 +239,19 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
         var types = Wording.AllTypes.Where(t => t != current).ToList();
         var choice = await _dialogs.ChooseAsync(title, Strings.Fields_ChooseType, [.. types.Select(t => new DialogOption(Wording.Of(t))), new DialogOption(Strings.Button_Cancel)]);
         return choice is { } i && i < types.Count ? types[i] : null;
+    }
+
+    // The message, then what templates and sets lose with the change, one per line.
+    private static string WithUses(string message, IReadOnlyList<FieldUse> uses, bool undo = true)
+    {
+        if (uses.Count == 0)
+        {
+            return message;
+        }
+
+        var lines = uses.Select(u => "• " + FieldUseText.Of(u));
+        var text = $"{message}\n\n{Strings.FieldUses_Intro}\n{string.Join('\n', lines)}";
+        return undo ? $"{text}\n\n{Strings.FieldUses_Undo}" : text;
     }
 
     private bool Try(Action action)

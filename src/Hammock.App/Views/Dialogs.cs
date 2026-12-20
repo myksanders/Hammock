@@ -97,6 +97,14 @@ internal sealed class Dialogs(Window main) : IDialogs
         }
     }
 
+    public async Task ShowRulesEditorAsync(RulesEditorViewModel rules)
+    {
+        using (rules)
+        {
+            await ShowAsync<object?>(new RulesWindow { DataContext = rules });
+        }
+    }
+
     public Task ShowHistoryAsync(HistoryViewModel history)
     {
         var window = new HistoryWindow { DataContext = history };
