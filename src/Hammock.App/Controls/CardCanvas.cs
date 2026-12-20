@@ -390,6 +390,11 @@ public sealed class CardCanvas : Control
             Outline(context, caution, Corners(missing.Placement, missing.Picture.Width.Points, missing.Picture.Height.Points));
         }
 
+        foreach (var missing in sources.MissingArt)
+        {
+            Outline(context, caution, Corners(missing.Placement, missing.Art.Width.Points, missing.Art.Height.Points));
+        }
+
         foreach (var (frame, set) in sources.Frames)
         {
             var screen = Corners(frame.Placement, frame.Text.Width.Points, frame.Text.Height.Points);

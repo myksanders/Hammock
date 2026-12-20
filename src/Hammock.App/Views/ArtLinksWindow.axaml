@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.ArtLinksWindow"
+        x:DataType="vm:ArtLinksViewModel"
+        Title="{x:Static res:Strings.Art_Title}"
+        Width="820" Height="600" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <DockPanel Margin="16">
+    <!-- Where the art is: one folder, and the file name each card's art has in it -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,12,*,8,Auto" RowDefinitions="Auto,8,Auto,4,Auto,4,Auto">
+      <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Art_Folder}" />
+      <TextBlock x:Name="FolderText" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Folder}"
+                 Classes.dim="{Binding !HasFolder}" ToolTip.Tip="{Binding Folder}" />
+      <Button x:Name="ChooseFolderButton" Grid.Row="0" Grid.Column="4" Command="{Binding ChooseFolderCommand}" Content="{x:Static res:Strings.Art_ChooseFolder}" />
+
+      <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Art_Pattern}" />
+      <TextBox x:Name="PatternBox" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Text="{Binding Pattern}" PlaceholderText="{x:Static res:Strings.Art_PatternHint}" />
+      <TextBlock Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="3" Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" Text="{Binding PatternProblem}"
+                 IsVisible="{Binding PatternProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Grid.Row="6" Grid.Column="2" Grid.ColumnSpan="3" Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Art_PatternExplained}" />
+    </Grid>
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" IsDefault="True" />
+    </StackPanel>
+
+    <!-- What to do with the selected card -->
+    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <Button x:Name="LinkButton" Margin="0,0,8,0" Command="{Binding LinkByHandCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{StaticResource Icon.Link}" /><TextBlock Text="{x:Static res:Strings.Art_LinkByHand}" /></StackPanel>
+      </Button>
+      <Button x:Name="UsePatternButton" Margin="0,0,8,0" Command="{Binding UsePatternCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{StaticResource Icon.Unlink}" /><TextBlock Text="{x:Static res:Strings.Art_UsePattern}" /></StackPanel>
+      </Button>
+      <Button x:Name="ResetPlacementButton" Margin="0,0,8,0" Command="{Binding ResetPlacementCommand}" Content="{x:Static res:Strings.Art_ResetPlacement}" />
+      <Button x:Name="AcceptChangesButton" Command="{Binding AcceptChangesCommand}" Content="{x:Static res:Strings.Art_AcceptChanges}" ToolTip.Tip="{x:Static res:Strings.Art_AcceptChangesTip}" />
+    </WrapPanel>
+
+    <DockPanel DockPanel.Dock="Top" Margin="0,14,0,6">
+      <CheckBox x:Name="OnlyProblemsBox" DockPanel.Dock="Right" IsChecked="{Binding OnlyProblems}" Content="{x:Static res:Strings.Art_OnlyProblems}" />
+      <TextBlock VerticalAlignment="Center" Text="{Binding Summary}" FontWeight="SemiBold" />
+    </DockPanel>
+
+    <!-- Every card's art -->
+    <ListBox x:Name="ArtList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:ArtRow">
+          <Grid ColumnDefinitions="200,12,*,12,90,12,70">
+            <TextBlock Grid.Column="0" Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="2" Spacing="1">
+              <TextBlock Text="{Binding File}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File}" />
+              <TextBlock Text="{Binding Detail}" Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+            </StackPanel>
+            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" IsVisible="{Binding IsMissing}" />
+              <c:Icon Data="{StaticResource Icon.Info}" Foreground="{StaticResource Hammock.Caution}" IsVisible="{Binding IsChanged}" />
+              <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Caution}" IsVisible="{Binding IsLowResolution}" ToolTip.Tip="{x:Static res:Strings.Art_LowResolution}" />
+              <TextBlock Text="{Binding Resolution}" Classes.dim="{Binding !IsLowResolution}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

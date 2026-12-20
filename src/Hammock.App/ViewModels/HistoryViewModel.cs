@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hammock.App.Resources;
+using Hammock.Services.Art;
 using Hammock.Services.Projects;
 using Hammock.Services.Snapshots;
 
@@ -60,6 +61,30 @@ internal sealed partial class HistoryViewModel(ProjectSession session, IDialogs 
         }
     }
 
+    /// <summary>
+    /// Snapshots keep art links, never the art (decision H): after a restore, says which linked art can't be found
+    /// where the snapshot says it is. The cards show it as missing too.
+    /// </summary>
+    private async Task ReportMissingArtAsync()
+    {
+        var project = session.Document.Current;
+        var missing = await Task.Run(() => ArtReport.Check(project, ProjectViewModel.ArtNames)
+            .Where(s => s.Status == ArtStatus.Missing)
+            .Select(s => s.Location.Name ?? "")
+            .ToList());
+        if (missing.Count > 0)
+        {
+            const int Named = 5;
+            var names = string.Join(Strings.List_Separator, missing.Distinct().Take(Named));
+            if (missing.Distinct().Count() > Named)
+            {
+                names += Strings.List_Separator + "…";
+            }
+
+            showError(Wording.Format(Strings.Art_MissingAfterRestore, Wording.Cards(missing.Count), names));
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private async Task RestoreAsync()
     {
@@ -79,6 +104,7 @@ internal sealed partial class HistoryViewModel(ProjectSession session, IDialogs 
         {
             await session.RestoreSnapshotAsync(item.Snapshot.Id, Wording.Format(Strings.Snapshot_BeforeRestore, item.Message));
             Restored?.Invoke(this, EventArgs.Empty);
+            await ReportMissingArtAsync();
         }
         catch (Exception e) when (e is SnapshotException or ProjectOpenException or KeyNotFoundException or Model.Editing.InvalidEditException)
         {

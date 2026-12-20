@@ -69,8 +69,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Appearance = new AppearanceViewModel(this);
         Swatches = new SwatchesViewModel(this, dialogs);
         Text = new TextViewModel(this, dialogs);
+        Art = new CardArtViewModel(this, dialogs);
         _project.Typesetter.Changed += OnFontsChanged;
         _project.Pictures.Changed += OnPicturesChanged;
+        _project.ArtPictures.Changed += OnPicturesChanged;
+        _project.ArtFilesChanged += OnPicturesChanged;
         Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup, Strings.Layer_Text);
         Refresh();
     }
@@ -88,6 +91,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>The Text panel.</summary>
     public TextViewModel Text { get; }
+
+    /// <summary>The Card art panel.</summary>
+    public CardArtViewModel Art { get; }
 
     /// <summary>Runs a change; a refused edit becomes a message, and so does one the layers can't take (a clipping mask that isn't a shape, say).</summary>
     public void Do(Action action)
@@ -272,6 +278,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshProperties();
         Appearance.Refresh();
         Text.Refresh();
+        Art.Refresh();
         ToolChanged();
     }
 
@@ -367,6 +374,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         {
             Drawing = null;
             Sources = CardSources.None;
+            Art.Refresh();
             return;
         }
 
@@ -376,6 +384,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         // Text and pictures first, so the canvas never draws the new card with the old card's.
         Sources = _project.Prepare(drawing);
         Drawing = drawing;
+        Art.Refresh();
     }
 
     private void OnFontsChanged(object? sender, EventArgs e)
@@ -390,6 +399,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     {
         _project.Typesetter.Changed -= OnFontsChanged;
         _project.Pictures.Changed -= OnPicturesChanged;
+        _project.ArtPictures.Changed -= OnPicturesChanged;
+        _project.ArtFilesChanged -= OnPicturesChanged;
     }
 
     private void SyncSelection()

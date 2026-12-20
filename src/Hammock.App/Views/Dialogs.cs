@@ -17,6 +17,12 @@ internal sealed class Dialogs(Window main) : IDialogs
         MimeTypes = ["image/png", "image/jpeg", "image/webp", "image/tiff", "image/vnd.adobe.photoshop", "image/svg+xml"],
     };
 
+    private static readonly FilePickerFileType PictureType = new(Resources.Strings.FileType_Pictures)
+    {
+        Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.tif", "*.tiff", "*.psd"],
+        MimeTypes = ["image/png", "image/jpeg", "image/webp", "image/tiff", "image/vnd.adobe.photoshop"],
+    };
+
     private static readonly FilePickerFileType FontType = new(Resources.Strings.FileType_Fonts) { Patterns = ["*.ttf", "*.otf", "*.ttc"], MimeTypes = ["font/ttf", "font/otf", "font/collection"] };
     private readonly Stack<Window> _open = [];
 
@@ -26,6 +32,25 @@ internal sealed class Dialogs(Window main) : IDialogs
     {
         var folders = await Top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
         return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+    }
+
+    public async Task<string?> PickArtFolderAsync(string title)
+    {
+        var folders = await Top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+    }
+
+    public async Task<string?> PickArtFileAsync(string title)
+    {
+        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = false, FileTypeFilter = [PictureType] });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    public async Task ShowArtLinksAsync(ArtLinksViewModel links)
+    {
+        var load = links.LoadAsync();
+        await ShowAsync<object?>(new ArtLinksWindow { DataContext = links });
+        await load;
     }
 
     public async Task<string?> PickCsvToOpenAsync(string title)

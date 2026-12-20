@@ -1,4 +1,5 @@
 using System.Globalization;
+using Hammock.Model.Templates;
 
 namespace Hammock.Model.Editing;
 
@@ -13,6 +14,7 @@ public static class ProjectValidator
     {
         var problems = new List<string>();
         CheckStructure(project, problems);
+        CheckArtSource(project, problems);
         TemplateValidator.Check(project, problems);
         foreach (var card in project.Cards.Values)
         {
@@ -30,7 +32,7 @@ public static class ProjectValidator
     public static List<string> Validate(Project project, ChangeSet changes)
     {
         ArgumentNullException.ThrowIfNull(changes);
-        if (changes.ProjectChanged || changes.SwatchesChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
+        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
         {
             return Validate(project);
         }
@@ -111,11 +113,51 @@ public static class ProjectValidator
         }
     }
 
+    private static void CheckArtSource(Project project, List<string> problems)
+    {
+        var art = project.Art;
+        if (art.Folder is { } folder && (string.IsNullOrWhiteSpace(folder) || folder.Contains('\0', StringComparison.Ordinal)))
+        {
+            problems.Add("The art folder has no usable path.");
+        }
+
+        foreach (var part in art.Pattern)
+        {
+            switch (part)
+            {
+                case FieldText f when project.Schema.Find(f.Field) is null:
+                    problems.Add($"The art file pattern uses field {f.Field}, which doesn't exist.");
+                    break;
+                case LiteralText l when l.Text.Length == 0 || l.Text.Contains('\0', StringComparison.Ordinal):
+                    problems.Add("The art file pattern has empty or unusable text.");
+                    break;
+            }
+        }
+    }
+
     private static void CheckCard(Project project, Card card, List<string> problems)
     {
         if (project.FindSet(card.Set) is null)
         {
             problems.Add($"Card {card.Id} is in set {card.Set}, which doesn't exist.");
+        }
+
+        if (card.Art is { } art)
+        {
+            if (art.IsEmpty)
+            {
+                problems.Add($"Card {card.Id} has empty art settings, which should be none.");
+            }
+
+            if (art.File is { } file && (file.InArtFolder ? !ArtFile.IsRelativeName(file.Path) : string.IsNullOrWhiteSpace(file.Path) || file.Path.Contains('\0', StringComparison.Ordinal)))
+            {
+                problems.Add($"Card {card.Id} is linked to art at \"{file.Path}\", which isn't a usable path.");
+            }
+
+            if (art.Crop is { } crop && !(double.IsFinite(crop.Scale) && crop.Scale > 0))
+            {
+                problems.Add($"Card {card.Id}'s art scale must be above zero.");
+            }
         }
 
         foreach (var (fieldId, value) in card.Values)

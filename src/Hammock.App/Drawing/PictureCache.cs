@@ -4,7 +4,7 @@ using Hammock.Rendering;
 namespace Hammock.App.Drawing;
 
 /// <summary>
-/// The project's pictures, decoded on background threads at the size the screen needs and kept for redrawing.
+/// Pictures (the project's own, or card art), decoded on background threads at the size the screen needs and kept for redrawing.
 /// Asking for a picture that isn't ready starts reading it and answers null (the card shows a placeholder for a
 /// moment); <see cref="Changed"/> says when it is ready, so the card can be drawn again. Belongs to the UI thread.
 /// </summary>
@@ -19,17 +19,25 @@ internal sealed class PictureCache
 
     private const int SmallestSide = 64;
 
-    private readonly Func<string, string?> _pathOf;
+    private readonly Func<string, int, SourceImage> _read;
     private readonly SynchronizationContext _ui;
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
 
     /// <param name="pathOf">Where a picture's file is, or null when its name is no good.</param>
     /// <param name="ui">The UI thread, where finished pictures are handed back.</param>
     public PictureCache(Func<string, string?> pathOf, SynchronizationContext ui)
+        : this((name, side) => PictureFiles.Read(pathOf(name) ?? throw new UnreadablePictureException(name, "not a usable name"), side), ui)
     {
         ArgumentNullException.ThrowIfNull(pathOf);
+    }
+
+    /// <param name="read">Reads a picture by its name at a size, on a background thread; throws <see cref="UnreadablePictureException"/> when it can't.</param>
+    /// <param name="ui">The UI thread, where finished pictures are handed back.</param>
+    public PictureCache(Func<string, int, SourceImage> read, SynchronizationContext ui)
+    {
+        ArgumentNullException.ThrowIfNull(read);
         ArgumentNullException.ThrowIfNull(ui);
-        (_pathOf, _ui) = (pathOf, ui);
+        (_read, _ui) = (read, ui);
     }
 
     /// <summary>A picture finished reading (or turned out to be missing): cards that show it should be drawn again.</summary>
@@ -94,20 +102,16 @@ internal sealed class PictureCache
     private void Read(string asset, Entry entry, int side)
     {
         entry.Reading = side;
-        var path = _pathOf(asset);
         _ = Task.Run(() =>
         {
             SourceImage? image = null;
-            if (path is not null)
+            try
             {
-                try
-                {
-                    image = PictureFiles.Read(path, side);
-                }
-                catch (UnreadablePictureException)
-                {
-                    // Missing or damaged: shown as a placeholder and marked.
-                }
+                image = _read(asset, side);
+            }
+            catch (UnreadablePictureException)
+            {
+                // Missing or damaged: shown as a placeholder and marked.
             }
 
             _ui.Post(_ => Finish(asset, entry, side, image), null);

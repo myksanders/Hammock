@@ -1,5 +1,6 @@
 using Hammock.Evaluation;
 using Hammock.Model;
+using Hammock.Model.Editing;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 using Hammock.Services.Editing;
@@ -89,6 +90,12 @@ public sealed record SelectionFrame(IReadOnlyList<PointD> Corners, bool CanResiz
 /// in points at the current zoom. Every change goes through <see cref="TemplateCommands"/>, so it is undoable;
 /// a whole drag is one undo step.
 /// </summary>
+/// <summary>
+/// The preview card's art, as far as the designer needs it to move the art inside its frames: the card, and the
+/// art's size in pixels and resolution (read from the file by the app).
+/// </summary>
+public sealed record PreviewArt(CardId Card, double PixelWidth, double PixelHeight, double PixelsPerInch);
+
 public sealed class DesignSession
 {
     private readonly TemplateCommands _commands;
@@ -129,6 +136,34 @@ public sealed class DesignSession
             SelectedAnchor = null;
             OnChanged();
         }
+    }
+
+    /// <summary>
+    /// The art the Direct Selection tool moves when it drags inside an art frame (as in InDesign), kept with the card,
+    /// not the template; null when the preview card has no art to move.
+    /// </summary>
+    public PreviewArt? Art { get; set; }
+
+    /// <summary>
+    /// Where the art sits in <paramref name="frame"/> for the preview card now, as a placement by hand: the card's own
+    /// when it has one, otherwise what the frame's fill or fit works out to. Null without <see cref="Art"/>.
+    /// </summary>
+    public ArtCrop? CurrentCrop(ArtFrameLayer frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        if (Art is not { } art || _commands.Document.Current.Cards.GetValueOrDefault(art.Card) is not { } card)
+        {
+            return null;
+        }
+
+        if (card.Art?.Crop is { } crop)
+        {
+            return crop;
+        }
+
+        var placed = PicturePlacement.Place(art.PixelWidth, art.PixelHeight, art.PixelsPerInch, frame.Width.Points, frame.Height.Points, frame.Fit, frame.Offset, frame.Scale);
+        var (offset, scale) = PicturePlacement.AsManual(art.PixelWidth, art.PixelsPerInch, placed);
+        return new ArtCrop(offset, scale);
     }
 
     /// <summary>The anchors of the path the pen is drawing, on the card; null when it isn't drawing one.</summary>
@@ -337,6 +372,9 @@ public sealed class DesignSession
             case DragKind.Draw:
                 DrawTo(drag, point, keys);
                 break;
+            case DragKind.Art:
+                MoveArt(drag, point);
+                break;
             case DragKind.Anchor:
                 var local = (LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity).Apply(point);
                 drag.Change!.Show(t => PathEdits.MoveAnchor(t, drag.Anchor, drag.Part, local, independent: keys.HasFlag(DragKeys.Alt)));
@@ -466,6 +504,19 @@ public sealed class DesignSession
         SelectedAnchor = null;
         if (LayerGeometry.HitTestDeep(template, point) is { } hit)
         {
+            if (!keys.HasFlag(DragKeys.Shift) && Art is { } art && template.FindLayer(hit) is ArtFrameLayer frame && CurrentCrop(frame) is { } crop)
+            {
+                Select([hit]);
+                _drag = new Drag(DragKind.Art, point, template, null, Grip.Body)
+                {
+                    Gesture = _commands.Document.BeginGesture(EditLabels.PlaceArt),
+                    ArtCard = art.Card,
+                    ArtStart = crop,
+                    Frame = hit,
+                };
+                return;
+            }
+
             if (keys.HasFlag(DragKeys.Shift))
             {
                 Select(_selection.Contains(hit) ? _selection.Where(s => s != hit) : _selection.Append(hit));
@@ -517,6 +568,12 @@ public sealed class DesignSession
 
         drag.Change?.Finish();
         drag.Change?.Dispose();
+        if (drag.Gesture is { } gesture)
+        {
+            gesture.Commit();
+            gesture.Dispose();
+        }
+
         if (drag.NewLayer is { } layer)
         {
             Tool = DesignTool.Select;
@@ -538,8 +595,22 @@ public sealed class DesignSession
 
         _drag = null;
         drag.Change?.Dispose();
+        drag.Gesture?.Dispose();
         Marquee = null;
         Guides = null;
+        OnChanged();
+    }
+
+    // The art follows the pointer inside its frame, measured in the frame's own space (it may be rotated or scaled).
+    private void MoveArt(Drag drag, PointD point)
+    {
+        var toFrame = LayerGeometry.ToCard(drag.Start, drag.Frame).Invert() ?? Affine.Identity;
+        var (from, to) = (toFrame.Apply(drag.From), toFrame.Apply(point));
+        var start = drag.ArtStart!;
+        var offset = new LengthPoint(
+            Length.From(start.Offset.X.Points + to.X - from.X, LengthUnit.Point),
+            Length.From(start.Offset.Y.Points + to.Y - from.Y, LengthUnit.Point));
+        drag.Gesture!.Update(t => t.UpdateCard(drag.ArtCard, c => c.WithArt((c.Art ?? new CardArt()) with { Crop = start with { Offset = offset } })));
         OnChanged();
     }
 
@@ -856,6 +927,7 @@ public sealed class DesignSession
         Rotate,
         Draw,
         Anchor,
+        Art,
     }
 
     private sealed class Drag(DragKind kind, PointD from, Template start, TemplateChange? change, Grip grip)
@@ -881,6 +953,15 @@ public sealed class DesignSession
         public AnchorRef Anchor { get; init; }
 
         public AnchorPart Part { get; init; }
+
+        /// <summary>For moving art: the card's own edit, not the template's.</summary>
+        public Document.Gesture? Gesture { get; init; }
+
+        public CardId ArtCard { get; init; }
+
+        public ArtCrop? ArtStart { get; init; }
+
+        public LayerId Frame { get; init; }
     }
 }
 

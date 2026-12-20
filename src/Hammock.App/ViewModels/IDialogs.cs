@@ -13,6 +13,15 @@ internal interface IDialogs
 
     Task<string?> PickCsvToOpenAsync(string title);
 
+    /// <summary>Asks for the folder the card art is kept in.</summary>
+    Task<string?> PickArtFolderAsync(string title);
+
+    /// <summary>Asks for one picture to link a card's art to.</summary>
+    Task<string?> PickArtFileAsync(string title);
+
+    /// <summary>Shows the Card art window until it is closed.</summary>
+    Task ShowArtLinksAsync(ArtLinksViewModel links);
+
     Task<string?> PickCsvToSaveAsync(string title, string suggestedName);
 
     /// <summary>Asks for one or more font files (TrueType, OpenType); none when cancelled.</summary>

@@ -60,6 +60,11 @@ internal sealed class Sample
             text.Append(CultureInfo.InvariantCulture, $"S {s.Id} {s.Name} {s.CardSize} {s.Template} {s.TemplateRules}\n");
         }
 
+        if (!project.Art.IsNone)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"A {project.Art.Folder} {project.Art.Pattern}\n");
+        }
+
         foreach (var w in project.Swatches)
         {
             text.Append(CultureInfo.InvariantCulture, $"W {w}\n");
@@ -77,6 +82,11 @@ internal sealed class Sample
             {
                 var shown = value is MultiChoiceValue m ? string.Join('|', m.Choices) : value.ToString();
                 text.Append(CultureInfo.InvariantCulture, $" {field}={shown}");
+            }
+
+            if (c.Art is { } art)
+            {
+                text.Append(CultureInfo.InvariantCulture, $" art={art.File} {art.Crop}");
             }
 
             text.Append('\n');

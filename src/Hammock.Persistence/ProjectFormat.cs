@@ -6,11 +6,11 @@ namespace Hammock.Persistence;
 /// <summary>
 /// The project format on disk (ADR 0012). A project is a folder:
 /// <code>
-/// project.json        format version, name, sets in order, swatches in order (format 3)
+/// project.json        format version, name, sets in order, swatches in order (format 3), art folder and pattern (format 5)
 /// schema.json         fields in order
-/// cards/&lt;id&gt;.json     one file per card
+/// cards/&lt;id&gt;.json     one file per card, with its own art link and placement (format 5)
 /// templates/&lt;id&gt;.json one file per template (format 2; text faces with weight and italic, format 4)
-/// .hammock/           working files (save journal, backups); never part of a snapshot
+/// .hammock/           working files (save journal, backups, card art shrunk for the screen); never part of a snapshot
 /// </code>
 /// Files are UTF-8 JSON, two-space indented, "\n" line endings, keys in a fixed order: saving the same project
 /// always writes the same bytes, so snapshots show only real changes.
@@ -18,7 +18,7 @@ namespace Hammock.Persistence;
 public static class ProjectFormat
 {
     /// <summary>The format this version of Hammock writes.</summary>
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     public const string ProjectFile = "project.json";
     public const string SchemaFile = "schema.json";
@@ -26,6 +26,9 @@ public static class ProjectFormat
     public const string TemplatesFolder = "templates";
     public const string WorkFolder = ".hammock";
     public const string GitIgnoreFile = ".gitignore";
+
+    /// <summary>Card art shrunk to the sizes the screen needs, inside <see cref="WorkFolder"/>: decoded once, never in snapshots.</summary>
+    public const string ArtCacheFolder = "art-cache";
 
     /// <summary>
     /// The project's own font files, which text frames use ahead of installed fonts. They are files the lead adds,
@@ -74,7 +77,7 @@ public static class ProjectFormat
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces()];
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt()];
 
     /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
     public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];

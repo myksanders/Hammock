@@ -74,6 +74,13 @@ public static class EditLabels
     public const string DeleteSwatch = nameof(DeleteSwatch);
     public const string MoveSwatch = nameof(MoveSwatch);
 
+    public const string ArtFolder = nameof(ArtFolder);
+    public const string ArtPattern = nameof(ArtPattern);
+    public const string LinkArt = nameof(LinkArt);
+    public const string UnlinkArt = nameof(UnlinkArt);
+    public const string PlaceArt = nameof(PlaceArt);
+    public const string ResetArtPlacement = nameof(ResetArtPlacement);
+
     public const string RestoreSnapshot = nameof(RestoreSnapshot);
 
     /// <summary>Every label key, for the test that checks they are all translated.</summary>

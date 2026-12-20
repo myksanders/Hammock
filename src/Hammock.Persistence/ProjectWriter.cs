@@ -41,9 +41,14 @@ public static class ProjectWriter
         var writes = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
         var deletes = new List<string>();
 
-        if (before.Name != after.Name || !before.Sets.SequenceEqual(after.Sets))
+        // project.json is small, so its bytes are compared: nothing it holds (name, sets, swatches, art) can be missed.
+        if (!ReferenceEquals(before, after))
         {
-            writes[ProjectFormat.ProjectFile] = ProjectFile(after);
+            var project = ProjectFile(after);
+            if (!project.AsSpan().SequenceEqual(ProjectFile(before)))
+            {
+                writes[ProjectFormat.ProjectFile] = project;
+            }
         }
 
         if (!before.Schema.Equals(after.Schema))
@@ -113,6 +118,8 @@ public static class ProjectWriter
 
             w.WriteEndArray();
         }
+
+        ArtJson.WriteSource(w, project.Art);
     });
 
     public static byte[] SchemaFile(Schema schema) => Write(w =>
@@ -187,6 +194,7 @@ public static class ProjectWriter
         }
 
         w.WriteEndObject();
+        ArtJson.WriteCard(w, card.Art);
     });
 
     public static byte[] TemplateFile(Model.Templates.Template template) => Write(w =>

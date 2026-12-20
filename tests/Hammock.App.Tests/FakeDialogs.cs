@@ -26,6 +26,19 @@ internal sealed class FakeDialogs : IDialogs
 
     public Task<string?> PickCsvToOpenAsync(string title) => Answer(title, Files);
 
+    public Task<string?> PickArtFolderAsync(string title) => Answer(title, Folders);
+
+    public Task<string?> PickArtFileAsync(string title) => Answer(title, Files);
+
+    /// <summary>What to do in the Card art window before it closes.</summary>
+    public Func<ArtLinksViewModel, Task> ArtLinks { get; set; } = links => links.LoadAsync();
+
+    public async Task ShowArtLinksAsync(ArtLinksViewModel links)
+    {
+        Asked.Add(nameof(ShowArtLinksAsync));
+        await ArtLinks(links);
+    }
+
     public Task<string?> PickCsvToSaveAsync(string title, string suggestedName) => Answer(title, Files);
 
     public Task<IReadOnlyList<string>> PickFontFilesAsync(string title)
