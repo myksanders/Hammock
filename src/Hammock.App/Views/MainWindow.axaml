@@ -46,6 +46,9 @@
             <MenuItem Header="{x:Static res:Strings.Menu_ExportCsv}" Command="{Binding ExportCsvCommand}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Export}" /></MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="ExportPngMenu" Header="{x:Static res:Strings.Menu_ExportPng}" Command="{Binding Project.ShowExportCommand, FallbackValue={x:Null}}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Export}" /></MenuItem.Icon>
+            </MenuItem>
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.Menu_Edit}">
             <MenuItem x:Name="UndoMenu" Header="{Binding UndoText}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />

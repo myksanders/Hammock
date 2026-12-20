@@ -2079,4 +2079,67 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Gallery_NeedsTemplate" xml:space="preserve">
     <value>This set has no template yet, so its cards can't be drawn. Make one in Design, and the cards show here.</value>
   </data>
+  <data name="Export_Title" xml:space="preserve">
+    <value>Export “{0}” as PNG</value>
+  </data>
+  <data name="Export_Intro" xml:space="preserve">
+    <value>Every card of the set becomes a PNG file at print resolution. Files with the same names in the folder are replaced.</value>
+  </data>
+  <data name="Export_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Export_ChooseFolder" xml:space="preserve">
+    <value>Choose a folder for the PNG files</value>
+  </data>
+  <data name="Export_Choose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="Export_NoFolder" xml:space="preserve">
+    <value>No folder chosen yet</value>
+  </data>
+  <data name="Export_Dpi" xml:space="preserve">
+    <value>Resolution (ppi)</value>
+  </data>
+  <data name="Export_Bleed" xml:space="preserve">
+    <value>Include the bleed</value>
+  </data>
+  <data name="Export_Names" xml:space="preserve">
+    <value>File names</value>
+  </data>
+  <data name="Export_NamesHint" xml:space="preserve">
+    <value>Fields in braces, e.g. {Name}; .png is added</value>
+  </data>
+  <data name="Export_Size" xml:space="preserve">
+    <value>Each card: {0} × {1} px</value>
+  </data>
+  <data name="Export_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export_Progress" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Export_BadDpi" xml:space="preserve">
+    <value>Type a resolution between 36 and 2400 ppi.</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Wrote {0} to {1}.</value>
+  </data>
+  <data name="Export_NoTemplate" xml:space="preserve">
+    <value>{0} weren't written: their set has no template.</value>
+  </data>
+  <data name="Export_MissingPictures" xml:space="preserve">
+    <value>Drawn with a placeholder where a picture or art couldn't be found: {0}.</value>
+  </data>
+  <data name="Export_FontsMissing" xml:space="preserve">
+    <value>Drawn with a stand-in font: {0}.</value>
+  </data>
+  <data name="Export_Cancelled" xml:space="preserve">
+    <value>Stopped. The files already written are kept.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Couldn't write the files: {0}</value>
+  </data>
+  <data name="Menu_ExportPng" xml:space="preserve">
+    <value>Export set as PNG…</value>
+  </data>
 </root>

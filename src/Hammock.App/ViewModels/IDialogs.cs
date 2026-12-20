@@ -38,6 +38,12 @@ internal interface IDialogs
 
     Task ShowFieldsEditorAsync(FieldsEditorViewModel editor);
 
+    /// <summary>Asks for the folder exported cards go in; null when cancelled.</summary>
+    Task<string?> PickExportFolderAsync(string title);
+
+    /// <summary>Shows the Export set as PNG window until it is closed.</summary>
+    Task ShowExportAsync(ExportViewModel export);
+
     /// <summary>Shows a template's variant rules editor until it is closed.</summary>
     Task ShowRulesEditorAsync(RulesEditorViewModel rules);
 

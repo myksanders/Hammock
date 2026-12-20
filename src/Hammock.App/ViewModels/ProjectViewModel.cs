@@ -298,6 +298,16 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
     public void ShowError(string message) => _showError(message);
 
+    /// <summary>Export set as PNG: the selected set's cards as print-resolution files.</summary>
+    [RelayCommand]
+    private async Task ShowExportAsync()
+    {
+        if (SelectedSet is not null)
+        {
+            await _dialogs.ShowExportAsync(new ExportViewModel(this, _dialogs));
+        }
+    }
+
     /// <summary>The Card art window: every card's art, the art folder and the file name pattern.</summary>
     [RelayCommand]
     private async Task ShowArtLinksAsync()
