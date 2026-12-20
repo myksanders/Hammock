@@ -22,6 +22,7 @@ public sealed class ProjectSession : IAsyncDisposable
         Autosaver = new Autosaver(Document, folder, time);
         Snapshots = new ProjectSnapshots(folder.Path, time);
         Fonts = new ProjectFonts(folder.Path);
+        Assets = new ProjectAssets(folder.Path);
     }
 
     internal ProjectFolder Folder { get; }
@@ -44,6 +45,9 @@ public sealed class ProjectSession : IAsyncDisposable
 
     /// <summary>The project's own font files.</summary>
     public ProjectFonts Fonts { get; }
+
+    /// <summary>The project's pictures, copied in when placed.</summary>
+    public ProjectAssets Assets { get; }
 
     /// <summary>Opens a project folder. Throws <see cref="ProjectOpenException"/> with the reason if it can't.</summary>
     public static ProjectSession Open(string path, TimeProvider? time = null)

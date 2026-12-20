@@ -654,6 +654,39 @@ public sealed class DesignSession
         }
     }
 
+    /// <summary>
+    /// Places a project picture (<paramref name="asset"/>, a name in the assets folder) on top of the card at its
+    /// natural size, centred, and selects it.
+    /// </summary>
+    public void PlacePicture(string asset, string name, Length width, Length height)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(asset);
+        var layer = new ImageLayer(LayerId.New(), name, Centred(width, height), 1, true, false, asset, width, height);
+        Place(layer);
+    }
+
+    /// <summary>
+    /// Places a drawing (an SVG file turned into layers, measured from its page's top-left corner, its page
+    /// <paramref name="width"/> × <paramref name="height"/>) on top of the card, centred, and selects it.
+    /// </summary>
+    public void PlaceDrawing(GroupLayer drawing, Length width, Length height)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        Place(drawing with { Transform = Centred(width, height) });
+    }
+
+    private Transform Centred(Length width, Length height) =>
+        Transform.At((Template.Size.Width - width) / 2, (Template.Size.Height - height) / 2);
+
+    private void Place(Layer layer)
+    {
+        // Like drawing, placing leaves the selection tool in hand, with the new layer selected.
+        Tool = DesignTool.Select;
+        _commands.Apply(EditLabels.PlaceGraphic, TemplateId, t => t.AddLayer(layer));
+        _selection = [layer.Id];
+        OnChanged();
+    }
+
     private TemplateChange Begin(string label) => _commands.BeginChange(label, TemplateId);
 
     private void Act(string label, Func<Template, Template> change)

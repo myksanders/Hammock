@@ -43,6 +43,12 @@ public static class ProjectFormat
     public const string AssetsFolder = "assets";
 
     /// <summary>
+    /// The kinds of picture <see cref="AssetsFolder"/> holds, lower case. SVG drawings aren't among them: placing
+    /// one turns it into editable layers instead.
+    /// </summary>
+    public static IReadOnlyList<string> AssetFileExtensions { get; } = [".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".psd"];
+
+    /// <summary>
     /// The folders of files the lead brings into the project, kept in snapshots byte for byte beside the model's
     /// files and written back when one is restored.
     /// </summary>

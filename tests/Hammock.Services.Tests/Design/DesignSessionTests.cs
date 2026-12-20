@@ -413,4 +413,41 @@ public sealed class DesignSessionTests
         Assert.False(group.Clips);
         Assert.Equal([_a.Id, _b.Id], group.Layers.Select(l => l.Id));
     }
+
+    [Fact]
+    public void A_placed_picture_sits_centred_on_top_at_its_natural_size_and_is_selected()
+    {
+        _d.Tool = DesignTool.Pen;
+        var undo = _s.Document.UndoCount;
+
+        _d.PlacePicture("frame.png", "frame", Length.Millimetre(20), Length.Millimetre(10));
+
+        var placed = Assert.IsType<ImageLayer>(T.Layers[^1]);
+        Assert.Equal(("frame.png", "frame"), (placed.Asset, placed.Name));
+        Assert.Equal((Length.Millimetre(20), Length.Millimetre(10)), (placed.Width, placed.Height));
+        Assert.Equal((T.Size.Width - Length.Millimetre(20)) / 2, placed.Transform.X);
+        Assert.Equal((T.Size.Height - Length.Millimetre(10)) / 2, placed.Transform.Y);
+        Assert.Equal([placed.Id], _d.Selection);
+        Assert.Equal(DesignTool.Select, _d.Tool);
+        Assert.Equal(undo + 1, _s.Document.UndoCount);
+        Assert.Equal(EditLabels.PlaceGraphic, _s.Document.UndoLabel);
+    }
+
+    [Fact]
+    public void A_placed_drawing_keeps_its_layers_and_is_centred_by_its_page()
+    {
+        var drawing = GroupLayer.Create("logo", RectangleLayer.Create("dot", Length.Zero, Length.Zero, Length.Point(4), Length.Point(4)));
+
+        _d.PlaceDrawing(drawing, Length.Point(40), Length.Point(20));
+
+        var placed = Assert.IsType<GroupLayer>(T.Layers[^1]);
+        Assert.Equal("logo", placed.Name);
+        Assert.Equal("dot", Assert.Single(placed.Layers).Name);
+        Assert.Equal((T.Size.Width - Length.Point(40)) / 2, placed.Transform.X);
+        Assert.Equal((T.Size.Height - Length.Point(20)) / 2, placed.Transform.Y);
+        Assert.Equal([placed.Id], _d.Selection);
+
+        _s.Document.Undo();
+        Assert.DoesNotContain(T.Layers, l => l.Id == placed.Id);
+    }
 }
