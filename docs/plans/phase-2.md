@@ -97,13 +97,18 @@ project's name and snapshot buttons. The toolbar, canvas and library come with t
 - Done as ADR 0018 describes. Text is carried in the display list and drawn from step 5 on. Caching comes
   with the gallery (step 9): the inputs are immutable, so no hash is needed.
 
-### 3. Canvas editor: view, select, transform, layers
+### 3. Canvas editor: view, select, transform, layers ✅
 - Zoom and pan; trim, bleed and safe guides.
 - Select, move, scale and rotate with handles; snapping to guides and other layers; align and distribute.
 - One undo step per drag (gestures).
 - Layers panel: reorder, group, hide, lock, rename.
 - The canvas draws through the same renderer as the thumbnails (ADR 0009), so what you edit is what
   exports.
+- Done as a Design mode beside Cards. The canvas logic is in `Hammock.Services/Design` (`DesignSession`,
+  pure `TemplateEdits`, `Snapping`) and tested without a window; the view only passes pointer and keys on.
+  Rectangle, ellipse and card-art frame tools came early, so there is something to arrange. Layers are
+  reordered with Bring forward / Send backward (Ctrl+] and Ctrl+[) and renamed in Properties; dragging rows
+  in the layers panel comes with step 4's panel work.
 
 ### 4. Canvas editor: drawing
 The lead has no frame design yet and will draw it in Hammock (decision F), so this step is central.

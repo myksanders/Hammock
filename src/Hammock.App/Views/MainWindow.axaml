@@ -149,7 +149,7 @@
 
       <!-- The open project -->
       <Panel IsVisible="{Binding HasProject}">
-        <views:ProjectView x:Name="ProjectView" DataContext="{Binding Project}" Margin="6,0,6,0" IsVisible="{Binding IsCardsMode}" />
+        <views:ProjectView x:Name="ProjectView" DataContext="{Binding Project}" Margin="6,0,6,0" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsCardsMode}" />
         <views:DesignView x:Name="DesignView" DataContext="{Binding Project.Design}" Margin="6,0,6,0" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsDesignMode}" />
       </Panel>
     </Panel>

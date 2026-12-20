@@ -30,12 +30,15 @@ internal sealed partial class DesignView : UserControl
 
     private DesignViewModel? Model => DataContext as DesignViewModel;
 
+    private bool _showingSelection;
+
     /// <summary>Fits the card in the canvas whenever a different template opens.</summary>
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
         if (Model is { } model)
         {
+            model.SelectedLayers.CollectionChanged += (_, _) => ShowSelection(model);
             model.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(DesignViewModel.Session))
@@ -48,8 +51,31 @@ internal sealed partial class DesignView : UserControl
 
     private void OnZoomFit(object? sender, RoutedEventArgs e) => Canvas.FitCard();
 
-    private void OnLayerSelectionChanged(object? sender, SelectionChangedEventArgs e) =>
-        Model?.SelectLayers(LayerList.SelectedItems?.OfType<LayerRow>().Select(r => r.Id) ?? []);
+    private void OnLayerSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_showingSelection)
+        {
+            Model?.SelectLayers(LayerList.SelectedItems?.OfType<LayerRow>().Select(r => r.Id) ?? []);
+        }
+    }
+
+    /// <summary>Highlights the rows of the layers selected on the canvas.</summary>
+    private void ShowSelection(DesignViewModel model)
+    {
+        _showingSelection = true;
+        try
+        {
+            LayerList.Selection.Clear();
+            foreach (var row in model.SelectedLayers)
+            {
+                LayerList.Selection.Select(model.Layers.IndexOf(row));
+            }
+        }
+        finally
+        {
+            _showingSelection = false;
+        }
+    }
 
     private void OnPropertyKey(object? sender, KeyEventArgs e)
     {

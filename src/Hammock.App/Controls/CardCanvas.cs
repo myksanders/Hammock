@@ -353,21 +353,27 @@ public sealed class CardCanvas : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        e.Pointer.Capture(null);
+        // Finish first: letting go of the pointer counts as losing it, which cancels an unfinished drag.
         if (_panFrom is not null)
         {
             _panFrom = null;
-            return;
+        }
+        else
+        {
+            Session?.Release();
         }
 
-        Session?.Release();
+        e.Pointer.Capture(null);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
         _panFrom = null;
-        Session?.Cancel();
+        if (Session is { IsDragging: true } session)
+        {
+            session.Cancel();
+        }
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)

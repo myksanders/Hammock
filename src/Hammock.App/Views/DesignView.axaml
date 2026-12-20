@@ -8,7 +8,7 @@
              x:Class="Hammock.App.Views.DesignView"
              x:DataType="vm:DesignViewModel"
              Focusable="True">
-  <Grid ColumnDefinitions="250,6,*,6,280">
+  <Grid ColumnDefinitions="250,6,*,6,300">
     <!-- Templates above, the open template's layers below -->
     <Grid Grid.Column="0" RowDefinitions="Auto,6,*">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
@@ -48,7 +48,7 @@
       </c:HammockPanel>
 
       <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Design_LayersTitle}" Padding="8">
-        <ListBox x:Name="LayerList" ItemsSource="{Binding Layers}" SelectionMode="Multiple,Toggle"
+        <ListBox x:Name="LayerList" ItemsSource="{Binding Layers}" SelectionMode="Multiple"
                  SelectionChanged="OnLayerSelectionChanged">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:LayerRow">

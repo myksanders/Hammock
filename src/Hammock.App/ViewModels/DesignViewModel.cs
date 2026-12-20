@@ -353,16 +353,31 @@ internal sealed partial class DesignViewModel : ObservableObject
         }
 
         var box = LayerGeometry.LocalBounds(layer);
-        LayerName = layer.Name;
-        X = Mm(layer.Transform.X.Points);
-        Y = Mm(layer.Transform.Y.Points);
-        Width = Mm(box.Width * Math.Abs(layer.Transform.ScaleX));
-        Height = Mm(box.Height * Math.Abs(layer.Transform.ScaleY));
-        Rotation = layer.Transform.Rotation.ToString("0.##", Text.Culture);
-        Opacity = (layer.Opacity * 100).ToString("0.#", Text.Culture);
+        _shown = new Shown(
+            layer.Name,
+            Mm(layer.Transform.X.Points),
+            Mm(layer.Transform.Y.Points),
+            Mm(box.Width * Math.Abs(layer.Transform.ScaleX)),
+            Mm(box.Height * Math.Abs(layer.Transform.ScaleY)),
+            layer.Transform.Rotation.ToString("0.##", Text.Culture),
+            (layer.Opacity * 100).ToString("0.#", Text.Culture));
+        (LayerName, X, Y, Width, Height, Rotation, Opacity) = _shown;
     }
 
-    private static string Mm(double points) => LengthText.Format(Length.From(points, LengthUnit.Point), LengthUnit.Millimetre, Text.Culture);
+    /// <summary>A length as the panel shows it: millimetres to a hundredth, which is finer than print can hold.</summary>
+    private static string Mm(double points)
+    {
+        var mm = Math.Round(Length.From(points, LengthUnit.Point).In(LengthUnit.Millimetre), 2, MidpointRounding.AwayFromZero);
+        return LengthText.Format(Length.From((double)mm, LengthUnit.Millimetre), LengthUnit.Millimetre, Text.Culture);
+    }
+
+    /// <summary>
+    /// What the panel last showed. A box still showing it keeps the exact value, so renaming a layer doesn't
+    /// also move it by the rounding.
+    /// </summary>
+    private sealed record Shown(string Name, string X, string Y, string Width, string Height, string Rotation, string Opacity);
+
+    private Shown? _shown;
 
     // --- Templates ---
 
@@ -523,22 +538,29 @@ internal sealed partial class DesignViewModel : ObservableObject
         }
 
         var id = layer.Id;
-        var ok = TryMm(X, out var x) & TryMm(Y, out var y) & TryMm(Width, out var w) & TryMm(Height, out var h)
-            & TryNumber(Rotation, out var rotation) & TryNumber(Opacity, out var opacity);
+        var shown = _shown;
+        var box = LayerGeometry.LocalBounds(layer);
+        var transform = layer.Transform;
+        var oldW = box.Width * Math.Abs(transform.ScaleX);
+        var oldH = box.Height * Math.Abs(transform.ScaleY);
+
+        // A box whose text is unchanged keeps the exact value; a changed one must read as a number.
+        var ok = Read(X, shown?.X, transform.X.Points, TryMm, out var x)
+            & Read(Y, shown?.Y, transform.Y.Points, TryMm, out var y)
+            & Read(Width, shown?.Width, oldW, TryMm, out var w)
+            & Read(Height, shown?.Height, oldH, TryMm, out var h)
+            & Read(Rotation, shown?.Rotation, transform.Rotation, TryNumber, out var rotation)
+            & Read(Opacity, shown?.Opacity, layer.Opacity * 100, TryNumber, out var opacity);
         if (!ok || w <= 0 || h <= 0)
         {
             RefreshProperties();
             return;
         }
 
-        var box = LayerGeometry.LocalBounds(layer);
-        var (sx, sy) = (Math.Abs(layer.Transform.ScaleX), Math.Abs(layer.Transform.ScaleY));
-        var oldW = box.Width * sx;
-        var oldH = box.Height * sy;
         var name = string.IsNullOrWhiteSpace(LayerName) ? layer.Name : LayerName.Trim();
         _project.Try(() => Commands.Apply(EditLabels.EditLayer, session.TemplateId, t =>
         {
-            if (Math.Abs(w - oldW) > 1e-6 || Math.Abs(h - oldH) > 1e-6)
+            if (w != oldW || h != oldH)
             {
                 t = TemplateEdits.Resize(t, id, new RectD(box.X, box.Y, box.Width * w / oldW, box.Height * h / oldH));
             }
@@ -549,13 +571,26 @@ internal sealed partial class DesignViewModel : ObservableObject
                 Opacity = Math.Clamp(opacity / 100, 0, 1),
                 Transform = l.Transform with
                 {
-                    X = Length.From(x, LengthUnit.Point),
-                    Y = Length.From(y, LengthUnit.Point),
+                    X = x == transform.X.Points ? l.Transform.X : Length.From(x, LengthUnit.Point),
+                    Y = y == transform.Y.Points ? l.Transform.Y : Length.From(y, LengthUnit.Point),
                     Rotation = rotation,
                 },
             });
         }));
         RefreshProperties();
+    }
+
+    private delegate bool Parser(string text, out double value);
+
+    private static bool Read(string text, string? shown, double current, Parser parse, out double value)
+    {
+        if (text == shown)
+        {
+            value = current;
+            return true;
+        }
+
+        return parse(text, out value);
     }
 
     private static bool TryMm(string text, out double points)
