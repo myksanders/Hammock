@@ -123,4 +123,13 @@ internal sealed class FakeDialogs : IDialogs
         Asked.Add(title);
         return Task.FromResult(answers.Dequeue());
     }
+
+    /// <summary>What the colour picker does: choose in it and return true for OK; cancels when not set.</summary>
+    public Func<ColourPickerViewModel, bool> Colour { get; set; } = _ => false;
+
+    public Task<bool> PickColourAsync(ColourPickerViewModel picker)
+    {
+        Asked.Add(nameof(PickColourAsync));
+        return Task.FromResult(Colour(picker));
+    }
 }

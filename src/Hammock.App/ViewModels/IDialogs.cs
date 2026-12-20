@@ -52,4 +52,7 @@ internal interface IDialogs
     Task ShowHistoryAsync(HistoryViewModel history);
 
     Task ShowPreferencesAsync(PreferencesViewModel preferences);
+
+    /// <summary>The colour picker; true when the person chose OK.</summary>
+    Task<bool> PickColourAsync(ColourPickerViewModel picker);
 }

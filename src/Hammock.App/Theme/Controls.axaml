@@ -186,6 +186,19 @@
     <Setter Property="Foreground" Value="{StaticResource Hammock.TextSoft}" />
   </Style>
 
+  <!-- A colour chip that opens the colour picker: just the chip, outlined in the accent under the pointer. -->
+  <Style Selector="Button.chip">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="1" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hammock.Accent}" />
+  </Style>
+
   <!-- The primary button of a page or dialog. -->
   <Style Selector="Button.accent">
     <Setter Property="FontWeight" Value="SemiBold" />

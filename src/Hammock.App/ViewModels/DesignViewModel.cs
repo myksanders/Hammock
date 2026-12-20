@@ -99,6 +99,52 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     /// <summary>The From card data panel: the selected layer's properties bound to fields.</summary>
     public BindingsViewModel Bindings { get; }
 
+    /// <summary>The cards this template is previewed with: the ones it is drawn for.</summary>
+    public IReadOnlyList<Card> TemplateCards =>
+        [.. PreviewCards.Select(p => Current.Cards.TryGetValue(p.Id, out var c) ? c : null).OfType<Card>()];
+
+    /// <summary>
+    /// Opens the colour picker for a colour of the selected layers, offering to take it from a card field. OK applies
+    /// the colour with <paramref name="apply"/> and binds (or unbinds) <paramref name="property"/> of
+    /// <paramref name="layers"/>, as one undo step. The colour stays the layer's own, shown on cards whose value
+    /// names no colour.
+    /// </summary>
+    public async Task PickLayerColourAsync(Colour start, BoundProperty property, IReadOnlyList<LayerId> layers, Action<Colour> apply)
+    {
+        if (Session is not { } session || layers.Count == 0)
+        {
+            return;
+        }
+
+        var bound = layers.Select(l => session.Template.BindingOf(l, property)).Distinct().ToList();
+        var picker = new ColourPickerViewModel(_project, _dialogs, start, offerSwatches: true, TemplateCards, bound is [{ } field] ? field : null);
+        if (!await _dialogs.PickColourAsync(picker) || Session is not { } now || now.TemplateId != session.TemplateId)
+        {
+            return;
+        }
+
+        _project.BeginMergedEdits();
+        try
+        {
+            apply(picker.Colour);
+            foreach (var layer in layers.Where(l => now.Template.FindLayer(l) is not null && now.Template.BindingOf(l, property) != picker.Field))
+            {
+                Do(() => Commands.Bind(now.TemplateId, layer, property, picker.Field));
+            }
+        }
+        finally
+        {
+            _project.EndMergedEdits();
+        }
+    }
+
+    /// <summary>Opens the colour picker for a colour that can't come from a field (a gradient stop); null when cancelled.</summary>
+    public async Task<Colour?> PickColourAsync(Colour start)
+    {
+        var picker = new ColourPickerViewModel(_project, _dialogs, start);
+        return await _dialogs.PickColourAsync(picker) ? picker.Colour : null;
+    }
+
     /// <summary>Runs a change; a refused edit becomes a message, and so does one the layers can't take (a clipping mask that isn't a shape, say).</summary>
     public void Do(Action action)
     {

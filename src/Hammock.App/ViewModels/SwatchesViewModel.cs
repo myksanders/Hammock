@@ -133,15 +133,20 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
         }
     }
 
+    /// <summary>Changes a swatch's colour in the colour picker; every layer using the swatch follows.</summary>
     [RelayCommand]
     private async Task EditColourAsync(SwatchRow row)
     {
-        var space = Current.FindSwatch(row.Id)?.Colour is RgbColour rgb ? rgb.Space : RgbSpace.Srgb;
-        var text = await dialogs.PromptAsync(Strings.Swatch_ColourTitle, Strings.Swatch_ColourLabel, row.Text, t =>
-            ColourText.TryParse(t, Current, Wording.Culture, space, out var c) && c is not SwatchColour ? null : Strings.Swatch_ColourInvalid);
-        if (text is not null && ColourText.TryParse(text, Current, Wording.Culture, space, out var colour))
+        if (Current.FindSwatch(row.Id) is not { } swatch)
         {
-            design.Owner.Try(() => Commands.Recolour(row.Id, colour));
+            return;
+        }
+
+        // A swatch's colour can't itself be a swatch, so the picker offers none.
+        var picker = new ColourPickerViewModel(design.Owner, dialogs, swatch.Colour, offerSwatches: false);
+        if (await dialogs.PickColourAsync(picker) && picker.Colour is not SwatchColour)
+        {
+            design.Owner.Try(() => Commands.Recolour(row.Id, picker.Colour));
         }
     }
 

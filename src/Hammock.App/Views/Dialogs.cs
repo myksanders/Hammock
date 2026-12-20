@@ -128,6 +128,15 @@ internal sealed class Dialogs(Window main) : IDialogs
 
     public Task ShowPreferencesAsync(PreferencesViewModel preferences) => ShowAsync<object?>(new PreferencesWindow { DataContext = preferences });
 
+    public Task<bool> PickColourAsync(ColourPickerViewModel picker)
+    {
+        var window = new ColourPickerWindow { DataContext = picker };
+
+        // A dialog is a window of its own: it takes the number-drag preference from the main window.
+        Controls.NumberBox.SetDragsAcross(window, Controls.NumberBox.GetDragsAcross(main));
+        return ShowAsync<bool>(window);
+    }
+
     public Task<bool> ShowImportAsync(ImportViewModel import) => ShowAsync<bool>(new ImportWindow { DataContext = import });
 
     private async Task<T> ShowAsync<T>(Window dialog)

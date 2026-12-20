@@ -440,7 +440,12 @@ public sealed class DesignViewTests : IDisposable
         Assert.Equal(new SolidPaint(new SwatchColour(swatch.Id)), shape.Fill);
         Assert.Equal("Gold", design.Appearance.FillColour);
 
-        dialogs.Prompts.Enqueue("0 0 0 100");
+        dialogs.Colour = picker =>
+        {
+            (picker.Cyan, picker.Magenta, picker.Yellow, picker.Black) = ("0", "0", "0", "100");
+            picker.CommitCmyk();
+            return true;
+        };
         await design.Swatches.EditColourCommand.ExecuteAsync(row);
         Assert.Equal(new CmykColour(0, 0, 0, 100), vm.Project.Document.Current.Swatches.Single().Colour);
 

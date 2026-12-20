@@ -23,6 +23,13 @@ VERSION = "3.60.0"
 # Resource key -> Tabler outline icon name.
 ICONS = {
     "Icon.Add": "plus",
+    "Icon.Folder": "folder",
+    "Icon.NewFolder": "folder-plus",
+    "Icon.Expand": "chevron-right",
+    "Icon.Collapse": "chevron-down",
+    "Icon.CardData": "database",
+    "Icon.ShowWhen": "eye-check",
+    "Icon.Rename": "pencil",
     "Icon.Duplicate": "copy",
     "Icon.Delete": "trash",
     "Icon.MoveTo": "folder-symlink",

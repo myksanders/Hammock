@@ -203,10 +203,24 @@ public sealed class Phase2ExitDemoTests : IDisposable
         return layer;
     }
 
-    private static void Bind(DesignViewModel design, BoundProperty property, string field)
+    private void Bind(DesignViewModel design, BoundProperty property, string field)
     {
-        var row = design.Bindings.Rows.Single(r => r.Property == property);
-        row.Selected = row.Fields.Single(f => f.Label == field);
+        if (property == BoundProperty.Fill)
+        {
+            // Colour by field, in the fill's colour picker.
+            _dialogs.Colour = picker =>
+            {
+                picker.ByField = true;
+                picker.ChosenField = picker.FieldChoices.Single(f => f.Label == field);
+                return true;
+            };
+            design.Appearance.PickFillCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        }
+        else
+        {
+            design.Bindings.Bind(property, design.Owner.Document.Current.Schema.FindByName(field)!.Id);
+        }
+
         Dispatcher.UIThread.RunJobs();
     }
 

@@ -1,0 +1,128 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.ColourPickerWindow"
+        x:DataType="vm:ColourPickerViewModel"
+        Title="{x:Static res:Strings.Picker_Title}"
+        Width="560" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <StackPanel Margin="16" Spacing="12">
+    <!-- One colour for every card, or each card's colour from one of its fields -->
+    <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding OffersFields}">
+      <Button x:Name="ColourPageButton" Classes="tool" Classes.active="{Binding !ByField}" Content="{x:Static res:Strings.Picker_ColourPage}" Command="{Binding ShowColourPageCommand}" />
+      <Button x:Name="FieldPageButton" Classes="tool" Classes.active="{Binding ByField}" Content="{x:Static res:Strings.Picker_FieldPage}" Command="{Binding ShowFieldPageCommand}" />
+    </StackPanel>
+
+    <!-- The colour, as in Adobe's picker -->
+    <StackPanel Spacing="12" IsVisible="{Binding !ByField}">
+      <Grid ColumnDefinitions="240,10,22,16,*">
+        <Border Grid.Column="0" Height="240" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" ClipToBounds="True">
+          <c:ColourField x:Name="Field" Hue="{Binding Hue}" HueBrush="{Binding HueChip}" Saturation="{Binding Saturation}" Brightness="{Binding Brightness}" />
+        </Border>
+        <Border Grid.Column="2" Height="240" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1">
+          <c:HueStrip x:Name="Strip" Hue="{Binding Hue}" />
+        </Border>
+        <StackPanel Grid.Column="4" Spacing="10">
+          <Grid ColumnDefinitions="64,8,*" RowDefinitions="Auto,Auto">
+            <Border Grid.Row="0" Height="30" Background="{Binding NewChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1,1,1,0" />
+            <Button x:Name="RevertButton" Grid.Row="1" Height="30" Padding="0" Background="{Binding OriginalChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1"
+                    HorizontalAlignment="Stretch" Command="{Binding RevertCommand}" ToolTip.Tip="{x:Static res:Strings.Picker_Revert}" />
+            <TextBlock Grid.Row="0" Grid.Column="2" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_New}" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_Current}" />
+          </Grid>
+          <Grid ColumnDefinitions="18,*,10,18,*" RowDefinitions="Auto,4,Auto,4,Auto,10,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_H}" />
+            <c:NumberBox x:Name="HueBox" Grid.Row="0" Grid.Column="1" Step="1" Minimum="0" Maximum="359" Text="{Binding HueText}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_S}" />
+            <c:NumberBox x:Name="SaturationBox" Grid.Row="2" Grid.Column="1" Step="1" Minimum="0" Maximum="100" Text="{Binding SaturationText}" />
+            <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_Brightness}" />
+            <c:NumberBox x:Name="BrightnessBox" Grid.Row="4" Grid.Column="1" Step="1" Minimum="0" Maximum="100" Text="{Binding BrightnessText}" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_R}" />
+            <c:NumberBox x:Name="RedBox" Grid.Row="0" Grid.Column="4" Step="1" Minimum="0" Maximum="255" Text="{Binding Red}" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_G}" />
+            <c:NumberBox x:Name="GreenBox" Grid.Row="2" Grid.Column="4" Step="1" Minimum="0" Maximum="255" Text="{Binding Green}" />
+            <TextBlock Grid.Row="4" Grid.Column="3" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_Blue}" />
+            <c:NumberBox x:Name="BlueBox" Grid.Row="4" Grid.Column="4" Step="1" Minimum="0" Maximum="255" Text="{Binding Blue}" />
+            <TextBlock Grid.Row="6" Grid.Column="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_Hex}" />
+            <TextBox x:Name="HexBox" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding Hex}" />
+          </Grid>
+          <Grid ColumnDefinitions="18,*,10,18,*" RowDefinitions="Auto,4,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_C}" />
+            <c:NumberBox x:Name="CyanBox" Grid.Row="0" Grid.Column="1" Step="1" Minimum="0" Maximum="100" Text="{Binding Cyan}" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_M}" />
+            <c:NumberBox x:Name="MagentaBox" Grid.Row="0" Grid.Column="4" Step="1" Minimum="0" Maximum="100" Text="{Binding Magenta}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_Y}" />
+            <c:NumberBox x:Name="YellowBox" Grid.Row="2" Grid.Column="1" Step="1" Minimum="0" Maximum="100" Text="{Binding Yellow}" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Picker_K}" />
+            <c:NumberBox x:Name="BlackBox" Grid.Row="2" Grid.Column="4" Step="1" Minimum="0" Maximum="100" Text="{Binding Black}" />
+          </Grid>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Spacing="6" IsVisible="{Binding OfferSwatches}">
+        <DockPanel>
+          <Button x:Name="AddSwatchButton" DockPanel.Dock="Right" Classes="tool" Command="{Binding AddSwatchCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{StaticResource Icon.Add}" /><TextBlock Text="{x:Static res:Strings.Picker_AddSwatch}" /></StackPanel>
+          </Button>
+          <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Source={x:Static res:Strings.Picker_Swatches}, Converter={x:Static c:Caps.Converter}}" />
+        </DockPanel>
+        <ItemsControl x:Name="SwatchList" ItemsSource="{Binding Swatches}" MaxHeight="120">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SwatchChoice">
+              <Button Classes="tool" Classes.active="{Binding IsChosen}" Padding="3" Margin="0,0,2,2" ToolTip.Tip="{Binding Name}"
+                      Command="{Binding $parent[ItemsControl].((vm:ColourPickerViewModel)DataContext).ChooseSwatchCommand}" CommandParameter="{Binding}">
+                <Border Width="22" Height="22" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}"
+                   Text="{Binding SwatchNote}" IsVisible="{Binding SwatchNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Colour by field: what each card's value gives it -->
+    <StackPanel Spacing="10" IsVisible="{Binding ByField}">
+      <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Picker_NoFields}" IsVisible="{Binding !HasFieldChoices}" />
+      <DockPanel IsVisible="{Binding HasFieldChoices}">
+        <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,10,0" Text="{x:Static res:Strings.Picker_FieldLabel}" />
+        <ComboBox x:Name="FieldBox" ItemsSource="{Binding FieldChoices}" SelectedItem="{Binding ChosenField}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FieldChoice">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </DockPanel>
+      <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Picker_FieldHint}" IsVisible="{Binding HasFieldChoices}" />
+      <ScrollViewer MaxHeight="260" IsVisible="{Binding HasFieldChoices}">
+        <ItemsControl x:Name="FieldValueList" ItemsSource="{Binding FieldValues}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FieldColourRow">
+              <DockPanel Margin="0,0,0,4">
+                <Panel DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,10,0">
+                  <Border Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" IsVisible="{Binding Chip, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Caution}" IsVisible="{Binding IsProblem}" />
+                </Panel>
+                <TextBlock DockPanel.Dock="Right" Classes="dim" VerticalAlignment="Center" Text="{Binding Cards}" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Foreground="{StaticResource Hammock.Caution}" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Picker_NotAColour}" IsVisible="{Binding IsProblem}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button x:Name="OkButton" Classes="accent" IsDefault="True" Content="{x:Static res:Strings.Button_OK}" />
+      <Button x:Name="CancelButton" IsCancel="True" Content="{x:Static res:Strings.Button_Cancel}" />
+    </StackPanel>
+  </StackPanel>
+</Window>
