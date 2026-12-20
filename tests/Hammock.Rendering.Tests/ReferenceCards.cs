@@ -1,3 +1,4 @@
+using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
@@ -164,6 +165,9 @@ internal static class ReferenceCards
         public SourceImage? Asset(string asset) => asset == "icons/gem.png" ? _gem : null;
 
         public SourceImage? Art(CardId card) => _art;
+
+        // Text is laid out by Hammock.Text and checked there; these cards are drawn without it.
+        public LaidOutText? Text(TextOp text) => null;
 
         public void Dispose()
         {

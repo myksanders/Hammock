@@ -5,6 +5,7 @@
     <ProjectReference Include="../../src/Hammock.Persistence/Hammock.Persistence.csproj" />
     <ProjectReference Include="../../src/Hammock.Evaluation/Hammock.Evaluation.csproj" />
     <ProjectReference Include="../../src/Hammock.Rendering/Hammock.Rendering.csproj" />
+    <ProjectReference Include="../../src/Hammock.Text/Hammock.Text.csproj" />
     <ProjectReference Include="../../src/Hammock.Services/Hammock.Services.csproj" />
     <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
   </ItemGroup>

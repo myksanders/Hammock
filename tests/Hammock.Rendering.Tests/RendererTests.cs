@@ -1,3 +1,4 @@
+using Hammock.Tests.Shared;
 using Hammock.Evaluation;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
@@ -8,6 +9,27 @@ namespace Hammock.Rendering.Tests;
 public sealed class RendererTests
 {
     private static readonly SKRect Box = SKRect.Create(100, 50);
+
+    [Fact]
+    public void Text_is_drawn_as_the_outlines_it_was_laid_out_into_in_its_colour()
+    {
+        // A "glyph" that is a 20 pt square, 10 pt into a frame placed at (20, 30).
+        var pt = (double v) => Length.From(v, LengthUnit.Point);
+        var square = new PathGeometry([new PathFigure(new LengthPoint(pt(10), pt(10)), [
+            new LineSegment(new LengthPoint(pt(30), pt(10))),
+            new LineSegment(new LengthPoint(pt(30), pt(30))),
+            new LineSegment(new LengthPoint(pt(10), pt(30))),
+        ], true)]);
+        var style = TextStyle.Default with { Colour = new RgbColour(255, 0, 0) };
+        var text = new TextOp(Transform.At(pt(20), pt(30)), 1, "x", style, pt(100), pt(50));
+        var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [text]);
+
+        using var image = SkiaRenderer.Render(list, 72, withBleed: false, new OneText(square));
+        using var bitmap = SKBitmap.FromImage(image);
+
+        Assert.Equal(SKColors.Red, bitmap.GetPixel(40, 50));
+        Assert.Equal(SKColors.White, bitmap.GetPixel(25, 35));
+    }
 
     [Fact]
     public void Srgb_passes_through_and_opacity_becomes_alpha()
@@ -119,5 +141,14 @@ public sealed class RendererTests
     {
         using var bitmap = SKBitmap.FromImage(image);
         return bitmap.Bytes;
+    }
+
+    private sealed class OneText(PathGeometry glyphs) : IRenderSources
+    {
+        public SourceImage? Asset(string asset) => null;
+
+        public SourceImage? Art(Hammock.Model.CardId card) => null;
+
+        public LaidOutText? Text(TextOp text) => new(glyphs, text.Style.Size, false, false);
     }
 }

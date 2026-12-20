@@ -12,6 +12,7 @@
     <Project Path="src/Hammock.Persistence/Hammock.Persistence.csproj" />
     <Project Path="src/Hammock.Rendering/Hammock.Rendering.csproj" />
     <Project Path="src/Hammock.Services/Hammock.Services.csproj" />
+    <Project Path="src/Hammock.Text/Hammock.Text.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Hammock.App.Tests/Hammock.App.Tests.csproj" />
@@ -21,5 +22,6 @@
     <Project Path="tests/Hammock.Persistence.Tests/Hammock.Persistence.Tests.csproj" />
     <Project Path="tests/Hammock.Rendering.Tests/Hammock.Rendering.Tests.csproj" />
     <Project Path="tests/Hammock.Services.Tests/Hammock.Services.Tests.csproj" />
+    <Project Path="tests/Hammock.Text.Tests/Hammock.Text.Tests.csproj" />
   </Folder>
 </Solution>

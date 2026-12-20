@@ -6,7 +6,7 @@ namespace Hammock.Architecture.Tests;
 
 /// <summary>
 /// Dependencies point downward only: Model ← Persistence ← Services ← App, with Evaluation (on Model) and
-/// Rendering (on Evaluation) beside Persistence. Checked twice: in what each
+/// Rendering and Text (each on Evaluation) beside Persistence. Checked twice: in what each
 /// project file declares, and in what each compiled assembly actually uses (which also catches a layer
 /// using one it only reaches indirectly, e.g. the app calling persistence through services' reference).
 /// </summary>
@@ -18,6 +18,7 @@ public sealed class LayeringTests
         ["Hammock.Persistence"] = typeof(Hammock.Persistence.PersistenceLayer).Assembly,
         ["Hammock.Evaluation"] = typeof(Hammock.Evaluation.EvaluationLayer).Assembly,
         ["Hammock.Rendering"] = typeof(Hammock.Rendering.RenderingLayer).Assembly,
+        ["Hammock.Text"] = typeof(Hammock.Text.TextLayer).Assembly,
         ["Hammock.Services"] = typeof(Hammock.Services.ServicesLayer).Assembly,
         ["Hammock.App"] = typeof(Hammock.App.Views.MainWindow).Assembly,
     };
@@ -29,8 +30,9 @@ public sealed class LayeringTests
         ["Hammock.Persistence"] = ["Hammock.Model"],
         ["Hammock.Evaluation"] = ["Hammock.Model"],
         ["Hammock.Rendering"] = ["Hammock.Model", "Hammock.Evaluation"],
+        ["Hammock.Text"] = ["Hammock.Model", "Hammock.Evaluation"],
         ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence", "Hammock.Evaluation"],
-        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering"],
+        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.Text"],
     };
 
     /// <summary>Third-party packages each layer may use. Anything not listed is refused.</summary>
@@ -40,6 +42,8 @@ public sealed class LayeringTests
         ["Hammock.Persistence"] = [],
         ["Hammock.Evaluation"] = [],
         ["Hammock.Rendering"] = ["SkiaSharp"],
+        // Only Avalonia's text formatter and font manager (ADR 0003); SkiaSharp reads glyph outlines.
+        ["Hammock.Text"] = ["Avalonia", "SkiaSharp"],
         ["Hammock.Services"] = ["LibGit2Sharp"],
         ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm"],
     };
@@ -89,6 +93,25 @@ public sealed class LayeringTests
         var used = Layers[project].GetReferencedAssemblies().Select(a => a.Name!).ToList();
 
         Assert.DoesNotContain(used, u => forbidden.Any(f => u.StartsWith(f, StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("Hammock.Rendering")]
+    [InlineData("Hammock.Text")]
+    public void Rendering_and_text_use_no_ui_controls_or_file_format_libraries(string project)
+    {
+        string[] forbidden = ["Avalonia.Controls", "Avalonia.Desktop", "Svg", "LibGit2Sharp", "System.Text.Json"];
+        var used = Layers[project].GetReferencedAssemblies().Select(a => a.Name!).ToList();
+
+        Assert.DoesNotContain(used, u => forbidden.Any(f => u.StartsWith(f, StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Rendering_leaves_text_layout_to_the_text_layer()
+    {
+        var used = Layers["Hammock.Rendering"].GetReferencedAssemblies().Select(a => a.Name!).ToList();
+
+        Assert.DoesNotContain(used, u => u.StartsWith("Avalonia", StringComparison.Ordinal) || u.StartsWith("HarfBuzzSharp", StringComparison.Ordinal));
     }
 
     [Fact]

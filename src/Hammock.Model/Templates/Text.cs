@@ -27,9 +27,10 @@ public enum VerticalAlignment
 }
 
 /// <summary>
-/// How a text frame's text looks: one style for the whole frame in Phase 2 (decision G). <see cref="Leading"/>
-/// is the line height as a multiple of the font size. When <see cref="MinimumSize"/> is set, text that doesn't fit
-/// shrinks, but never below it.
+/// How a text frame's text looks: one style for the whole frame in Phase 2 (decision G). <see cref="FontFamily"/>,
+/// <see cref="Weight"/> (100 thin to 900 black, 400 regular, 700 bold) and <see cref="Italic"/> pick the face.
+/// <see cref="Leading"/> is the line height as a multiple of the font size. When <see cref="MinimumSize"/> is set,
+/// text that doesn't fit shrinks, but never below it.
 /// </summary>
 public sealed record TextStyle(
     string FontFamily,
@@ -38,7 +39,13 @@ public sealed record TextStyle(
     TextAlignment Alignment = TextAlignment.Left,
     VerticalAlignment VerticalAlignment = VerticalAlignment.Top,
     double Leading = 1.2,
-    Length? MinimumSize = null)
+    Length? MinimumSize = null,
+    int Weight = TextStyle.Regular,
+    bool Italic = false)
 {
+    public const int Regular = 400;
+
+    public const int Bold = 700;
+
     public static TextStyle Default { get; } = new("Arial", Length.Point(9), RgbColour.Black);
 }

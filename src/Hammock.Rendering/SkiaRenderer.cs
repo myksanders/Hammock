@@ -10,7 +10,7 @@ public static class SkiaRenderer
 {
     /// <summary>
     /// Draws <paramref name="list"/> onto <paramref name="canvas"/>, whose current matrix maps points to its
-    /// pixels. Text is drawn from step 5 on, when fonts and layout arrive (ADR 0020).
+    /// pixels. Text is drawn as the glyph outlines <paramref name="sources"/> lays it out into.
     /// </summary>
     public static void Draw(SKCanvas canvas, DisplayList list, IRenderSources sources)
     {
@@ -75,7 +75,12 @@ public static class SkiaRenderer
             case ArtOp a:
                 Pictures.Draw(canvas, sources.Art(a.Card), a.Width, a.Height, a.Fit, a.Offset, a.Scale);
                 break;
-            case TextOp:
+            case TextOp t:
+                if (sources.Text(t) is { } laid)
+                {
+                    DrawShape(canvas, new ShapeOp(Transform.Identity, 1, new PathOutline(laid.Glyphs), new SolidPaint(t.Style.Colour), null));
+                }
+
                 break;
             default:
                 throw new NotSupportedException($"No way to draw a {op.GetType().Name}.");

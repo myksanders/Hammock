@@ -52,7 +52,17 @@ public sealed record ArtOp(
 
 /// <summary>
 /// Text with its fields filled in, to be laid out in a box. Laying it out into lines and glyphs is the text
-/// layer's job (step 5, ADR 0003), so the list keeps the text and style.
+/// layer's job (ADR 0003, <c>Hammock.Text</c>), so the list keeps the text and style.
 /// </summary>
 public sealed record TextOp(Transform Transform, double Opacity, string Text, TextStyle Style, Length Width, Length Height)
     : DrawOp(Transform, Opacity);
+
+/// <summary>
+/// A text frame once laid out: its glyphs as outlines, in points from the frame's top-left, to be filled with the
+/// style's colour. Outlines draw the same on screen, in pictures and in print, and need no fonts afterwards.
+/// </summary>
+/// <param name="Glyphs">The outlines of the glyphs that fit in the frame.</param>
+/// <param name="FittedSize">The size the text was set at: the style's, or smaller when it shrank to fit.</param>
+/// <param name="Overset">Text that didn't fit, even at the smallest size allowed; it isn't drawn.</param>
+/// <param name="FontMissing">The style's font couldn't be found, so a stand-in was used. Never silent: report it.</param>
+public sealed record LaidOutText(PathGeometry Glyphs, Length FittedSize, bool Overset, bool FontMissing);
