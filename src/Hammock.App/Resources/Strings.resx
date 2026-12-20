@@ -113,6 +113,66 @@
     <value>Edit Values</value>
     <comment>Undo label: shown as "Undo Edit Values" in the Edit menu.</comment>
   </data>
+  <data name="Edit_NewTemplate" xml:space="preserve">
+    <value>New Template</value>
+  </data>
+  <data name="Edit_RenameTemplate" xml:space="preserve">
+    <value>Rename Template</value>
+  </data>
+  <data name="Edit_DeleteTemplate" xml:space="preserve">
+    <value>Delete Template</value>
+  </data>
+  <data name="Edit_UseTemplate" xml:space="preserve">
+    <value>Change Set Template</value>
+  </data>
+  <data name="Edit_AddLayer" xml:space="preserve">
+    <value>Add Layer</value>
+  </data>
+  <data name="Edit_DeleteLayers" xml:space="preserve">
+    <value>Delete Layers</value>
+  </data>
+  <data name="Edit_RenameLayer" xml:space="preserve">
+    <value>Rename Layer</value>
+  </data>
+  <data name="Edit_ShowLayer" xml:space="preserve">
+    <value>Show Layer</value>
+  </data>
+  <data name="Edit_HideLayer" xml:space="preserve">
+    <value>Hide Layer</value>
+  </data>
+  <data name="Edit_LockLayer" xml:space="preserve">
+    <value>Lock Layer</value>
+  </data>
+  <data name="Edit_UnlockLayer" xml:space="preserve">
+    <value>Unlock Layer</value>
+  </data>
+  <data name="Edit_EditLayer" xml:space="preserve">
+    <value>Edit Layer</value>
+  </data>
+  <data name="Edit_MoveLayers" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Edit_ResizeLayer" xml:space="preserve">
+    <value>Resize</value>
+  </data>
+  <data name="Edit_RotateLayers" xml:space="preserve">
+    <value>Rotate</value>
+  </data>
+  <data name="Edit_AlignLayers" xml:space="preserve">
+    <value>Align</value>
+  </data>
+  <data name="Edit_DistributeLayers" xml:space="preserve">
+    <value>Distribute</value>
+  </data>
+  <data name="Edit_ArrangeLayers" xml:space="preserve">
+    <value>Arrange</value>
+  </data>
+  <data name="Edit_Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Edit_Ungroup" xml:space="preserve">
+    <value>Ungroup</value>
+  </data>
   <data name="Edit_RestoreSnapshot" xml:space="preserve">
     <value>Restore Snapshot</value>
   </data>
