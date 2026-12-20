@@ -5,6 +5,7 @@ using Hammock.App.ViewModels;
 using Hammock.App.Views;
 using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
+using Hammock.Services.Updates;
 
 namespace Hammock.App;
 
@@ -20,9 +21,13 @@ public sealed class App : Application
             var main = new MainWindowViewModel(
                 new Dialogs(window),
                 new RecentProjects(SettingsFile("recent-projects.json")),
-                preferences: new PreferencesStore(SettingsFile("preferences.json")));
+                preferences: new PreferencesStore(SettingsFile("preferences.json")),
+                updater: new VelopackUpdater());
             window.DataContext = main;
             desktop.MainWindow = window;
+
+            // Looks for a newer Hammock in the background once the window is up; it only speaks up if it finds one.
+            window.Opened += async (_, _) => await main.CheckForUpdatesOnStartAsync();
 
             // "Hammock <project folder>" opens that project (and is what "Open with" will use).
             if (desktop.Args is [var folder])

@@ -10,6 +10,7 @@ using Hammock.Services.Csv;
 using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
 using Hammock.Services.Snapshots;
+using Hammock.Services.Updates;
 
 namespace Hammock.App.ViewModels;
 
@@ -24,7 +25,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     private readonly TimeProvider _time;
 
     /// <param name="preferences">The person's preferences; kept only in memory when not given.</param>
-    public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null, PreferencesStore? preferences = null)
+    /// <param name="updater">What updates Hammock; none (this copy can't update itself) when not given.</param>
+    public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null, PreferencesStore? preferences = null,
+        IAppUpdater? updater = null)
     {
         _dialogs = dialogs;
         _recent = recent;
@@ -35,10 +38,18 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
             OnPropertyChanged(nameof(ArtboardFilled));
             OnPropertyChanged(nameof(ArtboardBrush));
         };
+        Updates = new UpdatesViewModel(new AppUpdates(updater ?? NoUpdater.Instance, _time), PrepareRestartAsync);
         RefreshRecent();
     }
 
     public PreferencesStore Preferences { get; }
+
+    /// <summary>The update bar and Help → Check for Updates.</summary>
+    public UpdatesViewModel Updates { get; }
+
+    /// <summary>Checks for a newer Hammock if the person wants that at start (the window calls this once it shows).</summary>
+    public Task CheckForUpdatesOnStartAsync() =>
+        Preferences.Current.CheckForUpdates ? Updates.CheckOnStartAsync() : Task.CompletedTask;
 
     /// <summary>Whether the design canvas fills the card's sheet (otherwise it only outlines it).</summary>
     public bool ArtboardFilled => Preferences.Current.Artboard == ArtboardStyle.Filled;
@@ -245,6 +256,26 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         {
             await p.DisposeAsync();
         }
+    }
+
+    // Before restarting into an update: saves the open project and closes it, so nothing is lost, and has the new
+    // version open it again. Called off (null) when the project won't save; the error is already showing.
+    private async Task<RestartPlan?> PrepareRestartAsync()
+    {
+        if (Project is not { } p)
+        {
+            return new RestartPlan([]);
+        }
+
+        await p.Session.Autosaver.FlushAsync();
+        if (p.Session.Autosaver.State == SaveState.Failed)
+        {
+            return null;
+        }
+
+        var folder = p.Session.Path;
+        await CloseProjectAsync();
+        return new RestartPlan([folder]);
     }
 
     // Opens or creates a project, closing the current one first; any failure becomes a message.

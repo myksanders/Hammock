@@ -200,7 +200,7 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - **J. Tools feel like Illustrator:** the same shortcut letters (V, A, P, M, L, T, …) and pen behaviour.
 - **K. New colours start in CMYK**, since cards are printed; RGB is a switch away.
 - **L. Each merged milestone becomes a GitHub release** (0.2.0, 0.3.0, …) with a Windows zip and notes on
-  what's new and what to try.
+  what's new and what to try. Since ADR 0024 a release carries installers and update packages for every system.
 
 ## Decisions Claude will record as ADRs
 - 0016 Look and feel (step 0) ✅.
@@ -212,6 +212,7 @@ stays where the lead keeps it, outside the project, like InDesign's links.
   ADR 0010's layers.
 - 0022 Project graphics (step 6) ✅.
 - 0023 Card art links, project format 5 (step 7) ✅.
+- 0024 In-app updates with Velopack (asked for by the lead, outside the steps) ✅.
 - ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 

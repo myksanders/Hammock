@@ -48,8 +48,10 @@ public sealed class LayeringTests
         ["Hammock.Text"] = ["Avalonia", "SkiaSharp"],
         // SkiaSharp decodes PNG, JPEG and WebP; LibTiff.NET decodes TIFF (ADR 0022).
         ["Hammock.Imaging"] = ["SkiaSharp", "BitMiracle.LibTiff.NET"],
-        ["Hammock.Services"] = ["LibGit2Sharp"],
-        ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm"],
+        // Embedded git for snapshots (ADR 0015); Velopack for in-app updates (ADR 0024).
+        ["Hammock.Services"] = ["LibGit2Sharp", "Velopack"],
+        // Velopack only for the VelopackApp call that must be in Program.Main (ADR 0024).
+        ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm", "Velopack"],
     };
 
     public static TheoryData<string> ProjectNames => [.. Allowed.Keys];

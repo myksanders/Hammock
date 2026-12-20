@@ -76,5 +76,5 @@ copied; the frame is designed in Hammock; text frames are plain until Phase 3.
 ## Phase 9 — Ready for others
 - Onboarding, sample projects, documentation.
 - UI localization, translatable card fields, per-language output.
-- Installers, code signing (Windows), notarization (macOS), auto-update.
+- Code signing (Windows), notarization (macOS). (Installers and in-app updates came early, at the lead's request: ADR 0024.)
 - Role-based workspaces (Designer / Artist / Production).

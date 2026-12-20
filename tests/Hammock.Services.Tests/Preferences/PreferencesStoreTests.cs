@@ -67,6 +67,27 @@ public sealed class PreferencesStoreTests : IDisposable
     }
 
     [Fact]
+    public void Hammock_checks_for_updates_at_start_until_told_not_to()
+    {
+        var file = _temp.Sub("preferences.json");
+        var store = new PreferencesStore(file);
+        Assert.True(store.Current.CheckForUpdates);
+
+        store.Set(store.Current with { CheckForUpdates = false });
+
+        Assert.False(new PreferencesStore(file).Current.CheckForUpdates);
+    }
+
+    [Fact]
+    public void A_file_from_before_updates_still_checks_for_them()
+    {
+        var file = _temp.Sub("preferences.json");
+        File.WriteAllText(file, """{ "artboard": "filled", "artboardColour": "#112233" }""");
+
+        Assert.Equal(new UserPreferences(ArtboardStyle.Filled, "#112233", CheckForUpdates: true), new PreferencesStore(file).Current);
+    }
+
+    [Fact]
     public void A_relative_path_is_refused() =>
         Assert.Throws<ArgumentException>(() => new PreferencesStore(Path.Combine("Hammock", "preferences.json")));
 }
