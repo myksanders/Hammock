@@ -84,6 +84,11 @@ internal static class SnapshotText
             parts.Add(Strings.History_ProjectChanged);
         }
 
+        if (changes.FilesChanged)
+        {
+            parts.Add(Strings.History_FilesChanged);
+        }
+
         return string.Join(Strings.History_Separator, parts);
     }
 

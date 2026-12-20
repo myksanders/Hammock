@@ -14,7 +14,7 @@
 | Text layout | **Avalonia's text formatter** + Hammock's Text Rules (see §6, ADR 0003) | MIT | HarfBuzz shapes; existing open-source implementations supply Unicode line-breaking and bidi; Hammock writes only the card-specific parts (rules, inline symbols, fitting). |
 | Colour management | **LittleCMS 2** (native, via P/Invoke) | MIT | The standard open-source ICC engine: RGB↔CMYK conversion, soft-proofing, rendering intents. |
 | Print PDF | **Own PDF/X-4 writer** over our display list (ADR 0007) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
-| Image import | **Magick.NET** (PSD layers, TIFF, etc.), **Svg.Skia** (SVG) | Apache-2.0 / MIT | PSD layers import as images; SVG imports as editable vectors. |
+| Image import | **SkiaSharp** (PNG, JPEG, WebP), **LibTiff.NET** (TIFF), own readers for Photoshop's flattened picture and SVG (ADR 0022) | MIT / BSD | SVG imports as editable vectors. Magick.NET was rejected: its native library bundles LGPL code. |
 | Versioning | **LibGit2Sharp** (embedded libgit2) | MIT wrapper; libgit2 is GPLv2 with a linking exception, shipped unmodified (ADR 0004 amendment, ADR 0015) | Git without needing git installed or understood. |
 | Look: fonts and icons | **IBM Plex Mono**, **Chakra Petch**; **Tabler Icons** (ADR 0016) | SIL OFL 1.1 / MIT | Open fonts built into the app, so it looks the same everywhere; one consistent outline icon set. |
 | Google Sheets (later) | Google.Apis.Sheets.v4 | Apache-2.0 | Official client. |
@@ -54,7 +54,8 @@ not a code-review judgement call; `tests/Hammock.Architecture.Tests` also checks
 Persistence sits above the model because it reads and writes model types (ADR 0010 corrects the first
 draft of this diagram). Evaluation needs only the model, not persistence; the Skia backend is the
 `Hammock.Rendering` project (ADR 0018). The text engine is `Hammock.Text` (on Model and Evaluation): it lays
-text frames out into glyph outlines, so the backends draw text without fonts (ADR 0021).
+text frames out into glyph outlines, so the backends draw text without fonts (ADR 0021). Picture files are read by
+`Hammock.Imaging` (on Model and Rendering), which only the App uses (ADR 0022).
 
 ## 3. Units and coordinates
 

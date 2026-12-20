@@ -179,6 +179,7 @@ internal sealed partial class DesignView : UserControl
             case Key.L when !ctrl: model.UseToolCommand.Execute(DesignTool.Ellipse); break;
             case Key.F when !ctrl: model.UseToolCommand.Execute(DesignTool.ArtFrame); break;
             case Key.T when !ctrl: model.UseToolCommand.Execute(DesignTool.Text); break;
+            case Key.P when ctrl && shift: model.PlaceCommand.Execute(null); break;
             case Key.P when !ctrl: model.UseToolCommand.Execute(DesignTool.Pen); break;
             case Key.A when !ctrl: model.UseToolCommand.Execute(DesignTool.DirectSelect); break;
             case Key.Enter or Key.Return: model.FinishPen(); break;

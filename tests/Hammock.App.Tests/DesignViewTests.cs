@@ -556,6 +556,132 @@ public sealed class DesignViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
     }
 
+    [AvaloniaFact]
+    public async Task A_placed_picture_is_copied_in_and_drawn_once_it_has_been_read()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var picture = WritePng("Gold frame.png", 300, 150);
+        dialogs.GraphicFiles.Enqueue([picture]);
+
+        await design.PlaceCommand.ExecuteAsync(null);
+
+        var layer = Assert.IsType<ImageLayer>(Assert.Single(design.Session!.Template.Layers));
+        Assert.Equal(("Gold frame.png", "Gold frame"), (layer.Asset, layer.Name));
+        Assert.Equal(25.4, layer.Width.Millimetres, 2); // 300 pixels at the 300 per inch assumed when a file says nothing
+        Assert.Equal(12.7, layer.Height.Millimetres, 2);
+        Assert.True(File.Exists(Path.Combine(vm.Project!.Session.Path, "assets", "Gold frame.png")));
+        Assert.Equal([layer.Id], design.Session.Selection);
+
+        await Until(() => design.Sources.Asset("Gold frame.png") is not null);
+        Assert.Equal(300, design.Sources.Asset("Gold frame.png")!.Image.Width);
+        Assert.Empty(design.Sources.MissingPictures);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_picture_whose_file_is_deleted_is_marked_missing()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        dialogs.GraphicFiles.Enqueue([WritePng("icon.png", 40, 40)]);
+        await design.PlaceCommand.ExecuteAsync(null);
+        await Until(() => design.Sources.Asset("icon.png") is not null);
+
+        File.Delete(Path.Combine(vm.Project!.Session.Path, "assets", "icon.png"));
+
+        await Until(() => design.Sources.MissingPictures.Count == 1);
+        Assert.Null(design.Sources.Asset("icon.png"));
+        Assert.Equal("icon.png", design.Sources.MissingPictures[0].Picture.Asset);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_picture_saved_again_from_another_app_is_read_afresh()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        dialogs.GraphicFiles.Enqueue([WritePng("icon.png", 40, 40)]);
+        await design.PlaceCommand.ExecuteAsync(null);
+        await Until(() => design.Sources.Asset("icon.png") is not null);
+
+        File.Copy(WritePng("bigger.png", 80, 80), Path.Combine(vm.Project!.Session.Path, "assets", "icon.png"), overwrite: true);
+
+        await Until(() => design.Sources.Asset("icon.png")?.Image.Width == 80);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_placed_svg_drawing_becomes_layers_and_says_what_it_left_out()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var drawing = _temp.Sub("crest.svg");
+        File.WriteAllText(drawing, """
+            <svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="10mm" viewBox="0 0 20 10">
+              <g id="shield"><rect width="20" height="10" fill="#c00"/></g>
+              <text>Crest</text>
+            </svg>
+            """);
+        dialogs.GraphicFiles.Enqueue([drawing]);
+
+        await design.PlaceCommand.ExecuteAsync(null);
+
+        var group = Assert.IsType<GroupLayer>(Assert.Single(design.Session!.Template.Layers));
+        Assert.Equal("crest", group.Name);
+        Assert.Equal("shield", Assert.Single(group.Layers).Name);
+        Assert.False(Directory.Exists(Path.Combine(vm.Project!.Session.Path, "assets")));
+        Assert.Equal(Wording.Format(Strings.Design_LeftOut, "crest.svg", Strings.Design_LeftOut_Text), vm.Message);
+        Assert.Equal(Strings.Edit_PlaceGraphic, Strings.ResourceManager.GetString("Edit_" + vm.Project.Document.UndoLabel, Strings.Culture));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Files_that_are_not_graphics_or_cannot_be_read_are_refused()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var notes = _temp.Sub("notes.txt");
+        File.WriteAllText(notes, "words");
+        var broken = _temp.Sub("broken.png");
+        File.WriteAllText(broken, "not really a picture");
+
+        dialogs.GraphicFiles.Enqueue([notes]);
+        await design.PlaceCommand.ExecuteAsync(null);
+        Assert.Equal(Wording.Format(Strings.Design_NotAGraphic, "notes.txt"), vm.Message);
+
+        dialogs.GraphicFiles.Enqueue([broken]);
+        await design.PlaceCommand.ExecuteAsync(null);
+        Assert.Equal(Wording.Format(Strings.Design_CannotReadGraphic, "broken.png"), vm.Message);
+
+        Assert.Empty(design.Session!.Template.Layers);
+        Assert.False(Directory.Exists(Path.Combine(vm.Project!.Session.Path, "assets")));
+        await CloseAsync(window);
+    }
+
+    private string WritePng(string name, int width, int height)
+    {
+        var path = _temp.Sub(name);
+        using var bitmap = new SkiaSharp.SKBitmap(width, height);
+        bitmap.Erase(new SkiaSharp.SKColor(0xC0, 0x90, 0x30));
+        using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        File.WriteAllBytes(path, data.ToArray());
+        return path;
+    }
+
+    /// <summary>Lets the UI thread run until <paramref name="condition"/> holds: pictures are read in the background.</summary>
+    private static async Task Until(Func<bool> condition)
+    {
+        for (var i = 0; i < 250 && !condition(); i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(20);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(condition(), "Gave up waiting.");
+    }
+
     private static async Task<DesignViewModel> WithTemplateAsync(MainWindowViewModel vm, FakeDialogs dialogs)
     {
         dialogs.Prompts.Enqueue("Frame");

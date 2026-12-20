@@ -65,6 +65,7 @@ public static class EditLabels
     public const string AlignText = nameof(AlignText);
     public const string Leading = nameof(Leading);
     public const string ShrinkToFit = nameof(ShrinkToFit);
+    public const string PlaceGraphic = nameof(PlaceGraphic);
     public const string MakeClippingMask = nameof(MakeClippingMask);
     public const string ReleaseClippingMask = nameof(ReleaseClippingMask);
     public const string AddSwatch = nameof(AddSwatch);

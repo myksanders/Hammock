@@ -11,6 +11,12 @@ namespace Hammock.App.Views;
 internal sealed class Dialogs(Window main) : IDialogs
 {
     private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
+    private static readonly FilePickerFileType GraphicType = new(Resources.Strings.FileType_Graphics)
+    {
+        Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.tif", "*.tiff", "*.psd", "*.svg"],
+        MimeTypes = ["image/png", "image/jpeg", "image/webp", "image/tiff", "image/vnd.adobe.photoshop", "image/svg+xml"],
+    };
+
     private static readonly FilePickerFileType FontType = new(Resources.Strings.FileType_Fonts) { Patterns = ["*.ttf", "*.otf", "*.ttc"], MimeTypes = ["font/ttf", "font/otf", "font/collection"] };
     private readonly Stack<Window> _open = [];
 
@@ -31,6 +37,12 @@ internal sealed class Dialogs(Window main) : IDialogs
     public async Task<IReadOnlyList<string>> PickFontFilesAsync(string title)
     {
         var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = true, FileTypeFilter = [FontType] });
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
+    }
+
+    public async Task<IReadOnlyList<string>> PickGraphicFilesAsync(string title)
+    {
+        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = true, FileTypeFilter = [GraphicType] });
         return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
     }
 

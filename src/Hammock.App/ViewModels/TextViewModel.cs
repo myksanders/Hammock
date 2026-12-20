@@ -171,7 +171,7 @@ internal sealed partial class TextViewModel : ObservableObject
 
     private string? NoticeFor(TextLayer frame)
     {
-        var set = _design.CardText.Frames.FirstOrDefault(f => f.Frame.Text.Layer == frame.Id)?.Set;
+        var set = _design.Sources.Frames.FirstOrDefault(f => f.Frame.Text.Layer == frame.Id)?.Set;
         return set switch
         {
             { FontMissing: true } => Strings.Text_FontMissing,

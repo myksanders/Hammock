@@ -16,22 +16,32 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
     /// Every text frame that will be drawn, in drawing order, with where it sits on the card (from its top-left to
     /// card points). Frames in groups are included; invisible ones (opacity 0, or in an invisible group) are not.
     /// </summary>
-    public IReadOnlyList<PlacedText> Texts()
+    public IReadOnlyList<PlacedText> Texts() => [.. Placed<TextOp>().Select(p => new PlacedText(p.Op, p.Placement))];
+
+    /// <summary>
+    /// Every project picture that will be drawn, in drawing order, with where it sits on the card, on the same
+    /// terms as <see cref="Texts"/>: whoever draws the list finds these pictures ahead of time.
+    /// </summary>
+    public IReadOnlyList<PlacedPicture> Pictures() => [.. Placed<ImageOp>().Select(p => new PlacedPicture(p.Op, p.Placement))];
+
+    private List<(T Op, Affine Placement)> Placed<T>()
+        where T : DrawOp
     {
-        var found = new List<PlacedText>();
+        var found = new List<(T, Affine)>();
         Collect(Ops, Affine.Identity, found);
         return found;
     }
 
-    private static void Collect(IEnumerable<DrawOp> ops, Affine parent, List<PlacedText> found)
+    private static void Collect<T>(IEnumerable<DrawOp> ops, Affine parent, List<(T, Affine)> found)
+        where T : DrawOp
     {
         foreach (var op in ops.Where(o => o.Opacity > 0))
         {
             var placement = Affine.Of(op.Transform).Then(parent);
             switch (op)
             {
-                case TextOp text:
-                    found.Add(new PlacedText(text, placement));
+                case T wanted:
+                    found.Add((wanted, placement));
                     break;
                 case GroupOp group:
                     Collect(group.Children, placement, found);
@@ -43,6 +53,9 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
 
 /// <summary>A text frame on a card and the transform from its own top-left to card points.</summary>
 public sealed record PlacedText(TextOp Text, Affine Placement);
+
+/// <summary>A project picture on a card and the transform from its box's top-left to card points.</summary>
+public sealed record PlacedPicture(ImageOp Picture, Affine Placement);
 
 /// <summary>
 /// One drawing step. <see cref="Transform"/> places it in its parent's space: move to (X, Y), then rotate

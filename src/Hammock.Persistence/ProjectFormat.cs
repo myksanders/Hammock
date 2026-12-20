@@ -36,6 +36,40 @@ public static class ProjectFormat
     /// <summary>The kinds of font file <see cref="FontsFolder"/> may hold, lower case.</summary>
     public static IReadOnlyList<string> FontFileExtensions { get; } = [".ttf", ".otf", ".ttc"];
 
+    /// <summary>
+    /// The project's own graphics (frame pieces, icons, textures), copied in when placed. Templates name them by
+    /// their path in this folder (decision H: kept in snapshots; card art is linked from outside instead).
+    /// </summary>
+    public const string AssetsFolder = "assets";
+
+    /// <summary>
+    /// The kinds of picture <see cref="AssetsFolder"/> holds, lower case. SVG drawings aren't among them: placing
+    /// one turns it into editable layers instead.
+    /// </summary>
+    public static IReadOnlyList<string> AssetFileExtensions { get; } = [".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".psd"];
+
+    /// <summary>
+    /// The folders of files the lead brings into the project, kept in snapshots byte for byte beside the model's
+    /// files and written back when one is restored.
+    /// </summary>
+    public static IReadOnlyList<string> OwnFileFolders { get; } = [AssetsFolder, FontsFolder];
+
+    /// <summary>
+    /// Whether a path (forward slashes, relative to the project folder) is one of the lead's own files: anywhere in
+    /// <see cref="OwnFileFolders"/>, except a file still being written (".partial") or hidden by the system.
+    /// </summary>
+    public static bool IsOwnFile(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var name = path[(path.LastIndexOf('/') + 1)..];
+        return OwnFileFolders.Any(folder => path.StartsWith(folder + "/", StringComparison.Ordinal))
+            && name.Length > 0
+            && !name.StartsWith('.')
+            && !name.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(name, "Thumbs.db", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(name, "desktop.ini", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>The .gitignore every project folder gets: Hammock's working files are never part of a snapshot.</summary>
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 

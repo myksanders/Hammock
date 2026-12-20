@@ -77,6 +77,8 @@ ICONS = {
     "Icon.Settings": "settings",
     "Icon.Swatches": "color-swatch",
     "Icon.NoPaint": "square-x",
+    # Graphics (Phase 2, step 6)
+    "Icon.Place": "photo-plus",
 }
 
 SVG = "{http://www.w3.org/2000/svg}"

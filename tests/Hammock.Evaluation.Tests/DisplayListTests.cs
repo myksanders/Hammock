@@ -49,4 +49,17 @@ public sealed class DisplayListTests
 
         Assert.Empty(list.Texts());
     }
+
+    [Fact]
+    public void Pictures_are_found_with_where_they_sit_on_the_card()
+    {
+        var frame = new ImageOp(At(0, 0), 1, "frame.png", Length.Point(180), Length.Point(252), ImageFit.Fit);
+        var icon = new ImageOp(At(5, 5), 1, "icon.png", Length.Point(10), Length.Point(10), ImageFit.Fit);
+        var list = Card(frame, Text("Title", At(0, 0)), new GroupOp(At(20, 30), 1, [icon]), new GroupOp(Transform.Identity, 0, [icon]));
+
+        var pictures = list.Pictures();
+
+        Assert.Equal([frame, icon], pictures.Select(p => p.Picture));
+        Assert.Equal(new PointD(25, 35), pictures[1].Placement.Apply(new PointD(0, 0)));
+    }
 }

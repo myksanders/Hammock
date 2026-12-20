@@ -4,6 +4,9 @@
     <RootNamespace>Hammock.Services</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.Services.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="LibGit2Sharp" />
   </ItemGroup>
   <ItemGroup>

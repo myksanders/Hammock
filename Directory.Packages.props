@@ -24,6 +24,8 @@
     <PackageVersion Include="HarfBuzzSharp" Version="8.3.1.5" />
     <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.5" />
     <PackageVersion Include="Svg.Skia" Version="5.1.1" />
+    <!-- TIFF pictures for project graphics: a managed port of LibTIFF, BSD licence (ADR 0022). -->
+    <PackageVersion Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
     <!-- 3.2.x: Avalonia.Headless.XUnit 12.2 is built against xunit.v3 3.2 and breaks with 4.x. -->
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
     <!-- A clock that tests can move by hand (MIT, dotnet/extensions). -->
