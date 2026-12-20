@@ -131,7 +131,7 @@ jobs:
         shell: bash
         run: |
           dotnet publish src/Hammock.App --configuration Release --runtime ${{ matrix.rid }} --self-contained \
-            --output publish/Hammock -p:Version=0.0.0-ci.${{ github.run_number }}
+            --output publish/Hammock -p:Version=0.0.1-ci.${{ github.run_number }}
 
       - name: Install Velopack's packaging tool
         shell: bash
@@ -142,7 +142,7 @@ jobs:
       - name: Make the installer and update packages
         shell: bash
         run: |
-          vpk -x pack --packId Hammock --packVersion 0.0.0-ci.${{ github.run_number }} --packDir publish/Hammock \
+          vpk -x pack --packId Hammock --packVersion 0.0.1-ci.${{ github.run_number }} --packDir publish/Hammock \
             --mainExe ${{ matrix.exe }} --packTitle Hammock --packAuthors Hammock --channel ${{ matrix.channel }} \
             --runtime ${{ matrix.rid }} --outputDir Releases
           ls -la Releases

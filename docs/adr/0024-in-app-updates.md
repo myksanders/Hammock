@@ -65,6 +65,7 @@ Only stable releases are offered; a release marked pre-release on GitHub is skip
 - Asking GitHub for releases uses its public, unauthenticated API, limited to 60 requests an hour per network
   address. One check per start is far below that; a failed check is silent at start.
 - Velopack's own programs (the installer and `Update`) are written in Rust and packed into each release by `vpk`.
-  They are MIT, like the library; the open-source libraries they are built from are permissive (MIT, Apache-2.0,
-  BSD, zlib and similar). `licenses/velopack.txt` ships with the app.
+  They are MIT, like the library. The Rust libraries in Velopack's lock file at that version were checked: all
+  are permissive or offer a permissive choice (MIT, Apache-2.0, BSD, ISC, zlib, Unicode, CDLA-Permissive for the
+  bundled list of root certificates); the one exception, cbindgen (MPL-2.0), is a build tool that isn't shipped. `licenses/velopack.txt` ships with the app.
 - The vpk version in the workflows and the Velopack package version must move together.
