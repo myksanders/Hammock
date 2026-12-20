@@ -52,9 +52,13 @@ internal sealed partial class UpdatesViewModel : ObservableObject
     [ObservableProperty]
     private int _progress;
 
-    /// <summary>Whether the bar can be put aside ("Later" or close).</summary>
+    /// <summary>Whether the bar can be put aside (its close button; "Later" when an update is offered).</summary>
     [ObservableProperty]
     private bool _canDismiss;
+
+    /// <summary>Whether the close button shows: whenever the bar can be put aside and "Later" isn't there.</summary>
+    [ObservableProperty]
+    private bool _showsClose;
 
     /// <summary>The check Hammock makes by itself when it starts.</summary>
     public Task CheckOnStartAsync() => _updates.CanUpdate ? _updates.CheckAsync() : Task.CompletedTask;
@@ -139,6 +143,7 @@ internal sealed partial class UpdatesViewModel : ObservableObject
         IsDownloading = state == UpdateState.Downloading;
         Progress = _updates.Progress;
         CanDismiss = state is not (UpdateState.Checking or UpdateState.Downloading) && !_restarting;
+        ShowsClose = CanDismiss && !CanInstall;
     }
 }
 
