@@ -38,7 +38,9 @@ push, and on Windows installs Hammock with the Setup file and checks that the in
   releases, so no sign-in or token is built in), `NoUpdater` the one for copies that can't update.
 - `AppUpdates` is the steps the window shows: unavailable, checking, up to date, available, downloading, ready,
   or failed. It never throws: a failed check or download is a state, and a check gives up after a minute.
-- `Program.Main` lets Velopack act first (`VelopackUpdater.RunInstallerHooks`), as Velopack requires.
+- `Program.Main` lets Velopack act first (`VelopackApp.Build().Run()`), as Velopack requires. This one call is in
+  the App layer itself because `vpk` checks that the app's own entry point makes it; the architecture tests allow
+  the App project Velopack for it.
 
 **What the person sees.**
 - When Hammock starts it checks quietly (a preference, on by default, in Edit → Preferences). Only a newer

@@ -22,13 +22,6 @@ public sealed class VelopackUpdater : IAppUpdater
     /// <summary>An updater reading another feed, such as a folder of packages (<c>SimpleFileSource</c>).</summary>
     public VelopackUpdater(IUpdateSource source) => _manager = new UpdateManager(source);
 
-    /// <summary>
-    /// Lets Velopack do its part when the installer or an update starts Hammock (shortcuts on install, clean-up on
-    /// uninstall, applying an update downloaded last time). Must run first thing in <c>Main</c>; it may quit the
-    /// process when Hammock was only started to do one of those jobs. Does nothing for a copy that wasn't installed.
-    /// </summary>
-    public static void RunInstallerHooks(string[] arguments) => VelopackApp.Build().SetArgs(arguments).Run();
-
     public bool CanUpdate => _manager.IsInstalled;
 
     public string? CurrentVersion => _manager.CurrentVersion?.ToString();

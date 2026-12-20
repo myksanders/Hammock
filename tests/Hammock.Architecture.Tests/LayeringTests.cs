@@ -50,7 +50,8 @@ public sealed class LayeringTests
         ["Hammock.Imaging"] = ["SkiaSharp", "BitMiracle.LibTiff.NET"],
         // Embedded git for snapshots (ADR 0015); Velopack for in-app updates (ADR 0024).
         ["Hammock.Services"] = ["LibGit2Sharp", "Velopack"],
-        ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm"],
+        // Velopack only for the VelopackApp call that must be in Program.Main (ADR 0024).
+        ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm", "Velopack"],
     };
 
     public static TheoryData<string> ProjectNames => [.. Allowed.Keys];
