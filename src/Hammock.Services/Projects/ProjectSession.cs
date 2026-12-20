@@ -21,6 +21,7 @@ public sealed class ProjectSession : IAsyncDisposable
         Swatches = new SwatchCommands(Document);
         Autosaver = new Autosaver(Document, folder, time);
         Snapshots = new ProjectSnapshots(folder.Path, time);
+        Fonts = new ProjectFonts(folder.Path);
     }
 
     internal ProjectFolder Folder { get; }
@@ -40,6 +41,9 @@ public sealed class ProjectSession : IAsyncDisposable
     public Autosaver Autosaver { get; }
 
     public ProjectSnapshots Snapshots { get; }
+
+    /// <summary>The project's own font files.</summary>
+    public ProjectFonts Fonts { get; }
 
     /// <summary>Opens a project folder. Throws <see cref="ProjectOpenException"/> with the reason if it can't.</summary>
     public static ProjectSession Open(string path, TimeProvider? time = null)

@@ -21,6 +21,7 @@
     <ProjectReference Include="../Hammock.Services/Hammock.Services.csproj" />
     <ProjectReference Include="../Hammock.Evaluation/Hammock.Evaluation.csproj" />
     <ProjectReference Include="../Hammock.Rendering/Hammock.Rendering.csproj" />
+    <ProjectReference Include="../Hammock.Text/Hammock.Text.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Every user-visible string lives here, so the app can be translated (vision §5.13). -->

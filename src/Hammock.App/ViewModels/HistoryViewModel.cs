@@ -12,7 +12,7 @@ internal sealed record SnapshotItem(Snapshot Snapshot)
 {
     public string Message => Snapshot.Message;
 
-    public string When => Snapshot.When.ToLocalTime().ToString("g", Text.Culture);
+    public string When => Snapshot.When.ToLocalTime().ToString("g", Wording.Culture);
 
     public string Changes => SnapshotText.Describe(Snapshot.Changes);
 }
@@ -55,7 +55,7 @@ internal sealed partial class HistoryViewModel(ProjectSession session, IDialogs 
         }
         catch (SnapshotException e)
         {
-            showError(Text.Format(Strings.Error_HistoryFailed, e.Message));
+            showError(Wording.Format(Strings.Error_HistoryFailed, e.Message));
             return false;
         }
     }
@@ -68,7 +68,7 @@ internal sealed partial class HistoryViewModel(ProjectSession session, IDialogs 
             return;
         }
 
-        var answer = await dialogs.ChooseAsync(Strings.History_ConfirmTitle, Text.Format(Strings.History_ConfirmMessage, item.Message),
+        var answer = await dialogs.ChooseAsync(Strings.History_ConfirmTitle, Wording.Format(Strings.History_ConfirmMessage, item.Message),
             [new(Strings.History_ConfirmButton, IsDefault: true), new(Strings.Button_Cancel)]);
         if (answer != 0)
         {
@@ -77,12 +77,12 @@ internal sealed partial class HistoryViewModel(ProjectSession session, IDialogs 
 
         try
         {
-            await session.RestoreSnapshotAsync(item.Snapshot.Id, Text.Format(Strings.Snapshot_BeforeRestore, item.Message));
+            await session.RestoreSnapshotAsync(item.Snapshot.Id, Wording.Format(Strings.Snapshot_BeforeRestore, item.Message));
             Restored?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception e) when (e is SnapshotException or ProjectOpenException or KeyNotFoundException or Model.Editing.InvalidEditException)
         {
-            showError(Text.Format(Strings.Error_RestoreFailed, e.Message));
+            showError(Wording.Format(Strings.Error_RestoreFailed, e.Message));
         }
     }
 }

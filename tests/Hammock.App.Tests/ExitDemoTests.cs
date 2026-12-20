@@ -12,7 +12,6 @@ using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
 
 namespace Hammock.App.Tests;
-
 /// <summary>
 /// The Phase 1 exit demo (docs/plans/phase-1.md, "What done looks like"), on an invented sheet with the same
 /// quirks as the lead's: driven through the app's own screens and commands, as the lead would use them.
@@ -42,7 +41,7 @@ public sealed class ExitDemoTests : IDisposable
             Assert.Equal(FieldType.MultiChoice, import.Columns.Single(c => c.Header == "Keywords").NewType);
             import.Columns.Single(c => c.Header == "DeckName").NewType = FieldType.Text; // overridden, made a choice in step 4
             import.Rows.Single(r => r.Preview.StartsWith("TEST ROW", StringComparison.Ordinal)).Include = false;
-            Assert.StartsWith(Text.Format("{0}", 8), import.Summary, StringComparison.Ordinal);
+            Assert.StartsWith(Wording.Format("{0}", 8), import.Summary, StringComparison.Ordinal);
         });
         var p = vm.Project!;
         Assert.Equal(8, p.Grid.Rows.Count); // blank row skipped, test row left out
@@ -58,7 +57,7 @@ public sealed class ExitDemoTests : IDisposable
         Editor<TextEditor>(p, "Art").Text = "200";
         p.Grid.Filter = "";
         Assert.Equal(["200", "200", "200"], Rows(p).Where(r => Cell(p, r, "DeckName") == "Blue").Select(r => Cell(p, r, "Art")));
-        Assert.Equal(Text.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.EditValues)), vm.UndoText);
+        Assert.Equal(Wording.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.EditValues)), vm.UndoText);
 
         // 3. Edit one card in the detail form; undo and redo anything, including the import.
         p.Grid.Select([Card(p, "Troll")]);
@@ -71,9 +70,9 @@ public sealed class ExitDemoTests : IDisposable
         // 4. Add, rename and reorder fields; turn the text field DeckName into a choice field.
         var fields = new FieldsEditorViewModel(p.Session.Commands, _dialogs, vm.ShowError);
         _dialogs.Prompts.Enqueue("Rarity");
-        _dialogs.Choices.Enqueue(Text.AllTypes.ToList().IndexOf(FieldType.Text));
+        _dialogs.Choices.Enqueue(Wording.AllTypes.ToList().IndexOf(FieldType.Text));
         await fields.AddFieldCommand.ExecuteAsync(null);
-        _dialogs.Choices.Enqueue(Text.AllTypes.Where(t => t != FieldType.Text).ToList().IndexOf(FieldType.Choice));
+        _dialogs.Choices.Enqueue(Wording.AllTypes.Where(t => t != FieldType.Text).ToList().IndexOf(FieldType.Choice));
         _dialogs.Choices.Enqueue(0); // apply
         fields.Selected = fields.Fields.Single(f => f.Name == "DeckName");
         await fields.ChangeTypeCommand.ExecuteAsync(null);
@@ -151,7 +150,7 @@ public sealed class ExitDemoTests : IDisposable
 
     private static CardId Card(ProjectViewModel p, string name) => Rows(p).Single(r => Cell(p, r, "Card Name") == name);
 
-    private static string Cell(ProjectViewModel p, CardId card, string field) => Text.Of(p.Document.Current.Cards[card].Get(Field(p, field).Id));
+    private static string Cell(ProjectViewModel p, CardId card, string field) => Wording.Of(p.Document.Current.Cards[card].Get(Field(p, field).Id));
 
     private static string Cell(ProjectViewModel p, string card, string field) => Cell(p, Card(p, card), field);
 

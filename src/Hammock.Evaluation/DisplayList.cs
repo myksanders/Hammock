@@ -10,7 +10,39 @@ namespace Hammock.Evaluation;
 /// drawing that far past each trim edge. <see cref="Ops"/> are in drawing order, first at the bottom.
 /// Lists compare by content, so an unchanged card gives an equal list.
 /// </summary>
-public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<DrawOp> Ops);
+public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<DrawOp> Ops)
+{
+    /// <summary>
+    /// Every text frame that will be drawn, in drawing order, with where it sits on the card (from its top-left to
+    /// card points). Frames in groups are included; invisible ones (opacity 0, or in an invisible group) are not.
+    /// </summary>
+    public IReadOnlyList<PlacedText> Texts()
+    {
+        var found = new List<PlacedText>();
+        Collect(Ops, Affine.Identity, found);
+        return found;
+    }
+
+    private static void Collect(IEnumerable<DrawOp> ops, Affine parent, List<PlacedText> found)
+    {
+        foreach (var op in ops.Where(o => o.Opacity > 0))
+        {
+            var placement = Affine.Of(op.Transform).Then(parent);
+            switch (op)
+            {
+                case TextOp text:
+                    found.Add(new PlacedText(text, placement));
+                    break;
+                case GroupOp group:
+                    Collect(group.Children, placement, found);
+                    break;
+            }
+        }
+    }
+}
+
+/// <summary>A text frame on a card and the transform from its own top-left to card points.</summary>
+public sealed record PlacedText(TextOp Text, Affine Placement);
 
 /// <summary>
 /// One drawing step. <see cref="Transform"/> places it in its parent's space: move to (X, Y), then rotate

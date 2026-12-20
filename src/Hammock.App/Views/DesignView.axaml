@@ -162,7 +162,7 @@
             </Button>
           </StackPanel>
         </Border>
-        <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" Label="{Binding TemplateLabel}"
+        <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" CardText="{Binding CardText}" Label="{Binding TemplateLabel}"
                       Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
                       AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
                       LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True"

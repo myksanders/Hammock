@@ -35,7 +35,7 @@ internal sealed partial class ImportViewModel : ObservableObject
         _table = table;
         _document = document;
         var p = document.Current;
-        var options = ImportPlan.Suggest(p, table, targetSet, Strings.Import_UnnamedColumn, Text.Culture, Text.YesNo);
+        var options = ImportPlan.Suggest(p, table, targetSet, Strings.Import_UnnamedColumn, Wording.Culture, Wording.YesNo);
         Sets = [.. p.Sets.Select(s => new SetChoice(s.Id, s.Name))];
         _targetSet = Sets.First(s => s.Id == targetSet);
         List<ImportTarget> targets =
@@ -43,7 +43,7 @@ internal sealed partial class ImportViewModel : ObservableObject
             new(Strings.Import_TargetIgnore, ColumnTarget.Ignore),
             new(Strings.Import_TargetNew, ColumnTarget.NewField),
             new(Strings.Import_TargetId, ColumnTarget.HammockId),
-            .. p.Schema.Fields.Select(f => new ImportTarget(Text.Format(Strings.Import_TargetField, f.Name), ColumnTarget.Field, f.Id)),
+            .. p.Schema.Fields.Select(f => new ImportTarget(Wording.Format(Strings.Import_TargetField, f.Name), ColumnTarget.Field, f.Id)),
         ];
         foreach (var m in options.Columns)
         {
@@ -76,7 +76,7 @@ internal sealed partial class ImportViewModel : ObservableObject
 
     public IReadOnlyList<MatchChoice> MatchChoices { get; }
 
-    public static IReadOnlyList<FieldType> Types => Text.AllTypes;
+    public static IReadOnlyList<FieldType> Types => Wording.AllTypes;
 
     [ObservableProperty]
     private SetChoice _targetSet;
@@ -137,17 +137,17 @@ internal sealed partial class ImportViewModel : ObservableObject
             RemoveMissing = RemoveMissing,
             SkippedRows = [.. Rows.Where(r => !r.Include).Select(r => r.Row)],
         };
-        var plan = ImportPlan.Create(_document.Current, _table, options, Text.Culture, Text.YesNo);
+        var plan = ImportPlan.Create(_document.Current, _table, options, Wording.Culture, Wording.YesNo);
         if (MergeLookAlikes && !plan.Suggestions.IsEmpty)
         {
-            plan = ImportPlan.Create(_document.Current, _table, options with { Merges = plan.Suggestions }, Text.Culture, Text.YesNo);
+            plan = ImportPlan.Create(_document.Current, _table, options with { Merges = plan.Suggestions }, Wording.Culture, Wording.YesNo);
         }
 
         Plan = plan;
         CanImport = plan.CanApply;
         Summary = plan.CanApply
-            ? Text.Format(Strings.Import_Summary, plan.NewCount, plan.ChangedCount, plan.UnchangedCount, plan.SkippedCount, plan.RemovedCount)
-            : string.Join("\n", plan.Problems.Select(p => Text.Format(Strings.Import_Problem, ProblemText(p.Problem), p.Column is { } c ? Columns[c].Header : "")));
+            ? Wording.Format(Strings.Import_Summary, plan.NewCount, plan.ChangedCount, plan.UnchangedCount, plan.SkippedCount, plan.RemovedCount)
+            : string.Join("\n", plan.Problems.Select(p => Wording.Format(Strings.Import_Problem, ProblemText(p.Problem), p.Column is { } c ? Columns[c].Header : "")));
         var warnings = new List<string>();
         if (ReadAsLatin1)
         {
@@ -156,21 +156,21 @@ internal sealed partial class ImportViewModel : ObservableObject
 
         if (plan.NamelessRows.Length > 0)
         {
-            warnings.Add(Text.Format(Strings.Import_WarnNameless, plan.NamelessRows.Length, string.Join(", ", plan.NamelessRows.Select(r => r + 1))));
+            warnings.Add(Wording.Format(Strings.Import_WarnNameless, plan.NamelessRows.Length, string.Join(", ", plan.NamelessRows.Select(r => r + 1))));
         }
 
         if (plan.Notes.Length > 0)
         {
-            warnings.Add(Text.Format(Strings.Import_WarnNotes, plan.Notes.Count(n => !n.Lost), plan.Notes.Count(n => n.Lost)));
+            warnings.Add(Wording.Format(Strings.Import_WarnNotes, plan.Notes.Count(n => !n.Lost), plan.Notes.Count(n => n.Lost)));
         }
 
         if (!RemoveMissing && plan.Missing.Length > 0)
         {
-            warnings.Add(Text.Format(Strings.Import_WarnMissing, plan.Missing.Length));
+            warnings.Add(Wording.Format(Strings.Import_WarnMissing, plan.Missing.Length));
         }
 
         var merged = MergeLookAlikes ? Plan.Options.Merges : plan.Suggestions;
-        warnings.AddRange(merged.SelectMany(kv => kv.Value.Select(m => Text.Format(MergeLookAlikes ? Strings.Import_Merged : Strings.Import_LookAlike,
+        warnings.AddRange(merged.SelectMany(kv => kv.Value.Select(m => Wording.Format(MergeLookAlikes ? Strings.Import_Merged : Strings.Import_LookAlike,
             Columns[kv.Key].Header, string.Join(", ", m.From.Select(f => $"\"{f}\"")), m.Into))));
         Warnings = string.Join("\n", warnings);
         foreach (var row in Rows)
@@ -222,7 +222,7 @@ internal sealed partial class ImportColumn : ObservableObject
     {
         _import = import;
         Index = mapping.Column;
-        Header = header.Trim().Length > 0 ? header.Trim() : Text.Format(Strings.Import_UnnamedColumn, mapping.Column + 1);
+        Header = header.Trim().Length > 0 ? header.Trim() : Wording.Format(Strings.Import_UnnamedColumn, mapping.Column + 1);
         Sample = sample;
         Targets = targets;
         _target = targets.First(t => t.Kind == mapping.Target && t.Field == mapping.Field);
@@ -264,7 +264,7 @@ internal sealed partial class ImportRow(ImportViewModel import, int row, string 
 {
     public int Row { get; } = row;
 
-    public string Number => (Row + 1).ToString(Text.Culture);
+    public string Number => (Row + 1).ToString(Wording.Culture);
 
     public string Preview { get; } = preview;
 

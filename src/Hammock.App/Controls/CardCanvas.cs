@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Hammock.App.Typesetting;
 using Hammock.Evaluation;
 using Hammock.Rendering;
 using Hammock.Services.Design;
@@ -25,6 +26,9 @@ public sealed class CardCanvas : Control
 
     public static readonly StyledProperty<DisplayList?> DrawingProperty =
         AvaloniaProperty.Register<CardCanvas, DisplayList?>(nameof(Drawing));
+
+    public static readonly StyledProperty<CardText?> CardTextProperty =
+        AvaloniaProperty.Register<CardCanvas, CardText?>(nameof(CardText));
 
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<CardCanvas, string?>(nameof(Label));
@@ -61,7 +65,7 @@ public sealed class CardCanvas : Control
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, CardTextProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -77,6 +81,13 @@ public sealed class CardCanvas : Control
     {
         get => GetValue(DrawingProperty);
         set => SetValue(DrawingProperty, value);
+    }
+
+    /// <summary>The card's text, laid out ahead of drawing (text is set on the UI thread, drawn on the render thread).</summary>
+    public CardText? CardText
+    {
+        get => GetValue(CardTextProperty);
+        set => SetValue(CardTextProperty, value);
     }
 
     /// <summary>The artboard's name, shown above it.</summary>
@@ -208,7 +219,7 @@ public sealed class CardCanvas : Control
         SKColor? paper = ArtboardFilled && Artboard is ISolidColorBrush solid
             ? new SKColor(solid.Color.R, solid.Color.G, solid.Color.B, solid.Color.A)
             : null;
-        context.Custom(new DrawCard(area, drawing, _zoom, _pan, paper));
+        context.Custom(new DrawCard(area, drawing, CardText ?? CardText.None, _zoom, _pan, paper));
         DrawGuides(context, drawing);
         if (Label is { } label)
         {
@@ -557,7 +568,7 @@ public sealed class CardCanvas : Control
     });
 
     /// <summary>Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one.</summary>
-    private sealed class DrawCard(Rect bounds, DisplayList drawing, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation
+    private sealed class DrawCard(Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
 
@@ -590,7 +601,7 @@ public sealed class CardCanvas : Control
                 canvas.Clear(colour);
             }
 
-            SkiaRenderer.Draw(canvas, drawing, NoSources.Instance);
+            SkiaRenderer.Draw(canvas, drawing, sources);
             canvas.RestoreToCount(saved);
         }
     }

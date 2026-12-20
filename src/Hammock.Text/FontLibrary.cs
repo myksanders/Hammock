@@ -10,9 +10,6 @@ namespace Hammock.Text;
 /// </summary>
 public sealed class FontLibrary : IDisposable
 {
-    /// <summary>The kinds of font file a project's <c>fonts/</c> folder may hold.</summary>
-    public static IReadOnlyList<string> FileExtensions { get; } = [".ttf", ".otf", ".ttc"];
-
     private static int _loaded;
     private readonly ProjectFonts? _project;
     private bool _disposed;
@@ -41,12 +38,6 @@ public sealed class FontLibrary : IDisposable
 
     /// <summary>A library of installed fonts only.</summary>
     public static FontLibrary Installed { get; } = new([]);
-
-    /// <summary>The font files in <paramref name="folder"/> (a project's <c>fonts/</c>), none when it doesn't exist.</summary>
-    public static FontLibrary FromFolder(string folder) =>
-        new(Directory.Exists(folder)
-            ? Directory.EnumerateFiles(folder).Where(f => FileExtensions.Contains(Path.GetExtension(f).ToLowerInvariant())).Order(StringComparer.Ordinal)
-            : []);
 
     /// <summary>Project font files that aren't fonts Hammock can read.</summary>
     public IReadOnlyList<string> UnreadableFiles { get; }

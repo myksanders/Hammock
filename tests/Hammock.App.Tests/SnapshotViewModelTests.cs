@@ -8,7 +8,6 @@ using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
 
 namespace Hammock.App.Tests;
-
 public sealed class SnapshotViewModelTests : IAsyncLifetime
 {
     private readonly TempFolder _temp = new();
@@ -90,7 +89,7 @@ public sealed class SnapshotViewModelTests : IAsyncLifetime
         _dialogs.History = async history =>
         {
             Assert.Equal(["Two", "One"], history.Items.Select(i => i.Message));
-            Assert.Equal(Text.Format(Strings.History_CardsEdited, Strings.Count_OneCard), history.Items[0].Changes);
+            Assert.Equal(Wording.Format(Strings.History_CardsEdited, Strings.Count_OneCard), history.Items[0].Changes);
             history.Selected = history.Items[1];
             await history.RestoreCommand.ExecuteAsync(null);
         };
@@ -98,8 +97,8 @@ public sealed class SnapshotViewModelTests : IAsyncLifetime
         await _vm.ShowHistoryCommand.ExecuteAsync(null);
 
         Assert.Equal("Card 0", Project.Grid.Rows[0][name]);
-        Assert.Equal(Text.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.RestoreSnapshot)), _vm.UndoText);
-        Assert.Equal(Text.Format(Strings.Snapshot_BeforeRestore, "One"), Project.Session.Snapshots.List()[0].Message);
+        Assert.Equal(Wording.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.RestoreSnapshot)), _vm.UndoText);
+        Assert.Equal(Wording.Format(Strings.Snapshot_BeforeRestore, "One"), Project.Session.Snapshots.List()[0].Message);
         _vm.UndoCommand.Execute(null);
         Assert.Equal("Troll", Project.Grid.Rows[0][name]);
     }
@@ -135,5 +134,5 @@ public sealed class SnapshotViewModelTests : IAsyncLifetime
 
     [AvaloniaFact]
     public void One_card_is_counted_as_one_card() =>
-        Assert.Equal([Strings.Count_OneCard, Text.Format(Strings.Grid_Count, 3)], [Text.Cards(1), Text.Cards(3)]);
+        Assert.Equal([Strings.Count_OneCard, Wording.Format(Strings.Grid_Count, 3)], [Wording.Cards(1), Wording.Cards(3)]);
 }

@@ -36,7 +36,7 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
     public void Refresh()
     {
         var rows = Current.Swatches
-            .Select(s => new SwatchRow(s.Id, s.Name, ColourBrushes.For(s.Colour, Current), ColourText.Format(s.Colour, Current, Text.Culture)))
+            .Select(s => new SwatchRow(s.Id, s.Name, ColourBrushes.For(s.Colour, Current), ColourText.Format(s.Colour, Current, Wording.Culture)))
             .ToList();
         if (!rows.Select(r => (r.Id, r.Name, r.Text)).SequenceEqual(Swatches.Select(r => (r.Id, r.Name, r.Text))))
         {
@@ -108,8 +108,8 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
     {
         var space = Current.FindSwatch(row.Id)?.Colour is RgbColour rgb ? rgb.Space : RgbSpace.Srgb;
         var text = await dialogs.PromptAsync(Strings.Swatch_ColourTitle, Strings.Swatch_ColourLabel, row.Text, t =>
-            ColourText.TryParse(t, Current, Text.Culture, space, out var c) && c is not SwatchColour ? null : Strings.Swatch_ColourInvalid);
-        if (text is not null && ColourText.TryParse(text, Current, Text.Culture, space, out var colour))
+            ColourText.TryParse(t, Current, Wording.Culture, space, out var c) && c is not SwatchColour ? null : Strings.Swatch_ColourInvalid);
+        if (text is not null && ColourText.TryParse(text, Current, Wording.Culture, space, out var colour))
         {
             design.Owner.Try(() => Commands.Recolour(row.Id, colour));
         }

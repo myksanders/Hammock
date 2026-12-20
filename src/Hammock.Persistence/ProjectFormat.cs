@@ -27,6 +27,15 @@ public static class ProjectFormat
     public const string WorkFolder = ".hammock";
     public const string GitIgnoreFile = ".gitignore";
 
+    /// <summary>
+    /// The project's own font files, which text frames use ahead of installed fonts. They are files the lead adds,
+    /// not model files: nothing in the format refers to them by path, only by family name.
+    /// </summary>
+    public const string FontsFolder = "fonts";
+
+    /// <summary>The kinds of font file <see cref="FontsFolder"/> may hold, lower case.</summary>
+    public static IReadOnlyList<string> FontFileExtensions { get; } = [".ttf", ".otf", ".ttc"];
+
     /// <summary>The .gitignore every project folder gets: Hammock's working files are never part of a snapshot.</summary>
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 

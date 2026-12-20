@@ -12,7 +12,7 @@ internal static class Fonts
 
     public static string Folder => Path.Combine(AppContext.BaseDirectory, "Fonts");
 
-    public static FontLibrary Library() => FontLibrary.FromFolder(Folder);
+    public static FontLibrary Library() => new(Directory.GetFiles(Folder, "*.ttf").Order(StringComparer.Ordinal));
 
     public static Length Pt(double points) => Length.From(points, LengthUnit.Point);
 

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hammock.App.Resources;
+using Hammock.App.Typesetting;
 using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Conversion;
@@ -51,7 +52,7 @@ internal sealed partial class LayerRow(DesignViewModel owner, LayerId id, string
 /// The Design mode: the project's templates, the open template's layers, the canvas session (selection and
 /// tools), the selected layer's properties in millimetres (decision I), and the card it is previewed with.
 /// </summary>
-internal sealed partial class DesignViewModel : ObservableObject
+internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 {
     private readonly ProjectViewModel _project;
     private readonly IDialogs _dialogs;
@@ -63,6 +64,7 @@ internal sealed partial class DesignViewModel : ObservableObject
         _dialogs = dialogs;
         Appearance = new AppearanceViewModel(this);
         Swatches = new SwatchesViewModel(this, dialogs);
+        _project.Typesetter.Changed += OnFontsChanged;
         Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup);
         Refresh();
     }
@@ -115,6 +117,10 @@ internal sealed partial class DesignViewModel : ObservableObject
 
     [ObservableProperty]
     private DisplayList? _drawing;
+
+    /// <summary>The preview card's text, laid out: what the canvas draws text frames with.</summary>
+    [ObservableProperty]
+    private CardText _cardText = CardText.None;
 
     [ObservableProperty]
     private string? _templateLabel;
@@ -221,8 +227,8 @@ internal sealed partial class DesignViewModel : ObservableObject
                 var name = Current.Schema.Fields.FirstOrDefault(f => f.Type is FieldType.Text);
                 foreach (var card in Current.Cards.Values.Where(c => c.Set == set.Id))
                 {
-                    var label = name is not null && card.Get(name.Id) is { } v ? Text.Of(v) : "";
-                    previews.Add(new PreviewCard(card.Id, label.Length > 0 ? label : Text.Format(Strings.Design_CardNumber, previews.Count + 1)));
+                    var label = name is not null && card.Get(name.Id) is { } v ? Wording.Of(v) : "";
+                    previews.Add(new PreviewCard(card.Id, label.Length > 0 ? label : Wording.Format(Strings.Design_CardNumber, previews.Count + 1)));
                 }
             }
 
@@ -341,12 +347,21 @@ internal sealed partial class DesignViewModel : ObservableObject
         if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
         {
             Drawing = null;
+            CardText = CardText.None;
             return;
         }
 
         var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
-        Drawing = CardEvaluator.Evaluate(Current, template, card, v => Text.Of(v));
+        var drawing = CardEvaluator.Evaluate(Current, template, card, v => Wording.Of(v));
+
+        // Text first, so the canvas never draws the new card with the old card's text.
+        CardText = _project.Typesetter.Prepare(drawing);
+        Drawing = drawing;
     }
+
+    private void OnFontsChanged(object? sender, EventArgs e) => RefreshDrawing();
+
+    public void Dispose() => _project.Typesetter.Changed -= OnFontsChanged;
 
     private void SyncSelection()
     {
@@ -394,8 +409,8 @@ internal sealed partial class DesignViewModel : ObservableObject
             Mm(corner.Y),
             Mm(box.Width * Math.Abs(layer.Transform.ScaleX)),
             Mm(box.Height * Math.Abs(layer.Transform.ScaleY)),
-            layer.Transform.Rotation.ToString("0.##", Text.Culture),
-            (layer.Opacity * 100).ToString("0.#", Text.Culture));
+            layer.Transform.Rotation.ToString("0.##", Wording.Culture),
+            (layer.Opacity * 100).ToString("0.#", Wording.Culture));
         (LayerName, X, Y, Width, Height, Rotation, Opacity) = _shown;
     }
 
@@ -403,7 +418,7 @@ internal sealed partial class DesignViewModel : ObservableObject
     private static string Mm(double points)
     {
         var mm = Math.Round(Length.From(points, LengthUnit.Point).In(LengthUnit.Millimetre), 2, MidpointRounding.AwayFromZero);
-        return LengthText.Format(Length.From((double)mm, LengthUnit.Millimetre), LengthUnit.Millimetre, Text.Culture);
+        return LengthText.Format(Length.From((double)mm, LengthUnit.Millimetre), LengthUnit.Millimetre, Wording.Culture);
     }
 
     /// <summary>
@@ -458,7 +473,7 @@ internal sealed partial class DesignViewModel : ObservableObject
             return;
         }
 
-        var answer = await _dialogs.ChooseAsync(Strings.Design_DeleteTemplateTitle, Text.Format(Strings.Design_DeleteTemplateMessage, t.Name),
+        var answer = await _dialogs.ChooseAsync(Strings.Design_DeleteTemplateTitle, Wording.Format(Strings.Design_DeleteTemplateMessage, t.Name),
             [new DialogOption(Strings.Design_DeleteTemplateConfirm, IsDestructive: true), new DialogOption(Strings.Button_Cancel, IsDefault: true)]);
         if (answer == 0)
         {
@@ -659,11 +674,11 @@ internal sealed partial class DesignViewModel : ObservableObject
 
     private static bool TryMm(string text, out double points)
     {
-        var ok = LengthText.TryParse(text, Text.Culture, LengthUnit.Millimetre, out var length);
+        var ok = LengthText.TryParse(text, Wording.Culture, LengthUnit.Millimetre, out var length);
         points = ok ? length.Points : 0;
         return ok;
     }
 
     private static bool TryNumber(string text, out double value) =>
-        double.TryParse(text, System.Globalization.NumberStyles.Float, Text.Culture, out value);
+        double.TryParse(text, System.Globalization.NumberStyles.Float, Wording.Culture, out value);
 }
