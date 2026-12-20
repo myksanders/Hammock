@@ -71,6 +71,9 @@ public static class EditLabels
     public const string BindProperty = nameof(BindProperty);
     public const string UnbindProperty = nameof(UnbindProperty);
     public const string ShowWhen = nameof(ShowWhen);
+    public const string MoveInPanel = nameof(MoveInPanel);
+    public const string Duplicate = nameof(Duplicate);
+    public const string NewFolder = nameof(NewFolder);
     public const string ShowAlways = nameof(ShowAlways);
     public const string AddRule = nameof(AddRule);
     public const string EditRule = nameof(EditRule);

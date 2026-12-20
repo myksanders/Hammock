@@ -123,6 +123,34 @@ public sealed class TemplateCommands(Document document)
         return group;
     }
 
+    /// <summary>Moves layers to where they were dropped in the layers panel.</summary>
+    public void MoveInPanel(TemplateId id, IReadOnlyCollection<LayerId> layers, LayerId target, DropPlace place) =>
+        Change(EditLabels.MoveInPanel, id, x => LayerPanelEdits.Move(x, layers, target, place));
+
+    /// <summary>Copies layers, each just above its original; returns the copies.</summary>
+    public IReadOnlyList<LayerId> Duplicate(TemplateId id, IReadOnlyCollection<LayerId> layers, Func<string, string> copyName)
+    {
+        IReadOnlyList<LayerId> copies = [];
+        Change(EditLabels.Duplicate, id, x =>
+        {
+            (var result, copies) = LayerPanelEdits.Duplicate(x, layers, copyName);
+            return result;
+        });
+        return copies;
+    }
+
+    /// <summary>Puts layers into a new folder, or adds an empty one when none are given; returns the folder.</summary>
+    public LayerId NewFolder(TemplateId id, IReadOnlyCollection<LayerId> layers, string name)
+    {
+        var folder = default(LayerId);
+        Change(EditLabels.NewFolder, id, x =>
+        {
+            (var result, folder) = LayerPanelEdits.NewFolder(x, layers, name);
+            return result;
+        });
+        return folder;
+    }
+
     public void Ungroup(TemplateId id, LayerId group) => Change(EditLabels.Ungroup, id, x => TemplateEdits.Ungroup(x, group));
 
     /// <summary>

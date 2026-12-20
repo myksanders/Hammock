@@ -20,6 +20,12 @@ internal static class Converters
     /// <summary>A left margin of the given width, for indenting rows.</summary>
     public static readonly IValueConverter LeftMargin = new FuncValueConverter<double, Avalonia.Thickness>(w => new Avalonia.Thickness(w, 0, 0, 0));
 
+    /// <summary>An opacity that shows something faintly when true, e.g. a layer hidden with its folder.</summary>
+    public static readonly IValueConverter FaintIfTrue = new FuncValueConverter<bool, double>(b => b ? 0.45 : 1);
+
+    /// <summary>An opacity that hides something when true, keeping its place.</summary>
+    public static readonly IValueConverter HiddenIfTrue = new FuncValueConverter<bool, double>(b => b ? 0 : 1);
+
     /// <summary>The icon geometry with the given resource key, from <c>Theme/Icons.axaml</c>.</summary>
     public static readonly IValueConverter IconResource = new FuncValueConverter<string, Geometry?>(key =>
         key is not null && Avalonia.Application.Current?.TryFindResource(key, out var value) == true ? value as Geometry : null);

@@ -2265,4 +2265,86 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Edit_ShowAlways" xml:space="preserve">
     <value>Show on every card</value>
   </data>
+  <data name="Edit_MoveInPanel" xml:space="preserve">
+    <value>Move layers</value>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Edit_NewFolder" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="Layer_ShowsOnlyWhen" xml:space="preserve">
+    <value>Shows only when {0}</value>
+    <comment>Tooltip of the eye-check mark on a layer row; {0} is e.g. 'Rarity is Rare'</comment>
+  </data>
+  <data name="Layer_CannotMove" xml:space="preserve">
+    <value>The layers can't go there: a group can't go inside itself, and nothing can go beneath a clipping mask.</value>
+  </data>
+  <data name="Layer_CopyName" xml:space="preserve">
+    <value>{0} copy</value>
+    <comment>Name of a duplicated layer; {0} is the original's name</comment>
+  </data>
+  <data name="Layer_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Layer_FolderNumbered" xml:space="preserve">
+    <value>Folder {0}</value>
+  </data>
+  <data name="Layer_Delete" xml:space="preserve">
+    <value>Delete layer</value>
+  </data>
+  <data name="Layer_Expand" xml:space="preserve">
+    <value>Open or close</value>
+  </data>
+  <data name="Layer_NewFolder" xml:space="preserve">
+    <value>New folder (puts the selected layers in it)</value>
+  </data>
+  <data name="LayerMenu_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="LayerMenu_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="LayerMenu_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="LayerMenu_NewFolder" xml:space="preserve">
+    <value>Put in a new folder</value>
+  </data>
+  <data name="LayerMenu_ReleaseFolder" xml:space="preserve">
+    <value>Ungroup (keeps the layers)</value>
+  </data>
+  <data name="LayerMenu_Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="LayerMenu_ShowWhen" xml:space="preserve">
+    <value>Show only when…</value>
+  </data>
+  <data name="LayerMenu_BringToFront" xml:space="preserve">
+    <value>Bring to front</value>
+  </data>
+  <data name="LayerMenu_SendToBack" xml:space="preserve">
+    <value>Send to back</value>
+  </data>
+  <data name="ShowWhen_Title" xml:space="preserve">
+    <value>Show “{0}” only when…</value>
+    <comment>Window title; {0} is the layer's name</comment>
+  </data>
+  <data name="ShowWhen_Intro" xml:space="preserve">
+    <value>The layer shows only on cards that meet every condition below. With no conditions it shows on every card. Variant rules still apply on top.</value>
+  </data>
+  <data name="ShowWhen_None" xml:space="preserve">
+    <value>No conditions: it shows on every card.</value>
+  </data>
+  <data name="ShowWhen_Always" xml:space="preserve">
+    <value>Show on every card</value>
+  </data>
+  <data name="ShowWhen_Matches" xml:space="preserve">
+    <value>Shows on {0} of {1} cards that use this template.</value>
+    <comment>{0} and {1} are numbers</comment>
+  </data>
+  <data name="ShowWhen_NoFields" xml:space="preserve">
+    <value>This project has no card fields yet. Add fields (Project → Edit fields) to show layers only on some cards.</value>
+  </data>
 </root>

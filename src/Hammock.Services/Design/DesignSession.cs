@@ -247,7 +247,7 @@ public sealed class DesignSession
         OnChanged();
     }
 
-    public void SelectAll() => Select(Template.Layers.Where(l => l.Visible && !l.Locked).Select(l => l.Id));
+    public void SelectAll() => Select(LayerGeometry.Pickable(Template).Select(l => l.Id));
 
     /// <summary>What the pointer would grab at <paramref name="point"/>: a grip, the selection's body, or nothing.</summary>
     public Grip GripAt(PointD point, double reach)

@@ -137,6 +137,8 @@ internal sealed class Dialogs(Window main) : IDialogs
         return ShowAsync<bool>(window);
     }
 
+    public Task<bool> ShowWhenAsync(ShowWhenViewModel showWhen) => ShowAsync<bool>(new ShowWhenWindow { DataContext = showWhen });
+
     public Task<bool> ShowImportAsync(ImportViewModel import) => ShowAsync<bool>(new ImportWindow { DataContext = import });
 
     private async Task<T> ShowAsync<T>(Window dialog)

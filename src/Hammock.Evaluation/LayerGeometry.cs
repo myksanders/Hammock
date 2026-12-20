@@ -64,22 +64,28 @@ public static class LayerGeometry
     public static RectD CardBounds(Template template, LayerId id) => RectD.Around(Corners(template, id));
 
     /// <summary>
-    /// The top-level layer drawn topmost at <paramref name="point"/> on the card, skipping hidden and locked
-    /// ones: what a click with the selection tool picks. A layer counts as hit anywhere inside its box.
+    /// The layer drawn topmost at <paramref name="point"/> on the card among those a click can pick
+    /// (<see cref="Pickable"/>): what a click with the selection tool picks. A layer counts as hit anywhere inside its box.
     /// </summary>
     public static LayerId? HitTest(Template template, PointD point)
     {
         ArgumentNullException.ThrowIfNull(template);
-        for (var i = template.Layers.Count - 1; i >= 0; i--)
-        {
-            var layer = template.Layers[i];
-            if (layer.Visible && !layer.Locked && Hits(template, layer, point))
-            {
-                return layer.Id;
-            }
-        }
+        return Pickable(template).Reverse().FirstOrDefault(l => Hits(template, l, point))?.Id;
+    }
 
-        return null;
+    /// <summary>
+    /// The layers a click or drag with the selection tool can pick, bottom of the drawing first: layers at the top
+    /// level, and the layers inside folders, which only organise the layers panel (ADR 0027). Hidden and locked
+    /// layers, and everything in a hidden or locked folder, are left out.
+    /// </summary>
+    public static IEnumerable<Layer> Pickable(Template template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return Pickable(template.Layers);
+
+        static IEnumerable<Layer> Pickable(ValueList<Layer> layers) => layers
+            .Where(l => l.Visible && !l.Locked)
+            .SelectMany(l => l is GroupLayer { IsFolder: true } folder ? Pickable(folder.Layers) : [l]);
     }
 
     /// <summary>
@@ -118,11 +124,11 @@ public static class LayerGeometry
         return null;
     }
 
-    /// <summary>The top-level layers, visible and unlocked, whose boxes touch <paramref name="area"/> on the card.</summary>
+    /// <summary>The layers a drag can pick (<see cref="Pickable"/>) whose boxes touch <paramref name="area"/> on the card.</summary>
     public static IReadOnlyList<LayerId> InArea(Template template, RectD area)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return [.. template.Layers.Where(l => l.Visible && !l.Locked && CardBounds(template, l.Id).Intersects(area)).Select(l => l.Id)];
+        return [.. Pickable(template).Where(l => CardBounds(template, l.Id).Intersects(area)).Select(l => l.Id)];
     }
 
     private static bool Hits(Template template, Layer layer, PointD point)

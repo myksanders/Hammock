@@ -53,6 +53,9 @@ internal interface IDialogs
 
     Task ShowPreferencesAsync(PreferencesViewModel preferences);
 
+    /// <summary>The Show only when window; true when the person chose OK.</summary>
+    Task<bool> ShowWhenAsync(ShowWhenViewModel showWhen);
+
     /// <summary>The colour picker; true when the person chose OK.</summary>
     Task<bool> PickColourAsync(ColourPickerViewModel picker);
 }

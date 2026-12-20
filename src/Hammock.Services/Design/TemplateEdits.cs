@@ -414,13 +414,13 @@ public static class TemplateEdits
     }
 
     // The selected layers, minus any inside another selected layer (moving a group moves its contents).
-    private static IEnumerable<LayerId> Outermost(Template template, IEnumerable<LayerId> ids)
+    internal static IEnumerable<LayerId> Outermost(Template template, IEnumerable<LayerId> ids)
     {
         var chosen = ids.Where(id => template.FindLayer(id) is not null).ToHashSet();
         return chosen.Where(id => !Ancestors(template, id).Any(chosen.Contains));
     }
 
-    private static IEnumerable<LayerId> Ancestors(Template template, LayerId id)
+    internal static IEnumerable<LayerId> Ancestors(Template template, LayerId id)
     {
         for (var parent = template.ParentOf(id); parent is not null; parent = template.ParentOf(parent.Id))
         {

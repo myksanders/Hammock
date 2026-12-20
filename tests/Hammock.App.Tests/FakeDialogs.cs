@@ -127,6 +127,15 @@ internal sealed class FakeDialogs : IDialogs
     /// <summary>What the colour picker does: choose in it and return true for OK; cancels when not set.</summary>
     public Func<ColourPickerViewModel, bool> Colour { get; set; } = _ => false;
 
+    /// <summary>What to do in the Show only when window: true for OK. Cancels unless set.</summary>
+    public Func<ShowWhenViewModel, bool> ShowWhen { get; set; } = _ => false;
+
+    public Task<bool> ShowWhenAsync(ShowWhenViewModel showWhen)
+    {
+        Asked.Add(nameof(ShowWhenAsync));
+        return Task.FromResult(ShowWhen(showWhen));
+    }
+
     public Task<bool> PickColourAsync(ColourPickerViewModel picker)
     {
         Asked.Add(nameof(PickColourAsync));

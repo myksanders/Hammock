@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        xmlns:v="using:Hammock.App.Views"
+        x:Class="Hammock.App.Views.ShowWhenWindow"
+        x:DataType="vm:ShowWhenViewModel"
+        Title="{Binding Title}"
+        Width="640" SizeToContent="Height" MinHeight="240" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <DockPanel Margin="16">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+      <Button x:Name="AlwaysButton" DockPanel.Dock="Left" Content="{x:Static res:Strings.ShowWhen_Always}" Command="{Binding ShowAlwaysCommand}" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button x:Name="OkButton" Classes="accent" Content="{x:Static res:Strings.Button_OK}" IsDefault="True" />
+        <Button x:Name="CancelButton" Content="{x:Static res:Strings.Button_Cancel}" IsCancel="True" />
+      </StackPanel>
+    </DockPanel>
+    <StackPanel Spacing="10">
+      <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.ShowWhen_Intro}" />
+      <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.ShowWhen_NoFields}" IsVisible="{Binding !HasFields}" />
+      <TextBlock Classes="dim" Text="{x:Static res:Strings.ShowWhen_None}" IsVisible="{Binding HasNoConditions}" />
+      <ItemsControl x:Name="ClauseList" ItemsSource="{Binding Clauses}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ClauseRow">
+            <v:ClauseEditor />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button x:Name="AddConditionButton" HorizontalAlignment="Left" Command="{Binding AddConditionCommand}" IsEnabled="{Binding HasFields}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{StaticResource Icon.Add}" /><TextBlock Text="{x:Static res:Strings.Rules_AddCondition}" /></StackPanel>
+      </Button>
+      <TextBlock Foreground="{StaticResource Hammock.Caution}" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{Binding MatchSummary}" />
+    </StackPanel>
+  </DockPanel>
+</Window>
