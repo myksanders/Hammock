@@ -1,0 +1,59 @@
+name: Release
+
+# When a release is published on GitHub (one per merged milestone, decision L of the Phase 2 plan), build
+# the ready-to-run Windows package from the release's tag, check it starts, and attach it to the release.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  windows:
+    name: Windows package for ${{ github.event.release.tag_name }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build and test
+        run: |
+          dotnet build Hammock.slnx --configuration Release
+          dotnet test --solution Hammock.slnx --configuration Release --no-build
+
+      - name: Build the ready-to-run package
+        shell: pwsh
+        run: |
+          $version = '${{ github.event.release.tag_name }}'.TrimStart('v')
+          dotnet publish src/Hammock.App --configuration Release --runtime win-x64 --self-contained --output publish/Hammock -p:Version=$version
+
+      - name: Check the package starts
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath publish/Hammock/Hammock.exe -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) {
+            Write-Host "Hammock quit with exit code $($app.ExitCode)."
+            $log = Join-Path $env:APPDATA 'Hammock/crash.log'
+            if (Test-Path $log) { Get-Content $log }
+            exit 1
+          }
+          Stop-Process -Id $app.Id
+
+      - name: Attach the zip to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = "Hammock-${{ github.event.release.tag_name }}-windows.zip"
+          Compress-Archive -Path publish/Hammock -DestinationPath $zip
+          gh release upload '${{ github.event.release.tag_name }}' $zip --repo '${{ github.repository }}' --clobber
