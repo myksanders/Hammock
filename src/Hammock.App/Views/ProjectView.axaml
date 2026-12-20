@@ -5,7 +5,7 @@
              xmlns:c="using:Hammock.App.Controls"
              x:Class="Hammock.App.Views.ProjectView"
              x:DataType="vm:ProjectViewModel">
-  <Grid ColumnDefinitions="250,6,*,6,360">
+  <Grid ColumnDefinitions="250,6,*,6,*,6,360">
     <!-- Sets -->
     <c:HammockPanel Grid.Column="0" Header="{x:Static res:Strings.Sets_Heading}" Padding="8">
       <c:HammockPanel.Tools>
@@ -86,8 +86,40 @@
 
     <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
 
+    <!-- The set gallery: every card drawn with its template, beside the grid -->
+    <c:HammockPanel Grid.Column="4" Header="{x:Static res:Strings.Gallery_Title}" Padding="0" DataContext="{Binding Gallery}" x:DataType="vm:GalleryViewModel">
+      <c:HammockPanel.Tools>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:Icon Data="{StaticResource Icon.ZoomFit}" Foreground="{StaticResource Hammock.TextDim}" VerticalAlignment="Center" />
+          <Slider x:Name="GallerySize" Minimum="80" Maximum="360" Value="{Binding Size}" Width="120" VerticalAlignment="Center"
+                  ToolTip.Tip="{x:Static res:Strings.Gallery_SizeTip}" />
+        </StackPanel>
+      </c:HammockPanel.Tools>
+      <Panel>
+        <TextBlock Classes="dim" TextWrapping="Wrap" Margin="12" Text="{x:Static res:Strings.Gallery_NeedsTemplate}" IsVisible="{Binding NeedsTemplate}" />
+        <ListBox x:Name="GalleryList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="8" IsVisible="{Binding !NeedsTemplate}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:GalleryItem">
+              <StackPanel Spacing="4" Width="{Binding $parent[ListBox].((vm:GalleryViewModel)DataContext).Size}">
+                <Border Background="{StaticResource Hammock.LineSoft}" CornerRadius="3" ClipToBounds="True" MinHeight="40">
+                  <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="{Binding Label}" Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </c:HammockPanel>
+
+    <GridSplitter Grid.Column="5" ResizeDirection="Columns" />
+
     <!-- Details of the selected cards -->
-    <c:HammockPanel Grid.Column="4" Header="{x:Static res:Strings.Detail_PanelTitle}" Padding="16,12,8,12">
+    <c:HammockPanel Grid.Column="6" Header="{x:Static res:Strings.Detail_PanelTitle}" Padding="16,12,8,12">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" x:Name="DetailHeading" Text="{Binding Detail.Heading}" TextWrapping="Wrap"
                    Classes="label" Margin="0,0,8,14" />

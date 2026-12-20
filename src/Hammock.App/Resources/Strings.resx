@@ -2070,4 +2070,13 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="FieldUses_TemplateRuleNarrowed" xml:space="preserve">
     <value>template rule {0} of set “{1}” stops looking for it, and keeps its other values</value>
   </data>
+  <data name="Gallery_Title" xml:space="preserve">
+    <value>Set gallery</value>
+  </data>
+  <data name="Gallery_SizeTip" xml:space="preserve">
+    <value>Thumbnail size</value>
+  </data>
+  <data name="Gallery_NeedsTemplate" xml:space="preserve">
+    <value>This set has no template yet, so its cards can't be drawn. Make one in Design, and the cards show here.</value>
+  </data>
 </root>
