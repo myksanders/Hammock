@@ -38,6 +38,8 @@ On a Mac, use Cmd where this page says Ctrl.
 | Arrow keys | Nudge 1 pt (with Shift: 10 pt) |
 | Delete, Backspace | Delete the selected layers |
 | Ctrl+A | Select all layers |
+| Ctrl+J | Duplicate the selected layers |
+| F2 | Rename the selected layer in the Layers panel |
 | Ctrl+G / Ctrl+Shift+G | Group / ungroup |
 | Ctrl+7 / Ctrl+Alt+7 | Make / release clipping mask |
 | Ctrl+] / Ctrl+[ | Bring forward / send backward |
@@ -47,6 +49,18 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+scroll, Alt+scroll | Zoom at the pointer |
 | Scroll / Shift+scroll | Move up and down / sideways |
 | Space+drag, middle-drag | Pan |
+
+## Number boxes
+
+| Keys | Does |
+|---|---|
+| Drag up / down | Raise / lower the number (left / right with the preference) |
+| Up / Down while typing | Step the number |
+| Shift (while dragging or stepping) | Steps ten times bigger |
+| Alt (while dragging or stepping) | Steps ten times finer |
+| Enter | Apply what you typed |
+
+## While drawing
 
 While dragging: **Shift** keeps proportions, straight lines and 15° turns; **Alt** draws or resizes from the
 centre, and on a smooth point moves one handle on its own.

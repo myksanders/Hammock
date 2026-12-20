@@ -32,3 +32,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0024](0024-in-app-updates.md) | In-app updates with Velopack, fed from GitHub releases | Accepted |
 | [0025](0025-bindings-and-rules-editor.md) | Bindings: layer properties from card fields (project format 6); the variant rules editor; field uses | Accepted |
 | [0026](0026-set-gallery-and-png-export.md) | The set gallery beside the grid; exporting a set as PNG files | Accepted |
+| [0027](0027-designer-ui-point-release.md) | The designer's controls: number boxes, colour picker, card data where the property lives, layer folders, Show only when (format 7) | Accepted |

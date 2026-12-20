@@ -1,8 +1,11 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Hammock.App.Controls;
 using Hammock.App.Resources;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
@@ -86,6 +89,88 @@ public sealed class DesignViewTests : IDisposable
 
         vm.UndoCommand.Execute(null);
         Assert.Equal("20 mm", design.Width);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Dragging_up_on_the_width_box_widens_the_layer_in_one_undo_step()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        DrawRectangle(design, 10, 20, 10 + Mm(20), 20 + Mm(10));
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<NumberBox>().Single(b => b.Name == "WidthBox");
+        var undoCount = vm.Project!.Document.UndoCount;
+
+        var start = Centre(box, window);
+        window.MouseDown(start, MouseButton.Left);
+        for (var i = 1; i <= 5; i++)
+        {
+            window.MouseMove(start - new Point(0, i));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        window.MouseUp(start - new Point(0, 5), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("25 mm", design.Width);
+        Assert.False(box.IsFocused);
+        Assert.Equal(undoCount + 1, vm.Project.Document.UndoCount);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("20 mm", design.Width);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task With_the_preference_number_boxes_drag_left_to_right_and_shift_makes_bigger_steps()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        vm.Preferences.Set(vm.Preferences.Current with { NumberDrag = Hammock.Services.Preferences.NumberDrag.LeftRight });
+        DrawRectangle(design, 10, 20, 10 + Mm(20), 20 + Mm(10));
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<NumberBox>().Single(b => b.Name == "WidthBox");
+
+        var start = Centre(box, window);
+        window.MouseDown(start, MouseButton.Left);
+        window.MouseMove(start + new Point(2, 0), RawInputModifiers.Shift);
+        window.MouseMove(start + new Point(4, 0), RawInputModifiers.Shift);
+        window.MouseUp(start + new Point(4, 0), MouseButton.Left, RawInputModifiers.Shift);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("60 mm", design.Width);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Clicking_a_number_box_selects_its_text_to_type_over_and_the_arrow_keys_step_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        DrawRectangle(design, 10, 20, 10 + Mm(20), 20 + Mm(10));
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<NumberBox>().Single(b => b.Name == "OpacityBox");
+
+        var at = Centre(box, window);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(box.IsFocused);
+        Assert.Equal(box.Text, box.SelectedText);
+
+        window.KeyPress(Key.Down, RawInputModifiers.Shift, PhysicalKey.ArrowDown, null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("90", design.Opacity);
+        Assert.Equal(0.9, design.Session!.Template.Layers.Single().Opacity, 6);
+
+        window.KeyPress(Key.Up, RawInputModifiers.Shift, PhysicalKey.ArrowUp, null);
+        window.KeyPress(Key.Up, RawInputModifiers.None, PhysicalKey.ArrowUp, null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("100", design.Opacity);
         await CloseAsync(window);
     }
 
@@ -259,6 +344,84 @@ public sealed class DesignViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Every_item_of_a_swatchs_right_click_menu_can_be_chosen()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        DrawRectangle(design, 10, 10, 60, 60);
+        dialogs.Prompts.Enqueue("Gold");
+        await design.Swatches.NewSwatchCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        var chip = window.GetVisualDescendants().OfType<Button>().Single(b => b.DataContext is SwatchRow);
+        var menu = chip.ContextMenu!;
+        menu.Open(chip);
+        Dispatcher.UIThread.RunJobs();
+
+        var items = menu.Items.OfType<MenuItem>().ToList();
+        Assert.Equal(3, items.Count);
+        Assert.All(items, item =>
+        {
+            Assert.NotNull(item.Command);
+            Assert.True(item.IsEffectivelyEnabled, $"{item.Header} can't be chosen.");
+        });
+
+        menu.Close();
+        items.Last().Command!.Execute(items.Last().CommandParameter);
+        Assert.Empty(vm.Project!.Document.Current.Swatches);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Every_item_of_the_template_and_set_menus_can_be_chosen()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+
+        foreach (var name in new[] { "TemplateList", "SetList" })
+        {
+            var list = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == name);
+            var menu = list.ContextMenu!;
+            menu.Open(list);
+            Dispatcher.UIThread.RunJobs();
+            Assert.All(menu.Items.OfType<MenuItem>(), item =>
+            {
+                Assert.NotNull(item.Command);
+                Assert.True(item.IsEffectivelyEnabled, $"{item.Header} can't be chosen.");
+            });
+            menu.Close();
+        }
+
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Right_clicking_a_template_selects_it_so_its_menu_acts_on_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        dialogs.Prompts.Enqueue("Spell frame");
+        await design.NewTemplateCommand.ExecuteAsync(null);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        var list = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "TemplateList");
+        design.SelectedTemplate = design.Templates.Single(t => t.Name == "Frame");
+        Dispatcher.UIThread.RunJobs();
+
+        var row = list.ContainerFromItem(design.Templates.Single(t => t.Name == "Spell frame"))!;
+        var at = row.TranslatePoint(new Avalonia.Point(10, row.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Right);
+        window.MouseUp(at, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Spell frame", design.SelectedTemplate!.Name);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_new_swatch_takes_the_shapes_colour_and_recolouring_it_recolours_the_shape()
     {
         var (window, vm, dialogs) = await OpenAsync();
@@ -277,7 +440,12 @@ public sealed class DesignViewTests : IDisposable
         Assert.Equal(new SolidPaint(new SwatchColour(swatch.Id)), shape.Fill);
         Assert.Equal("Gold", design.Appearance.FillColour);
 
-        dialogs.Prompts.Enqueue("0 0 0 100");
+        dialogs.Colour = picker =>
+        {
+            (picker.Cyan, picker.Magenta, picker.Yellow, picker.Black) = ("0", "0", "0", "100");
+            picker.CommitCmyk();
+            return true;
+        };
         await design.Swatches.EditColourCommand.ExecuteAsync(row);
         Assert.Equal(new CmykColour(0, 0, 0, 100), vm.Project.Document.Current.Swatches.Single().Colour);
 
@@ -680,6 +848,14 @@ public sealed class DesignViewTests : IDisposable
 
         Dispatcher.UIThread.RunJobs();
         Assert.True(condition(), "Gave up waiting.");
+    }
+
+    // Where a control's middle is on the window, once the window has drawn, so the pointer finds it there.
+    private static Point Centre(Control control, Window window)
+    {
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        return control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
     }
 
     private static async Task<DesignViewModel> WithTemplateAsync(MainWindowViewModel vm, FakeDialogs dialogs)

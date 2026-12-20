@@ -114,6 +114,22 @@ internal static class TemplateValidator
             }
         }
 
+        var shown = new HashSet<LayerId>();
+        foreach (var condition in template.ShowConditions)
+        {
+            if (!shown.Add(condition.Layer))
+            {
+                problems.Add($"{where} gives layer {condition.Layer} two show conditions.");
+            }
+
+            if (template.FindLayer(condition.Layer) is null)
+            {
+                problems.Add($"{where} shows layer {condition.Layer} on a condition, but it doesn't exist.");
+            }
+
+            CheckCondition(schema, condition.When, $"A show condition of {where}", problems);
+        }
+
         foreach (var rule in template.Rules)
         {
             CheckCondition(schema, rule.When, $"A variant rule of {where}", problems);
@@ -189,6 +205,7 @@ internal static class TemplateValidator
 
         var problem = layer switch
         {
+            GroupLayer { Clips: true, IsFolder: true } => "a folder can't be a clipping mask.",
             GroupLayer { Clips: true } g when g.Layers.IsEmpty || g.Layers[0] is not ShapeLayer =>
                 "a clipping group's first layer must be a shape, which is the mask.",
             RectangleLayer r when !Positive(r.Width, r.Height) => "its width and height must be above zero.",

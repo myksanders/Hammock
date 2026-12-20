@@ -1845,18 +1845,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Edit_MoveRule" xml:space="preserve">
     <value>Move rule</value>
   </data>
-  <data name="Data_PanelTitle" xml:space="preserve">
-    <value>From card data</value>
-  </data>
-  <data name="Data_NoLayer" xml:space="preserve">
-    <value>Select one layer to take its visibility, opacity or colours from the card's fields.</value>
-  </data>
-  <data name="Data_NoFields" xml:space="preserve">
-    <value>The project has no fields yet. Add them with Project → Fields.</value>
-  </data>
-  <data name="Data_Visible" xml:space="preserve">
-    <value>Show when</value>
-  </data>
   <data name="Data_Opacity" xml:space="preserve">
     <value>Opacity</value>
   </data>
@@ -1869,15 +1857,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Data_TextColour" xml:space="preserve">
     <value>Text colour</value>
   </data>
-  <data name="Data_NotBound" xml:space="preserve">
-    <value>Not bound</value>
-  </data>
-  <data name="Data_HiddenEmpty" xml:space="preserve">
-    <value>Hidden on this card: the field is empty.</value>
-  </data>
-  <data name="Data_HiddenNo" xml:space="preserve">
-    <value>Hidden on this card: the field says no.</value>
-  </data>
   <data name="Data_Empty" xml:space="preserve">
     <value>The field is empty on this card, so the layer's own setting shows.</value>
   </data>
@@ -1886,9 +1865,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Data_NotANumber" xml:space="preserve">
     <value>"{0}" isn't a number, so the layer's own opacity shows on this card.</value>
-  </data>
-  <data name="Data_Hint" xml:space="preserve">
-    <value>"Show when" shows the layer on cards where the field has a value (a yes/no field: yes). Colours come from fields holding a swatch's name, #RRGGBB or four CMYK inks; opacity from a number in %. Variant rules win over these. Text frames take fields in their words: {Name}.</value>
   </data>
   <data name="Rules_Open" xml:space="preserve">
     <value>Variant rules…</value>
@@ -2141,5 +2117,292 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Menu_ExportPng" xml:space="preserve">
     <value>Export set as PNG…</value>
+  </data>
+  <data name="Prefs_PanelsHeading" xml:space="preserve">
+    <value>Panels</value>
+  </data>
+  <data name="Prefs_NumberDrag" xml:space="preserve">
+    <value>Drag numbers</value>
+  </data>
+  <data name="Prefs_NumberDragUpDown" xml:space="preserve">
+    <value>Up and down</value>
+  </data>
+  <data name="Prefs_NumberDragLeftRight" xml:space="preserve">
+    <value>Left and right</value>
+  </data>
+  <data name="Prefs_NumberDragHint" xml:space="preserve">
+    <value>Press on a number box and drag to change its number; Shift makes bigger steps, Alt finer ones. A click without dragging lets you type.</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Colour picker window title</comment>
+  </data>
+  <data name="Picker_ColourPage" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Colour picker tab: one colour for every card</comment>
+  </data>
+  <data name="Picker_FieldPage" xml:space="preserve">
+    <value>Colour by field</value>
+    <comment>Colour picker tab: each card takes its colour from one of its fields</comment>
+  </data>
+  <data name="Picker_New" xml:space="preserve">
+    <value>new</value>
+    <comment>Colour picker: the colour being chosen, above the one it started from</comment>
+  </data>
+  <data name="Picker_Current" xml:space="preserve">
+    <value>current</value>
+    <comment>Colour picker: the colour it opened with; click to go back to it</comment>
+  </data>
+  <data name="Picker_Revert" xml:space="preserve">
+    <value>Go back to the colour you started with</value>
+  </data>
+  <data name="Picker_Swatches" xml:space="preserve">
+    <value>Swatches</value>
+  </data>
+  <data name="Picker_AddSwatch" xml:space="preserve">
+    <value>Add to swatches…</value>
+  </data>
+  <data name="Picker_SwatchChosen" xml:space="preserve">
+    <value>Swatch: {0}. The colour follows the swatch when it changes.</value>
+  </data>
+  <data name="Picker_Hex" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Picker_FieldLabel" xml:space="preserve">
+    <value>Each card takes its colour from</value>
+  </data>
+  <data name="Picker_FieldHint" xml:space="preserve">
+    <value>Write a swatch's name, a colour like #E04A2F or CMYK inks like 0 80 90 0 in this field. Cards whose value isn't a colour keep the colour on the Colour tab.</value>
+  </data>
+  <data name="Picker_NoFields" xml:space="preserve">
+    <value>There's no text or choice field to take colours from. Add one in Cards → Fields.</value>
+  </data>
+  <data name="Picker_OneCard" xml:space="preserve">
+    <value>{0} card</value>
+    <comment>How many cards have this value</comment>
+  </data>
+  <data name="Picker_Cards" xml:space="preserve">
+    <value>{0} cards</value>
+    <comment>How many cards have this value</comment>
+  </data>
+  <data name="Picker_EmptyValue" xml:space="preserve">
+    <value>(empty)</value>
+    <comment>Cards whose field is empty</comment>
+  </data>
+  <data name="Picker_NotAColour" xml:space="preserve">
+    <value>not a colour: keeps the Colour tab's colour</value>
+  </data>
+  <data name="Picker_H" xml:space="preserve">
+    <value>H</value>
+    <comment>Hue, short label</comment>
+  </data>
+  <data name="Picker_S" xml:space="preserve">
+    <value>S</value>
+    <comment>Saturation, short label</comment>
+  </data>
+  <data name="Picker_Brightness" xml:space="preserve">
+    <value>B</value>
+    <comment>Brightness, short label</comment>
+  </data>
+  <data name="Picker_R" xml:space="preserve">
+    <value>R</value>
+    <comment>Red</comment>
+  </data>
+  <data name="Picker_G" xml:space="preserve">
+    <value>G</value>
+    <comment>Green</comment>
+  </data>
+  <data name="Picker_Blue" xml:space="preserve">
+    <value>B</value>
+    <comment>Blue</comment>
+  </data>
+  <data name="Picker_C" xml:space="preserve">
+    <value>C</value>
+    <comment>Cyan ink</comment>
+  </data>
+  <data name="Picker_M" xml:space="preserve">
+    <value>M</value>
+    <comment>Magenta ink</comment>
+  </data>
+  <data name="Picker_Y" xml:space="preserve">
+    <value>Y</value>
+    <comment>Yellow ink</comment>
+  </data>
+  <data name="Picker_K" xml:space="preserve">
+    <value>K</value>
+    <comment>Black ink</comment>
+  </data>
+  <data name="Data_From" xml:space="preserve">
+    <value>From {0}</value>
+    <comment>Under a property that each card takes from one of its fields; {0} is the field</comment>
+  </data>
+  <data name="Data_Unbind" xml:space="preserve">
+    <value>Stop taking this from the field: every card shows the layer's own setting</value>
+  </data>
+  <data name="Appearance_PickFill" xml:space="preserve">
+    <value>Choose the fill colour, or colour each card by one of its fields</value>
+  </data>
+  <data name="Appearance_PickOutline" xml:space="preserve">
+    <value>Choose the outline colour, or colour each card by one of its fields</value>
+  </data>
+  <data name="Appearance_PickStop" xml:space="preserve">
+    <value>Choose this stop's colour</value>
+  </data>
+  <data name="Text_PickColour" xml:space="preserve">
+    <value>Choose the text colour, or colour each card by one of its fields</value>
+  </data>
+  <data name="FieldUses_ShowCondition" xml:space="preserve">
+    <value>“{0}” in template “{1}” stops showing only on some cards, and shows on every card</value>
+    <comment>A layer whose 'Show only when' tests a field being deleted</comment>
+  </data>
+  <data name="FieldUses_ShowConditionNarrowed" xml:space="preserve">
+    <value>“{0}” in template “{1}” stops looking for it in “Show only when”, and keeps its other values</value>
+    <comment>A layer's 'Show only when … is one of' loses a deleted choice</comment>
+  </data>
+  <data name="Edit_ShowWhen" xml:space="preserve">
+    <value>Show only when</value>
+  </data>
+  <data name="Edit_ShowAlways" xml:space="preserve">
+    <value>Show on every card</value>
+  </data>
+  <data name="Edit_MoveInPanel" xml:space="preserve">
+    <value>Move layers</value>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Edit_NewFolder" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="Layer_ShowsOnlyWhen" xml:space="preserve">
+    <value>Shows only when {0}</value>
+    <comment>Tooltip of the eye-check mark on a layer row; {0} is e.g. 'Rarity is Rare'</comment>
+  </data>
+  <data name="Layer_CannotMove" xml:space="preserve">
+    <value>The layers can't go there: a group can't go inside itself, and nothing can go beneath a clipping mask.</value>
+  </data>
+  <data name="Layer_CopyName" xml:space="preserve">
+    <value>{0} copy</value>
+    <comment>Name of a duplicated layer; {0} is the original's name</comment>
+  </data>
+  <data name="Layer_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Layer_FolderNumbered" xml:space="preserve">
+    <value>Folder {0}</value>
+  </data>
+  <data name="Layer_Delete" xml:space="preserve">
+    <value>Delete layer</value>
+  </data>
+  <data name="Layer_Expand" xml:space="preserve">
+    <value>Open or close</value>
+  </data>
+  <data name="Layer_NewFolder" xml:space="preserve">
+    <value>New folder (puts the selected layers in it)</value>
+  </data>
+  <data name="LayerMenu_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="LayerMenu_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="LayerMenu_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="LayerMenu_NewFolder" xml:space="preserve">
+    <value>Put in a new folder</value>
+  </data>
+  <data name="LayerMenu_ReleaseFolder" xml:space="preserve">
+    <value>Ungroup (keeps the layers)</value>
+  </data>
+  <data name="LayerMenu_Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="LayerMenu_ShowWhen" xml:space="preserve">
+    <value>Show only when…</value>
+  </data>
+  <data name="LayerMenu_BringToFront" xml:space="preserve">
+    <value>Bring to front</value>
+  </data>
+  <data name="LayerMenu_SendToBack" xml:space="preserve">
+    <value>Send to back</value>
+  </data>
+  <data name="ShowWhen_Title" xml:space="preserve">
+    <value>Show “{0}” only when…</value>
+    <comment>Window title; {0} is the layer's name</comment>
+  </data>
+  <data name="ShowWhen_Intro" xml:space="preserve">
+    <value>The layer shows only on cards that meet every condition below. With no conditions it shows on every card. Variant rules still apply on top.</value>
+  </data>
+  <data name="ShowWhen_None" xml:space="preserve">
+    <value>No conditions: it shows on every card.</value>
+  </data>
+  <data name="ShowWhen_Always" xml:space="preserve">
+    <value>Show on every card</value>
+  </data>
+  <data name="ShowWhen_Matches" xml:space="preserve">
+    <value>Shows on {0} of {1} cards that use this template.</value>
+    <comment>{0} and {1} are numbers</comment>
+  </data>
+  <data name="ShowWhen_NoFields" xml:space="preserve">
+    <value>This project has no card fields yet. Add fields (Project → Edit fields) to show layers only on some cards.</value>
+  </data>
+  <data name="CardData_Title" xml:space="preserve">
+    <value>Card data</value>
+  </data>
+  <data name="CardData_Hint" xml:space="preserve">
+    <value>Drag a field onto a layer, or onto an empty part of the card, to use it there. Click one to add it to the selected text frame.</value>
+  </data>
+  <data name="CardData_NoFields" xml:space="preserve">
+    <value>No card fields yet. Import a CSV or add fields (Project → Edit fields).</value>
+  </data>
+  <data name="CardData_EmptyValue" xml:space="preserve">
+    <value>(empty)</value>
+  </data>
+  <data name="CardData_NewText" xml:space="preserve">
+    <value>New text frame showing {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_ShowWords" xml:space="preserve">
+    <value>Show {0} here</value>
+    <comment>{0} is a field name; replaces the frame's words</comment>
+  </data>
+  <data name="CardData_AddWords" xml:space="preserve">
+    <value>Add {0} to the words</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_Opacity" xml:space="preserve">
+    <value>Opacity from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_Fill" xml:space="preserve">
+    <value>Fill colour from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_Outline" xml:space="preserve">
+    <value>Outline colour from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_TextColour" xml:space="preserve">
+    <value>Text colour from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_ShowWhenValue" xml:space="preserve">
+    <value>Show only when {0} has a value</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_ShowWhenIs" xml:space="preserve">
+    <value>Show only when {0} is</value>
+    <comment>{0} is a field name; a submenu of its values follows</comment>
+  </data>
+  <data name="CardData_ShowWhenHas" xml:space="preserve">
+    <value>Show only when {0} includes</value>
+    <comment>{0} is a field name; a submenu of its choices follows</comment>
+  </data>
+  <data name="Text_InsertField" xml:space="preserve">
+    <value>Insert a card field where the cursor is</value>
+  </data>
+  <data name="CardData_ShortHint" xml:space="preserve">
+    <value>Drag a field onto a layer or the card.</value>
   </data>
 </root>

@@ -14,6 +14,16 @@ public enum ArtboardStyle
     Filled,
 }
 
+/// <summary>Which way a number box is dragged to change its number.</summary>
+public enum NumberDrag
+{
+    /// <summary>Up raises the number, down lowers it.</summary>
+    UpDown,
+
+    /// <summary>Right raises the number, left lowers it.</summary>
+    LeftRight,
+}
+
 /// <summary>
 /// The person's own settings for Hammock, the same for every project. They change how Hammock looks while
 /// working, never what a card looks like, so they live outside projects and are not undone.
@@ -23,7 +33,12 @@ public enum ArtboardStyle
 /// The artboard's colour as <c>#RRGGBB</c> (its outline, or its fill when filled); null for the theme's accent.
 /// </param>
 /// <param name="CheckForUpdates">Whether Hammock looks for a newer version each time it starts (ADR 0024).</param>
-public sealed record UserPreferences(ArtboardStyle Artboard = ArtboardStyle.Outline, string? ArtboardColour = null, bool CheckForUpdates = true)
+/// <param name="NumberDrag">Which way number boxes are dragged.</param>
+public sealed record UserPreferences(
+    ArtboardStyle Artboard = ArtboardStyle.Outline,
+    string? ArtboardColour = null,
+    bool CheckForUpdates = true,
+    NumberDrag NumberDrag = NumberDrag.UpDown)
 {
     public static UserPreferences Default { get; } = new();
 
@@ -75,6 +90,7 @@ public sealed class PreferencesStore
     {
         Artboard = Enum.IsDefined(p.Artboard) ? p.Artboard : ArtboardStyle.Outline,
         ArtboardColour = UserPreferences.IsColour(p.ArtboardColour) ? p.ArtboardColour!.ToUpperInvariant() : null,
+        NumberDrag = Enum.IsDefined(p.NumberDrag) ? p.NumberDrag : NumberDrag.UpDown,
     };
 
     private static UserPreferences Load(string file)

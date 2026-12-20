@@ -54,8 +54,8 @@ public sealed class RoundTripTests
     [Fact]
     public void The_file_format_has_not_changed_by_accident()
     {
-        // TestData/format-v6 holds the golden project as format 6 writes it. If this fails, the files Hammock
-        // writes changed: either undo that, or introduce format 7 with a migration (ADR 0012).
+        // TestData/format-v7 holds the golden project as format 7 writes it. If this fails, the files Hammock
+        // writes changed: either undo that, or introduce format 8 with a migration (ADR 0012).
         var expected = Snapshot(Golden.Folder);
 
         var written = ProjectWriter.AllFiles(Golden.Project());
@@ -63,7 +63,7 @@ public sealed class RoundTripTests
         Assert.Equal(expected.Keys.Where(k => k != ".gitignore"), written.Keys);
         foreach (var (path, bytes) in written)
         {
-            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 6.");
+            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 7.");
         }
     }
 
@@ -79,7 +79,24 @@ public sealed class RoundTripTests
     }
 
     [Fact]
-    public void A_format_5_project_opens_and_its_first_save_upgrades_it_to_format_6()
+    public void A_format_6_project_opens_with_its_visible_bindings_as_show_conditions_and_its_first_save_upgrades_it()
+    {
+        using var temp = new TempFolder();
+        CopyFolder(Golden.FolderV6, temp.Sub("game"));
+
+        var opened = ProjectFolder.Open(temp.Sub("game"));
+        Assert.Equal(6, opened.OpenedVersion);
+        Assert.True(opened.NeedsUpgrade);
+        Assert.Equal(Sample.Fingerprint(Golden.ProjectV6()), Sample.Fingerprint(opened.Saved));
+
+        opened.Save(opened.Saved);
+
+        var files = Snapshot(temp.Sub("game"));
+        Assert.All(ProjectWriter.AllFiles(Golden.ProjectV6()), f => Assert.Equal(f.Value, files[f.Key]));
+    }
+
+    [Fact]
+    public void A_format_5_project_opens_and_its_first_save_upgrades_it_to_the_current_format()
     {
         using var temp = new TempFolder();
         CopyFolder(Golden.FolderV5, temp.Sub("game"));

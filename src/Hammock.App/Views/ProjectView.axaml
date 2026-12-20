@@ -14,16 +14,17 @@
         </Button>
       </c:HammockPanel.Tools>
       <ListBox x:Name="SetList" ItemsSource="{Binding Sets}" SelectedItem="{Binding SelectedSet}">
+        <!-- On the list, not its rows: a right-click selects the row, and the menu acts on the selected set. -->
+        <ListBox.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="{x:Static res:Strings.Sets_Rename}" Command="{Binding RenameSetCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Sets_CardSize}" Command="{Binding ChangeCardSizeCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Sets_Delete}" Command="{Binding DeleteSetCommand}" />
+          </ContextMenu>
+        </ListBox.ContextMenu>
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:SetItem">
             <DockPanel Background="Transparent">
-              <DockPanel.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="{x:Static res:Strings.Sets_Rename}" Command="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).RenameSetCommand}" CommandParameter="{Binding}" />
-                  <MenuItem Header="{x:Static res:Strings.Sets_CardSize}" Command="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).ChangeCardSizeCommand}" CommandParameter="{Binding}" />
-                  <MenuItem Header="{x:Static res:Strings.Sets_Delete}" Command="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).DeleteSetCommand}" CommandParameter="{Binding}" />
-                </ContextMenu>
-              </DockPanel.ContextMenu>
               <TextBlock DockPanel.Dock="Right" Text="{Binding CardCount}" Classes="dim" VerticalAlignment="Top" Margin="8,0,0,0" />
               <StackPanel Spacing="2">
                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />

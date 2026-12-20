@@ -34,6 +34,10 @@ internal sealed partial class StopRow(AppearanceViewModel owner) : ObservableObj
 
     public void Commit() => owner.CommitStops();
 
+    /// <summary>The stop's colour from the colour picker.</summary>
+    [RelayCommand]
+    private Task PickAsync() => owner.PickStopAsync(this);
+
     [RelayCommand]
     private void Remove() => owner.RemoveStop(this);
 }
@@ -249,6 +253,42 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         {
             Refresh();
         }
+    }
+
+    /// <summary>The fill's field, when the selected layer's fill comes from one.</summary>
+    public BoundNote FillNote => _design.Bindings.Fill;
+
+    public BoundNote OutlineNote => _design.Bindings.Outline;
+
+    private IReadOnlyList<LayerId> ShapeIds => Session?.SelectedShapes.Select(s => s.Id).ToList() ?? [];
+
+    /// <summary>The fill colour from the colour picker, or from a card field (Colour by field).</summary>
+    [RelayCommand]
+    private Task PickFillAsync()
+    {
+        var start = Session?.SelectedShapes is [{ Fill: SolidPaint s }, ..] ? s.Colour : _lastColour;
+        return _design.PickLayerColourAsync(start, BoundProperty.Fill, ShapeIds, ApplyFill);
+    }
+
+    /// <summary>The outline colour from the colour picker, or from a card field.</summary>
+    [RelayCommand]
+    private Task PickOutlineAsync()
+    {
+        var start = Session?.SelectedShapes is [{ Stroke.Paint: SolidPaint s }, ..] ? s.Colour : _lastColour;
+        return _design.PickLayerColourAsync(start, BoundProperty.StrokeColour, ShapeIds, ApplyOutline);
+    }
+
+    /// <summary>A gradient stop's colour from the colour picker.</summary>
+    public async Task PickStopAsync(StopRow row)
+    {
+        var index = Stops.IndexOf(row);
+        var current = Session?.SelectedShapes is [var first, ..] && first.Fill is { } fill ? StopsOf(fill) : default;
+        if (index < 0 || index >= current.Count || await _design.PickColourAsync(current[index].Colour) is not { } colour)
+        {
+            return;
+        }
+
+        SetStops(current.SetItem(index, current[index] with { Colour = colour }));
     }
 
     /// <summary>Fills the selected shapes with one colour (a swatch, say).</summary>

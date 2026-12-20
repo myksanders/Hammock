@@ -44,7 +44,7 @@ internal sealed record ChangeKindChoice(ChangeKind Kind, string Label);
 /// choose (words, a number) waits for one before it applies. Each rule shows which cards it matches: the cards drawn
 /// with this template, or the open set's cards when no set uses it yet.
 /// </summary>
-internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposable
+internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposable, IConditionEditor
 {
     private readonly DesignViewModel _design;
     private readonly TemplateId _template;
@@ -102,7 +102,7 @@ internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposab
 
     public bool HasNoChanges => HasSelection && Changes.Count == 0;
 
-    internal Project Project => Current;
+    public Project Project => Current;
 
     partial void OnSelectedChanged(RuleItem? value)
     {
@@ -170,17 +170,17 @@ internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposab
         }
     }
 
-    [RelayCommand]
-    private void RemoveCondition(ClauseRow? row)
+    /// <summary>Takes away the condition at <paramref name="index"/>.</summary>
+    public void RemoveClause(int index)
     {
-        if (row is not null && SelectedRule is { } rule && row.Index < rule.When.AllOf.Count)
+        if (SelectedRule is { } rule && index < rule.When.AllOf.Count)
         {
-            ReplaceRule(rule with { When = new Condition(rule.When.AllOf.RemoveAt(row.Index)) });
+            ReplaceRule(rule with { When = new Condition(rule.When.AllOf.RemoveAt(index)) });
         }
     }
 
     /// <summary>Puts a finished condition in place of the one at <paramref name="index"/>; false when it's refused.</summary>
-    internal bool SetClause(int index, Clause clause)
+    public bool SetClause(int index, Clause clause)
     {
         if (SelectedRule is not { } rule || index >= rule.When.AllOf.Count)
         {
@@ -233,7 +233,7 @@ internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposab
         }
     }
 
-    internal void ShowProblem(string? problem) => Problem = problem;
+    public void ShowProblem(string? problem) => Problem = problem;
 
     private VariantRule? SelectedRule => Selected is { } s && s.Index < Saved.Count ? Saved[s.Index] : null;
 
@@ -387,7 +387,7 @@ internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposab
 /// picked from a list; words and numbers are typed, and apply when the box is left or on Enter. Several values for
 /// "is one of" are separated with commas (semicolons for numbers where a comma is the decimal mark).
 /// </summary>
-internal sealed partial class ClauseRow(RulesEditorViewModel owner, int index) : ObservableObject
+internal sealed partial class ClauseRow(IConditionEditor owner, int index) : ObservableObject
 {
     private bool _loading;
     private FieldDef? _field;
@@ -427,6 +427,9 @@ internal sealed partial class ClauseRow(RulesEditorViewModel owner, int index) :
     private bool _waiting;
 
     public string Hint => Test?.Test is Model.Templates.Test.IsOneOf ? Wording.Format(Strings.Rules_ValuesHint, Separator) : Strings.Rules_ValueHint;
+
+    [RelayCommand]
+    private void Remove() => owner.RemoveClause(Index);
 
     private char Separator => _field?.Type == FieldType.Number && Wording.Culture.NumberFormat.NumberDecimalSeparator == "," ? ';' : ',';
 

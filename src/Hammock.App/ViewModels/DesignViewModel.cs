@@ -24,32 +24,95 @@ internal sealed record TemplateItem(TemplateId Id, string Name, bool IsSetTempla
 /// <summary>A card the designer can preview the template with.</summary>
 internal sealed record PreviewCard(CardId Id, string Label);
 
-/// <summary>One row of the layers panel: a layer, indented by how deep it sits in groups.</summary>
-internal sealed partial class LayerRow(DesignViewModel owner, LayerId id, string name, int depth, string kind, bool visible, bool locked) : ObservableObject
+/// <summary>How a row of the layers panel looks: what <see cref="LayerRow"/> shows, compared to keep the list's place.</summary>
+internal sealed record LayerLook(
+    LayerId Id, string Name, int Depth, string Kind, bool Visible, bool Locked, bool IsContainer, bool IsExpanded,
+    bool HiddenByFolder, bool LockedByFolder, string? ShowCondition);
+
+/// <summary>
+/// One row of the layers panel: a layer, indented by how deep it sits in groups and folders, with its eye, lock and
+/// delete buttons. A group or folder opens and closes; a layer in a hidden or locked folder shows faintly.
+/// </summary>
+internal sealed partial class LayerRow(DesignViewModel owner, LayerLook look) : ObservableObject
 {
-    public LayerId Id { get; } = id;
+    public LayerLook Look { get; } = look;
 
-    public string Name { get; } = name;
+    public LayerId Id => Look.Id;
 
-    public int Depth { get; } = depth;
+    public string Name => Look.Name;
+
+    public int Depth => Look.Depth;
 
     /// <summary>The icon key for the layer's kind.</summary>
-    public string Kind { get; } = kind;
+    public string Kind => Look.Kind;
 
     public double Indent => Depth * 14;
 
-    public bool Visible { get; } = visible;
+    public bool Visible => Look.Visible;
 
-    public bool Locked { get; } = locked;
+    public bool Locked => Look.Locked;
 
-    /// <summary>What the row shows; two rows with the same key look the same.</summary>
-    public (LayerId, string, int, bool, bool) Key => (Id, Name, Depth, Visible, Locked);
+    /// <summary>A group or folder, which opens to show its layers.</summary>
+    public bool IsContainer => Look.IsContainer;
+
+    public bool IsExpanded => Look.IsExpanded;
+
+    /// <summary>The row shows faintly: a folder or group holding it is hidden, so it is too.</summary>
+    public bool HiddenByFolder => Look.HiddenByFolder;
+
+    /// <summary>A folder or group holding it is locked, so it is too.</summary>
+    public bool LockedByFolder => Look.LockedByFolder;
+
+    public bool Dimmed => HiddenByFolder || !Visible;
+
+    /// <summary>The cards it shows on, e.g. "Shows only when Rarity is Rare"; null when it shows on every card.</summary>
+    public string? ShowCondition => Look.ShowCondition;
+
+    public bool HasShowCondition => ShowCondition is not null;
+
+    /// <summary>The name is being typed over, in the row itself.</summary>
+    [ObservableProperty]
+    private bool _isRenaming;
+
+    [ObservableProperty]
+    private string _newName = "";
 
     [RelayCommand]
     private void ToggleVisible() => owner.SetVisible(Id, !Visible);
 
     [RelayCommand]
     private void ToggleLocked() => owner.SetLocked(Id, !Locked);
+
+    [RelayCommand]
+    private void ToggleExpanded() => owner.SetExpanded(Id, !IsExpanded);
+
+    [RelayCommand]
+    private void Delete() => owner.DeleteLayer(Id);
+
+    [RelayCommand]
+    private void EditShowCondition() => owner.ShowOnlyWhenFor(Id);
+
+    /// <summary>Starts typing a new name over the old one.</summary>
+    public void BeginRename()
+    {
+        NewName = Name;
+        IsRenaming = true;
+    }
+
+    /// <summary>Applies the typed name (an empty one is ignored), or with <paramref name="keep"/> false, puts the old one back.</summary>
+    public void EndRename(bool keep)
+    {
+        if (!IsRenaming)
+        {
+            return;
+        }
+
+        IsRenaming = false;
+        if (keep && !string.IsNullOrWhiteSpace(NewName) && NewName.Trim() != Name)
+        {
+            owner.RenameLayer(Id, NewName);
+        }
+    }
 }
 
 /// <summary>
@@ -60,6 +123,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 {
     private readonly ProjectViewModel _project;
     private readonly IDialogs _dialogs;
+    private readonly HashSet<LayerId> _collapsed = [];
     private bool _syncing;
 
     public DesignViewModel(ProjectViewModel project, IDialogs dialogs)
@@ -71,6 +135,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Text = new TextViewModel(this, dialogs);
         Art = new CardArtViewModel(this, dialogs);
         Bindings = new BindingsViewModel(this);
+        CardData = new CardDataViewModel(this);
         _project.Typesetter.Changed += OnFontsChanged;
         _project.Pictures.Changed += OnPicturesChanged;
         _project.ArtPictures.Changed += OnPicturesChanged;
@@ -96,8 +161,57 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     /// <summary>The Card art panel.</summary>
     public CardArtViewModel Art { get; }
 
-    /// <summary>The From card data panel: the selected layer's properties bound to fields.</summary>
+    /// <summary>The notes under properties that come from card fields.</summary>
     public BindingsViewModel Bindings { get; }
+
+    /// <summary>The Card data panel: fields to drag onto layers.</summary>
+    public CardDataViewModel CardData { get; }
+
+    /// <summary>The cards this template is previewed with: the ones it is drawn for.</summary>
+    public IReadOnlyList<Card> TemplateCards =>
+        [.. PreviewCards.Select(p => Current.Cards.TryGetValue(p.Id, out var c) ? c : null).OfType<Card>()];
+
+    /// <summary>
+    /// Opens the colour picker for a colour of the selected layers, offering to take it from a card field. OK applies
+    /// the colour with <paramref name="apply"/> and binds (or unbinds) <paramref name="property"/> of
+    /// <paramref name="layers"/>, as one undo step. The colour stays the layer's own, shown on cards whose value
+    /// names no colour.
+    /// </summary>
+    public async Task PickLayerColourAsync(Colour start, BoundProperty property, IReadOnlyList<LayerId> layers, Action<Colour> apply)
+    {
+        if (Session is not { } session || layers.Count == 0)
+        {
+            return;
+        }
+
+        var bound = layers.Select(l => session.Template.BindingOf(l, property)).Distinct().ToList();
+        var picker = new ColourPickerViewModel(_project, _dialogs, start, offerSwatches: true, TemplateCards, bound is [{ } field] ? field : null);
+        if (!await _dialogs.PickColourAsync(picker) || Session is not { } now || now.TemplateId != session.TemplateId)
+        {
+            return;
+        }
+
+        _project.BeginMergedEdits();
+        try
+        {
+            apply(picker.Colour);
+            foreach (var layer in layers.Where(l => now.Template.FindLayer(l) is not null && now.Template.BindingOf(l, property) != picker.Field))
+            {
+                Do(() => Commands.Bind(now.TemplateId, layer, property, picker.Field));
+            }
+        }
+        finally
+        {
+            _project.EndMergedEdits();
+        }
+    }
+
+    /// <summary>Opens the colour picker for a colour that can't come from a field (a gradient stop); null when cancelled.</summary>
+    public async Task<Colour?> PickColourAsync(Colour start)
+    {
+        var picker = new ColourPickerViewModel(_project, _dialogs, start);
+        return await _dialogs.PickColourAsync(picker) ? picker.Colour : null;
+    }
 
     /// <summary>Runs a change; a refused edit becomes a message, and so does one the layers can't take (a clipping mask that isn't a shape, say).</summary>
     public void Do(Action action)
@@ -314,7 +428,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         var rows = new List<LayerRow>();
         if (Session is { } session && Current.FindTemplate(session.TemplateId) is { } template)
         {
-            AddRows(rows, template.Layers, 0);
+            AddRows(rows, template, template.Layers, 0, hidden: false, locked: false);
             TemplateLabel = template.Name;
         }
         else
@@ -322,7 +436,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             TemplateLabel = null;
         }
 
-        if (!rows.Select(r => r.Key).SequenceEqual(Layers.Select(r => r.Key)))
+        if (!rows.Select(r => r.Look).SequenceEqual(Layers.Select(r => r.Look)))
         {
             _syncing = true;
             try
@@ -360,22 +474,27 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void AddRows(List<LayerRow> rows, ValueList<Layer> layers, int depth)
+    private void AddRows(List<LayerRow> rows, Template template, ValueList<Layer> layers, int depth, bool hidden, bool locked)
     {
         // The panel lists the top of the drawing first, as layers panels do.
         for (var i = layers.Count - 1; i >= 0; i--)
         {
             var l = layers[i];
-            rows.Add(new LayerRow(this, l.Id, l.Name, depth, KindIcon(l), l.Visible, l.Locked));
-            if (l is GroupLayer g)
+            var expanded = l is GroupLayer && !_collapsed.Contains(l.Id);
+            var condition = template.ShowConditionOf(l.Id) is { } when
+                ? Wording.Format(Strings.Layer_ShowsOnlyWhen, RuleText.When(when, Current.Schema))
+                : null;
+            rows.Add(new LayerRow(this, new LayerLook(l.Id, l.Name, depth, KindIcon(l), l.Visible, l.Locked, l is GroupLayer, expanded, hidden, locked, condition)));
+            if (l is GroupLayer g && expanded)
             {
-                AddRows(rows, g.Layers, depth + 1);
+                AddRows(rows, template, g.Layers, depth + 1, hidden || !l.Visible, locked || l.Locked);
             }
         }
     }
 
     private static string KindIcon(Layer layer) => layer switch
     {
+        GroupLayer { IsFolder: true } => "Icon.Folder",
         GroupLayer => "Icon.Group",
         EllipseLayer => "Icon.Ellipse",
         ArtFrameLayer or ImageLayer => "Icon.ArtFrame",
@@ -391,6 +510,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             Sources = CardSources.None;
             Art.Refresh();
             Bindings.Refresh();
+            CardData.Refresh();
             return;
         }
 
@@ -402,6 +522,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Drawing = drawing;
         Art.Refresh();
         Bindings.Refresh();
+        CardData.Refresh();
     }
 
     private void OnFontsChanged(object? sender, EventArgs e)
@@ -735,6 +856,99 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     public void SetVisible(LayerId layer, bool visible) => WithTemplate(id => Commands.SetVisible(id, layer, visible));
 
     public void SetLocked(LayerId layer, bool locked) => WithTemplate(id => Commands.SetLocked(id, layer, locked));
+
+    // --- The layers panel ---
+
+    /// <summary>Opens or closes a group or folder in the layers panel. Only the panel changes, so this isn't undoable.</summary>
+    public void SetExpanded(LayerId layer, bool expanded)
+    {
+        if (expanded ? _collapsed.Remove(layer) : _collapsed.Add(layer))
+        {
+            RefreshTemplate();
+        }
+    }
+
+    /// <summary>The delete button on a layer's row: deletes that layer, with whatever is inside it.</summary>
+    public void DeleteLayer(LayerId layer) => WithTemplate(id => Commands.DeleteLayers(id, [layer]));
+
+    public void RenameLayer(LayerId layer, string name) => WithTemplate(id => Commands.RenameLayer(id, layer, name));
+
+    /// <summary>
+    /// Moves the given layers to where they were dropped in the layers panel. A drop that can't be done (a group into
+    /// itself, beneath a clipping mask) changes nothing and says why.
+    /// </summary>
+    public void MoveLayers(IReadOnlyCollection<LayerId> layers, LayerId target, DropPlace place)
+    {
+        if (place == DropPlace.Into)
+        {
+            SetExpanded(target, expanded: true);
+        }
+
+        Refusable(s => Commands.MoveInPanel(s.TemplateId, layers, target, place), Strings.Layer_CannotMove);
+    }
+
+    /// <summary>Ctrl+J: copies the selected layers, each just above its original, and selects the copies.</summary>
+    [RelayCommand]
+    private void Duplicate() => Do(s =>
+    {
+        if (s.Selection.Count > 0)
+        {
+            s.Select(Commands.Duplicate(s.TemplateId, s.Selection, name => Wording.Format(Strings.Layer_CopyName, name)));
+        }
+    });
+
+    /// <summary>Puts the selected layers into a new folder, or adds an empty folder when nothing is selected.</summary>
+    [RelayCommand]
+    private void NewFolder() => Refusable(
+        s => s.Select([Commands.NewFolder(s.TemplateId, s.Selection, FolderName())]),
+        Strings.Design_CannotGroup);
+
+    /// <summary>Starts renaming the selected layer in its row.</summary>
+    [RelayCommand]
+    private void Rename()
+    {
+        if (Session?.Selection is [var only] && Layers.FirstOrDefault(r => r.Id == only) is { } row)
+        {
+            row.BeginRename();
+        }
+    }
+
+    /// <summary>The layer menu's Show only when…: for the one selected layer.</summary>
+    [RelayCommand]
+    private Task ShowOnlyWhenAsync() => Session?.Selection is [var only] ? ShowOnlyWhenAsync(only) : Task.CompletedTask;
+
+    /// <summary>The mark on a layer's row: opens Show only when for that layer.</summary>
+    public void ShowOnlyWhenFor(LayerId layer) => _ = ShowOnlyWhenAsync(layer);
+
+    /// <summary>Asks which cards a layer shows on, and on OK makes that its show condition, as one undo step.</summary>
+    public async Task ShowOnlyWhenAsync(LayerId layer)
+    {
+        if (Session is not { } session || session.Template.FindLayer(layer) is not { } found)
+        {
+            return;
+        }
+
+        var before = session.Template.ShowConditionOf(layer);
+        var dialog = new ShowWhenViewModel(Current, found, before, TemplateCards);
+        if (await _dialogs.ShowWhenAsync(dialog) && Session is { } now && now.TemplateId == session.TemplateId
+            && now.Template.FindLayer(layer) is not null && dialog.Result != before)
+        {
+            WithTemplate(id => Commands.ShowWhen(id, layer, dialog.Result));
+        }
+    }
+
+    /// <summary>"Folder", or "Folder 2" and so on when that name is taken.</summary>
+    private string FolderName()
+    {
+        var names = Session?.Template.AllLayers().Select(l => l.Name).ToHashSet(StringComparer.OrdinalIgnoreCase) ?? [];
+        var name = Strings.Layer_Folder;
+        for (var n = 2; names.Contains(name); n++)
+        {
+            name = Wording.Format(Strings.Layer_FolderNumbered, n);
+        }
+
+        return name;
+    }
 
     private void WithTemplate(Action<TemplateId> action)
     {

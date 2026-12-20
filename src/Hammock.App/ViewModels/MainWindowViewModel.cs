@@ -36,6 +36,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         Preferences.Changed += (_, _) =>
         {
             OnPropertyChanged(nameof(ArtboardFilled));
+            OnPropertyChanged(nameof(DragNumbersAcross));
             OnPropertyChanged(nameof(ArtboardBrush));
         };
         Updates = new UpdatesViewModel(new AppUpdates(updater ?? NoUpdater.Instance, _time), PrepareRestartAsync);
@@ -52,6 +53,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         Preferences.Current.CheckForUpdates ? Updates.CheckOnStartAsync() : Task.CompletedTask;
 
     /// <summary>Whether the design canvas fills the card's sheet (otherwise it only outlines it).</summary>
+    /// <summary>Number boxes are dragged left and right rather than up and down (a preference).</summary>
+    public bool DragNumbersAcross => Preferences.Current.NumberDrag == NumberDrag.LeftRight;
+
     public bool ArtboardFilled => Preferences.Current.Artboard == ArtboardStyle.Filled;
 
     /// <summary>The artboard's colour; null for the theme's accent, which only the view knows.</summary>

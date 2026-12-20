@@ -4,7 +4,8 @@ namespace Hammock.Model.Templates;
 
 /// <summary>
 /// A card layout: layers on a card of <see cref="Size"/>, plus what adapts it to each card: <see cref="Bindings"/>
-/// (a layer's property taken from a field) and variant rules.
+/// (a layer's property taken from a field), <see cref="ShowConditions"/> (a layer shown only on some cards) and
+/// variant rules.
 /// <see cref="Layers"/> are in drawing order: the first is at the bottom, as the last item of a layers panel.
 /// <see cref="Bleed"/> is how far the artwork reaches past the trim edge; <see cref="SafeMargin"/> is how far
 /// inside the trim edge important content should stay. Both are shown as guides.
@@ -17,7 +18,8 @@ public sealed record Template(
     Length SafeMargin,
     ValueList<Layer> Layers,
     ValueList<VariantRule> Rules,
-    ValueList<Binding> Bindings = default)
+    ValueList<Binding> Bindings = default,
+    ValueList<ShowCondition> ShowConditions = default)
 {
     /// <summary>3 mm, the usual bleed print shops ask for.</summary>
     public static Length StandardBleed { get; } = Length.Millimetre(3);
@@ -45,6 +47,25 @@ public sealed record Template(
             (< 0, { } f) => this with { Bindings = Bindings.Add(new Binding(layer, property, f)) },
             (_, null) => this with { Bindings = Bindings.RemoveAt(index) },
             (_, { } f) => this with { Bindings = Bindings.SetItem(index, new Binding(layer, property, f)) },
+        };
+    }
+
+    /// <summary>The condition a layer shows on, or null when it shows on every card.</summary>
+    public Condition? ShowConditionOf(LayerId layer) => ShowConditions.FirstOrDefault(c => c.Layer == layer)?.When;
+
+    /// <summary>
+    /// Shows a layer only on cards matching <paramref name="when"/>, replacing the condition it had, or on every card
+    /// again when it is null.
+    /// </summary>
+    public Template ShowWhen(LayerId layer, Condition? when)
+    {
+        var index = ShowConditions.FindIndex(c => c.Layer == layer);
+        return (index, when) switch
+        {
+            (< 0, null) => this,
+            (< 0, { } w) => this with { ShowConditions = ShowConditions.Add(new ShowCondition(layer, w)) },
+            (_, null) => this with { ShowConditions = ShowConditions.RemoveAt(index) },
+            (_, { } w) => this with { ShowConditions = ShowConditions.SetItem(index, new ShowCondition(layer, w)) },
         };
     }
 
@@ -99,15 +120,21 @@ public sealed record Template(
     }
 
     /// <summary>
-    /// Removes a layer and everything inside it, with the bindings of the removed layers. Variant rules stop changing
-    /// them; a rule left with no changes stays, so its condition isn't lost.
+    /// Removes a layer and everything inside it, with the bindings and show conditions of the removed layers. Variant
+    /// rules stop changing them; a rule left with no changes stays, so its condition isn't lost.
     /// </summary>
     public Template RemoveLayer(LayerId id)
     {
         var layer = FindLayer(id) ?? throw new KeyNotFoundException($"Layer {id} doesn't exist.");
         var removed = Flatten([layer]).Select(l => l.Id).ToHashSet();
         var rules = Rules.Select(r => r with { Changes = [.. r.Changes.Where(c => !removed.Contains(c.Layer))] });
-        return this with { Layers = Remove(Layers, id), Rules = [.. rules], Bindings = [.. Bindings.Where(b => !removed.Contains(b.Layer))] };
+        return this with
+        {
+            Layers = Remove(Layers, id),
+            Rules = [.. rules],
+            Bindings = [.. Bindings.Where(b => !removed.Contains(b.Layer))],
+            ShowConditions = [.. ShowConditions.Where(c => !removed.Contains(c.Layer))],
+        };
     }
 
     /// <summary>Moves a layer into <paramref name="parent"/> (or the top level) at <paramref name="index"/>, counted after it is taken out.</summary>

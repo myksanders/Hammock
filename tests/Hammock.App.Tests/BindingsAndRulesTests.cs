@@ -28,12 +28,19 @@ public sealed class BindingsAndRulesTests : IDisposable
         vm.Project!.Document.Edit("Swatch", t => t.AddSwatch(spell));
         Dispatcher.UIThread.RunJobs();
 
-        var fill = design.Bindings.Rows.Single(r => r.Property == BoundProperty.Fill);
-        fill.Selected = fill.Fields.Single(f => f.Label == "Type");
+        dialogs.Colour = picker =>
+        {
+            picker.ByField = true;
+            picker.ChosenField = picker.FieldChoices.Single(f => f.Label == "Type");
+            return true;
+        };
+        await design.Appearance.PickFillCommand.ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
 
         var template = vm.Project.Document.Current.Templates[design.Session!.TemplateId];
         Assert.Equal(new Binding(design.Session.Selection[0], BoundProperty.Fill, Field(vm, "Type")), Assert.Single(template.Bindings));
+        var fill = design.Appearance.FillNote;
+        Assert.Equal(Wording.Format(Strings.Data_From, "Type"), fill.Label);
 
         // Card 1 is a spell: the swatch called Spell fills it. Card 0 is a unit, and no swatch is called Unit.
         design.PreviewCard = design.PreviewCards.Single(p => p.Label == "Card 1");
@@ -44,23 +51,36 @@ public sealed class BindingsAndRulesTests : IDisposable
         Assert.True(fill.IsProblem);
         Assert.Equal(Wording.Format(Strings.Data_NotAColour, "Unit"), fill.Note);
 
-        fill.Selected = fill.Fields[0];
+        fill.UnbindCommand.Execute(null);
         Assert.True(vm.Project.Document.Current.Templates[design.Session.TemplateId].Bindings.IsEmpty);
+        Assert.False(fill.IsBound);
         await CloseAsync(window);
     }
 
     [AvaloniaFact]
-    public async Task Each_property_lists_only_the_fields_that_can_give_it_a_value()
+    public async Task Colour_by_field_offers_only_the_fields_that_can_name_a_colour_and_shows_what_each_value_gives()
     {
         var (window, vm, dialogs) = await OpenAsync();
         var design = await WithRectangleAsync(vm, dialogs);
+        var spell = Swatch.Create("Spell", new CmykColour(0, 100, 100, 0));
+        vm.Project!.Document.Edit("Swatch", t => t.AddSwatch(spell));
+        ColourPickerViewModel? seen = null;
+        dialogs.Colour = picker =>
+        {
+            seen = picker;
+            picker.ByField = true;
+            picker.ChosenField = picker.FieldChoices.Single(f => f.Label == "Type");
+            return false;
+        };
 
-        var rows = design.Bindings.Rows.ToDictionary(r => r.Property);
+        await design.Appearance.PickFillCommand.ExecuteAsync(null);
 
-        Assert.Equal([BoundProperty.Visible, BoundProperty.Opacity, BoundProperty.Fill, BoundProperty.StrokeColour], rows.Keys);
-        Assert.Equal(["Cost"], rows[BoundProperty.Opacity].Fields.Skip(1).Select(f => f.Label));
-        Assert.Equal(["Name", "Type"], rows[BoundProperty.Fill].Fields.Skip(1).Select(f => f.Label));
-        Assert.Equal(7, rows[BoundProperty.Visible].Fields.Count);
+        Assert.Equal(["Name", "Type"], seen!.FieldChoices.Select(f => f.Label));
+        var spells = seen.FieldValues.Single(v => v.Value == "Spell");
+        Assert.NotNull(spells.Chip);
+        Assert.False(spells.IsProblem);
+        Assert.True(seen.FieldValues.Single(v => v.Value == "Unit").IsProblem);
+        Assert.True(vm.Project.Document.Current.Templates[design.Session!.TemplateId].Bindings.IsEmpty);
         await CloseAsync(window);
     }
 

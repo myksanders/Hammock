@@ -178,6 +178,9 @@ stays where the lead keeps it, outside the project, like InDesign's links.
   swatch, `#RRGGBB` or CMYK inks. **Variant rules…** (canvas header) edits a template's rules, with how many cards each
   matches and the matching cards to show on the canvas. Deleting a field or a choice, or changing a field's type,
   lists the text, bindings and rules that use it and removes them in the same undo step.
+- After the lead tried 0.5.0 the panel was replaced (ADR 0027): colours come from fields on the colour picker's
+  **Colour by field** page, a **Card data** panel's fields drag onto layers, and "show when" became **Show only
+  when**, a condition like a rule's (project format 7).
 
 ### 9. The whole set ✅
 - Every card rendered as a thumbnail in a set gallery next to the grid, updating as you edit (the
@@ -230,6 +233,8 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0024 In-app updates with Velopack (asked for by the lead, outside the steps) ✅.
 - 0025 Bindings, the variant rules editor and field uses, project format 6 (step 8) ✅.
 - 0026 The set gallery and PNG export (step 9) ✅.
+- 0027 The designer's controls after the lead tried 0.5.0: number boxes, the colour picker, card data where the
+  property lives, layer folders and Show only when, project format 7 (a point release before Phase 3) ✅.
 - ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 

@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v6");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v7");
+
+    public static string FolderV6 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v6");
 
     public static string FolderV5 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v5");
 
@@ -45,8 +47,31 @@ internal static class Golden
 
     public static readonly LayerId Cost47 = new(Id(47));
 
-    /// <summary>The current golden project: format 5's, with a binding of every kind of property (format 6).</summary>
+    public static readonly LayerId Decorations = new(Id(49));
+
+    /// <summary>
+    /// The current golden project: format 6's, with a folder and a layer and a folder shown only on some cards
+    /// (format 7).
+    /// </summary>
     public static Project Project()
+    {
+        var v6 = ProjectV6();
+        var unit = v6.Templates[new TemplateId(Id(30))];
+        var star = new EllipseLayer(new LayerId(Id(53)), "Star", Transform.At(Length.Millimetre(55), Length.Millimetre(80)), 1, true, false,
+            new SolidPaint(new SwatchColour(Gold)), null, Length.Millimetre(4), Length.Millimetre(4));
+        unit = unit.AddLayer(GroupLayer.Folder("Decorations", star) with { Id = Decorations });
+        unit = unit
+            .ShowWhen(Decorations, Condition.Where(new Clause(Type.Id, Test.IsOneOf, [new ChoiceValue("Unit"), new ChoiceValue("Spell")])))
+            .ShowWhen(Swirl, Condition.Where(new Clause(Cost.Id, Test.GreaterThan, [new NumberValue(2)])));
+        return v6 with { Templates = v6.Templates.SetItem(unit.Id, unit) };
+    }
+
+    /// <summary>
+    /// The format 6 golden project as Hammock opens it now: format 5's, with a binding of every kind of property. Its
+    /// "visible" binding (the gem, on Rare) is a show condition since format 7, and the gem, hidden by its eye but shown by
+    /// the binding, has its eye switched on so it still shows on rare cards.
+    /// </summary>
+    public static Project ProjectV6()
     {
         var v5 = ProjectV5();
         var unit = v5.Templates[new TemplateId(Id(30))] with
@@ -56,10 +81,11 @@ internal static class Golden
                 new Binding(Background, BoundProperty.Fill, Type.Id),
                 new Binding(Swirl, BoundProperty.StrokeColour, Name.Id),
                 new Binding(Title, BoundProperty.TextColour, Type.Id),
-                new Binding(Gem, BoundProperty.Visible, Rare.Id),
                 new Binding(Header, BoundProperty.Opacity, Cost.Id),
             ],
+            ShowConditions = [new ShowCondition(Gem, Condition.Where(Clause.Is(Rare.Id, new YesNoValue(true))))],
         };
+        unit = unit.UpdateLayer(Gem, l => l with { Visible = true });
         return v5 with { Templates = v5.Templates.SetItem(unit.Id, unit) };
     }
 

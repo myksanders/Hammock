@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Hammock.App.Controls;
 using Hammock.App.ViewModels;
 using Hammock.Services.Design;
 
@@ -9,7 +10,8 @@ namespace Hammock.App.Views;
 /// <summary>
 /// The Design mode's panels. The keys follow Illustrator (decision J): V, M, L, F and T choose tools, arrows nudge
 /// by a point (ten with Shift), Ctrl+G groups, Ctrl+] and Ctrl+[ arrange, Ctrl+7 makes a clipping mask,
-/// Ctrl+0 fits the card. P and A are the pen and direct selection; Enter or Esc ends a pen path.
+/// Ctrl+0 fits the card. P and A are the pen and direct selection; Enter or Esc ends a pen path. Ctrl+J duplicates
+/// (as Photoshop's Layer via Copy) and F2 renames the selected layer in the layers panel.
 /// </summary>
 internal sealed partial class DesignView : UserControl
 {
@@ -20,13 +22,23 @@ internal sealed partial class DesignView : UserControl
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-        foreach (var box in new[] { NameBox, XBox, YBox, WidthBox, HeightBox, RotationBox, OpacityBox })
+        foreach (var box in new TextBox[] { NameBox, XBox, YBox, WidthBox, HeightBox, RotationBox, OpacityBox })
         {
             box.LostFocus += (_, _) => Model?.CommitProperties();
             box.KeyDown += OnPropertyKey;
+            if (box is NumberBox number)
+            {
+                number.Stepped += (_, _) => Model?.CommitProperties();
+            }
         }
 
+        // A drag on a number box is one undo step, however many values it passed through.
+        AddHandler(NumberBox.ScrubStartedEvent, (_, _) => Model?.Owner.BeginMergedEdits());
+        AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
+
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
+        WireLayerList();
+        WireCardData();
 
         // The fill and outline boxes apply when left or on Enter, as the properties do.
         Commit(FillColourBox, a => a.CommitFillColour());
@@ -42,6 +54,7 @@ internal sealed partial class DesignView : UserControl
         CommitText(LeadingBox, t => t.CommitLeading());
         CommitText(MinimumSizeBox, t => t.CommitMinimumSize());
         ArtScaleBox.LostFocus += (_, _) => Model?.Art.CommitScale();
+        ArtScaleBox.Stepped += (_, _) => Model?.Art.CommitScale();
         ArtScaleBox.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter && Model is { } m)
@@ -60,6 +73,7 @@ internal sealed partial class DesignView : UserControl
             }
         }, RoutingStrategies.Tunnel);
         StopList.AddHandler(LostFocusEvent, (_, e) => StopOf(e)?.Commit());
+        StopList.AddHandler(NumberBox.SteppedEvent, (_, e) => StopOf(e)?.Commit());
         StopList.AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key == Key.Enter && StopOf(e) is { } row)
@@ -93,6 +107,17 @@ internal sealed partial class DesignView : UserControl
 
     private void Commit(TextBox box, Action<AppearanceViewModel> commit)
     {
+        if (box is NumberBox number)
+        {
+            number.Stepped += (_, _) =>
+            {
+                if (Model is { } m)
+                {
+                    commit(m.Appearance);
+                }
+            };
+        }
+
         box.LostFocus += (_, _) =>
         {
             if (Model is { } m)
@@ -112,6 +137,17 @@ internal sealed partial class DesignView : UserControl
 
     private void CommitText(TextBox box, Action<TextViewModel> commit)
     {
+        if (box is NumberBox number)
+        {
+            number.Stepped += (_, _) =>
+            {
+                if (Model is { } m)
+                {
+                    commit(m.Text);
+                }
+            };
+        }
+
         box.LostFocus += (_, _) =>
         {
             if (Model is { } m)
@@ -207,6 +243,8 @@ internal sealed partial class DesignView : UserControl
             case Key.OemOpenBrackets when ctrl && shift: model.SendToBackCommand.Execute(null); break;
             case Key.OemOpenBrackets when ctrl: model.SendBackwardCommand.Execute(null); break;
             case Key.A when ctrl: model.SelectAllCommand.Execute(null); break;
+            case Key.J when ctrl: model.DuplicateCommand.Execute(null); break;
+            case Key.F2: model.RenameCommand.Execute(null); break;
             case Key.D0 or Key.NumPad0 when ctrl: Canvas.FitCard(); break;
             case Key.OemPlus or Key.Add when ctrl: Canvas.ZoomBy(1.25); break;
             case Key.OemMinus or Key.Subtract when ctrl: Canvas.ZoomBy(0.8); break;

@@ -86,7 +86,7 @@ public sealed class Phase2ExitDemoTests : IDisposable
         design.SelectLayers([border]);
         Bind(design, BoundProperty.Fill, "DeckName");
         design.SelectLayers([gem]);
-        Bind(design, BoundProperty.Visible, "Keywords");
+        ShowOnlyWhenNotEmpty(design, gem, "Keywords");
 
         // 5. Variants: spells get a cool panel; specials have no cost.
         _dialogs.RulesEditor = rules =>
@@ -203,10 +203,31 @@ public sealed class Phase2ExitDemoTests : IDisposable
         return layer;
     }
 
-    private static void Bind(DesignViewModel design, BoundProperty property, string field)
+    private static void ShowOnlyWhenNotEmpty(DesignViewModel design, LayerId layer, string field)
     {
-        var row = design.Bindings.Rows.Single(r => r.Property == property);
-        row.Selected = row.Fields.Single(f => f.Label == field);
+        var id = design.Owner.Document.Current.Schema.FindByName(field)!.Id;
+        design.Owner.Session.Templates.ShowWhen(design.Session!.TemplateId, layer, Condition.Where(new Clause(id, Test.IsNotEmpty, [])));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private void Bind(DesignViewModel design, BoundProperty property, string field)
+    {
+        if (property == BoundProperty.Fill)
+        {
+            // Colour by field, in the fill's colour picker.
+            _dialogs.Colour = picker =>
+            {
+                picker.ByField = true;
+                picker.ChosenField = picker.FieldChoices.Single(f => f.Label == field);
+                return true;
+            };
+            design.Appearance.PickFillCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        }
+        else
+        {
+            design.Bindings.Bind(property, design.Owner.Document.Current.Schema.FindByName(field)!.Id);
+        }
+
         Dispatcher.UIThread.RunJobs();
     }
 

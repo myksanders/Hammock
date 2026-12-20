@@ -1,8 +1,9 @@
 # Hammock user guide
 
-This guide is for people who use Hammock to make cards. It describes **Hammock 0.5.0**: everything built in
+This guide is for people who use Hammock to make cards. It describes **Hammock 0.6.0**: everything built in
 Phase 1 (projects, cards, fields, CSV, snapshots) and Phase 2 up to step 10 (templates, pictures, card art,
-card data, the set gallery and PNG export), plus installing and updating.
+card data, the set gallery and PNG export), the designer's controls reworked after 0.5.0 (number boxes, the
+colour picker, layer folders, the Card data panel, Show only when), plus installing and updating.
 
 For how Hammock is built, see the [developer documentation](../README.md) instead.
 
@@ -12,7 +13,7 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 | [Projects, sets and cards](projects-and-cards.md) | Making a project, fields, the card grid, CSV import and export, undo, saving, snapshots |
 | [Designing templates](designing-templates.md) | The Design tab: tools, layers, shapes, the pen, colours and swatches, text frames and fonts |
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, and linking each card's own art |
-| [Cards that follow their data](card-data-and-rules.md) | The From card data panel and variant rules |
+| [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
 | [Set gallery and PNG export](set-gallery-and-export.md) | Seeing the whole set, and exporting it as print-size PNG files |
 | [Keyboard shortcuts](shortcuts.md) | Every shortcut in one place |
 
@@ -25,8 +26,8 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 - A **template** is the design of a card: frames, panels, text and art, laid out like an Illustrator artboard.
   Each set uses one template, and every card in the set is drawn from it with its own data.
 - **Card art** is linked from a folder outside the project, not copied in, so your art stays where you keep it.
-- **Bindings** and **variant rules** make the template change per card: a red frame for fire cards, a gem only
-  on rare ones.
+- **Card data** (colour by field, Show only when) and **variant rules** make the template change per card: a red
+  frame for fire cards, a gem only on rare ones.
 - **Snapshots** are named checkpoints you can go back to. **Undo** covers everything you do in a session.
 
 ## What isn't there yet

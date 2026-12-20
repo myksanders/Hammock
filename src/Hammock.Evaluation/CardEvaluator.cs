@@ -39,14 +39,31 @@ public static class CardEvaluator
         Draw(Adapt(template, card, []), card, formatter);
 
     /// <summary>
-    /// The template as it looks for this card: its bindings applied, then every matching variant rule in order, so a
-    /// rule wins over a binding of the same property. Fields naming a swatch give one from <paramref name="swatches"/>.
+    /// The template as it looks for this card: layers whose show condition the card doesn't meet hidden, its bindings
+    /// applied, then every matching variant rule in order, so a rule wins over both. Fields naming a swatch give one from
+    /// <paramref name="swatches"/>.
     /// </summary>
     public static Template Adapt(Template template, Card card, IReadOnlyList<Swatch> swatches)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(card);
-        return ApplyRules(BoundValues.Apply(template, card, swatches), card);
+        return ApplyRules(BoundValues.Apply(ApplyShowConditions(template, card), card, swatches), card);
+    }
+
+    /// <summary>The template with the layers hidden whose show condition <paramref name="card"/> doesn't meet.</summary>
+    public static Template ApplyShowConditions(Template template, Card card)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        var adapted = template;
+        foreach (var condition in template.ShowConditions)
+        {
+            if (!condition.When.Matches(card) && adapted.FindLayer(condition.Layer) is not null)
+            {
+                adapted = adapted.UpdateLayer(condition.Layer, layer => layer with { Visible = false });
+            }
+        }
+
+        return adapted;
     }
 
     private static DisplayList Draw(Template adapted, Card card, ValueFormatter? formatter)

@@ -68,19 +68,54 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
 - **Direct selection** drags single anchors and handles. Dragging one handle of a smooth point moves its
   partner too; hold **Alt** to move it on its own.
 
-## Panels on the right
+## The panels
 
 ### Layers
 
-The **Layers** panel (left, under Templates) lists the template's layers, top layer first. The eye shows or
-hides a layer, the lock stops it being selected on the canvas. Rename a layer in the Name box of the
-Properties panel. Good layer
-names pay off later: variant rules and bindings refer to layers by name.
+The **Layers** panel (left, under Templates) lists the template's layers, top layer first.
+
+![The layer menu](images/layer-menu.png)
+
+- On each row: the **eye** shows or hides the layer, the **lock** stops it being selected on the canvas, and the
+  **bin** deletes it (Undo brings it back). A row with an eye-and-tick mark shows only on some cards (see
+  [Show only when](card-data-and-rules.md#show-only-when)).
+- **Double-click** a layer's name (or press **F2**) to rename it in place: Enter keeps the new name, Esc puts the
+  old one back. Good layer names pay off later: variant rules refer to layers by name.
+- **Drag** rows to reorder them. Drop on the top or bottom half of a row to go above or below it, or on the
+  middle of a folder or group to go inside it; a line or a box shows where. Layers stay where they are on the
+  card.
+- **Ctrl+J** duplicates the selected layers: each copy sits just above its original and looks the same on every
+  card (it takes the original's colours from fields, Show only when and variant rules).
+- **Right-click** for the layer menu: Rename, Duplicate, Delete, Show only when…, Put in a new folder, Group,
+  Ungroup, Bring to front, Send to back.
+
+#### Folders
+
+The folder button at the top of the panel puts the selected layers into a new **folder** (with nothing selected,
+it adds an empty one; drag layers into it). The arrow beside a folder opens and closes it.
+
+- **Hiding** a folder hides everything in it; **locking** it locks everything in it. Its layers show faintly in
+  the panel while it is hidden.
+- Folders only organise the panel: clicking on the card still picks the layer inside, so you can keep a cost badge's
+  disc and number together without having to open a group to edit them. (A **group**, Ctrl+G, is picked and moved
+  as one, as in Illustrator.)
+- **Show only when** on a folder shows or hides all of it on each card.
 
 ### Properties
 
 Name, position (X, Y), size (W, H), angle and opacity of the selected layer, in millimetres. You can type
 other units, such as `0.25in` or `12pt`, and Hammock converts them.
+
+#### Number boxes
+
+Every number box in Hammock works the same way:
+
+- **Drag** on the box, up to raise the number and down to lower it. One drag is one Undo step.
+- **Click** the box to type a number (the old one is selected, ready to type over).
+- While typing, the **Up** and **Down** arrow keys step it.
+- Hold **Shift** for steps ten times bigger, or **Alt** for steps ten times finer.
+
+Edit → Preferences → Panels switches dragging to **left and right** if you prefer.
 
 ### Fill and outline
 
@@ -89,8 +124,25 @@ other units, such as `0.25in` or `12pt`, and Hammock converts them.
 - **Outline**: colour, width, dashes (for example `3 2`: 3 pt dash, 2 pt gap), corners (sharp, round,
   bevelled) and ends (flat, round, square).
 - **Corners** rounds a rectangle's corners.
-- Wherever a colour is typed, it can be `#RRGGBB`, four CMYK ink percentages such as `0 20 80 10`, or a
-  swatch's name.
+- Click any **colour chip** (fill, outline, text colour, a gradient stop) to open the colour picker. You can also
+  type a colour in the box beside it: `#RRGGBB`, four CMYK ink percentages such as `0 20 80 10`, or a swatch's
+  name.
+
+### The colour picker
+
+The colour picker works like Photoshop's and Illustrator's.
+
+![The colour picker](images/colour-picker.png)
+
+- Pick in the big square (saturation across, brightness down) and the hue strip beside it.
+- **New** is the colour you're making; click **Current** to go back to the colour you started with.
+- Type **H S B**, **R G B**, a **#** hex code or **C M Y K** inks: they all follow each other. Typing inks
+  keeps the colour as CMYK, for print.
+- Click one of the project's **swatches** to use it (the layer then follows the swatch if it changes), or
+  **Add to swatches** to keep the new colour as one.
+- For a layer's fill, outline or text colour, the **Colour by field** page takes the colour from each card's
+  data instead (see [Colour by field](card-data-and-rules.md#colour-by-field)).
+- **OK** applies the colour; **Cancel** leaves everything as it was.
 
 ### Swatches
 
@@ -98,7 +150,7 @@ other units, such as `0.25in` or `12pt`, and Hammock converts them.
 
 - Select a shape and press **+** to keep its colour as a swatch, then name it.
 - Choose **Fill** or **Outline** above the swatches, then click a swatch to apply it to the selection.
-- Right-click a swatch to **Rename…**, **Change colour…** or **Delete** it. Changing a swatch's colour
+- Right-click a swatch to **Rename…**, **Change colour…** (in the colour picker) or **Delete** it. Changing a swatch's colour
   recolours every card that uses it. Deleting one keeps the look: layers that used it keep its colour.
 - Name swatches after your game's choices (Fire, Water…) and cards can take their colour from their own data:
   see [Cards that follow their data](card-data-and-rules.md).
@@ -113,7 +165,10 @@ layers across or down.
 Draw a text frame with **T**, then fill in the **Text** panel:
 
 - **Words**: what the frame says. Put a field's name in braces to show each card's value, for example
-  `{Name}` or `Cost: {Cost}`. To type a real brace, double it: `{{`.
+  `{Name}` or `Cost: {Cost}`. To type a real brace, double it: `{{`. You don't have to type the braces: the
+  **field button** at the top of the Text panel puts a field where the cursor is, and dragging a field from the
+  **Card data** panel onto the frame offers to show it there (see
+  [The Card data panel](card-data-and-rules.md#the-card-data-panel)).
 - **Font**, **Style** (weight and italic), **Size**, **Colour** and **Line spacing**.
 - Alignment across (left, centre, right, justify) and down (top, middle, bottom of the frame).
 - **Shrink to fit, down to**: on cards whose text is too long, Hammock makes the text smaller, but not below

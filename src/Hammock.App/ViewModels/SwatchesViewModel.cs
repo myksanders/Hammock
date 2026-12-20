@@ -9,8 +9,28 @@ using Hammock.Services.Design;
 
 namespace Hammock.App.ViewModels;
 
-/// <summary>A swatch in the panel: its name, a chip of its colour, and the colour as text.</summary>
-internal sealed record SwatchRow(SwatchId Id, string Name, IBrush Chip, string Text);
+/// <summary>
+/// A swatch in the panel: its name, a chip of its colour, and the colour as text. It carries its own commands, so its
+/// right-click menu, which opens outside the panel's visual tree, doesn't have to find the panel to reach them.
+/// </summary>
+internal sealed class SwatchRow(SwatchesViewModel owner, SwatchId id, string name, IBrush chip, string text)
+{
+    public SwatchId Id { get; } = id;
+
+    public string Name { get; } = name;
+
+    public IBrush Chip { get; } = chip;
+
+    public string Text { get; } = text;
+
+    public IRelayCommand ApplyCommand => field ??= owner.ApplyCommand.Bind(this);
+
+    public IAsyncRelayCommand EditColourCommand => field ??= owner.EditColourCommand.Bind(this);
+
+    public IAsyncRelayCommand RenameCommand => field ??= owner.RenameCommand.Bind(this);
+
+    public IRelayCommand DeleteCommand => field ??= owner.DeleteCommand.Bind(this);
+}
 
 /// <summary>
 /// The project's swatches. Clicking one gives the selected shapes its colour, as their fill or, with Outline
@@ -36,7 +56,7 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
     public void Refresh()
     {
         var rows = Current.Swatches
-            .Select(s => new SwatchRow(s.Id, s.Name, ColourBrushes.For(s.Colour, Current), ColourText.Format(s.Colour, Current, Wording.Culture)))
+            .Select(s => new SwatchRow(this, s.Id, s.Name, ColourBrushes.For(s.Colour, Current), ColourText.Format(s.Colour, Current, Wording.Culture)))
             .ToList();
         if (!rows.Select(r => (r.Id, r.Name, r.Text)).SequenceEqual(Swatches.Select(r => (r.Id, r.Name, r.Text))))
         {
@@ -113,15 +133,20 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
         }
     }
 
+    /// <summary>Changes a swatch's colour in the colour picker; every layer using the swatch follows.</summary>
     [RelayCommand]
     private async Task EditColourAsync(SwatchRow row)
     {
-        var space = Current.FindSwatch(row.Id)?.Colour is RgbColour rgb ? rgb.Space : RgbSpace.Srgb;
-        var text = await dialogs.PromptAsync(Strings.Swatch_ColourTitle, Strings.Swatch_ColourLabel, row.Text, t =>
-            ColourText.TryParse(t, Current, Wording.Culture, space, out var c) && c is not SwatchColour ? null : Strings.Swatch_ColourInvalid);
-        if (text is not null && ColourText.TryParse(text, Current, Wording.Culture, space, out var colour))
+        if (Current.FindSwatch(row.Id) is not { } swatch)
         {
-            design.Owner.Try(() => Commands.Recolour(row.Id, colour));
+            return;
+        }
+
+        // A swatch's colour can't itself be a swatch, so the picker offers none.
+        var picker = new ColourPickerViewModel(design.Owner, dialogs, swatch.Colour, offerSwatches: false);
+        if (await dialogs.PickColourAsync(picker) && picker.Colour is not SwatchColour)
+        {
+            design.Owner.Try(() => Commands.Recolour(row.Id, picker.Colour));
         }
     }
 

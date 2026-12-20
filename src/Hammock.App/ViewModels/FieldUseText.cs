@@ -13,6 +13,8 @@ internal static class FieldUseText
         {
             FieldUseKind.Text => Wording.Format(Strings.FieldUses_Text, use.Layer, use.Owner),
             FieldUseKind.Binding => Wording.Format(Strings.FieldUses_Binding, use.Layer, use.Owner, Property(use.Property)),
+            FieldUseKind.ShowCondition when use.Removed => Wording.Format(Strings.FieldUses_ShowCondition, use.Layer, use.Owner),
+            FieldUseKind.ShowCondition => Wording.Format(Strings.FieldUses_ShowConditionNarrowed, use.Layer, use.Owner),
             FieldUseKind.VariantRule when use.Removed => Wording.Format(Strings.FieldUses_VariantRule, use.Rule, use.Owner),
             FieldUseKind.VariantRule => Wording.Format(Strings.FieldUses_VariantRuleNarrowed, use.Rule, use.Owner),
             FieldUseKind.TemplateRule when use.Removed => Wording.Format(Strings.FieldUses_TemplateRule, use.Rule, use.Owner),
@@ -22,7 +24,6 @@ internal static class FieldUseText
 
     private static string Property(BoundProperty? property) => property switch
     {
-        BoundProperty.Visible => Strings.Data_Visible,
         BoundProperty.Opacity => Strings.Data_Opacity,
         BoundProperty.Fill => Strings.Data_Fill,
         BoundProperty.StrokeColour => Strings.Data_Outline,

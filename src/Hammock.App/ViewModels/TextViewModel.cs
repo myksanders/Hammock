@@ -343,6 +343,18 @@ internal sealed partial class TextViewModel : ObservableObject
         }
     }
 
+    /// <summary>The text colour's field, when the selected frame's colour comes from one.</summary>
+    public BoundNote ColourNote => _design.Bindings.TextColour;
+
+    /// <summary>The text colour from the colour picker, or from a card field (Colour by field).</summary>
+    [RelayCommand]
+    private Task PickColourAsync()
+    {
+        var frames = Session?.SelectedText ?? [];
+        var start = frames is [var first, ..] ? first.Style.Colour : RgbColour.Black;
+        return _design.PickLayerColourAsync(start, BoundProperty.TextColour, [.. frames.Select(f => f.Id)], ApplyColour);
+    }
+
     /// <summary>Gives the selected frames' text one colour (a swatch, say).</summary>
     public void ApplyColour(Colour colour) => Change(EditLabels.TextColour, s => s with { Colour = colour });
 

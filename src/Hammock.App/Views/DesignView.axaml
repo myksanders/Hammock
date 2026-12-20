@@ -8,9 +8,27 @@
              x:Class="Hammock.App.Views.DesignView"
              x:DataType="vm:DesignViewModel"
              Focusable="True">
+  <UserControl.DataTemplates>
+    <!-- Under a property that comes from a card field: which field, what the preview card gives it, and a way out. -->
+    <DataTemplate DataType="vm:BoundNote" x:DataType="vm:BoundNote">
+      <StackPanel Spacing="2" IsVisible="{Binding IsBound}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding UnbindCommand}" ToolTip.Tip="{x:Static res:Strings.Data_Unbind}">
+            <c:Icon Data="{StaticResource Icon.Unlink}" />
+          </Button>
+          <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.CardData}" Foreground="{StaticResource Hammock.Info}" Margin="0,0,6,0" />
+          <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Hammock.Info}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <Panel IsVisible="{Binding HasNote}">
+          <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Note}" IsVisible="{Binding !IsProblem}" />
+          <TextBlock Foreground="{StaticResource Hammock.Caution}" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Note}" IsVisible="{Binding IsProblem}" />
+        </Panel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
   <Grid ColumnDefinitions="250,6,*,6,320">
     <!-- Templates above, the open template's layers below -->
-    <Grid Grid.Column="0" RowDefinitions="Auto,6,*,6,Auto">
+    <Grid Grid.Column="0" RowDefinitions="Auto,6,*,6,*,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
         <c:HammockPanel.Tools>
           <Button x:Name="NewTemplateButton" Classes="tool" Command="{Binding NewTemplateCommand}" IsEnabled="{Binding HasSet}"
@@ -20,16 +38,17 @@
         </c:HammockPanel.Tools>
         <StackPanel Spacing="8">
           <ListBox x:Name="TemplateList" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" MaxHeight="220">
+            <!-- On the list, not its rows: a right-click selects the row, and the menu acts on the selected template. -->
+            <ListBox.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{x:Static res:Strings.Design_UseForSet}" Command="{Binding UseForSetCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding RenameTemplateCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding DeleteTemplateCommand}" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:TemplateItem">
                 <DockPanel Background="Transparent">
-                  <DockPanel.ContextMenu>
-                    <ContextMenu>
-                      <MenuItem Header="{x:Static res:Strings.Design_UseForSet}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).UseForSetCommand}" />
-                      <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).RenameTemplateCommand}" />
-                      <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).DeleteTemplateCommand}" />
-                    </ContextMenu>
-                  </DockPanel.ContextMenu>
                   <c:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Template}" Foreground="{StaticResource Hammock.Accent}"
                           IsVisible="{Binding IsSetTemplate}" ToolTip.Tip="{x:Static res:Strings.Design_SetTemplateMark}" Margin="8,0,0,0" />
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
@@ -48,36 +67,117 @@
       </c:HammockPanel>
 
       <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Design_LayersTitle}" Padding="8">
-        <ListBox x:Name="LayerList" ItemsSource="{Binding Layers}" SelectionMode="Multiple"
-                 SelectionChanged="OnLayerSelectionChanged">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:LayerRow">
-              <DockPanel Background="Transparent">
-                <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding ToggleLockedCommand}"
-                        ToolTip.Tip="{x:Static res:Strings.Layer_ToggleLocked}">
-                  <Panel>
-                    <c:Icon Data="{StaticResource Icon.Locked}" IsVisible="{Binding Locked}" />
-                    <c:Icon Data="{StaticResource Icon.Unlocked}" IsVisible="{Binding !Locked}" Foreground="{StaticResource Hammock.TextFaint}" />
-                  </Panel>
-                </Button>
-                <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding ToggleVisibleCommand}"
-                        ToolTip.Tip="{x:Static res:Strings.Layer_ToggleVisible}">
-                  <Panel>
-                    <c:Icon Data="{StaticResource Icon.Visible}" IsVisible="{Binding Visible}" />
-                    <c:Icon Data="{StaticResource Icon.Hidden}" IsVisible="{Binding !Visible}" Foreground="{StaticResource Hammock.TextFaint}" />
-                  </Panel>
-                </Button>
-                <StackPanel Orientation="Horizontal" Spacing="7" Margin="{Binding Indent, Converter={x:Static vm:Converters.LeftMargin}}" VerticalAlignment="Center">
-                  <c:Icon Data="{Binding Kind, Converter={x:Static vm:Converters.IconResource}}" Foreground="{StaticResource Hammock.TextDim}" />
-                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-              </DockPanel>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <c:HammockPanel.Tools>
+          <Button x:Name="NewFolderButton" Classes="tool" Padding="5" Command="{Binding NewFolderCommand}" IsEnabled="{Binding HasTemplate}"
+                  ToolTip.Tip="{x:Static res:Strings.Layer_NewFolder}">
+            <c:Icon Data="{StaticResource Icon.NewFolder}" />
+          </Button>
+        </c:HammockPanel.Tools>
+        <!-- Rows drag to reorder; the marks show where a drag would drop. -->
+        <Panel>
+          <ListBox x:Name="LayerList" ItemsSource="{Binding Layers}" SelectionMode="Multiple"
+                   SelectionChanged="OnLayerSelectionChanged">
+            <!-- On the list, not its rows: a right-click selects the row, and the menu acts on the selected layers. -->
+            <ListBox.ContextMenu>
+              <ContextMenu x:Name="LayerMenu">
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Rename}" Command="{Binding RenameCommand}" InputGesture="F2">
+                  <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Rename}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+J" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Delete}" Command="{Binding DeleteSelectionCommand}" InputGesture="Delete">
+                  <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_ShowWhen}" Command="{Binding ShowOnlyWhenCommand}">
+                  <MenuItem.Icon><c:Icon Data="{StaticResource Icon.ShowWhen}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_NewFolder}" Command="{Binding NewFolderCommand}">
+                  <MenuItem.Icon><c:Icon Data="{StaticResource Icon.NewFolder}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Group}" Command="{Binding GroupCommand}" InputGesture="Ctrl+G" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_ReleaseFolder}" Command="{Binding UngroupCommand}" InputGesture="Ctrl+Shift+G" />
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_BringToFront}" Command="{Binding BringToFrontCommand}" InputGesture="Ctrl+Shift+OemCloseBrackets" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_SendToBack}" Command="{Binding SendToBackCommand}" InputGesture="Ctrl+Shift+OemOpenBrackets" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:LayerRow">
+                <DockPanel Background="Transparent">
+                  <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding ToggleLockedCommand}"
+                          ToolTip.Tip="{x:Static res:Strings.Layer_ToggleLocked}">
+                    <Panel>
+                      <c:Icon Data="{StaticResource Icon.Locked}" IsVisible="{Binding Locked}" />
+                      <c:Icon Data="{StaticResource Icon.Locked}" IsVisible="{Binding LockedByFolder}" Foreground="{StaticResource Hammock.TextFaint}" />
+                      <c:Icon Data="{StaticResource Icon.Unlocked}" IsVisible="{Binding !Locked}" Foreground="{StaticResource Hammock.TextFaint}" Opacity="{Binding LockedByFolder, Converter={x:Static vm:Converters.HiddenIfTrue}}" />
+                    </Panel>
+                  </Button>
+                  <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding ToggleVisibleCommand}"
+                          ToolTip.Tip="{x:Static res:Strings.Layer_ToggleVisible}">
+                    <Panel>
+                      <c:Icon Data="{StaticResource Icon.Visible}" IsVisible="{Binding Visible}" Opacity="{Binding HiddenByFolder, Converter={x:Static vm:Converters.FaintIfTrue}}" />
+                      <c:Icon Data="{StaticResource Icon.Hidden}" IsVisible="{Binding !Visible}" Foreground="{StaticResource Hammock.TextFaint}" />
+                    </Panel>
+                  </Button>
+                  <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding DeleteCommand}"
+                          ToolTip.Tip="{x:Static res:Strings.Layer_Delete}">
+                    <c:Icon Data="{StaticResource Icon.Delete}" Foreground="{StaticResource Hammock.TextFaint}" />
+                  </Button>
+                  <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding EditShowConditionCommand}" IsVisible="{Binding HasShowCondition}"
+                          ToolTip.Tip="{Binding ShowCondition}">
+                    <c:Icon Data="{StaticResource Icon.ShowWhen}" Foreground="{StaticResource Hammock.Info}" />
+                  </Button>
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="{Binding Indent, Converter={x:Static vm:Converters.LeftMargin}}" VerticalAlignment="Center"
+                              Opacity="{Binding Dimmed, Converter={x:Static vm:Converters.FaintIfTrue}}">
+                    <Panel Width="16">
+                      <Button Classes="tool expander" Padding="0" Command="{Binding ToggleExpandedCommand}" IsVisible="{Binding IsContainer}"
+                              ToolTip.Tip="{x:Static res:Strings.Layer_Expand}">
+                        <Panel>
+                          <c:Icon Data="{StaticResource Icon.Expand}" IsVisible="{Binding !IsExpanded}" />
+                          <c:Icon Data="{StaticResource Icon.Collapse}" IsVisible="{Binding IsExpanded}" />
+                        </Panel>
+                      </Button>
+                    </Panel>
+                    <c:Icon Data="{Binding Kind, Converter={x:Static vm:Converters.IconResource}}" Foreground="{StaticResource Hammock.TextDim}" />
+                    <Panel>
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" VerticalAlignment="Center" />
+                      <TextBox Classes="rename" Text="{Binding NewName}" IsVisible="{Binding IsRenaming}" MinWidth="110" Padding="4,1" />
+                    </Panel>
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Canvas x:Name="DropMarks" IsHitTestVisible="False">
+            <Border x:Name="DropLine" Height="2" Background="{StaticResource Hammock.Accent}" IsVisible="False" />
+            <Border x:Name="DropBox" BorderThickness="1" BorderBrush="{StaticResource Hammock.Accent}" CornerRadius="3" IsVisible="False" />
+          </Canvas>
+        </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.Swatches_Title}" Padding="8" DataContext="{Binding Swatches}" x:DataType="vm:SwatchesViewModel">
+      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Margin="0,0,0,6"
+                     Text="{x:Static res:Strings.CardData_ShortHint}" IsVisible="{Binding HasFields}" />
+          <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.CardData_NoFields}" IsVisible="{Binding !HasFields}" />
+          <!-- Rows drag onto layers and the card; a click adds the field to the selected text frame. -->
+          <ListBox x:Name="FieldList" ItemsSource="{Binding Fields}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:CardDataRow">
+                <DockPanel Background="Transparent" Cursor="Hand" ToolTip.Tip="{x:Static res:Strings.CardData_Hint}">
+                  <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.CardData}" Foreground="{StaticResource Hammock.Info}" Margin="0,0,7,0" />
+                  <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                  <TextBlock Classes="dim" Text="{Binding Value}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             FontStyle="{Binding IsEmpty, Converter={x:Static vm:FieldTypeText.ItalicIfTrue}}" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Swatches_Title}" Padding="8" DataContext="{Binding Swatches}" x:DataType="vm:SwatchesViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="NewSwatchButton" Classes="tool" Padding="5" Command="{Binding NewSwatchCommand}" ToolTip.Tip="{x:Static res:Strings.Swatches_New}">
             <c:Icon Data="{StaticResource Icon.Add}" />
@@ -95,13 +195,12 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SwatchRow">
-                <Button Classes="tool" Padding="3" Margin="0,0,2,2" ToolTip.Tip="{Binding Name}"
-                        Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).ApplyCommand}" CommandParameter="{Binding}">
+                <Button Classes="tool" Padding="3" Margin="0,0,2,2" ToolTip.Tip="{Binding Name}" Command="{Binding ApplyCommand}">
                   <Button.ContextMenu>
                     <ContextMenu>
-                      <MenuItem Header="{x:Static res:Strings.Swatch_EditColour}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).EditColourCommand}" CommandParameter="{Binding}" />
-                      <MenuItem Header="{x:Static res:Strings.Swatch_Rename}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}" />
-                      <MenuItem Header="{x:Static res:Strings.Swatch_Delete}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_EditColour}" Command="{Binding EditColourCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_Rename}" Command="{Binding RenameCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_Delete}" Command="{Binding DeleteCommand}" />
                     </ContextMenu>
                   </Button.ContextMenu>
                   <Border Width="22" Height="22" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
@@ -185,7 +284,7 @@
 
     <!-- The selected layer, and arranging the selection -->
     <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
-    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto">
+    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
@@ -197,24 +296,25 @@
               </MultiBinding>
             </TextBlock.IsVisible>
           </TextBlock>
-          <Grid x:Name="Properties" ColumnDefinitions="Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto" IsVisible="{Binding HasSingleSelection}">
+          <Grid x:Name="Properties" ColumnDefinitions="Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
             <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
             <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
 
             <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_X}" />
-            <TextBox x:Name="XBox" Grid.Row="2" Grid.Column="1" Text="{Binding X}" />
+            <c:NumberBox x:Name="XBox" Step="1" Grid.Row="2" Grid.Column="1" Text="{Binding X}" />
             <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Y}" />
-            <TextBox x:Name="YBox" Grid.Row="2" Grid.Column="4" Text="{Binding Y}" />
+            <c:NumberBox x:Name="YBox" Step="1" Grid.Row="2" Grid.Column="4" Text="{Binding Y}" />
 
             <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Width}" />
-            <TextBox x:Name="WidthBox" Grid.Row="4" Grid.Column="1" Text="{Binding Width}" />
+            <c:NumberBox x:Name="WidthBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="1" Text="{Binding Width}" />
             <TextBlock Grid.Row="4" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Height}" />
-            <TextBox x:Name="HeightBox" Grid.Row="4" Grid.Column="4" Text="{Binding Height}" />
+            <c:NumberBox x:Name="HeightBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="4" Text="{Binding Height}" />
 
             <TextBlock Grid.Row="6" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Rotation}" />
-            <TextBox x:Name="RotationBox" Grid.Row="6" Grid.Column="1" Text="{Binding Rotation}" />
+            <c:NumberBox x:Name="RotationBox" Step="1" Grid.Row="6" Grid.Column="1" Text="{Binding Rotation}" />
             <TextBlock Grid.Row="6" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
-            <TextBox x:Name="OpacityBox" Grid.Row="6" Grid.Column="4" Text="{Binding Opacity}" />
+            <c:NumberBox x:Name="OpacityBox" Step="1" Minimum="0" Maximum="100" Grid.Row="6" Grid.Column="4" Text="{Binding Opacity}" />
+            <ContentControl Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,6,0,0" Content="{Binding Bindings.Opacity}" />
           </Grid>
         </Panel>
       </c:HammockPanel>
@@ -225,15 +325,18 @@
           <StackPanel Spacing="8" IsVisible="{Binding HasShapes}">
             <!-- Fill -->
             <DockPanel>
-              <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Background="{Binding FillChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+              <Button x:Name="FillChipButton" DockPanel.Dock="Left" Classes="chip" Margin="0,0,8,0" Command="{Binding PickFillCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_PickFill}">
+                <Border Width="22" Height="22" Background="{Binding FillChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+              </Button>
               <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Fill}" />
               <ComboBox x:Name="FillKindBox" ItemsSource="{Binding FillKinds}" SelectedIndex="{Binding FillKind}" HorizontalAlignment="Stretch" />
             </DockPanel>
+            <ContentControl Content="{Binding FillNote}" />
             <TextBox x:Name="FillColourBox" Text="{Binding FillColour}" IsVisible="{Binding IsSolid}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
             <StackPanel Spacing="4" IsVisible="{Binding IsGradient}">
               <DockPanel IsVisible="{Binding IsLinear}">
                 <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Angle}" />
-                <TextBox x:Name="AngleBox" Text="{Binding Angle}" />
+                <c:NumberBox x:Name="AngleBox" Step="1" Text="{Binding Angle}" />
               </DockPanel>
               <DockPanel>
                 <Button DockPanel.Dock="Right" Classes="tool" Padding="4" Command="{Binding AddStopCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_AddStop}">
@@ -245,8 +348,10 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:StopRow">
                     <DockPanel Margin="0,0,0,4">
-                      <Border DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,6,0" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
-                      <TextBox DockPanel.Dock="Left" Width="58" Margin="0,0,6,0" Text="{Binding Position}" Classes="stop" />
+                      <Button DockPanel.Dock="Left" Classes="chip" Margin="0,0,6,0" Command="{Binding PickCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_PickStop}">
+                        <Border Width="18" Height="18" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+                      </Button>
+                      <c:NumberBox DockPanel.Dock="Left" Width="58" Margin="0,0,6,0" Text="{Binding Position}" Classes="stop" Step="1" Minimum="0" Maximum="100" />
                       <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_RemoveStop}">
                         <c:Icon Data="{StaticResource Icon.Delete}" />
                       </Button>
@@ -261,14 +366,17 @@
 
             <!-- Outline -->
             <DockPanel>
-              <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Background="{Binding OutlineChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+              <Button x:Name="OutlineChipButton" DockPanel.Dock="Left" Classes="chip" Margin="0,0,8,0" Command="{Binding PickOutlineCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_PickOutline}">
+                <Border Width="22" Height="22" Background="{Binding OutlineChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+              </Button>
               <CheckBox x:Name="OutlineBox" IsChecked="{Binding HasOutline}" Content="{x:Static res:Strings.Appearance_Outline}" />
             </DockPanel>
+            <ContentControl Content="{Binding OutlineNote}" />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto" IsVisible="{Binding HasOutline}">
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Colour}" />
               <TextBox x:Name="OutlineColourBox" Grid.Row="0" Grid.Column="1" Text="{Binding OutlineColour}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
               <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Width}" />
-              <TextBox x:Name="OutlineWidthBox" Grid.Row="2" Grid.Column="1" Text="{Binding OutlineWidth}" />
+              <c:NumberBox x:Name="OutlineWidthBox" Step="0.25" Minimum="0" Grid.Row="2" Grid.Column="1" Text="{Binding OutlineWidth}" />
               <ComboBox Grid.Row="4" Grid.ColumnSpan="2" ItemsSource="{Binding Joins}" SelectedIndex="{Binding Join}" HorizontalAlignment="Stretch" />
               <ComboBox Grid.Row="6" Grid.ColumnSpan="2" ItemsSource="{Binding Caps}" SelectedIndex="{Binding Cap}" HorizontalAlignment="Stretch" />
               <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Dashes}" />
@@ -277,7 +385,7 @@
 
             <DockPanel IsVisible="{Binding HasRectangle}">
               <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Corners}" />
-              <TextBox x:Name="CornerBox" Text="{Binding CornerRadius}" />
+              <c:NumberBox x:Name="CornerBox" Step="0.5" Minimum="0" Text="{Binding CornerRadius}" />
             </DockPanel>
           </StackPanel>
         </Panel>
@@ -285,9 +393,14 @@
 
       <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.Text_Title}" Padding="10" DataContext="{Binding Text}" x:DataType="vm:TextViewModel">
         <c:HammockPanel.Tools>
-          <Button x:Name="AddFontButton" Classes="tool" Padding="4" Command="{Binding AddFontCommand}" ToolTip.Tip="{x:Static res:Strings.Text_AddFont}">
-            <c:Icon Data="{StaticResource Icon.Add}" />
-          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button x:Name="InsertFieldButton" Classes="tool" Padding="4" IsEnabled="{Binding HasText}" ToolTip.Tip="{x:Static res:Strings.Text_InsertField}">
+              <c:Icon Data="{StaticResource Icon.CardData}" />
+            </Button>
+            <Button x:Name="AddFontButton" Classes="tool" Padding="4" Command="{Binding AddFontCommand}" ToolTip.Tip="{x:Static res:Strings.Text_AddFont}">
+              <c:Icon Data="{StaticResource Icon.Add}" />
+            </Button>
+          </StackPanel>
         </c:HammockPanel.Tools>
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Text_NoText}" IsVisible="{Binding !HasText}" />
@@ -314,14 +427,19 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
               <TextBlock Grid.Row="4" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_Size}" />
-              <TextBox x:Name="SizeBox" Grid.Row="4" Grid.Column="1" Text="{Binding Size}" />
+              <c:NumberBox x:Name="SizeBox" Step="1" Minimum="1" Grid.Row="4" Grid.Column="1" Text="{Binding Size}" />
               <TextBlock Grid.Row="6" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_Colour}" />
-              <DockPanel Grid.Row="6" Grid.Column="1">
-                <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,6,0" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
-                <TextBox x:Name="TextColourBox" Text="{Binding Colour}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
-              </DockPanel>
+              <StackPanel Grid.Row="6" Grid.Column="1" Spacing="4">
+                <DockPanel>
+                  <Button x:Name="TextChipButton" DockPanel.Dock="Left" Classes="chip" Margin="0,0,6,0" Command="{Binding PickColourCommand}" ToolTip.Tip="{x:Static res:Strings.Text_PickColour}">
+                    <Border Width="22" Height="22" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+                  </Button>
+                  <TextBox x:Name="TextColourBox" Text="{Binding Colour}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
+                </DockPanel>
+                <ContentControl Content="{Binding ColourNote}" />
+              </StackPanel>
               <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_Leading}" />
-              <TextBox x:Name="LeadingBox" Grid.Row="8" Grid.Column="1" Text="{Binding Leading}" />
+              <c:NumberBox x:Name="LeadingBox" Step="5" Minimum="10" Grid.Row="8" Grid.Column="1" Text="{Binding Leading}" />
             </Grid>
 
             <StackPanel Orientation="Horizontal" Spacing="2">
@@ -337,7 +455,7 @@
 
             <DockPanel>
               <CheckBox x:Name="ShrinkBox" DockPanel.Dock="Left" IsChecked="{Binding Shrink}" Content="{x:Static res:Strings.Text_Shrink}" Margin="0,0,8,0" />
-              <TextBox x:Name="MinimumSizeBox" Text="{Binding MinimumSize}" IsEnabled="{Binding Shrink}" />
+              <c:NumberBox x:Name="MinimumSizeBox" Step="1" Minimum="1" Text="{Binding MinimumSize}" IsEnabled="{Binding Shrink}" />
             </DockPanel>
 
             <DockPanel IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -377,7 +495,7 @@
               <TextBlock Foreground="{StaticResource Hammock.Caution}" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Art_LowResolution}" IsVisible="{Binding IsLowResolution}" />
               <DockPanel>
                 <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Art_Scale}" />
-                <TextBox x:Name="ArtScaleBox" Text="{Binding Scale}" />
+                <c:NumberBox x:Name="ArtScaleBox" Step="1" Minimum="1" Text="{Binding Scale}" />
               </DockPanel>
               <WrapPanel>
                 <Button x:Name="LinkArtButton" Margin="0,0,6,6" Command="{Binding LinkCommand}">
@@ -392,55 +510,7 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Data_PanelTitle}" Padding="10" DataContext="{Binding Bindings}" x:DataType="vm:BindingsViewModel">
-        <Panel>
-          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Data_NoLayer}" IsVisible="{Binding !HasLayer}" />
-          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Data_NoFields}">
-            <TextBlock.IsVisible>
-              <MultiBinding Converter="{x:Static BoolConverters.And}">
-                <Binding Path="HasLayer" />
-                <Binding Path="!HasFields" />
-              </MultiBinding>
-            </TextBlock.IsVisible>
-          </TextBlock>
-          <StackPanel Spacing="8">
-            <StackPanel.IsVisible>
-              <MultiBinding Converter="{x:Static BoolConverters.And}">
-                <Binding Path="HasLayer" />
-                <Binding Path="HasFields" />
-              </MultiBinding>
-            </StackPanel.IsVisible>
-            <ItemsControl x:Name="BindingList" ItemsSource="{Binding Rows}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:BindingRow">
-                  <StackPanel Spacing="3" Margin="0,0,0,6">
-                    <DockPanel>
-                      <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="96" Text="{Binding Label}" />
-                      <ComboBox ItemsSource="{Binding Fields}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch">
-                        <ComboBox.ItemTemplate>
-                          <DataTemplate x:DataType="vm:FieldChoice">
-                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                          </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                      </ComboBox>
-                    </DockPanel>
-                    <DockPanel Margin="96,0,0,0" IsVisible="{Binding HasNote}">
-                      <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Caution}" Margin="0,0,6,0" VerticalAlignment="Top" IsVisible="{Binding IsProblem}" />
-                      <Panel>
-                        <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Note}" IsVisible="{Binding !IsProblem}" />
-                        <TextBlock Foreground="{StaticResource Hammock.Caution}" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Note}" IsVisible="{Binding IsProblem}" />
-                      </Panel>
-                    </DockPanel>
-                  </StackPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Data_Hint}" />
-          </StackPanel>
-        </Panel>
-      </c:HammockPanel>
-
-      <c:HammockPanel Grid.Row="10" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
+      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
         <StackPanel Spacing="8" IsEnabled="{Binding HasSelection}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Left}" ToolTip.Tip="{x:Static res:Strings.Align_Left}"><c:Icon Data="{StaticResource Icon.AlignLeft}" /></Button>

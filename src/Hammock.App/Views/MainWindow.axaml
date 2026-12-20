@@ -11,7 +11,8 @@
         Title="{Binding Title}"
         Width="1440" Height="880" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen"
-        ExtendClientAreaToDecorationsHint="True">
+        ExtendClientAreaToDecorationsHint="True"
+        c:NumberBox.DragsAcross="{Binding DragNumbersAcross}">
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />

@@ -100,6 +100,10 @@ public sealed class TemplateCommands(Document document)
     public void Bind(TemplateId id, LayerId layer, BoundProperty property, FieldId? field) =>
         Change(field is null ? EditLabels.UnbindProperty : EditLabels.BindProperty, id, x => x.Bind(layer, property, field));
 
+    /// <summary>Shows a layer only on cards that meet <paramref name="when"/>, or on every card when it is null.</summary>
+    public void ShowWhen(TemplateId id, LayerId layer, Condition? when) =>
+        Change(when is null ? EditLabels.ShowAlways : EditLabels.ShowWhen, id, x => x.ShowWhen(layer, when));
+
     /// <summary>Replaces the template's variant rules, as the rules editor does for each change: one undo step each.</summary>
     public void SetRules(string label, TemplateId id, ValueList<VariantRule> rules) =>
         Change(label, id, x => x with { Rules = rules });
@@ -117,6 +121,34 @@ public sealed class TemplateCommands(Document document)
             return result;
         });
         return group;
+    }
+
+    /// <summary>Moves layers to where they were dropped in the layers panel.</summary>
+    public void MoveInPanel(TemplateId id, IReadOnlyCollection<LayerId> layers, LayerId target, DropPlace place) =>
+        Change(EditLabels.MoveInPanel, id, x => LayerPanelEdits.Move(x, layers, target, place));
+
+    /// <summary>Copies layers, each just above its original; returns the copies.</summary>
+    public IReadOnlyList<LayerId> Duplicate(TemplateId id, IReadOnlyCollection<LayerId> layers, Func<string, string> copyName)
+    {
+        IReadOnlyList<LayerId> copies = [];
+        Change(EditLabels.Duplicate, id, x =>
+        {
+            (var result, copies) = LayerPanelEdits.Duplicate(x, layers, copyName);
+            return result;
+        });
+        return copies;
+    }
+
+    /// <summary>Puts layers into a new folder, or adds an empty one when none are given; returns the folder.</summary>
+    public LayerId NewFolder(TemplateId id, IReadOnlyCollection<LayerId> layers, string name)
+    {
+        var folder = default(LayerId);
+        Change(EditLabels.NewFolder, id, x =>
+        {
+            (var result, folder) = LayerPanelEdits.NewFolder(x, layers, name);
+            return result;
+        });
+        return folder;
     }
 
     public void Ungroup(TemplateId id, LayerId group) => Change(EditLabels.Ungroup, id, x => TemplateEdits.Ungroup(x, group));

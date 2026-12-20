@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Hammock.App.Resources"
+             xmlns:vm="using:Hammock.App.ViewModels"
+             xmlns:c="using:Hammock.App.Controls"
+             x:Class="Hammock.App.Views.ClauseEditor"
+             x:DataType="vm:ClauseRow">
+  <!-- One condition: field, test, value. Shared by the variant rules editor and the Show only when window. -->
+  <StackPanel Spacing="2" Margin="0,0,0,6">
+    <Grid ColumnDefinitions="170,6,160,6,*,6,Auto">
+      <ComboBox ItemsSource="{Binding Fields}" SelectedItem="{Binding ChosenField}" HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:FieldChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <ComboBox Grid.Column="2" ItemsSource="{Binding Tests}" SelectedItem="{Binding Test}" HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:TestChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <ComboBox Grid.Column="4" ItemsSource="{Binding Values}" SelectedItem="{Binding Value}" HorizontalAlignment="Stretch" IsVisible="{Binding PicksValue}" />
+      <TextBox Grid.Column="4" Text="{Binding Text}" PlaceholderText="{Binding Hint}" IsVisible="{Binding TypesValue}" />
+      <Button Grid.Column="6" Classes="tool" Padding="5" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static res:Strings.Rules_RemoveTip}">
+        <c:Icon Data="{StaticResource Icon.Delete}" />
+      </Button>
+    </Grid>
+    <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Rules_Waiting}" IsVisible="{Binding Waiting}" />
+  </StackPanel>
+</UserControl>

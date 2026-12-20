@@ -98,3 +98,95 @@ internal sealed class AddBindings : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 7 (ADR 0027) adds folders (<c>"folder": true</c> on a group, left out otherwise) and show conditions
+/// (<c>"showWhen"</c> in template files). The "visible" binding of format 6 becomes a show condition that means the
+/// same: shown when the field has a value, or for a yes/no field when it says yes. A layer the binding showed in spite
+/// of its own eye being off is switched on, so every card looks exactly as before.
+/// </summary>
+internal sealed class AddShowConditions : Migration
+{
+    public override int FromVersion => 6;
+
+    public override void Apply(ProjectFiles files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var yesNo = (files.Files.TryGetValue(ProjectFormat.SchemaFile, out var schema) ? schema["fields"] as JsonArray : null)?
+            .OfType<JsonObject>()
+            .Where(f => (string?)f["type"] == "yesNo")
+            .Select(f => (string?)f["id"])
+            .ToHashSet(StringComparer.Ordinal) ?? [];
+
+        foreach (var (_, template) in files.Templates)
+        {
+            if (template["bindings"] is not JsonArray bindings)
+            {
+                continue;
+            }
+
+            var shown = bindings.OfType<JsonObject>().Where(b => (string?)b["property"] == "visible").ToList();
+            if (shown.Count == 0)
+            {
+                continue;
+            }
+
+            var conditions = new JsonArray();
+            foreach (var binding in shown)
+            {
+                var field = (string?)binding["field"];
+                var layer = (string?)binding["layer"];
+                var clause = yesNo.Contains(field ?? "")
+                    ? new JsonObject { ["field"] = field, ["test"] = "is", ["values"] = new JsonArray(true) }
+                    : new JsonObject { ["field"] = field, ["test"] = "isNotEmpty" };
+                conditions.Add(new JsonObject { ["layer"] = layer, ["when"] = new JsonArray(clause) });
+                bindings.Remove(binding);
+                if (template["layers"] is JsonArray layers && Find(layers, layer) is { } found)
+                {
+                    found["visible"] = true;
+                }
+            }
+
+            // Keys in the order format 7 writes them: "showWhen" after "bindings", before "rules".
+            var ordered = template.ToList();
+            template.Clear();
+            foreach (var (key, value) in ordered)
+            {
+                if (key == "bindings" && bindings.Count == 0)
+                {
+                    continue;
+                }
+
+                if (key == "rules")
+                {
+                    template["showWhen"] = conditions;
+                }
+
+                template[key] = value;
+            }
+
+            if (!template.ContainsKey("showWhen"))
+            {
+                template["showWhen"] = conditions;
+            }
+        }
+    }
+
+    private static JsonObject? Find(JsonArray layers, string? id)
+    {
+        foreach (var layer in layers.OfType<JsonObject>())
+        {
+            if ((string?)layer["id"] == id)
+            {
+                return layer;
+            }
+
+            if (layer["layers"] is JsonArray children && Find(children, id) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+}

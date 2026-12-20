@@ -1,0 +1,288 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Hammock.App.Resources;
+using Hammock.App.ViewModels;
+using Hammock.App.Views;
+using Hammock.Evaluation;
+using Hammock.Model.Templates;
+using Hammock.Services.Design;
+using Hammock.Services.Projects;
+using Hammock.Tests.Shared;
+
+namespace Hammock.App.Tests;
+
+/// <summary>The layers panel (ADR 0027): folders, renaming, copying, deleting, dragging and Show only when.</summary>
+public sealed class LayersPanelTests : IDisposable
+{
+    private readonly TempFolder _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact]
+    public async Task A_new_folder_takes_the_selected_layers_and_closes_to_hide_them_in_the_panel()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        Draw(design, 10, 10, 40, 40);
+        Draw(design, 60, 60, 90, 90);
+        design.SelectLayers(design.Layers.Select(r => r.Id));
+
+        design.NewFolderCommand.Execute(null);
+
+        var folder = Assert.IsType<GroupLayer>(design.Session!.Template.Layers.Single());
+        Assert.True(folder.IsFolder);
+        Assert.Equal(Strings.Layer_Folder, folder.Name);
+        Assert.Equal([0, 1, 1], design.Layers.Select(r => r.Depth));
+        Assert.True(design.Layers[0].IsContainer);
+        Assert.Equal("Icon.Folder", design.Layers[0].Kind);
+
+        design.Layers[0].ToggleExpandedCommand.Execute(null);
+        Assert.Single(design.Layers);
+        design.Layers[0].ToggleExpandedCommand.Execute(null);
+        Assert.Equal(3, design.Layers.Count);
+
+        // A click on the canvas picks the layer inside the folder, not the folder.
+        design.SelectLayers([]);
+        Click(design, 20, 20);
+        Assert.Equal([folder.Layers[0].Id], design.Session.Selection);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Hiding_or_locking_a_folder_shows_its_layers_faintly_and_keeps_clicks_off_them()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        Draw(design, 10, 10, 40, 40);
+        design.NewFolderCommand.Execute(null);
+
+        design.Layers[0].ToggleLockedCommand.Execute(null);
+        Assert.True(design.Layers[1].LockedByFolder);
+        design.SelectLayers([]);
+        Click(design, 20, 20);
+        Assert.Empty(design.Session!.Selection);
+
+        design.Layers[0].ToggleLockedCommand.Execute(null);
+        design.Layers[0].ToggleVisibleCommand.Execute(null);
+        Assert.True(design.Layers[1].HiddenByFolder);
+        Assert.True(design.Layers[1].Dimmed);
+        Assert.True(design.Layers[1].Visible);
+        Assert.Empty(design.Drawing!.Ops);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_delete_button_on_a_row_deletes_that_layer_and_undo_brings_it_back()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        Draw(design, 60, 60, 90, 90);
+        Dispatcher.UIThread.RunJobs();
+        var bottom = design.Layers[1];
+
+        var button = window.GetVisualDescendants().OfType<Button>()
+            .Single(b => b.DataContext == bottom && Equals(ToolTip.GetTip(b), Strings.Layer_Delete));
+        var at = Centre(button, window);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Single(design.Layers);
+        Assert.DoesNotContain(design.Layers, r => r.Id == bottom.Id);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(2, design.Layers.Count);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Double_clicking_a_row_renames_the_layer_in_place()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        Dispatcher.UIThread.RunJobs();
+        var row = design.Layers.Single();
+        var name = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.DataContext == row && t.Text == row.Name);
+
+        var at = Centre(name, window);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(row.IsRenaming);
+        var box = window.GetVisualDescendants().OfType<TextBox>().Single(b => b.DataContext == row);
+        Assert.True(box.IsFocused);
+        box.Text = "Border";
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Border", design.Session!.Template.Layers.Single().Name);
+        Assert.Equal("Border", design.Layers.Single().Name);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Ctrl_j_copies_the_selected_layer_above_itself()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        Dispatcher.UIThread.RunJobs();
+        window.GetVisualDescendants().OfType<DesignView>().Single().Focus();
+
+        window.KeyPressQwerty(PhysicalKey.J, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(2, design.Layers.Count);
+        Assert.Equal(Wording.Format(Strings.Layer_CopyName, Strings.Layer_Rectangle), design.Layers[0].Name);
+        Assert.Equal([design.Layers[0].Id], design.Session!.Selection);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Dragging_a_row_onto_a_folder_puts_the_layer_inside_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        design.SelectLayers([]);
+        design.NewFolderCommand.Execute(null);
+        Draw(design, 60, 60, 90, 90);
+        Dispatcher.UIThread.RunJobs();
+        var shape = design.Layers[0];
+        var folder = design.Layers.Single(r => r.IsContainer);
+        Assert.Equal(0, shape.Depth);
+
+        var list = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "LayerList");
+        var from = Centre(RowItem(list, shape), window);
+        var to = Centre(RowItem(list, folder), window);
+        window.MouseDown(from, MouseButton.Left);
+        for (var i = 1; i <= 8; i++)
+        {
+            window.MouseMove(from + ((to - from) * i / 8), RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        window.MouseUp(to, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(folder.Id, design.Session!.Template.ParentOf(shape.Id)?.Id);
+        Assert.Equal(1, design.Layers.Single(r => r.Id == shape.Id).Depth);
+        vm.UndoCommand.Execute(null);
+        Assert.Null(design.Session.Template.ParentOf(shape.Id));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Show_only_when_hides_a_layer_on_cards_that_do_not_match_and_marks_its_row()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        Draw(design, 10, 10, 40, 40);
+        dialogs.ShowWhen = showWhen =>
+        {
+            showWhen.AddConditionCommand.Execute(null);
+            var clause = showWhen.Clauses.Single();
+            clause.ChosenField = clause.Fields.Single(f => f.Label == "Type");
+            clause.Test = clause.Tests.Single(t => t.Test == Test.Is);
+            clause.Value = "Spell";
+            Assert.Equal(Wording.Format(Strings.ShowWhen_Matches, 1, 3), showWhen.MatchSummary);
+            return true;
+        };
+
+        await design.ShowOnlyWhenCommand.ExecuteAsync(null);
+
+        Assert.True(design.Layers.Single().HasShowCondition);
+        Assert.Contains("Type", design.Layers.Single().ShowCondition, StringComparison.Ordinal);
+        design.PreviewCard = design.PreviewCards[0];
+        Assert.Empty(design.Drawing!.Ops);
+        design.PreviewCard = design.PreviewCards[1];
+        Assert.NotEmpty(design.Drawing!.Ops);
+
+        vm.UndoCommand.Execute(null);
+        Assert.False(design.Layers.Single().HasShowCondition);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Every_item_of_the_layer_menu_can_be_chosen()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        Draw(design, 60, 60, 90, 90);
+        design.SelectLayers([design.Layers[0].Id]);
+        Dispatcher.UIThread.RunJobs();
+
+        var list = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "LayerList");
+        var menu = list.ContextMenu!;
+        menu.Open(list);
+        Dispatcher.UIThread.RunJobs();
+        Assert.All(menu.Items.OfType<MenuItem>(), item => Assert.NotNull(item.Command));
+        menu.Close();
+        await CloseAsync(window);
+    }
+
+    private static ListBoxItem RowItem(ListBox list, LayerRow row) => (ListBoxItem)list.ContainerFromItem(row)!;
+
+    private static void Draw(DesignViewModel design, double x1, double y1, double x2, double y2)
+    {
+        design.UseToolCommand.Execute(DesignTool.Rectangle);
+        design.Session!.Press(new PointD(x1, y1), DragKeys.None, 4);
+        design.Session.DragTo(new PointD(x2, y2), DragKeys.None, 4);
+        design.Session.Release();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void Click(DesignViewModel design, double x, double y)
+    {
+        design.Session!.Press(new PointD(x, y), DragKeys.None, 4);
+        design.Session.Release();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static Point Centre(Control control, Window window)
+    {
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        return control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+    }
+
+    private static async Task<DesignViewModel> WithTemplateAsync(MainWindowViewModel vm, FakeDialogs dialogs)
+    {
+        dialogs.Prompts.Enqueue("Frame");
+        await vm.Project!.Design.NewTemplateCommand.ExecuteAsync(null);
+        return vm.Project.Design;
+    }
+
+    private async Task<(MainWindow Window, MainWindowViewModel Vm, FakeDialogs Dialogs)> OpenAsync()
+    {
+        var path = ProjectOnDisk.Sample(_temp, cards: 3);
+        var dialogs = new FakeDialogs();
+        var vm = new MainWindowViewModel(dialogs, new RecentProjects(_temp.Sub("recent.json")));
+        var window = new MainWindow { DataContext = vm };
+        window.Show();
+        await vm.OpenAsync(path);
+        Dispatcher.UIThread.RunJobs();
+        return (window, vm, dialogs);
+    }
+
+    private static async Task CloseAsync(MainWindow window)
+    {
+        await ((MainWindowViewModel)window.DataContext!).DisposeAsync();
+        window.Close();
+    }
+}

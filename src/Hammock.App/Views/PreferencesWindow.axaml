@@ -15,10 +15,17 @@
       <ComboBox x:Name="ColourChoiceBox" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding ColourChoices}" SelectedIndex="{Binding ColourChoice}" />
       <DockPanel Grid.Row="4" Grid.Column="2" IsVisible="{Binding IsCustomColour}">
         <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
-        <TextBox x:Name="CustomColourBox" Text="{Binding CustomColour}" Watermark="{x:Static res:Strings.Prefs_ColourHint}" />
+        <TextBox x:Name="CustomColourBox" Text="{Binding CustomColour}" PlaceholderText="{x:Static res:Strings.Prefs_ColourHint}" />
       </DockPanel>
     </Grid>
     <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_ArtboardHint}" />
+    <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,4" />
+    <TextBlock Text="{x:Static res:Strings.Prefs_PanelsHeading}" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="Auto,12,*">
+      <TextBlock VerticalAlignment="Center" Classes="dim" Text="{x:Static res:Strings.Prefs_NumberDrag}" />
+      <ComboBox x:Name="NumberDragBox" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding NumberDrags}" SelectedIndex="{Binding NumberDrag}" />
+    </Grid>
+    <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_NumberDragHint}" />
     <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,4" />
     <TextBlock Text="{x:Static res:Strings.Prefs_UpdatesHeading}" FontWeight="SemiBold" />
     <CheckBox x:Name="CheckForUpdatesBox" IsChecked="{Binding CheckForUpdates}" Content="{x:Static res:Strings.Prefs_CheckForUpdates}" />
