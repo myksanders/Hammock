@@ -14,7 +14,8 @@ making design decisions.
 ## Repository layout
 - `src/` — production code, one project per layer (ADR 0010): `Hammock.Model` ← `Hammock.Persistence`
   ← `Hammock.Services` ← `Hammock.App`, with `Hammock.Evaluation`, `Hammock.Rendering` (ADR 0018) and
-  `Hammock.Text` (ADR 0021) beside Persistence. `tests/Hammock.Architecture.Tests` enforces the direction.
+  `Hammock.Text` (ADR 0021) beside Persistence, and `Hammock.Imaging` (picture files, ADR 0022) above Rendering
+  for the App. `tests/Hammock.Architecture.Tests` enforces the direction.
 - `tests/` — one test project per production project that has code worth testing, plus architecture tests.
 - `spikes/` — Phase 0 experiments. Reference only: production code never references them.
 - `docs/` — vision, architecture, roadmap, ADRs, phase plans (`docs/plans/`).

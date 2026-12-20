@@ -27,3 +27,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0019](0019-swatches-and-drawing.md) | Swatches shared by templates (project format 3); path editing, paint and clipping masks | Accepted |
 | [0020](0020-user-preferences.md) | User preferences live outside projects (artboard style and colour first) | Accepted |
 | [0021](0021-fonts-and-text-frames.md) | Fonts and plain text frames: a text layer that hands out outlines (project format 4) | Accepted |
+| [0022](0022-project-graphics.md) | Project graphics: assets kept in the project, pictures read by Hammock.Imaging, SVG as layers | Accepted |
