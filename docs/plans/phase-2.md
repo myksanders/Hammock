@@ -169,10 +169,15 @@ stays where the lead keeps it, outside the project, like InDesign's links.
   links its art by hand and scales it; Direct Selection (A) drags the art in its frame, for that card only (the
   lead's choice). Restoring a snapshot names the art it can't find.
 
-### 8. Bindings and variants in the UI
+### 8. Bindings and variants in the UI ✅
 - In the properties panel, any property can be bound to a field. A card picker shows the template with
   any card's data.
 - A variant rules editor shows which cards each rule matches.
+- Done as ADR 0025 describes, with project format 6. The **From card data** panel binds the selected layer's
+  visibility ("show when"), opacity, fill, outline colour or text colour to a field; colours come from fields naming a
+  swatch, `#RRGGBB` or CMYK inks. **Variant rules…** (canvas header) edits a template's rules, with how many cards each
+  matches and the matching cards to show on the canvas. Deleting a field or a choice, or changing a field's type,
+  lists the text, bindings and rules that use it and removes them in the same undo step.
 
 ### 9. The whole set
 - Every card rendered as a thumbnail in a set gallery next to the grid, updating as you edit (the
@@ -213,6 +218,7 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0022 Project graphics (step 6) ✅.
 - 0023 Card art links, project format 5 (step 7) ✅.
 - 0024 In-app updates with Velopack (asked for by the lead, outside the steps) ✅.
+- 0025 Bindings, the variant rules editor and field uses, project format 6 (step 8) ✅.
 - ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 

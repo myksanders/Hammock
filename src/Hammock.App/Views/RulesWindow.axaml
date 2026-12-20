@@ -46,7 +46,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ClauseRow">
                 <StackPanel Spacing="2" Margin="0,0,0,6">
-                  <Grid ColumnDefinitions="170,6,140,6,*,6,Auto">
+                  <Grid ColumnDefinitions="170,6,160,6,*,6,Auto">
                     <ComboBox ItemsSource="{Binding Fields}" SelectedItem="{Binding ChosenField}" HorizontalAlignment="Stretch">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:FieldChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
@@ -78,7 +78,7 @@
           <ItemsControl x:Name="ChangeList" ItemsSource="{Binding Changes}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ChangeRow">
-                <Grid ColumnDefinitions="170,6,140,6,*,6,Auto" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="170,6,160,6,*,6,Auto" Margin="0,0,0,6">
                   <ComboBox ItemsSource="{Binding Layers}" SelectedItem="{Binding Layer}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:LayerChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>

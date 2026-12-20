@@ -1870,7 +1870,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Text colour</value>
   </data>
   <data name="Data_NotBound" xml:space="preserve">
-    <value>Always (not from a field)</value>
+    <value>Not bound</value>
   </data>
   <data name="Data_HiddenEmpty" xml:space="preserve">
     <value>Hidden on this card: the field is empty.</value>
