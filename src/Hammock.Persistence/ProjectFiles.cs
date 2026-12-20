@@ -45,3 +45,16 @@ internal sealed class AddTemplates : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 2 → 3: swatches arrive. A project without "swatches" has none, and no colour refers to one, so the
+/// files need nothing but their new format number.
+/// </summary>
+internal sealed class AddSwatches : Migration
+{
+    public override int FromVersion => 2;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

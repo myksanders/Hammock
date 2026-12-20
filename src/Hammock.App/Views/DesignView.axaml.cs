@@ -8,7 +8,8 @@ namespace Hammock.App.Views;
 
 /// <summary>
 /// The Design mode's panels. The keys follow Illustrator (decision J): V, M, L and F choose tools, arrows nudge
-/// by a point (ten with Shift), Ctrl+G groups, Ctrl+] and Ctrl+[ arrange, Ctrl+0 fits the card.
+/// by a point (ten with Shift), Ctrl+G groups, Ctrl+] and Ctrl+[ arrange, Ctrl+7 makes a clipping mask,
+/// Ctrl+0 fits the card. P and A are the pen and direct selection; Enter or Esc ends a pen path.
 /// </summary>
 internal sealed partial class DesignView : UserControl
 {
@@ -26,6 +27,23 @@ internal sealed partial class DesignView : UserControl
         }
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
+
+        // The fill and outline boxes apply when left or on Enter, as the properties do.
+        Commit(FillColourBox, a => a.CommitFillColour());
+        Commit(AngleBox, a => a.CommitAngle());
+        Commit(OutlineColourBox, a => a.CommitOutline());
+        Commit(OutlineWidthBox, a => a.CommitOutline());
+        Commit(DashesBox, a => a.CommitOutline());
+        Commit(CornerBox, a => a.CommitCornerRadius());
+        StopList.AddHandler(LostFocusEvent, (_, e) => StopOf(e)?.Commit());
+        StopList.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Enter && StopOf(e) is { } row)
+            {
+                row.Commit();
+                e.Handled = true;
+            }
+        });
     }
 
     private DesignViewModel? Model => DataContext as DesignViewModel;
@@ -48,6 +66,27 @@ internal sealed partial class DesignView : UserControl
             };
         }
     }
+
+    private void Commit(TextBox box, Action<AppearanceViewModel> commit)
+    {
+        box.LostFocus += (_, _) =>
+        {
+            if (Model is { } m)
+            {
+                commit(m.Appearance);
+            }
+        };
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && Model is { } m)
+            {
+                commit(m.Appearance);
+                e.Handled = true;
+            }
+        };
+    }
+
+    private static StopRow? StopOf(RoutedEventArgs e) => (e.Source as Control)?.DataContext as StopRow;
 
     private void OnZoomFit(object? sender, RoutedEventArgs e) => Canvas.FitCard();
 
@@ -96,6 +135,7 @@ internal sealed partial class DesignView : UserControl
 
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        var alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
         var step = shift ? BigNudge : Nudge;
         e.Handled = true;
         switch (e.Key)
@@ -104,6 +144,11 @@ internal sealed partial class DesignView : UserControl
             case Key.M when !ctrl: model.UseToolCommand.Execute(DesignTool.Rectangle); break;
             case Key.L when !ctrl: model.UseToolCommand.Execute(DesignTool.Ellipse); break;
             case Key.F when !ctrl: model.UseToolCommand.Execute(DesignTool.ArtFrame); break;
+            case Key.P when !ctrl: model.UseToolCommand.Execute(DesignTool.Pen); break;
+            case Key.A when !ctrl: model.UseToolCommand.Execute(DesignTool.DirectSelect); break;
+            case Key.Enter or Key.Return: model.FinishPen(); break;
+            case Key.D7 or Key.NumPad7 when ctrl && alt: model.ReleaseClippingMaskCommand.Execute(null); break;
+            case Key.D7 or Key.NumPad7 when ctrl: model.MakeClippingMaskCommand.Execute(null); break;
             case Key.Delete or Key.Back: model.DeleteSelectionCommand.Execute(null); break;
             case Key.Left: model.Nudge(-step, 0); break;
             case Key.Right: model.Nudge(step, 0); break;

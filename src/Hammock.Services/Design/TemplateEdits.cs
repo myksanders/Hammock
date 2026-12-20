@@ -66,6 +66,9 @@ public static class TemplateEdits
             ImageLayer i => i with { Transform = moved, Width = Pt(w), Height = Pt(h) },
             ArtFrameLayer a => a with { Transform = moved, Width = Pt(w), Height = Pt(h) },
             TextLayer t => t with { Transform = moved, Width = Pt(w), Height = Pt(h) },
+
+            // A path's points move, so its outline keeps its width (Illustrator's "scale strokes" off).
+            PathLayer p => p with { Transform = moved, Path = PathEdits.Scale(p.Path, sx, sy) },
             _ => layer with { Transform = moved with { ScaleX = layer.Transform.ScaleX * sx, ScaleY = layer.Transform.ScaleY * sy } },
         };
         return template.UpdateLayer(id, _ => resized);
@@ -266,6 +269,126 @@ public static class TemplateEdits
         }
 
         return new Transform(Pt(m.Dx), Pt(m.Dy), Normalize(rotation), rest.M11, rest.M22);
+    }
+
+    /// <summary>The shapes among <paramref name="ids"/>, and the shapes inside any of them that are groups.</summary>
+    public static IEnumerable<LayerId> Shapes(Template template, IEnumerable<LayerId> ids)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return Outermost(template, ids)
+            .Select(id => template.FindLayer(id)!)
+            .SelectMany(l => l is GroupLayer g ? All(g) : [l])
+            .OfType<ShapeLayer>()
+            .Select(l => l.Id)
+            .Distinct();
+
+        static IEnumerable<Layer> All(GroupLayer g) => g.Layers.SelectMany(l => l is GroupLayer inner ? All(inner) : [l]);
+    }
+
+    /// <summary>Gives the shapes among <paramref name="ids"/> (and inside selected groups) another fill; null for none.</summary>
+    public static Template SetFill(Template template, IEnumerable<LayerId> ids, Paint? fill) => SetFill(template, ids, (_, _) => fill);
+
+    /// <summary>
+    /// Gives each shape among <paramref name="ids"/> (and inside selected groups) the fill <paramref name="fill"/>
+    /// makes from the shape and its current fill: a gradient is placed in each shape's own box.
+    /// </summary>
+    public static Template SetFill(Template template, IEnumerable<LayerId> ids, Func<ShapeLayer, Paint?, Paint?> fill)
+    {
+        ArgumentNullException.ThrowIfNull(fill);
+        return Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l switch
+        {
+            RectangleLayer r => r with { Fill = fill(r, r.Fill) },
+            EllipseLayer e => e with { Fill = fill(e, e.Fill) },
+            PathLayer p => p with { Fill = fill(p, p.Fill) },
+            _ => l,
+        }));
+    }
+
+    /// <summary>
+    /// A linear gradient across <paramref name="box"/> (a layer's own box) at <paramref name="degrees"/>
+    /// (0 = left to right, 90 = bottom to top, as in Illustrator), reaching from edge to edge.
+    /// </summary>
+    public static LinearGradient LinearAcross(RectD box, double degrees, ValueList<GradientStop> stops)
+    {
+        var r = degrees * Math.PI / 180;
+        // Angles turn anticlockwise from "left to right", as in Illustrator; the card's y runs down.
+        var (dx, dy) = (Math.Cos(r), -Math.Sin(r));
+        var half = ((Math.Abs(dx) * box.Width) + (Math.Abs(dy) * box.Height)) / 2;
+        var c = box.Centre;
+        return new LinearGradient(
+            new LengthPoint(Pt(c.X - (dx * half)), Pt(c.Y - (dy * half))),
+            new LengthPoint(Pt(c.X + (dx * half)), Pt(c.Y + (dy * half))),
+            stops);
+    }
+
+    /// <summary>A radial gradient from the centre of <paramref name="box"/> out to its farther side.</summary>
+    public static RadialGradient RadialIn(RectD box, ValueList<GradientStop> stops) =>
+        new(new LengthPoint(Pt(box.Centre.X), Pt(box.Centre.Y)), Pt(Math.Max(box.Width, box.Height) / 2), stops);
+
+    /// <summary>The direction of a linear gradient in degrees, as <see cref="LinearAcross"/> takes it.</summary>
+    public static double AngleOf(LinearGradient gradient)
+    {
+        ArgumentNullException.ThrowIfNull(gradient);
+        var degrees = Math.Atan2(gradient.Start.Y.Points - gradient.End.Y.Points, gradient.End.X.Points - gradient.Start.X.Points) * 180 / Math.PI;
+        return Math.Round(degrees, 2);
+    }
+
+    /// <summary>Changes the outline of the shapes among <paramref name="ids"/> (and inside selected groups); null for none.</summary>
+    public static Template SetStroke(Template template, IEnumerable<LayerId> ids, Func<Stroke?, Stroke?> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l switch
+        {
+            RectangleLayer r => r with { Stroke = change(r.Stroke) },
+            EllipseLayer e => e with { Stroke = change(e.Stroke) },
+            PathLayer p => p with { Stroke = change(p.Stroke) },
+            _ => l,
+        }));
+    }
+
+    /// <summary>Rounds the corners of the rectangles among <paramref name="ids"/>, no more than half their shorter side.</summary>
+    public static Template SetCornerRadius(Template template, IEnumerable<LayerId> ids, Length radius) =>
+        Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l is RectangleLayer r
+            ? r with { CornerRadius = Length.From(Math.Clamp(radius.Points, 0, Math.Min(r.Width.Points, r.Height.Points) / 2), LengthUnit.Point) }
+            : l));
+
+    /// <summary>
+    /// Groups the layers as a clipping group, as Illustrator's Make Clipping Mask: the topmost of them must be a
+    /// shape, and only what lies inside it shows. Returns the group's ID.
+    /// </summary>
+    public static (Template Template, LayerId Group) MakeClippingMask(Template template, IReadOnlyCollection<LayerId> ids, string name)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        if (Outermost(template, ids).Count() < 2)
+        {
+            throw new InvalidOperationException("A clipping mask needs a shape and something to clip.");
+        }
+
+        var (grouped, id) = Group(template, ids, name);
+        var group = (GroupLayer)grouped.FindLayer(id)!;
+        if (group.Layers[^1] is not ShapeLayer mask)
+        {
+            throw new InvalidOperationException("The topmost layer of a clipping mask must be a shape.");
+        }
+
+        // The model keeps the mask first (ADR 0017); Illustrator takes the topmost, so move it down. As in
+        // Illustrator, the mask loses its paint: it shapes what shows, and a fill or outline given to it later
+        // draws beneath the rest.
+        var clipped = grouped.MoveLayer(mask.Id, id, 0).UpdateLayer(id, l => ((GroupLayer)l) with { Clips = true });
+        clipped = SetFill(clipped, [mask.Id], (Paint?)null);
+        return (SetStroke(clipped, [mask.Id], _ => null), id);
+    }
+
+    /// <summary>Stops a clipping group clipping. Its mask goes back on top, where it was, as an ordinary layer of the group.</summary>
+    public static Template ReleaseClippingMask(Template template, LayerId id)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        if (template.FindLayer(id) is not GroupLayer { Clips: true } group)
+        {
+            throw new InvalidOperationException("Only a clipping group can be released.");
+        }
+
+        return template.UpdateLayer(id, _ => group with { Clips = false }).MoveLayer(group.Layers[0].Id, id, group.Layers.Count - 1);
     }
 
     // The selected layers, minus any inside another selected layer (moving a group moves its contents).

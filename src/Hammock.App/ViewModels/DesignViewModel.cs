@@ -61,11 +61,35 @@ internal sealed partial class DesignViewModel : ObservableObject
     {
         _project = project;
         _dialogs = dialogs;
-        Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group);
+        Appearance = new AppearanceViewModel(this);
+        Swatches = new SwatchesViewModel(this, dialogs);
+        Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup);
         Refresh();
     }
 
     private TemplateCommands Commands => _project.Session.Templates;
+
+    /// <summary>The project this designer edits, for the panels that work alongside it.</summary>
+    public ProjectViewModel Owner => _project;
+
+    /// <summary>The Fill and Outline panel.</summary>
+    public AppearanceViewModel Appearance { get; }
+
+    /// <summary>The Swatches panel.</summary>
+    public SwatchesViewModel Swatches { get; }
+
+    /// <summary>Runs a change; a refused edit becomes a message, and so does one the layers can't take (a clipping mask that isn't a shape, say).</summary>
+    public void Do(Action action)
+    {
+        try
+        {
+            _project.Try(action);
+        }
+        catch (InvalidOperationException e) when (e is not ObjectDisposedException)
+        {
+            _project.ShowError(Strings.Error_EditRefused);
+        }
+    }
 
     private Project Current => _project.Document.Current;
 
@@ -111,6 +135,10 @@ internal sealed partial class DesignViewModel : ObservableObject
 
     public bool IsArtFrameTool => Tool == DesignTool.ArtFrame;
 
+    public bool IsPenTool => Tool == DesignTool.Pen;
+
+    public bool IsDirectSelectTool => Tool == DesignTool.DirectSelect;
+
     /// <summary>The selected set, which templates are made for; nothing can be designed without one.</summary>
     public bool HasSet => _project.SelectedSet is not null;
 
@@ -150,6 +178,7 @@ internal sealed partial class DesignViewModel : ObservableObject
         if (Session is { } old)
         {
             old.Cancel();
+            old.FinishPen();
             old.Changed -= OnSessionChanged;
         }
 
@@ -220,6 +249,7 @@ internal sealed partial class DesignViewModel : ObservableObject
     {
         SyncSelection();
         RefreshProperties();
+        Appearance.Refresh();
         ToolChanged();
     }
 
@@ -230,6 +260,8 @@ internal sealed partial class DesignViewModel : ObservableObject
         OnPropertyChanged(nameof(IsRectangleTool));
         OnPropertyChanged(nameof(IsEllipseTool));
         OnPropertyChanged(nameof(IsArtFrameTool));
+        OnPropertyChanged(nameof(IsPenTool));
+        OnPropertyChanged(nameof(IsDirectSelectTool));
     }
 
     private void RefreshTemplate()
@@ -265,6 +297,8 @@ internal sealed partial class DesignViewModel : ObservableObject
         RefreshDrawing();
         SyncSelection();
         RefreshProperties();
+        Appearance.Refresh();
+        Swatches.Refresh();
     }
 
     /// <summary>Changes a list only if its items differ, so lists bound to it keep their place and selection.</summary>
@@ -311,7 +345,7 @@ internal sealed partial class DesignViewModel : ObservableObject
         }
 
         var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
-        Drawing = CardEvaluator.Evaluate(template, card, v => Text.Of(v));
+        Drawing = CardEvaluator.Evaluate(Current, template, card, v => Text.Of(v));
     }
 
     private void SyncSelection()
@@ -353,10 +387,11 @@ internal sealed partial class DesignViewModel : ObservableObject
         }
 
         var box = LayerGeometry.LocalBounds(layer);
+        var corner = Corner(layer);
         _shown = new Shown(
             layer.Name,
-            Mm(layer.Transform.X.Points),
-            Mm(layer.Transform.Y.Points),
+            Mm(corner.X),
+            Mm(corner.Y),
             Mm(box.Width * Math.Abs(layer.Transform.ScaleX)),
             Mm(box.Height * Math.Abs(layer.Transform.ScaleY)),
             layer.Transform.Rotation.ToString("0.##", Text.Culture),
@@ -505,7 +540,21 @@ internal sealed partial class DesignViewModel : ObservableObject
 
     public void Nudge(double dx, double dy) => Do(s => s.Nudge(dx, dy));
 
-    public void CancelDrag() => Session?.Cancel();
+    /// <summary>Esc: abandons a drag, or ends the path the pen is drawing.</summary>
+    public void CancelDrag()
+    {
+        Session?.Cancel();
+        Session?.FinishPen();
+    }
+
+    /// <summary>Enter: ends the path the pen is drawing.</summary>
+    public void FinishPen() => Session?.FinishPen();
+
+    [RelayCommand]
+    private void MakeClippingMask() => Refusable(s => s.MakeClippingMask(), Strings.Design_CannotClip);
+
+    [RelayCommand]
+    private void ReleaseClippingMask() => Do(s => s.ReleaseClippingMask());
 
     private void Do(Action<DesignSession> action)
     {
@@ -545,8 +594,9 @@ internal sealed partial class DesignViewModel : ObservableObject
         var oldH = box.Height * Math.Abs(transform.ScaleY);
 
         // A box whose text is unchanged keeps the exact value; a changed one must read as a number.
-        var ok = Read(X, shown?.X, transform.X.Points, TryMm, out var x)
-            & Read(Y, shown?.Y, transform.Y.Points, TryMm, out var y)
+        var corner = Corner(layer);
+        var ok = Read(X, shown?.X, corner.X, TryMm, out var x)
+            & Read(Y, shown?.Y, corner.Y, TryMm, out var y)
             & Read(Width, shown?.Width, oldW, TryMm, out var w)
             & Read(Height, shown?.Height, oldH, TryMm, out var h)
             & Read(Rotation, shown?.Rotation, transform.Rotation, TryNumber, out var rotation)
@@ -565,19 +615,33 @@ internal sealed partial class DesignViewModel : ObservableObject
                 t = TemplateEdits.Resize(t, id, new RectD(box.X, box.Y, box.Width * w / oldW, box.Height * h / oldH));
             }
 
-            return t.UpdateLayer(id, l => l with
+            return t.UpdateLayer(id, l =>
             {
-                Name = name,
-                Opacity = Math.Clamp(opacity / 100, 0, 1),
-                Transform = l.Transform with
+                var at = Corner(l);
+                return l with
                 {
-                    X = x == transform.X.Points ? l.Transform.X : Length.From(x, LengthUnit.Point),
-                    Y = y == transform.Y.Points ? l.Transform.Y : Length.From(y, LengthUnit.Point),
-                    Rotation = rotation,
-                },
+                    Name = name,
+                    Opacity = Math.Clamp(opacity / 100, 0, 1),
+                    Transform = l.Transform with
+                    {
+                        X = x == corner.X ? l.Transform.X : Length.From(l.Transform.X.Points + x - at.X, LengthUnit.Point),
+                        Y = y == corner.Y ? l.Transform.Y : Length.From(l.Transform.Y.Points + y - at.Y, LengthUnit.Point),
+                        Rotation = rotation,
+                    },
+                };
             });
         }));
         RefreshProperties();
+    }
+
+    /// <summary>
+    /// Where X and Y put a layer: the top-left of its own box as its parent sees it. A shape's box starts at its
+    /// origin; a group's starts where its contents do, which is what the eye goes by.
+    /// </summary>
+    private static PointD Corner(Layer layer)
+    {
+        var box = LayerGeometry.LocalBounds(layer);
+        return Affine.Of(layer.Transform).Apply(new PointD(box.X, box.Y));
     }
 
     private delegate bool Parser(string text, out double value);

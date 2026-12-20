@@ -112,6 +112,61 @@ public sealed class Transaction
         Touched.Sets.Add(id);
     }
 
+    // --- Swatches ---
+
+    public void AddSwatch(Swatch swatch, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(swatch);
+        if (Project.FindSwatch(swatch.Id) is not null)
+        {
+            throw new ArgumentException($"Swatch {swatch.Id} already exists.", nameof(swatch));
+        }
+
+        Project = Project with { Swatches = Project.Swatches.Insert(index ?? Project.Swatches.Count, swatch) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>Replaces the swatch with the same ID: a new name or colour. Every layer using it changes with it.</summary>
+    public void UpdateSwatch(Swatch swatch)
+    {
+        ArgumentNullException.ThrowIfNull(swatch);
+        Project = Project with { Swatches = Project.Swatches.SetItem(IndexOfSwatch(swatch.Id), swatch) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>
+    /// Removes a swatch. Layers that used it keep its colour as a plain colour of their own, so no card changes
+    /// look (as deleting a global swatch in Illustrator).
+    /// </summary>
+    public void RemoveSwatch(SwatchId id)
+    {
+        var swatch = Project.Swatches[IndexOfSwatch(id)];
+        foreach (var template in Project.Templates.Values.ToList())
+        {
+            var updated = template.MapColours(c => c is SwatchColour s && s.Swatch == id ? swatch.Colour : c);
+            if (!ReferenceEquals(updated, template))
+            {
+                PutTemplate(updated);
+            }
+        }
+
+        Project = Project with { Swatches = Project.Swatches.Remove(swatch) };
+        Touched.Structure = true;
+    }
+
+    public void MoveSwatch(SwatchId id, int newIndex)
+    {
+        var swatch = Project.Swatches[IndexOfSwatch(id)];
+        Project = Project with { Swatches = Project.Swatches.Remove(swatch).Insert(newIndex, swatch) };
+        Touched.Structure = true;
+    }
+
+    private int IndexOfSwatch(SwatchId id)
+    {
+        var index = Project.Swatches.FindIndex(s => s.Id == id);
+        return index >= 0 ? index : throw new KeyNotFoundException($"Swatch {id} doesn't exist.");
+    }
+
     // --- Templates ---
 
     public void AddTemplate(Template template)

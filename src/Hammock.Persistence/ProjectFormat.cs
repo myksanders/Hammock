@@ -6,7 +6,7 @@ namespace Hammock.Persistence;
 /// <summary>
 /// The project format on disk (ADR 0012). A project is a folder:
 /// <code>
-/// project.json        format version, name, sets in order
+/// project.json        format version, name, sets in order, swatches in order (format 3)
 /// schema.json         fields in order
 /// cards/&lt;id&gt;.json     one file per card
 /// templates/&lt;id&gt;.json one file per template (format 2)
@@ -18,7 +18,7 @@ namespace Hammock.Persistence;
 public static class ProjectFormat
 {
     /// <summary>The format this version of Hammock writes.</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public const string ProjectFile = "project.json";
     public const string SchemaFile = "schema.json";
@@ -31,7 +31,7 @@ public static class ProjectFormat
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates()];
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches()];
 
     /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
     public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];

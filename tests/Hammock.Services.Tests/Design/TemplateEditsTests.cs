@@ -23,6 +23,24 @@ public sealed class TemplateEditsTests
 
     private static RectD Round(RectD r) => new(Math.Round(r.X, 3), Math.Round(r.Y, 3), Math.Round(r.Width, 3), Math.Round(r.Height, 3));
 
+    [Theory]
+    [InlineData(0, 0, 50, 100, 50)]
+    [InlineData(90, 50, 100, 50, 0)]
+    [InlineData(45, 0, 100, 100, 0)]
+    public void Gradient_angles_turn_anticlockwise_like_illustrator(double degrees, double x1, double y1, double x2, double y2)
+    {
+        var box = new RectD(0, 0, 100, 100);
+        var stops = new ValueList<GradientStop>([new GradientStop(0, RgbColour.White), new GradientStop(1, RgbColour.Black)]);
+
+        var gradient = TemplateEdits.LinearAcross(box, degrees, stops);
+
+        Assert.Equal(x1, gradient.Start.X.Points, 6);
+        Assert.Equal(y1, gradient.Start.Y.Points, 6);
+        Assert.Equal(x2, gradient.End.X.Points, 6);
+        Assert.Equal(y2, gradient.End.Y.Points, 6);
+        Assert.Equal(degrees, TemplateEdits.AngleOf(gradient), 6);
+    }
+
     [Fact]
     public void Moving_shifts_layers_on_the_card_even_inside_a_scaled_group()
     {
@@ -46,7 +64,7 @@ public sealed class TemplateEditsTests
     }
 
     [Fact]
-    public void Resizing_a_box_changes_its_size_and_a_path_its_scale()
+    public void Resizing_changes_a_boxs_size_and_a_paths_points()
     {
         var resized = TemplateEdits.Resize(_t, _a.Id, new RectD(-5, 0, 40, 20));
         var box = Assert.IsType<RectangleLayer>(resized.FindLayer(_a.Id));
@@ -56,7 +74,7 @@ public sealed class TemplateEditsTests
         var path = PathLayer.Create("P", new PathGeometry([new PathFigure(LengthPoint.Origin, [new LineSegment(new LengthPoint(Ten, Ten))], false)]));
         var withPath = _t.AddLayer(path);
         var stretched = TemplateEdits.Resize(withPath, path.Id, new RectD(0, 0, 30, 10));
-        Assert.Equal(3, stretched.FindLayer(path.Id)!.Transform.ScaleX, 6);
+        Assert.Equal(1, stretched.FindLayer(path.Id)!.Transform.ScaleX, 6);
         Assert.Equal(new RectD(0, 0, 30, 10), Box(stretched, path));
     }
 

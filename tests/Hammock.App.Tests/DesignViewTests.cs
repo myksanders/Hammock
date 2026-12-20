@@ -161,6 +161,186 @@ public sealed class DesignViewTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task Clicking_with_the_pen_and_pressing_enter_draws_an_open_path()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        window.FindControl<DesignView>("DesignView")!.FindControl<Controls.CardCanvas>("Canvas")!.Focus();
+        window.KeyPress(Key.P, RawInputModifiers.None, PhysicalKey.P, "p");
+        Assert.True(design.IsPenTool);
+
+        Click(design, 20, 20);
+        Click(design, 80, 20);
+        Click(design, 80, 70);
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "");
+
+        var path = Assert.IsType<PathLayer>(design.Session!.Template.Layers.Single());
+        Assert.Equal(Strings.Layer_Path, design.Layers.Single().Name);
+        Assert.Null(path.Fill);
+        Assert.Null(design.Session.PenAnchors);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_fill_panel_shows_and_changes_the_selected_shapes_colour()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawRectangle(design, 10, 10, 60, 60);
+        var appearance = design.Appearance;
+        Assert.True(appearance.HasShapes);
+        Assert.True(appearance.IsSolid);
+
+        appearance.FillColour = "0 100 100 0";
+        appearance.CommitFillColour();
+
+        var shape = (ShapeLayer)design.Session!.Template.Layers.Single();
+        Assert.Equal(new SolidPaint(new CmykColour(0, 100, 100, 0)), shape.Fill);
+        Assert.Equal("0 100 100 0", appearance.FillColour);
+
+        appearance.FillColour = "not a colour";
+        appearance.CommitFillColour();
+        Assert.Equal("0 100 100 0", appearance.FillColour);
+
+        vm.UndoCommand.Execute(null);
+        Assert.NotEqual("0 100 100 0", appearance.FillColour);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Choosing_a_linear_fill_makes_a_gradient_whose_angle_and_stops_can_be_typed()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawRectangle(design, 10, 10, 60, 60);
+        var appearance = design.Appearance;
+
+        appearance.FillKind = (int)PaintKind.Linear;
+
+        var shape = (ShapeLayer)design.Session!.Template.Layers.Single();
+        var made = Assert.IsType<LinearGradient>(shape.Fill);
+        Assert.NotEqual(made.Stops[0].Colour, made.Stops[1].Colour);
+        Assert.True(appearance.IsLinear);
+        Assert.Equal(2, appearance.Stops.Count);
+
+        appearance.Angle = "90";
+        appearance.CommitAngle();
+        appearance.AddStopCommand.Execute(null);
+        Assert.Equal(3, appearance.Stops.Count);
+
+        var gradient = Assert.IsType<LinearGradient>(((ShapeLayer)design.Session.Template.Layers.Single()).Fill);
+        Assert.Equal(3, gradient.Stops.Count);
+        Assert.Equal(90, TemplateEdits.AngleOf(gradient), 3);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_outline_can_be_turned_off_and_given_a_width_and_dashes()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawRectangle(design, 10, 10, 60, 60);
+        var appearance = design.Appearance;
+
+        appearance.OutlineWidth = "3";
+        appearance.Dashes = "4 2";
+        appearance.CommitOutline();
+
+        var stroke = ((ShapeLayer)design.Session!.Template.Layers.Single()).Stroke!;
+        Assert.Equal(3, stroke.Width.Points, 3);
+        Assert.Equal(2, stroke.Dashes.Count);
+
+        appearance.HasOutline = false;
+        Assert.Null(((ShapeLayer)design.Session.Template.Layers.Single()).Stroke);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_new_swatch_takes_the_shapes_colour_and_recolouring_it_recolours_the_shape()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawRectangle(design, 10, 10, 60, 60);
+        design.Appearance.FillColour = "0 20 80 10";
+        design.Appearance.CommitFillColour();
+
+        dialogs.Prompts.Enqueue("Gold");
+        await design.Swatches.NewSwatchCommand.ExecuteAsync(null);
+
+        var row = Assert.Single(design.Swatches.Swatches);
+        Assert.Equal("Gold", row.Name);
+        var swatch = Assert.Single(vm.Project!.Document.Current.Swatches);
+        var shape = (ShapeLayer)design.Session!.Template.Layers.Single();
+        Assert.Equal(new SolidPaint(new SwatchColour(swatch.Id)), shape.Fill);
+        Assert.Equal("Gold", design.Appearance.FillColour);
+
+        dialogs.Prompts.Enqueue("0 0 0 100");
+        await design.Swatches.EditColourCommand.ExecuteAsync(row);
+        Assert.Equal(new CmykColour(0, 0, 0, 100), vm.Project.Document.Current.Swatches.Single().Colour);
+
+        design.Swatches.DeleteCommand.Execute(design.Swatches.Swatches.Single());
+        Assert.True(design.Swatches.IsEmpty);
+        Assert.Equal(new SolidPaint(new CmykColour(0, 0, 0, 100)), ((ShapeLayer)design.Session.Template.Layers.Single()).Fill);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_clipping_mask_keys_clip_the_selection_and_release_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        DrawRectangle(design, 10, 10, 40, 40);
+        DrawRectangle(design, 20, 20, 90, 90);
+        window.FindControl<DesignView>("DesignView")!.FindControl<Controls.CardCanvas>("Canvas")!.Focus();
+
+        window.KeyPress(Key.A, RawInputModifiers.Control, PhysicalKey.A, "a");
+        window.KeyPress(Key.D7, RawInputModifiers.Control, PhysicalKey.Digit7, "7");
+
+        var group = Assert.IsType<GroupLayer>(design.Session!.Template.Layers.Single());
+        Assert.True(group.Clips);
+        Assert.Equal(Strings.Layer_ClipGroup, design.Layers[0].Name);
+
+        window.KeyPress(Key.D7, RawInputModifiers.Control | RawInputModifiers.Alt, PhysicalKey.Digit7, "7");
+        Assert.False(((GroupLayer)design.Session.Template.Layers.Single()).Clips);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_groups_position_is_where_its_contents_start()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawRectangle(design, Mm(10), Mm(20), Mm(30), Mm(40));
+        DrawRectangle(design, Mm(15), Mm(30), Mm(50), Mm(60));
+        design.Session!.SelectAll();
+        design.Session.Group();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("10 mm", design.X);
+        Assert.Equal("20 mm", design.Y);
+
+        design.X = "5";
+        design.CommitProperties();
+
+        Assert.Equal("5 mm", design.X);
+        Assert.Equal("20 mm", design.Y);
+        var moved = LayerGeometry.CardBounds(design.Session.Template, design.Session.Selection[0]);
+        Assert.Equal(Mm(5), moved.X, 3);
+        await CloseAsync(window);
+    }
+
+    private static void Click(DesignViewModel design, double x, double y)
+    {
+        var session = design.Session!;
+        session.Press(new PointD(x, y), default, 1);
+        session.Release();
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private static double Mm(double mm) => mm * 72 / 25.4;
 
     private static void DrawRectangle(DesignViewModel design, double x1, double y1, double x2, double y2)

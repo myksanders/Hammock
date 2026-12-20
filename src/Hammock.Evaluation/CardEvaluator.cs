@@ -17,11 +17,25 @@ public static class CardEvaluator
         ArgumentNullException.ThrowIfNull(card);
         var set = project.FindSet(card.Set) ?? throw new ArgumentException($"Set {card.Set} doesn't exist.", nameof(card));
         return set.TemplateFor(card) is { } id && project.FindTemplate(id) is { } template
-            ? Evaluate(template, card, formatter)
+            ? Evaluate(project, template, card, formatter)
             : null;
     }
 
-    /// <summary>The display list for <paramref name="card"/> drawn with <paramref name="template"/>.</summary>
+    /// <summary>
+    /// The display list for <paramref name="card"/> drawn with <paramref name="template"/>, its swatches
+    /// taken from <paramref name="project"/>.
+    /// </summary>
+    public static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter = null)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(template);
+        return Evaluate(template.MapColours(project.Resolve), card, formatter);
+    }
+
+    /// <summary>
+    /// The display list for <paramref name="card"/> drawn with <paramref name="template"/>. The template must
+    /// not use swatches; use the overload with the project for one that may.
+    /// </summary>
     public static DisplayList Evaluate(Template template, Card card, ValueFormatter? formatter = null)
     {
         ArgumentNullException.ThrowIfNull(template);

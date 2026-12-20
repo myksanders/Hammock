@@ -1,19 +1,19 @@
 namespace Hammock.Persistence.Tests;
 
 /// <summary>
-/// Writes the golden files of the current format. TestData/format-v1 was written the same way by the Hammock
-/// that wrote format 1; this Hammock can't write it any more, and doesn't need to.
+/// Writes the golden files of the current format. TestData/format-v1 and format-v2 were written the same way by
+/// the Hammocks that wrote those formats; this Hammock can't write them any more, and doesn't need to.
 /// </summary>
 public sealed class GoldenWriter
 {
     /// <summary>
-    /// Writes TestData/format-v2 from <see cref="Golden.Project"/>. Run by hand, only when introducing the
+    /// Writes TestData/format-v3 from <see cref="Golden.Project"/>. Run by hand, only when introducing the
     /// format; afterwards the files are the reference and must not change.
     /// </summary>
     [Fact(Explicit = true)]
-    public void Write_the_golden_format_v2_files()
+    public void Write_the_golden_format_v3_files()
     {
-        var target = Path.Combine(Repo.Root, "tests", "Hammock.Persistence.Tests", "TestData", "format-v2");
+        var target = Path.Combine(Repo.Root, "tests", "Hammock.Persistence.Tests", "TestData", "format-v3");
         Assert.False(Directory.Exists(target), "The golden files already exist; they must not be regenerated.");
 
         ProjectFolder.Create(target, Golden.Project());

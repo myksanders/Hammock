@@ -40,6 +40,15 @@ internal static class SnapshotText
         Names(parts, changes.TemplatesRemoved, Strings.Sum_TemplateRemoved, Strings.Sum_TemplatesRemoved);
         parts.AddRange(changes.TemplatesRenamed.Select(r => Text.Format(Strings.Sum_TemplateRenamed, r.From, r.To)));
         Names(parts, changes.TemplatesEdited, Strings.Sum_TemplateEdited, Strings.Sum_TemplatesEdited);
+        Names(parts, changes.SwatchesAdded, Strings.Sum_SwatchAdded, Strings.Sum_SwatchesAdded);
+        Names(parts, changes.SwatchesRemoved, Strings.Sum_SwatchRemoved, Strings.Sum_SwatchesRemoved);
+        parts.AddRange(changes.SwatchesRenamed.Select(r => Text.Format(Strings.Sum_SwatchRenamed, r.From, r.To)));
+        Names(parts, changes.SwatchesRecoloured, Strings.Sum_SwatchRecoloured, Strings.Sum_SwatchesRecoloured);
+        if (changes.SwatchesReordered)
+        {
+            parts.Add(Strings.Sum_SwatchesReordered);
+        }
+
         if (changes.ProjectRenamed is { } p)
         {
             parts.Add(Text.Format(Strings.Sum_ProjectRenamed, p.To));

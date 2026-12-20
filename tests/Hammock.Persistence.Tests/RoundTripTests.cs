@@ -54,8 +54,8 @@ public sealed class RoundTripTests
     [Fact]
     public void The_file_format_has_not_changed_by_accident()
     {
-        // TestData/format-v2 holds the golden project as format 2 writes it. If this fails, the files Hammock
-        // writes changed: either undo that, or introduce format 3 with a migration (ADR 0012).
+        // TestData/format-v3 holds the golden project as format 3 writes it. If this fails, the files Hammock
+        // writes changed: either undo that, or introduce format 4 with a migration (ADR 0012).
         var expected = Snapshot(Golden.Folder);
 
         var written = ProjectWriter.AllFiles(Golden.Project());
@@ -63,7 +63,7 @@ public sealed class RoundTripTests
         Assert.Equal(expected.Keys.Where(k => k != ".gitignore"), written.Keys);
         foreach (var (path, bytes) in written)
         {
-            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 2.");
+            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 3.");
         }
     }
 
@@ -79,7 +79,26 @@ public sealed class RoundTripTests
     }
 
     [Fact]
-    public void A_format_1_project_opens_and_its_first_save_upgrades_it_to_format_2()
+    public void A_format_2_project_opens_and_its_first_save_upgrades_it_to_format_3()
+    {
+        using var temp = new TempFolder();
+        CopyFolder(Golden.FolderV2, temp.Sub("game"));
+
+        var opened = ProjectFolder.Open(temp.Sub("game"));
+        Assert.Equal(2, opened.OpenedVersion);
+        Assert.True(opened.NeedsUpgrade);
+        Assert.Equal(Sample.Fingerprint(Golden.ProjectV2()), Sample.Fingerprint(opened.Saved));
+
+        opened.Save(opened.Saved);
+
+        var files = Snapshot(temp.Sub("game"));
+        Assert.Equal(ProjectWriter.AllFiles(Golden.ProjectV2()).Keys.Append(".gitignore").Order(StringComparer.Ordinal), files.Keys);
+        Assert.All(ProjectWriter.AllFiles(Golden.ProjectV2()), f => Assert.Equal(f.Value, files[f.Key]));
+        Assert.StartsWith("format-2-", Path.GetFileName(Assert.Single(Directory.GetDirectories(Path.Combine(temp.Sub("game"), ".hammock", "backups")))), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_format_1_project_opens_and_its_first_save_upgrades_it_to_the_current_format()
     {
         using var temp = new TempFolder();
         CopyFolder(Golden.FolderV1, temp.Sub("game"));

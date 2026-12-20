@@ -110,13 +110,17 @@ project's name and snapshot buttons. The toolbar, canvas and library come with t
   reordered with Bring forward / Send backward (Ctrl+] and Ctrl+[) and renamed in Properties; dragging rows
   in the layers panel comes with step 4's panel work.
 
-### 4. Canvas editor: drawing
+### 4. Canvas editor: drawing ✅
 The lead has no frame design yet and will draw it in Hammock (decision F), so this step is central.
 - Rectangle (with rounded corners) and ellipse tools.
 - Pen tool for Bézier paths, and path editing (add, move and delete anchors; drag handles).
 - Fill and stroke panel: colour (RGB or CMYK), gradients, width, join, cap, dash.
 - Clipping masks; groups.
 - Colour swatches shared by the project's templates, so the frame's colours are defined once.
+- Done as ADR 0019 describes, with project format 3 for swatches. Pen (P) and direct selection (A) edit
+  paths; the Fill and Outline panel takes colours as CMYK inks, `#RRGGBB` or a swatch name; Ctrl+7 and
+  Ctrl+Alt+7 make and release clipping masks. Still to come: dragging rows in the layers panel, a colour
+  picker beside the typed colours, and moving gradient end points on the canvas.
 
 ### 5. Fonts and plain text frames
 - Fonts from the project's `fonts/` folder (copied in, so the project is self-contained) or installed on
@@ -187,7 +191,9 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0016 Look and feel (step 0) ✅.
 - 0017 Template model: scene tree, bindings, variant rules (step 1) ✅.
 - 0018 Evaluation and rendering layers; display list v1; golden-image testing (step 2) ✅.
-- 0019 Project graphics and linked card art: formats, libraries, links and what snapshots keep.
+- 0019 Swatches, project format 3, path editing, paint and clipping masks (step 4) ✅.
+- 0020 Project graphics and linked card art: formats, libraries, links and what snapshots keep. (ADR 0017
+  calls this one 0019; the number moved when swatches came first.)
 - 0020 Fonts and plain text frames.
 - ADR 0010 amendment for the new layers; ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).

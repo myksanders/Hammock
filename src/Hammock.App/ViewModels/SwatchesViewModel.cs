@@ -1,0 +1,125 @@
+using System.Collections.ObjectModel;
+using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Hammock.App.Resources;
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Services.Design;
+
+namespace Hammock.App.ViewModels;
+
+/// <summary>A swatch in the panel: its name, a chip of its colour, and the colour as text.</summary>
+internal sealed record SwatchRow(SwatchId Id, string Name, IBrush Chip, string Text);
+
+/// <summary>
+/// The project's swatches. Clicking one gives the selected shapes its colour, as their fill or, with Outline
+/// chosen, their outline; they then follow the swatch when it changes.
+/// </summary>
+internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs dialogs) : ObservableObject
+{
+    private Project Current => design.Owner.Document.Current;
+
+    private Services.Editing.SwatchCommands Commands => design.Owner.Session.Swatches;
+
+    public ObservableCollection<SwatchRow> Swatches { get; } = [];
+
+    /// <summary>Whether clicking a swatch colours outlines rather than fills.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToFill))]
+    private bool _toOutline;
+
+    public bool ToFill => !ToOutline;
+
+    public bool IsEmpty => Swatches.Count == 0;
+
+    public void Refresh()
+    {
+        var rows = Current.Swatches
+            .Select(s => new SwatchRow(s.Id, s.Name, ColourBrushes.For(s.Colour, Current), ColourText.Format(s.Colour, Current, Text.Culture)))
+            .ToList();
+        if (!rows.Select(r => (r.Id, r.Name, r.Text)).SequenceEqual(Swatches.Select(r => (r.Id, r.Name, r.Text))))
+        {
+            Swatches.Clear();
+            foreach (var row in rows)
+            {
+                Swatches.Add(row);
+            }
+
+            OnPropertyChanged(nameof(IsEmpty));
+        }
+    }
+
+    [RelayCommand]
+    private void TargetFill() => ToOutline = false;
+
+    [RelayCommand]
+    private void TargetOutline() => ToOutline = true;
+
+    [RelayCommand]
+    private void Apply(SwatchRow row)
+    {
+        var colour = new SwatchColour(row.Id);
+        if (ToOutline)
+        {
+            design.Appearance.ApplyOutline(colour);
+        }
+        else
+        {
+            design.Appearance.ApplyFill(colour);
+        }
+    }
+
+    /// <summary>
+    /// Makes a swatch of the first selected shape's colour (its fill, or outline with Outline chosen), and has
+    /// that shape use it, so a colour picked once becomes shared.
+    /// </summary>
+    [RelayCommand]
+    private async Task NewSwatchAsync()
+    {
+        var shape = design.Session?.SelectedShapes is [var first, ..] ? first : null;
+        var paint = ToOutline ? shape?.Stroke?.Paint : shape?.Fill;
+        Colour colour = paint is SolidPaint s ? s.Colour : NewShapes.Stroke.Paint is SolidPaint k ? k.Colour : RgbColour.Black;
+        var name = await dialogs.PromptAsync(Strings.Swatch_NewTitle, Strings.Swatch_Name, Commands.FreeName(Strings.Swatch_DefaultName), CheckName(null));
+        if (name is null)
+        {
+            return;
+        }
+
+        SwatchId? id = null;
+        if (design.Owner.Try(() => id = Commands.Add(name, colour)) && id is { } created && paint is SolidPaint)
+        {
+            Apply(Swatches.First(r => r.Id == created));
+        }
+    }
+
+    [RelayCommand]
+    private async Task RenameAsync(SwatchRow row)
+    {
+        var name = await dialogs.PromptAsync(Strings.Swatch_RenameTitle, Strings.Swatch_Name, row.Name, CheckName(row.Id));
+        if (name is not null)
+        {
+            design.Owner.Try(() => Commands.Rename(row.Id, name));
+        }
+    }
+
+    [RelayCommand]
+    private async Task EditColourAsync(SwatchRow row)
+    {
+        var space = Current.FindSwatch(row.Id)?.Colour is RgbColour rgb ? rgb.Space : RgbSpace.Srgb;
+        var text = await dialogs.PromptAsync(Strings.Swatch_ColourTitle, Strings.Swatch_ColourLabel, row.Text, t =>
+            ColourText.TryParse(t, Current, Text.Culture, space, out var c) && c is not SwatchColour ? null : Strings.Swatch_ColourInvalid);
+        if (text is not null && ColourText.TryParse(text, Current, Text.Culture, space, out var colour))
+        {
+            design.Owner.Try(() => Commands.Recolour(row.Id, colour));
+        }
+    }
+
+    [RelayCommand]
+    private void Delete(SwatchRow row) => design.Owner.Try(() => Commands.Delete(row.Id));
+
+    private Func<string, string?> CheckName(SwatchId? renaming) => name =>
+        string.IsNullOrWhiteSpace(name) ? Strings.Name_Empty
+        : Current.Swatches.Any(s => s.Id != renaming && string.Equals(s.Name, name.Trim(), StringComparison.OrdinalIgnoreCase)) ? Strings.Name_Taken
+        : null;
+}

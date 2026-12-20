@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v2");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v3");
+
+    public static string FolderV2 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v2");
 
     /// <summary>The format 1 golden project, as Hammock wrote it before templates.</summary>
     public static string FolderV1 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v1");
@@ -32,7 +34,27 @@ internal static class Golden
     public static readonly LayerId Gem = new(Id(48));
 
     /// <summary>The golden project with templates: every layer, paint, colour and rule test (format 2).</summary>
+    public static readonly SwatchId Gold = new(Id(50));
+    public static readonly SwatchId Ink = new(Id(51));
+
+    /// <summary>The current golden project: format 2's, plus swatches and layers that use them.</summary>
     public static Project Project()
+    {
+        var v2 = ProjectV2();
+        var unit = v2.Templates[new TemplateId(Id(30))];
+        unit = unit.UpdateLayer(Gem, l => ((RectangleLayer)l) with { Fill = new SolidPaint(new SwatchColour(Gold)) }) with
+        {
+            Rules = unit.Rules.Add(new VariantRule(Condition.Always, [new SetTextColour(Title, new SwatchColour(Ink))])),
+        };
+        return v2 with
+        {
+            Templates = v2.Templates.SetItem(unit.Id, unit),
+            Swatches = [new Swatch(Gold, "Gold", new CmykColour(0, 20, 80, 10)), new Swatch(Ink, "Ink — dark", RgbColour.FromHex("#1A1A2E", RgbSpace.AdobeRgb))],
+        };
+    }
+
+    /// <summary>The format 2 golden project: format 1's, plus templates.</summary>
+    public static Project ProjectV2()
     {
         var v1 = ProjectV1();
         var mm = (decimal v) => Length.Millimetre(v);

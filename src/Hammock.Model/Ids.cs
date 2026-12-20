@@ -116,6 +116,26 @@ public readonly record struct TemplateId(Guid Value) : IComparable<TemplateId>
     public override string ToString() => Value.ToString("N");
 }
 
+/// <summary>The identity of a swatch: a named colour the project's templates share.</summary>
+public readonly record struct SwatchId(Guid Value) : IComparable<SwatchId>
+{
+    public static SwatchId New() => new(Uuid7.Next());
+
+    public static SwatchId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(SwatchId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(SwatchId left, SwatchId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(SwatchId left, SwatchId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(SwatchId left, SwatchId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(SwatchId left, SwatchId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
 /// <summary>The identity of a layer in a template. Variant rules refer to layers by it, so renaming a layer breaks nothing.</summary>
 public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
 {
