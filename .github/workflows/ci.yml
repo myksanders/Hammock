@@ -58,6 +58,24 @@ jobs:
       - name: Build the ready-to-run package
         run: dotnet publish src/Hammock.App --configuration Release --runtime win-x64 --self-contained --output publish/Hammock
 
+      # Starts the package as a person would and checks it is still running after a while. If it quit,
+      # the step fails and prints its crash log.
+      - name: Check the package starts
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath publish/Hammock/Hammock.exe -PassThru
+          Start-Sleep -Seconds 20
+          $log = Join-Path $env:APPDATA 'Hammock/crash.log'
+          if ($app.HasExited) {
+            Write-Host "Hammock quit with exit code $($app.ExitCode)."
+            if (Test-Path $log) { Get-Content $log }
+            Get-WinEvent -LogName Application -MaxEvents 20 | Where-Object { $_.ProviderName -in '.NET Runtime', 'Application Error' } | Format-List TimeCreated, Message
+            exit 1
+          }
+          Stop-Process -Id $app.Id
+          if (Test-Path $log) { Get-Content $log; exit 1 }
+          Write-Host 'Hammock started and kept running.'
+
       - name: Upload Hammock for Windows
         uses: actions/upload-artifact@v4
         with:

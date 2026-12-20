@@ -835,4 +835,12 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>The snapshot couldn't be restored: {0}</value>
     <comment>{0} is the system's explanation.</comment>
   </data>
+  <data name="Mode_Cards" xml:space="preserve">
+    <value>Cards</value>
+    <comment>The mode tab for the card list. Shown in capitals.</comment>
+  </data>
+  <data name="Detail_PanelTitle" xml:space="preserve">
+    <value>Card</value>
+    <comment>Title of the panel that edits the selected cards. Shown in capitals.</comment>
+  </data>
 </root>

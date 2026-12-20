@@ -19,12 +19,13 @@ internal sealed class PromptWindow : Window
     {
         _validate = validate;
         Title = title;
+        Classes.Add("dialog");
         SizeToContent = SizeToContent.Height;
         Width = 420;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         _box = new TextBox { Text = initial };
-        _problem = new TextBlock { Foreground = Avalonia.Media.Brushes.IndianRed, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        _problem = new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, Classes = { "problem" } };
         _ok = new Button { Content = Strings.Button_OK, IsDefault = true, Classes = { "accent" } };
         var cancel = new Button { Content = Strings.Button_Cancel, IsCancel = true };
         _ok.Click += (_, _) => Close(_box.Text?.Trim());
@@ -65,6 +66,7 @@ internal sealed class ChooseWindow : Window
     public ChooseWindow(string title, string message, IReadOnlyList<DialogOption> options)
     {
         Title = title;
+        Classes.Add("dialog");
         SizeToContent = SizeToContent.Height;
         Width = 480;
         CanResize = false;

@@ -6,6 +6,7 @@
   <ItemGroup>
     <Compile Include="../Hammock.Model.Tests/Editing/Sample.cs" Link="Shared/Sample.cs" />
     <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />
+    <Compile Include="../Shared/Repo.cs" Link="Shared/Repo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="TestData/**" CopyToOutputDirectory="PreserveNewest" />

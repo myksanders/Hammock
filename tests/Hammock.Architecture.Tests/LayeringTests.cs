@@ -1,3 +1,4 @@
+using Hammock.Tests.Shared;
 using System.Reflection;
 using System.Xml.Linq;
 

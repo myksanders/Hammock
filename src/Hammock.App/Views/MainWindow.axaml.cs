@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Hammock.App.ViewModels;
 
@@ -7,7 +8,35 @@ public sealed partial class MainWindow : Window
 {
     private bool _closingAfterSave;
 
-    public MainWindow() => InitializeComponent();
+    // Room the system's own window buttons take in the top bar: the close, maximise and minimise buttons
+    // at the right on Windows and Linux, the three coloured buttons at the left on macOS.
+    private const double WindowButtonsRight = 140;
+    private const double WindowButtonsLeft = 78;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        // Windows reports the change while the XAML is still being loaded, before the top bar exists, so
+        // the window only starts listening once everything is built.
+        LeaveRoomForWindowButtons(IsExtendedIntoWindowDecorations);
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsExtendedIntoWindowDecorationsProperty)
+            {
+                LeaveRoomForWindowButtons(IsExtendedIntoWindowDecorations);
+            }
+        };
+    }
+
+    // When the system can't put the window's content under its title bar, it draws its own title bar above
+    // the top bar, and the top bar needs no extra room.
+    private void LeaveRoomForWindowButtons(bool extended)
+    {
+        TopBarContent.Margin = new Thickness(
+            16 + (extended && OperatingSystem.IsMacOS() ? WindowButtonsLeft : 0), 0,
+            8 + (extended && !OperatingSystem.IsMacOS() ? WindowButtonsRight : 0), 0);
+    }
 
     // Closing waits for the last save, so no change is ever lost by quitting.
     protected override async void OnClosing(WindowClosingEventArgs e)

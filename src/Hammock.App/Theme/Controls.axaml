@@ -1,0 +1,235 @@
+<!--
+  How Hammock's own pieces look (ADR 0016): panels, title tabs, the top bar, tool buttons and labels.
+  Colours and fonts come from Palette.axaml.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Hammock.App.Controls">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{StaticResource Hammock.Base}" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+    <Setter Property="FontFamily" Value="{StaticResource Hammock.BodyFont}" />
+    <Setter Property="FontSize" Value="{StaticResource Hammock.FontSize}" />
+  </Style>
+
+  <!-- Dialogs sit on a panel colour rather than the window's near-black. -->
+  <Style Selector="Window.dialog">
+    <Setter Property="Background" Value="{StaticResource Hammock.Surface}" />
+  </Style>
+
+  <!-- A panel: cut-corner frame, title tab with the accent underline, a divider, then the content. -->
+  <Style Selector="c|HammockPanel">
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <c:ChamferBorder Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}"
+                         Chamfer="{StaticResource Hammock.Chamfer}">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="8,8,12,0">
+              <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding Tools}" VerticalAlignment="Center" />
+              <Border Classes="titletab" HorizontalAlignment="Left">
+                <StackPanel>
+                  <TextBlock Classes="title" Text="{TemplateBinding Header, Converter={x:Static c:Caps.Converter}}" />
+                  <Border Classes="accentbar" />
+                </StackPanel>
+              </Border>
+            </DockPanel>
+            <Border DockPanel.Dock="Top" Height="1" Margin="0,8,0,0" Background="{StaticResource Hammock.LineSoft}" />
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Padding="{TemplateBinding Padding}" />
+          </DockPanel>
+        </c:ChamferBorder>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- The active title tab: a raised box with a short accent bar under the text. -->
+  <Style Selector="Border.titletab">
+    <Setter Property="Background" Value="{StaticResource Hammock.Raised}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hammock.Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Hammock.Corner}" />
+    <Setter Property="Padding" Value="12,6,12,4" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontFamily" Value="{StaticResource Hammock.DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{StaticResource Hammock.TitleFontSize}" />
+    <Setter Property="LetterSpacing" Value="1.2" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+  </Style>
+  <Style Selector="Border.accentbar">
+    <Setter Property="Height" Value="2" />
+    <Setter Property="Margin" Value="4,5,4,0" />
+    <Setter Property="Background" Value="{StaticResource Hammock.Accent}" />
+  </Style>
+
+  <!-- A small capitalised label above a field or a group: "NOTHING SELECTED", "COST". -->
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="{StaticResource Hammock.SmallFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.8" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextDim}" />
+  </Style>
+
+  <!-- What's wrong with what was typed. -->
+  <Style Selector="TextBlock.problem">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Problem}" />
+  </Style>
+
+  <!-- Secondary text: counts, paths, hints. -->
+  <Style Selector="TextBlock.dim">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextDim}" />
+  </Style>
+
+  <!-- The top bar across the window. -->
+  <Style Selector="TextBlock.wordmark">
+    <Setter Property="FontFamily" Value="{StaticResource Hammock.DisplayFont}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="LetterSpacing" Value="2" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Accent}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Menu.topbar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Menu.topbar > MenuItem">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextDim}" />
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+  <Style Selector="Menu.topbar > MenuItem:pointerover /template/ Border#PART_LayoutRoot, Menu.topbar > MenuItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{StaticResource Hammock.Raised}" />
+  </Style>
+  <Style Selector="Menu.topbar > MenuItem:pointerover, Menu.topbar > MenuItem:selected, Menu.topbar > MenuItem:open">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+  </Style>
+
+  <!-- Mode tabs (CARDS, and later TEMPLATES, OUTPUT): titles that light up with the accent bar. -->
+  <Style Selector="TabStrip.modes">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TabStrip.modes > TabStripItem">
+    <Setter Property="FontFamily" Value="{StaticResource Hammock.DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{StaticResource Hammock.TitleFontSize}" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextDim}" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="2,0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Box" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                CornerRadius="{StaticResource Hammock.Corner}" Padding="14,7,14,4">
+          <StackPanel Spacing="5">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="Center" />
+            <Border Name="Bar" Height="2" Margin="6,0" Background="Transparent" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TabStrip.modes > TabStripItem:pointerover">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextSoft}" />
+  </Style>
+  <Style Selector="TabStrip.modes > TabStripItem:selected">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+  </Style>
+  <Style Selector="TabStrip.modes > TabStripItem:selected /template/ Border#Box">
+    <Setter Property="Background" Value="{StaticResource Hammock.Raised}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hammock.Line}" />
+  </Style>
+  <Style Selector="TabStrip.modes > TabStripItem:selected /template/ Border#Bar">
+    <Setter Property="Background" Value="{StaticResource Hammock.Accent}" />
+  </Style>
+
+  <!-- Buttons with an icon and a word, flat until the pointer is over them. -->
+  <Style Selector="Button.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextSoft}" />
+    <Setter Property="Padding" Value="8,5" />
+  </Style>
+  <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Hammock.Raised}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hammock.Line}" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+  </Style>
+  <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <!-- The tool for the most likely next step lights its icon with the accent. -->
+  <Style Selector="Button.tool.primary c|Icon">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Accent}" />
+  </Style>
+  <Style Selector="Button.tool:disabled c|Icon">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextFaint}" />
+  </Style>
+
+  <!-- Square icon-only buttons, as in the top bar. -->
+  <Style Selector="Button.square">
+    <Setter Property="Padding" Value="7" />
+    <Setter Property="Background" Value="{StaticResource Hammock.Raised}" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextSoft}" />
+  </Style>
+
+  <!-- The primary button of a page or dialog. -->
+  <Style Selector="Button.accent">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Lists: rows on the panel, the selected one marked by a raised row and an accent bar on the left. -->
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBoxItem">
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Hammock.Corner}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Hammock.Raised}" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Hammock.Hover}" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hammock.Accent}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+  </Style>
+
+  <!-- The card grid. -->
+  <Style Selector="DataGrid">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="RowBackground" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Hammock.TextSoft}" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource Hammock.LineSoft}" />
+    <Setter Property="RowHeight" Value="30" />
+  </Style>
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="FontSize" Value="{StaticResource Hammock.SmallFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+  <Style Selector="DataGridRow:selected">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Text}" />
+  </Style>
+
+  <!-- The message bar under the top bar. -->
+  <Style Selector="Border.message">
+    <Setter Property="Background" Value="{StaticResource Hammock.CautionBackground}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hammock.Caution}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="Padding" Value="12,8" />
+  </Style>
+
+  <Style Selector="GridSplitter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+</Styles>

@@ -1,4 +1,4 @@
-namespace Hammock.Architecture.Tests;
+namespace Hammock.Tests.Shared;
 
 internal static class Repo
 {

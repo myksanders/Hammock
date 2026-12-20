@@ -1,0 +1,140 @@
+<!--
+  Hammock's look: colours, type and sizes (ADR 0016). Dark, quiet panels with one lime accent for what
+  is active or selected. Views use these keys, never colour values, so the look can change in one place.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Surfaces, darkest first. -->
+  <Color x:Key="Hammock.BaseColor">#050506</Color>       <!-- behind everything: the window -->
+  <Color x:Key="Hammock.SurfaceColor">#0F1013</Color>    <!-- panels -->
+  <Color x:Key="Hammock.RaisedColor">#14161A</Color>     <!-- fields, the active tab, list rows -->
+  <Color x:Key="Hammock.HoverColor">#1E2126</Color>      <!-- under the pointer, the selected row -->
+  <Color x:Key="Hammock.CanvasColor">#191B1F</Color>     <!-- the drawing canvas (Phase 2) -->
+  <Color x:Key="Hammock.LineColor">#2A2E35</Color>       <!-- panel and field borders -->
+  <Color x:Key="Hammock.LineSoftColor">#1E2126</Color>   <!-- dividers inside a panel -->
+
+  <!-- Text, strongest first. -->
+  <Color x:Key="Hammock.TextColor">#F2F3F5</Color>
+  <Color x:Key="Hammock.TextSoftColor">#C3C7CE</Color>
+  <Color x:Key="Hammock.TextDimColor">#6B717B</Color>
+  <Color x:Key="Hammock.TextFaintColor">#41464E</Color>
+
+  <!-- Highlights. -->
+  <Color x:Key="Hammock.AccentColor">#B6F22E</Color>     <!-- active tool, tab, selection -->
+  <Color x:Key="Hammock.OnAccentColor">#0A0B0D</Color>   <!-- text on the accent -->
+  <Color x:Key="Hammock.InfoColor">#5FD4E6</Color>
+  <Color x:Key="Hammock.ProblemColor">#FF7A7A</Color>
+  <Color x:Key="Hammock.CautionColor">#F2B84B</Color>
+  <Color x:Key="Hammock.CautionBackgroundColor">#231C0E</Color>
+
+  <SolidColorBrush x:Key="Hammock.Base" Color="{StaticResource Hammock.BaseColor}" />
+  <SolidColorBrush x:Key="Hammock.Surface" Color="{StaticResource Hammock.SurfaceColor}" />
+  <SolidColorBrush x:Key="Hammock.Raised" Color="{StaticResource Hammock.RaisedColor}" />
+  <SolidColorBrush x:Key="Hammock.Hover" Color="{StaticResource Hammock.HoverColor}" />
+  <SolidColorBrush x:Key="Hammock.Canvas" Color="{StaticResource Hammock.CanvasColor}" />
+  <SolidColorBrush x:Key="Hammock.Line" Color="{StaticResource Hammock.LineColor}" />
+  <SolidColorBrush x:Key="Hammock.LineSoft" Color="{StaticResource Hammock.LineSoftColor}" />
+  <SolidColorBrush x:Key="Hammock.Text" Color="{StaticResource Hammock.TextColor}" />
+  <SolidColorBrush x:Key="Hammock.TextSoft" Color="{StaticResource Hammock.TextSoftColor}" />
+  <SolidColorBrush x:Key="Hammock.TextDim" Color="{StaticResource Hammock.TextDimColor}" />
+  <SolidColorBrush x:Key="Hammock.TextFaint" Color="{StaticResource Hammock.TextFaintColor}" />
+  <SolidColorBrush x:Key="Hammock.Accent" Color="{StaticResource Hammock.AccentColor}" />
+  <SolidColorBrush x:Key="Hammock.OnAccent" Color="{StaticResource Hammock.OnAccentColor}" />
+  <SolidColorBrush x:Key="Hammock.Info" Color="{StaticResource Hammock.InfoColor}" />
+  <SolidColorBrush x:Key="Hammock.Problem" Color="{StaticResource Hammock.ProblemColor}" />
+  <SolidColorBrush x:Key="Hammock.Caution" Color="{StaticResource Hammock.CautionColor}" />
+  <SolidColorBrush x:Key="Hammock.CautionBackground" Color="{StaticResource Hammock.CautionBackgroundColor}" />
+
+  <!-- Type: a monospace for everything, a squared display face for titles (both SIL Open Font License). -->
+  <FontFamily x:Key="Hammock.BodyFont">avares://Hammock/Assets/Fonts#IBM Plex Mono</FontFamily>
+  <FontFamily x:Key="Hammock.DisplayFont">avares://Hammock/Assets/Fonts#Chakra Petch</FontFamily>
+  <x:Double x:Key="Hammock.FontSize">13</x:Double>
+  <x:Double x:Key="Hammock.SmallFontSize">11</x:Double>
+  <x:Double x:Key="Hammock.TitleFontSize">13</x:Double>
+
+  <!-- Shape. -->
+  <x:Double x:Key="Hammock.Chamfer">10</x:Double>
+  <CornerRadius x:Key="Hammock.Corner">3</CornerRadius>
+  <x:Double x:Key="Hammock.Gap">6</x:Double>
+
+  <!--
+    The Fluent theme draws the standard controls. These keys point its colours, font and corners at the
+    palette above, so menus, fields, lists and dialogs match without restyling each control.
+  -->
+  <StaticResource x:Key="ContentControlThemeFontFamily" ResourceKey="Hammock.BodyFont" />
+  <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
+  <CornerRadius x:Key="ControlCornerRadius">3</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">4</CornerRadius>
+
+  <Color x:Key="SystemAccentColor">#B6F22E</Color>
+  <Color x:Key="SystemAccentColorDark1">#A3DB24</Color>
+  <Color x:Key="SystemAccentColorDark2">#8FC21C</Color>
+  <Color x:Key="SystemAccentColorDark3">#78A414</Color>
+  <Color x:Key="SystemAccentColorLight1">#C4F552</Color>
+  <Color x:Key="SystemAccentColorLight2">#D2F877</Color>
+  <Color x:Key="SystemAccentColorLight3">#E0FA9D</Color>
+
+  <StaticResource x:Key="AccentButtonForeground" ResourceKey="Hammock.OnAccent" />
+  <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="Hammock.OnAccent" />
+  <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="Hammock.OnAccent" />
+
+  <StaticResource x:Key="ButtonBackground" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="Hammock.Line" />
+  <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="Hammock.Surface" />
+  <StaticResource x:Key="ButtonForeground" ResourceKey="Hammock.TextSoft" />
+  <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="Hammock.Text" />
+  <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="Hammock.Text" />
+  <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="Hammock.TextFaint" />
+  <StaticResource x:Key="ButtonBorderBrush" ResourceKey="Hammock.Line" />
+  <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="Hammock.Line" />
+  <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="Hammock.Line" />
+  <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="Hammock.LineSoft" />
+
+  <StaticResource x:Key="TextControlBackground" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="Hammock.Surface" />
+  <StaticResource x:Key="TextControlForeground" ResourceKey="Hammock.Text" />
+  <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="Hammock.Text" />
+  <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="Hammock.Text" />
+  <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Hammock.Line" />
+  <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="Hammock.TextFaint" />
+  <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Hammock.Accent" />
+  <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="Hammock.TextDim" />
+  <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="Hammock.TextDim" />
+  <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="Hammock.TextDim" />
+  <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+
+  <StaticResource x:Key="ComboBoxBackground" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="ComboBoxBackgroundFocused" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="Hammock.Line" />
+  <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="Hammock.TextFaint" />
+  <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="Hammock.Line" />
+
+  <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="Hammock.Line" />
+  <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="Hammock.TextDim" />
+  <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="Hammock.TextDim" />
+
+  <StaticResource x:Key="DataGridColumnHeaderBackgroundBrush" ResourceKey="Hammock.Surface" />
+  <StaticResource x:Key="DataGridColumnHeaderHoveredBackgroundBrush" ResourceKey="Hammock.Raised" />
+  <StaticResource x:Key="DataGridColumnHeaderPressedBackgroundBrush" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="DataGridColumnHeaderForegroundBrush" ResourceKey="Hammock.TextDim" />
+  <StaticResource x:Key="DataGridGridLinesBrush" ResourceKey="Hammock.LineSoft" />
+  <StaticResource x:Key="DataGridRowSelectedBackgroundBrush" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="DataGridRowSelectedHoveredBackgroundBrush" ResourceKey="Hammock.Hover" />
+  <StaticResource x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" ResourceKey="Hammock.Hover" />
+  <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">1</x:Double>
+  <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">1</x:Double>
+  <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">1</x:Double>
+  <x:Double x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundOpacity">1</x:Double>
+  <StaticResource x:Key="DataGridCellFocusVisualPrimaryBrush" ResourceKey="Hammock.Accent" />
+  <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="Transparent" />
+  <Color x:Key="DataGridRowHoveredBackgroundColor">#14161A</Color>
+</ResourceDictionary>

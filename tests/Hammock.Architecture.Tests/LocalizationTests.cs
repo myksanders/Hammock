@@ -1,3 +1,4 @@
+using Hammock.Tests.Shared;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
