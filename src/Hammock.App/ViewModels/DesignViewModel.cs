@@ -135,6 +135,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Text = new TextViewModel(this, dialogs);
         Art = new CardArtViewModel(this, dialogs);
         Bindings = new BindingsViewModel(this);
+        CardData = new CardDataViewModel(this);
         _project.Typesetter.Changed += OnFontsChanged;
         _project.Pictures.Changed += OnPicturesChanged;
         _project.ArtPictures.Changed += OnPicturesChanged;
@@ -160,8 +161,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     /// <summary>The Card art panel.</summary>
     public CardArtViewModel Art { get; }
 
-    /// <summary>The From card data panel: the selected layer's properties bound to fields.</summary>
+    /// <summary>The notes under properties that come from card fields.</summary>
     public BindingsViewModel Bindings { get; }
+
+    /// <summary>The Card data panel: fields to drag onto layers.</summary>
+    public CardDataViewModel CardData { get; }
 
     /// <summary>The cards this template is previewed with: the ones it is drawn for.</summary>
     public IReadOnlyList<Card> TemplateCards =>
@@ -506,6 +510,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             Sources = CardSources.None;
             Art.Refresh();
             Bindings.Refresh();
+            CardData.Refresh();
             return;
         }
 
@@ -517,6 +522,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Drawing = drawing;
         Art.Refresh();
         Bindings.Refresh();
+        CardData.Refresh();
     }
 
     private void OnFontsChanged(object? sender, EventArgs e)

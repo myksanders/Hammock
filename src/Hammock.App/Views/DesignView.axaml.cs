@@ -38,6 +38,7 @@ internal sealed partial class DesignView : UserControl
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
         WireLayerList();
+        WireCardData();
 
         // The fill and outline boxes apply when left or on Enter, as the properties do.
         Commit(FillColourBox, a => a.CommitFillColour());

@@ -28,7 +28,7 @@
   </UserControl.DataTemplates>
   <Grid ColumnDefinitions="250,6,*,6,320">
     <!-- Templates above, the open template's layers below -->
-    <Grid Grid.Column="0" RowDefinitions="Auto,6,*,6,Auto">
+    <Grid Grid.Column="0" RowDefinitions="Auto,6,*,6,*,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
         <c:HammockPanel.Tools>
           <Button x:Name="NewTemplateButton" Classes="tool" Command="{Binding NewTemplateCommand}" IsEnabled="{Binding HasSet}"
@@ -156,7 +156,28 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.Swatches_Title}" Padding="8" DataContext="{Binding Swatches}" x:DataType="vm:SwatchesViewModel">
+      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Margin="0,0,0,6"
+                     Text="{x:Static res:Strings.CardData_ShortHint}" IsVisible="{Binding HasFields}" />
+          <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.CardData_NoFields}" IsVisible="{Binding !HasFields}" />
+          <!-- Rows drag onto layers and the card; a click adds the field to the selected text frame. -->
+          <ListBox x:Name="FieldList" ItemsSource="{Binding Fields}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:CardDataRow">
+                <DockPanel Background="Transparent" Cursor="Hand" ToolTip.Tip="{x:Static res:Strings.CardData_Hint}">
+                  <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.CardData}" Foreground="{StaticResource Hammock.Info}" Margin="0,0,7,0" />
+                  <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                  <TextBlock Classes="dim" Text="{Binding Value}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             FontStyle="{Binding IsEmpty, Converter={x:Static vm:FieldTypeText.ItalicIfTrue}}" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Swatches_Title}" Padding="8" DataContext="{Binding Swatches}" x:DataType="vm:SwatchesViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="NewSwatchButton" Classes="tool" Padding="5" Command="{Binding NewSwatchCommand}" ToolTip.Tip="{x:Static res:Strings.Swatches_New}">
             <c:Icon Data="{StaticResource Icon.Add}" />
@@ -372,9 +393,14 @@
 
       <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.Text_Title}" Padding="10" DataContext="{Binding Text}" x:DataType="vm:TextViewModel">
         <c:HammockPanel.Tools>
-          <Button x:Name="AddFontButton" Classes="tool" Padding="4" Command="{Binding AddFontCommand}" ToolTip.Tip="{x:Static res:Strings.Text_AddFont}">
-            <c:Icon Data="{StaticResource Icon.Add}" />
-          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button x:Name="InsertFieldButton" Classes="tool" Padding="4" IsEnabled="{Binding HasText}" ToolTip.Tip="{x:Static res:Strings.Text_InsertField}">
+              <c:Icon Data="{StaticResource Icon.CardData}" />
+            </Button>
+            <Button x:Name="AddFontButton" Classes="tool" Padding="4" Command="{Binding AddFontCommand}" ToolTip.Tip="{x:Static res:Strings.Text_AddFont}">
+              <c:Icon Data="{StaticResource Icon.Add}" />
+            </Button>
+          </StackPanel>
         </c:HammockPanel.Tools>
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Text_NoText}" IsVisible="{Binding !HasText}" />

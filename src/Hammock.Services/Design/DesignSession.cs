@@ -746,6 +746,25 @@ public sealed class DesignSession
         Place(drawing with { Transform = Centred(width, height) });
     }
 
+    /// <summary>
+    /// Adds a text frame of a standard size showing <paramref name="content"/>, its top-left corner at
+    /// <paramref name="at"/> (kept on the card), and selects it: what dropping a card field on an empty part of
+    /// the card does.
+    /// </summary>
+    public LayerId AddText(PointD at, string name, ValueList<TextPart> content)
+    {
+        var width = Length.Millimetre(40);
+        var height = Length.Millimetre(8);
+        var x = Math.Clamp(at.X, 0, Math.Max(0, (Template.Size.Width - width).Points));
+        var y = Math.Clamp(at.Y, 0, Math.Max(0, (Template.Size.Height - height).Points));
+        var layer = new TextLayer(LayerId.New(), name, Transform.At(Length.From(x, LengthUnit.Point), Length.From(y, LengthUnit.Point)), 1, true, false, content, NewShapes.Text, width, height);
+        Tool = DesignTool.Select;
+        _commands.Apply(EditLabels.AddLayer, TemplateId, t => t.AddLayer(layer));
+        _selection = [layer.Id];
+        OnChanged();
+        return layer.Id;
+    }
+
     private Transform Centred(Length width, Length height) =>
         Transform.At((Template.Size.Width - width) / 2, (Template.Size.Height - height) / 2);
 

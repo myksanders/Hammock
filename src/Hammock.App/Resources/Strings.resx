@@ -2347,4 +2347,62 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="ShowWhen_NoFields" xml:space="preserve">
     <value>This project has no card fields yet. Add fields (Project → Edit fields) to show layers only on some cards.</value>
   </data>
+  <data name="CardData_Title" xml:space="preserve">
+    <value>Card data</value>
+  </data>
+  <data name="CardData_Hint" xml:space="preserve">
+    <value>Drag a field onto a layer, or onto an empty part of the card, to use it there. Click one to add it to the selected text frame.</value>
+  </data>
+  <data name="CardData_NoFields" xml:space="preserve">
+    <value>No card fields yet. Import a CSV or add fields (Project → Edit fields).</value>
+  </data>
+  <data name="CardData_EmptyValue" xml:space="preserve">
+    <value>(empty)</value>
+  </data>
+  <data name="CardData_NewText" xml:space="preserve">
+    <value>New text frame showing {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_ShowWords" xml:space="preserve">
+    <value>Show {0} here</value>
+    <comment>{0} is a field name; replaces the frame's words</comment>
+  </data>
+  <data name="CardData_AddWords" xml:space="preserve">
+    <value>Add {0} to the words</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_Opacity" xml:space="preserve">
+    <value>Opacity from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_Fill" xml:space="preserve">
+    <value>Fill colour from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_Outline" xml:space="preserve">
+    <value>Outline colour from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_TextColour" xml:space="preserve">
+    <value>Text colour from {0}</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_ShowWhenValue" xml:space="preserve">
+    <value>Show only when {0} has a value</value>
+    <comment>{0} is a field name</comment>
+  </data>
+  <data name="CardData_ShowWhenIs" xml:space="preserve">
+    <value>Show only when {0} is</value>
+    <comment>{0} is a field name; a submenu of its values follows</comment>
+  </data>
+  <data name="CardData_ShowWhenHas" xml:space="preserve">
+    <value>Show only when {0} includes</value>
+    <comment>{0} is a field name; a submenu of its choices follows</comment>
+  </data>
+  <data name="Text_InsertField" xml:space="preserve">
+    <value>Insert a card field where the cursor is</value>
+  </data>
+  <data name="CardData_ShortHint" xml:space="preserve">
+    <value>Drag a field onto a layer or the card.</value>
+  </data>
 </root>
