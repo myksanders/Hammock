@@ -58,3 +58,16 @@ internal sealed class AddSwatches : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 4 lets a text style name its face: <c>"weight"</c> and <c>"italic"</c>, left out for regular upright
+/// text. Every format 3 style already means exactly that, so nothing changes.
+/// </summary>
+internal sealed class AddFontFaces : Migration
+{
+    public override int FromVersion => 3;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

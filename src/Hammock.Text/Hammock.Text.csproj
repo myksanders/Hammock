@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Text: lays text frames out into glyph outlines with Avalonia's text formatter (ADR 0003). The only
+       project besides the app that touches Avalonia, and only its text types. -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Text</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.Text.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+    <ProjectReference Include="../Hammock.Evaluation/Hammock.Evaluation.csproj" />
+  </ItemGroup>
+</Project>

@@ -8,7 +8,6 @@ using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
 
 namespace Hammock.App.Tests;
-
 public sealed class MainWindowTests : IDisposable
 {
     private readonly TempFolder _temp = new();
@@ -40,7 +39,7 @@ public sealed class MainWindowTests : IDisposable
         var grid = window.GetVisualDescendants().OfType<DataGrid>().Single();
         Assert.Equal(["Name", "Cost", "Type", "Keywords", "Rules", "Rare"], grid.Columns.Select(c => c.Header as string));
         Assert.Equal(4, grid.ItemsSource!.Cast<object>().Count());
-        Assert.Equal(Text.Format(Strings.WindowTitle, "Sample game"), window.Title);
+        Assert.Equal(Wording.Format(Strings.WindowTitle, "Sample game"), window.Title);
         await CloseAsync(window);
     }
 

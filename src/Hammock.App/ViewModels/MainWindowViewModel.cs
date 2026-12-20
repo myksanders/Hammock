@@ -73,11 +73,11 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
     public bool IsDesignMode => Mode == 1;
 
-    public string Title => Project is null ? Strings.AppTitle : Text.Format(Strings.WindowTitle, Project.Name);
+    public string Title => Project is null ? Strings.AppTitle : Wording.Format(Strings.WindowTitle, Project.Name);
 
-    public string UndoText => Project?.Document.UndoLabel is { } l ? Text.Format(Strings.Menu_UndoWhat, EditLabelText.For(l)) : Strings.Menu_Undo;
+    public string UndoText => Project?.Document.UndoLabel is { } l ? Wording.Format(Strings.Menu_UndoWhat, EditLabelText.For(l)) : Strings.Menu_Undo;
 
-    public string RedoText => Project?.Document.RedoLabel is { } l ? Text.Format(Strings.Menu_RedoWhat, EditLabelText.For(l)) : Strings.Menu_Redo;
+    public string RedoText => Project?.Document.RedoLabel is { } l ? Wording.Format(Strings.Menu_RedoWhat, EditLabelText.For(l)) : Strings.Menu_Redo;
 
     [RelayCommand]
     private async Task NewProjectAsync()
@@ -174,7 +174,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
         catch (Exception e) when (e is SnapshotException or ProjectOpenException)
         {
-            ShowError(Text.Format(Strings.Error_SnapshotFailed, e.Message));
+            ShowError(Wording.Format(Strings.Error_SnapshotFailed, e.Message));
         }
     }
 
@@ -212,7 +212,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or CsvSheetException or InvalidEditException)
         {
-            ShowError(Text.Format(Strings.Error_ImportFailed, e.Message));
+            ShowError(Wording.Format(Strings.Error_ImportFailed, e.Message));
         }
     }
 
@@ -226,11 +226,11 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
         try
         {
-            await File.WriteAllBytesAsync(file, CsvExport.Write(p.Document.Current, null, Text.Culture, Text.YesNo));
+            await File.WriteAllBytesAsync(file, CsvExport.Write(p.Document.Current, null, Wording.Culture, Wording.YesNo));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            ShowError(Text.Format(Strings.Error_ExportFailed, e.Message));
+            ShowError(Wording.Format(Strings.Error_ExportFailed, e.Message));
         }
     }
 
@@ -257,12 +257,12 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
         catch (ProjectOpenException e)
         {
-            ShowError(Text.Format(Strings.Error_OpenFailed, Text.Of(e.Problem), e.File ?? "", string.Join(" ", e.Details)));
+            ShowError(Wording.Format(Strings.Error_OpenFailed, Wording.Of(e.Problem), e.File ?? "", string.Join(" ", e.Details)));
             return;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            ShowError(Text.Format(Strings.Error_CreateFailed, e.Message));
+            ShowError(Wording.Format(Strings.Error_CreateFailed, e.Message));
             return;
         }
 
@@ -272,7 +272,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         project.Document.HistoryChanged += (_, _) => RefreshMenus();
         project.Document.Changed += (_, _) => OnPropertyChanged(nameof(Title));
         session.Autosaver.StateChanged += (_, state) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowSaveState(state));
-        session.Autosaver.SaveFailed += (_, e) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowError(Text.Format(Strings.Error_SaveFailed, e.Message)));
+        session.Autosaver.SaveFailed += (_, e) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowError(Wording.Format(Strings.Error_SaveFailed, e.Message)));
         Project = project;
         ShowSaveState(SaveState.Saved);
         _recent.Add(session.Path, session.Document.Current.Name, _time.GetUtcNow());

@@ -53,7 +53,8 @@ Each box is a separate .NET project (assembly), so a wrong-direction dependency 
 not a code-review judgement call; `tests/Hammock.Architecture.Tests` also checks what each layer uses.
 Persistence sits above the model because it reads and writes model types (ADR 0010 corrects the first
 draft of this diagram). Evaluation needs only the model, not persistence; the Skia backend is the
-`Hammock.Rendering` project (ADR 0018).
+`Hammock.Rendering` project (ADR 0018). The text engine is `Hammock.Text` (on Model and Evaluation): it lays
+text frames out into glyph outlines, so the backends draw text without fonts (ADR 0021).
 
 ## 3. Units and coordinates
 
@@ -181,7 +182,7 @@ A project is a folder (and a git repository). Everything is human-readable JSON 
 
 ```
 MyGame/
-  project.json            # format version, name, sets in order, colour swatches (format 3)
+  project.json            # format version (4), name, sets in order, colour swatches
   schema.json             # field definitions
   cards/
     01HX…QZ.json          # one file per card, named by stable ID → clean git diffs
@@ -192,7 +193,7 @@ MyGame/
   styles/styles.json
   symbols/                # symbol definitions + their SVG/PNG
   assets/                 # art, frames, textures (git LFS for large files)
-  fonts/
+  fonts/                  # the project's own font files, copied in (ADR 0021)
   output-profiles/
   .hammock/            # caches; git-ignored
 ```

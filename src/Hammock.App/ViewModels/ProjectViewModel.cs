@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hammock.App.Resources;
+using Hammock.App.Typesetting;
 using Hammock.Model;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
@@ -24,6 +25,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Session = session;
         _dialogs = dialogs;
         _showError = showError;
+        Typesetter = new Typesetter(session.Fonts);
         Grid = new CardGridViewModel(this);
         Detail = new CardDetailViewModel(this);
         RefreshSets();
@@ -33,6 +35,9 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     }
 
     public ProjectSession Session { get; }
+
+    /// <summary>The project's fonts, and the engine that sets its text frames.</summary>
+    public Typesetter Typesetter { get; }
 
     public Document Document => Session.Document;
 
@@ -59,6 +64,8 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     public ValueTask DisposeAsync()
     {
         Document.Changed -= OnChanged;
+        Design.Dispose();
+        Typesetter.Dispose();
         return Session.DisposeAsync();
     }
 
@@ -87,22 +94,22 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             return false;
         }
 
-        var (value, _) = ValueText.FromText(text, field.Type, Text.Culture, Text.YesNo);
+        var (value, _) = ValueText.FromText(text, field.Type, Wording.Culture, Wording.YesNo);
         if (value is null && !string.IsNullOrWhiteSpace(text))
         {
-            ShowError(Text.Format(Strings.Error_NotYesNo, text));
+            ShowError(Wording.Format(Strings.Error_NotYesNo, text));
             return false;
         }
 
         if (value is ChoiceValue c && !field.Choices.Contains(c.Choice))
         {
-            ShowError(Text.Format(Strings.Error_NotAChoice, c.Choice, field.Name));
+            ShowError(Wording.Format(Strings.Error_NotAChoice, c.Choice, field.Name));
             return false;
         }
 
         if (value is MultiChoiceValue m && m.Choices.FirstOrDefault(x => !field.Choices.Contains(x)) is { } unknown)
         {
-            ShowError(Text.Format(Strings.Error_NotAChoice, unknown, field.Name));
+            ShowError(Wording.Format(Strings.Error_NotAChoice, unknown, field.Name));
             return false;
         }
 
@@ -127,7 +134,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     private async Task AddSetAsync()
     {
         var name = await _dialogs.PromptAsync(Strings.Dialog_AddSetTitle, Strings.Dialog_SetName,
-            Session.Commands.FreeSetName(Strings.DefaultNewSetName), n => Text.Of(Session.Commands.CheckSetName(n)));
+            Session.Commands.FreeSetName(Strings.DefaultNewSetName), n => Wording.Of(Session.Commands.CheckSetName(n)));
         if (name is not null && Try(() => Session.Commands.AddSet(name, Document.Current.FindSet(SelectedSet?.Id ?? default)?.CardSize)))
         {
             SelectedSet = Sets.Last();
@@ -143,7 +150,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         }
 
         var name = await _dialogs.PromptAsync(Strings.Dialog_RenameSetTitle, Strings.Dialog_SetName, s.Name,
-            n => Text.Of(Session.Commands.CheckSetName(n, s.Id)));
+            n => Wording.Of(Session.Commands.CheckSetName(n, s.Id)));
         if (name is not null)
         {
             Try(() => Session.Commands.RenameSet(s.Id, name));
@@ -167,9 +174,9 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             (Strings.Size_MiniAmerican, PhysicalSize.Cards.MiniAmerican),
             (Strings.Size_MiniEuropean, PhysicalSize.Cards.MiniEuropean),
         ];
-        var options = presets.Select(p => new DialogOption(Text.Format(Strings.Size_Preset, p.Name, SizeText(p.Size))))
+        var options = presets.Select(p => new DialogOption(Wording.Format(Strings.Size_Preset, p.Name, SizeText(p.Size))))
             .Append(new DialogOption(Strings.Size_Custom)).ToList();
-        var chosen = await _dialogs.ChooseAsync(Strings.Dialog_CardSizeTitle, Text.Format(Strings.Dialog_CardSizeMessage, s.Name, s.CardSize), options);
+        var chosen = await _dialogs.ChooseAsync(Strings.Dialog_CardSizeTitle, Wording.Format(Strings.Dialog_CardSizeMessage, s.Name, s.CardSize), options);
         if (chosen is not { } index)
         {
             return;
@@ -184,16 +191,16 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
     private async Task<PhysicalSize?> AskCustomSizeAsync(PhysicalSize current)
     {
-        string? Check(string t) => LengthText.TryParse(t, Text.Culture, LengthUnit.Millimetre, out var l) && l > Length.Zero ? null : Strings.Error_NotALength;
-        var width = await _dialogs.PromptAsync(Strings.Dialog_CardSizeTitle, Strings.Dialog_CardWidth, LengthText.Format(current.Width, LengthUnit.Millimetre, Text.Culture), Check);
-        var height = width is null ? null : await _dialogs.PromptAsync(Strings.Dialog_CardSizeTitle, Strings.Dialog_CardHeight, LengthText.Format(current.Height, LengthUnit.Millimetre, Text.Culture), Check);
+        string? Check(string t) => LengthText.TryParse(t, Wording.Culture, LengthUnit.Millimetre, out var l) && l > Length.Zero ? null : Strings.Error_NotALength;
+        var width = await _dialogs.PromptAsync(Strings.Dialog_CardSizeTitle, Strings.Dialog_CardWidth, LengthText.Format(current.Width, LengthUnit.Millimetre, Wording.Culture), Check);
+        var height = width is null ? null : await _dialogs.PromptAsync(Strings.Dialog_CardSizeTitle, Strings.Dialog_CardHeight, LengthText.Format(current.Height, LengthUnit.Millimetre, Wording.Culture), Check);
         if (width is null || height is null)
         {
             return null;
         }
 
-        LengthText.TryParse(width, Text.Culture, LengthUnit.Millimetre, out var w);
-        LengthText.TryParse(height, Text.Culture, LengthUnit.Millimetre, out var h);
+        LengthText.TryParse(width, Wording.Culture, LengthUnit.Millimetre, out var w);
+        LengthText.TryParse(height, Wording.Culture, LengthUnit.Millimetre, out var h);
         return new PhysicalSize(w, h);
     }
 
@@ -215,10 +222,10 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         if (s.CardCount > 0)
         {
             var other = Sets.First(x => x.Id != s.Id);
-            var choice = await _dialogs.ChooseAsync(Strings.Dialog_DeleteSetTitle, Text.Format(Strings.Dialog_DeleteSetMessage, s.Name, s.CardCount),
+            var choice = await _dialogs.ChooseAsync(Strings.Dialog_DeleteSetTitle, Wording.Format(Strings.Dialog_DeleteSetMessage, s.Name, s.CardCount),
             [
-                new(Text.Format(Strings.Dialog_DeleteSetMove, other.Name), IsDefault: true),
-                new(Text.Format(Strings.Dialog_DeleteSetWithCards, s.CardCount), IsDestructive: true),
+                new(Wording.Format(Strings.Dialog_DeleteSetMove, other.Name), IsDefault: true),
+                new(Wording.Format(Strings.Dialog_DeleteSetWithCards, s.CardCount), IsDestructive: true),
                 new(Strings.Button_Cancel),
             ]);
             if (choice is not (0 or 1))
@@ -272,7 +279,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             return;
         }
 
-        var choice = await _dialogs.ChooseAsync(Strings.Dialog_MoveCardsTitle, Text.Format(Strings.Dialog_MoveCardsMessage, cards.Count),
+        var choice = await _dialogs.ChooseAsync(Strings.Dialog_MoveCardsTitle, Wording.Format(Strings.Dialog_MoveCardsMessage, cards.Count),
             [.. others.Select(s => new DialogOption(s.Name)), new DialogOption(Strings.Button_Cancel)]);
         if (choice is { } i && i < others.Count)
         {
@@ -281,7 +288,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     }
 
     public static string SizeText(PhysicalSize size) =>
-        Text.Format(Strings.Size_Format, LengthText.Format(size.Width, LengthUnit.Millimetre, Text.Culture), LengthText.Format(size.Height, LengthUnit.Millimetre, Text.Culture));
+        Wording.Format(Strings.Size_Format, LengthText.Format(size.Width, LengthUnit.Millimetre, Wording.Culture), LengthText.Format(size.Height, LengthUnit.Millimetre, Wording.Culture));
 
     private void OnChanged(object? sender, ChangeSet changes)
     {

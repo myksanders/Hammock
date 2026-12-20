@@ -203,6 +203,11 @@ internal static class TemplateValidator
             return "its font size and line spacing must be above zero.";
         }
 
+        if (style.Weight is < 1 or > 1000)
+        {
+            return "its font weight must be between 1 and 1000.";
+        }
+
         if (style.MinimumSize is { } min && (min <= Length.Zero || min > style.Size))
         {
             return "its smallest size must be above zero and no bigger than its size.";

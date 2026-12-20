@@ -285,6 +285,28 @@ public static class TemplateEdits
         static IEnumerable<Layer> All(GroupLayer g) => g.Layers.SelectMany(l => l is GroupLayer inner ? All(inner) : [l]);
     }
 
+    /// <summary>The text frames among <paramref name="ids"/> and inside groups among them, each once.</summary>
+    public static IEnumerable<LayerId> TextFrames(Template template, IEnumerable<LayerId> ids)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(ids);
+        return ids.Select(template.FindLayer)
+            .OfType<Layer>()
+            .SelectMany(l => l is GroupLayer g ? All(g) : [l])
+            .OfType<TextLayer>()
+            .Select(l => l.Id)
+            .Distinct();
+
+        static IEnumerable<Layer> All(GroupLayer g) => g.Layers.SelectMany(l => l is GroupLayer inner ? All(inner) : [l]);
+    }
+
+    /// <summary>Changes the style of each text frame among <paramref name="ids"/> (and inside selected groups).</summary>
+    public static Template SetTextStyle(Template template, IEnumerable<LayerId> ids, Func<TextStyle, TextStyle> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return TextFrames(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l is TextLayer text ? text with { Style = change(text.Style) } : l));
+    }
+
     /// <summary>Gives the shapes among <paramref name="ids"/> (and inside selected groups) another fill; null for none.</summary>
     public static Template SetFill(Template template, IEnumerable<LayerId> ids, Paint? fill) => SetFill(template, ids, (_, _) => fill);
 

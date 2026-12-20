@@ -10,7 +10,39 @@ namespace Hammock.Evaluation;
 /// drawing that far past each trim edge. <see cref="Ops"/> are in drawing order, first at the bottom.
 /// Lists compare by content, so an unchanged card gives an equal list.
 /// </summary>
-public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<DrawOp> Ops);
+public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<DrawOp> Ops)
+{
+    /// <summary>
+    /// Every text frame that will be drawn, in drawing order, with where it sits on the card (from its top-left to
+    /// card points). Frames in groups are included; invisible ones (opacity 0, or in an invisible group) are not.
+    /// </summary>
+    public IReadOnlyList<PlacedText> Texts()
+    {
+        var found = new List<PlacedText>();
+        Collect(Ops, Affine.Identity, found);
+        return found;
+    }
+
+    private static void Collect(IEnumerable<DrawOp> ops, Affine parent, List<PlacedText> found)
+    {
+        foreach (var op in ops.Where(o => o.Opacity > 0))
+        {
+            var placement = Affine.Of(op.Transform).Then(parent);
+            switch (op)
+            {
+                case TextOp text:
+                    found.Add(new PlacedText(text, placement));
+                    break;
+                case GroupOp group:
+                    Collect(group.Children, placement, found);
+                    break;
+            }
+        }
+    }
+}
+
+/// <summary>A text frame on a card and the transform from its own top-left to card points.</summary>
+public sealed record PlacedText(TextOp Text, Affine Placement);
 
 /// <summary>
 /// One drawing step. <see cref="Transform"/> places it in its parent's space: move to (X, Y), then rotate
@@ -52,7 +84,18 @@ public sealed record ArtOp(
 
 /// <summary>
 /// Text with its fields filled in, to be laid out in a box. Laying it out into lines and glyphs is the text
-/// layer's job (step 5, ADR 0003), so the list keeps the text and style.
+/// layer's job (ADR 0003, <c>Hammock.Text</c>), so the list keeps the text and style. <see cref="Layer"/> is the
+/// template's text frame it comes from, so the designer can say which frame is overset; it doesn't change the look.
 /// </summary>
-public sealed record TextOp(Transform Transform, double Opacity, string Text, TextStyle Style, Length Width, Length Height)
+public sealed record TextOp(Transform Transform, double Opacity, string Text, TextStyle Style, Length Width, Length Height, LayerId? Layer = null)
     : DrawOp(Transform, Opacity);
+
+/// <summary>
+/// A text frame once laid out: its glyphs as outlines, in points from the frame's top-left, to be filled with the
+/// style's colour. Outlines draw the same on screen, in pictures and in print, and need no fonts afterwards.
+/// </summary>
+/// <param name="Glyphs">The outlines of the glyphs that fit in the frame.</param>
+/// <param name="FittedSize">The size the text was set at: the style's, or smaller when it shrank to fit.</param>
+/// <param name="Overset">Text that didn't fit, even at the smallest size allowed; it isn't drawn.</param>
+/// <param name="FontMissing">The style's font couldn't be found, so a stand-in was used. Never silent: report it.</param>
+public sealed record LaidOutText(PathGeometry Glyphs, Length FittedSize, bool Overset, bool FontMissing);

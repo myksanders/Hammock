@@ -1,3 +1,4 @@
+using Hammock.Tests.Shared;
 using Hammock.Evaluation;
 using Hammock.Model.Templates;
 

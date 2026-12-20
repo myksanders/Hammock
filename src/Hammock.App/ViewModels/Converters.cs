@@ -9,7 +9,7 @@ namespace Hammock.App.ViewModels;
 internal static class FieldTypeText
 {
     /// <summary>A field type in the person's language.</summary>
-    public static readonly IValueConverter Converter = new FuncValueConverter<FieldType, string>(t => Text.Of(t));
+    public static readonly IValueConverter Converter = new FuncValueConverter<FieldType, string>(t => Wording.Of(t));
 
     public static readonly IValueConverter ItalicIfTrue = new FuncValueConverter<bool, FontStyle>(b => b ? FontStyle.Italic : FontStyle.Normal);
 }

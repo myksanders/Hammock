@@ -10,7 +10,6 @@ using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
 
 namespace Hammock.App.Tests;
-
 public sealed class MainWindowViewModelTests : IAsyncLifetime
 {
     private readonly TempFolder _temp = new();
@@ -42,7 +41,7 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
         await _vm.NewProjectCommand.ExecuteAsync(null);
 
         Assert.True(_vm.HasProject);
-        Assert.Equal(Text.Format(Strings.WindowTitle, "My game"), _vm.Title);
+        Assert.Equal(Wording.Format(Strings.WindowTitle, "My game"), _vm.Title);
         Assert.Equal([Strings.DefaultSetName], Project.Sets.Select(s => s.Name));
         Assert.Equal(["My game"], _vm.Recent.Select(r => r.Name));
         Assert.Equal(Strings.Save_Saved, _vm.SaveStatus);
@@ -54,7 +53,7 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
         await _vm.OpenAsync(_temp.Path);
 
         Assert.False(_vm.HasProject);
-        Assert.Contains(Text.Of(OpenProblem.NotAProject), _vm.Message, StringComparison.Ordinal);
+        Assert.Contains(Wording.Of(OpenProblem.NotAProject), _vm.Message, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]
@@ -67,7 +66,7 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
         row[cost] = "7";
 
         Assert.Equal(new NumberValue(7), Project.Document.Current.Cards[row.Id].Get(Field("Cost").Id));
-        Assert.Equal(Text.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.EditValue)), _vm.UndoText);
+        Assert.Equal(Wording.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.EditValue)), _vm.UndoText);
 
         _vm.UndoCommand.Execute(null);
 
@@ -85,7 +84,7 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
         row[Field("Type").Id.ToString()] = "Wizard";
 
         Assert.Equal("Unit", row[Field("Type").Id.ToString()]);
-        Assert.Equal(Text.Format(Strings.Error_NotAChoice, "Wizard", "Type"), _vm.Message);
+        Assert.Equal(Wording.Format(Strings.Error_NotAChoice, "Wizard", "Type"), _vm.Message);
         Assert.False(Project.Document.CanUndo);
     }
 
@@ -101,7 +100,7 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
         await _vm.ImportCsvCommand.ExecuteAsync(null);
 
         Assert.Equal(["Wolf", "Fireball"], Project.Grid.Rows.Select(r => r[Field("Name").Id.ToString()]));
-        Assert.Equal(Text.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.ImportCsv)), _vm.UndoText);
+        Assert.Equal(Wording.Format(Strings.Menu_UndoWhat, EditLabelText.For(EditLabels.ImportCsv)), _vm.UndoText);
         Assert.Null(_vm.Message);
     }
 

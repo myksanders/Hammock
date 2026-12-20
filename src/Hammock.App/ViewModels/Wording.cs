@@ -9,7 +9,7 @@ using Hammock.Services.Projects;
 namespace Hammock.App.ViewModels;
 
 /// <summary>Localized wording for model values and problems, in one place.</summary>
-internal static class Text
+internal static class Wording
 {
     public static CultureInfo Culture => CultureInfo.CurrentCulture;
 

@@ -1,0 +1,437 @@
+{
+  "format": 4,
+  "id": "01900000000070008000000000000030",
+  "name": "Unit frame",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "4mm",
+  "layers": [
+    {
+      "id": "01900000000070008000000000000040",
+      "type": "rectangle",
+      "name": "Background",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": true,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "3.5mm",
+      "fill": {
+        "type": "linear",
+        "start": [
+          "0mm",
+          "0mm"
+        ],
+        "end": [
+          "0mm",
+          "94mm"
+        ],
+        "stops": [
+          {
+            "offset": 0,
+            "colour": {
+              "rgb": "#1A2B3C"
+            },
+            "opacity": 1
+          },
+          {
+            "offset": 0.6,
+            "colour": {
+              "rgb": "#00FF80",
+              "space": "adobeRGB"
+            },
+            "opacity": 0.5
+          },
+          {
+            "offset": 1,
+            "colour": {
+              "cmyk": [
+                0,
+                0,
+                0,
+                100
+              ]
+            },
+            "opacity": 1
+          }
+        ]
+      },
+      "stroke": {
+        "paint": {
+          "type": "solid",
+          "colour": {
+            "cmyk": [
+              12.5,
+              0,
+              100,
+              0
+            ]
+          }
+        },
+        "width": "0.25mm",
+        "join": "miter",
+        "cap": "butt",
+        "dashes": [
+          "1mm",
+          "0.5mm"
+        ]
+      }
+    },
+    {
+      "id": "01900000000070008000000000000041",
+      "type": "group",
+      "name": "Header",
+      "x": "5mm",
+      "y": "4mm",
+      "rotation": 15,
+      "scaleX": 1.5,
+      "scaleY": 0.75,
+      "opacity": 0.8,
+      "visible": true,
+      "locked": false,
+      "clips": true,
+      "layers": [
+        {
+          "id": "01900000000070008000000000000042",
+          "type": "ellipse",
+          "name": "Mask",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "53mm",
+          "height": "12mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#C0392B"
+            }
+          }
+        },
+        {
+          "id": "01900000000070008000000000000043",
+          "type": "image",
+          "name": "Header art",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "asset": "frames/header.png",
+          "width": "53mm",
+          "height": "12mm",
+          "fit": "fill"
+        }
+      ]
+    },
+    {
+      "id": "01900000000070008000000000000044",
+      "type": "path",
+      "name": "Swirl",
+      "x": "10mm",
+      "y": "60mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M0 0 L10 0 C12.5 0 14 2.25 14 4 Z M-1 3 L2 3",
+      "fillRule": "evenOdd",
+      "fill": {
+        "type": "radial",
+        "centre": [
+          "5mm",
+          "5mm"
+        ],
+        "radius": "5mm",
+        "stops": [
+          {
+            "offset": 0,
+            "colour": {
+              "rgb": "#FFFFFF"
+            },
+            "opacity": 1
+          },
+          {
+            "offset": 1,
+            "colour": {
+              "rgb": "#000000"
+            },
+            "opacity": 0
+          }
+        ]
+      },
+      "stroke": {
+        "paint": {
+          "type": "solid",
+          "colour": {
+            "rgb": "#C0392B"
+          }
+        },
+        "width": "0.5mm",
+        "join": "round",
+        "cap": "round"
+      }
+    },
+    {
+      "id": "01900000000070008000000000000045",
+      "type": "artFrame",
+      "name": "Art",
+      "x": "5mm",
+      "y": "18mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "53mm",
+      "height": "38mm",
+      "fit": "manual",
+      "offset": [
+        "-2mm",
+        "1.5mm"
+      ],
+      "scale": 1.25
+    },
+    {
+      "id": "01900000000070008000000000000046",
+      "type": "text",
+      "name": "Title",
+      "x": "6mm",
+      "y": "5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "40mm",
+      "height": "8mm",
+      "content": [
+        {
+          "field": "01900000000070008000000000000001"
+        }
+      ],
+      "style": {
+        "font": "Chakra Petch",
+        "weight": 700,
+        "size": "3.704167mm",
+        "colour": {
+          "rgb": "#000000"
+        },
+        "align": "left",
+        "verticalAlign": "top",
+        "leading": 1.2
+      }
+    },
+    {
+      "id": "01900000000070008000000000000047",
+      "type": "text",
+      "name": "Cost",
+      "x": "50mm",
+      "y": "5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "8mm",
+      "height": "8mm",
+      "content": [
+        "Cost: ",
+        {
+          "field": "01900000000070008000000000000002"
+        },
+        " ⚡"
+      ],
+      "style": {
+        "font": "IBM Plex Mono",
+        "weight": 500,
+        "italic": true,
+        "size": "3.175mm",
+        "colour": {
+          "cmyk": [
+            0,
+            100,
+            100,
+            0
+          ]
+        },
+        "align": "centre",
+        "verticalAlign": "middle",
+        "leading": 1.15,
+        "minimumSize": "2.116667mm"
+      }
+    },
+    {
+      "id": "01900000000070008000000000000048",
+      "type": "rectangle",
+      "name": "Rare gem",
+      "x": "30mm",
+      "y": "80mm",
+      "opacity": 1,
+      "visible": false,
+      "locked": false,
+      "width": "3mm",
+      "height": "3mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01900000000070008000000000000050"
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "when": [
+        {
+          "field": "01900000000070008000000000000003",
+          "test": "is",
+          "values": [
+            "Spell"
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "layer": "01900000000070008000000000000040",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#C0392B"
+            }
+          }
+        },
+        {
+          "layer": "01900000000070008000000000000046",
+          "textColour": {
+            "rgb": "#FFFFFF"
+          }
+        }
+      ]
+    },
+    {
+      "when": [
+        {
+          "field": "01900000000070008000000000000006",
+          "test": "is",
+          "values": [
+            true
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "layer": "01900000000070008000000000000048",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "when": [
+        {
+          "field": "01900000000070008000000000000004",
+          "test": "contains",
+          "values": [
+            "Flying"
+          ]
+        },
+        {
+          "field": "01900000000070008000000000000002",
+          "test": "greaterThan",
+          "values": [
+            3
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "layer": "01900000000070008000000000000041",
+          "opacity": 0.5
+        },
+        {
+          "layer": "01900000000070008000000000000044",
+          "strokePaint": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#FFFFFF"
+            }
+          }
+        },
+        {
+          "layer": "01900000000070008000000000000044",
+          "fill": null
+        }
+      ]
+    },
+    {
+      "when": [
+        {
+          "field": "01900000000070008000000000000001",
+          "test": "isOneOf",
+          "values": [
+            "Goblin",
+            "Fireball"
+          ]
+        },
+        {
+          "field": "01900000000070008000000000000002",
+          "test": "isNot",
+          "values": [
+            "(x)"
+          ]
+        },
+        {
+          "field": "01900000000070008000000000000005",
+          "test": "contains",
+          "values": [
+            "draw"
+          ]
+        },
+        {
+          "field": "01900000000070008000000000000005",
+          "test": "isNotEmpty"
+        },
+        {
+          "field": "01900000000070008000000000000002",
+          "test": "lessThan",
+          "values": [
+            10
+          ]
+        },
+        {
+          "field": "01900000000070008000000000000002",
+          "test": "lessOrEqual",
+          "values": [
+            2.50
+          ]
+        },
+        {
+          "field": "01900000000070008000000000000002",
+          "test": "greaterOrEqual",
+          "values": [
+            -1
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "layer": "01900000000070008000000000000048",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "when": [],
+      "changes": []
+    },
+    {
+      "when": [],
+      "changes": [
+        {
+          "layer": "01900000000070008000000000000046",
+          "textColour": {
+            "swatch": "01900000000070008000000000000051"
+          }
+        }
+      ]
+    }
+  ]
+}

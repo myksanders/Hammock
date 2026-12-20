@@ -28,7 +28,7 @@ internal sealed partial class CardDetailViewModel(ProjectViewModel project) : Ob
         {
             0 => Strings.Detail_NoSelection,
             1 => Strings.Detail_OneCard,
-            _ => Text.Format(Strings.Detail_SeveralCards, cards.Count),
+            _ => Wording.Format(Strings.Detail_SeveralCards, cards.Count),
         };
 
         if (!Editors.Select(e => e.Field).SequenceEqual(p.Schema.Fields))
@@ -118,7 +118,7 @@ internal sealed partial class TextEditor(FieldDef field, ProjectViewModel projec
 
     partial void OnTextChanged(string value) => CommitText(value);
 
-    protected override void Show(FieldValue? value) => Text = ViewModels.Text.Of(value);
+    protected override void Show(FieldValue? value) => Text = Wording.Of(value);
 }
 
 /// <summary>One choice from the field's list, or none.</summary>

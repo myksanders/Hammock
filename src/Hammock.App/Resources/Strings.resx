@@ -1394,4 +1394,149 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Prefs_ArtboardHint" xml:space="preserve">
     <value>The artboard is the card's sheet, out to the bleed. These settings change only how the canvas looks while you work, never how cards print.</value>
   </data>
+  <data name="Layer_Text" xml:space="preserve">
+    <value>Text</value>
+    <comment>Default name, and first words, of a new text frame.</comment>
+  </data>
+  <data name="Tool_Text" xml:space="preserve">
+    <value>Text frame (T)</value>
+  </data>
+  <data name="Edit_EditText" xml:space="preserve">
+    <value>Edit text</value>
+  </data>
+  <data name="Edit_Font" xml:space="preserve">
+    <value>Change font</value>
+  </data>
+  <data name="Edit_FontSize" xml:space="preserve">
+    <value>Change font size</value>
+  </data>
+  <data name="Edit_TextColour" xml:space="preserve">
+    <value>Change text colour</value>
+  </data>
+  <data name="Edit_AlignText" xml:space="preserve">
+    <value>Align text</value>
+  </data>
+  <data name="Edit_Leading" xml:space="preserve">
+    <value>Change line spacing</value>
+  </data>
+  <data name="Edit_ShrinkToFit" xml:space="preserve">
+    <value>Shrink to fit</value>
+  </data>
+  <data name="FileType_Fonts" xml:space="preserve">
+    <value>Fonts</value>
+    <comment>File type name in the font picker.</comment>
+  </data>
+  <data name="Text_Title" xml:space="preserve">
+    <value>Text</value>
+    <comment>Title of the text panel.</comment>
+  </data>
+  <data name="Text_NoText" xml:space="preserve">
+    <value>Select a text frame to set its words and type.</value>
+  </data>
+  <data name="Text_Words" xml:space="preserve">
+    <value>Words</value>
+  </data>
+  <data name="Text_WordsHint" xml:space="preserve">
+    <value>Type words; put a field in braces, e.g. {Cost}.</value>
+  </data>
+  <data name="Text_Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="Text_Face" xml:space="preserve">
+    <value>Style</value>
+    <comment>Font style: regular, bold, italic…</comment>
+  </data>
+  <data name="Text_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Text_Colour" xml:space="preserve">
+    <value>Colour</value>
+  </data>
+  <data name="Text_Leading" xml:space="preserve">
+    <value>Line spacing</value>
+  </data>
+  <data name="Text_Shrink" xml:space="preserve">
+    <value>Shrink to fit, down to</value>
+  </data>
+  <data name="Text_AddFont" xml:space="preserve">
+    <value>Add font to project…</value>
+  </data>
+  <data name="Text_AddFontTitle" xml:space="preserve">
+    <value>Add fonts to the project</value>
+  </data>
+  <data name="Text_InProject" xml:space="preserve">
+    <value>in project</value>
+    <comment>Marks a font family that comes from the project's fonts folder.</comment>
+  </data>
+  <data name="Text_Missing" xml:space="preserve">
+    <value>{0} (missing)</value>
+    <comment>A font the template uses that this computer and project don't have.</comment>
+  </data>
+  <data name="Text_FontMissing" xml:space="preserve">
+    <value>This frame's font isn't installed or in the project, so a stand-in is shown. Add the font to the project to fix it.</value>
+  </data>
+  <data name="Text_Overset" xml:space="preserve">
+    <value>Some words don't fit in this frame on this card. Make the frame bigger, the text smaller, or let it shrink.</value>
+  </data>
+  <data name="Text_UnknownField" xml:space="preserve">
+    <value>There's no field called "{0}". Use a field's name in braces, or double the braces to type one.</value>
+  </data>
+  <data name="Text_Unclosed" xml:space="preserve">
+    <value>A brace is left open. Close it with "}", or type "{{" for a brace.</value>
+  </data>
+  <data name="Text_NotAFont" xml:space="preserve">
+    <value>"{0}" isn't a font file Hammock can use (TrueType or OpenType).</value>
+  </data>
+  <data name="Text_AlignLeft" xml:space="preserve">
+    <value>Align left</value>
+  </data>
+  <data name="Text_AlignCentre" xml:space="preserve">
+    <value>Centre</value>
+  </data>
+  <data name="Text_AlignRight" xml:space="preserve">
+    <value>Align right</value>
+  </data>
+  <data name="Text_Justify" xml:space="preserve">
+    <value>Justify</value>
+  </data>
+  <data name="Text_AlignTop" xml:space="preserve">
+    <value>Top of frame</value>
+  </data>
+  <data name="Text_AlignMiddle" xml:space="preserve">
+    <value>Middle of frame</value>
+  </data>
+  <data name="Text_AlignBottom" xml:space="preserve">
+    <value>Bottom of frame</value>
+  </data>
+  <data name="Weight_100" xml:space="preserve">
+    <value>Thin</value>
+  </data>
+  <data name="Weight_200" xml:space="preserve">
+    <value>Extra Light</value>
+  </data>
+  <data name="Weight_300" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Weight_400" xml:space="preserve">
+    <value>Regular</value>
+  </data>
+  <data name="Weight_500" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Weight_600" xml:space="preserve">
+    <value>Semibold</value>
+  </data>
+  <data name="Weight_700" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Weight_800" xml:space="preserve">
+    <value>Extra Bold</value>
+  </data>
+  <data name="Weight_900" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="Face_Italic" xml:space="preserve">
+    <value>Italic</value>
+    <comment>Added after a weight, e.g. Bold Italic; alone for regular italic.</comment>
+  </data>
 </root>

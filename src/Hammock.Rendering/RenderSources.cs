@@ -1,3 +1,4 @@
+using Hammock.Evaluation;
 using Hammock.Model;
 using SkiaSharp;
 
@@ -11,11 +12,14 @@ public sealed record SourceImage(SKImage Image, double PixelsPerInch = SourceIma
 }
 
 /// <summary>
-/// Where the pictures a display list names come from. Rendering never reads files itself: the caller decides
-/// how pictures are found, decoded and cached (steps 6 and 7).
+/// Where the pictures and fonts a display list needs come from. Rendering never reads files itself: the caller
+/// decides how pictures are found, decoded and cached (steps 6 and 7), and lays text out (<c>Hammock.Text</c>).
 /// </summary>
 public interface IRenderSources
 {
+    /// <summary>The text frame laid out into glyph outlines, or null when there is nothing to lay it out with.</summary>
+    LaidOutText? Text(TextOp text);
+
     /// <summary>The project picture at <paramref name="asset"/>, or null when it can't be found.</summary>
     SourceImage? Asset(string asset);
 
@@ -31,4 +35,6 @@ public sealed class NoSources : IRenderSources
     public SourceImage? Asset(string asset) => null;
 
     public SourceImage? Art(CardId card) => null;
+
+    public LaidOutText? Text(TextOp text) => null;
 }

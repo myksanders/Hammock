@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Hammock.App.Typesetting;
 using Hammock.Evaluation;
 using Hammock.Rendering;
 using Hammock.Services.Design;
@@ -26,6 +27,9 @@ public sealed class CardCanvas : Control
     public static readonly StyledProperty<DisplayList?> DrawingProperty =
         AvaloniaProperty.Register<CardCanvas, DisplayList?>(nameof(Drawing));
 
+    public static readonly StyledProperty<CardText?> CardTextProperty =
+        AvaloniaProperty.Register<CardCanvas, CardText?>(nameof(CardText));
+
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<CardCanvas, string?>(nameof(Label));
 
@@ -44,6 +48,12 @@ public sealed class CardCanvas : Control
     public static readonly StyledProperty<IBrush?> LabelBrushProperty =
         AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(LabelBrush));
 
+    public static readonly StyledProperty<IBrush?> ProblemBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(ProblemBrush));
+
+    public static readonly StyledProperty<IBrush?> CautionBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(CautionBrush));
+
     public static readonly StyledProperty<bool> ArtboardFilledProperty =
         AvaloniaProperty.Register<CardCanvas, bool>(nameof(ArtboardFilled));
 
@@ -61,7 +71,7 @@ public sealed class CardCanvas : Control
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, CardTextProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -77,6 +87,13 @@ public sealed class CardCanvas : Control
     {
         get => GetValue(DrawingProperty);
         set => SetValue(DrawingProperty, value);
+    }
+
+    /// <summary>The card's text, laid out ahead of drawing (text is set on the UI thread, drawn on the render thread).</summary>
+    public CardText? CardText
+    {
+        get => GetValue(CardTextProperty);
+        set => SetValue(CardTextProperty, value);
     }
 
     /// <summary>The artboard's name, shown above it.</summary>
@@ -102,6 +119,20 @@ public sealed class CardCanvas : Control
     {
         get => GetValue(AccentBrushProperty);
         set => SetValue(AccentBrushProperty, value);
+    }
+
+    /// <summary>The colour of the marker on a frame whose words don't all fit (Illustrator's red plus).</summary>
+    public IBrush? ProblemBrush
+    {
+        get => GetValue(ProblemBrushProperty);
+        set => SetValue(ProblemBrushProperty, value);
+    }
+
+    /// <summary>The colour that outlines a frame set in a stand-in because its font is missing.</summary>
+    public IBrush? CautionBrush
+    {
+        get => GetValue(CautionBrushProperty);
+        set => SetValue(CautionBrushProperty, value);
     }
 
     /// <summary>Whether the artboard (the card's sheet, out to the bleed) is filled; otherwise only outlined.</summary>
@@ -208,8 +239,9 @@ public sealed class CardCanvas : Control
         SKColor? paper = ArtboardFilled && Artboard is ISolidColorBrush solid
             ? new SKColor(solid.Color.R, solid.Color.G, solid.Color.B, solid.Color.A)
             : null;
-        context.Custom(new DrawCard(area, drawing, _zoom, _pan, paper));
+        context.Custom(new DrawCard(area, drawing, CardText ?? CardText.None, _zoom, _pan, paper));
         DrawGuides(context, drawing);
+        DrawTextMarkers(context);
         if (Label is { } label)
         {
             var text = new FormattedText(label, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, LabelBrush ?? Brushes.Gray);
@@ -342,6 +374,47 @@ public sealed class CardCanvas : Control
         if (Session?.Template.SafeMargin.Points is { } safe and > 0)
         {
             Box(context, dashed, safe, safe, w - (2 * safe), h - (2 * safe));
+        }
+    }
+
+    // Frames whose font is missing get a caution outline; frames with words that don't fit get a plus at the
+    // bottom-right corner, as in Illustrator. Both stay the same size on screen, whatever the zoom.
+    private void DrawTextMarkers(DrawingContext context)
+    {
+        const double Size = 9;
+        foreach (var (frame, set) in (CardText ?? CardText.None).Frames)
+        {
+            var (w, h) = (frame.Text.Width.Points, frame.Text.Height.Points);
+            PointD[] corners = [new(0, 0), new(w, 0), new(w, h), new(0, h)];
+            var screen = corners.Select(c => ToScreen(frame.Placement.Apply(c))).ToArray();
+            if (set.FontMissing)
+            {
+                var outline = new StreamGeometry();
+                using (var g = outline.Open())
+                {
+                    g.BeginFigure(screen[0], false);
+                    foreach (var p in screen.Skip(1))
+                    {
+                        g.LineTo(p);
+                    }
+
+                    g.EndFigure(true);
+                }
+
+                context.DrawGeometry(null, new Pen(CautionBrush ?? Brushes.Orange, 1.5, new DashStyle([4, 2], 0)), outline);
+            }
+
+            if (set.Overset)
+            {
+                var problem = ProblemBrush ?? Brushes.Red;
+                var corner = screen[2];
+                var box = new Rect(Math.Round(corner.X - Size) + 0.5, Math.Round(corner.Y - Size) + 0.5, Size, Size);
+                context.FillRectangle(Background ?? Brushes.Black, box);
+                context.DrawRectangle(null, new Pen(problem, 1), box);
+                var plus = new Pen(problem, 1);
+                context.DrawLine(plus, new Point(box.X + 2, box.Center.Y), new Point(box.Right - 2, box.Center.Y));
+                context.DrawLine(plus, new Point(box.Center.X, box.Y + 2), new Point(box.Center.X, box.Bottom - 2));
+            }
         }
     }
 
@@ -557,7 +630,7 @@ public sealed class CardCanvas : Control
     });
 
     /// <summary>Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one.</summary>
-    private sealed class DrawCard(Rect bounds, DisplayList drawing, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation
+    private sealed class DrawCard(Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
 
@@ -590,7 +663,7 @@ public sealed class CardCanvas : Control
                 canvas.Clear(colour);
             }
 
-            SkiaRenderer.Draw(canvas, drawing, NoSources.Instance);
+            SkiaRenderer.Draw(canvas, drawing, sources);
             canvas.RestoreToCount(saved);
         }
     }

@@ -20,7 +20,7 @@ internal sealed class CardRow(Card card, ProjectViewModel project) : INotifyProp
 
     public string this[string field]
     {
-        get => Text.Of(Card.Get(FieldId.Parse(field)));
+        get => Wording.Of(Card.Get(FieldId.Parse(field)));
         set
         {
             if (value != this[field] && !project.SetFromText([Card.Id], FieldId.Parse(field), value))
@@ -122,7 +122,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
         }
 
         var total = p.Cards.Values.Count(c => c.Set == set);
-        CountText = Rows.Count == total ? Text.Cards(total) : Text.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
+        CountText = Rows.Count == total ? Wording.Cards(total) : Wording.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
         Selection = [.. Selection.Where(_rows.ContainsKey)];
         SelectRequested?.Invoke(this, Selection);
     }
@@ -165,7 +165,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
 
     private bool Matches(Card card) =>
         string.IsNullOrWhiteSpace(Filter)
-        || card.Values.Values.Any(v => Text.Of(v).Contains(Filter.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        || card.Values.Values.Any(v => Wording.Of(v).Contains(Filter.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
     // Empty values sort last; numbers by value (placeholders after numbers); text in the person's language.
     private sealed class ValueComparer(FieldType type) : IComparer<FieldValue?>
@@ -178,7 +178,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
             (NumberValue a, NumberValue b) => a.Number.CompareTo(b.Number),
             (NumberValue, _) when type == FieldType.Number => -1,
             (_, NumberValue) when type == FieldType.Number => 1,
-            _ => Text.Culture.CompareInfo.Compare(Text.Of(x), Text.Of(y), System.Globalization.CompareOptions.IgnoreCase),
+            _ => Wording.Culture.CompareInfo.Compare(Wording.Of(x), Wording.Of(y), System.Globalization.CompareOptions.IgnoreCase),
         };
     }
 }

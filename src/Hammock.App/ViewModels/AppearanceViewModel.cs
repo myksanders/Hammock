@@ -53,7 +53,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
 
     public AppearanceViewModel(DesignViewModel design) => _design = design;
 
-    private static CultureInfo Culture => Text.Culture;
+    private static CultureInfo Culture => Wording.Culture;
 
     private Project Current => _design.Owner.Document.Current;
 

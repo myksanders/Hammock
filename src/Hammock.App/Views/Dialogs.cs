@@ -11,6 +11,7 @@ namespace Hammock.App.Views;
 internal sealed class Dialogs(Window main) : IDialogs
 {
     private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
+    private static readonly FilePickerFileType FontType = new(Resources.Strings.FileType_Fonts) { Patterns = ["*.ttf", "*.otf", "*.ttc"], MimeTypes = ["font/ttf", "font/otf", "font/collection"] };
     private readonly Stack<Window> _open = [];
 
     private Window Top => _open.Count > 0 ? _open.Peek() : main;
@@ -25,6 +26,12 @@ internal sealed class Dialogs(Window main) : IDialogs
     {
         var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, FileTypeFilter = [CsvType] });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    public async Task<IReadOnlyList<string>> PickFontFilesAsync(string title)
+    {
+        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = true, FileTypeFilter = [FontType] });
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
     }
 
     public async Task<string?> PickCsvToSaveAsync(string title, string suggestedName)

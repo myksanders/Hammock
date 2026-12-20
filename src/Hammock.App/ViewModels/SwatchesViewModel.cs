@@ -36,7 +36,7 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
     public void Refresh()
     {
         var rows = Current.Swatches
-            .Select(s => new SwatchRow(s.Id, s.Name, ColourBrushes.For(s.Colour, Current), ColourText.Format(s.Colour, Current, Text.Culture)))
+            .Select(s => new SwatchRow(s.Id, s.Name, ColourBrushes.For(s.Colour, Current), ColourText.Format(s.Colour, Current, Wording.Culture)))
             .ToList();
         if (!rows.Select(r => (r.Id, r.Name, r.Text)).SequenceEqual(Swatches.Select(r => (r.Id, r.Name, r.Text))))
         {
@@ -66,7 +66,16 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
         }
         else
         {
-            design.Appearance.ApplyFill(colour);
+            // A swatch colours what's selected: shapes' fills and text frames' words.
+            if (design.Session?.SelectedShapes.Count > 0)
+            {
+                design.Appearance.ApplyFill(colour);
+            }
+
+            if (design.Session?.SelectedText.Count > 0)
+            {
+                design.Text.ApplyColour(colour);
+            }
         }
     }
 
@@ -78,7 +87,8 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
     private async Task NewSwatchAsync()
     {
         var shape = design.Session?.SelectedShapes is [var first, ..] ? first : null;
-        var paint = ToOutline ? shape?.Stroke?.Paint : shape?.Fill;
+        var text = design.Session?.SelectedText is [var frame, ..] ? frame : null;
+        var paint = ToOutline ? shape?.Stroke?.Paint : shape?.Fill ?? (text is null ? null : new SolidPaint(text.Style.Colour));
         Colour colour = paint is SolidPaint s ? s.Colour : NewShapes.Stroke.Paint is SolidPaint k ? k.Colour : RgbColour.Black;
         var name = await dialogs.PromptAsync(Strings.Swatch_NewTitle, Strings.Swatch_Name, Commands.FreeName(Strings.Swatch_DefaultName), CheckName(null));
         if (name is null)
@@ -108,8 +118,8 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
     {
         var space = Current.FindSwatch(row.Id)?.Colour is RgbColour rgb ? rgb.Space : RgbSpace.Srgb;
         var text = await dialogs.PromptAsync(Strings.Swatch_ColourTitle, Strings.Swatch_ColourLabel, row.Text, t =>
-            ColourText.TryParse(t, Current, Text.Culture, space, out var c) && c is not SwatchColour ? null : Strings.Swatch_ColourInvalid);
-        if (text is not null && ColourText.TryParse(text, Current, Text.Culture, space, out var colour))
+            ColourText.TryParse(t, Current, Wording.Culture, space, out var c) && c is not SwatchColour ? null : Strings.Swatch_ColourInvalid);
+        if (text is not null && ColourText.TryParse(text, Current, Wording.Culture, space, out var colour))
         {
             design.Owner.Try(() => Commands.Recolour(row.Id, colour));
         }

@@ -7,7 +7,7 @@ using Hammock.Services.Design;
 namespace Hammock.App.Views;
 
 /// <summary>
-/// The Design mode's panels. The keys follow Illustrator (decision J): V, M, L and F choose tools, arrows nudge
+/// The Design mode's panels. The keys follow Illustrator (decision J): V, M, L, F and T choose tools, arrows nudge
 /// by a point (ten with Shift), Ctrl+G groups, Ctrl+] and Ctrl+[ arrange, Ctrl+7 makes a clipping mask,
 /// Ctrl+0 fits the card. P and A are the pen and direct selection; Enter or Esc ends a pen path.
 /// </summary>
@@ -35,6 +35,21 @@ internal sealed partial class DesignView : UserControl
         Commit(OutlineWidthBox, a => a.CommitOutline());
         Commit(DashesBox, a => a.CommitOutline());
         Commit(CornerBox, a => a.CommitCornerRadius());
+
+        // The text boxes too; the words box takes Enter as a new line, so its words apply when it's left (or on Ctrl+Enter).
+        CommitText(SizeBox, t => t.CommitSize());
+        CommitText(TextColourBox, t => t.CommitColour());
+        CommitText(LeadingBox, t => t.CommitLeading());
+        CommitText(MinimumSizeBox, t => t.CommitMinimumSize());
+        WordsBox.LostFocus += (_, _) => Model?.Text.CommitWords();
+        WordsBox.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control) && Model is { } m)
+            {
+                m.Text.CommitWords();
+                e.Handled = true;
+            }
+        }, RoutingStrategies.Tunnel);
         StopList.AddHandler(LostFocusEvent, (_, e) => StopOf(e)?.Commit());
         StopList.AddHandler(KeyDownEvent, (_, e) =>
         {
@@ -81,6 +96,25 @@ internal sealed partial class DesignView : UserControl
             if (e.Key == Key.Enter && Model is { } m)
             {
                 commit(m.Appearance);
+                e.Handled = true;
+            }
+        };
+    }
+
+    private void CommitText(TextBox box, Action<TextViewModel> commit)
+    {
+        box.LostFocus += (_, _) =>
+        {
+            if (Model is { } m)
+            {
+                commit(m.Text);
+            }
+        };
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && Model is { } m)
+            {
+                commit(m.Text);
                 e.Handled = true;
             }
         };
@@ -144,6 +178,7 @@ internal sealed partial class DesignView : UserControl
             case Key.M when !ctrl: model.UseToolCommand.Execute(DesignTool.Rectangle); break;
             case Key.L when !ctrl: model.UseToolCommand.Execute(DesignTool.Ellipse); break;
             case Key.F when !ctrl: model.UseToolCommand.Execute(DesignTool.ArtFrame); break;
+            case Key.T when !ctrl: model.UseToolCommand.Execute(DesignTool.Text); break;
             case Key.P when !ctrl: model.UseToolCommand.Execute(DesignTool.Pen); break;
             case Key.A when !ctrl: model.UseToolCommand.Execute(DesignTool.DirectSelect); break;
             case Key.Enter or Key.Return: model.FinishPen(); break;

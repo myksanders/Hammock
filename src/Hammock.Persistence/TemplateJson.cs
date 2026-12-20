@@ -228,6 +228,16 @@ internal static class TemplateJson
     {
         w.WriteStartObject("style");
         w.WriteString("font", style.FontFamily);
+        if (style.Weight != TextStyle.Regular)
+        {
+            w.WriteNumber("weight", style.Weight);
+        }
+
+        if (style.Italic)
+        {
+            w.WriteBoolean("italic", true);
+        }
+
         w.WriteString("size", LengthText.FormatExact(style.Size));
         w.WritePropertyName("colour");
         WriteColour(w, style.Colour);
@@ -503,7 +513,9 @@ internal static class TemplateJson
         s.Name("align", Alignments.Values),
         s.Name("verticalAlign", VerticalAlignments.Values),
         s.Double("leading"),
-        s.Has("minimumSize") ? s.AnyLength("minimumSize") : null);
+        s.Has("minimumSize") ? s.AnyLength("minimumSize") : null,
+        s.Has("weight") ? s.Int("weight") : TextStyle.Regular,
+        s.Has("italic") && s.Bool("italic"));
 
     private static Paint ReadPaint(Reader parent, JsonNode? node, string where)
     {

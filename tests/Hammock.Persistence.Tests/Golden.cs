@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v3");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v4");
+
+    public static string FolderV3 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v3");
 
     public static string FolderV2 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v2");
 
@@ -37,8 +39,21 @@ internal static class Golden
     public static readonly SwatchId Gold = new(Id(50));
     public static readonly SwatchId Ink = new(Id(51));
 
-    /// <summary>The current golden project: format 2's, plus swatches and layers that use them.</summary>
+    public static readonly LayerId Cost47 = new(Id(47));
+
+    /// <summary>The current golden project: format 3's, with a bold title and an italic cost (format 4).</summary>
     public static Project Project()
+    {
+        var v3 = ProjectV3();
+        var unit = v3.Templates[new TemplateId(Id(30))];
+        unit = unit
+            .UpdateLayer(Title, l => ((TextLayer)l) with { Style = ((TextLayer)l).Style with { Weight = TextStyle.Bold } })
+            .UpdateLayer(Cost47, l => ((TextLayer)l) with { Style = ((TextLayer)l).Style with { Weight = 500, Italic = true } });
+        return v3 with { Templates = v3.Templates.SetItem(unit.Id, unit) };
+    }
+
+    /// <summary>The format 3 golden project: format 2's, plus swatches and layers that use them.</summary>
+    public static Project ProjectV3()
     {
         var v2 = ProjectV2();
         var unit = v2.Templates[new TemplateId(Id(30))];

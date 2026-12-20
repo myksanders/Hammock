@@ -15,7 +15,7 @@ internal static class SnapshotText
     {
         if (changes is null)
         {
-            return Text.Format(Strings.Snapshot_First, Text.Cards(current.Cards.Count));
+            return Wording.Format(Strings.Snapshot_First, Wording.Cards(current.Cards.Count));
         }
 
         List<string> parts = [];
@@ -24,7 +24,7 @@ internal static class SnapshotText
         Add(parts, changes.CardsRemoved, Strings.Sum_CardsRemoved);
         Names(parts, changes.FieldsAdded, Strings.Sum_FieldAdded, Strings.Sum_FieldsAdded);
         Names(parts, changes.FieldsRemoved, Strings.Sum_FieldRemoved, Strings.Sum_FieldsRemoved);
-        parts.AddRange(changes.FieldsRenamed.Select(r => Text.Format(Strings.Sum_FieldRenamed, r.From, r.To)));
+        parts.AddRange(changes.FieldsRenamed.Select(r => Wording.Format(Strings.Sum_FieldRenamed, r.From, r.To)));
         Names(parts, changes.FieldsOtherwiseChanged, Strings.Sum_FieldChanged, Strings.Sum_FieldsChanged);
         if (changes.FieldsReordered)
         {
@@ -33,16 +33,16 @@ internal static class SnapshotText
 
         Names(parts, changes.SetsAdded, Strings.Sum_SetAdded, Strings.Sum_SetsAdded);
         Names(parts, changes.SetsRemoved, Strings.Sum_SetRemoved, Strings.Sum_SetsRemoved);
-        parts.AddRange(changes.SetsRenamed.Select(r => Text.Format(Strings.Sum_SetRenamed, r.From, r.To)));
+        parts.AddRange(changes.SetsRenamed.Select(r => Wording.Format(Strings.Sum_SetRenamed, r.From, r.To)));
         Names(parts, changes.SetsResized, Strings.Sum_SetResized, Strings.Sum_SetResized);
         Names(parts, changes.SetsRetemplated, Strings.Sum_SetRetemplated, Strings.Sum_SetRetemplated);
         Names(parts, changes.TemplatesAdded, Strings.Sum_TemplateAdded, Strings.Sum_TemplatesAdded);
         Names(parts, changes.TemplatesRemoved, Strings.Sum_TemplateRemoved, Strings.Sum_TemplatesRemoved);
-        parts.AddRange(changes.TemplatesRenamed.Select(r => Text.Format(Strings.Sum_TemplateRenamed, r.From, r.To)));
+        parts.AddRange(changes.TemplatesRenamed.Select(r => Wording.Format(Strings.Sum_TemplateRenamed, r.From, r.To)));
         Names(parts, changes.TemplatesEdited, Strings.Sum_TemplateEdited, Strings.Sum_TemplatesEdited);
         Names(parts, changes.SwatchesAdded, Strings.Sum_SwatchAdded, Strings.Sum_SwatchesAdded);
         Names(parts, changes.SwatchesRemoved, Strings.Sum_SwatchRemoved, Strings.Sum_SwatchesRemoved);
-        parts.AddRange(changes.SwatchesRenamed.Select(r => Text.Format(Strings.Sum_SwatchRenamed, r.From, r.To)));
+        parts.AddRange(changes.SwatchesRenamed.Select(r => Wording.Format(Strings.Sum_SwatchRenamed, r.From, r.To)));
         Names(parts, changes.SwatchesRecoloured, Strings.Sum_SwatchRecoloured, Strings.Sum_SwatchesRecoloured);
         if (changes.SwatchesReordered)
         {
@@ -51,7 +51,7 @@ internal static class SnapshotText
 
         if (changes.ProjectRenamed is { } p)
         {
-            parts.Add(Text.Format(Strings.Sum_ProjectRenamed, p.To));
+            parts.Add(Wording.Format(Strings.Sum_ProjectRenamed, p.To));
         }
 
         return Capitalize(string.Join(Strings.Snapshot_Separator, parts));
@@ -62,7 +62,7 @@ internal static class SnapshotText
     {
         if (changes.IsFirst)
         {
-            return Text.Format(Strings.History_First, Text.Cards(changes.CardsAdded));
+            return Wording.Format(Strings.History_First, Wording.Cards(changes.CardsAdded));
         }
 
         List<string> parts = [];
@@ -91,7 +91,7 @@ internal static class SnapshotText
     {
         if (cards > 0)
         {
-            parts.Add(Text.Format(format, Text.Cards(cards)));
+            parts.Add(Wording.Format(format, Wording.Cards(cards)));
         }
     }
 
@@ -99,10 +99,10 @@ internal static class SnapshotText
     {
         if (names.Count > 0)
         {
-            parts.Add(Text.Format(names.Count == 1 ? one : many, Text.List(names)));
+            parts.Add(Wording.Format(names.Count == 1 ? one : many, Wording.List(names)));
         }
     }
 
     private static string Capitalize(string text) =>
-        text.Length == 0 ? text : char.ToUpper(text[0], Text.Culture) + text[1..];
+        text.Length == 0 ? text : char.ToUpper(text[0], Wording.Culture) + text[1..];
 }

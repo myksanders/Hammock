@@ -1,10 +1,10 @@
-using Hammock.Tests.Shared;
+using System.Reflection;
 using SkiaSharp;
 
-namespace Hammock.Rendering.Tests;
+namespace Hammock.Tests.Shared;
 
 /// <summary>
-/// Compares a rendered card with its approved picture in <c>Golden/</c>. A difference fails the test and
+/// Compares a rendered card with its approved picture in the test project's <c>Golden/</c> folder. A difference fails the test and
 /// leaves the new picture, the approved one and a highlighted difference in <c>artifacts/golden/</c>, which
 /// CI uploads for the lead to judge. Approving a change: run the tests with HAMMOCK_APPROVE_GOLDEN=1, which
 /// writes the new pictures into <c>Golden/</c> to be committed.
@@ -15,7 +15,9 @@ internal static class GoldenImage
     private const int ChannelTolerance = 8;
     private const double PixelTolerance = 0.002;
 
-    public static string ApprovedFolder => Path.Combine(Repo.Root, "tests", "Hammock.Rendering.Tests", "Golden");
+    /// <summary>The <c>Golden/</c> folder of the test project running (each test project is its own program).</summary>
+    public static string ApprovedFolder =>
+        Path.Combine(Repo.Root, "tests", Assembly.GetEntryAssembly()?.GetName().Name ?? throw new InvalidOperationException("No test project is running."), "Golden");
 
     public static string OutputFolder => Path.Combine(Repo.Root, "artifacts", "golden");
 

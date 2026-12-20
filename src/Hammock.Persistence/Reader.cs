@@ -50,6 +50,11 @@ internal sealed record Reader(string Path, JsonObject Json)
 
     public double Double(string key) => DoubleValue(Json[key], key);
 
+    public int Int(string key) =>
+        Json[key] is JsonValue v && v.GetValueKind() == JsonValueKind.Number && v.TryGetValue<int>(out var i)
+            ? i
+            : throw Fail($"\"{key}\" should be a whole number.");
+
     public double DoubleValue(JsonNode? node, string where) =>
         node is JsonValue v && v.GetValueKind() == JsonValueKind.Number && v.TryGetValue<double>(out var d) && double.IsFinite(d)
             ? d

@@ -54,7 +54,7 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
     private async Task AddFieldAsync()
     {
         var name = await _dialogs.PromptAsync(Strings.Fields_AddTitle, Strings.Fields_Name, _commands.FreeFieldName(Strings.DefaultFieldName),
-            n => Text.Of(_commands.CheckFieldName(n)));
+            n => Wording.Of(_commands.CheckFieldName(n)));
         if (name is null || await ChooseTypeAsync(Strings.Fields_AddTitle, null) is not { } type)
         {
             return;
@@ -74,7 +74,7 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
             return;
         }
 
-        var name = await _dialogs.PromptAsync(Strings.Fields_RenameTitle, Strings.Fields_Name, f.Name, n => Text.Of(_commands.CheckFieldName(n, f.Id)));
+        var name = await _dialogs.PromptAsync(Strings.Fields_RenameTitle, Strings.Fields_Name, f.Name, n => Wording.Of(_commands.CheckFieldName(n, f.Id)));
         if (name is not null)
         {
             Try(() => _commands.RenameField(f.Id, name));
@@ -90,19 +90,19 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
             return;
         }
 
-        var plan = FieldTypeChange.Plan(_commands.Document.Current, f.Id, type, Text.Culture, Text.YesNo);
-        var lines = new List<string> { Text.Format(Strings.Fields_ChangeTypeIntro, field.Name, Text.Of(field.Type), Text.Of(type), plan.Values.Count) };
+        var plan = FieldTypeChange.Plan(_commands.Document.Current, f.Id, type, Wording.Culture, Wording.YesNo);
+        var lines = new List<string> { Wording.Format(Strings.Fields_ChangeTypeIntro, field.Name, Wording.Of(field.Type), Wording.Of(type), plan.Values.Count) };
         if (plan.Altered.Length > 0)
         {
-            lines.Add(Text.Format(Strings.Fields_ChangeTypeAltered, plan.Altered.Length));
+            lines.Add(Wording.Format(Strings.Fields_ChangeTypeAltered, plan.Altered.Length));
         }
 
         if (plan.Lost.Length > 0)
         {
-            lines.Add(Text.Format(Strings.Fields_ChangeTypeLost, plan.Lost.Length));
+            lines.Add(Wording.Format(Strings.Fields_ChangeTypeLost, plan.Lost.Length));
         }
 
-        var merges = plan.Suggestions.Select(m => Text.Format(Strings.Fields_ChangeTypeMerge, string.Join(", ", m.From.Select(s => $"\"{s}\"")), m.Into)).ToList();
+        var merges = plan.Suggestions.Select(m => Wording.Format(Strings.Fields_ChangeTypeMerge, string.Join(", ", m.From.Select(s => $"\"{s}\"")), m.Into)).ToList();
         lines.AddRange(merges);
         lines.Add(Strings.Fields_ChangeTypeUndo);
         List<DialogOption> options = [new(Strings.Fields_ChangeTypeApply, IsDefault: merges.Count == 0)];
@@ -133,7 +133,7 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
         var count = _commands.CountValues(f.Id);
         if (count > 0)
         {
-            var choice = await _dialogs.ChooseAsync(Strings.Fields_DeleteTitle, Text.Format(Strings.Fields_DeleteMessage, f.Name, count),
+            var choice = await _dialogs.ChooseAsync(Strings.Fields_DeleteTitle, Wording.Format(Strings.Fields_DeleteMessage, f.Name, count),
                 [new(Strings.Fields_DeleteConfirm, IsDestructive: true), new(Strings.Button_Cancel, IsDefault: true)]);
             if (choice != 0)
             {
@@ -158,7 +158,7 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
             return;
         }
 
-        var name = await _dialogs.PromptAsync(Strings.Choices_AddTitle, Strings.Choices_Name, "", n => Text.Of(_commands.CheckChoiceName(f.Id, n)));
+        var name = await _dialogs.PromptAsync(Strings.Choices_AddTitle, Strings.Choices_Name, "", n => Wording.Of(_commands.CheckChoiceName(f.Id, n)));
         if (name is not null)
         {
             Try(() => _commands.AddChoice(f.Id, name));
@@ -173,7 +173,7 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
             return;
         }
 
-        var name = await _dialogs.PromptAsync(Strings.Choices_RenameTitle, Strings.Choices_Name, c, n => Text.Of(_commands.CheckChoiceName(f.Id, n, c)));
+        var name = await _dialogs.PromptAsync(Strings.Choices_RenameTitle, Strings.Choices_Name, c, n => Wording.Of(_commands.CheckChoiceName(f.Id, n, c)));
         if (name is not null)
         {
             Try(() => _commands.RenameChoice(f.Id, c, name));
@@ -191,7 +191,7 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
         var count = _commands.CountCardsUsing(f.Id, c);
         if (count > 0)
         {
-            var choice = await _dialogs.ChooseAsync(Strings.Choices_RemoveTitle, Text.Format(Strings.Choices_RemoveMessage, c, count),
+            var choice = await _dialogs.ChooseAsync(Strings.Choices_RemoveTitle, Wording.Format(Strings.Choices_RemoveMessage, c, count),
                 [new(Strings.Choices_RemoveConfirm, IsDestructive: true), new(Strings.Button_Cancel, IsDefault: true)]);
             if (choice != 0)
             {
@@ -226,8 +226,8 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
 
     private async Task<FieldType?> ChooseTypeAsync(string title, FieldType? current)
     {
-        var types = Text.AllTypes.Where(t => t != current).ToList();
-        var choice = await _dialogs.ChooseAsync(title, Strings.Fields_ChooseType, [.. types.Select(t => new DialogOption(Text.Of(t))), new DialogOption(Strings.Button_Cancel)]);
+        var types = Wording.AllTypes.Where(t => t != current).ToList();
+        var choice = await _dialogs.ChooseAsync(title, Strings.Fields_ChooseType, [.. types.Select(t => new DialogOption(Wording.Of(t))), new DialogOption(Strings.Button_Cancel)]);
         return choice is { } i && i < types.Count ? types[i] : null;
     }
 
@@ -260,7 +260,7 @@ internal sealed partial class FieldsEditorViewModel : ObservableObject, IDisposa
         Fields.Clear();
         foreach (var f in _commands.Document.Current.Schema.Fields)
         {
-            Fields.Add(new FieldItem(f.Id, f.Name, Text.Of(f.Type), f.HasChoices));
+            Fields.Add(new FieldItem(f.Id, f.Name, Wording.Of(f.Type), f.HasChoices));
         }
 
         Selected = Fields.FirstOrDefault(f => f.Id == selected);

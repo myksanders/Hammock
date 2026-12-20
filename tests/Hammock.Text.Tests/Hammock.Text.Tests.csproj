@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Text layout tests: real fonts on Avalonia's headless platform, with Skia doing the font work. -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Repo.cs" Link="Shared/Repo.cs" />
+    <Compile Include="../Shared/GoldenImage.cs" Link="Shared/GoldenImage.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Open fonts (SIL OFL, licences in licenses/) that ship with the app: the reference fonts for text tests. -->
+    <None Include="../../src/Hammock.App/Assets/Fonts/*.ttf" LinkBase="Fonts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Text/Hammock.Text.csproj" />
+    <ProjectReference Include="../../src/Hammock.Rendering/Hammock.Rendering.csproj" />
+  </ItemGroup>
+</Project>

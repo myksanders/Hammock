@@ -5,6 +5,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Shared/Repo.cs" Link="Shared/Repo.cs" />
+    <Compile Include="../Shared/GoldenImage.cs" Link="Shared/GoldenImage.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Hammock.Rendering/Hammock.Rendering.csproj" />

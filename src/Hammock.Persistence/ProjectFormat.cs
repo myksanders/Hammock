@@ -9,7 +9,7 @@ namespace Hammock.Persistence;
 /// project.json        format version, name, sets in order, swatches in order (format 3)
 /// schema.json         fields in order
 /// cards/&lt;id&gt;.json     one file per card
-/// templates/&lt;id&gt;.json one file per template (format 2)
+/// templates/&lt;id&gt;.json one file per template (format 2; text faces with weight and italic, format 4)
 /// .hammock/           working files (save journal, backups); never part of a snapshot
 /// </code>
 /// Files are UTF-8 JSON, two-space indented, "\n" line endings, keys in a fixed order: saving the same project
@@ -18,7 +18,7 @@ namespace Hammock.Persistence;
 public static class ProjectFormat
 {
     /// <summary>The format this version of Hammock writes.</summary>
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
     public const string ProjectFile = "project.json";
     public const string SchemaFile = "schema.json";
@@ -27,11 +27,20 @@ public static class ProjectFormat
     public const string WorkFolder = ".hammock";
     public const string GitIgnoreFile = ".gitignore";
 
+    /// <summary>
+    /// The project's own font files, which text frames use ahead of installed fonts. They are files the lead adds,
+    /// not model files: nothing in the format refers to them by path, only by family name.
+    /// </summary>
+    public const string FontsFolder = "fonts";
+
+    /// <summary>The kinds of font file <see cref="FontsFolder"/> may hold, lower case.</summary>
+    public static IReadOnlyList<string> FontFileExtensions { get; } = [".ttf", ".otf", ".ttc"];
+
     /// <summary>The .gitignore every project folder gets: Hammock's working files are never part of a snapshot.</summary>
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches()];
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces()];
 
     /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
     public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];

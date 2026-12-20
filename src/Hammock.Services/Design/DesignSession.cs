@@ -21,6 +21,9 @@ public enum DesignTool
     /// <summary>F: drag out the frame the card's art appears in.</summary>
     ArtFrame,
 
+    /// <summary>T: drag out a text frame.</summary>
+    Text,
+
     /// <summary>P: click for corners, drag for curves; on a selected path, click a segment to add an anchor or an anchor to delete it.</summary>
     Pen,
 
@@ -54,7 +57,8 @@ public enum Grip
 }
 
 /// <summary>The names new layers get; the app supplies them in the user's language.</summary>
-public sealed record LayerNames(string Rectangle, string Ellipse, string ArtFrame, string Group, string Path, string ClipGroup);
+/// <remarks>A new text frame is named <see cref="Text"/> and starts with it as its words, so it shows on the card.</remarks>
+public sealed record LayerNames(string Rectangle, string Ellipse, string ArtFrame, string Group, string Path, string ClipGroup, string Text);
 
 /// <summary>
 /// The frame drawn around the selection, on the card: its corners clockwise from the top-left (turned with a
@@ -607,6 +611,19 @@ public sealed class DesignSession
     /// <summary>Changes the selected shapes' outlines; <paramref name="change"/> gets each one's outline, or null for none.</summary>
     public void SetStroke(Func<Stroke?, Stroke?> change) => Act(EditLabels.SetStroke, t => TemplateEdits.SetStroke(t, Selection, change));
 
+    /// <summary>The selected text frames, and those inside selected groups.</summary>
+    public IReadOnlyList<TextLayer> SelectedText => [.. TemplateEdits.TextFrames(Template, Selection).Select(id => (TextLayer)Template.FindLayer(id)!)];
+
+    /// <summary>
+    /// Changes the selected text frames' style, as one undo step called <paramref name="label"/> (an
+    /// <see cref="EditLabels"/> key). A style the template can't take (a weight out of range, say) is refused.
+    /// </summary>
+    public void SetTextStyle(string label, Func<TextStyle, TextStyle> change) => Act(label, t => TemplateEdits.SetTextStyle(t, Selection, change));
+
+    /// <summary>Gives the selected text frames these words.</summary>
+    public void SetTextContent(ValueList<TextPart> content) =>
+        Act(EditLabels.EditText, t => TemplateEdits.TextFrames(t, Selection).Aggregate(t, (x, id) => x.UpdateLayer(id, l => l is TextLayer text ? text with { Content = content } : l)));
+
     public void SetCornerRadius(Length radius) => Act(EditLabels.CornerRadius, t => TemplateEdits.SetCornerRadius(t, Selection, radius));
 
     /// <summary>Ctrl+7: the topmost selected shape clips the others.</summary>
@@ -761,6 +778,7 @@ public sealed class DesignSession
         {
             DesignTool.Ellipse => new EllipseLayer(id, _names.Ellipse, at, 1, true, false, NewShapes.Fill, NewShapes.Stroke, Pt(box.Width), Pt(box.Height)),
             DesignTool.ArtFrame => new ArtFrameLayer(id, _names.ArtFrame, at, 1, true, false, Pt(box.Width), Pt(box.Height)),
+            DesignTool.Text => new TextLayer(id, _names.Text, at, 1, true, false, [new LiteralText(_names.Text)], NewShapes.Text, Pt(box.Width), Pt(box.Height)),
             _ => new RectangleLayer(id, _names.Rectangle, at, 1, true, false, NewShapes.Fill, NewShapes.Stroke, Pt(box.Width), Pt(box.Height), Length.Zero),
         };
     }
@@ -839,4 +857,7 @@ public static class NewShapes
     public static Paint Fill { get; } = new SolidPaint(new CmykColour(0, 0, 0, 0));
 
     public static Stroke Stroke { get; } = new(new SolidPaint(new CmykColour(0, 0, 0, 100)), Length.Point(1));
+
+    /// <summary>A new text frame's style: the model's default, in print black (decision K: new colours are CMYK).</summary>
+    public static TextStyle Text { get; } = TextStyle.Default with { Colour = new CmykColour(0, 0, 0, 100) };
 }
