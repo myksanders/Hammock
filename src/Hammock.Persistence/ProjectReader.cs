@@ -185,6 +185,14 @@ public static class ProjectReader
             return new CardSet(set.SetId("id"), set.String("name"), new PhysicalSize(set.Length("cardWidth"), set.Length("cardHeight")), template, rules);
         }).ToImmutableList();
 
+        var swatches = project.Has("swatches")
+            ? project.Array("swatches").Select((node, i) =>
+            {
+                var swatch = project.Object(node, $"swatches[{i}]");
+                return new Model.Templates.Swatch(swatch.SwatchId("id"), swatch.String("name"), TemplateJson.ReadColour(swatch, swatch.Json["colour"], "colour"));
+            }).ToImmutableList()
+            : [];
+
         var templates = ImmutableSortedDictionary.CreateBuilder<Model.TemplateId, Model.Templates.Template>();
         foreach (var (path, json) in files.Templates)
         {
@@ -209,7 +217,7 @@ public static class ProjectReader
             cards.Add(card.Id, card);
         }
 
-        return new Project(project.String("name"), schema, sets, cards.ToImmutable()) { Templates = templates.ToImmutable() };
+        return new Project(project.String("name"), schema, sets, cards.ToImmutable()) { Templates = templates.ToImmutable(), Swatches = swatches };
     }
 
     private static Card DecodeCard(string path, JsonObject json, Schema schema)

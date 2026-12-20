@@ -311,7 +311,7 @@ internal sealed partial class DesignViewModel : ObservableObject
         }
 
         var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
-        Drawing = CardEvaluator.Evaluate(template, card, v => Text.Of(v));
+        Drawing = CardEvaluator.Evaluate(Current, template, card, v => Text.Of(v));
     }
 
     private void SyncSelection()

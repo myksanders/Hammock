@@ -167,4 +167,19 @@ public sealed class CardEvaluatorTests
         Assert.Same(before, P.Templates[_t.Template.Id]);
         Assert.Equal(_t.Template, before);
     }
+
+    [Fact]
+    public void A_swatch_colour_is_drawn_as_the_swatchs_colour()
+    {
+        var gold = Swatch.Create("Gold", new CmykColour(0, 20, 80, 10));
+        _s.Document.Edit("Gold", t =>
+        {
+            t.AddSwatch(gold);
+            t.UpdateTemplate(_t.Template.Id, x => x.UpdateLayer(_t.Background.Id, l => ((RectangleLayer)l) with { Fill = new SolidPaint(new SwatchColour(gold.Id)) }));
+        });
+
+        var list = CardEvaluator.Evaluate(P, Unit)!;
+
+        Assert.Equal(new SolidPaint(gold.Colour), Background(list).Fill);
+    }
 }

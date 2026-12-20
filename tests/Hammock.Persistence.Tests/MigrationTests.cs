@@ -5,7 +5,7 @@ namespace Hammock.Persistence.Tests;
 
 /// <summary>
 /// The upgrade path for older projects. These tests invent a "format 0" (fields called "title" instead of
-/// "name") and a migration for it, and check the machinery end to end through the real 1 → 2 step too.
+/// "name") and a migration for it, and check the machinery end to end through the real 1 → 2 → 3 steps too.
 /// </summary>
 public sealed class MigrationTests : IDisposable
 {
@@ -69,7 +69,7 @@ public sealed class MigrationTests : IDisposable
 
         Assert.Equal(before.Count - 1, written); // every file but .gitignore
         Assert.False(opened.NeedsUpgrade);
-        Assert.Equal(RoundTripTests.Snapshot(Golden.Folder), RoundTripTests.Snapshot(Game)); // format 2, as the golden files
+        Assert.Equal(RoundTripTests.Snapshot(Golden.Folder), RoundTripTests.Snapshot(Game)); // the current format, as the golden files
         var backup = Assert.Single(Directory.GetDirectories(Path.Combine(Game, ".hammock", "backups")));
         Assert.StartsWith("format-0-", Path.GetFileName(backup), StringComparison.Ordinal);
         Assert.Equal(before.Count - 1, Directory.EnumerateFiles(backup, "*", SearchOption.AllDirectories).Count());

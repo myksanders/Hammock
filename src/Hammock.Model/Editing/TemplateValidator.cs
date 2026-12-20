@@ -9,6 +9,7 @@ internal static class TemplateValidator
 {
     public static void Check(Project project, List<string> problems)
     {
+        CheckSwatches(project, problems);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, template) in project.Templates)
         {
@@ -23,6 +24,13 @@ internal static class TemplateValidator
             }
 
             CheckTemplate(project.Schema, template, problems);
+            foreach (var missing in template.Colours().OfType<SwatchColour>().Select(s => s.Swatch).Distinct())
+            {
+                if (project.FindSwatch(missing) is null)
+                {
+                    problems.Add($"Template \"{template.Name}\" uses swatch {missing}, which doesn't exist.");
+                }
+            }
         }
 
         foreach (var set in project.Sets)
@@ -38,6 +46,37 @@ internal static class TemplateValidator
             foreach (var rule in set.TemplateRules)
             {
                 CheckCondition(project.Schema, rule.When, $"A template rule of set \"{set.Name}\"", problems);
+            }
+        }
+    }
+
+    private static void CheckSwatches(Project project, List<string> problems)
+    {
+        var ids = new HashSet<SwatchId>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var swatch in project.Swatches)
+        {
+            if (!ids.Add(swatch.Id))
+            {
+                problems.Add($"Swatch ID {swatch.Id} is used twice.");
+            }
+
+            if (string.IsNullOrWhiteSpace(swatch.Name) || swatch.Name != swatch.Name.Trim())
+            {
+                problems.Add($"Swatch {swatch.Id} needs a name without spaces around it.");
+            }
+            else if (!names.Add(swatch.Name))
+            {
+                problems.Add($"Two swatches are called \"{swatch.Name}\".");
+            }
+
+            if (swatch.Colour is SwatchColour)
+            {
+                problems.Add($"Swatch \"{swatch.Name}\" is made of another swatch.");
+            }
+            else if (CheckColour(swatch.Colour) is { } problem)
+            {
+                problems.Add($"Swatch \"{swatch.Name}\": {problem}");
             }
         }
     }
@@ -238,6 +277,7 @@ internal static class TemplateValidator
     {
         RgbColour rgb => Enum.IsDefined(rgb.Space) ? null : "a colour has an unknown RGB space.",
         CmykColour cmyk => cmyk.IsValid ? null : "CMYK inks must be between 0 and 100 %.",
+        SwatchColour => null, // that the swatch exists is checked with the whole project
         _ => $"unknown colour {colour.GetType().Name}.",
     };
 

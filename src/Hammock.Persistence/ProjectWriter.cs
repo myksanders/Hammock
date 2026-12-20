@@ -98,6 +98,21 @@ public static class ProjectWriter
         }
 
         w.WriteEndArray();
+        if (!project.Swatches.IsEmpty)
+        {
+            w.WriteStartArray("swatches");
+            foreach (var swatch in project.Swatches)
+            {
+                w.WriteStartObject();
+                w.WriteString("id", swatch.Id.ToString());
+                w.WriteString("name", swatch.Name);
+                w.WritePropertyName("colour");
+                TemplateJson.WriteColour(w, swatch.Colour);
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+        }
     });
 
     public static byte[] SchemaFile(Schema schema) => Write(w =>

@@ -287,7 +287,7 @@ internal static class TemplateJson
         w.WriteEndArray();
     }
 
-    private static void WriteColour(Utf8JsonWriter w, Colour colour)
+    public static void WriteColour(Utf8JsonWriter w, Colour colour)
     {
         w.WriteStartObject();
         switch (colour)
@@ -307,6 +307,9 @@ internal static class TemplateJson
                 w.WriteNumberValue(cmyk.Y);
                 w.WriteNumberValue(cmyk.K);
                 w.WriteEndArray();
+                break;
+            case SwatchColour swatch:
+                w.WriteString("swatch", swatch.Swatch.ToString());
                 break;
             default:
                 throw new NotSupportedException($"No file format for {colour.GetType().Name}.");
@@ -523,7 +526,7 @@ internal static class TemplateJson
         }),
     ];
 
-    private static Colour ReadColour(Reader parent, JsonNode? node, string where)
+    public static Colour ReadColour(Reader parent, JsonNode? node, string where)
     {
         var c = parent.Object(node, where);
         if (c.Has("rgb"))
@@ -532,10 +535,15 @@ internal static class TemplateJson
             return RgbColour.TryFromHex(c.String("rgb"), space, out var rgb) ? rgb : throw c.Fail($"\"{where}\" should be a colour like \"#FF8800\".");
         }
 
+        if (c.Has("swatch"))
+        {
+            return new SwatchColour(c.SwatchId("swatch"));
+        }
+
         var inks = c.Json["cmyk"] as JsonArray;
         if (inks is not { Count: 4 })
         {
-            throw c.Fail($"\"{where}\" should have \"rgb\" or four \"cmyk\" inks.");
+            throw c.Fail($"\"{where}\" should have \"rgb\", four \"cmyk\" inks or a \"swatch\".");
         }
 
         return new CmykColour(c.DecimalValue(inks[0], "cmyk"), c.DecimalValue(inks[1], "cmyk"), c.DecimalValue(inks[2], "cmyk"), c.DecimalValue(inks[3], "cmyk"));

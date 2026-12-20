@@ -119,4 +119,32 @@ public sealed class ChangeSummaryTests
         Assert.Single(summary.TemplatesRenamed);
         Assert.Empty(summary.TemplatesEdited);
     }
+
+    [Fact]
+    public void Swatches_are_named_when_added_removed_renamed_recoloured_or_reordered()
+    {
+        Swatch gold = Swatch.Create("Gold", RgbColour.Black), ink = Swatch.Create("Ink", RgbColour.Black), old = Swatch.Create("Old", RgbColour.White);
+        _s.Document.Edit("Start", t =>
+        {
+            t.AddSwatch(gold);
+            t.AddSwatch(ink);
+            t.AddSwatch(old);
+        });
+        var before = _s.Document.Current;
+
+        _s.Document.Edit("Change", t =>
+        {
+            t.UpdateSwatch(gold with { Name = "Amber", Colour = RgbColour.White });
+            t.RemoveSwatch(old.Id);
+            t.MoveSwatch(ink.Id, 0);
+            t.AddSwatch(Swatch.Create("Teal", RgbColour.White));
+        });
+        var summary = ChangeSummary.Between(before, _s.Document.Current);
+
+        Assert.Equal(["Teal"], summary.SwatchesAdded);
+        Assert.Equal(["Old"], summary.SwatchesRemoved);
+        Assert.Equal([new Rename("Gold", "Amber")], summary.SwatchesRenamed);
+        Assert.Equal(["Amber"], summary.SwatchesRecoloured);
+        Assert.True(summary.SwatchesReordered);
+    }
 }

@@ -75,6 +75,8 @@ internal sealed record Reader(string Path, JsonObject Json)
 
     public Model.LayerId LayerId(string key) => new(Guid(key));
 
+    public Model.SwatchId SwatchId(string key) => new(Guid(key));
+
     public FieldType FieldType(string key) => String(key) switch
     {
         "text" => Model.FieldType.Text,

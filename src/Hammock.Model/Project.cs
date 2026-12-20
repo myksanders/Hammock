@@ -17,6 +17,9 @@ public sealed record Project(
     /// <summary>The card layouts, by ID (so in the order they were made).</summary>
     public ImmutableSortedDictionary<TemplateId, Template> Templates { get; init; } = ImmutableSortedDictionary<TemplateId, Template>.Empty;
 
+    /// <summary>The named colours the templates share, in the order the swatches panel shows them.</summary>
+    public ImmutableList<Swatch> Swatches { get; init; } = [];
+
     /// <summary>A new, empty project with one set.</summary>
     public static Project Create(string name, string firstSetName) =>
         new(name, Schema.Empty, [CardSet.Create(firstSetName)], ImmutableSortedDictionary<CardId, Card>.Empty);
@@ -24,6 +27,11 @@ public sealed record Project(
     public CardSet? FindSet(SetId id) => Sets.Find(s => s.Id == id);
 
     public Template? FindTemplate(TemplateId id) => Templates.GetValueOrDefault(id);
+
+    public Swatch? FindSwatch(SwatchId id) => Swatches.Find(s => s.Id == id);
+
+    /// <summary>The colour itself: a swatch's colour for a <see cref="SwatchColour"/>, otherwise the colour unchanged.</summary>
+    public Colour Resolve(Colour colour) => colour is SwatchColour s && FindSwatch(s.Swatch) is { } swatch ? swatch.Colour : colour;
 
     public IEnumerable<Card> CardsIn(SetId set) => Cards.Values.Where(c => c.Set == set);
 }

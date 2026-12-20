@@ -29,13 +29,19 @@ public sealed record ChangeSummary(
     ImmutableArray<string> TemplatesRemoved,
     ImmutableArray<Rename> TemplatesRenamed,
     ImmutableArray<string> TemplatesEdited,
+    ImmutableArray<string> SwatchesAdded,
+    ImmutableArray<string> SwatchesRemoved,
+    ImmutableArray<Rename> SwatchesRenamed,
+    ImmutableArray<string> SwatchesRecoloured,
+    bool SwatchesReordered,
     Rename? ProjectRenamed)
 {
     public bool IsEmpty =>
         CardsAdded + CardsEdited + CardsRemoved == 0 && FieldsAdded.IsEmpty && FieldsRemoved.IsEmpty && FieldsRenamed.IsEmpty
         && FieldsOtherwiseChanged.IsEmpty && !FieldsReordered && SetsAdded.IsEmpty && SetsRemoved.IsEmpty && SetsRenamed.IsEmpty
         && SetsResized.IsEmpty && SetsRetemplated.IsEmpty && TemplatesAdded.IsEmpty && TemplatesRemoved.IsEmpty
-        && TemplatesRenamed.IsEmpty && TemplatesEdited.IsEmpty && ProjectRenamed is null;
+        && TemplatesRenamed.IsEmpty && TemplatesEdited.IsEmpty && SwatchesAdded.IsEmpty && SwatchesRemoved.IsEmpty
+        && SwatchesRenamed.IsEmpty && SwatchesRecoloured.IsEmpty && !SwatchesReordered && ProjectRenamed is null;
 
     /// <summary>
     /// Summarizes the difference between <paramref name="before"/> and <paramref name="after"/>. Cards that only
@@ -100,6 +106,29 @@ public sealed record ChangeSummary(
             }
         }
 
+        var beforeSwatches = before.Swatches.ToDictionary(s => s.Id);
+        var afterSwatches = after.Swatches.ToDictionary(s => s.Id);
+        List<Rename> swatchRenames = [];
+        List<string> swatchRecolours = [];
+        foreach (var a in after.Swatches)
+        {
+            if (beforeSwatches.TryGetValue(a.Id, out var b))
+            {
+                if (b.Name != a.Name)
+                {
+                    swatchRenames.Add(new Rename(b.Name, a.Name));
+                }
+
+                if (b.Colour != a.Colour)
+                {
+                    swatchRecolours.Add(a.Name);
+                }
+            }
+        }
+
+        var kept = before.Swatches.Where(s => afterSwatches.ContainsKey(s.Id)).Select(s => s.Id);
+        var reordered = !kept.SequenceEqual(after.Swatches.Where(s => beforeSwatches.ContainsKey(s.Id)).Select(s => s.Id));
+
         return new ChangeSummary(
             changes.Cards.Added.Length,
             edited,
@@ -118,6 +147,11 @@ public sealed record ChangeSummary(
             [.. Ordered(before.Templates.Values, changes.Templates.Removed, t => t.Id, t => t.Name)],
             [.. templateRenames],
             [.. templateEdits],
+            [.. after.Swatches.Where(s => !beforeSwatches.ContainsKey(s.Id)).Select(s => s.Name)],
+            [.. before.Swatches.Where(s => !afterSwatches.ContainsKey(s.Id)).Select(s => s.Name)],
+            [.. swatchRenames],
+            [.. swatchRecolours],
+            reordered,
             before.Name != after.Name ? new Rename(before.Name, after.Name) : null);
     }
 

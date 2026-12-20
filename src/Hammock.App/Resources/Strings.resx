@@ -896,7 +896,7 @@
     <value>templates changed</value>
   </data>
   <data name="History_ProjectChanged" xml:space="preserve">
-    <value>sets or project name changed</value>
+    <value>sets, swatches or project name changed</value>
   </data>
   <data name="History_First" xml:space="preserve">
     <value>first snapshot, {0}</value>
@@ -1124,5 +1124,36 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Design_CannotGroup" xml:space="preserve">
     <value>Only layers inside the same group can be grouped together.</value>
+  </data>
+  <data name="Sum_SwatchAdded" xml:space="preserve">
+    <value>added swatch {0}</value>
+    <comment>{0} is a swatch name.</comment>
+  </data>
+  <data name="Sum_SwatchesAdded" xml:space="preserve">
+    <value>added swatches {0}</value>
+    <comment>{0} is a list of swatch names.</comment>
+  </data>
+  <data name="Sum_SwatchRemoved" xml:space="preserve">
+    <value>deleted swatch {0}</value>
+    <comment>{0} is a swatch name.</comment>
+  </data>
+  <data name="Sum_SwatchesRemoved" xml:space="preserve">
+    <value>deleted swatches {0}</value>
+    <comment>{0} is a list of swatch names.</comment>
+  </data>
+  <data name="Sum_SwatchRenamed" xml:space="preserve">
+    <value>renamed swatch {0} to {1}</value>
+    <comment>{0} old name, {1} new name.</comment>
+  </data>
+  <data name="Sum_SwatchRecoloured" xml:space="preserve">
+    <value>changed the colour of swatch {0}</value>
+    <comment>{0} is a swatch name.</comment>
+  </data>
+  <data name="Sum_SwatchesRecoloured" xml:space="preserve">
+    <value>changed the colours of swatches {0}</value>
+    <comment>{0} is a list of swatch names.</comment>
+  </data>
+  <data name="Sum_SwatchesReordered" xml:space="preserve">
+    <value>reordered swatches</value>
   </data>
 </root>

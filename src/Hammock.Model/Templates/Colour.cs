@@ -56,3 +56,18 @@ public sealed record CmykColour(decimal C, decimal M, decimal Y, decimal K) : Co
 
     private static bool InRange(decimal ink) => ink is >= 0 and <= 100;
 }
+
+/// <summary>
+/// A colour taken from one of the project's swatches, as Illustrator's global swatches: change the swatch and
+/// every layer that uses it changes. It is resolved to the swatch's colour when a card is drawn.
+/// </summary>
+public sealed record SwatchColour(SwatchId Swatch) : Colour;
+
+/// <summary>
+/// A named colour the project's templates share, so a frame's colours are defined once (Phase 2, step 4).
+/// <see cref="Colour"/> is a plain RGB or CMYK colour, never another swatch.
+/// </summary>
+public sealed record Swatch(SwatchId Id, string Name, Colour Colour)
+{
+    public static Swatch Create(string name, Colour colour) => new(SwatchId.New(), name, colour);
+}
