@@ -27,12 +27,6 @@ public static class BoundValues
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(swatches);
         var value = card.Get(binding.Field);
-        if (binding.Property == BoundProperty.Visible)
-        {
-            // Visibility always has an answer: a value shows the layer, an empty field (or "no") hides it.
-            return (value is null ? BoundOutcome.Empty : BoundOutcome.Used, value is not null and not YesNoValue { Value: false });
-        }
-
         if (value is null)
         {
             return (BoundOutcome.Empty, null);
@@ -66,7 +60,6 @@ public static class BoundValues
 
             result = result.UpdateLayer(binding.Layer, layer => (binding.Property, layer, value) switch
             {
-                (BoundProperty.Visible, _, bool visible) => layer with { Visible = visible },
                 (BoundProperty.Opacity, _, double opacity) => layer with { Opacity = opacity },
                 (BoundProperty.Fill, ShapeLayer shape, Colour colour) => shape with { Fill = new SolidPaint(colour) },
                 (BoundProperty.StrokeColour, ShapeLayer { Stroke: { } stroke } shape, Colour colour) => shape with { Stroke = stroke with { Paint = new SolidPaint(colour) } },

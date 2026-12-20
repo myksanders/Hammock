@@ -84,15 +84,29 @@ public sealed class BindingTests
     }
 
     [Fact]
-    public void A_bound_layer_shows_only_on_cards_with_a_value_and_a_yes_no_field_shows_it_on_yes()
+    public void A_layer_with_a_show_condition_shows_only_on_cards_that_meet_it()
     {
-        var byName = Bound(BoundProperty.Visible, _colour, _t.Title.Id);
-        var byRare = Bound(BoundProperty.Visible, _s.Rare, _t.Title.Id);
+        var byName = _t.Template.ShowWhen(_t.Title.Id, Condition.Where(new Clause(_colour.Id, Test.IsNotEmpty, [])));
+        var byRare = _t.Template.ShowWhen(_t.Title.Id, Condition.Where(Clause.Is(_s.Rare.Id, new YesNoValue(true))));
 
         Assert.Single(CardEvaluator.Evaluate(P, byName, Unit).Ops);
         Assert.Equal(2, CardEvaluator.Evaluate(P, byName, With(Unit, _colour, new TextValue("x"))).Ops.Count);
         Assert.Single(CardEvaluator.Evaluate(P, byRare, With(Unit, _s.Rare, new YesNoValue(false))).Ops);
         Assert.Equal(2, CardEvaluator.Evaluate(P, byRare, With(Unit, _s.Rare, new YesNoValue(true))).Ops.Count);
+    }
+
+    [Fact]
+    public void A_show_condition_never_shows_a_layer_its_eye_hides_but_a_variant_rule_still_can()
+    {
+        var always = Condition.Where(new Clause(_s.Rare.Id, Test.IsEmpty, []));
+        var hidden = _t.Template.UpdateLayer(_t.Title.Id, l => l with { Visible = false }).ShowWhen(_t.Title.Id, always);
+        Assert.Single(CardEvaluator.Evaluate(P, hidden with { Rules = [] }, Unit).Ops);
+
+        var shown = _t.Template.ShowWhen(_t.Title.Id, Condition.Where(Clause.Is(_s.Rare.Id, new YesNoValue(true)))) with
+        {
+            Rules = [new VariantRule(Condition.Always, [new ShowLayer(_t.Title.Id, true)])],
+        };
+        Assert.Equal(2, CardEvaluator.Evaluate(P, shown, Unit).Ops.Count);
     }
 
     [Fact]

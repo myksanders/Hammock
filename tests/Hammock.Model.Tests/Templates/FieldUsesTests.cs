@@ -36,13 +36,24 @@ public sealed class FieldUsesTests
     }
 
     [Fact]
-    public void Removing_a_layer_removes_its_bindings()
+    public void Removing_a_layer_removes_its_bindings_and_show_condition()
     {
-        Change(x => x.Bind(_t.Title.Id, BoundProperty.Visible, _s.Rare.Id));
+        Change(x => x.Bind(_t.Title.Id, BoundProperty.Opacity, _s.Cost.Id).ShowWhen(_t.Title.Id, Condition.Where(Clause.Is(_s.Rare.Id, new YesNoValue(true)))));
 
         Change(x => x.RemoveLayer(_t.Title.Id));
 
         Assert.True(Template.Bindings.IsEmpty);
+        Assert.True(Template.ShowConditions.IsEmpty);
+    }
+
+    [Fact]
+    public void Deleting_a_field_a_show_condition_tests_lists_it_and_the_layer_shows_on_every_card_again()
+    {
+        Change(x => x.ShowWhen(_t.Title.Id, Condition.Where(Clause.Is(_s.Rare.Id, new YesNoValue(true)))));
+        var schema = new Schema(P.Schema.Fields.Remove(P.Schema.Find(_s.Rare.Id)!));
+
+        Assert.Contains(new FieldUse(FieldUseKind.ShowCondition, _t.Template.Name, _t.Title.Name), FieldUses.Broken(P, schema));
+        Assert.True(FieldUses.Repair(Template, schema).ShowConditions.IsEmpty);
     }
 
     [Fact]
@@ -124,12 +135,12 @@ public sealed class FieldUsesTests
     [Fact]
     public void A_change_of_type_drops_bindings_the_new_type_cant_give()
     {
-        Change(x => x.Bind(_t.Background.Id, BoundProperty.Opacity, _s.Cost.Id).Bind(_t.Title.Id, BoundProperty.Visible, _s.Cost.Id));
+        Change(x => x.Bind(_t.Background.Id, BoundProperty.Opacity, _s.Cost.Id).Bind(_t.Title.Id, BoundProperty.TextColour, _s.Name.Id));
         var schema = new Schema(P.Schema.Fields.Replace(P.Schema.Find(_s.Cost.Id)!, _s.Cost with { Type = FieldType.Text }));
 
         var repaired = FieldUses.Repair(Template, schema);
 
-        Assert.Equal([new Binding(_t.Title.Id, BoundProperty.Visible, _s.Cost.Id)], repaired.Bindings);
+        Assert.Equal([new Binding(_t.Title.Id, BoundProperty.TextColour, _s.Name.Id)], repaired.Bindings);
     }
 
     [Fact]

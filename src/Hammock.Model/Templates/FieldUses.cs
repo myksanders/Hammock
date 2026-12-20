@@ -12,6 +12,9 @@ public enum FieldUseKind
     /// <summary>A variant rule of a template looks at the field.</summary>
     VariantRule,
 
+    /// <summary>A layer shows only on cards whose field passes a test ("Show only when").</summary>
+    ShowCondition,
+
     /// <summary>A set's template rule looks at the field.</summary>
     TemplateRule,
 }
@@ -27,7 +30,8 @@ public sealed record FieldUse(FieldUseKind Kind, string Owner, string? Layer = n
 /// Keeps templates and sets in step with a changed schema (ADR 0025). Deleting a field or a choice, or changing a
 /// field's type, can leave text, bindings and rules using what no longer exists. <see cref="Broken"/> lists those uses
 /// so the person can see them before agreeing; <see cref="Repair"/> takes them out: the field's words from text,
-/// the binding, or the whole rule, since a rule without one of its conditions would match cards it never meant to.
+/// the binding, the whole rule, since a rule without one of its conditions would match cards it never meant to, or a
+/// layer's show condition, so the layer shows on every card again.
 /// A rule comparing with several values ("is one of") only loses the values that no longer exist, if any are left.
 /// </summary>
 public static class FieldUses
@@ -51,6 +55,14 @@ public static class FieldUses
             foreach (var binding in template.Bindings.Where(b => !Fits(b, schema)))
             {
                 uses.Add(new FieldUse(FieldUseKind.Binding, template.Name, template.FindLayer(binding.Layer)?.Name, Property: binding.Property));
+            }
+
+            foreach (var condition in template.ShowConditions)
+            {
+                if (Fit(condition.When, schema) is var fitted && fitted != condition.When)
+                {
+                    uses.Add(new FieldUse(FieldUseKind.ShowCondition, template.Name, template.FindLayer(condition.Layer)?.Name, Removed: fitted is null));
+                }
             }
 
             for (var i = 0; i < template.Rules.Count; i++)
@@ -94,6 +106,13 @@ public static class FieldUses
         if (template.Bindings.Any(b => !Fits(b, schema)))
         {
             repaired = repaired with { Bindings = [.. template.Bindings.Where(b => Fits(b, schema))] };
+        }
+
+        // A layer whose condition can't stay shows on every card again, rather than on cards it was never meant for.
+        var conditions = template.ShowConditions.Select(c => Fit(c.When, schema) is { } when ? c with { When = when } : null).OfType<ShowCondition>().ToList();
+        if (!conditions.SequenceEqual(template.ShowConditions))
+        {
+            repaired = repaired with { ShowConditions = [.. conditions] };
         }
 
         var rules = template.Rules.Select(r => Fit(r.When, schema) is { } when ? r with { When = when } : null).OfType<VariantRule>().ToList();

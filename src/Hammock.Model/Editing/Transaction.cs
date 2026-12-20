@@ -220,7 +220,7 @@ public sealed class Transaction
     }
 
     /// <summary>
-    /// Renames choices of a field wherever variant and template rules compare with them, e.g. after a choice
+    /// Renames choices of a field wherever variant rules, show conditions and template rules compare with them, e.g. after a choice
     /// is renamed or merged on the field itself. <paramref name="rename"/> returns the new name, or the same one.
     /// </summary>
     public void RenameChoicesInRules(FieldId field, Func<string, string> rename)
@@ -231,9 +231,10 @@ public sealed class Transaction
         foreach (var template in Project.Templates.Values.ToList())
         {
             var rules = template.Rules.Select(r => r with { When = Map(r.When) }).ToList();
-            if (!rules.SequenceEqual(template.Rules))
+            var conditions = template.ShowConditions.Select(c => c with { When = Map(c.When) }).ToList();
+            if (!rules.SequenceEqual(template.Rules) || !conditions.SequenceEqual(template.ShowConditions))
             {
-                PutTemplate(template with { Rules = [.. rules] });
+                PutTemplate(template with { Rules = [.. rules], ShowConditions = [.. conditions] });
             }
         }
 

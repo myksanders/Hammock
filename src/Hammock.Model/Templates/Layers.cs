@@ -14,16 +14,26 @@ public abstract record Layer(LayerId Id, string Name, Transform Transform, doubl
 }
 
 /// <summary>
-/// Layers kept together: moved, hidden and locked as one. When <see cref="Clips"/> is set, the first child is a
-/// clipping mask: only what lies inside its shape shows (as Illustrator's clipping masks).
+/// Layers kept together: hidden and locked as one, with whatever is inside. When <see cref="Clips"/> is set, the
+/// first child is a clipping mask: only what lies inside its shape shows (as Illustrator's clipping masks).
+/// <para>
+/// A group is either a group in Illustrator's sense, picked and moved as one on the canvas, or, with
+/// <see cref="IsFolder"/>, a folder of the layers panel (ADR 0027): it only keeps layers together in the panel, and a
+/// click on the canvas picks the layer inside it. A folder never clips.
+/// </para>
 /// </summary>
-public sealed record GroupLayer(LayerId Id, string Name, Transform Transform, double Opacity, bool Visible, bool Locked, ValueList<Layer> Layers, bool Clips = false)
+public sealed record GroupLayer(
+    LayerId Id, string Name, Transform Transform, double Opacity, bool Visible, bool Locked, ValueList<Layer> Layers, bool Clips = false, bool IsFolder = false)
     : Layer(Id, Name, Transform, Opacity, Visible, Locked)
 {
     public override ValueList<Layer> Children => Layers;
 
     public static GroupLayer Create(string name, params ReadOnlySpan<Layer> layers) =>
         new(LayerId.New(), name, Transform.Identity, 1, true, false, [.. layers]);
+
+    /// <summary>A folder of the layers panel holding <paramref name="layers"/>.</summary>
+    public static GroupLayer Folder(string name, params ReadOnlySpan<Layer> layers) =>
+        new(LayerId.New(), name, Transform.Identity, 1, true, false, [.. layers], IsFolder: true);
 }
 
 /// <summary>A layer with an area that can be filled and outlined: rectangles, ellipses, paths.</summary>

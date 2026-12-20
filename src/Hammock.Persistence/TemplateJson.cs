@@ -10,7 +10,8 @@ using Hammock.Model.Units;
 namespace Hammock.Persistence;
 
 /// <summary>
-/// How templates and rules are written in project files (format 2, ADR 0017; bindings, format 6, ADR 0025). Lengths are exact millimetres
+/// How templates and rules are written in project files (format 2, ADR 0017; bindings, format 6, ADR 0025; show
+/// conditions and folders, format 7, ADR 0027). Lengths are exact millimetres
 /// ("12.5mm"), points are [x, y], colours say their space ({"rgb": "#FF8800"}, {"cmyk": [0, 0, 0, 100]}), and
 /// path outlines are SVG-like text in millimetres ("M0 0 L10 0 C… Z").
 /// </summary>
@@ -30,7 +31,7 @@ internal static class TemplateJson
         (Test.IsEmpty, "isEmpty"), (Test.IsNotEmpty, "isNotEmpty"), (Test.LessThan, "lessThan"),
         (Test.LessOrEqual, "lessOrEqual"), (Test.GreaterThan, "greaterThan"), (Test.GreaterOrEqual, "greaterOrEqual")]);
     private static readonly Names<BoundProperty> Properties = new([
-        (BoundProperty.Visible, "visible"), (BoundProperty.Opacity, "opacity"), (BoundProperty.Fill, "fill"),
+        (BoundProperty.Opacity, "opacity"), (BoundProperty.Fill, "fill"),
         (BoundProperty.StrokeColour, "strokeColour"), (BoundProperty.TextColour, "textColour")]);
 
     // --- Writing ---
@@ -55,6 +56,21 @@ internal static class TemplateJson
                 w.WriteString("layer", binding.Layer.ToString());
                 w.WriteString("property", Properties.Name(binding.Property));
                 w.WriteString("field", binding.Field.ToString());
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+        }
+
+        // Left out when there are none, so a template without them reads as it did before format 7.
+        if (!template.ShowConditions.IsEmpty)
+        {
+            w.WriteStartArray("showWhen");
+            foreach (var condition in template.ShowConditions)
+            {
+                w.WriteStartObject();
+                w.WriteString("layer", condition.Layer.ToString());
+                WriteCondition(w, condition.When);
                 w.WriteEndObject();
             }
 
@@ -152,6 +168,11 @@ internal static class TemplateJson
         {
             case GroupLayer g:
                 w.WriteBoolean("clips", g.Clips);
+                if (g.IsFolder)
+                {
+                    w.WriteBoolean("folder", true);
+                }
+
                 WriteLayers(w, "layers", g.Layers);
                 break;
             case RectangleLayer r:
@@ -466,7 +487,14 @@ internal static class TemplateJson
                 return new Binding(b.LayerId("layer"), b.Name("property", Properties.Values), fieldId);
             })]
             : [];
-        return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules], bindings);
+        ValueList<ShowCondition> showWhen = r.Has("showWhen")
+            ? [.. r.Array("showWhen").Select((node, i) =>
+            {
+                var c = r.Object(node, $"showWhen[{i}]");
+                return new ShowCondition(c.LayerId("layer"), ReadCondition(c, schema));
+            })]
+            : [];
+        return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules], bindings, showWhen);
     }
 
     /// <summary>A set's template and template rules from its entry in project.json.</summary>
@@ -504,7 +532,8 @@ internal static class TemplateJson
 
         return r.String("type") switch
         {
-            "group" => new GroupLayer(id, name, transform, opacity, visible, locked, ReadLayers(r, r.Array("layers"), "layers"), r.Bool("clips")),
+            "group" => new GroupLayer(id, name, transform, opacity, visible, locked, ReadLayers(r, r.Array("layers"), "layers"), r.Bool("clips"),
+                r.Has("folder") && r.Bool("folder")),
             "rectangle" => new RectangleLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r),
                 r.AnyLength("width"), r.AnyLength("height"), r.AnyLength("cornerRadius")),
             "ellipse" => new EllipseLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r), r.AnyLength("width"), r.AnyLength("height")),

@@ -194,4 +194,23 @@ public sealed class TemplateValidatorTests
         Assert.Throws<InvalidEditException>(() => _s.Document.Edit("Delete field", t => t.RemoveField(_s.Name.Id)));
         Assert.Throws<InvalidEditException>(() => _s.Document.Edit("Delete field", t => t.RemoveField(_s.Type.Id)));
     }
+
+    [Fact]
+    public void A_show_condition_needs_an_existing_layer_known_fields_and_only_one_per_layer()
+    {
+        var rare = Condition.Where(Clause.Is(_s.Rare.Id, new YesNoValue(true)));
+        var layer = _t.Background.Id;
+
+        Assert.Empty(Check(_t.Template.ShowWhen(layer, rare)));
+        Assert.NotEmpty(Check(_t.Template with { ShowConditions = [new ShowCondition(LayerId.New(), rare)] }));
+        Assert.NotEmpty(Check(_t.Template with { ShowConditions = [new ShowCondition(layer, rare), new ShowCondition(layer, rare)] }));
+        Assert.NotEmpty(Check(_t.Template.ShowWhen(layer, Condition.Where(Clause.IsEmpty(FieldId.New())))));
+    }
+
+    [Fact]
+    public void A_folder_cannot_be_a_clipping_mask()
+    {
+        Assert.Empty(CheckLayer(GroupLayer.Folder("Folder", Box())));
+        Assert.NotEmpty(CheckLayer(GroupLayer.Folder("Folder", Box()) with { Clips = true }));
+    }
 }

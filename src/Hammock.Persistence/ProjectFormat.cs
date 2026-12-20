@@ -9,7 +9,8 @@ namespace Hammock.Persistence;
 /// project.json        format version, name, sets in order, swatches in order (format 3), art folder and pattern (format 5)
 /// schema.json         fields in order
 /// cards/&lt;id&gt;.json     one file per card, with its own art link and placement (format 5)
-/// templates/&lt;id&gt;.json one file per template (format 2; text faces with weight and italic, format 4; bindings, format 6)
+/// templates/&lt;id&gt;.json one file per template (format 2; text faces with weight and italic, format 4; bindings, format 6;
+///                     show conditions and folders, format 7)
 /// .hammock/           working files (save journal, backups, card art shrunk for the screen); never part of a snapshot
 /// </code>
 /// Files are UTF-8 JSON, two-space indented, "\n" line endings, keys in a fixed order: saving the same project
@@ -18,7 +19,7 @@ namespace Hammock.Persistence;
 public static class ProjectFormat
 {
     /// <summary>The format this version of Hammock writes.</summary>
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 7;
 
     public const string ProjectFile = "project.json";
     public const string SchemaFile = "schema.json";
@@ -77,7 +78,7 @@ public static class ProjectFormat
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings()];
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings(), new AddShowConditions()];
 
     /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
     public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];

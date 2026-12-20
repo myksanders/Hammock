@@ -86,7 +86,7 @@ public sealed class Phase2ExitDemoTests : IDisposable
         design.SelectLayers([border]);
         Bind(design, BoundProperty.Fill, "DeckName");
         design.SelectLayers([gem]);
-        Bind(design, BoundProperty.Visible, "Keywords");
+        ShowOnlyWhenNotEmpty(design, gem, "Keywords");
 
         // 5. Variants: spells get a cool panel; specials have no cost.
         _dialogs.RulesEditor = rules =>
@@ -201,6 +201,13 @@ public sealed class Phase2ExitDemoTests : IDisposable
 
         Dispatcher.UIThread.RunJobs();
         return layer;
+    }
+
+    private static void ShowOnlyWhenNotEmpty(DesignViewModel design, LayerId layer, string field)
+    {
+        var id = design.Owner.Document.Current.Schema.FindByName(field)!.Id;
+        design.Owner.Session.Templates.ShowWhen(design.Session!.TemplateId, layer, Condition.Where(new Clause(id, Test.IsNotEmpty, [])));
+        Dispatcher.UIThread.RunJobs();
     }
 
     private void Bind(DesignViewModel design, BoundProperty property, string field)

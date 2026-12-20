@@ -1845,9 +1845,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Edit_MoveRule" xml:space="preserve">
     <value>Move rule</value>
   </data>
-  <data name="Data_Visible" xml:space="preserve">
-    <value>Show when</value>
-  </data>
   <data name="Data_Opacity" xml:space="preserve">
     <value>Opacity</value>
   </data>
@@ -2253,5 +2250,19 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Text_PickColour" xml:space="preserve">
     <value>Choose the text colour, or colour each card by one of its fields</value>
+  </data>
+  <data name="FieldUses_ShowCondition" xml:space="preserve">
+    <value>“{0}” in template “{1}” stops showing only on some cards, and shows on every card</value>
+    <comment>A layer whose 'Show only when' tests a field being deleted</comment>
+  </data>
+  <data name="FieldUses_ShowConditionNarrowed" xml:space="preserve">
+    <value>“{0}” in template “{1}” stops looking for it in “Show only when”, and keeps its other values</value>
+    <comment>A layer's 'Show only when … is one of' loses a deleted choice</comment>
+  </data>
+  <data name="Edit_ShowWhen" xml:space="preserve">
+    <value>Show only when</value>
+  </data>
+  <data name="Edit_ShowAlways" xml:space="preserve">
+    <value>Show on every card</value>
   </data>
 </root>

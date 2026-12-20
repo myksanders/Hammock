@@ -70,6 +70,8 @@ public static class EditLabels
     public const string ReleaseClippingMask = nameof(ReleaseClippingMask);
     public const string BindProperty = nameof(BindProperty);
     public const string UnbindProperty = nameof(UnbindProperty);
+    public const string ShowWhen = nameof(ShowWhen);
+    public const string ShowAlways = nameof(ShowAlways);
     public const string AddRule = nameof(AddRule);
     public const string EditRule = nameof(EditRule);
     public const string DeleteRule = nameof(DeleteRule);

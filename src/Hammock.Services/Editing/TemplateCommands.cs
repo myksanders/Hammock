@@ -100,6 +100,10 @@ public sealed class TemplateCommands(Document document)
     public void Bind(TemplateId id, LayerId layer, BoundProperty property, FieldId? field) =>
         Change(field is null ? EditLabels.UnbindProperty : EditLabels.BindProperty, id, x => x.Bind(layer, property, field));
 
+    /// <summary>Shows a layer only on cards that meet <paramref name="when"/>, or on every card when it is null.</summary>
+    public void ShowWhen(TemplateId id, LayerId layer, Condition? when) =>
+        Change(when is null ? EditLabels.ShowAlways : EditLabels.ShowWhen, id, x => x.ShowWhen(layer, when));
+
     /// <summary>Replaces the template's variant rules, as the rules editor does for each change: one undo step each.</summary>
     public void SetRules(string label, TemplateId id, ValueList<VariantRule> rules) =>
         Change(label, id, x => x with { Rules = rules });
