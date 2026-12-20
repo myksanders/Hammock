@@ -5,7 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
-using Hammock.App.Typesetting;
+using Hammock.App.Drawing;
 using Hammock.Evaluation;
 using Hammock.Rendering;
 using Hammock.Services.Design;
@@ -27,8 +27,8 @@ public sealed class CardCanvas : Control
     public static readonly StyledProperty<DisplayList?> DrawingProperty =
         AvaloniaProperty.Register<CardCanvas, DisplayList?>(nameof(Drawing));
 
-    public static readonly StyledProperty<CardText?> CardTextProperty =
-        AvaloniaProperty.Register<CardCanvas, CardText?>(nameof(CardText));
+    public static readonly StyledProperty<CardSources?> SourcesProperty =
+        AvaloniaProperty.Register<CardCanvas, CardSources?>(nameof(Sources));
 
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<CardCanvas, string?>(nameof(Label));
@@ -71,7 +71,7 @@ public sealed class CardCanvas : Control
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, CardTextProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -90,10 +90,10 @@ public sealed class CardCanvas : Control
     }
 
     /// <summary>The card's text, laid out ahead of drawing (text is set on the UI thread, drawn on the render thread).</summary>
-    public CardText? CardText
+    public CardSources? Sources
     {
-        get => GetValue(CardTextProperty);
-        set => SetValue(CardTextProperty, value);
+        get => GetValue(SourcesProperty);
+        set => SetValue(SourcesProperty, value);
     }
 
     /// <summary>The artboard's name, shown above it.</summary>
@@ -239,9 +239,9 @@ public sealed class CardCanvas : Control
         SKColor? paper = ArtboardFilled && Artboard is ISolidColorBrush solid
             ? new SKColor(solid.Color.R, solid.Color.G, solid.Color.B, solid.Color.A)
             : null;
-        context.Custom(new DrawCard(area, drawing, CardText ?? CardText.None, _zoom, _pan, paper));
+        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper));
         DrawGuides(context, drawing);
-        DrawTextMarkers(context);
+        DrawMarkers(context);
         if (Label is { } label)
         {
             var text = new FormattedText(label, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, LabelBrush ?? Brushes.Gray);
@@ -377,31 +377,25 @@ public sealed class CardCanvas : Control
         }
     }
 
-    // Frames whose font is missing get a caution outline; frames with words that don't fit get a plus at the
-    // bottom-right corner, as in Illustrator. Both stay the same size on screen, whatever the zoom.
-    private void DrawTextMarkers(DrawingContext context)
+    // Frames whose font is missing and pictures whose file is gone get a caution outline; frames with words that
+    // don't fit get a plus at the bottom-right corner, as in Illustrator. All stay the same size on screen, whatever
+    // the zoom.
+    private void DrawMarkers(DrawingContext context)
     {
         const double Size = 9;
-        foreach (var (frame, set) in (CardText ?? CardText.None).Frames)
+        var sources = Sources ?? CardSources.None;
+        var caution = new Pen(CautionBrush ?? Brushes.Orange, 1.5, new DashStyle([4, 2], 0));
+        foreach (var missing in sources.MissingPictures)
         {
-            var (w, h) = (frame.Text.Width.Points, frame.Text.Height.Points);
-            PointD[] corners = [new(0, 0), new(w, 0), new(w, h), new(0, h)];
-            var screen = corners.Select(c => ToScreen(frame.Placement.Apply(c))).ToArray();
+            Outline(context, caution, Corners(missing.Placement, missing.Picture.Width.Points, missing.Picture.Height.Points));
+        }
+
+        foreach (var (frame, set) in sources.Frames)
+        {
+            var screen = Corners(frame.Placement, frame.Text.Width.Points, frame.Text.Height.Points);
             if (set.FontMissing)
             {
-                var outline = new StreamGeometry();
-                using (var g = outline.Open())
-                {
-                    g.BeginFigure(screen[0], false);
-                    foreach (var p in screen.Skip(1))
-                    {
-                        g.LineTo(p);
-                    }
-
-                    g.EndFigure(true);
-                }
-
-                context.DrawGeometry(null, new Pen(CautionBrush ?? Brushes.Orange, 1.5, new DashStyle([4, 2], 0)), outline);
+                Outline(context, caution, screen);
             }
 
             if (set.Overset)
@@ -416,6 +410,30 @@ public sealed class CardCanvas : Control
                 context.DrawLine(plus, new Point(box.Center.X, box.Y + 2), new Point(box.Center.X, box.Bottom - 2));
             }
         }
+    }
+
+    /// <summary>A box's corners on screen, clockwise from its top-left, placed on the card by <paramref name="placement"/>.</summary>
+    private Point[] Corners(Affine placement, double w, double h)
+    {
+        PointD[] corners = [new(0, 0), new(w, 0), new(w, h), new(0, h)];
+        return [.. corners.Select(c => ToScreen(placement.Apply(c)))];
+    }
+
+    private static void Outline(DrawingContext context, Pen pen, Point[] corners)
+    {
+        var outline = new StreamGeometry();
+        using (var g = outline.Open())
+        {
+            g.BeginFigure(corners[0], false);
+            foreach (var p in corners.Skip(1))
+            {
+                g.LineTo(p);
+            }
+
+            g.EndFigure(true);
+        }
+
+        context.DrawGeometry(null, pen, outline);
     }
 
     private void Box(DrawingContext context, Pen pen, double x, double y, double w, double h)

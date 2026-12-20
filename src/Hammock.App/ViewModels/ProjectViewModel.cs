@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Hammock.App.Drawing;
 using Hammock.App.Resources;
 using Hammock.App.Typesetting;
+using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
@@ -26,6 +28,10 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         _dialogs = dialogs;
         _showError = showError;
         Typesetter = new Typesetter(session.Fonts);
+        var ui = SynchronizationContext.Current
+            ?? throw new InvalidOperationException("A project view model belongs to the UI thread.");
+        Pictures = new PictureCache(session.Assets.PathOf, ui);
+        _watcher = new AssetsWatcher(session.Path, ui, OnAssetsChanged);
         Grid = new CardGridViewModel(this);
         Detail = new CardDetailViewModel(this);
         RefreshSets();
@@ -35,13 +41,75 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Session.OwnFilesChanged += OnOwnFilesChanged;
     }
 
-    // A restored snapshot brought back fonts (or graphics): load them again.
-    private void OnOwnFilesChanged(object? sender, EventArgs e) => Typesetter.Reload();
+    private readonly AssetsWatcher _watcher;
+
+    // A restored snapshot brought back fonts or pictures: load them again.
+    private void OnOwnFilesChanged(object? sender, EventArgs e)
+    {
+        Typesetter.Reload();
+        Pictures.Clear();
+    }
+
+    // Pictures changed on disk (saved again from another app, say): read them afresh.
+    private void OnAssetsChanged(IReadOnlyCollection<string>? assets)
+    {
+        if (assets is null)
+        {
+            Pictures.Clear();
+            return;
+        }
+
+        foreach (var asset in assets)
+        {
+            Pictures.Forget(asset);
+        }
+    }
 
     public ProjectSession Session { get; }
 
     /// <summary>The project's fonts, and the engine that sets its text frames.</summary>
     public Typesetter Typesetter { get; }
+
+    /// <summary>The project's pictures, read in the background at the size the screen needs.</summary>
+    public PictureCache Pictures { get; }
+
+    /// <summary>
+    /// Lays out the text and finds the pictures <paramref name="drawing"/> needs. Pictures not read yet are started
+    /// and draw as placeholders until <see cref="PictureCache.Changed"/> says they are ready.
+    /// </summary>
+    public CardSources Prepare(DisplayList drawing)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        var pictures = new Dictionary<string, Rendering.SourceImage>(StringComparer.Ordinal);
+        var missing = new List<PlacedPicture>();
+        foreach (var placed in drawing.Pictures())
+        {
+            var picture = placed.Picture;
+            var asset = picture.Asset;
+            if (Pictures.Get(asset, PixelsFor(placed)) is { } image)
+            {
+                pictures.TryAdd(asset, image);
+            }
+            else if (Pictures.IsMissing(asset))
+            {
+                missing.Add(placed);
+            }
+        }
+
+        return new CardSources(Typesetter.Layout(drawing), pictures, missing);
+    }
+
+    /// <summary>
+    /// The pixels a picture needs on its longer side to look sharp on screen: its box at 600 per inch, which holds
+    /// up when the card is zoomed in on a high-density display.
+    /// </summary>
+    private static int PixelsFor(PlacedPicture placed)
+    {
+        const double ScreenPixelsPerInch = 600;
+        var scale = Math.Sqrt(Math.Abs(placed.Placement.Determinant));
+        var longer = Math.Max(placed.Picture.Width.Inches, placed.Picture.Height.Inches) * scale;
+        return (int)Math.Clamp(Math.Ceiling(longer * ScreenPixelsPerInch), 1, PictureCache.LargestSide);
+    }
 
     public Document Document => Session.Document;
 
@@ -69,6 +137,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     {
         Document.Changed -= OnChanged;
         Session.OwnFilesChanged -= OnOwnFilesChanged;
+        _watcher.Dispose();
         Design.Dispose();
         Typesetter.Dispose();
         return Session.DisposeAsync();

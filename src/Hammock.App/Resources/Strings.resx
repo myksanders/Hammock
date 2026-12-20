@@ -1543,4 +1543,56 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>graphics or fonts changed</value>
     <comment>Part of a snapshot's summary in History, after e.g. "templates".</comment>
   </data>
+  <data name="FileType_Graphics" xml:space="preserve">
+    <value>Pictures and drawings</value>
+    <comment>File type filter when placing graphics: PNG, JPEG, WebP, TIFF, PSD, SVG.</comment>
+  </data>
+  <data name="Design_PlaceTip" xml:space="preserve">
+    <value>Place a picture or SVG drawing on the card (Ctrl+Shift+P)</value>
+    <comment>Tooltip of the Place button.</comment>
+  </data>
+  <data name="Design_PlaceTitle" xml:space="preserve">
+    <value>Place graphics</value>
+    <comment>Title of the file dialog for placing pictures and SVG drawings.</comment>
+  </data>
+  <data name="Design_NotAGraphic" xml:space="preserve">
+    <value>"{0}" can't be placed: Hammock places PNG, JPEG, WebP, TIFF, PSD and SVG files.</value>
+    <comment>{0} is a file name.</comment>
+  </data>
+  <data name="Design_CannotReadGraphic" xml:space="preserve">
+    <value>"{0}" couldn't be read. It may be damaged, or saved in a form Hammock doesn't read.</value>
+    <comment>{0} is a file name.</comment>
+  </data>
+  <data name="Design_EmptyDrawing" xml:space="preserve">
+    <value>"{0}" has nothing Hammock can draw: its shapes may all be text, pictures or effects.</value>
+    <comment>{0} is a file name of an SVG drawing.</comment>
+  </data>
+  <data name="Design_LeftOut" xml:space="preserve">
+    <value>"{0}" is placed, but some of it couldn't come in: {1}.</value>
+    <comment>{0} is a file name; {1} lists the parts left out, joined by List_Separator.</comment>
+  </data>
+  <data name="Design_LeftOut_Text" xml:space="preserve">
+    <value>text (convert it to outlines before saving)</value>
+    <comment>Part of an SVG drawing that can't be placed.</comment>
+  </data>
+  <data name="Design_LeftOut_Picture" xml:space="preserve">
+    <value>pictures inside the drawing</value>
+    <comment>Part of an SVG drawing that can't be placed.</comment>
+  </data>
+  <data name="Design_LeftOut_Mask" xml:space="preserve">
+    <value>opacity masks</value>
+    <comment>Part of an SVG drawing that can't be placed.</comment>
+  </data>
+  <data name="Design_LeftOut_Effect" xml:space="preserve">
+    <value>effects such as blurs and shadows</value>
+    <comment>Part of an SVG drawing that can't be placed.</comment>
+  </data>
+  <data name="Design_LeftOut_Pattern" xml:space="preserve">
+    <value>pattern fills</value>
+    <comment>Part of an SVG drawing that can't be placed.</comment>
+  </data>
+  <data name="Edit_PlaceGraphic" xml:space="preserve">
+    <value>Place graphic</value>
+    <comment>Undo label: a picture or drawing placed on the card.</comment>
+  </data>
 </root>

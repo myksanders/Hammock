@@ -160,13 +160,17 @@
                     ToolTip.Tip="{x:Static res:Strings.Tool_Text}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Text}" />
             </Button>
+            <Button Classes="tool" Padding="7" Command="{Binding PlaceCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.Design_PlaceTip}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.Place}" />
+            </Button>
             <Border Height="1" Margin="2,6" Background="{StaticResource Hammock.LineSoft}" />
             <Button Classes="tool" Padding="7" Click="OnZoomFit" ToolTip.Tip="{x:Static res:Strings.Tool_ZoomFit}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.ZoomFit}" />
             </Button>
           </StackPanel>
         </Border>
-        <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" CardText="{Binding CardText}" Label="{Binding TemplateLabel}"
+        <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" Sources="{Binding Sources}" Label="{Binding TemplateLabel}"
                       Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
                       AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
                       ProblemBrush="{StaticResource Hammock.Problem}" CautionBrush="{StaticResource Hammock.Caution}"

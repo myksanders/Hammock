@@ -1,6 +1,4 @@
 using Hammock.Evaluation;
-using Hammock.Model;
-using Hammock.Rendering;
 using Hammock.Services.Projects;
 using Hammock.Text;
 
@@ -41,10 +39,10 @@ internal sealed class Typesetter : IDisposable
     }
 
     /// <summary>Lays out every text frame <paramref name="drawing"/> will draw.</summary>
-    public CardText Prepare(DisplayList drawing)
+    public IReadOnlyList<SetFrame> Layout(DisplayList drawing)
     {
         ArgumentNullException.ThrowIfNull(drawing);
-        return new CardText([.. drawing.Texts().Select(t => new SetFrame(t, Engine.Layout(t.Text)))]);
+        return [.. drawing.Texts().Select(t => new SetFrame(t, Engine.Layout(t.Text)))];
     }
 
     public void Dispose() => Engine.Fonts.Dispose();
@@ -52,32 +50,3 @@ internal sealed class Typesetter : IDisposable
 
 /// <summary>A text frame on the card and how it was set.</summary>
 public sealed record SetFrame(PlacedText Frame, LaidOutText Set);
-
-/// <summary>
-/// A card's text, laid out ahead of drawing: the renderer's source of text outlines (pictures come in steps 6 and 7),
-/// and what the canvas marks as overset or set in a missing font.
-/// </summary>
-public sealed class CardText : IRenderSources
-{
-    private readonly Dictionary<TextOp, LaidOutText> _byFrame = [];
-
-    public CardText(IReadOnlyList<SetFrame> frames)
-    {
-        Frames = frames;
-        foreach (var f in frames)
-        {
-            _byFrame.TryAdd(f.Frame.Text, f.Set);
-        }
-    }
-
-    public static CardText None { get; } = new([]);
-
-    public IReadOnlyList<SetFrame> Frames { get; }
-
-    // By content, not identity: a frame equal to one laid out here looks the same, whichever list it came from.
-    public LaidOutText? Text(TextOp text) => _byFrame.GetValueOrDefault(text);
-
-    public SourceImage? Asset(string asset) => null;
-
-    public SourceImage? Art(CardId card) => null;
-}

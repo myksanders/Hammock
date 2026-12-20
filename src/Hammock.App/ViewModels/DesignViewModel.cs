@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Hammock.App.Drawing;
 using Hammock.App.Resources;
 using Hammock.App.Typesetting;
 using Hammock.Evaluation;
@@ -8,9 +9,12 @@ using Hammock.Model;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
 using Hammock.Model.Templates;
+using Hammock.Imaging;
 using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Editing;
+using Hammock.Services.Graphics.Svg;
+using Hammock.Services.Projects;
 
 namespace Hammock.App.ViewModels;
 
@@ -66,6 +70,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Swatches = new SwatchesViewModel(this, dialogs);
         Text = new TextViewModel(this, dialogs);
         _project.Typesetter.Changed += OnFontsChanged;
+        _project.Pictures.Changed += OnPicturesChanged;
         Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup, Strings.Layer_Text);
         Refresh();
     }
@@ -122,9 +127,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private DisplayList? _drawing;
 
-    /// <summary>The preview card's text, laid out: what the canvas draws text frames with.</summary>
+    /// <summary>The preview card's text, laid out, and its pictures: what the canvas draws the card with.</summary>
     [ObservableProperty]
-    private CardText _cardText = CardText.None;
+    private CardSources _sources = CardSources.None;
 
     [ObservableProperty]
     private string? _templateLabel;
@@ -361,15 +366,15 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
         {
             Drawing = null;
-            CardText = CardText.None;
+            Sources = CardSources.None;
             return;
         }
 
         var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
         var drawing = CardEvaluator.Evaluate(Current, template, card, v => Wording.Of(v));
 
-        // Text first, so the canvas never draws the new card with the old card's text.
-        CardText = _project.Typesetter.Prepare(drawing);
+        // Text and pictures first, so the canvas never draws the new card with the old card's.
+        Sources = _project.Prepare(drawing);
         Drawing = drawing;
     }
 
@@ -379,7 +384,13 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Text.FontsChanged();
     }
 
-    public void Dispose() => _project.Typesetter.Changed -= OnFontsChanged;
+    private void OnPicturesChanged(object? sender, EventArgs e) => RefreshDrawing();
+
+    public void Dispose()
+    {
+        _project.Typesetter.Changed -= OnFontsChanged;
+        _project.Pictures.Changed -= OnPicturesChanged;
+    }
 
     private void SyncSelection()
     {
@@ -582,6 +593,102 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>Enter: ends the path the pen is drawing.</summary>
     public void FinishPen() => Session?.FinishPen();
+
+    // --- Placing graphics ---
+
+    /// <summary>
+    /// Ctrl+Shift+P: asks for pictures and SVG drawings and places each on the card. Pictures are copied into the
+    /// project and placed at their own size; drawings become editable layers.
+    /// </summary>
+    [RelayCommand]
+    private async Task PlaceAsync()
+    {
+        if (Session is null)
+        {
+            return;
+        }
+
+        foreach (var file in await _dialogs.PickGraphicFilesAsync(Strings.Design_PlaceTitle))
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            if (string.Equals(Path.GetExtension(file), ".svg", StringComparison.OrdinalIgnoreCase))
+            {
+                await PlaceDrawingAsync(file, name);
+            }
+            else if (ProjectAssets.IsAssetFile(file))
+            {
+                await PlacePictureAsync(file, name);
+            }
+            else
+            {
+                _project.ShowError(Wording.Format(Strings.Design_NotAGraphic, Path.GetFileName(file)));
+            }
+        }
+    }
+
+    private async Task PlacePictureAsync(string file, string name)
+    {
+        var assets = _project.Session.Assets;
+        (string Asset, PictureInfo Info)? placed;
+        try
+        {
+            // Read first, so a damaged file is never copied in.
+            placed = await Task.Run(() =>
+            {
+                var info = PictureFiles.Inspect(file);
+                return (assets.Add(file)!, info);
+            });
+        }
+        catch (Exception e) when (e is UnreadablePictureException or IOException or UnauthorizedAccessException)
+        {
+            _project.ShowError(Wording.Format(Strings.Design_CannotReadGraphic, Path.GetFileName(file)));
+            return;
+        }
+
+        var (asset, info) = placed.Value;
+        Do(s => s.PlacePicture(asset, name, info.Width, info.Height));
+    }
+
+    private async Task PlaceDrawingAsync(string file, string name)
+    {
+        SvgImportResult drawing;
+        try
+        {
+            drawing = await Task.Run(() =>
+            {
+                using var stream = File.OpenRead(file);
+                return SvgImport.Read(stream, name, Names);
+            });
+        }
+        catch (Exception e) when (e is SvgImportException or IOException or UnauthorizedAccessException)
+        {
+            _project.ShowError(Wording.Format(Strings.Design_CannotReadGraphic, Path.GetFileName(file)));
+            return;
+        }
+
+        if (drawing.Group.Layers.Count == 0)
+        {
+            _project.ShowError(Wording.Format(Strings.Design_EmptyDrawing, Path.GetFileName(file)));
+            return;
+        }
+
+        Do(s => s.PlaceDrawing(drawing.Group, drawing.Width, drawing.Height));
+        if (drawing.LeftOut.Count > 0)
+        {
+            var parts = drawing.LeftOut.Keys.Order().Select(LeftOutText);
+            _project.ShowError(Wording.Format(Strings.Design_LeftOut, Path.GetFileName(file), string.Join(Strings.List_Separator, parts)));
+        }
+    }
+
+    private static string LeftOutText(SvgLeftOut part) => part switch
+    {
+        SvgLeftOut.Text => Strings.Design_LeftOut_Text,
+        SvgLeftOut.Picture => Strings.Design_LeftOut_Picture,
+        SvgLeftOut.Mask => Strings.Design_LeftOut_Mask,
+        SvgLeftOut.Effect => Strings.Design_LeftOut_Effect,
+        SvgLeftOut.Pattern => Strings.Design_LeftOut_Pattern,
+        _ => part.ToString(),
+    };
 
     [RelayCommand]
     private void MakeClippingMask() => Refusable(s => s.MakeClippingMask(), Strings.Design_CannotClip);
