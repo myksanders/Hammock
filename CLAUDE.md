@@ -18,7 +18,8 @@ making design decisions.
   for the App. `tests/Hammock.Architecture.Tests` enforces the direction.
 - `tests/` — one test project per production project that has code worth testing, plus architecture tests.
 - `spikes/` — Phase 0 experiments. Reference only: production code never references them.
-- `docs/` — vision, architecture, roadmap, ADRs, phase plans (`docs/plans/`).
+- `docs/` — vision, architecture, roadmap, ADRs, phase plans (`docs/plans/`), and the user guide
+  (`docs/guide/`): when a change alters what the lead sees or does, update the guide in the same branch.
 
 ## Building and testing
 ```bash

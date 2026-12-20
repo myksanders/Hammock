@@ -3,7 +3,8 @@
 **Hammock** is a desktop app for designing, laying out, managing and printing whole sets of cards
 for tabletop card games — any game, at Magic-scale depth.
 
-> **Status:** planning. No application code yet. See the [roadmap](docs/roadmap.md).
+> **Status:** in development. Version 0.5.0 covers card data, templates, pictures, card art, data-driven
+> looks, the set gallery and PNG export. See the [user guide](docs/guide/README.md) and the [roadmap](docs/roadmap.md).
 
 ## What it will do
 
@@ -21,6 +22,7 @@ Windows first, then macOS. Free, supported by donations.
 
 | Document | What's in it |
 |---|---|
+| [User guide](docs/guide/README.md) | Installing, updating and using Hammock |
 | [Vision](docs/vision.md) | What Hammock is, who it's for, features, glossary |
 | [Architecture](docs/architecture.md) | Tech stack, system design, file format, engineering practice |
 | [Roadmap](docs/roadmap.md) | Phases and the exit criteria for each |
