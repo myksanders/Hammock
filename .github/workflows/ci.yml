@@ -92,6 +92,92 @@ jobs:
           name: Hammock-windows
           path: publish/Hammock/
 
+  # The same packages a release gets (release.yml, ADR 0024), made on every system so a broken package shows up
+  # here and not on release day. On Windows the installer is also run, and the installed Hammock must start.
+  packages:
+    name: Installer and update packages (${{ matrix.name }})
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            rid: win-x64
+            channel: win
+            exe: Hammock.exe
+          - name: macOS
+            os: macos-latest
+            rid: osx-arm64
+            channel: osx
+            exe: Hammock
+          - name: Linux
+            os: ubuntu-latest
+            rid: linux-x64
+            channel: linux
+            exe: Hammock
+    runs-on: ${{ matrix.os }}
+    env:
+      # Keep in step with Velopack in Directory.Packages.props (and release.yml).
+      VPK_VERSION: "1.2.161"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build the ready-to-run app
+        shell: bash
+        run: |
+          dotnet publish src/Hammock.App --configuration Release --runtime ${{ matrix.rid }} --self-contained \
+            --output publish/Hammock -p:Version=0.0.0-ci.${{ github.run_number }}
+
+      - name: Install Velopack's packaging tool
+        shell: bash
+        run: |
+          dotnet tool install --global vpk --version "$VPK_VERSION"
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools; fi
+
+      - name: Make the installer and update packages
+        shell: bash
+        run: |
+          vpk -x pack --packId Hammock --packVersion 0.0.0-ci.${{ github.run_number }} --packDir publish/Hammock \
+            --mainExe ${{ matrix.exe }} --packTitle Hammock --packAuthors Hammock --channel ${{ matrix.channel }} \
+            --runtime ${{ matrix.rid }} --outputDir Releases
+          ls -la Releases
+
+      # Installs as a person would (without the installer's window), then checks the installed copy starts and
+      # keeps running. It is the installed copy that can update itself.
+      - name: Install and start Hammock (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Start-Process -FilePath Releases/Hammock-win-Setup.exe -ArgumentList '--silent' -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { Write-Host "The installer failed with exit code $($setup.ExitCode)."; exit 1 }
+          $exe = Join-Path $env:LOCALAPPDATA 'Hammock/current/Hammock.exe'
+          if (-not (Test-Path $exe)) { Write-Host "The installer didn't put Hammock in $exe."; exit 1 }
+          Get-Process -Name Hammock -ErrorAction SilentlyContinue | Stop-Process
+          $app = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 20
+          $log = Join-Path $env:APPDATA 'Hammock/crash.log'
+          if ($app.HasExited) {
+            Write-Host "The installed Hammock quit with exit code $($app.ExitCode)."
+            if (Test-Path $log) { Get-Content $log }
+            exit 1
+          }
+          Stop-Process -Id $app.Id
+          if (Test-Path $log) { Get-Content $log; exit 1 }
+          Write-Host 'The installed Hammock started and kept running.'
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hammock-installer-${{ matrix.name }}
+          path: |
+            Releases/*Setup*
+            Releases/*.AppImage
+
   document-model-spike:
     name: Document model spike (1,000 cards, 10,000 edits, undo all)
     runs-on: ubuntu-latest

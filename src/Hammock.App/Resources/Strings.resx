@@ -1762,4 +1762,69 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>The restored snapshot links art that can't be found for {0}: {1}. Choose the art folder again in Project → Card art.</value>
     <comment>{0} is a number of cards, {1} is a list of file names.</comment>
   </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>_Help</value>
+  </data>
+  <data name="Menu_CheckForUpdates" xml:space="preserve">
+    <value>Check for Updates…</value>
+    <comment>Help menu</comment>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Hammock {0} is available. You have {1}.</value>
+    <comment>{0} the new version, {1} the running one</comment>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Update and Restart</value>
+    <comment>Button: downloads the new version, saves the project and restarts into it</comment>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Later</value>
+    <comment>Button: hides the update message until the next start</comment>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Downloading Hammock {0}…</value>
+    <comment>{0} the new version</comment>
+  </data>
+  <data name="Update_Restarting" xml:space="preserve">
+    <value>Saving your work and restarting into Hammock {0}…</value>
+    <comment>{0} the new version</comment>
+  </data>
+  <data name="Update_Ready" xml:space="preserve">
+    <value>Hammock {0} is downloaded. Restart to finish updating; otherwise it installs the next time Hammock starts.</value>
+    <comment>{0} the new version</comment>
+  </data>
+  <data name="Update_Restart" xml:space="preserve">
+    <value>Restart Now</value>
+    <comment>Button: installs the downloaded update</comment>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>You have the newest Hammock ({0}).</value>
+    <comment>{0} the running version</comment>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>Hammock couldn't check for updates. Check the internet connection and try again from Help → Check for Updates. {0}</value>
+    <comment>{0} the system's explanation, may be empty</comment>
+  </data>
+  <data name="Update_DownloadFailed" xml:space="preserve">
+    <value>The update didn't download. Check the internet connection and try again. {0}</value>
+    <comment>{0} the system's explanation, may be empty</comment>
+  </data>
+  <data name="Update_Unavailable" xml:space="preserve">
+    <value>This copy of Hammock can't update itself because it wasn't installed from a release. To get updates in the app, install Hammock once with the Setup file from the releases page on GitHub.</value>
+  </data>
+  <data name="Update_SaveFailed" xml:space="preserve">
+    <value>Hammock didn't restart because the project couldn't be saved. Your changes are still open; fix the problem above, then choose Restart Now.</value>
+  </data>
+  <data name="Prefs_UpdatesHeading" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Prefs_CheckForUpdates" xml:space="preserve">
+    <value>Check for updates when Hammock starts</value>
+  </data>
+  <data name="Prefs_UpdatesHint" xml:space="preserve">
+    <value>Hammock asks GitHub, where its releases are published, whether there is a newer version. Nothing is downloaded until you choose Update and Restart.</value>
+  </data>
 </root>

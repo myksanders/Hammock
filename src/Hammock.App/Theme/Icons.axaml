@@ -110,6 +110,8 @@
   <StreamGeometry x:Key="Icon.Unlink">M17 22v-2 M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464 M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463 M20 17h2 M2 7h2 M7 2v2</StreamGeometry>
   <!-- lock-open -->
   <StreamGeometry x:Key="Icon.Unlocked">M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6 M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M8 11v-5a4 4 0 0 1 8 0</StreamGeometry>
+  <!-- cloud-download -->
+  <StreamGeometry x:Key="Icon.Update">M19 18a3.5 3.5 0 0 0 0 -7h-1a5 4.5 0 0 0 -11 -2a4.6 4.4 0 0 0 -2.1 8.4 M12 13l0 9 M9 19l3 3l3 -3</StreamGeometry>
   <!-- eye -->
   <StreamGeometry x:Key="Icon.Visible">M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6</StreamGeometry>
   <!-- zoom-scan -->

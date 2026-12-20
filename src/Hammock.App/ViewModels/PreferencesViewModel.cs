@@ -42,7 +42,13 @@ internal sealed partial class PreferencesViewModel : ObservableObject
     [ObservableProperty]
     private IBrush? _chip;
 
+    /// <summary>Whether Hammock looks for a newer version when it starts.</summary>
+    [ObservableProperty]
+    private bool _checkForUpdates;
+
     partial void OnArtboardStyleChanged(int value) => Apply();
+
+    partial void OnCheckForUpdatesChanged(bool value) => Apply();
 
     partial void OnColourChoiceChanged(int value) => Apply();
 
@@ -75,7 +81,8 @@ internal sealed partial class PreferencesViewModel : ObservableObject
 
         _store.Set(new UserPreferences(
             (Hammock.Services.Preferences.ArtboardStyle)ArtboardStyle,
-            IsCustomColour && UserPreferences.IsColour(CustomColour) ? CustomColour : null));
+            IsCustomColour && UserPreferences.IsColour(CustomColour) ? CustomColour : null,
+            CheckForUpdates));
         Refresh();
     }
 
@@ -87,6 +94,7 @@ internal sealed partial class PreferencesViewModel : ObservableObject
             var current = _store.Current;
             ArtboardStyle = (int)current.Artboard;
             ColourChoice = current.ArtboardColour is null ? 0 : 1;
+            CheckForUpdates = current.CheckForUpdates;
             if (current.ArtboardColour is { } colour)
             {
                 CustomColour = colour;

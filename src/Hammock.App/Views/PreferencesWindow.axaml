@@ -19,6 +19,10 @@
       </DockPanel>
     </Grid>
     <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_ArtboardHint}" />
+    <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,4" />
+    <TextBlock Text="{x:Static res:Strings.Prefs_UpdatesHeading}" FontWeight="SemiBold" />
+    <CheckBox x:Name="CheckForUpdatesBox" IsChecked="{Binding CheckForUpdates}" Content="{x:Static res:Strings.Prefs_CheckForUpdates}" />
+    <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_UpdatesHint}" />
     <Button x:Name="CloseButton" HorizontalAlignment="Right" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" IsDefault="True" />
   </StackPanel>
 </Window>

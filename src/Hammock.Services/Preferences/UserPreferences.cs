@@ -22,7 +22,8 @@ public enum ArtboardStyle
 /// <param name="ArtboardColour">
 /// The artboard's colour as <c>#RRGGBB</c> (its outline, or its fill when filled); null for the theme's accent.
 /// </param>
-public sealed record UserPreferences(ArtboardStyle Artboard = ArtboardStyle.Outline, string? ArtboardColour = null)
+/// <param name="CheckForUpdates">Whether Hammock looks for a newer version each time it starts (ADR 0024).</param>
+public sealed record UserPreferences(ArtboardStyle Artboard = ArtboardStyle.Outline, string? ArtboardColour = null, bool CheckForUpdates = true)
 {
     public static UserPreferences Default { get; } = new();
 

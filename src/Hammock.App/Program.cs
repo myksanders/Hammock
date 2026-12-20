@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Threading;
+using Hammock.Services.Updates;
 
 namespace Hammock.App;
 
@@ -13,6 +14,10 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject);
         try
         {
+            // First of all: when the installer or an update started Hammock only to do its part (shortcuts,
+            // clean-up, applying an update), this does it and may quit before any window opens (ADR 0024).
+            VelopackUpdater.RunInstallerHooks(args);
+
             var builder = BuildAvaloniaApp();
             builder.AfterSetup(_ => Dispatcher.UIThread.UnhandledException += (_, e) => CrashLog.Write(e.Exception));
             return builder.StartWithClassicDesktopLifetime(args);

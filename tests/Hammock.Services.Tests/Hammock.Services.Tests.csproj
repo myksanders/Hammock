@@ -9,5 +9,6 @@
     <Compile Include="../Hammock.Model.Tests/Editing/Sample.cs" Link="Shared/Sample.cs" />
     <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />
     <Compile Include="../Shared/UiThread.cs" Link="Shared/UiThread.cs" />
+    <Compile Include="../Shared/FakeUpdater.cs" Link="Shared/FakeUpdater.cs" />
   </ItemGroup>
 </Project>

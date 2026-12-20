@@ -17,6 +17,7 @@
 | Image import | **SkiaSharp** (PNG, JPEG, WebP), **LibTiff.NET** (TIFF), own readers for Photoshop's flattened picture and SVG (ADR 0022) | MIT / BSD | SVG imports as editable vectors. Magick.NET was rejected: its native library bundles LGPL code. |
 | Versioning | **LibGit2Sharp** (embedded libgit2) | MIT wrapper; libgit2 is GPLv2 with a linking exception, shipped unmodified (ADR 0004 amendment, ADR 0015) | Git without needing git installed or understood. |
 | Look: fonts and icons | **IBM Plex Mono**, **Chakra Petch**; **Tabler Icons** (ADR 0016) | SIL OFL 1.1 / MIT | Open fonts built into the app, so it looks the same everywhere; one consistent outline icon set. |
+| Installing and updating | **Velopack** (ADR 0024) | MIT | One-click updates from GitHub releases on Windows, macOS and Linux; installers and delta packages. |
 | Google Sheets (later) | Google.Apis.Sheets.v4 | Apache-2.0 | Official client. |
 | Testing | xUnit + Verify (snapshot tests) + golden-image tests | MIT | See §10. |
 

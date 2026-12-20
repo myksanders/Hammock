@@ -49,7 +49,8 @@ Set `AVALONIA_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` where
   check or try.
 - After merging a milestone, Claude drafts release notes in plain language (what's new, what to try) and the
   lead publishes the GitHub release (`v0.N.0`, decision L) with them: Claude's sessions may not create
-  releases. Publishing starts `.github/workflows/release.yml`, which attaches the Windows zip.
+  releases. Publishing starts `.github/workflows/release.yml`, which attaches the installers and update
+  packages for every system; installed copies update themselves from them (ADR 0024).
 - The lead does not review code: tests, analyzers and the architecture tests are the review. Claude works
   on until a decision is genuinely the lead's (product behaviour, look and feel, priorities, anything
   hard to reverse), and asks then.

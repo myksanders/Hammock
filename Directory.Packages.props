@@ -18,6 +18,9 @@
     <!-- Snapshots: embedded git. The wrapper is MIT; libgit2 is GPLv2 with a linking exception, shipped
          unmodified (ADR 0004 amendment, ADR 0015). -->
     <PackageVersion Include="LibGit2Sharp" Version="0.32.0" />
+    <!-- In-app updates: finds, downloads and installs new releases (MIT, ADR 0024). Keep the vpk tool in the
+         workflows (.github/workflows) at the same version. -->
+    <PackageVersion Include="Velopack" Version="1.2.161" />
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.HarfBuzz" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />

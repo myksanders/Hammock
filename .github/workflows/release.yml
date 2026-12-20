@@ -1,7 +1,9 @@
 name: Release
 
-# When a release is published on GitHub (one per merged milestone, decision L of the Phase 2 plan), build
-# the ready-to-run Windows package from the release's tag, check it starts, and attach it to the release.
+# When a release is published on GitHub (one per merged milestone, decision L of the Phase 2 plan), build Hammock
+# for each system from the release's tag and attach its installer and update packages to the release (ADR 0024).
+# Installed copies of Hammock find their updates in these packages: each system has its own channel (win, osx,
+# linux), so the three jobs add different files to the same release.
 on:
   release:
     types: [published]
@@ -13,11 +15,32 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
   TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
+  # Keep in step with Velopack in Directory.Packages.props.
+  VPK_VERSION: "1.2.161"
 
 jobs:
-  windows:
-    name: Windows package for ${{ github.event.release.tag_name }}
-    runs-on: windows-latest
+  package:
+    name: ${{ matrix.name }} package for ${{ github.event.release.tag_name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            rid: win-x64
+            channel: win
+            exe: Hammock.exe
+          - name: macOS
+            os: macos-latest
+            rid: osx-arm64
+            channel: osx
+            exe: Hammock
+          - name: Linux
+            os: ubuntu-latest
+            rid: linux-x64
+            channel: linux
+            exe: Hammock
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -25,18 +48,24 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Fetch large fonts
+        shell: bash
+        run: spikes/assets/fonts/fetch-fonts.sh
+
       - name: Build and test
         run: |
           dotnet build Hammock.slnx --configuration Release
           dotnet test --solution Hammock.slnx --configuration Release --no-build
 
-      - name: Build the ready-to-run package
-        shell: pwsh
+      - name: Build the ready-to-run app
+        shell: bash
         run: |
-          $version = '${{ github.event.release.tag_name }}'.TrimStart('v')
-          dotnet publish src/Hammock.App --configuration Release --runtime win-x64 --self-contained --output publish/Hammock -p:Version=$version
+          version='${{ github.event.release.tag_name }}'
+          dotnet publish src/Hammock.App --configuration Release --runtime ${{ matrix.rid }} --self-contained \
+            --output publish/Hammock -p:Version="${version#v}"
 
-      - name: Check the package starts
+      - name: Check the app starts (Windows)
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $app = Start-Process -FilePath publish/Hammock/Hammock.exe -PassThru
@@ -49,11 +78,41 @@ jobs:
           }
           Stop-Process -Id $app.Id
 
-      - name: Attach the zip to the release
-        shell: pwsh
+      - name: Install Velopack's packaging tool
+        shell: bash
+        run: |
+          dotnet tool install --global vpk --version "$VPK_VERSION"
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools; fi
+
+      # The previous release's package lets vpk make a small "delta" update from it. The first release with
+      # packages has none to fetch, which is fine.
+      - name: Fetch the previous release's package
+        shell: bash
+        run: |
+          vpk -x download github --repoUrl '${{ github.server_url }}/${{ github.repository }}' --channel ${{ matrix.channel }} \
+            --token '${{ github.token }}' --outputDir Releases || echo "No earlier package for ${{ matrix.channel }}; this release has full packages only."
+          mkdir -p Releases
+          ls Releases > previous-files.txt
+
+      - name: Make the installer and update packages
+        shell: bash
+        run: |
+          version='${{ github.event.release.tag_name }}'
+          vpk -x pack --packId Hammock --packVersion "${version#v}" --packDir publish/Hammock --mainExe ${{ matrix.exe }} \
+            --packTitle Hammock --packAuthors Hammock --channel ${{ matrix.channel }} --runtime ${{ matrix.rid }} --outputDir Releases
+          ls -la Releases
+
+      # Everything vpk made: the installer (Setup), the portable copy, the update packages and the feed
+      # (releases.<channel>.json) that installed copies read. The previous release's package stays where it is.
+      - name: Attach the packages to the release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $zip = "Hammock-${{ github.event.release.tag_name }}-windows.zip"
-          Compress-Archive -Path publish/Hammock -DestinationPath $zip
-          gh release upload '${{ github.event.release.tag_name }}' $zip --repo '${{ github.repository }}' --clobber
+          files=()
+          for f in Releases/*; do
+            name=$(basename "$f")
+            if [[ "$name" == *.nupkg ]] && grep -qxF "$name" previous-files.txt; then continue; fi
+            files+=("$f")
+          done
+          gh release upload '${{ github.event.release.tag_name }}' "${files[@]}" --repo '${{ github.repository }}' --clobber
