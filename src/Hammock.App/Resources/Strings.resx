@@ -1206,4 +1206,156 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Clipping group</value>
     <comment>Default name of a group made by Make clipping mask.</comment>
   </data>
+  <data name="Design_CannotClip" xml:space="preserve">
+    <value>Select a shape on top of what it should clip. The topmost selected layer becomes the mask.</value>
+  </data>
+  <data name="Paint_None" xml:space="preserve">
+    <value>None</value>
+    <comment>Fill kind.</comment>
+  </data>
+  <data name="Paint_Colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Fill kind.</comment>
+  </data>
+  <data name="Paint_Linear" xml:space="preserve">
+    <value>Linear gradient</value>
+    <comment>Fill kind.</comment>
+  </data>
+  <data name="Paint_Radial" xml:space="preserve">
+    <value>Radial gradient</value>
+    <comment>Fill kind.</comment>
+  </data>
+  <data name="Join_Miter" xml:space="preserve">
+    <value>Sharp corners</value>
+    <comment>Outline corner style (miter join).</comment>
+  </data>
+  <data name="Join_Round" xml:space="preserve">
+    <value>Round corners</value>
+    <comment>Outline corner style.</comment>
+  </data>
+  <data name="Join_Bevel" xml:space="preserve">
+    <value>Bevelled corners</value>
+    <comment>Outline corner style.</comment>
+  </data>
+  <data name="Cap_Butt" xml:space="preserve">
+    <value>Flat ends</value>
+    <comment>Outline end style (butt cap).</comment>
+  </data>
+  <data name="Cap_Round" xml:space="preserve">
+    <value>Round ends</value>
+    <comment>Outline end style.</comment>
+  </data>
+  <data name="Cap_Square" xml:space="preserve">
+    <value>Square ends</value>
+    <comment>Outline end style (projecting).</comment>
+  </data>
+  <data name="Appearance_Title" xml:space="preserve">
+    <value>Fill and outline</value>
+    <comment>Panel title. Shown in capitals.</comment>
+  </data>
+  <data name="Appearance_Fill" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="Appearance_Outline" xml:space="preserve">
+    <value>Outline</value>
+  </data>
+  <data name="Appearance_Colour" xml:space="preserve">
+    <value>Colour</value>
+  </data>
+  <data name="Appearance_ColourHint" xml:space="preserve">
+    <value>#RRGGBB, C M Y K in %, or a swatch name</value>
+    <comment>Placeholder in colour boxes.</comment>
+  </data>
+  <data name="Appearance_Angle" xml:space="preserve">
+    <value>Angle</value>
+  </data>
+  <data name="Appearance_Stops" xml:space="preserve">
+    <value>Colour stops</value>
+  </data>
+  <data name="Appearance_AddStop" xml:space="preserve">
+    <value>Add a colour stop</value>
+  </data>
+  <data name="Appearance_RemoveStop" xml:space="preserve">
+    <value>Remove this stop</value>
+  </data>
+  <data name="Appearance_Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Appearance_Dashes" xml:space="preserve">
+    <value>Dashes</value>
+  </data>
+  <data name="Appearance_DashesHint" xml:space="preserve">
+    <value>e.g. 3 2 (dash, gap in pt)</value>
+    <comment>Placeholder for the dash pattern box.</comment>
+  </data>
+  <data name="Appearance_Corners" xml:space="preserve">
+    <value>Corners</value>
+    <comment>Rounded rectangle corner radius.</comment>
+  </data>
+  <data name="Appearance_NoShapes" xml:space="preserve">
+    <value>Select a shape to change its fill and outline.</value>
+  </data>
+  <data name="Swatches_Title" xml:space="preserve">
+    <value>Swatches</value>
+    <comment>Panel title. Shown in capitals.</comment>
+  </data>
+  <data name="Swatches_New" xml:space="preserve">
+    <value>New swatch from the selected colour</value>
+  </data>
+  <data name="Swatches_ToFill" xml:space="preserve">
+    <value>Fill</value>
+    <comment>Toggle: clicking a swatch colours fills.</comment>
+  </data>
+  <data name="Swatches_ToOutline" xml:space="preserve">
+    <value>Outline</value>
+    <comment>Toggle: clicking a swatch colours outlines.</comment>
+  </data>
+  <data name="Swatches_Empty" xml:space="preserve">
+    <value>No swatches yet. Select a shape and press + to keep its colour as a swatch.</value>
+  </data>
+  <data name="Swatches_Apply" xml:space="preserve">
+    <value>Use this colour</value>
+  </data>
+  <data name="Swatch_NewTitle" xml:space="preserve">
+    <value>New swatch</value>
+  </data>
+  <data name="Swatch_RenameTitle" xml:space="preserve">
+    <value>Rename swatch</value>
+  </data>
+  <data name="Swatch_Name" xml:space="preserve">
+    <value>Swatch name</value>
+  </data>
+  <data name="Swatch_DefaultName" xml:space="preserve">
+    <value>Swatch</value>
+  </data>
+  <data name="Swatch_ColourTitle" xml:space="preserve">
+    <value>Swatch colour</value>
+  </data>
+  <data name="Swatch_ColourLabel" xml:space="preserve">
+    <value>Colour (#RRGGBB, or C M Y K in %)</value>
+  </data>
+  <data name="Swatch_ColourInvalid" xml:space="preserve">
+    <value>Type #RRGGBB, or four ink values from 0 to 100.</value>
+  </data>
+  <data name="Swatch_Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Swatch_EditColour" xml:space="preserve">
+    <value>Change colour…</value>
+  </data>
+  <data name="Swatch_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Tool_Pen" xml:space="preserve">
+    <value>Pen (P)</value>
+  </data>
+  <data name="Tool_DirectSelect" xml:space="preserve">
+    <value>Direct selection (A)</value>
+  </data>
+  <data name="Arrange_ClipMask" xml:space="preserve">
+    <value>Make clipping mask (Ctrl+7)</value>
+  </data>
+  <data name="Arrange_ReleaseMask" xml:space="preserve">
+    <value>Release clipping mask (Ctrl+Alt+7)</value>
+  </data>
 </root>

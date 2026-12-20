@@ -193,6 +193,95 @@ public sealed class CardCanvas : Control
         }
 
         DrawSelection(context);
+        DrawPaths(context);
+    }
+
+    // The anchors of paths being drawn or edited, with the handles of the one in hand.
+    private void DrawPaths(DrawingContext context)
+    {
+        if (Session is not { } session)
+        {
+            return;
+        }
+
+        var accent = AccentBrush ?? Brushes.Lime;
+        var line = new Pen(accent, 1);
+        foreach (var (layer, figures) in session.EditablePaths)
+        {
+            for (var f = 0; f < figures.Count; f++)
+            {
+                for (var i = 0; i < figures[f].Anchors.Count; i++)
+                {
+                    var picked = session.SelectedAnchor == new AnchorRef(layer, f, i);
+                    if (picked)
+                    {
+                        DrawHandles(context, figures[f].Anchors[i], line, accent);
+                    }
+
+                    DrawAnchor(context, figures[f].Anchors[i].At, line, picked ? accent : Background ?? Brushes.Black);
+                }
+            }
+        }
+
+        if (session.PenAnchors is not { Count: > 0 } pen)
+        {
+            return;
+        }
+
+        var outline = new StreamGeometry();
+        using (var g = outline.Open())
+        {
+            g.BeginFigure(ToScreen(pen[0].At), false);
+            for (var i = 1; i < pen.Count; i++)
+            {
+                Segment(g, pen[i - 1], pen[i]);
+            }
+
+            g.EndFigure(false);
+        }
+
+        context.DrawGeometry(null, new Pen(accent, 1.5), outline);
+        if (session.PenHover is { } hover)
+        {
+            context.DrawLine(new Pen(accent, 1, new DashStyle([3, 3], 0)), ToScreen(pen[^1].At), ToScreen(hover));
+        }
+
+        DrawHandles(context, pen[^1], line, accent);
+        foreach (var anchor in pen)
+        {
+            DrawAnchor(context, anchor.At, line, Background ?? Brushes.Black);
+        }
+    }
+
+    private void Segment(StreamGeometryContext g, Anchor from, Anchor to)
+    {
+        if (from.Out == from.At && to.In == to.At)
+        {
+            g.LineTo(ToScreen(to.At));
+        }
+        else
+        {
+            g.CubicBezierTo(ToScreen(from.Out), ToScreen(to.In), ToScreen(to.At));
+        }
+    }
+
+    private void DrawHandles(DrawingContext context, Anchor anchor, Pen line, IBrush fill)
+    {
+        foreach (var handle in new[] { anchor.In, anchor.Out })
+        {
+            if (handle != anchor.At)
+            {
+                var h = ToScreen(handle);
+                context.DrawLine(line, ToScreen(anchor.At), h);
+                context.DrawEllipse(fill, null, h, 3, 3);
+            }
+        }
+    }
+
+    private void DrawAnchor(DrawingContext context, PointD at, Pen line, IBrush fill)
+    {
+        var p = ToScreen(at);
+        context.DrawRectangle(fill, line, new Rect(Snap(p.X) - 3, Snap(p.Y) - 3, 6, 6));
     }
 
     private void DrawDots(DrawingContext context, Rect area)
@@ -340,9 +429,14 @@ public sealed class CardCanvas : Control
             return;
         }
 
-        if (session.IsDragging)
+        if (session.IsDragging || (session.PenAnchors is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed))
         {
             session.DragTo(ToCard(position), Keys(e.KeyModifiers), Reach);
+        }
+        else if (session.Tool == DesignTool.Pen)
+        {
+            session.Hover(ToCard(position));
+            Cursor = CursorFor(Grip.None, session.Tool);
         }
         else
         {

@@ -172,7 +172,10 @@ public sealed class DesignSession
 
     public bool IsDragging => _drag is not null;
 
-    /// <summary>The frame around the selection, or null with nothing selected.</summary>
+    /// <summary>
+    /// The frame around the selection, or null with nothing selected. Only the selection tool resizes: with the pen
+    /// or direct selection the frame shows what is selected but has no grips.
+    /// </summary>
     public SelectionFrame? Frame
     {
         get
@@ -186,7 +189,7 @@ public sealed class DesignSession
             var template = Template;
             if (selection.Count == 1)
             {
-                return new SelectionFrame(LayerGeometry.Corners(template, selection[0]), CanResize: true);
+                return new SelectionFrame(LayerGeometry.Corners(template, selection[0]), CanResize: Tool is not (DesignTool.Pen or DesignTool.DirectSelect));
             }
 
             var box = selection.Select(id => LayerGeometry.CardBounds(template, id)).Aggregate((a, b) => a.Union(b));
@@ -594,6 +597,12 @@ public sealed class DesignSession
 
     /// <summary>Gives the selected shapes (and the shapes in selected groups) another fill; null for none.</summary>
     public void SetFill(Paint? fill) => Act(EditLabels.SetFill, t => TemplateEdits.SetFill(t, Selection, fill));
+
+    /// <summary>Gives each selected shape the fill <paramref name="fill"/> makes from it and its current fill (gradients fit each shape).</summary>
+    public void SetFill(Func<ShapeLayer, Paint?, Paint?> fill) => Act(EditLabels.SetFill, t => TemplateEdits.SetFill(t, Selection, fill));
+
+    /// <summary>The selected shapes, and the shapes inside selected groups.</summary>
+    public IReadOnlyList<ShapeLayer> SelectedShapes => [.. TemplateEdits.Shapes(Template, Selection).Select(id => (ShapeLayer)Template.FindLayer(id)!)];
 
     /// <summary>Changes the selected shapes' outlines; <paramref name="change"/> gets each one's outline, or null for none.</summary>
     public void SetStroke(Func<Stroke?, Stroke?> change) => Act(EditLabels.SetStroke, t => TemplateEdits.SetStroke(t, Selection, change));

@@ -24,3 +24,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0016](0016-look-and-feel.md) | Look and feel: one dark theme, open fonts and icons, panels with cut corners | Accepted |
 | [0017](0017-template-model.md) | Template model: a tree of layers, field text, variant rules; project format 2 | Accepted |
 | [0018](0018-evaluation-and-rendering.md) | Evaluation and rendering: a pure display list, drawn by Skia, checked with golden images | Accepted |
+| [0019](0019-swatches-and-drawing.md) | Swatches shared by templates (project format 3); path editing, paint and clipping masks | Accepted |

@@ -286,14 +286,52 @@ public static class TemplateEdits
     }
 
     /// <summary>Gives the shapes among <paramref name="ids"/> (and inside selected groups) another fill; null for none.</summary>
-    public static Template SetFill(Template template, IEnumerable<LayerId> ids, Paint? fill) =>
-        Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l switch
+    public static Template SetFill(Template template, IEnumerable<LayerId> ids, Paint? fill) => SetFill(template, ids, (_, _) => fill);
+
+    /// <summary>
+    /// Gives each shape among <paramref name="ids"/> (and inside selected groups) the fill <paramref name="fill"/>
+    /// makes from the shape and its current fill: a gradient is placed in each shape's own box.
+    /// </summary>
+    public static Template SetFill(Template template, IEnumerable<LayerId> ids, Func<ShapeLayer, Paint?, Paint?> fill)
+    {
+        ArgumentNullException.ThrowIfNull(fill);
+        return Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l switch
         {
-            RectangleLayer r => r with { Fill = fill },
-            EllipseLayer e => e with { Fill = fill },
-            PathLayer p => p with { Fill = fill },
+            RectangleLayer r => r with { Fill = fill(r, r.Fill) },
+            EllipseLayer e => e with { Fill = fill(e, e.Fill) },
+            PathLayer p => p with { Fill = fill(p, p.Fill) },
             _ => l,
         }));
+    }
+
+    /// <summary>
+    /// A linear gradient across <paramref name="box"/> (a layer's own box) at <paramref name="degrees"/>
+    /// (0 = left to right, 90 = bottom to top, as in Illustrator), reaching from edge to edge.
+    /// </summary>
+    public static LinearGradient LinearAcross(RectD box, double degrees, ValueList<GradientStop> stops)
+    {
+        var r = degrees * Math.PI / 180;
+        // Angles turn anticlockwise from "left to right", as in Illustrator; the card's y runs down.
+        var (dx, dy) = (Math.Cos(r), -Math.Sin(r));
+        var half = ((Math.Abs(dx) * box.Width) + (Math.Abs(dy) * box.Height)) / 2;
+        var c = box.Centre;
+        return new LinearGradient(
+            new LengthPoint(Pt(c.X - (dx * half)), Pt(c.Y - (dy * half))),
+            new LengthPoint(Pt(c.X + (dx * half)), Pt(c.Y + (dy * half))),
+            stops);
+    }
+
+    /// <summary>A radial gradient from the centre of <paramref name="box"/> out to its farther side.</summary>
+    public static RadialGradient RadialIn(RectD box, ValueList<GradientStop> stops) =>
+        new(new LengthPoint(Pt(box.Centre.X), Pt(box.Centre.Y)), Pt(Math.Max(box.Width, box.Height) / 2), stops);
+
+    /// <summary>The direction of a linear gradient in degrees, as <see cref="LinearAcross"/> takes it.</summary>
+    public static double AngleOf(LinearGradient gradient)
+    {
+        ArgumentNullException.ThrowIfNull(gradient);
+        var degrees = Math.Atan2(gradient.Start.Y.Points - gradient.End.Y.Points, gradient.End.X.Points - gradient.Start.X.Points) * 180 / Math.PI;
+        return Math.Round(degrees, 2);
+    }
 
     /// <summary>Changes the outline of the shapes among <paramref name="ids"/> (and inside selected groups); null for none.</summary>
     public static Template SetStroke(Template template, IEnumerable<LayerId> ids, Func<Stroke?, Stroke?> change)
@@ -333,8 +371,12 @@ public static class TemplateEdits
             throw new InvalidOperationException("The topmost layer of a clipping mask must be a shape.");
         }
 
-        // The model keeps the mask first (ADR 0017); Illustrator takes the topmost, so move it down.
-        return (grouped.MoveLayer(mask.Id, id, 0).UpdateLayer(id, l => ((GroupLayer)l) with { Clips = true }), id);
+        // The model keeps the mask first (ADR 0017); Illustrator takes the topmost, so move it down. As in
+        // Illustrator, the mask loses its paint: it shapes what shows, and a fill or outline given to it later
+        // draws beneath the rest.
+        var clipped = grouped.MoveLayer(mask.Id, id, 0).UpdateLayer(id, l => ((GroupLayer)l) with { Clips = true });
+        clipped = SetFill(clipped, [mask.Id], (Paint?)null);
+        return (SetStroke(clipped, [mask.Id], _ => null), id);
     }
 
     /// <summary>Stops a clipping group clipping. Its mask goes back on top, where it was, as an ordinary layer of the group.</summary>

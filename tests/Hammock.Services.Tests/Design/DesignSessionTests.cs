@@ -285,6 +285,17 @@ public sealed class DesignSessionTests
     }
 
     [Fact]
+    public void Only_the_selection_tool_shows_resize_grips()
+    {
+        _d.Select([_a.Id]);
+        Assert.True(_d.Frame!.CanResize);
+
+        _d.Tool = DesignTool.DirectSelect;
+        Assert.False(_d.Frame!.CanResize);
+        Assert.True(_d.GripAt(_d.Frame.Corners[2], Reach) is Grip.None or Grip.Body);
+    }
+
+    [Fact]
     public void Direct_selection_picks_a_layer_inside_a_group()
     {
         _d.SelectAll();
@@ -336,6 +347,9 @@ public sealed class DesignSessionTests
         Assert.True(group.Clips);
         Assert.Equal([_b.Id, _a.Id], group.Layers.Select(l => l.Id));
         Assert.Equal([group.Id], _d.Selection);
+        var mask = Assert.IsAssignableFrom<ShapeLayer>(group.Layers[0]);
+        Assert.Null(mask.Fill);
+        Assert.Null(mask.Stroke);
 
         _d.ReleaseClippingMask();
         group = Assert.IsType<GroupLayer>(Assert.Single(T.Layers));

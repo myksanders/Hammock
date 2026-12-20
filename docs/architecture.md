@@ -181,7 +181,7 @@ A project is a folder (and a git repository). Everything is human-readable JSON 
 
 ```
 MyGame/
-  project.json            # format version, name, sets in order
+  project.json            # format version, name, sets in order, colour swatches (format 3)
   schema.json             # field definitions
   cards/
     01HX…QZ.json          # one file per card, named by stable ID → clean git diffs

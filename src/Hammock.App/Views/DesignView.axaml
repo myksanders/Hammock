@@ -8,9 +8,9 @@
              x:Class="Hammock.App.Views.DesignView"
              x:DataType="vm:DesignViewModel"
              Focusable="True">
-  <Grid ColumnDefinitions="250,6,*,6,300">
+  <Grid ColumnDefinitions="250,6,*,6,320">
     <!-- Templates above, the open template's layers below -->
-    <Grid Grid.Column="0" RowDefinitions="Auto,6,*">
+    <Grid Grid.Column="0" RowDefinitions="Auto,6,*,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
         <c:HammockPanel.Tools>
           <Button x:Name="NewTemplateButton" Classes="tool" Command="{Binding NewTemplateCommand}" IsEnabled="{Binding HasSet}"
@@ -76,6 +76,41 @@
           </ListBox.ItemTemplate>
         </ListBox>
       </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.Swatches_Title}" Padding="8" DataContext="{Binding Swatches}" x:DataType="vm:SwatchesViewModel">
+        <c:HammockPanel.Tools>
+          <Button x:Name="NewSwatchButton" Classes="tool" Padding="5" Command="{Binding NewSwatchCommand}" ToolTip.Tip="{x:Static res:Strings.Swatches_New}">
+            <c:Icon Data="{StaticResource Icon.Add}" />
+          </Button>
+        </c:HammockPanel.Tools>
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="tool" Classes.active="{Binding ToFill}" Padding="6,3" Command="{Binding TargetFillCommand}" Content="{x:Static res:Strings.Swatches_ToFill}" />
+            <Button Classes="tool" Classes.active="{Binding ToOutline}" Padding="6,3" Command="{Binding TargetOutlineCommand}" Content="{x:Static res:Strings.Swatches_ToOutline}" />
+          </StackPanel>
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Swatches_Empty}" IsVisible="{Binding IsEmpty}" />
+          <ItemsControl ItemsSource="{Binding Swatches}" MaxHeight="180">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SwatchRow">
+                <Button Classes="tool" Padding="3" Margin="0,0,2,2" ToolTip.Tip="{Binding Name}"
+                        Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).ApplyCommand}" CommandParameter="{Binding}">
+                  <Button.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{x:Static res:Strings.Swatch_EditColour}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).EditColourCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_Rename}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_Delete}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                  <Border Width="22" Height="22" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </c:HammockPanel>
     </Grid>
 
     <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
@@ -100,6 +135,14 @@
             <Button Classes="tool" Classes.active="{Binding IsSelectTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Select}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_Select}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Select}" />
+            </Button>
+            <Button Classes="tool" Classes.active="{Binding IsDirectSelectTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.DirectSelect}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_DirectSelect}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.DirectSelect}" />
+            </Button>
+            <Button Classes="tool" Classes.active="{Binding IsPenTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Pen}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_Pen}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.Pen}" />
             </Button>
             <Button Classes="tool" Classes.active="{Binding IsRectangleTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Rectangle}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_Rectangle}" ToolTip.Placement="Right">
@@ -129,7 +172,8 @@
     <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
 
     <!-- The selected layer, and arranging the selection -->
-    <Grid Grid.Column="4" RowDefinitions="Auto,6,*">
+    <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
+    <Grid RowDefinitions="Auto,6,Auto,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
@@ -163,7 +207,71 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
+      <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Appearance_Title}" Padding="10" DataContext="{Binding Appearance}" x:DataType="vm:AppearanceViewModel">
+        <Panel>
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Appearance_NoShapes}" IsVisible="{Binding !HasShapes}" />
+          <StackPanel Spacing="8" IsVisible="{Binding HasShapes}">
+            <!-- Fill -->
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Background="{Binding FillChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+              <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Fill}" />
+              <ComboBox x:Name="FillKindBox" ItemsSource="{Binding FillKinds}" SelectedIndex="{Binding FillKind}" HorizontalAlignment="Stretch" />
+            </DockPanel>
+            <TextBox x:Name="FillColourBox" Text="{Binding FillColour}" IsVisible="{Binding IsSolid}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
+            <StackPanel Spacing="4" IsVisible="{Binding IsGradient}">
+              <DockPanel IsVisible="{Binding IsLinear}">
+                <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Angle}" />
+                <TextBox x:Name="AngleBox" Text="{Binding Angle}" />
+              </DockPanel>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="tool" Padding="4" Command="{Binding AddStopCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_AddStop}">
+                  <c:Icon Data="{StaticResource Icon.Add}" />
+                </Button>
+                <TextBlock Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Stops}" />
+              </DockPanel>
+              <ItemsControl x:Name="StopList" ItemsSource="{Binding Stops}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:StopRow">
+                    <DockPanel Margin="0,0,0,4">
+                      <Border DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,6,0" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+                      <TextBox DockPanel.Dock="Left" Width="58" Margin="0,0,6,0" Text="{Binding Position}" Classes="stop" />
+                      <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_RemoveStop}">
+                        <c:Icon Data="{StaticResource Icon.Delete}" />
+                      </Button>
+                      <TextBox Text="{Binding Colour}" Classes="stop" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource Hammock.LineSoft}" />
+
+            <!-- Outline -->
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Background="{Binding OutlineChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+              <CheckBox x:Name="OutlineBox" IsChecked="{Binding HasOutline}" Content="{x:Static res:Strings.Appearance_Outline}" />
+            </DockPanel>
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto" IsVisible="{Binding HasOutline}">
+              <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Colour}" />
+              <TextBox x:Name="OutlineColourBox" Grid.Row="0" Grid.Column="1" Text="{Binding OutlineColour}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
+              <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Width}" />
+              <TextBox x:Name="OutlineWidthBox" Grid.Row="2" Grid.Column="1" Text="{Binding OutlineWidth}" />
+              <ComboBox Grid.Row="4" Grid.ColumnSpan="2" ItemsSource="{Binding Joins}" SelectedIndex="{Binding Join}" HorizontalAlignment="Stretch" />
+              <ComboBox Grid.Row="6" Grid.ColumnSpan="2" ItemsSource="{Binding Caps}" SelectedIndex="{Binding Cap}" HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Dashes}" />
+              <TextBox x:Name="DashesBox" Grid.Row="8" Grid.Column="1" Text="{Binding Dashes}" PlaceholderText="{x:Static res:Strings.Appearance_DashesHint}" />
+            </Grid>
+
+            <DockPanel IsVisible="{Binding HasRectangle}">
+              <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Corners}" />
+              <TextBox x:Name="CornerBox" Text="{Binding CornerRadius}" />
+            </DockPanel>
+          </StackPanel>
+        </Panel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
         <StackPanel Spacing="8" IsEnabled="{Binding HasSelection}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Left}" ToolTip.Tip="{x:Static res:Strings.Align_Left}"><c:Icon Data="{StaticResource Icon.AlignLeft}" /></Button>
@@ -180,14 +288,19 @@
             <Border Width="8" />
             <Button Classes="tool" Padding="6" Command="{Binding BringForwardCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Forward}"><c:Icon Data="{StaticResource Icon.Forward}" /></Button>
             <Button Classes="tool" Padding="6" Command="{Binding SendBackwardCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Backward}"><c:Icon Data="{StaticResource Icon.Backward}" /></Button>
-            <Border Width="8" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="tool" Padding="6" Command="{Binding GroupCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Group}"><c:Icon Data="{StaticResource Icon.Group}" /></Button>
             <Button Classes="tool" Padding="6" Command="{Binding UngroupCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Ungroup}"><c:Icon Data="{StaticResource Icon.Ungroup}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding MakeClippingMaskCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_ClipMask}"><c:Icon Data="{StaticResource Icon.ClipMask}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding ReleaseClippingMaskCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_ReleaseMask}"><c:Icon Data="{StaticResource Icon.ReleaseMask}" /></Button>
+            <Border Width="8" />
             <Button Classes="tool" Padding="6" Command="{Binding DeleteSelectionCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Delete}"><c:Icon Data="{StaticResource Icon.Delete}" /></Button>
           </StackPanel>
           <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Align_Hint}" />
         </StackPanel>
       </c:HammockPanel>
     </Grid>
+    </ScrollViewer>
   </Grid>
 </UserControl>

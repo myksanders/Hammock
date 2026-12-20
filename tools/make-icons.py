@@ -63,6 +63,13 @@ ICONS = {
     "Icon.DistributeVertical": "layout-distribute-horizontal",
     "Icon.ZoomFit": "zoom-scan",
     "Icon.Template": "template",
+    # Drawing (Phase 2, step 4)
+    "Icon.Pen": "vector-bezier",
+    "Icon.DirectSelect": "pointer-2",
+    "Icon.ClipMask": "mask",
+    "Icon.ReleaseMask": "mask-off",
+    "Icon.Swatches": "color-swatch",
+    "Icon.NoPaint": "square-x",
 }
 
 SVG = "{http://www.w3.org/2000/svg}"
