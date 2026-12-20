@@ -84,9 +84,9 @@ project's name and snapshot buttons. The toolbar, canvas and library come with t
   fields: equals, is one of, contains, is empty, number comparisons.
 - Every change goes through transactions. ChangeSets gain template keys, so views refresh only what changed.
 - Format v2 with its migration; golden files for v2. ADR: template model.
-- Done as ADR 0017 describes. Two refinements of the plan: the template is chosen by rules on the set
-  (first match wins) rather than inside variant rules, and fields bind to text; other properties change
-  through variant rules, whose overrides are a fixed, checked set.
+- Done as ADR 0017 describes. One refinement of the plan: the template is chosen by rules on the set
+  (first match wins) rather than inside variant rules. Fields bind to text now; binding other properties
+  comes in step 8 with its panel, as planned.
 
 ### 2. Display list, Skia backend and golden images ✅
 - `render(project, card, template) → display list`: a pure function, cached by a hash of its inputs.

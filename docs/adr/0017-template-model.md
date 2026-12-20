@@ -35,9 +35,9 @@ not later, because the frame is designed in Hammock. A colour is RGB (sRGB or Ad
 what the designer chose.
 
 **Binding fields.** Text content is a list of parts, each literal text or a field (`FieldText`). The art
-frame is bound by the card's art link, not by a property. General "property = field" bindings (a colour
-taken from a field, say) aren't needed for the frame the lead has in mind; variant rules cover the same
-need in a way that can be checked. They can be added as new layer properties later.
+frame is bound by the card's art link, not by a property. Binding other properties to a field (a colour or
+an opacity taken from a field, say) comes in step 8, together with the panel that sets bindings, as the
+plan says; until then variant rules cover those needs.
 
 **Variant rules** adapt a template to a card: `when <condition> → changes`. A condition is a list of
 clauses that must all hold; a clause tests one field: is, is not, is one of, contains, is empty, is not
