@@ -22,6 +22,10 @@ types, so it must depend on the model, not the other way round.
 - User-visible text lives in `Hammock.App/Resources/Strings.resx`; a test refuses hard-coded text in `.axaml` files.
 - Production code never references `spikes/`.
 
+## Amendment (2026-12-20, ADR 0018)
+Two layers joined in Phase 2: `Hammock.Evaluation` (on Model; no graphics libraries) and
+`Hammock.Rendering` (on Evaluation and SkiaSharp). Both sit below Services; the rules list them.
+
 ## Consequences
 - A wrong-direction dependency fails CI with a message naming the offending layer.
 - Adding a layer or a package to a layer is a deliberate edit to the rules, visible in review.

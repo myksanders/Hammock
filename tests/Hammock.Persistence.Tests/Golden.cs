@@ -1,13 +1,14 @@
 using System.Collections.Immutable;
 using Hammock.Model;
+using Hammock.Model.Templates;
 using Hammock.Model.Units;
 
 namespace Hammock.Persistence.Tests;
 
 /// <summary>
-/// A project with fixed IDs and every kind of value, saved once in TestData/format-v1. If a code change makes
-/// Hammock write these files differently, a test fails: changing the format needs a new format version and
-/// a migration, never a silent change.
+/// Projects with fixed IDs and every kind of value and layer, each saved once in TestData/format-v&lt;n&gt;. If a
+/// code change makes Hammock write these files differently, a test fails: changing the format needs a new
+/// format version and a migration, never a silent change. Older formats' folders stay, so they keep opening.
 /// </summary>
 internal static class Golden
 {
@@ -18,9 +19,88 @@ internal static class Golden
     public static readonly FieldDef Rules = new(new FieldId(Id(5)), "Rules", FieldType.MultilineText, []);
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v1");
+    /// <summary>The golden project in the current format.</summary>
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v2");
 
+    /// <summary>The format 1 golden project, as Hammock wrote it before templates.</summary>
+    public static string FolderV1 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v1");
+
+    public static readonly LayerId Background = new(Id(40));
+    public static readonly LayerId Header = new(Id(41));
+    public static readonly LayerId Swirl = new(Id(44));
+    public static readonly LayerId Title = new(Id(46));
+    public static readonly LayerId Gem = new(Id(48));
+
+    /// <summary>The golden project with templates: every layer, paint, colour and rule test (format 2).</summary>
     public static Project Project()
+    {
+        var v1 = ProjectV1();
+        var mm = (decimal v) => Length.Millimetre(v);
+        var red = new SolidPaint(RgbColour.FromHex("#C0392B"));
+
+        Layer[] layers =
+        [
+            new RectangleLayer(Background, "Background", new Transform(mm(-3), mm(-3)), 1, true, true,
+                new LinearGradient(LengthPoint.Mm(0, 0), LengthPoint.Mm(0, 94),
+                    [new GradientStop(0, RgbColour.FromHex("#1A2B3C")), new GradientStop(0.6, RgbColour.FromHex("#00FF80", RgbSpace.AdobeRgb), 0.5), new GradientStop(1, new CmykColour(0, 0, 0, 100))]),
+                new Stroke(new SolidPaint(new CmykColour(12.5m, 0, 100, 0)), mm(0.25m), LineJoin.Miter, LineCap.Butt, [mm(1), mm(0.5m)]),
+                mm(69), mm(94), mm(3.5m)),
+            new GroupLayer(Header, "Header", new Transform(mm(5), mm(4), 15, 1.5, 0.75), 0.8, true, false,
+            [
+                new EllipseLayer(new LayerId(Id(42)), "Mask", Transform.Identity, 1, true, false, red, null, mm(53), mm(12)),
+                new ImageLayer(new LayerId(Id(43)), "Header art", Transform.Identity, 1, true, false, "frames/header.png", mm(53), mm(12), ImageFit.Fill),
+            ], Clips: true),
+            new PathLayer(Swirl, "Swirl", Transform.At(mm(10), mm(60)), 1, true, false,
+                new RadialGradient(LengthPoint.Mm(5, 5), mm(5), [new GradientStop(0, RgbColour.White), new GradientStop(1, RgbColour.Black, 0)]),
+                new Stroke(red, mm(0.5m), LineJoin.Round, LineCap.Round),
+                new PathGeometry(
+                [
+                    new PathFigure(LengthPoint.Mm(0, 0), [new LineSegment(LengthPoint.Mm(10, 0)), new CubicSegment(LengthPoint.Mm(12.5m, 0), LengthPoint.Mm(14, 2.25m), LengthPoint.Mm(14, 4))], Closed: true),
+                    new PathFigure(LengthPoint.Mm(-1.000001m, 3), [new LineSegment(LengthPoint.Mm(2, 3))], Closed: false),
+                ], FillRule.EvenOdd)),
+            new ArtFrameLayer(new LayerId(Id(45)), "Art", Transform.At(mm(5), mm(18)), 1, true, false, mm(53), mm(38), ImageFit.Manual, LengthPoint.Mm(-2, 1.5m), 1.25),
+            new TextLayer(Title, "Title", Transform.At(mm(6), mm(5)), 1, true, false, [new FieldText(Name.Id)],
+                new TextStyle("Chakra Petch", Length.Point(10.5m), RgbColour.Black), mm(40), mm(8)),
+            new TextLayer(new LayerId(Id(47)), "Cost", Transform.At(mm(50), mm(5)), 1, true, false, [new LiteralText("Cost: "), new FieldText(Cost.Id), new LiteralText(" ⚡")],
+                new TextStyle("IBM Plex Mono", Length.Point(9), new CmykColour(0, 100, 100, 0), TextAlignment.Centre, VerticalAlignment.Middle, 1.15, Length.Point(6)), mm(8), mm(8)),
+            new RectangleLayer(Gem, "Rare gem", Transform.At(mm(30), mm(80)), 1, false, false, red, null, mm(3), mm(3)),
+        ];
+
+        VariantRule[] rules =
+        [
+            new(Condition.Where(Clause.Is(Type.Id, new ChoiceValue("Spell"))),
+                [new SetFill(Background, red), new SetTextColour(Title, RgbColour.White)]),
+            new(Condition.Where(Clause.Is(Rare.Id, new YesNoValue(true))), [new ShowLayer(Gem, true)]),
+            new(Condition.Where(new Clause(Keywords.Id, Test.Contains, [new ChoiceValue("Flying")]), new Clause(Cost.Id, Test.GreaterThan, [new NumberValue(3)])),
+                [new SetOpacity(Header, 0.5), new SetStrokePaint(Swirl, new SolidPaint(RgbColour.White)), new SetFill(Swirl, null)]),
+            new(Condition.Where(
+                    new Clause(Name.Id, Test.IsOneOf, [new TextValue("Goblin"), new TextValue("Fireball")]),
+                    new Clause(Cost.Id, Test.IsNot, [new PlaceholderValue("(x)")]),
+                    new Clause(Rules.Id, Test.Contains, [new TextValue("draw")]),
+                    new Clause(Rules.Id, Test.IsNotEmpty, []),
+                    new Clause(Cost.Id, Test.LessThan, [new NumberValue(10)]),
+                    new Clause(Cost.Id, Test.LessOrEqual, [new NumberValue(2.50m)]),
+                    new Clause(Cost.Id, Test.GreaterOrEqual, [new NumberValue(-1)])),
+                [new ShowLayer(Gem, false)]),
+            new(Condition.Always, []),
+        ];
+
+        var unit = new Template(new TemplateId(Id(30)), "Unit frame", PhysicalSize.Cards.Poker, Template.StandardBleed, Length.Millimetre(4), [.. layers], [.. rules]);
+        var spell = Template.Create("Spell frame", PhysicalSize.Cards.Poker) with { Id = new TemplateId(Id(31)) };
+        var core = v1.Sets[0] with
+        {
+            Template = unit.Id,
+            TemplateRules = [new TemplateRule(Condition.Where(Clause.Is(Type.Id, new ChoiceValue("Spell")), Clause.IsEmpty(Keywords.Id)), spell.Id)],
+        };
+        return v1 with
+        {
+            Sets = v1.Sets.SetItem(0, core),
+            Templates = new[] { unit, spell }.ToImmutableSortedDictionary(t => t.Id, t => t),
+        };
+    }
+
+    /// <summary>The format 1 golden project: fields, sets and cards, no templates.</summary>
+    public static Project ProjectV1()
     {
         var core = new CardSet(new SetId(Id(10)), "Core set", PhysicalSize.Cards.Poker);
         var mini = new CardSet(new SetId(Id(11)), "Été — mini", new PhysicalSize(Length.Millimetre(44), Length.Millimetre(67.5m)));

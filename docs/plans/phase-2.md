@@ -72,7 +72,7 @@ Built from the lead's screenshot (ADR 0016): dark palette with a lime accent, IB
 Petch, Tabler icons, cut-corner panels with title tabs, and a top bar with the menus, mode tabs, the
 project's name and snapshot buttons. The toolbar, canvas and library come with the features that use them.
 
-### 1. Template model and format v2
+### 1. Template model and format v2 ✅
 - Templates in the model:
   - a scene tree of layers: group, rectangle, ellipse, path, image, art frame, text frame, clip group;
   - each layer has a transform, fill, stroke, opacity, visibility, lock and name;
@@ -84,13 +84,18 @@ project's name and snapshot buttons. The toolbar, canvas and library come with t
   fields: equals, is one of, contains, is empty, number comparisons.
 - Every change goes through transactions. ChangeSets gain template keys, so views refresh only what changed.
 - Format v2 with its migration; golden files for v2. ADR: template model.
+- Done as ADR 0017 describes. One refinement of the plan: the template is chosen by rules on the set
+  (first match wins) rather than inside variant rules. Fields bind to text now; binding other properties
+  comes in step 8 with its panel, as planned.
 
-### 2. Display list, Skia backend and golden images
+### 2. Display list, Skia backend and golden images ✅
 - `render(project, card, template) → display list`: a pure function, cached by a hash of its inputs.
 - The Skia backend draws display lists to images at any DPI, with or without bleed.
 - **Golden-image tests:** reference cards rendered and compared with approved images. On a difference, CI
   uploads the image, the approved image and a highlighted diff, for the lead to approve or reject.
 - Golden images use invented artwork only. The lead's art never enters the repository.
+- Done as ADR 0018 describes. Text is carried in the display list and drawn from step 5 on. Caching comes
+  with the gallery (step 9): the inputs are immutable, so no hash is needed.
 
 ### 3. Canvas editor: view, select, transform, layers
 - Zoom and pan; trim, bleed and safe guides.
@@ -169,8 +174,8 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 
 ## Decisions Claude will record as ADRs
 - 0016 Look and feel (step 0) ✅.
-- 0017 Template model: scene tree, bindings, variant rules.
-- 0018 Evaluation and rendering layers; display list v1; golden-image testing.
+- 0017 Template model: scene tree, bindings, variant rules (step 1) ✅.
+- 0018 Evaluation and rendering layers; display list v1; golden-image testing (step 2) ✅.
 - 0019 Project graphics and linked card art: formats, libraries, links and what snapshots keep.
 - 0020 Fonts and plain text frames.
 - ADR 0010 amendment for the new layers; ADR 0015 follow-up: card art isn't versioned, so large files

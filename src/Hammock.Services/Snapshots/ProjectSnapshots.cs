@@ -185,7 +185,7 @@ public sealed class ProjectSnapshots
     {
         var parent = commit.Parents.FirstOrDefault();
         var (added, changed, removed) = (0, 0, 0);
-        var (fields, project) = (false, false);
+        var (fields, templates, project) = (false, false, false);
         foreach (var change in repo.Diff.Compare<TreeChanges>(parent?.Tree, commit.Tree))
         {
             var path = change.Path.Replace('\\', '/');
@@ -204,6 +204,10 @@ public sealed class ProjectSnapshots
                         break;
                 }
             }
+            else if (path.StartsWith(ProjectFormat.TemplatesFolder + "/", StringComparison.Ordinal))
+            {
+                templates = true;
+            }
             else if (path == ProjectFormat.SchemaFile)
             {
                 fields = true;
@@ -214,7 +218,7 @@ public sealed class ProjectSnapshots
             }
         }
 
-        return new SnapshotChanges(parent is null, added, changed, removed, fields, project);
+        return new SnapshotChanges(parent is null, added, changed, removed, fields, templates, project);
     }
 
     private static Tree TreeOf(Repository repo, IReadOnlyDictionary<string, byte[]> files)

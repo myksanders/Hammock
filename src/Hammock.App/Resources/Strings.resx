@@ -768,6 +768,38 @@
     <value>changed the card size of {0}</value>
     <comment>{0} is a set name or a list of them.</comment>
   </data>
+  <data name="Sum_SetRetemplated" xml:space="preserve">
+    <value>changed the templates of {0}</value>
+    <comment>The set's template or template rules changed. {0} is a set name or a list of them.</comment>
+  </data>
+  <data name="Sum_TemplateAdded" xml:space="preserve">
+    <value>added template {0}</value>
+    <comment>{0} is a template name.</comment>
+  </data>
+  <data name="Sum_TemplatesAdded" xml:space="preserve">
+    <value>added templates {0}</value>
+    <comment>{0} is a list of template names.</comment>
+  </data>
+  <data name="Sum_TemplateRemoved" xml:space="preserve">
+    <value>deleted template {0}</value>
+    <comment>{0} is a template name.</comment>
+  </data>
+  <data name="Sum_TemplatesRemoved" xml:space="preserve">
+    <value>deleted templates {0}</value>
+    <comment>{0} is a list of template names.</comment>
+  </data>
+  <data name="Sum_TemplateRenamed" xml:space="preserve">
+    <value>renamed template {0} to {1}</value>
+    <comment>{0} old name, {1} new name.</comment>
+  </data>
+  <data name="Sum_TemplateEdited" xml:space="preserve">
+    <value>edited template {0}</value>
+    <comment>Layers, size or rules changed. {0} is a template name.</comment>
+  </data>
+  <data name="Sum_TemplatesEdited" xml:space="preserve">
+    <value>edited templates {0}</value>
+    <comment>{0} is a list of template names.</comment>
+  </data>
   <data name="Sum_ProjectRenamed" xml:space="preserve">
     <value>renamed the project to {0}</value>
     <comment>{0} is the new name.</comment>
@@ -799,6 +831,9 @@
   </data>
   <data name="History_FieldsChanged" xml:space="preserve">
     <value>fields changed</value>
+  </data>
+  <data name="History_TemplatesChanged" xml:space="preserve">
+    <value>templates changed</value>
   </data>
   <data name="History_ProjectChanged" xml:space="preserve">
     <value>sets or project name changed</value>

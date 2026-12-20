@@ -23,3 +23,6 @@ Thumbs.db
 # Spike outputs (may contain private card text) and large fonts
 spikes/out/
 spikes/assets/fonts/NotoSerifJP-*.ttf
+
+# Golden-image differences from the rendering tests (uploaded by CI)
+artifacts/

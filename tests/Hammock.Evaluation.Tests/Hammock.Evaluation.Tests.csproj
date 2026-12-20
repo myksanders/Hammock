@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../Hammock.Model.Tests/Editing/Sample.cs" Link="Shared/Sample.cs" />
+    <Compile Include="../Hammock.Model.Tests/Templates/TemplateSample.cs" Link="Shared/TemplateSample.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Evaluation/Hammock.Evaluation.csproj" />
+  </ItemGroup>
+</Project>

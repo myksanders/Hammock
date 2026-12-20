@@ -87,7 +87,7 @@ public sealed class ProjectCommands(Document document)
     public void AddChoice(FieldId field, string choice) =>
         Document.Edit(EditLabels.AddChoice, t => t.UpdateField(Field(field) with { Choices = Field(field).Choices.Add(choice.Trim()) }));
 
-    /// <summary>Renames a choice on the field and on every card that uses it.</summary>
+    /// <summary>Renames a choice on the field, on every card that uses it, and in every rule that compares with it.</summary>
     public void RenameChoice(FieldId field, string from, string to)
     {
         to = to.Trim();
@@ -97,6 +97,7 @@ public sealed class ProjectCommands(Document document)
             var index = IndexOfChoice(def, from);
             t.UpdateField(def with { Choices = def.Choices.SetItem(index, to) });
             ReplaceOnCards(t, field, c => c == from ? to : c);
+            t.RenameChoicesInRules(field, c => c == from ? to : c);
         });
     }
 
@@ -132,6 +133,7 @@ public sealed class ProjectCommands(Document document)
 
             t.UpdateField(def with { Choices = def.Choices.RemoveAll(c => c != into && from.Contains(c)) });
             ReplaceOnCards(t, field, c => from.Contains(c) ? into : c);
+            t.RenameChoicesInRules(field, c => from.Contains(c) ? into : c);
         });
     }
 

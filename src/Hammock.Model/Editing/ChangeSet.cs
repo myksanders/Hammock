@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Hammock.Model.Templates;
 
 namespace Hammock.Model.Editing;
 
@@ -49,6 +50,7 @@ public sealed record ChangeSet(
     KeyChanges<CardId> Cards,
     KeyChanges<FieldId> Fields,
     KeyChanges<SetId> Sets,
+    KeyChanges<TemplateId> Templates,
     bool FieldOrderChanged,
     bool SetOrderChanged,
     bool ProjectChanged)
@@ -57,11 +59,11 @@ public sealed record ChangeSet(
     public long Revision { get; init; }
 
     public bool IsEmpty =>
-        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged;
+        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && Templates.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged;
 
     /// <summary>The change that takes <see cref="After"/> back to <see cref="Before"/>.</summary>
     public ChangeSet Inverse(ChangeKind kind) => new(
-        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged);
+        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), Templates.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged);
 
     /// <summary>Compares <paramref name="before"/> and <paramref name="after"/> at the keys in <paramref name="touched"/>.</summary>
     public static ChangeSet Between(string label, ChangeKind kind, Project before, Project after, Touched touched)
@@ -73,9 +75,10 @@ public sealed record ChangeSet(
         var cards = Diff(touched.Cards, id => before.Cards.GetValueOrDefault(id), id => after.Cards.GetValueOrDefault(id));
         var fields = Diff(touched.Fields, before.Schema.Find, after.Schema.Find);
         var sets = Diff(touched.Sets, before.FindSet, after.FindSet);
+        var templates = Diff(touched.Templates, before.FindTemplate, after.FindTemplate);
         var fieldOrder = OrderChanged(before.Schema.Fields.Select(f => f.Id), after.Schema.Fields.Select(f => f.Id));
         var setOrder = OrderChanged(before.Sets.Select(s => s.Id), after.Sets.Select(s => s.Id));
-        return new(label, kind, before, after, cards, fields, sets, fieldOrder, setOrder, before.Name != after.Name);
+        return new(label, kind, before, after, cards, fields, sets, templates, fieldOrder, setOrder, before.Name != after.Name);
     }
 
     /// <summary>Everything that differs between two whole projects (e.g. a snapshot and the current project).</summary>

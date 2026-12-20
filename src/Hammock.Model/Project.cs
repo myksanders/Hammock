@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Hammock.Model.Templates;
 
 namespace Hammock.Model;
 
@@ -13,11 +14,16 @@ public sealed record Project(
     ImmutableList<CardSet> Sets,
     ImmutableSortedDictionary<CardId, Card> Cards)
 {
+    /// <summary>The card layouts, by ID (so in the order they were made).</summary>
+    public ImmutableSortedDictionary<TemplateId, Template> Templates { get; init; } = ImmutableSortedDictionary<TemplateId, Template>.Empty;
+
     /// <summary>A new, empty project with one set.</summary>
     public static Project Create(string name, string firstSetName) =>
         new(name, Schema.Empty, [CardSet.Create(firstSetName)], ImmutableSortedDictionary<CardId, Card>.Empty);
 
     public CardSet? FindSet(SetId id) => Sets.Find(s => s.Id == id);
+
+    public Template? FindTemplate(TemplateId id) => Templates.GetValueOrDefault(id);
 
     public IEnumerable<Card> CardsIn(SetId set) => Cards.Values.Where(c => c.Set == set);
 }

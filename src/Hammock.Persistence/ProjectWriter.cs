@@ -22,12 +22,17 @@ public static class ProjectWriter
             files[ProjectFormat.CardFile(card.Id)] = CardFile(card);
         }
 
+        foreach (var template in project.Templates.Values)
+        {
+            files[ProjectFormat.TemplateFile(template.Id)] = TemplateFile(template);
+        }
+
         return files;
     }
 
     /// <summary>
-    /// Only the files that differ between two versions: files to write, and card files to delete. Cheap,
-    /// because unchanged cards are the very same objects in both versions.
+    /// Only the files that differ between two versions: files to write, and card and template files to delete.
+    /// Cheap, because unchanged cards and templates are the very same objects in both versions.
     /// </summary>
     public static (SortedDictionary<string, byte[]> Writes, List<string> Deletes) Differences(Project before, Project after)
     {
@@ -59,6 +64,19 @@ public static class ProjectWriter
             deletes.AddRange(before.Cards.Keys.Where(id => !after.Cards.ContainsKey(id)).Select(ProjectFormat.CardFile));
         }
 
+        if (!ReferenceEquals(before.Templates, after.Templates))
+        {
+            foreach (var template in after.Templates.Values)
+            {
+                if (!before.Templates.TryGetValue(template.Id, out var old) || (!ReferenceEquals(old, template) && !old.Equals(template)))
+                {
+                    writes[ProjectFormat.TemplateFile(template.Id)] = TemplateFile(template);
+                }
+            }
+
+            deletes.AddRange(before.Templates.Keys.Where(id => !after.Templates.ContainsKey(id)).Select(ProjectFormat.TemplateFile));
+        }
+
         return (writes, deletes);
     }
 
@@ -75,6 +93,7 @@ public static class ProjectWriter
             w.WriteString("name", set.Name);
             w.WriteString("cardWidth", LengthText.FormatExact(set.CardSize.Width));
             w.WriteString("cardHeight", LengthText.FormatExact(set.CardSize.Height));
+            TemplateJson.WriteSetTemplates(w, set);
             w.WriteEndObject();
         }
 
@@ -153,6 +172,13 @@ public static class ProjectWriter
         }
 
         w.WriteEndObject();
+    });
+
+    public static byte[] TemplateFile(Model.Templates.Template template) => Write(w =>
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        w.WriteNumber("format", ProjectFormat.CurrentVersion);
+        TemplateJson.WriteTemplate(w, template);
     });
 
     internal static string TypeName(FieldType type) => type switch

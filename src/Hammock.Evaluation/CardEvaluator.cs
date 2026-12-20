@@ -1,0 +1,134 @@
+using System.Globalization;
+using Hammock.Model;
+using Hammock.Model.Templates;
+
+namespace Hammock.Evaluation;
+
+/// <summary>Turns a card and its template into a <see cref="DisplayList"/>.</summary>
+public static class CardEvaluator
+{
+    /// <summary>
+    /// The display list for <paramref name="card"/>, drawn with the template its set chooses for it, or null
+    /// when the set has none.
+    /// </summary>
+    public static DisplayList? Evaluate(Project project, Card card, ValueFormatter? formatter = null)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(card);
+        var set = project.FindSet(card.Set) ?? throw new ArgumentException($"Set {card.Set} doesn't exist.", nameof(card));
+        return set.TemplateFor(card) is { } id && project.FindTemplate(id) is { } template
+            ? Evaluate(template, card, formatter)
+            : null;
+    }
+
+    /// <summary>The display list for <paramref name="card"/> drawn with <paramref name="template"/>.</summary>
+    public static DisplayList Evaluate(Template template, Card card, ValueFormatter? formatter = null)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(card);
+        var adapted = ApplyRules(template, card);
+        var context = new Context(card, formatter ?? ValueFormatters.Plain);
+        return new DisplayList(template.Size, template.Bleed, Draw(adapted.Layers, context));
+    }
+
+    /// <summary>The template as it looks for this card: every matching variant rule applied, in order.</summary>
+    public static Template ApplyRules(Template template, Card card)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        var adapted = template;
+        foreach (var rule in template.Rules)
+        {
+            if (!rule.When.Matches(card))
+            {
+                continue;
+            }
+
+            foreach (var change in rule.Changes)
+            {
+                if (adapted.FindLayer(change.Layer) is not null)
+                {
+                    adapted = adapted.UpdateLayer(change.Layer, layer => Apply(layer, change));
+                }
+            }
+        }
+
+        return adapted;
+    }
+
+    private static Layer Apply(Layer layer, LayerChange change) => (change, layer) switch
+    {
+        (ShowLayer s, _) => layer with { Visible = s.Visible },
+        (SetOpacity o, _) => layer with { Opacity = o.Opacity },
+        (SetFill f, ShapeLayer shape) => shape with { Fill = f.Fill },
+        (SetStrokePaint s, ShapeLayer { Stroke: { } stroke } shape) => shape with { Stroke = stroke with { Paint = s.Paint } },
+        (SetTextColour c, TextLayer text) => text with { Style = text.Style with { Colour = c.Colour } },
+        _ => layer,
+    };
+
+    private static ValueList<DrawOp> Draw(ValueList<Layer> layers, Context context) =>
+        [.. layers.Where(l => l.Visible).Select(l => Draw(l, context))];
+
+    private static DrawOp Draw(Layer layer, Context context) => layer switch
+    {
+        GroupLayer g => Group(g, context),
+        ShapeLayer s => Shape(s),
+        ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit),
+        ArtFrameLayer a => new ArtOp(a.Transform, a.Opacity, context.Card.Id, a.Width, a.Height, a.Fit, a.Offset, a.Scale),
+        TextLayer t => new TextOp(t.Transform, t.Opacity, Text(t.Content, context), t.Style, t.Width, t.Height),
+        _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
+    };
+
+    private static GroupOp Group(GroupLayer group, Context context)
+    {
+        var children = Draw(group.Layers, context);
+        // A clipping group clips to its first child even when that child is hidden: hiding the mask's
+        // paint shouldn't reveal everything it hides.
+        var clip = group.Clips && group.Layers.Count > 0 && group.Layers[0] is ShapeLayer mask ? Shape(mask) : null;
+        return new GroupOp(group.Transform, group.Opacity, children, clip);
+    }
+
+    private static ShapeOp Shape(ShapeLayer shape) => new(shape.Transform, shape.Opacity, OutlineOf(shape), shape.Fill, shape.Stroke);
+
+    private static Outline OutlineOf(ShapeLayer shape) => shape switch
+    {
+        RectangleLayer r => new RectangleOutline(r.Width, r.Height, r.CornerRadius),
+        EllipseLayer e => new EllipseOutline(e.Width, e.Height),
+        PathLayer p => new PathOutline(p.Path),
+        _ => throw new NotSupportedException($"No outline for a {shape.GetType().Name}."),
+    };
+
+    private static string Text(ValueList<TextPart> parts, Context context) =>
+        string.Concat(parts.Select(part => part switch
+        {
+            LiteralText l => l.Text,
+            FieldText f => context.Card.Get(f.Field) is { } value ? context.Format(value) : string.Empty,
+            _ => throw new NotSupportedException($"No text for a {part.GetType().Name}."),
+        }));
+
+    private sealed record Context(Card Card, ValueFormatter Format);
+}
+
+/// <summary>How a field's value reads inside card text.</summary>
+public delegate string ValueFormatter(FieldValue value);
+
+/// <summary>Ready-made ways to write field values into card text.</summary>
+public static class ValueFormatters
+{
+    /// <summary>
+    /// Values as typed: numbers without trailing zeros ("2.5"), several choices joined with ", ", yes/no
+    /// as "Yes" or "No". The app may pass its own, e.g. to translate yes and no.
+    /// </summary>
+    public static ValueFormatter Plain { get; } = value => value switch
+    {
+        TextValue t => t.Text,
+        NumberValue n => WithoutTrailingZeros(n.Number).ToString(CultureInfo.InvariantCulture),
+        PlaceholderValue p => p.Text,
+        ChoiceValue c => c.Choice,
+        MultiChoiceValue m => string.Join(", ", m.Choices),
+        YesNoValue y => y.Value ? "Yes" : "No",
+        _ => value.ToString() ?? string.Empty,
+    };
+
+    // 2.50 → 2.5: dividing by a 1 with the most decimal places decimal allows drops the zeros it keeps.
+    private static decimal WithoutTrailingZeros(decimal value) => value / 1.0000000000000000000000000000m;
+}

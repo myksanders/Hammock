@@ -13,7 +13,8 @@ making design decisions.
 
 ## Repository layout
 - `src/` — production code, one project per layer (ADR 0010): `Hammock.Model` ← `Hammock.Persistence`
-  ← `Hammock.Services` ← `Hammock.App`. `tests/Hammock.Architecture.Tests` enforces the direction.
+  ← `Hammock.Services` ← `Hammock.App`, with `Hammock.Evaluation` and `Hammock.Rendering` (ADR 0018) beside
+  Persistence. `tests/Hammock.Architecture.Tests` enforces the direction.
 - `tests/` — one test project per production project that has code worth testing, plus architecture tests.
 - `spikes/` — Phase 0 experiments. Reference only: production code never references them.
 - `docs/` — vision, architecture, roadmap, ADRs, phase plans (`docs/plans/`).
@@ -35,7 +36,13 @@ Set `AVALONIA_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` where
 - The look lives in `src/Hammock.App/Theme/` (ADR 0016). Views use palette keys (`Hammock.*`), never colour
   values; panels are `HammockPanel`s; icons are `Icon`s with keys from `Theme/Icons.axaml`, which
   `tools/make-icons.py` generates (add an icon there, never by hand).
+- Drawing changes are checked by golden images (ADR 0018). A failing one leaves pictures in
+  `artifacts/golden/`; look at them before approving with `HAMMOCK_APPROVE_GOLDEN=1`, and show the lead any
+  change in look. Reference art is drawn in code, never taken from the lead's files.
 - Licences that must ship with the app live in `licenses/` and are copied next to it.
+- Changing what a project file holds means a new format number, a migration and new golden files
+  (ADR 0012, `tests/Hammock.Persistence.Tests/GoldenWriter.cs`). Folders with one file per item are listed
+  in `ProjectFormat.ItemFolders`; never hard-code `cards/`.
 - Work moves step by step on a branch; Claude opens and merges pull requests at natural milestones (not
   every step), once CI passes on every platform. Each description says what changed and what the lead can
   check or try.

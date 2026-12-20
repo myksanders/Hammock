@@ -13,6 +13,7 @@ public static class ProjectValidator
     {
         var problems = new List<string>();
         CheckStructure(project, problems);
+        TemplateValidator.Check(project, problems);
         foreach (var card in project.Cards.Values)
         {
             CheckCard(project, card, problems);
@@ -23,8 +24,8 @@ public static class ProjectValidator
 
     /// <summary>
     /// Checks only what a change could have broken: everything when the project's name, fields or sets
-    /// changed, otherwise only the cards that were added or changed. The version before the change is assumed
-    /// to follow the rules already.
+    /// changed; otherwise the templates when one changed (cheap: there are few), and the cards that were added
+    /// or changed. The version before the change is assumed to follow the rules already.
     /// </summary>
     public static List<string> Validate(Project project, ChangeSet changes)
     {
@@ -35,6 +36,11 @@ public static class ProjectValidator
         }
 
         var problems = new List<string>();
+        if (!changes.Templates.IsEmpty)
+        {
+            TemplateValidator.Check(project, problems);
+        }
+
         foreach (var id in changes.Cards.Added.Concat(changes.Cards.Changed))
         {
             CheckCard(project, project.Cards[id], problems);
@@ -158,7 +164,7 @@ public static class ProjectValidator
         return unknown is null ? null : $"\"{unknown}\" is not one of the field's choices.";
     }
 
-    private static void CheckName(string what, string name, List<string> problems)
+    internal static void CheckName(string what, string name, List<string> problems)
     {
         if (string.IsNullOrWhiteSpace(name))
         {

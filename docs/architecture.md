@@ -52,7 +52,8 @@ hard logic is testable headlessly (including in CI on Linux).
 Each box is a separate .NET project (assembly), so a wrong-direction dependency is a compile error,
 not a code-review judgement call; `tests/Hammock.Architecture.Tests` also checks what each layer uses.
 Persistence sits above the model because it reads and writes model types (ADR 0010 corrects the first
-draft of this diagram).
+draft of this diagram). Evaluation needs only the model, not persistence; the Skia backend is the
+`Hammock.Rendering` project (ADR 0018).
 
 ## 3. Units and coordinates
 
@@ -185,7 +186,7 @@ MyGame/
   cards/
     01HX…QZ.json          # one file per card, named by stable ID → clean git diffs
   templates/
-    creature.template.json
+    01HX…7K.json          # one file per template (ADR 0017)
   rules/
     text-rules.json       # keyword glossary, symbol rules, pattern rules
   styles/styles.json

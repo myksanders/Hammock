@@ -1,0 +1,36 @@
+using Hammock.Evaluation;
+using Hammock.Model.Templates;
+
+namespace Hammock.Rendering.Tests;
+
+/// <summary>Reference cards rendered and compared with approved pictures (see <see cref="GoldenImage"/>).</summary>
+public sealed class GoldenImageTests : IDisposable
+{
+    private const double Dpi = 150;
+
+    private readonly ReferenceCards.Sources _sources = new();
+
+    public void Dispose() => _sources.Dispose();
+
+    private void Check(string name, Template template, string type = "Unit", bool withBleed = true)
+    {
+        var list = CardEvaluator.Evaluate(template, ReferenceCards.Card(type, 1));
+        using var image = SkiaRenderer.Render(list, Dpi, withBleed, _sources);
+        GoldenImage.Check(name, image);
+    }
+
+    [Fact]
+    public void Shapes_gradients_colours_transforms_and_opacity() => Check("shapes", ReferenceCards.Shapes());
+
+    [Fact]
+    public void Shapes_cut_at_the_trim_edge() => Check("shapes-trimmed", ReferenceCards.Shapes(), withBleed: false);
+
+    [Fact]
+    public void Art_frames_pictures_placeholders_and_clipping() => Check("pictures", ReferenceCards.Pictures());
+
+    [Fact]
+    public void A_unit_card_with_no_rules_matching() => Check("variants-unit", ReferenceCards.Variants());
+
+    [Fact]
+    public void A_spell_card_with_its_rules_applied() => Check("variants-spell", ReferenceCards.Variants(), "Spell");
+}

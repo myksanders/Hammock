@@ -57,7 +57,12 @@ internal sealed class Sample
 
         foreach (var s in project.Sets)
         {
-            text.Append(CultureInfo.InvariantCulture, $"S {s.Id} {s.Name} {s.CardSize}\n");
+            text.Append(CultureInfo.InvariantCulture, $"S {s.Id} {s.Name} {s.CardSize} {s.Template} {s.TemplateRules}\n");
+        }
+
+        foreach (var t in project.Templates.Values)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"T {t}\n");
         }
 
         foreach (var c in project.Cards.Values)

@@ -5,7 +5,8 @@ using System.Xml.Linq;
 namespace Hammock.Architecture.Tests;
 
 /// <summary>
-/// Dependencies point downward only: Model ← Persistence ← Services ← App. Checked twice: in what each
+/// Dependencies point downward only: Model ← Persistence ← Services ← App, with Evaluation (on Model) and
+/// Rendering (on Evaluation) beside Persistence. Checked twice: in what each
 /// project file declares, and in what each compiled assembly actually uses (which also catches a layer
 /// using one it only reaches indirectly, e.g. the app calling persistence through services' reference).
 /// </summary>
@@ -15,6 +16,8 @@ public sealed class LayeringTests
     {
         ["Hammock.Model"] = typeof(Hammock.Model.ModelLayer).Assembly,
         ["Hammock.Persistence"] = typeof(Hammock.Persistence.PersistenceLayer).Assembly,
+        ["Hammock.Evaluation"] = typeof(Hammock.Evaluation.EvaluationLayer).Assembly,
+        ["Hammock.Rendering"] = typeof(Hammock.Rendering.RenderingLayer).Assembly,
         ["Hammock.Services"] = typeof(Hammock.Services.ServicesLayer).Assembly,
         ["Hammock.App"] = typeof(Hammock.App.Views.MainWindow).Assembly,
     };
@@ -24,6 +27,8 @@ public sealed class LayeringTests
     {
         ["Hammock.Model"] = [],
         ["Hammock.Persistence"] = ["Hammock.Model"],
+        ["Hammock.Evaluation"] = ["Hammock.Model"],
+        ["Hammock.Rendering"] = ["Hammock.Model", "Hammock.Evaluation"],
         ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence"],
         ["Hammock.App"] = ["Hammock.Model", "Hammock.Services"],
     };
@@ -33,6 +38,8 @@ public sealed class LayeringTests
     {
         ["Hammock.Model"] = [],
         ["Hammock.Persistence"] = [],
+        ["Hammock.Evaluation"] = [],
+        ["Hammock.Rendering"] = ["SkiaSharp"],
         ["Hammock.Services"] = ["LibGit2Sharp"],
         ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm"],
     };
@@ -73,11 +80,13 @@ public sealed class LayeringTests
         Assert.All(used, u => Assert.Contains(u, Allowed[project]));
     }
 
-    [Fact]
-    public void Model_uses_no_ui_graphics_or_file_format_libraries()
+    [Theory]
+    [InlineData("Hammock.Model")]
+    [InlineData("Hammock.Evaluation")]
+    public void Model_and_evaluation_use_no_ui_graphics_or_file_format_libraries(string project)
     {
         string[] forbidden = ["Avalonia", "SkiaSharp", "HarfBuzzSharp", "Svg", "LibGit2Sharp", "System.Text.Json"];
-        var used = Layers["Hammock.Model"].GetReferencedAssemblies().Select(a => a.Name!).ToList();
+        var used = Layers[project].GetReferencedAssemblies().Select(a => a.Name!).ToList();
 
         Assert.DoesNotContain(used, u => forbidden.Any(f => u.StartsWith(f, StringComparison.Ordinal)));
     }

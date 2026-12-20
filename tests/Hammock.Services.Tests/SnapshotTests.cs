@@ -1,4 +1,6 @@
 using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Model.Tests.Editing;
 using Hammock.Persistence;
 using Hammock.Services.Projects;
@@ -47,7 +49,7 @@ public sealed class SnapshotTests : IDisposable
 
         var only = Assert.Single(Snapshots.List());
         Assert.Equal("Before playtest", only.Message);
-        Assert.Equal(new SnapshotChanges(IsFirst: true, CardsAdded: 3, CardsChanged: 0, CardsRemoved: 0, FieldsChanged: true, ProjectChanged: true), only.Changes);
+        Assert.Equal(new SnapshotChanges(IsFirst: true, CardsAdded: 3, CardsChanged: 0, CardsRemoved: 0, FieldsChanged: true, TemplatesChanged: false, ProjectChanged: true), only.Changes);
         Assert.True(Snapshots.Any);
         Assert.Equal(Sample.Fingerprint(Current), Sample.Fingerprint(Snapshots.ReadLatest()!));
     });
@@ -75,9 +77,19 @@ public sealed class SnapshotTests : IDisposable
         var history = Snapshots.List();
 
         Assert.Equal(["Three", "Two", "One"], history.Select(h => h.Message));
-        Assert.Equal(new SnapshotChanges(false, 0, 1, 1, false, false), history[1].Changes);
-        Assert.Equal(new SnapshotChanges(false, 0, 0, 0, true, false), history[0].Changes);
+        Assert.Equal(new SnapshotChanges(false, 0, 1, 1, false, false, false), history[1].Changes);
+        Assert.Equal(new SnapshotChanges(false, 0, 0, 0, true, false, false), history[0].Changes);
         Assert.Equal(Environment.UserName, history[0].Author);
+    });
+
+    [Fact]
+    public void A_snapshot_of_template_edits_says_templates_changed() => Run(async () =>
+    {
+        await _session.TakeSnapshotAsync("One");
+        _session.Document.Edit("Add template", t => t.AddTemplate(Template.Create("Unit frame", PhysicalSize.Cards.Poker)));
+        await _session.TakeSnapshotAsync("Two");
+
+        Assert.Equal(new SnapshotChanges(false, 0, 0, 0, false, true, false), Snapshots.List()[0].Changes);
     });
 
     [Fact]

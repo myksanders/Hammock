@@ -35,10 +35,13 @@ public static class ProjectReader
             paths.Add(ProjectFormat.SchemaFile);
         }
 
-        var cards = Path.Combine(folder, ProjectFormat.CardsFolder);
-        if (Directory.Exists(cards))
+        foreach (var sub in ProjectFormat.ItemFolders)
         {
-            paths.AddRange(Directory.EnumerateFiles(cards, "*.json").Select(p => $"{ProjectFormat.CardsFolder}/{Path.GetFileName(p)}"));
+            var dir = Path.Combine(folder, sub);
+            if (Directory.Exists(dir))
+            {
+                paths.AddRange(Directory.EnumerateFiles(dir, "*.json").Select(p => $"{sub}/{Path.GetFileName(p)}"));
+            }
         }
 
         foreach (var path in paths)
@@ -64,7 +67,7 @@ public static class ProjectReader
         var files = new ProjectFiles();
         foreach (var (path, bytes) in contents)
         {
-            if (path == ProjectFormat.ProjectFile || path == ProjectFormat.SchemaFile || IsCardFile(path))
+            if (ProjectFormat.IsProjectFile(path))
             {
                 files.Files[path] = Parse(path, () => bytes);
             }
@@ -72,11 +75,6 @@ public static class ProjectReader
 
         return files;
     }
-
-    private static bool IsCardFile(string path) =>
-        path.StartsWith(ProjectFormat.CardsFolder + "/", StringComparison.Ordinal)
-        && path.EndsWith(".json", StringComparison.Ordinal)
-        && path.IndexOf('/', ProjectFormat.CardsFolder.Length + 1) < 0;
 
     /// <summary>Upgrades the files to the current format and decodes them into a valid project.</summary>
     /// <returns>The project, and the format version the files were in.</returns>
@@ -164,11 +162,6 @@ public static class ProjectReader
     private static Project DecodeCurrent(ProjectFiles files)
     {
         var project = new Reader(ProjectFormat.ProjectFile, files.Project);
-        var sets = project.Array("sets").Select((node, i) =>
-        {
-            var set = project.Object(node, $"sets[{i}]");
-            return new CardSet(set.SetId("id"), set.String("name"), new PhysicalSize(set.Length("cardWidth"), set.Length("cardHeight")));
-        }).ToImmutableList();
 
         var schema = Schema.Empty;
         if (files.Files.TryGetValue(ProjectFormat.SchemaFile, out var schemaJson))
@@ -185,6 +178,25 @@ public static class ProjectReader
             }).ToImmutableList());
         }
 
+        var sets = project.Array("sets").Select((node, i) =>
+        {
+            var set = project.Object(node, $"sets[{i}]");
+            var (template, rules) = TemplateJson.ReadSetTemplates(set, schema);
+            return new CardSet(set.SetId("id"), set.String("name"), new PhysicalSize(set.Length("cardWidth"), set.Length("cardHeight")), template, rules);
+        }).ToImmutableList();
+
+        var templates = ImmutableSortedDictionary.CreateBuilder<Model.TemplateId, Model.Templates.Template>();
+        foreach (var (path, json) in files.Templates)
+        {
+            var template = TemplateJson.ReadTemplate(new Reader(path, json), schema);
+            if (path != ProjectFormat.TemplateFile(template.Id))
+            {
+                throw new ProjectLoadException(LoadProblem.Corrupt, path, $"The file holds template {template.Id}, but its name says otherwise.");
+            }
+
+            templates.Add(template.Id, template);
+        }
+
         var cards = ImmutableSortedDictionary.CreateBuilder<CardId, Card>();
         foreach (var (path, json) in files.Cards)
         {
@@ -197,7 +209,7 @@ public static class ProjectReader
             cards.Add(card.Id, card);
         }
 
-        return new Project(project.String("name"), schema, sets, cards.ToImmutable());
+        return new Project(project.String("name"), schema, sets, cards.ToImmutable()) { Templates = templates.ToImmutable() };
     }
 
     private static Card DecodeCard(string path, JsonObject json, Schema schema)
@@ -212,77 +224,5 @@ public static class ProjectReader
         }
 
         return new Card(reader.CardId("id"), reader.SetId("set"), values.ToImmutable());
-    }
-
-    // Typed access to one JSON object, with errors that say which file and which key.
-    private sealed record Reader(string Path, JsonObject Json)
-    {
-        public ProjectLoadException Fail(string detail) => new(LoadProblem.Corrupt, Path, detail);
-
-        public string String(string key) => StringValue(Json[key], key);
-
-        public string StringValue(JsonNode? node, string where) =>
-            node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : throw Fail($"\"{where}\" should be text.");
-
-        public JsonArray Array(string key) => Json[key] as JsonArray ?? throw Fail($"\"{key}\" should be a list.");
-
-        public Reader Object(JsonNode? node, string where) =>
-            node is JsonObject o ? new Reader(Path, o) : throw Fail($"\"{where}\" should be an object.");
-
-        public CardId CardId(string key) => new(Guid(key));
-
-        public SetId SetId(string key) => new(Guid(key));
-
-        public FieldId FieldId(string key) => ParseFieldId(String(key), key);
-
-        public FieldId ParseFieldId(string text, string where) =>
-            System.Guid.TryParseExact(text, "N", out var g) ? new(g) : throw Fail($"\"{where}\" has a malformed ID \"{text}\".");
-
-        public Length Length(string key) =>
-            LengthText.TryParse(String(key), CultureInfo.InvariantCulture, LengthUnit.Millimetre, out var length) && length > Model.Units.Length.Zero
-                ? length
-                : throw Fail($"\"{key}\" should be a positive length like \"63mm\".");
-
-        public FieldType FieldType(string key) => String(key) switch
-        {
-            "text" => Model.FieldType.Text,
-            "multilineText" => Model.FieldType.MultilineText,
-            "number" => Model.FieldType.Number,
-            "choice" => Model.FieldType.Choice,
-            "multiChoice" => Model.FieldType.MultiChoice,
-            "yesNo" => Model.FieldType.YesNo,
-            var other => throw Fail($"\"{key}\" is an unknown field type \"{other}\"."),
-        };
-
-        public FieldValue Value(JsonNode? node, FieldDef field)
-        {
-            var kind = node?.GetValueKind();
-            return (field.Type, kind) switch
-            {
-                (Model.FieldType.Text or Model.FieldType.MultilineText, JsonValueKind.String) => new TextValue(node!.GetValue<string>()),
-                (Model.FieldType.Number, JsonValueKind.Number) => new NumberValue(Number(node!, field)),
-                (Model.FieldType.Number, JsonValueKind.String) => new PlaceholderValue(node!.GetValue<string>()),
-                (Model.FieldType.Choice, JsonValueKind.String) => new ChoiceValue(node!.GetValue<string>()),
-                (Model.FieldType.MultiChoice, JsonValueKind.Array) =>
-                    new MultiChoiceValue([.. node!.AsArray().Select((c, i) => StringValue(c, $"{field.Name}[{i}]"))]),
-                (Model.FieldType.YesNo, JsonValueKind.True or JsonValueKind.False) => new YesNoValue(node!.GetValue<bool>()),
-                _ => throw Fail($"The value of \"{field.Name}\" doesn't fit a {ProjectWriter.TypeName(field.Type)} field."),
-            };
-        }
-
-        private decimal Number(JsonNode node, FieldDef field)
-        {
-            try
-            {
-                return node.GetValue<decimal>();
-            }
-            catch (Exception e) when (e is FormatException or OverflowException or InvalidOperationException)
-            {
-                throw new ProjectLoadException(LoadProblem.Corrupt, Path, $"The number in \"{field.Name}\" is out of range.", e);
-            }
-        }
-
-        private Guid Guid(string key) =>
-            System.Guid.TryParseExact(String(key), "N", out var g) ? g : throw Fail($"\"{key}\" has a malformed ID.");
     }
 }

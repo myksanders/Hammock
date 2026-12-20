@@ -1,0 +1,174 @@
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
+using SkiaSharp;
+
+namespace Hammock.Rendering.Tests;
+
+/// <summary>Invented cards for the golden images. Everything is drawn in code: no real artwork enters the repository.</summary>
+internal static class ReferenceCards
+{
+    public static readonly FieldDef Type = new(new FieldId(Guid.Parse("01900000-0000-7000-8000-000000000003")), "Type", FieldType.Choice, ["Unit", "Spell"]);
+
+    public static readonly SetId Set = new(Guid.Parse("01900000-0000-7000-8000-000000000010"));
+
+    public static Length Mm(decimal mm) => Length.Millimetre(mm);
+
+    public static Card Card(string type, int number) =>
+        new Card(new CardId(Guid.Parse($"01900000-0000-7000-8000-0000000002{number:D2}")), Set, System.Collections.Immutable.ImmutableDictionary<FieldId, FieldValue>.Empty)
+            .With(Type.Id, new ChoiceValue(type));
+
+    private static LayerId Id(int n) => new(Guid.Parse($"01900000-0000-7000-8000-0000000004{n:D2}"));
+
+    private static Transform At(decimal x, decimal y) => Transform.At(Mm(x), Mm(y));
+
+    private static RgbColour Hex(string hex) => RgbColour.FromHex(hex);
+
+    private static Template Card(params Layer[] layers) =>
+        new(new TemplateId(Guid.Parse("01900000-0000-7000-8000-000000000300")), "Reference", PhysicalSize.Cards.Poker,
+            Template.StandardBleed, Template.StandardSafeMargin, [.. layers], []);
+
+    private static RectangleLayer Rect(int id, decimal x, decimal y, decimal w, decimal h, Paint? fill, Stroke? stroke = null, decimal radius = 0) =>
+        new(Id(id), $"Rect {id}", At(x, y), 1, true, false, fill, stroke, Mm(w), Mm(h), Mm(radius));
+
+    private static EllipseLayer Ellipse(int id, decimal x, decimal y, decimal w, decimal h, Paint? fill, Stroke? stroke = null) =>
+        new(Id(id), $"Ellipse {id}", At(x, y), 1, true, false, fill, stroke, Mm(w), Mm(h));
+
+    /// <summary>Shapes, strokes, gradients, the three kinds of colour, transforms and opacity.</summary>
+    public static Template Shapes()
+    {
+        var background = Rect(1, -3, -3, 69, 94, new LinearGradient(LengthPoint.Mm(0, 0), LengthPoint.Mm(0, 88),
+            [new GradientStop(0, Hex("#1B2A49")), new GradientStop(0.6, Hex("#1F6F78")), new GradientStop(1, Hex("#B6F22E"))]));
+        var panel = Rect(2, 5, 50, 53, 33, new SolidPaint(RgbColour.White), radius: 3) with { Opacity = 0.85 };
+        var dashed = Rect(3, 4, 49, 55, 35, null, Stroke.Solid(Hex("#F2C94C"), Mm(0.6m)) with
+        {
+            Dashes = [Mm(2), Mm(1)], Cap = LineCap.Round,
+        }, radius: 4);
+        var orb = Ellipse(4, 6, 6, 24, 24, new RadialGradient(LengthPoint.Mm(9, 9), Mm(14),
+        [
+            new GradientStop(0, new RgbColour(255, 255, 255, RgbSpace.AdobeRgb)),
+            new GradientStop(1, new RgbColour(0, 160, 80, RgbSpace.AdobeRgb), Opacity: 0.4),
+        ]));
+        var star = new PathLayer(Id(5), "Star", At(42, 18), 1, true, false,
+            new SolidPaint(new CmykColour(0, 70, 90, 0)), new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 100)), Mm(0.5m), LineJoin.Round),
+            Star(12, FillRule.EvenOdd));
+        var tilted = Rect(6, 34, 34, 14, 8, new SolidPaint(Hex("#C0392B"))) with
+        {
+            Transform = new Transform(Mm(34), Mm(34), Rotation: 15, ScaleX: 1.5, ScaleY: 0.75),
+        };
+        var faded = new GroupLayer(Id(7), "Faded", At(10, 56), 0.5, true, false,
+        [
+            Ellipse(8, 0, 0, 20, 20, new SolidPaint(Hex("#2D9CDB")), Stroke.Solid(RgbColour.Black, Mm(2))),
+            Ellipse(9, 12, 4, 20, 20, new SolidPaint(Hex("#EB5757"))),
+        ]);
+        var hidden = Rect(10, 0, 0, 63, 88, new SolidPaint(RgbColour.Black)) with { Visible = false };
+        return Card(background, panel, dashed, orb, star, tilted, faded, hidden);
+    }
+
+    /// <summary>Art frames in each fit, a project picture, a missing picture and a clipping group.</summary>
+    public static Template Pictures()
+    {
+        var background = Rect(1, -3, -3, 69, 94, new SolidPaint(Hex("#26282E")));
+        var fill = new ArtFrameLayer(Id(2), "Fill", At(4, 4), 1, true, false, Mm(55), Mm(30), ImageFit.Fill);
+        var fit = new ArtFrameLayer(Id(3), "Fit", At(4, 37), 1, true, false, Mm(26), Mm(20), ImageFit.Fit);
+        var manual = new ArtFrameLayer(Id(4), "Manual", At(33, 37), 1, true, false, Mm(26), Mm(20), ImageFit.Manual, LengthPoint.Mm(-10, -5), 0.5);
+        var icon = new ImageLayer(Id(5), "Icon", At(4, 61), 1, true, false, "icons/gem.png", Mm(12), Mm(12));
+        var missing = new ImageLayer(Id(6), "Missing", At(18, 61), 1, true, false, "icons/missing.png", Mm(12), Mm(12));
+        var clip = new GroupLayer(Id(7), "Porthole", At(33, 60), 1, true, false,
+        [
+            Ellipse(8, 0, 0, 24, 24, null, Stroke.Solid(RgbColour.White, Mm(1))),
+            new ArtFrameLayer(Id(9), "Clipped art", At(-4, -4), 1, true, false, Mm(32), Mm(32), ImageFit.Fill),
+        ], Clips: true);
+        return Card(background, fill, fit, manual, icon, missing, clip);
+    }
+
+    /// <summary>A frame whose rules change colour, hide a gem and fade a banner for spells.</summary>
+    public static Template Variants()
+    {
+        var frame = Rect(1, -3, -3, 69, 94, new SolidPaint(Hex("#8C6239")));
+        var inner = Rect(2, 3, 3, 57, 82, new SolidPaint(Hex("#F4E9D8")), Stroke.Solid(Hex("#3B2A1A"), Mm(0.75m)), 2);
+        var gem = Ellipse(3, 48, 5, 10, 10, new SolidPaint(Hex("#D4AF37")), Stroke.Solid(Hex("#3B2A1A"), Mm(0.5m)));
+        var banner = Rect(4, 3, 60, 57, 10, new SolidPaint(Hex("#3B2A1A")));
+        var spell = Condition.Where(Clause.Is(Type.Id, new ChoiceValue("Spell")));
+        var purple = new SolidPaint(Hex("#5B3F8C"));
+        return Card(frame, inner, gem, banner) with
+        {
+            Rules =
+            [
+                new VariantRule(spell, [new SetFill(frame.Id, purple), new ShowLayer(gem.Id, false), new SetOpacity(banner.Id, 0.4)]),
+                new VariantRule(spell, [new SetStrokePaint(inner.Id, purple)]),
+            ],
+        };
+    }
+
+    private static PathGeometry Star(decimal radius, FillRule rule)
+    {
+        // A five-pointed star drawn in one stroke: with even-odd filling its centre is a hole.
+        var points = Enumerable.Range(0, 5)
+            .Select(i => (i * 2 % 5 * 72 - 90) * Math.PI / 180)
+            .Select(a => LengthPoint.Mm((decimal)Math.Round(Math.Cos(a) * (double)radius, 3), (decimal)Math.Round(Math.Sin(a) * (double)radius, 3)))
+            .ToList();
+        return new PathGeometry([new PathFigure(points[0], [.. points.Skip(1).Select(p => (PathSegment)new LineSegment(p))], Closed: true)], rule);
+    }
+
+    /// <summary>Invented art: a sunset of stripes and circles, 600 × 400 pixels.</summary>
+    public static SKImage Art()
+    {
+        using var surface = SKSurface.Create(new SKImageInfo(600, 400, SKColorType.Rgba8888, SKAlphaType.Premul));
+        var canvas = surface.Canvas;
+        using (var sky = new SKPaint())
+        {
+            sky.Shader = SKShader.CreateLinearGradient(new SKPoint(0, 0), new SKPoint(0, 400),
+                [new SKColor(0x2B, 0x1B, 0x4A), new SKColor(0xF2, 0x99, 0x4A)], null, SKShaderTileMode.Clamp);
+            canvas.DrawRect(0, 0, 600, 400, sky);
+        }
+
+        using var sun = new SKPaint { Color = new SKColor(0xFF, 0xD1, 0x66), IsAntialias = true };
+        canvas.DrawCircle(300, 260, 110, sun);
+        using var stripe = new SKPaint { Color = new SKColor(0x1A, 0x10, 0x30), IsAntialias = true };
+        for (var y = 280; y < 400; y += 24)
+        {
+            canvas.DrawRect(0, y, 600, 10, stripe);
+        }
+
+        using var marker = new SKPaint { Color = SKColors.White, IsAntialias = true };
+        canvas.DrawCircle(20, 20, 12, marker); // shows which corner is the top-left
+        return surface.Snapshot();
+    }
+
+    /// <summary>Invented icon: a faceted gem, 120 × 120 pixels.</summary>
+    public static SKImage Gem()
+    {
+        using var surface = SKSurface.Create(new SKImageInfo(120, 120, SKColorType.Rgba8888, SKAlphaType.Premul));
+        var canvas = surface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        using var path = new SKPath();
+        path.MoveTo(60, 5);
+        path.LineTo(115, 60);
+        path.LineTo(60, 115);
+        path.LineTo(5, 60);
+        path.Close();
+        using var fill = new SKPaint { Color = new SKColor(0x27, 0xAE, 0x60), IsAntialias = true };
+        canvas.DrawPath(path, fill);
+        using var facet = new SKPaint { Color = new SKColor(0xA9, 0xF5, 0xC8), IsAntialias = true };
+        canvas.DrawRect(40, 40, 40, 40, facet);
+        return surface.Snapshot();
+    }
+
+    /// <summary>Pictures for the reference cards: the art for every card and one project icon.</summary>
+    public sealed class Sources : IRenderSources, IDisposable
+    {
+        private readonly SourceImage _art = new(ReferenceCards.Art());
+        private readonly SourceImage _gem = new(ReferenceCards.Gem());
+
+        public SourceImage? Asset(string asset) => asset == "icons/gem.png" ? _gem : null;
+
+        public SourceImage? Art(CardId card) => _art;
+
+        public void Dispose()
+        {
+            _art.Image.Dispose();
+            _gem.Image.Dispose();
+        }
+    }
+}

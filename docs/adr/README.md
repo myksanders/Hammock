@@ -22,3 +22,5 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0014](0014-csv-import-export.md) | CSV import and export: previewed, matched, one undo step | Accepted |
 | [0015](0015-snapshots-with-libgit2.md) | Snapshots are git commits, made with LibGit2Sharp; LFS deferred | Accepted |
 | [0016](0016-look-and-feel.md) | Look and feel: one dark theme, open fonts and icons, panels with cut corners | Accepted |
+| [0017](0017-template-model.md) | Template model: a tree of layers, field text, variant rules; project format 2 | Accepted |
+| [0018](0018-evaluation-and-rendering.md) | Evaluation and rendering: a pure display list, drawn by Skia, checked with golden images | Accepted |

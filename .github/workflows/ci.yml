@@ -35,6 +35,16 @@ jobs:
       - name: Test
         run: dotnet test --solution Hammock.slnx --configuration Release --no-build
 
+      # When a rendered card no longer matches its approved picture, keep the new picture, the approved one
+      # and a highlighted difference, to be judged (ADR 0018).
+      - name: Upload golden-image differences
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-differences-${{ matrix.os }}
+          path: artifacts/golden/
+          if-no-files-found: ignore
+
       - name: Run text-layout spike on the sample cards
         run: dotnet run --project spikes/TextLayout --configuration Release --no-build -- --route both
 

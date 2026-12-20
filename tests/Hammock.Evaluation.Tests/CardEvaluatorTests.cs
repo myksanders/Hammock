@@ -1,0 +1,170 @@
+using Hammock.Evaluation;
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Tests.Editing;
+using Hammock.Model.Tests.Templates;
+using Hammock.Model.Units;
+
+namespace Hammock.Evaluation.Tests;
+
+public sealed class CardEvaluatorTests
+{
+    private static readonly Length Ten = Length.Millimetre(10);
+
+    private readonly Sample _s = new();
+    private readonly TemplateSample _t;
+
+    public CardEvaluatorTests()
+    {
+        _t = new TemplateSample(_s);
+        _t.AddTo(_s);
+    }
+
+    private Project P => _s.Document.Current;
+
+    private Card Unit => P.Cards[_s.CardIds[0]];
+
+    private Card Spell => P.Cards[_s.CardIds[1]];
+
+    private static ShapeOp Background(DisplayList list) => Assert.IsType<ShapeOp>(list.Ops[0]);
+
+    [Fact]
+    public void A_card_is_drawn_with_its_sets_template_at_the_templates_size()
+    {
+        var list = CardEvaluator.Evaluate(P, Unit)!;
+
+        Assert.Equal(_t.Template.Size, list.Size);
+        Assert.Equal(_t.Template.Bleed, list.Bleed);
+        Assert.Equal(2, list.Ops.Count);
+        Assert.Equal(new RectangleOutline(Length.Millimetre(63), Length.Millimetre(88), Length.Zero), Background(list).Outline);
+    }
+
+    [Fact]
+    public void A_set_without_a_template_draws_nothing()
+    {
+        _s.Document.Edit("No template", t => t.UpdateSet(t.Project.Sets[0] with { Template = null }));
+
+        Assert.Null(CardEvaluator.Evaluate(P, Unit));
+    }
+
+    [Fact]
+    public void Text_takes_its_fields_from_the_card()
+    {
+        var title = Assert.IsType<TextOp>(CardEvaluator.Evaluate(P, Unit)!.Ops[1]);
+
+        Assert.Equal("Card 0", title.Text);
+        Assert.Equal(_t.Title.Style, title.Style);
+    }
+
+    [Fact]
+    public void Field_values_read_as_typed_and_empty_fields_as_nothing()
+    {
+        var card = Unit.With(_s.Cost.Id, new NumberValue(2.50m)).With(_s.Keywords.Id, new MultiChoiceValue(["Fast", "Guard"]))
+            .With(_s.Rare.Id, new YesNoValue(true)).With(_s.Rules.Id, null);
+        var text = TextLayer.Create("T", Ten, Ten, Ten, Ten,
+        [
+            new FieldText(_s.Cost.Id), new LiteralText(" | "), new FieldText(_s.Keywords.Id), new LiteralText(" | "),
+            new FieldText(_s.Rare.Id), new LiteralText(" | "), new FieldText(_s.Rules.Id), new LiteralText("."),
+        ]);
+        var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text);
+
+        var op = Assert.IsType<TextOp>(CardEvaluator.Evaluate(template, card).Ops[0]);
+
+        Assert.Equal("2.5 | Fast, Guard | Yes | .", op.Text);
+        Assert.Equal("Oui", CardEvaluator.Evaluate(
+            Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text with { Content = [new FieldText(_s.Rare.Id)] }),
+            card,
+            v => v is YesNoValue { Value: true } ? "Oui" : "Non").Ops.OfType<TextOp>().Single().Text);
+    }
+
+    [Fact]
+    public void Variant_rules_apply_only_to_the_cards_they_match()
+    {
+        var unit = Background(CardEvaluator.Evaluate(P, Unit)!);
+        var spell = Background(CardEvaluator.Evaluate(P, Spell)!);
+
+        Assert.Equal(new SolidPaint(RgbColour.White), unit.Fill);
+        Assert.Equal(new SolidPaint(RgbColour.FromHex("#3355AA")), spell.Fill);
+    }
+
+    [Fact]
+    public void When_two_rules_change_the_same_thing_the_later_one_wins()
+    {
+        var red = new SolidPaint(RgbColour.FromHex("#FF0000"));
+        var template = _t.Template with
+        {
+            Rules = _t.Template.Rules.Add(new VariantRule(Condition.Always, [new SetFill(_t.Background.Id, red)])),
+        };
+
+        Assert.Equal(red, Background(CardEvaluator.Evaluate(template, Spell)).Fill);
+    }
+
+    [Fact]
+    public void Every_kind_of_change_reaches_its_layer()
+    {
+        var stroked = _t.Background with { Stroke = Stroke.Solid(RgbColour.Black, Ten) };
+        var blue = new SolidPaint(RgbColour.FromHex("#0000FF"));
+        var template = _t.Template.UpdateLayer(stroked.Id, _ => stroked) with
+        {
+            Rules =
+            [
+                new VariantRule(Condition.Always, [
+                    new SetStrokePaint(stroked.Id, blue), new SetOpacity(stroked.Id, 0.5), new SetFill(stroked.Id, null),
+                    new SetTextColour(_t.Title.Id, RgbColour.White)]),
+            ],
+        };
+
+        var list = CardEvaluator.Evaluate(template, Unit);
+        var shape = Background(list);
+
+        Assert.Equal(blue, shape.Stroke!.Paint);
+        Assert.Equal(0.5, shape.Opacity);
+        Assert.Null(shape.Fill);
+        Assert.Equal(RgbColour.White, Assert.IsType<TextOp>(list.Ops[1]).Style.Colour);
+    }
+
+    [Fact]
+    public void Hidden_layers_and_everything_in_hidden_groups_are_left_out()
+    {
+        var group = GroupLayer.Create("Group", RectangleLayer.Create("Inside", Length.Zero, Length.Zero, Ten, Ten));
+        var template = _t.Template.AddLayer(group) with
+        {
+            Rules = [new VariantRule(Condition.Where(Clause.Is(_s.Type.Id, new ChoiceValue("Spell"))), [new ShowLayer(group.Id, false), new ShowLayer(_t.Title.Id, false)])],
+        };
+
+        Assert.Equal(3, CardEvaluator.Evaluate(template, Unit).Ops.Count);
+        Assert.Single(CardEvaluator.Evaluate(template, Spell).Ops);
+    }
+
+    [Fact]
+    public void A_clipping_group_clips_to_its_first_shape_even_when_that_shape_is_hidden()
+    {
+        var mask = EllipseLayer.Create("Mask", Length.Zero, Length.Zero, Ten, Ten) with { Visible = false };
+        var art = ArtFrameLayer.Create("Art", Length.Zero, Length.Zero, Ten, Ten);
+        var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(GroupLayer.Create("Clip", mask, art) with { Clips = true });
+
+        var group = Assert.IsType<GroupOp>(CardEvaluator.Evaluate(template, Unit).Ops[0]);
+
+        Assert.Equal(new EllipseOutline(Ten, Ten), group.Clip!.Outline);
+        var frame = Assert.IsType<ArtOp>(Assert.Single(group.Children));
+        Assert.Equal(Unit.Id, frame.Card);
+    }
+
+    [Fact]
+    public void The_same_card_and_template_always_give_an_equal_list()
+    {
+        Assert.Equal(CardEvaluator.Evaluate(P, Unit), CardEvaluator.Evaluate(P, Unit));
+        Assert.NotEqual(CardEvaluator.Evaluate(P, Unit), CardEvaluator.Evaluate(P, Spell));
+    }
+
+    [Fact]
+    public void Applying_rules_leaves_the_template_itself_unchanged()
+    {
+        var before = P.Templates[_t.Template.Id];
+
+        CardEvaluator.ApplyRules(before, Spell);
+
+        Assert.Same(before, P.Templates[_t.Template.Id]);
+        Assert.Equal(_t.Template, before);
+    }
+}

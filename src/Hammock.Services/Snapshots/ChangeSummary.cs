@@ -9,7 +9,7 @@ public sealed record Rename(string From, string To);
 
 /// <summary>
 /// What changed between two versions of a project, in the terms a person thinks in: cards added, edited and
-/// removed; fields and sets by name. The app turns it into words, e.g. a snapshot's suggested message.
+/// removed; fields, sets and templates by name. The app turns it into words, e.g. a snapshot's suggested message.
 /// </summary>
 public sealed record ChangeSummary(
     int CardsAdded,
@@ -23,13 +23,19 @@ public sealed record ChangeSummary(
     ImmutableArray<string> SetsAdded,
     ImmutableArray<string> SetsRemoved,
     ImmutableArray<Rename> SetsRenamed,
-    ImmutableArray<string> SetsOtherwiseChanged,
+    ImmutableArray<string> SetsResized,
+    ImmutableArray<string> SetsRetemplated,
+    ImmutableArray<string> TemplatesAdded,
+    ImmutableArray<string> TemplatesRemoved,
+    ImmutableArray<Rename> TemplatesRenamed,
+    ImmutableArray<string> TemplatesEdited,
     Rename? ProjectRenamed)
 {
     public bool IsEmpty =>
         CardsAdded + CardsEdited + CardsRemoved == 0 && FieldsAdded.IsEmpty && FieldsRemoved.IsEmpty && FieldsRenamed.IsEmpty
         && FieldsOtherwiseChanged.IsEmpty && !FieldsReordered && SetsAdded.IsEmpty && SetsRemoved.IsEmpty && SetsRenamed.IsEmpty
-        && SetsOtherwiseChanged.IsEmpty && ProjectRenamed is null;
+        && SetsResized.IsEmpty && SetsRetemplated.IsEmpty && TemplatesAdded.IsEmpty && TemplatesRemoved.IsEmpty
+        && TemplatesRenamed.IsEmpty && TemplatesEdited.IsEmpty && ProjectRenamed is null;
 
     /// <summary>
     /// Summarizes the difference between <paramref name="before"/> and <paramref name="after"/>. Cards that only
@@ -44,7 +50,7 @@ public sealed record ChangeSummary(
         var edited = changes.Cards.Changed.Count(id => !OnlyLostRemovedFields(before.Cards[id], after.Cards[id], removedFields));
 
         List<Rename> fieldRenames = [], setRenames = [];
-        List<string> fieldOther = [], setOther = [];
+        List<string> fieldOther = [], setResized = [], setRetemplated = [];
         foreach (var id in changes.Fields.Changed)
         {
             var (b, a) = (before.Schema.Find(id)!, after.Schema.Find(id)!);
@@ -69,7 +75,28 @@ public sealed record ChangeSummary(
 
             if (b.CardSize != a.CardSize)
             {
-                setOther.Add(a.Name);
+                setResized.Add(a.Name);
+            }
+
+            if (b.Template != a.Template || b.TemplateRules != a.TemplateRules)
+            {
+                setRetemplated.Add(a.Name);
+            }
+        }
+
+        List<Rename> templateRenames = [];
+        List<string> templateEdits = [];
+        foreach (var id in changes.Templates.Changed)
+        {
+            var (b, a) = (before.Templates[id], after.Templates[id]);
+            if (b.Name != a.Name)
+            {
+                templateRenames.Add(new Rename(b.Name, a.Name));
+            }
+
+            if (b with { Name = a.Name } != a)
+            {
+                templateEdits.Add(a.Name);
             }
         }
 
@@ -85,7 +112,12 @@ public sealed record ChangeSummary(
             [.. Ordered(after.Sets, changes.Sets.Added, s => s.Id, s => s.Name)],
             [.. Ordered(before.Sets, changes.Sets.Removed, s => s.Id, s => s.Name)],
             [.. setRenames],
-            [.. setOther],
+            [.. setResized],
+            [.. setRetemplated],
+            [.. Ordered(after.Templates.Values, changes.Templates.Added, t => t.Id, t => t.Name)],
+            [.. Ordered(before.Templates.Values, changes.Templates.Removed, t => t.Id, t => t.Name)],
+            [.. templateRenames],
+            [.. templateEdits],
             before.Name != after.Name ? new Rename(before.Name, after.Name) : null);
     }
 
