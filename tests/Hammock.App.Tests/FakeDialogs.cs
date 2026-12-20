@@ -49,6 +49,14 @@ internal sealed class FakeDialogs : IDialogs
         await History(history);
     }
 
+    public Func<PreferencesViewModel, Task> Preferences { get; set; } = _ => Task.CompletedTask;
+
+    public async Task ShowPreferencesAsync(PreferencesViewModel preferences)
+    {
+        Asked.Add(nameof(ShowPreferencesAsync));
+        await Preferences(preferences);
+    }
+
     public Task<bool> ShowImportAsync(ImportViewModel import)
     {
         Asked.Add(nameof(ShowImportAsync));

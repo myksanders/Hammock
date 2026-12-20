@@ -44,6 +44,12 @@ public sealed class CardCanvas : Control
     public static readonly StyledProperty<IBrush?> LabelBrushProperty =
         AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(LabelBrush));
 
+    public static readonly StyledProperty<bool> ArtboardFilledProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(ArtboardFilled));
+
+    public static readonly StyledProperty<IBrush?> ArtboardBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(ArtboardBrush));
+
     private const double GripSize = 7;
     private const double FitMargin = 48;
 
@@ -55,7 +61,7 @@ public sealed class CardCanvas : Control
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, LabelProperty, BackgroundProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -97,6 +103,22 @@ public sealed class CardCanvas : Control
         get => GetValue(AccentBrushProperty);
         set => SetValue(AccentBrushProperty, value);
     }
+
+    /// <summary>Whether the artboard (the card's sheet, out to the bleed) is filled; otherwise only outlined.</summary>
+    public bool ArtboardFilled
+    {
+        get => GetValue(ArtboardFilledProperty);
+        set => SetValue(ArtboardFilledProperty, value);
+    }
+
+    /// <summary>The artboard's colour, for its outline or its fill; null for the accent.</summary>
+    public IBrush? ArtboardBrush
+    {
+        get => GetValue(ArtboardBrushProperty);
+        set => SetValue(ArtboardBrushProperty, value);
+    }
+
+    private IBrush Artboard => ArtboardBrush ?? AccentBrush ?? Brushes.Lime;
 
     public IBrush? GuideBrush
     {
@@ -183,7 +205,10 @@ public sealed class CardCanvas : Control
             return;
         }
 
-        context.Custom(new DrawCard(area, drawing, _zoom, _pan));
+        SKColor? paper = ArtboardFilled && Artboard is ISolidColorBrush solid
+            ? new SKColor(solid.Color.R, solid.Color.G, solid.Color.B, solid.Color.A)
+            : null;
+        context.Custom(new DrawCard(area, drawing, _zoom, _pan, paper));
         DrawGuides(context, drawing);
         if (Label is { } label)
         {
@@ -309,7 +334,8 @@ public sealed class CardCanvas : Control
         var (w, h) = (drawing.Size.Width.Points, drawing.Size.Height.Points);
         var guide = GuideBrush ?? Brushes.Cyan;
         var bleed = drawing.Bleed.Points;
-        var trim = new Pen(LabelBrush ?? Brushes.Gray, 1);
+        // The artboard's edge: in its own colour when it is only an outline, quiet beside a filled sheet.
+        var trim = new Pen(ArtboardFilled ? LabelBrush ?? Brushes.Gray : Artboard, 1);
         var dashed = new Pen(guide, 1, new DashStyle([4, 3], 0));
         Box(context, trim, -bleed, -bleed, w + (2 * bleed), h + (2 * bleed));
         Box(context, new Pen(guide, 1), 0, 0, w, h);
@@ -530,8 +556,8 @@ public sealed class CardCanvas : Control
         _ => StandardCursorType.Arrow,
     });
 
-    /// <summary>Draws the card with the export renderer, on the render thread.</summary>
-    private sealed class DrawCard(Rect bounds, DisplayList drawing, double zoom, Vector pan) : ICustomDrawOperation
+    /// <summary>Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one.</summary>
+    private sealed class DrawCard(Rect bounds, DisplayList drawing, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
 
@@ -559,7 +585,11 @@ public sealed class CardCanvas : Control
             var bleed = (float)drawing.Bleed.Points;
             var card = SKRect.Create(-bleed, -bleed, (float)drawing.Size.Width.Points + (2 * bleed), (float)drawing.Size.Height.Points + (2 * bleed));
             canvas.ClipRect(card);
-            canvas.Clear(SKColors.White);
+            if (paper is { } colour)
+            {
+                canvas.Clear(colour);
+            }
+
             SkiaRenderer.Draw(canvas, drawing, NoSources.Instance);
             canvas.RestoreToCount(saved);
         }

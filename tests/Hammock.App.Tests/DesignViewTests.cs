@@ -333,6 +333,47 @@ public sealed class DesignViewTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task The_artboard_is_an_accent_outline_until_preferences_say_otherwise()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        var canvas = window.FindControl<DesignView>("DesignView")!.FindControl<Controls.CardCanvas>("Canvas")!;
+        Assert.False(canvas.ArtboardFilled);
+        Assert.Null(canvas.ArtboardBrush);
+
+        dialogs.Preferences = prefs =>
+        {
+            prefs.ArtboardStyle = 1;
+            prefs.ColourChoice = 1;
+            prefs.CustomColour = "112233";
+            prefs.CommitCustomColour();
+            Assert.Equal("#112233", prefs.CustomColour);
+
+            prefs.CustomColour = "not a colour";
+            prefs.CommitCustomColour();
+            Assert.Equal("#112233", prefs.CustomColour);
+            return Task.CompletedTask;
+        };
+        await vm.ShowPreferencesCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(canvas.ArtboardFilled);
+        Assert.Equal(Avalonia.Media.Color.Parse("#112233"), Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(canvas.ArtboardBrush).Color);
+
+        dialogs.Preferences = prefs =>
+        {
+            prefs.ColourChoice = 0;
+            return Task.CompletedTask;
+        };
+        await vm.ShowPreferencesCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(canvas.ArtboardBrush);
+        await CloseAsync(window);
+    }
+
     private static void Click(DesignViewModel design, double x, double y)
     {
         var session = design.Session!;

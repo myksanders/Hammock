@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hammock.App.Editing;
@@ -6,6 +7,7 @@ using Hammock.App.Resources;
 using Hammock.Model.Editing;
 using Hammock.Services;
 using Hammock.Services.Csv;
+using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
 using Hammock.Services.Snapshots;
 
@@ -21,13 +23,28 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     private readonly RecentProjects _recent;
     private readonly TimeProvider _time;
 
-    public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null)
+    /// <param name="preferences">The person's preferences; kept only in memory when not given.</param>
+    public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null, PreferencesStore? preferences = null)
     {
         _dialogs = dialogs;
         _recent = recent;
         _time = time ?? TimeProvider.System;
+        Preferences = preferences ?? new PreferencesStore(null);
+        Preferences.Changed += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ArtboardFilled));
+            OnPropertyChanged(nameof(ArtboardBrush));
+        };
         RefreshRecent();
     }
+
+    public PreferencesStore Preferences { get; }
+
+    /// <summary>Whether the design canvas fills the card's sheet (otherwise it only outlines it).</summary>
+    public bool ArtboardFilled => Preferences.Current.Artboard == ArtboardStyle.Filled;
+
+    /// <summary>The artboard's colour; null for the theme's accent, which only the view knows.</summary>
+    public IBrush? ArtboardBrush => Preferences.Current.ArtboardColour is { } hex ? new SolidColorBrush(Color.Parse(hex)) : null;
 
     public ObservableCollection<RecentProject> Recent { get; } = [];
 
@@ -160,6 +177,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
             ShowError(Text.Format(Strings.Error_SnapshotFailed, e.Message));
         }
     }
+
+    [RelayCommand]
+    private Task ShowPreferencesAsync() => _dialogs.ShowPreferencesAsync(new PreferencesViewModel(Preferences));
 
     [RelayCommand(CanExecute = nameof(HasProject))]
     private async Task ShowHistoryAsync()

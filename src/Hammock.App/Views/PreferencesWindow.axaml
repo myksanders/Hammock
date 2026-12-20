@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        x:Class="Hammock.App.Views.PreferencesWindow"
+        x:DataType="vm:PreferencesViewModel"
+        Title="{x:Static res:Strings.Prefs_Title}"
+        Width="460" SizeToContent="Height" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Text="{x:Static res:Strings.Prefs_CanvasHeading}" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,8,Auto,8,Auto">
+      <TextBlock Grid.Row="0" VerticalAlignment="Center" Classes="dim" Text="{x:Static res:Strings.Prefs_Artboard}" />
+      <ComboBox x:Name="ArtboardBox" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding ArtboardStyles}" SelectedIndex="{Binding ArtboardStyle}" />
+      <TextBlock Grid.Row="2" VerticalAlignment="Center" Classes="dim" Text="{x:Static res:Strings.Prefs_ArtboardColour}" />
+      <ComboBox x:Name="ColourChoiceBox" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding ColourChoices}" SelectedIndex="{Binding ColourChoice}" />
+      <DockPanel Grid.Row="4" Grid.Column="2" IsVisible="{Binding IsCustomColour}">
+        <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
+        <TextBox x:Name="CustomColourBox" Text="{Binding CustomColour}" Watermark="{x:Static res:Strings.Prefs_ColourHint}" />
+      </DockPanel>
+    </Grid>
+    <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_ArtboardHint}" />
+    <Button x:Name="CloseButton" HorizontalAlignment="Right" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" IsDefault="True" />
+  </StackPanel>
+</Window>
