@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Hammock.App.Controls;
 using Hammock.App.ViewModels;
 using Hammock.Services.Design;
 
@@ -20,11 +21,19 @@ internal sealed partial class DesignView : UserControl
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-        foreach (var box in new[] { NameBox, XBox, YBox, WidthBox, HeightBox, RotationBox, OpacityBox })
+        foreach (var box in new TextBox[] { NameBox, XBox, YBox, WidthBox, HeightBox, RotationBox, OpacityBox })
         {
             box.LostFocus += (_, _) => Model?.CommitProperties();
             box.KeyDown += OnPropertyKey;
+            if (box is NumberBox number)
+            {
+                number.Stepped += (_, _) => Model?.CommitProperties();
+            }
         }
+
+        // A drag on a number box is one undo step, however many values it passed through.
+        AddHandler(NumberBox.ScrubStartedEvent, (_, _) => Model?.Owner.BeginMergedEdits());
+        AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
 
@@ -42,6 +51,7 @@ internal sealed partial class DesignView : UserControl
         CommitText(LeadingBox, t => t.CommitLeading());
         CommitText(MinimumSizeBox, t => t.CommitMinimumSize());
         ArtScaleBox.LostFocus += (_, _) => Model?.Art.CommitScale();
+        ArtScaleBox.Stepped += (_, _) => Model?.Art.CommitScale();
         ArtScaleBox.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter && Model is { } m)
@@ -60,6 +70,7 @@ internal sealed partial class DesignView : UserControl
             }
         }, RoutingStrategies.Tunnel);
         StopList.AddHandler(LostFocusEvent, (_, e) => StopOf(e)?.Commit());
+        StopList.AddHandler(NumberBox.SteppedEvent, (_, e) => StopOf(e)?.Commit());
         StopList.AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key == Key.Enter && StopOf(e) is { } row)
@@ -93,6 +104,17 @@ internal sealed partial class DesignView : UserControl
 
     private void Commit(TextBox box, Action<AppearanceViewModel> commit)
     {
+        if (box is NumberBox number)
+        {
+            number.Stepped += (_, _) =>
+            {
+                if (Model is { } m)
+                {
+                    commit(m.Appearance);
+                }
+            };
+        }
+
         box.LostFocus += (_, _) =>
         {
             if (Model is { } m)
@@ -112,6 +134,17 @@ internal sealed partial class DesignView : UserControl
 
     private void CommitText(TextBox box, Action<TextViewModel> commit)
     {
+        if (box is NumberBox number)
+        {
+            number.Stepped += (_, _) =>
+            {
+                if (Model is { } m)
+                {
+                    commit(m.Text);
+                }
+            };
+        }
+
         box.LostFocus += (_, _) =>
         {
             if (Model is { } m)

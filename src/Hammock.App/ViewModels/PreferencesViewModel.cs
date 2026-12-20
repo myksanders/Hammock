@@ -23,6 +23,14 @@ internal sealed partial class PreferencesViewModel : ObservableObject
 
     public IReadOnlyList<string> ArtboardStyles { get; } = [Strings.Prefs_ArtboardOutline, Strings.Prefs_ArtboardFilled];
 
+    public IReadOnlyList<string> NumberDrags { get; } = [Strings.Prefs_NumberDragUpDown, Strings.Prefs_NumberDragLeftRight];
+
+    /// <summary>The index of the <see cref="Hammock.Services.Preferences.NumberDrag"/> in <see cref="NumberDrags"/>.</summary>
+    [ObservableProperty]
+    private int _numberDrag;
+
+    partial void OnNumberDragChanged(int value) => Apply();
+
     public IReadOnlyList<string> ColourChoices { get; } = [Strings.Prefs_ColourAccent, Strings.Prefs_ColourCustom];
 
     /// <summary>The index of the <see cref="ArtboardStyle"/> in <see cref="ArtboardStyles"/>.</summary>
@@ -82,7 +90,8 @@ internal sealed partial class PreferencesViewModel : ObservableObject
         _store.Set(new UserPreferences(
             (Hammock.Services.Preferences.ArtboardStyle)ArtboardStyle,
             IsCustomColour && UserPreferences.IsColour(CustomColour) ? CustomColour : null,
-            CheckForUpdates));
+            CheckForUpdates,
+            (Hammock.Services.Preferences.NumberDrag)NumberDrag));
         Refresh();
     }
 
@@ -95,6 +104,7 @@ internal sealed partial class PreferencesViewModel : ObservableObject
             ArtboardStyle = (int)current.Artboard;
             ColourChoice = current.ArtboardColour is null ? 0 : 1;
             CheckForUpdates = current.CheckForUpdates;
+            NumberDrag = (int)current.NumberDrag;
             if (current.ArtboardColour is { } colour)
             {
                 CustomColour = colour;

@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Hammock.App.Controls;
 using Hammock.App.Resources;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
@@ -88,6 +89,88 @@ public sealed class DesignViewTests : IDisposable
 
         vm.UndoCommand.Execute(null);
         Assert.Equal("20 mm", design.Width);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Dragging_up_on_the_width_box_widens_the_layer_in_one_undo_step()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        DrawRectangle(design, 10, 20, 10 + Mm(20), 20 + Mm(10));
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<NumberBox>().Single(b => b.Name == "WidthBox");
+        var undoCount = vm.Project!.Document.UndoCount;
+
+        var start = Centre(box, window);
+        window.MouseDown(start, MouseButton.Left);
+        for (var i = 1; i <= 5; i++)
+        {
+            window.MouseMove(start - new Point(0, i));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        window.MouseUp(start - new Point(0, 5), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("25 mm", design.Width);
+        Assert.False(box.IsFocused);
+        Assert.Equal(undoCount + 1, vm.Project.Document.UndoCount);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("20 mm", design.Width);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task With_the_preference_number_boxes_drag_left_to_right_and_shift_makes_bigger_steps()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        vm.Preferences.Set(vm.Preferences.Current with { NumberDrag = Hammock.Services.Preferences.NumberDrag.LeftRight });
+        DrawRectangle(design, 10, 20, 10 + Mm(20), 20 + Mm(10));
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<NumberBox>().Single(b => b.Name == "WidthBox");
+
+        var start = Centre(box, window);
+        window.MouseDown(start, MouseButton.Left);
+        window.MouseMove(start + new Point(2, 0), RawInputModifiers.Shift);
+        window.MouseMove(start + new Point(4, 0), RawInputModifiers.Shift);
+        window.MouseUp(start + new Point(4, 0), MouseButton.Left, RawInputModifiers.Shift);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("60 mm", design.Width);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Clicking_a_number_box_selects_its_text_to_type_over_and_the_arrow_keys_step_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        DrawRectangle(design, 10, 20, 10 + Mm(20), 20 + Mm(10));
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<NumberBox>().Single(b => b.Name == "OpacityBox");
+
+        var at = Centre(box, window);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(box.IsFocused);
+        Assert.Equal(box.Text, box.SelectedText);
+
+        window.KeyPress(Key.Down, RawInputModifiers.Shift, PhysicalKey.ArrowDown, null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("90", design.Opacity);
+        Assert.Equal(0.9, design.Session!.Template.Layers.Single().Opacity, 6);
+
+        window.KeyPress(Key.Up, RawInputModifiers.Shift, PhysicalKey.ArrowUp, null);
+        window.KeyPress(Key.Up, RawInputModifiers.None, PhysicalKey.ArrowUp, null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("100", design.Opacity);
         await CloseAsync(window);
     }
 
@@ -760,6 +843,14 @@ public sealed class DesignViewTests : IDisposable
 
         Dispatcher.UIThread.RunJobs();
         Assert.True(condition(), "Gave up waiting.");
+    }
+
+    // Where a control's middle is on the window, once the window has drawn, so the pointer finds it there.
+    private static Point Centre(Control control, Window window)
+    {
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        return control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
     }
 
     private static async Task<DesignViewModel> WithTemplateAsync(MainWindowViewModel vm, FakeDialogs dialogs)

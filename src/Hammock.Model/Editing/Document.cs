@@ -73,6 +73,11 @@ public sealed class Document
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
         ArgumentNullException.ThrowIfNull(edit);
         CheckCanChange();
+        if (_gesture is { MergesEdits: true } merging)
+        {
+            return merging.Merge(label, edit);
+        }
+
         if (_gesture is not null)
         {
             throw new InvalidOperationException("Finish the open gesture before making another edit.");
@@ -132,6 +137,24 @@ public sealed class Document
         }
 
         _gesture = new Gesture(this, label, _current);
+        OnHistoryChanged();
+        return _gesture;
+    }
+
+    /// <summary>
+    /// Starts a gesture made of ordinary edits, such as dragging a number box, whose every step goes through the same
+    /// command a typed value does. While it is open, <see cref="Edit"/> shows each edit live instead of recording it;
+    /// committing records them all as one undo step, under the first edit's label.
+    /// </summary>
+    public Gesture MergeEdits()
+    {
+        CheckCanChange();
+        if (_gesture is not null)
+        {
+            throw new InvalidOperationException("A gesture is already open.");
+        }
+
+        _gesture = new Gesture(this, null, _current);
         OnHistoryChanged();
         return _gesture;
     }
@@ -206,14 +229,21 @@ public sealed class Document
         private readonly Project _start;
         private readonly Touched _touched = new();
 
-        internal Gesture(Document document, string label, Project start)
+        private string? _label;
+
+        internal Gesture(Document document, string? label, Project start)
         {
             _document = document;
-            Label = label;
+            _label = label;
+            MergesEdits = label is null;
             _start = start;
         }
 
-        public string Label { get; }
+        /// <summary>The undo step's label; for merged edits, the first edit's (empty until there is one).</summary>
+        public string Label => _label ?? "";
+
+        /// <summary>Made by <see cref="MergeEdits"/>: plain edits join it.</summary>
+        internal bool MergesEdits { get; }
 
         public bool IsOpen => ReferenceEquals(_document._gesture, this);
 
@@ -230,6 +260,12 @@ public sealed class Document
 
             _document.Apply(changes);
             return true;
+        }
+
+        internal bool Merge(string label, Action<Transaction> edit)
+        {
+            _label ??= label;
+            return Update(edit);
         }
 
         /// <summary>Ends the gesture, recording its net effect as one undo step (or nothing, if it had none).</summary>

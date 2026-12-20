@@ -202,19 +202,19 @@
             <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
 
             <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_X}" />
-            <TextBox x:Name="XBox" Grid.Row="2" Grid.Column="1" Text="{Binding X}" />
+            <c:NumberBox x:Name="XBox" Step="1" Grid.Row="2" Grid.Column="1" Text="{Binding X}" />
             <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Y}" />
-            <TextBox x:Name="YBox" Grid.Row="2" Grid.Column="4" Text="{Binding Y}" />
+            <c:NumberBox x:Name="YBox" Step="1" Grid.Row="2" Grid.Column="4" Text="{Binding Y}" />
 
             <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Width}" />
-            <TextBox x:Name="WidthBox" Grid.Row="4" Grid.Column="1" Text="{Binding Width}" />
+            <c:NumberBox x:Name="WidthBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="1" Text="{Binding Width}" />
             <TextBlock Grid.Row="4" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Height}" />
-            <TextBox x:Name="HeightBox" Grid.Row="4" Grid.Column="4" Text="{Binding Height}" />
+            <c:NumberBox x:Name="HeightBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="4" Text="{Binding Height}" />
 
             <TextBlock Grid.Row="6" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Rotation}" />
-            <TextBox x:Name="RotationBox" Grid.Row="6" Grid.Column="1" Text="{Binding Rotation}" />
+            <c:NumberBox x:Name="RotationBox" Step="1" Grid.Row="6" Grid.Column="1" Text="{Binding Rotation}" />
             <TextBlock Grid.Row="6" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
-            <TextBox x:Name="OpacityBox" Grid.Row="6" Grid.Column="4" Text="{Binding Opacity}" />
+            <c:NumberBox x:Name="OpacityBox" Step="1" Minimum="0" Maximum="100" Grid.Row="6" Grid.Column="4" Text="{Binding Opacity}" />
           </Grid>
         </Panel>
       </c:HammockPanel>
@@ -233,7 +233,7 @@
             <StackPanel Spacing="4" IsVisible="{Binding IsGradient}">
               <DockPanel IsVisible="{Binding IsLinear}">
                 <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Angle}" />
-                <TextBox x:Name="AngleBox" Text="{Binding Angle}" />
+                <c:NumberBox x:Name="AngleBox" Step="1" Text="{Binding Angle}" />
               </DockPanel>
               <DockPanel>
                 <Button DockPanel.Dock="Right" Classes="tool" Padding="4" Command="{Binding AddStopCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_AddStop}">
@@ -246,7 +246,7 @@
                   <DataTemplate x:DataType="vm:StopRow">
                     <DockPanel Margin="0,0,0,4">
                       <Border DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,6,0" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
-                      <TextBox DockPanel.Dock="Left" Width="58" Margin="0,0,6,0" Text="{Binding Position}" Classes="stop" />
+                      <c:NumberBox DockPanel.Dock="Left" Width="58" Margin="0,0,6,0" Text="{Binding Position}" Classes="stop" Step="1" Minimum="0" Maximum="100" />
                       <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_RemoveStop}">
                         <c:Icon Data="{StaticResource Icon.Delete}" />
                       </Button>
@@ -268,7 +268,7 @@
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Colour}" />
               <TextBox x:Name="OutlineColourBox" Grid.Row="0" Grid.Column="1" Text="{Binding OutlineColour}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
               <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Width}" />
-              <TextBox x:Name="OutlineWidthBox" Grid.Row="2" Grid.Column="1" Text="{Binding OutlineWidth}" />
+              <c:NumberBox x:Name="OutlineWidthBox" Step="0.25" Minimum="0" Grid.Row="2" Grid.Column="1" Text="{Binding OutlineWidth}" />
               <ComboBox Grid.Row="4" Grid.ColumnSpan="2" ItemsSource="{Binding Joins}" SelectedIndex="{Binding Join}" HorizontalAlignment="Stretch" />
               <ComboBox Grid.Row="6" Grid.ColumnSpan="2" ItemsSource="{Binding Caps}" SelectedIndex="{Binding Cap}" HorizontalAlignment="Stretch" />
               <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Dashes}" />
@@ -277,7 +277,7 @@
 
             <DockPanel IsVisible="{Binding HasRectangle}">
               <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="62" Text="{x:Static res:Strings.Appearance_Corners}" />
-              <TextBox x:Name="CornerBox" Text="{Binding CornerRadius}" />
+              <c:NumberBox x:Name="CornerBox" Step="0.5" Minimum="0" Text="{Binding CornerRadius}" />
             </DockPanel>
           </StackPanel>
         </Panel>
@@ -314,14 +314,14 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
               <TextBlock Grid.Row="4" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_Size}" />
-              <TextBox x:Name="SizeBox" Grid.Row="4" Grid.Column="1" Text="{Binding Size}" />
+              <c:NumberBox x:Name="SizeBox" Step="1" Minimum="1" Grid.Row="4" Grid.Column="1" Text="{Binding Size}" />
               <TextBlock Grid.Row="6" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_Colour}" />
               <DockPanel Grid.Row="6" Grid.Column="1">
                 <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,6,0" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
                 <TextBox x:Name="TextColourBox" Text="{Binding Colour}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
               </DockPanel>
               <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_Leading}" />
-              <TextBox x:Name="LeadingBox" Grid.Row="8" Grid.Column="1" Text="{Binding Leading}" />
+              <c:NumberBox x:Name="LeadingBox" Step="5" Minimum="10" Grid.Row="8" Grid.Column="1" Text="{Binding Leading}" />
             </Grid>
 
             <StackPanel Orientation="Horizontal" Spacing="2">
@@ -337,7 +337,7 @@
 
             <DockPanel>
               <CheckBox x:Name="ShrinkBox" DockPanel.Dock="Left" IsChecked="{Binding Shrink}" Content="{x:Static res:Strings.Text_Shrink}" Margin="0,0,8,0" />
-              <TextBox x:Name="MinimumSizeBox" Text="{Binding MinimumSize}" IsEnabled="{Binding Shrink}" />
+              <c:NumberBox x:Name="MinimumSizeBox" Step="1" Minimum="1" Text="{Binding MinimumSize}" IsEnabled="{Binding Shrink}" />
             </DockPanel>
 
             <DockPanel IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -377,7 +377,7 @@
               <TextBlock Foreground="{StaticResource Hammock.Caution}" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Art_LowResolution}" IsVisible="{Binding IsLowResolution}" />
               <DockPanel>
                 <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Art_Scale}" />
-                <TextBox x:Name="ArtScaleBox" Text="{Binding Scale}" />
+                <c:NumberBox x:Name="ArtScaleBox" Step="1" Minimum="1" Text="{Binding Scale}" />
               </DockPanel>
               <WrapPanel>
                 <Button x:Name="LinkArtButton" Margin="0,0,6,6" Command="{Binding LinkCommand}">

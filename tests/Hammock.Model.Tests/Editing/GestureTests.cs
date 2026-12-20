@@ -131,4 +131,57 @@ public sealed class GestureTests
 
         Assert.False(Doc.CanRedo);
     }
+
+    [Fact]
+    public void Edits_made_while_merging_show_live_and_become_one_undo_step_named_by_the_first()
+    {
+        var before = Doc.Current;
+        using (var scrub = Doc.MergeEdits())
+        {
+            for (var i = 1; i <= 5; i++)
+            {
+                Assert.True(Doc.Edit(i == 1 ? "Change cost" : "Something else", t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(100 + i))));
+                Assert.Equal(new NumberValue(100 + i), Doc.Current.Cards[_s.CardIds[0]].Get(_s.Cost.Id));
+            }
+
+            Assert.False(Doc.CanUndo);
+            scrub.Commit();
+        }
+
+        Assert.Equal(1, Doc.UndoCount);
+        Assert.Equal("Change cost", Doc.UndoLabel);
+        Doc.Undo();
+        Assert.Same(before, Doc.Current);
+    }
+
+    [Fact]
+    public void Cancelling_merged_edits_reverts_them_all()
+    {
+        var before = Doc.Current;
+        var scrub = Doc.MergeEdits();
+        Doc.Edit("Change cost", t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(7)));
+        Doc.Edit("Change cost", t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(8)));
+        scrub.Cancel();
+
+        Assert.Same(before, Doc.Current);
+        Assert.False(Doc.CanUndo);
+        Assert.False(Doc.InGesture);
+    }
+
+    [Fact]
+    public void Merging_that_made_no_edit_records_nothing()
+    {
+        Doc.MergeEdits().Commit();
+
+        Assert.False(Doc.CanUndo);
+        Assert.False(Doc.InGesture);
+    }
+
+    [Fact]
+    public void An_ordinary_gesture_still_refuses_plain_edits()
+    {
+        using var drag = Doc.BeginGesture("Change cost");
+
+        Assert.Throws<InvalidOperationException>(() => Doc.Edit("Change cost", t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(7))));
+    }
 }

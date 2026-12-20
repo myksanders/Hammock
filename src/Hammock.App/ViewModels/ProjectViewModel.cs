@@ -316,6 +316,31 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         await _dialogs.ShowArtLinksAsync(links);
     }
 
+    private Document.Gesture? _merging;
+
+    /// <summary>
+    /// Starts gathering edits into one undo step, for a drag on a number box: each value it passes through is applied
+    /// as typed, live, and the whole drag is undone at once.
+    /// </summary>
+    public void BeginMergedEdits()
+    {
+        if (_merging is null && !Document.InGesture)
+        {
+            _merging = Document.MergeEdits();
+        }
+    }
+
+    /// <summary>Ends <see cref="BeginMergedEdits"/>, keeping what the drag did as one undo step.</summary>
+    public void EndMergedEdits()
+    {
+        if (_merging is { IsOpen: true } merging)
+        {
+            merging.Commit();
+        }
+
+        _merging = null;
+    }
+
     /// <summary>Runs a command; a refused edit becomes a message instead of a crash.</summary>
     public bool Try(Action action)
     {

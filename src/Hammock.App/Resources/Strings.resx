@@ -2142,4 +2142,19 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Menu_ExportPng" xml:space="preserve">
     <value>Export set as PNG…</value>
   </data>
+  <data name="Prefs_PanelsHeading" xml:space="preserve">
+    <value>Panels</value>
+  </data>
+  <data name="Prefs_NumberDrag" xml:space="preserve">
+    <value>Drag numbers</value>
+  </data>
+  <data name="Prefs_NumberDragUpDown" xml:space="preserve">
+    <value>Up and down</value>
+  </data>
+  <data name="Prefs_NumberDragLeftRight" xml:space="preserve">
+    <value>Left and right</value>
+  </data>
+  <data name="Prefs_NumberDragHint" xml:space="preserve">
+    <value>Press on a number box and drag to change its number; Shift makes bigger steps, Alt finer ones. A click without dragging lets you type.</value>
+  </data>
 </root>
