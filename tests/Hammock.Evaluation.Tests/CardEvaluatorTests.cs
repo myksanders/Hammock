@@ -152,6 +152,37 @@ public sealed class CardEvaluatorTests
     }
 
     [Fact]
+    public void A_cards_own_art_placement_wins_over_the_frames_fit()
+    {
+        var art = ArtFrameLayer.Create("Art", Length.Zero, Length.Zero, Ten, Ten);
+        var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(art);
+        var crop = new ArtCrop(LengthPoint.Mm(-1, 2), 0.5);
+
+        var plain = Assert.IsType<ArtOp>(CardEvaluator.Evaluate(template, Unit).Ops[0]);
+        var placed = Assert.IsType<ArtOp>(CardEvaluator.Evaluate(template, Unit.WithArt(new CardArt(Crop: crop))).Ops[0]);
+
+        Assert.Equal((ImageFit.Fill, art.Id), (plain.Fit, plain.Layer));
+        Assert.Equal((ImageFit.Manual, crop.Offset, 0.5), (placed.Fit, placed.Offset, placed.Scale));
+        Assert.Single(CardEvaluator.Evaluate(template, Unit).Arts());
+    }
+
+    [Fact]
+    public void Effective_resolution_is_the_arts_pixels_over_the_inches_it_prints_at()
+    {
+        // 600 pixels filling a 1-inch box: 600 ppi; scaled up 2× by its group, 300 ppi.
+        var placed = PicturePlacement.Place(600, 600, 300, 72, 72, ImageFit.Fill, default, 1);
+
+        Assert.Equal(600, PicturePlacement.EffectivePpi(600, placed), 6);
+        Assert.Equal(300, PicturePlacement.EffectivePpi(600, placed, printScale: 2), 6);
+
+        // By hand at its own size, art prints at its own resolution.
+        var own = PicturePlacement.Place(600, 600, 300, 72, 72, ImageFit.Manual, default, 1);
+        Assert.Equal(300, PicturePlacement.EffectivePpi(600, own), 6);
+        var (offset, scale) = PicturePlacement.AsManual(600, 300, placed);
+        Assert.Equal((0.5, 0.0), (scale, offset.X.Points));
+    }
+
+    [Fact]
     public void The_same_card_and_template_always_give_an_equal_list()
     {
         Assert.Equal(CardEvaluator.Evaluate(P, Unit), CardEvaluator.Evaluate(P, Unit));

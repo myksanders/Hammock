@@ -37,6 +37,19 @@ public sealed class ChangeSummaryTests
     }
 
     [Fact]
+    public void Linking_art_counts_cards_as_edited_and_the_folder_and_pattern_are_noted()
+    {
+        var art = new Hammock.Services.Art.ArtCommands(_s.Document);
+        art.SetFolder(Path.GetTempPath());
+        art.SetPattern([new FieldText(_s.Name.Id)]);
+        art.Place(_s.CardIds[0], new ArtCrop(default, 2));
+
+        Assert.Equal(1, Summary.CardsEdited);
+        Assert.True(Summary.ArtFolderChanged);
+        Assert.True(Summary.ArtPatternChanged);
+    }
+
+    [Fact]
     public void Fields_are_named_when_added_removed_renamed_or_retyped()
     {
         _commands.AddField("Cooldown", FieldType.Number);

@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v4");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v5");
+
+    public static string FolderV4 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v4");
 
     public static string FolderV3 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v3");
 
@@ -41,8 +43,23 @@ internal static class Golden
 
     public static readonly LayerId Cost47 = new(Id(47));
 
-    /// <summary>The current golden project: format 3's, with a bold title and an italic cost (format 4).</summary>
+    /// <summary>The current golden project: format 4's, with card art linked by pattern, by hand and placed by hand (format 5).</summary>
     public static Project Project()
+    {
+        var v4 = ProjectV4();
+        var goblin = v4.Cards[new CardId(Id(20))].WithArt(new CardArt(
+            new ArtFile("promos/goblin – foil.png", InArtFolder: true), new ArtCrop(LengthPoint.Mm(-2.5m, 0), 0.8)));
+        var fireball = v4.Cards[new CardId(Id(21))].WithArt(new CardArt(new ArtFile(@"D:\Other art\fireball.tif", InArtFolder: false)));
+        var empty = v4.Cards[new CardId(Id(22))].WithArt(new CardArt(Crop: new ArtCrop(LengthPoint.Mm(0, 1), 1.5)));
+        return v4 with
+        {
+            Art = new ArtSource(@"C:\Users\Lead\Art\Golden game", [new LiteralText("cards/"), new FieldText(Name.Id), new LiteralText(".png")]),
+            Cards = v4.Cards.SetItem(goblin.Id, goblin).SetItem(fireball.Id, fireball).SetItem(empty.Id, empty),
+        };
+    }
+
+    /// <summary>The format 4 golden project: format 3's, with a bold title and an italic cost.</summary>
+    public static Project ProjectV4()
     {
         var v3 = ProjectV3();
         var unit = v3.Templates[new TemplateId(Id(30))];

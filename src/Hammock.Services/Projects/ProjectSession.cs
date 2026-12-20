@@ -1,6 +1,7 @@
 using Hammock.Model;
 using Hammock.Model.Editing;
 using Hammock.Persistence;
+using Hammock.Services.Art;
 using Hammock.Services.Editing;
 using Hammock.Services.Snapshots;
 
@@ -23,6 +24,8 @@ public sealed class ProjectSession : IAsyncDisposable
         Snapshots = new ProjectSnapshots(folder.Path, time);
         Fonts = new ProjectFonts(folder.Path);
         Assets = new ProjectAssets(folder.Path);
+        Art = new ArtCommands(Document);
+        ArtSeen = new ArtSeen(folder.Path);
     }
 
     internal ProjectFolder Folder { get; }
@@ -48,6 +51,12 @@ public sealed class ProjectSession : IAsyncDisposable
 
     /// <summary>The project's pictures, copied in when placed.</summary>
     public ProjectAssets Assets { get; }
+
+    /// <summary>Card art links: the art folder, the file name pattern, and cards linked or placed by hand.</summary>
+    public ArtCommands Art { get; }
+
+    /// <summary>How each card art file looked when last seen, to tell which changed.</summary>
+    public ArtSeen ArtSeen { get; }
 
     /// <summary>Opens a project folder. Throws <see cref="ProjectOpenException"/> with the reason if it can't.</summary>
     public static ProjectSession Open(string path, TimeProvider? time = null)

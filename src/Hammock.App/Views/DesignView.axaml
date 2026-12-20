@@ -184,7 +184,7 @@
 
     <!-- The selected layer, and arranging the selection -->
     <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
-    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto">
+    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
@@ -347,7 +347,51 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
+      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Art_PanelTitle}" Padding="10" DataContext="{Binding Art}" x:DataType="vm:CardArtViewModel">
+        <c:HammockPanel.Tools>
+          <Button x:Name="AllArtButton" Classes="tool" Padding="4" Command="{Binding ShowLinksCommand}" ToolTip.Tip="{x:Static res:Strings.Art_AllCards}">
+            <c:Icon Data="{StaticResource Icon.Link}" />
+          </Button>
+        </c:HammockPanel.Tools>
+        <Panel>
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Art_NoFrame}" IsVisible="{Binding !HasFrame}" />
+          <StackPanel Spacing="8" IsVisible="{Binding HasFrame}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Art_Fit}" />
+              <ComboBox x:Name="ArtFitBox" ItemsSource="{Binding Fits}" SelectedIndex="{Binding Fit}" HorizontalAlignment="Stretch" />
+            </DockPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding HasCard}">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Art_ThisCard}" />
+              <DockPanel>
+                <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" Margin="0,0,6,0" VerticalAlignment="Top" IsVisible="{Binding IsMissing}" />
+                <TextBlock x:Name="ArtStatusText" TextWrapping="Wrap" Text="{Binding Status}" Classes.dim="{Binding !IsMissing}" />
+              </DockPanel>
+              <DockPanel IsVisible="{Binding Resolution, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Caution}" Margin="0,0,6,0" IsVisible="{Binding IsLowResolution}" />
+                <Panel>
+                  <TextBlock x:Name="ArtResolutionText" Text="{Binding Resolution}" Classes="dim" IsVisible="{Binding !IsLowResolution}" />
+                  <TextBlock Text="{Binding Resolution}" Foreground="{StaticResource Hammock.Caution}" IsVisible="{Binding IsLowResolution}" />
+                </Panel>
+              </DockPanel>
+              <TextBlock Foreground="{StaticResource Hammock.Caution}" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Art_LowResolution}" IsVisible="{Binding IsLowResolution}" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Art_Scale}" />
+                <TextBox x:Name="ArtScaleBox" Text="{Binding Scale}" />
+              </DockPanel>
+              <WrapPanel>
+                <Button x:Name="LinkArtButton" Margin="0,0,6,6" Command="{Binding LinkCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{StaticResource Icon.Link}" /><TextBlock Text="{x:Static res:Strings.Art_LinkByHand}" /></StackPanel>
+                </Button>
+                <Button x:Name="UsePatternButton" Margin="0,0,6,6" Command="{Binding UsePatternCommand}" IsVisible="{Binding IsLinkedByHand}" Content="{x:Static res:Strings.Art_UsePattern}" />
+                <Button x:Name="FitArtButton" Margin="0,0,6,6" Command="{Binding ResetPlacementCommand}" IsVisible="{Binding IsPlacedByHand}" Content="{x:Static res:Strings.Art_ResetPlacement}" />
+              </WrapPanel>
+              <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Art_MoveHint}" />
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
         <StackPanel Spacing="8" IsEnabled="{Binding HasSelection}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Left}" ToolTip.Tip="{x:Static res:Strings.Align_Left}"><c:Icon Data="{StaticResource Icon.AlignLeft}" /></Button>

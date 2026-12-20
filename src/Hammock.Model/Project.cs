@@ -20,6 +20,9 @@ public sealed record Project(
     /// <summary>The named colours the templates share, in the order the swatches panel shows them.</summary>
     public ImmutableList<Swatch> Swatches { get; init; } = [];
 
+    /// <summary>Where the cards' own art is found: the art folder and the file name pattern (decision E).</summary>
+    public ArtSource Art { get; init; } = ArtSource.None;
+
     /// <summary>A new, empty project with one set.</summary>
     public static Project Create(string name, string firstSetName) =>
         new(name, Schema.Empty, [CardSet.Create(firstSetName)], ImmutableSortedDictionary<CardId, Card>.Empty);

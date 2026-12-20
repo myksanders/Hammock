@@ -60,6 +60,8 @@
   <StreamGeometry x:Key="Icon.Info">M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 9h.01 M11 12h1v4h1</StreamGeometry>
   <!-- stack -->
   <StreamGeometry x:Key="Icon.Layers">M12 6l-8 4l8 4l8 -4l-8 -4 M4 14l8 4l8 -4</StreamGeometry>
+  <!-- link -->
+  <StreamGeometry x:Key="Icon.Link">M9 15l6 -6 M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464 M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463</StreamGeometry>
   <!-- lock -->
   <StreamGeometry x:Key="Icon.Locked">M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6 M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M8 11v-4a4 4 0 1 1 8 0v4</StreamGeometry>
   <!-- folder-symlink -->
@@ -104,6 +106,8 @@
   <StreamGeometry x:Key="Icon.TextRight">M4 6l16 0 M10 12l10 0 M6 18l14 0</StreamGeometry>
   <!-- box-off -->
   <StreamGeometry x:Key="Icon.Ungroup">M17.765 17.757l-5.765 3.243l-8 -4.5v-9l2.236 -1.258m2.57 -1.445l3.194 -1.797l8 4.5v8.5 M14.561 10.559l5.439 -3.059 M12 12v9 M12 12l-8 -4.5 M3 3l18 18</StreamGeometry>
+  <!-- unlink -->
+  <StreamGeometry x:Key="Icon.Unlink">M17 22v-2 M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464 M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463 M20 17h2 M2 7h2 M7 2v2</StreamGeometry>
   <!-- lock-open -->
   <StreamGeometry x:Key="Icon.Unlocked">M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6 M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M8 11v-5a4 4 0 0 1 8 0</StreamGeometry>
   <!-- eye -->

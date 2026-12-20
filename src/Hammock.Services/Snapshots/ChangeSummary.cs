@@ -34,14 +34,17 @@ public sealed record ChangeSummary(
     ImmutableArray<Rename> SwatchesRenamed,
     ImmutableArray<string> SwatchesRecoloured,
     bool SwatchesReordered,
-    Rename? ProjectRenamed)
+    Rename? ProjectRenamed,
+    bool ArtFolderChanged = false,
+    bool ArtPatternChanged = false)
 {
     public bool IsEmpty =>
         CardsAdded + CardsEdited + CardsRemoved == 0 && FieldsAdded.IsEmpty && FieldsRemoved.IsEmpty && FieldsRenamed.IsEmpty
         && FieldsOtherwiseChanged.IsEmpty && !FieldsReordered && SetsAdded.IsEmpty && SetsRemoved.IsEmpty && SetsRenamed.IsEmpty
         && SetsResized.IsEmpty && SetsRetemplated.IsEmpty && TemplatesAdded.IsEmpty && TemplatesRemoved.IsEmpty
         && TemplatesRenamed.IsEmpty && TemplatesEdited.IsEmpty && SwatchesAdded.IsEmpty && SwatchesRemoved.IsEmpty
-        && SwatchesRenamed.IsEmpty && SwatchesRecoloured.IsEmpty && !SwatchesReordered && ProjectRenamed is null;
+        && SwatchesRenamed.IsEmpty && SwatchesRecoloured.IsEmpty && !SwatchesReordered && ProjectRenamed is null
+        && !ArtFolderChanged && !ArtPatternChanged;
 
     /// <summary>
     /// Summarizes the difference between <paramref name="before"/> and <paramref name="after"/>. Cards that only
@@ -152,11 +155,14 @@ public sealed record ChangeSummary(
             [.. swatchRenames],
             [.. swatchRecolours],
             reordered,
-            before.Name != after.Name ? new Rename(before.Name, after.Name) : null);
+            before.Name != after.Name ? new Rename(before.Name, after.Name) : null,
+            before.Art.Folder != after.Art.Folder,
+            !before.Art.Pattern.Equals(after.Art.Pattern));
     }
 
     private static bool OnlyLostRemovedFields(Card before, Card after, HashSet<FieldId> removed) =>
         before.Set == after.Set
+        && Equals(before.Art, after.Art)
         && after.Values.All(kv => before.Values.TryGetValue(kv.Key, out var v) && v.Equals(kv.Value))
         && before.Values.Keys.Where(k => !after.Values.ContainsKey(k)).All(removed.Contains);
 

@@ -167,6 +167,16 @@ public sealed class Transaction
         return index >= 0 ? index : throw new KeyNotFoundException($"Swatch {id} doesn't exist.");
     }
 
+    // --- Card art ---
+
+    /// <summary>Sets where the cards' art is found: the art folder and the file name pattern.</summary>
+    public void SetArtSource(ArtSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        Project = Project with { Art = source };
+        Touched.Structure = true;
+    }
+
     // --- Templates ---
 
     public void AddTemplate(Template template)

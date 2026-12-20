@@ -1,3 +1,4 @@
+using Hammock.Evaluation;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 using SkiaSharp;
@@ -28,20 +29,8 @@ internal static class Pictures
     /// <summary>Where the whole picture goes, in points; anything outside the box is clipped.</summary>
     public static SKRect Place(SKImage image, double ppi, SKRect box, ImageFit fit, LengthPoint offset, double scale)
     {
-        double w = image.Width, h = image.Height;
-        switch (fit)
-        {
-            case ImageFit.Manual:
-                var natural = 72 / ppi * scale;
-                return SKRect.Create((float)offset.X.Points, (float)offset.Y.Points, (float)(w * natural), (float)(h * natural));
-            case ImageFit.Fill:
-            case ImageFit.Fit:
-                var ratio = fit == ImageFit.Fill ? Math.Max(box.Width / w, box.Height / h) : Math.Min(box.Width / w, box.Height / h);
-                var (pw, ph) = (w * ratio, h * ratio);
-                return SKRect.Create((float)((box.Width - pw) / 2), (float)((box.Height - ph) / 2), (float)pw, (float)ph);
-            default:
-                throw new NotSupportedException($"No placement for {fit}.");
-        }
+        var placed = PicturePlacement.Place(image.Width, image.Height, ppi, box.Width, box.Height, fit, offset, scale);
+        return SKRect.Create((float)placed.X, (float)placed.Y, (float)placed.Width, (float)placed.Height);
     }
 
     /// <summary>A grey box with a cross: plainly not part of the design.</summary>

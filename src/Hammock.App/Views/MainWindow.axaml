@@ -59,6 +59,9 @@
             <MenuItem Header="{x:Static res:Strings.Menu_EditFields}" Command="{Binding EditFieldsCommand}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Fields}" /></MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="CardArtMenu" Header="{x:Static res:Strings.Menu_CardArt}" Command="{Binding Project.ShowArtLinksCommand, FallbackValue={x:Null}}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Link}" /></MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem Header="{x:Static res:Strings.Menu_TakeSnapshot}" Command="{Binding TakeSnapshotCommand}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Snapshot}" /></MenuItem.Icon>

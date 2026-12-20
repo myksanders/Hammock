@@ -146,7 +146,7 @@ The lead has no frame design yet and will draw it in Hammock (decision F), so th
   Magick.NET was tried and dropped for its bundled LGPL code. CMYK pictures are shown approximately until
   Phase 4's colour management.
 
-### 7. Card art links (decision E)
+### 7. Card art links (decision E) ✅
 Card art is the main illustration of each card. It is large (300 dpi originals, hundreds of cards), so it
 stays where the lead keeps it, outside the project, like InDesign's links.
 - **Default:** the lead picks the art folder, and a name pattern built from fields finds each card's file,
@@ -163,6 +163,11 @@ stays where the lead keeps it, outside the project, like InDesign's links.
   warning threshold.
 - Large originals are decoded once at the sizes the screen needs and cached in `.hammock/` (never in
   snapshots), so a 300 dpi file doesn't slow the canvas.
+- Done as ADR 0023 describes, with project format 5. Project → **Card art…** sets the art folder and file names
+  (`{CardArt}.png`) and lists every card's art: found, changed, missing or not linked, with its effective
+  resolution (flagged under 250 ppi). The Card art panel in Design sets the frame's fit and, for the preview card,
+  links its art by hand and scales it; Direct Selection (A) drags the art in its frame, for that card only (the
+  lead's choice). Restoring a snapshot names the art it can't find.
 
 ### 8. Bindings and variants in the UI
 - In the properties panel, any property can be bound to a field. A card picker shows the template with
@@ -205,7 +210,8 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0020 User preferences outside projects (the artboard's look, asked for by the lead) ✅.
 - 0021 Fonts and plain text frames, project format 4 (step 5) ✅. It also records `Hammock.Text` among
   ADR 0010's layers.
-- Still to write, numbered when written: Project graphics and linked card art: formats, libraries, links and what snapshots keep (steps 6–7; ADR 0017 calls this one 0019).
+- 0022 Project graphics (step 6) ✅.
+- 0023 Card art links, project format 5 (step 7) ✅.
 - ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 

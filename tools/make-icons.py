@@ -79,6 +79,9 @@ ICONS = {
     "Icon.NoPaint": "square-x",
     # Graphics (Phase 2, step 6)
     "Icon.Place": "photo-plus",
+    # Card art links (Phase 2, step 7)
+    "Icon.Link": "link",
+    "Icon.Unlink": "unlink",
 }
 
 SVG = "{http://www.w3.org/2000/svg}"

@@ -9,6 +9,9 @@ using Hammock.Model;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
 using Hammock.Model.Units;
+using Hammock.Imaging;
+using Hammock.Persistence;
+using Hammock.Services.Art;
 using Hammock.Services.Projects;
 
 namespace Hammock.App.ViewModels;
@@ -30,8 +33,12 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Typesetter = new Typesetter(session.Fonts);
         var ui = SynchronizationContext.Current
             ?? throw new InvalidOperationException("A project view model belongs to the UI thread.");
+        _ui = ui;
         Pictures = new PictureCache(session.Assets.PathOf, ui);
-        _watcher = new AssetsWatcher(session.Path, ui, OnAssetsChanged);
+        var shrunk = new ShrunkPictures(Path.Combine(session.Path, ProjectFormat.WorkFolder, ProjectFormat.ArtCacheFolder));
+        ArtPictures = new PictureCache(shrunk.Read, ui);
+        _watcher = FolderWatcher.ForAssets(session.Path, ui, OnAssetsChanged);
+        WatchArtFolder();
         Grid = new CardGridViewModel(this);
         Detail = new CardDetailViewModel(this);
         RefreshSets();
@@ -41,7 +48,102 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Session.OwnFilesChanged += OnOwnFilesChanged;
     }
 
-    private readonly AssetsWatcher _watcher;
+    private readonly FolderWatcher _watcher;
+    private readonly SynchronizationContext _ui;
+    private FolderWatcher? _artWatcher;
+    private string? _artWatched;
+
+    /// <summary>How field values read in art file names: as they read on the card.</summary>
+    public static ValueFormatter ArtNames { get; } = v => Wording.Of(v);
+
+    /// <summary>Card art, shrunk once to the sizes the screen needs and kept in the project's working folder.</summary>
+    public PictureCache ArtPictures { get; }
+
+    /// <summary>Card art changed on disk (or the art folder did): anything showing art statuses should look again.</summary>
+    public event EventHandler? ArtFilesChanged;
+
+    private readonly Dictionary<string, Task<PictureInfo?>> _artInfo = new(StringComparer.Ordinal);
+
+    /// <summary>The size and resolution of an art file, read from its header in the background; null when it can't be read.</summary>
+    public Task<PictureInfo?> InspectArtAsync(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (!_artInfo.TryGetValue(path, out var info))
+        {
+            info = Task.Run<PictureInfo?>(() =>
+            {
+                try
+                {
+                    return PictureFiles.Inspect(path);
+                }
+                catch (UnreadablePictureException)
+                {
+                    return null;
+                }
+            });
+            _artInfo[path] = info;
+        }
+
+        return info;
+    }
+
+    /// <summary>Forgets what was read about art files, after they changed on disk.</summary>
+    public void ArtChanged()
+    {
+        _artInfo.Clear();
+        ArtPictures.Clear();
+        ArtFilesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>A card as the lead knows it: its first text field's value, or its number in its set.</summary>
+    public string CardLabel(Card card)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        var current = Document.Current;
+        var name = current.Schema.Fields.FirstOrDefault(f => f.Type is FieldType.Text);
+        if (name is not null && card.Get(name.Id) is { } v && Wording.Of(v) is { Length: > 0 } label)
+        {
+            return label;
+        }
+
+        var number = current.CardsIn(card.Set).TakeWhile(c => c.Id != card.Id).Count() + 1;
+        return Wording.Format(Strings.Design_CardNumber, number);
+    }
+
+    /// <summary>Where a card's art is, or why it can't be found.</summary>
+    public ArtLocation LocateArt(Card card) => ArtLinks.Locate(Document.Current.Art, card, ArtNames);
+
+    // Watches the art folder for art saved again or replaced, and follows the folder when another is chosen.
+    private void WatchArtFolder()
+    {
+        var folder = Document.Current.Art.Folder;
+        if (folder == _artWatched)
+        {
+            return;
+        }
+
+        _artWatcher?.Dispose();
+        _artWatched = folder;
+        _artWatcher = folder is null ? null : FolderWatcher.For(folder, _ui, names =>
+        {
+            if (names is null)
+            {
+                ArtPictures.Clear();
+                _artInfo.Clear();
+            }
+            else
+            {
+                foreach (var name in names)
+                {
+                    var path = Path.GetFullPath(Path.Combine([folder, .. name.Split('/')]));
+                    ArtPictures.Forget(path);
+                    _artInfo.Remove(path);
+                }
+            }
+
+            ArtFilesChanged?.Invoke(this, EventArgs.Empty);
+        });
+    }
 
     // A restored snapshot brought back fonts or pictures: load them again.
     private void OnOwnFilesChanged(object? sender, EventArgs e)
@@ -96,18 +198,52 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             }
         }
 
-        return new CardSources(Typesetter.Layout(drawing), pictures, missing);
+        var art = new Dictionary<CardId, Rendering.SourceImage>();
+        var missingArt = new List<PlacedArt>();
+        foreach (var placed in drawing.Arts())
+        {
+            var card = placed.Art.Card;
+            if (art.ContainsKey(card))
+            {
+                continue;
+            }
+
+            var location = Document.Current.Cards.TryGetValue(card, out var c) ? LocateArt(c) : null;
+            if (location?.Path is not { } path)
+            {
+                // Linked to art that isn't there: marked. A card with nothing linked just shows the plain placeholder.
+                if (location?.HasLink == true)
+                {
+                    missingArt.Add(placed);
+                }
+
+                continue;
+            }
+
+            if (ArtPictures.Get(path, PixelsFor(placed.Placement, placed.Art.Width, placed.Art.Height)) is { } image)
+            {
+                art[card] = image;
+            }
+            else if (ArtPictures.IsMissing(path))
+            {
+                missingArt.Add(placed);
+            }
+        }
+
+        return new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt);
     }
 
     /// <summary>
     /// The pixels a picture needs on its longer side to look sharp on screen: its box at 600 per inch, which holds
     /// up when the card is zoomed in on a high-density display.
     /// </summary>
-    private static int PixelsFor(PlacedPicture placed)
+    private static int PixelsFor(PlacedPicture placed) => PixelsFor(placed.Placement, placed.Picture.Width, placed.Picture.Height);
+
+    private static int PixelsFor(Affine placement, Length width, Length height)
     {
         const double ScreenPixelsPerInch = 600;
-        var scale = Math.Sqrt(Math.Abs(placed.Placement.Determinant));
-        var longer = Math.Max(placed.Picture.Width.Inches, placed.Picture.Height.Inches) * scale;
+        var scale = Math.Sqrt(Math.Abs(placement.Determinant));
+        var longer = Math.Max(width.Inches, height.Inches) * scale;
         return (int)Math.Clamp(Math.Ceiling(longer * ScreenPixelsPerInch), 1, PictureCache.LargestSide);
     }
 
@@ -138,12 +274,21 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Document.Changed -= OnChanged;
         Session.OwnFilesChanged -= OnOwnFilesChanged;
         _watcher.Dispose();
+        _artWatcher?.Dispose();
         Design.Dispose();
         Typesetter.Dispose();
         return Session.DisposeAsync();
     }
 
     public void ShowError(string message) => _showError(message);
+
+    /// <summary>The Card art window: every card's art, the art folder and the file name pattern.</summary>
+    [RelayCommand]
+    private async Task ShowArtLinksAsync()
+    {
+        using var links = new ArtLinksViewModel(this, _dialogs);
+        await _dialogs.ShowArtLinksAsync(links);
+    }
 
     /// <summary>Runs a command; a refused edit becomes a message instead of a crash.</summary>
     public bool Try(Action action)
@@ -369,6 +514,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         if (changes.ProjectChanged)
         {
             OnPropertyChanged(nameof(Name));
+        }
+
+        if (changes.ArtSourceChanged)
+        {
+            WatchArtFolder();
         }
 
         if (!changes.Sets.IsEmpty || changes.SetOrderChanged || !changes.Cards.Added.IsEmpty || !changes.Cards.Removed.IsEmpty || !changes.Cards.Changed.IsEmpty)

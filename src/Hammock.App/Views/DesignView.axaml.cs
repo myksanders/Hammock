@@ -41,6 +41,15 @@ internal sealed partial class DesignView : UserControl
         CommitText(TextColourBox, t => t.CommitColour());
         CommitText(LeadingBox, t => t.CommitLeading());
         CommitText(MinimumSizeBox, t => t.CommitMinimumSize());
+        ArtScaleBox.LostFocus += (_, _) => Model?.Art.CommitScale();
+        ArtScaleBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && Model is { } m)
+            {
+                m.Art.CommitScale();
+                e.Handled = true;
+            }
+        };
         WordsBox.LostFocus += (_, _) => Model?.Text.CommitWords();
         WordsBox.AddHandler(KeyDownEvent, (_, e) =>
         {

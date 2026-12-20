@@ -87,10 +87,15 @@ public static class CardEvaluator
         GroupLayer g => Group(g, context),
         ShapeLayer s => Shape(s),
         ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit),
-        ArtFrameLayer a => new ArtOp(a.Transform, a.Opacity, context.Card.Id, a.Width, a.Height, a.Fit, a.Offset, a.Scale),
+        ArtFrameLayer a => Art(a, context.Card),
         TextLayer t => new TextOp(t.Transform, t.Opacity, Text(t.Content, context), t.Style, t.Width, t.Height, t.Id),
         _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
     };
+
+    // The card's own placement, when its art was moved or scaled by hand, wins over the frame's.
+    private static ArtOp Art(ArtFrameLayer frame, Card card) => card.Art?.Crop is { } crop
+        ? new ArtOp(frame.Transform, frame.Opacity, card.Id, frame.Width, frame.Height, ImageFit.Manual, crop.Offset, crop.Scale, frame.Id)
+        : new ArtOp(frame.Transform, frame.Opacity, card.Id, frame.Width, frame.Height, frame.Fit, frame.Offset, frame.Scale, frame.Id);
 
     private static GroupOp Group(GroupLayer group, Context context)
     {

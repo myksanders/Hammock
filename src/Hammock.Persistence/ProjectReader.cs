@@ -217,7 +217,12 @@ public static class ProjectReader
             cards.Add(card.Id, card);
         }
 
-        return new Project(project.String("name"), schema, sets, cards.ToImmutable()) { Templates = templates.ToImmutable(), Swatches = swatches };
+        return new Project(project.String("name"), schema, sets, cards.ToImmutable())
+        {
+            Templates = templates.ToImmutable(),
+            Swatches = swatches,
+            Art = ArtJson.ReadSource(project),
+        };
     }
 
     private static Card DecodeCard(string path, JsonObject json, Schema schema)
@@ -231,6 +236,6 @@ public static class ProjectReader
             values[id] = reader.Value(node, field);
         }
 
-        return new Card(reader.CardId("id"), reader.SetId("set"), values.ToImmutable());
+        return new Card(reader.CardId("id"), reader.SetId("set"), values.ToImmutable()) { Art = ArtJson.ReadCard(reader) };
     }
 }

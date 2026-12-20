@@ -161,25 +161,7 @@ internal static class TemplateJson
                 break;
             case TextLayer t:
                 WriteSize(w, t.Width, t.Height);
-                w.WriteStartArray("content");
-                foreach (var part in t.Content)
-                {
-                    switch (part)
-                    {
-                        case LiteralText l:
-                            w.WriteStringValue(l.Text);
-                            break;
-                        case FieldText f:
-                            w.WriteStartObject();
-                            w.WriteString("field", f.Field.ToString());
-                            w.WriteEndObject();
-                            break;
-                        default:
-                            throw new NotSupportedException($"No file format for {part.GetType().Name}.");
-                    }
-                }
-
-                w.WriteEndArray();
+                WriteContent(w, "content", t.Content);
                 WriteStyle(w, t.Style);
                 break;
         }
@@ -328,7 +310,31 @@ internal static class TemplateJson
         w.WriteEndObject();
     }
 
-    private static void WritePoint(Utf8JsonWriter w, string key, LengthPoint point)
+    /// <summary>Fixed words and fields, as a list of strings and <c>{"field": id}</c> objects.</summary>
+    internal static void WriteContent(Utf8JsonWriter w, string key, ValueList<TextPart> parts)
+    {
+        w.WriteStartArray(key);
+        foreach (var part in parts)
+        {
+            switch (part)
+            {
+                case LiteralText l:
+                    w.WriteStringValue(l.Text);
+                    break;
+                case FieldText f:
+                    w.WriteStartObject();
+                    w.WriteString("field", f.Field.ToString());
+                    w.WriteEndObject();
+                    break;
+                default:
+                    throw new NotSupportedException($"No file format for {part.GetType().Name}.");
+            }
+        }
+
+        w.WriteEndArray();
+    }
+
+    internal static void WritePoint(Utf8JsonWriter w, string key, LengthPoint point)
     {
         w.WriteStartArray(key);
         w.WriteStringValue(LengthText.FormatExact(point.X));
@@ -499,11 +505,13 @@ internal static class TemplateJson
         return new Stroke(ReadPaint(s, s.Json["paint"], "paint"), s.AnyLength("width"), s.Name("join", Joins.Values), s.Name("cap", Caps.Values), dashes);
     }
 
-    private static ValueList<TextPart> ReadContent(Reader r) =>
+    private static ValueList<TextPart> ReadContent(Reader r) => ReadContent(r, "content");
+
+    internal static ValueList<TextPart> ReadContent(Reader r, string key) =>
     [
-        .. r.Array("content").Select<JsonNode?, TextPart>((node, i) => node is JsonObject
-            ? new FieldText(r.Object(node, $"content[{i}]").FieldId("field"))
-            : new LiteralText(r.StringValue(node, $"content[{i}]"))),
+        .. r.Array(key).Select<JsonNode?, TextPart>((node, i) => node is JsonObject
+            ? new FieldText(r.Object(node, $"{key}[{i}]").FieldId("field"))
+            : new LiteralText(r.StringValue(node, $"{key}[{i}]"))),
     ];
 
     private static TextStyle ReadStyle(Reader s) => new(
@@ -561,7 +569,7 @@ internal static class TemplateJson
         return new CmykColour(c.DecimalValue(inks[0], "cmyk"), c.DecimalValue(inks[1], "cmyk"), c.DecimalValue(inks[2], "cmyk"), c.DecimalValue(inks[3], "cmyk"));
     }
 
-    private static LengthPoint ReadPoint(Reader r, JsonNode? node, string where) =>
+    internal static LengthPoint ReadPoint(Reader r, JsonNode? node, string where) =>
         node is JsonArray { Count: 2 } xy
             ? new LengthPoint(r.LengthValue(xy[0], where), r.LengthValue(xy[1], where))
             : throw r.Fail($"\"{where}\" should be a point like [\"3mm\", \"4mm\"].");

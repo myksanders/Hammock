@@ -450,4 +450,40 @@ public sealed class DesignSessionTests
         _s.Document.Undo();
         Assert.DoesNotContain(T.Layers, l => l.Id == placed.Id);
     }
+    [Fact]
+    public void Dragging_art_with_direct_selection_moves_it_in_its_frame_for_that_card_only()
+    {
+        var frame = ArtFrameLayer.Create("Art", Length.Point(200), Length.Point(0), Length.Point(100), Length.Point(50));
+        _c.AddLayer(_d.TemplateId, frame);
+        var card = _s.CardIds[0];
+        var before = T;
+        _d.Tool = DesignTool.DirectSelect;
+
+        // 600 × 300 pixels at 300 ppi is 144 × 72 points; filling the 100 × 50 frame it is 100 × 50, at its top-left.
+        _d.Art = new PreviewArt(card, 600, 300, 300);
+        Assert.Equal(new ArtCrop(default, 100.0 / 144), _d.CurrentCrop(frame));
+
+        var undo = _s.Document.UndoCount;
+        DragFrom(new PointD(210, 10), new PointD(205, 13));
+
+        var crop = _s.Document.Current.Cards[card].Art?.Crop;
+        Assert.Equal(-5, crop!.Offset.X.Points, 6);
+        Assert.Equal(3, crop.Offset.Y.Points, 6);
+        Assert.Equal(100.0 / 144, crop.Scale, 6);
+        Assert.Equal(before, T); // the template didn't move
+        Assert.Null(_s.Document.Current.Cards[_s.CardIds[1]].Art);
+        Assert.Equal((undo + 1, EditLabels.PlaceArt), (_s.Document.UndoCount, _s.Document.UndoLabel));
+    }
+
+    [Fact]
+    public void Without_art_to_move_direct_selection_moves_the_frame()
+    {
+        var frame = ArtFrameLayer.Create("Art", Length.Point(200), Length.Point(0), Length.Point(100), Length.Point(50));
+        _c.AddLayer(_d.TemplateId, frame);
+        _d.Tool = DesignTool.DirectSelect;
+
+        DragFrom(new PointD(210, 10), new PointD(220, 10));
+
+        Assert.Equal(210, Box(frame.Id).X, 6);
+    }
 }

@@ -24,6 +24,9 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
     /// </summary>
     public IReadOnlyList<PlacedPicture> Pictures() => [.. Placed<ImageOp>().Select(p => new PlacedPicture(p.Op, p.Placement))];
 
+    /// <summary>Every art frame that will be drawn, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
+    public IReadOnlyList<PlacedArt> Arts() => [.. Placed<ArtOp>().Select(p => new PlacedArt(p.Op, p.Placement))];
+
     private List<(T Op, Affine Placement)> Placed<T>()
         where T : DrawOp
     {
@@ -56,6 +59,9 @@ public sealed record PlacedText(TextOp Text, Affine Placement);
 
 /// <summary>A project picture on a card and the transform from its box's top-left to card points.</summary>
 public sealed record PlacedPicture(ImageOp Picture, Affine Placement);
+
+/// <summary>A card's art frame on a card and the transform from its box's top-left to card points.</summary>
+public sealed record PlacedArt(ArtOp Art, Affine Placement);
 
 /// <summary>
 /// One drawing step. <see cref="Transform"/> places it in its parent's space: move to (X, Y), then rotate
@@ -90,9 +96,12 @@ public sealed record PathOutline(PathGeometry Path) : Outline;
 public sealed record ImageOp(Transform Transform, double Opacity, string Asset, Length Width, Length Height, ImageFit Fit)
     : DrawOp(Transform, Opacity);
 
-/// <summary>The card's own art, in a frame. Whoever draws the list finds the art for <see cref="Card"/>.</summary>
+/// <summary>
+/// The card's own art, in a frame. Whoever draws the list finds the art for <see cref="Card"/>. <see cref="Layer"/> is
+/// the template's art frame it comes from, so the designer can say which frame shows it; it doesn't change the look.
+/// </summary>
 public sealed record ArtOp(
-    Transform Transform, double Opacity, CardId Card, Length Width, Length Height, ImageFit Fit, LengthPoint Offset, double Scale)
+    Transform Transform, double Opacity, CardId Card, Length Width, Length Height, ImageFit Fit, LengthPoint Offset, double Scale, LayerId? Layer = null)
     : DrawOp(Transform, Opacity);
 
 /// <summary>

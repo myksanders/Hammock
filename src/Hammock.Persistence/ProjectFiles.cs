@@ -71,3 +71,17 @@ internal sealed class AddFontFaces : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 5 links card art (decision E): <c>"art"</c> in <c>project.json</c> (the art folder and file name pattern)
+/// and in card files (a card's own link and placement). A format 4 project has no art links, which is what their
+/// absence means, so nothing changes.
+/// </summary>
+internal sealed class AddCardArt : Migration
+{
+    public override int FromVersion => 4;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

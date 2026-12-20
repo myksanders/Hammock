@@ -32,6 +32,20 @@ public sealed class SaveTests : IDisposable
     }
 
     [Fact]
+    public void Changing_only_the_swatches_or_the_art_source_rewrites_the_project_file()
+    {
+        var swatch = _start.Swatches[0];
+        var recoloured = _start with { Swatches = _start.Swatches.SetItem(0, swatch with { Name = "Old gold" }) };
+
+        Assert.Equal(1, _folder.Save(recoloured));
+        Assert.Equal(recoloured.Swatches, ProjectFolder.Open(Game).Saved.Swatches);
+
+        var moved = recoloured with { Art = recoloured.Art with { Folder = "/elsewhere" } };
+        Assert.Equal(1, _folder.Save(moved));
+        Assert.Equal("/elsewhere", ProjectFolder.Open(Game).Saved.Art.Folder);
+    }
+
+    [Fact]
     public void Removing_a_card_deletes_its_file()
     {
         var card = _start.Cards.Keys.First();
