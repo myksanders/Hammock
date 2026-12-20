@@ -1,0 +1,52 @@
+# Keyboard shortcuts
+
+[← User guide](README.md)
+
+On a Mac, use Cmd where this page says Ctrl.
+
+## Everywhere
+
+| Keys | Does |
+|---|---|
+| Ctrl+N | New project |
+| Ctrl+O | Open project |
+| Ctrl+Z | Undo |
+| Ctrl+Y or Ctrl+Shift+Z | Redo |
+| Ctrl+K | Preferences |
+
+## Cards tab
+
+| Keys | Does |
+|---|---|
+| Ctrl+F | Find cards |
+| Shift-click, Ctrl-click | Select several cards |
+
+## Design tab
+
+| Keys | Does |
+|---|---|
+| V | Selection tool |
+| A | Direct selection tool |
+| P | Pen |
+| M | Rectangle |
+| L | Ellipse |
+| F | Card art frame |
+| T | Text frame |
+| Ctrl+Shift+P | Place a picture or SVG |
+| Enter | Finish the path the pen is drawing |
+| Esc | Cancel a drag; finish the pen's path |
+| Arrow keys | Nudge 1 pt (with Shift: 10 pt) |
+| Delete, Backspace | Delete the selected layers |
+| Ctrl+A | Select all layers |
+| Ctrl+G / Ctrl+Shift+G | Group / ungroup |
+| Ctrl+7 / Ctrl+Alt+7 | Make / release clipping mask |
+| Ctrl+] / Ctrl+[ | Bring forward / send backward |
+| Ctrl+Shift+] / Ctrl+Shift+[ | Bring to front / send to back |
+| Ctrl+0 | Fit the card in the window |
+| Ctrl++ / Ctrl+- | Zoom in / out |
+| Ctrl+scroll, Alt+scroll | Zoom at the pointer |
+| Scroll / Shift+scroll | Move up and down / sideways |
+| Space+drag, middle-drag | Pan |
+
+While dragging: **Shift** keeps proportions, straight lines and 15° turns; **Alt** draws or resizes from the
+centre, and on a smooth point moves one handle on its own.

@@ -1,5 +1,7 @@
 # Hammock documentation
 
+Using Hammock? Start with the [user guide](guide/README.md). The rest is about how Hammock is built.
+
 Read in this order:
 
 1. [vision.md](vision.md) — the product: what and why.
