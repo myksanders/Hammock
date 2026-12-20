@@ -30,7 +30,7 @@ public sealed class LayeringTests
         ["Hammock.Evaluation"] = ["Hammock.Model"],
         ["Hammock.Rendering"] = ["Hammock.Model", "Hammock.Evaluation"],
         ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence", "Hammock.Evaluation"],
-        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services"],
+        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering"],
     };
 
     /// <summary>Third-party packages each layer may use. Anything not listed is refused.</summary>

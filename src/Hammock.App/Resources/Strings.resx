@@ -938,4 +938,191 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Card</value>
     <comment>Title of the panel that edits the selected cards. Shown in capitals.</comment>
   </data>
+  <data name="Mode_Design" xml:space="preserve">
+    <value>Design</value>
+    <comment>Mode tab for designing card templates. Shown in capitals.</comment>
+  </data>
+  <data name="Layer_Rectangle" xml:space="preserve">
+    <value>Rectangle</value>
+    <comment>Default name of a new rectangle layer.</comment>
+  </data>
+  <data name="Layer_Ellipse" xml:space="preserve">
+    <value>Ellipse</value>
+    <comment>Default name of a new ellipse layer.</comment>
+  </data>
+  <data name="Layer_ArtFrame" xml:space="preserve">
+    <value>Card art</value>
+    <comment>Default name of a new frame that shows each card's art.</comment>
+  </data>
+  <data name="Layer_Group" xml:space="preserve">
+    <value>Group</value>
+    <comment>Default name of a new group of layers.</comment>
+  </data>
+  <data name="Design_CardNumber" xml:space="preserve">
+    <value>Card {0}</value>
+    <comment>Preview card picker, for a card with no name. {0} is its number.</comment>
+  </data>
+  <data name="Design_DefaultTemplateName" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="Design_NewTemplateTitle" xml:space="preserve">
+    <value>New template</value>
+  </data>
+  <data name="Design_RenameTemplateTitle" xml:space="preserve">
+    <value>Rename template</value>
+  </data>
+  <data name="Design_TemplateName" xml:space="preserve">
+    <value>Template name</value>
+  </data>
+  <data name="Design_DeleteTemplateTitle" xml:space="preserve">
+    <value>Delete template</value>
+  </data>
+  <data name="Design_DeleteTemplateMessage" xml:space="preserve">
+    <value>Delete the template “{0}”? Sets that use it will have no template. You can undo this.</value>
+  </data>
+  <data name="Design_DeleteTemplateConfirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Design_CannotUngroup" xml:space="preserve">
+    <value>This group is stretched and turned, so its layers can't keep their look outside it. Undo the stretch first.</value>
+  </data>
+  <data name="Design_TemplatesTitle" xml:space="preserve">
+    <value>Templates</value>
+    <comment>Panel title. Shown in capitals.</comment>
+  </data>
+  <data name="Design_LayersTitle" xml:space="preserve">
+    <value>Layers</value>
+    <comment>Panel title. Shown in capitals.</comment>
+  </data>
+  <data name="Design_PropertiesTitle" xml:space="preserve">
+    <value>Properties</value>
+    <comment>Panel title. Shown in capitals.</comment>
+  </data>
+  <data name="Design_AlignTitle" xml:space="preserve">
+    <value>Align</value>
+    <comment>Panel title. Shown in capitals.</comment>
+  </data>
+  <data name="Design_NewTemplate" xml:space="preserve">
+    <value>New template…</value>
+  </data>
+  <data name="Design_RenameTemplate" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Design_DeleteTemplate" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Design_UseForSet" xml:space="preserve">
+    <value>Use for this set</value>
+  </data>
+  <data name="Design_SetTemplateMark" xml:space="preserve">
+    <value>This set's template</value>
+    <comment>Tooltip on the mark beside the template the selected set uses.</comment>
+  </data>
+  <data name="Design_PreviewWith" xml:space="preserve">
+    <value>Preview with</value>
+  </data>
+  <data name="Design_NoTemplate" xml:space="preserve">
+    <value>This set has no template yet. Make one to start designing its cards.</value>
+  </data>
+  <data name="Design_NoSet" xml:space="preserve">
+    <value>Choose a set on the Cards tab first.</value>
+  </data>
+  <data name="Design_NoSelection" xml:space="preserve">
+    <value>Select a layer to see its properties.</value>
+  </data>
+  <data name="Design_ManySelected" xml:space="preserve">
+    <value>Several layers are selected.</value>
+  </data>
+  <data name="Tool_Select" xml:space="preserve">
+    <value>Selection (V)</value>
+  </data>
+  <data name="Tool_Rectangle" xml:space="preserve">
+    <value>Rectangle (M)</value>
+  </data>
+  <data name="Tool_Ellipse" xml:space="preserve">
+    <value>Ellipse (L)</value>
+  </data>
+  <data name="Tool_ArtFrame" xml:space="preserve">
+    <value>Card art frame (F)</value>
+  </data>
+  <data name="Tool_ZoomFit" xml:space="preserve">
+    <value>Fit the card in the window (Ctrl+0)</value>
+  </data>
+  <data name="Prop_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Prop_X" xml:space="preserve">
+    <value>X</value>
+    <comment>Horizontal position, in millimetres.</comment>
+  </data>
+  <data name="Prop_Y" xml:space="preserve">
+    <value>Y</value>
+    <comment>Vertical position, in millimetres.</comment>
+  </data>
+  <data name="Prop_Width" xml:space="preserve">
+    <value>W</value>
+    <comment>Width, in millimetres.</comment>
+  </data>
+  <data name="Prop_Height" xml:space="preserve">
+    <value>H</value>
+    <comment>Height, in millimetres.</comment>
+  </data>
+  <data name="Prop_Rotation" xml:space="preserve">
+    <value>Angle</value>
+    <comment>Rotation in degrees.</comment>
+  </data>
+  <data name="Prop_Opacity" xml:space="preserve">
+    <value>Opacity %</value>
+  </data>
+  <data name="Align_Left" xml:space="preserve">
+    <value>Align left edges</value>
+  </data>
+  <data name="Align_Centre" xml:space="preserve">
+    <value>Align horizontal centres</value>
+  </data>
+  <data name="Align_Right" xml:space="preserve">
+    <value>Align right edges</value>
+  </data>
+  <data name="Align_Top" xml:space="preserve">
+    <value>Align top edges</value>
+  </data>
+  <data name="Align_Middle" xml:space="preserve">
+    <value>Align vertical centres</value>
+  </data>
+  <data name="Align_Bottom" xml:space="preserve">
+    <value>Align bottom edges</value>
+  </data>
+  <data name="Align_Hint" xml:space="preserve">
+    <value>One layer aligns to the card; several align to each other.</value>
+  </data>
+  <data name="Distribute_Horizontal" xml:space="preserve">
+    <value>Space evenly across</value>
+  </data>
+  <data name="Distribute_Vertical" xml:space="preserve">
+    <value>Space evenly down</value>
+  </data>
+  <data name="Arrange_Forward" xml:space="preserve">
+    <value>Bring forward (Ctrl+])</value>
+  </data>
+  <data name="Arrange_Backward" xml:space="preserve">
+    <value>Send backward (Ctrl+[)</value>
+  </data>
+  <data name="Arrange_Group" xml:space="preserve">
+    <value>Group (Ctrl+G)</value>
+  </data>
+  <data name="Arrange_Ungroup" xml:space="preserve">
+    <value>Ungroup (Ctrl+Shift+G)</value>
+  </data>
+  <data name="Arrange_Delete" xml:space="preserve">
+    <value>Delete (Del)</value>
+  </data>
+  <data name="Layer_ToggleVisible" xml:space="preserve">
+    <value>Show or hide</value>
+  </data>
+  <data name="Layer_ToggleLocked" xml:space="preserve">
+    <value>Lock or unlock</value>
+  </data>
+  <data name="Design_CannotGroup" xml:space="preserve">
+    <value>Only layers inside the same group can be grouped together.</value>
+  </data>
 </root>

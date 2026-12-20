@@ -17,6 +17,7 @@ public sealed class ProjectSession : IAsyncDisposable
         Folder = folder;
         Document = new Document(folder.Saved);
         Commands = new ProjectCommands(Document);
+        Templates = new TemplateCommands(Document);
         Autosaver = new Autosaver(Document, folder, time);
         Snapshots = new ProjectSnapshots(folder.Path, time);
     }
@@ -29,6 +30,9 @@ public sealed class ProjectSession : IAsyncDisposable
     public Document Document { get; }
 
     public ProjectCommands Commands { get; }
+
+    /// <summary>The template designer's commands.</summary>
+    public TemplateCommands Templates { get; }
 
     public Autosaver Autosaver { get; }
 

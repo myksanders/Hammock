@@ -64,12 +64,13 @@
           </MenuItem>
         </Menu>
 
-        <!-- Modes. Phase 2 adds Templates here; each mode is a different set of panels. -->
+        <!-- Modes; each mode is a different set of panels. -->
         <Border DockPanel.Dock="Left" Margin="12,0,0,0" Padding="4" VerticalAlignment="Center" IsVisible="{Binding HasProject}"
                 Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="1"
                 CornerRadius="{StaticResource Hammock.Corner}">
-          <TabStrip x:Name="Modes" Classes="modes" SelectedIndex="0" chrome:WindowDecorationProperties.ElementRole="User">
+          <TabStrip x:Name="Modes" Classes="modes" SelectedIndex="{Binding Mode}" chrome:WindowDecorationProperties.ElementRole="User">
             <TabStripItem Content="{Binding Source={x:Static res:Strings.Mode_Cards}, Converter={x:Static c:Caps.Converter}}" />
+            <TabStripItem x:Name="DesignTab" Content="{Binding Source={x:Static res:Strings.Mode_Design}, Converter={x:Static c:Caps.Converter}}" />
           </TabStrip>
         </Border>
 
@@ -148,7 +149,8 @@
 
       <!-- The open project -->
       <Panel IsVisible="{Binding HasProject}">
-        <views:ProjectView x:Name="ProjectView" DataContext="{Binding Project}" Margin="6,0,6,0" />
+        <views:ProjectView x:Name="ProjectView" DataContext="{Binding Project}" Margin="6,0,6,0" IsVisible="{Binding IsCardsMode}" />
+        <views:DesignView x:Name="DesignView" DataContext="{Binding Project.Design}" Margin="6,0,6,0" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsDesignMode}" />
       </Panel>
     </Panel>
   </DockPanel>
