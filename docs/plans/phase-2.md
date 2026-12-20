@@ -171,6 +171,12 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - **H. Snapshots keep the project's own graphics** (frames, icons, layout pieces), **not the card art.**
   Card art is too large to duplicate: snapshots store only its links. The lead: "I think the right way to
   handle the card art is outside the app."
+- **I. Millimetres** are the designer's default unit (rulers, positions, sizes); points, inches and
+  pixels at 300 dpi are a switch away. (2026-12-20)
+- **J. Tools feel like Illustrator:** the same shortcut letters (V, A, P, M, L, T, …) and pen behaviour.
+- **K. New colours start in CMYK**, since cards are printed; RGB is a switch away.
+- **L. Each merged milestone becomes a GitHub release** (0.2.0, 0.3.0, …) with a Windows zip and notes on
+  what's new and what to try.
 
 ## Decisions Claude will record as ADRs
 - 0016 Look and feel (step 0) ✅.
