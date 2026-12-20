@@ -81,18 +81,24 @@ public sealed class ProjectSession : IAsyncDisposable
     /// <summary>
     /// Restores a snapshot as one undoable edit. If the project has changed since the latest snapshot, that state
     /// is snapshotted first (with <paramref name="safetyMessage"/>), so restoring never loses work, even after
-    /// the undo history is gone. Throws <see cref="ProjectOpenException"/> if the snapshot can't be read.
-    /// Call on the UI thread.
+    /// the undo history is gone. The snapshot's graphics and fonts are written back too (after that safety
+    /// snapshot, so the ones they replace are kept); undo brings back the model, not those files. Throws
+    /// <see cref="ProjectOpenException"/> if the snapshot can't be read. Call on the UI thread.
     /// </summary>
     public async Task RestoreSnapshotAsync(string snapshotId, string safetyMessage)
     {
         var current = Document.Current;
-        var restored = await Task.Run(() =>
+        var (restored, wroteFiles) = await Task.Run(() =>
         {
             var snapshot = Snapshots.Read(snapshotId);
+            var files = Snapshots.ReadOwnFiles(snapshotId);
             Snapshots.Take(current, safetyMessage);
-            return snapshot;
+            return (snapshot, OwnFiles.Restore(Path, files).Count > 0);
         });
+        if (wroteFiles)
+        {
+            OwnFilesChanged?.Invoke(this, EventArgs.Empty);
+        }
         if (!ReferenceEquals(Document.Current, current))
         {
             // Edited while the snapshot was being read: keep those edits too.
@@ -101,6 +107,9 @@ public sealed class ProjectSession : IAsyncDisposable
 
         Commands.RestoreSnapshot(restored);
     }
+
+    /// <summary>Restoring a snapshot wrote graphics or fonts back: what was loaded from them may be out of date.</summary>
+    public event EventHandler? OwnFilesChanged;
 
     public ValueTask DisposeAsync() => Autosaver.DisposeAsync();
 }

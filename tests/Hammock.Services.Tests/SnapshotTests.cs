@@ -39,6 +39,55 @@ public sealed class SnapshotTests : IDisposable
 
     private void Rename(int card, string name) => _session.Commands.SetValue(_s.CardIds[card], _s.Name.Id, new TextValue(name));
 
+    private string OwnFile(string path) => Path.Combine(_temp.Sub("game"), path);
+
+    private void Write(string path, string content)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(OwnFile(path))!);
+        File.WriteAllText(OwnFile(path), content);
+    }
+
+    [Fact]
+    public void A_snapshot_keeps_the_projects_graphics_and_fonts() => Run(async () =>
+    {
+        Write("assets/frame.png", "frame v1");
+        Write("fonts/Display.otf", "font");
+        Write("assets/.DS_Store", "noise");
+        await _session.TakeSnapshotAsync("With graphics");
+
+        var first = Snapshots.List().Single();
+        Assert.True(first.Changes.FilesChanged);
+        Assert.Equal(["assets/frame.png", "fonts/Display.otf"], Snapshots.ReadOwnFiles(first.Id).Keys.Order(StringComparer.Ordinal));
+
+        Write("assets/frame.png", "frame v2");
+        Assert.Equal(SnapshotResult.Taken, await _session.TakeSnapshotAsync("Redrawn frame"));
+        var second = Snapshots.List()[0];
+        Assert.Equal(new SnapshotChanges(false, 0, 0, 0, false, false, false, FilesChanged: true), second.Changes);
+        Assert.Equal(SnapshotResult.NothingChanged, await _session.TakeSnapshotAsync("Again"));
+    });
+
+    [Fact]
+    public void Restoring_writes_the_graphics_back_and_keeps_the_ones_it_replaces() => Run(async () =>
+    {
+        Write("assets/frame.png", "frame v1");
+        await _session.TakeSnapshotAsync("v1");
+        var v1 = Snapshots.List().Single().Id;
+        Write("assets/frame.png", "frame v2");
+        Write("assets/new.png", "added later");
+        var told = 0;
+        _session.OwnFilesChanged += (_, _) => told++;
+
+        await _session.RestoreSnapshotAsync(v1, "Before restoring");
+
+        Assert.Equal("frame v1", File.ReadAllText(OwnFile("assets/frame.png")));
+        Assert.Equal("added later", File.ReadAllText(OwnFile("assets/new.png")));
+        Assert.Equal(1, told);
+        var safety = Snapshots.List()[0];
+        Assert.Equal("Before restoring", safety.Message);
+        Assert.Equal("frame v2"u8.ToArray(), Snapshots.ReadOwnFiles(safety.Id)["assets/frame.png"]);
+        Assert.False(File.Exists(OwnFile("assets/frame.png.partial")));
+    });
+
     [Fact]
     public void The_first_snapshot_records_the_whole_project() => Run(async () =>
     {

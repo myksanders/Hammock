@@ -32,7 +32,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         SelectedSet = Sets.FirstOrDefault();
         Design = new DesignViewModel(this, dialogs);
         Document.Changed += OnChanged;
+        Session.OwnFilesChanged += OnOwnFilesChanged;
     }
+
+    // A restored snapshot brought back fonts (or graphics): load them again.
+    private void OnOwnFilesChanged(object? sender, EventArgs e) => Typesetter.Reload();
 
     public ProjectSession Session { get; }
 
@@ -64,6 +68,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     public ValueTask DisposeAsync()
     {
         Document.Changed -= OnChanged;
+        Session.OwnFilesChanged -= OnOwnFilesChanged;
         Design.Dispose();
         Typesetter.Dispose();
         return Session.DisposeAsync();

@@ -15,7 +15,8 @@ public sealed record Snapshot(string Id, string Message, DateTimeOffset When, st
 /// <param name="IsFirst">The first snapshot: everything in it is new, so the counts are of what it holds.</param>
 /// <param name="FieldsChanged">Fields were added, removed, renamed, reordered or given other choices.</param>
 /// <param name="ProjectChanged">The project's name or its sets changed.</param>
-public sealed record SnapshotChanges(bool IsFirst, int CardsAdded, int CardsChanged, int CardsRemoved, bool FieldsChanged, bool TemplatesChanged, bool ProjectChanged);
+/// <param name="FilesChanged">Graphics or fonts in the project's own folders were added, changed or removed.</param>
+public sealed record SnapshotChanges(bool IsFirst, int CardsAdded, int CardsChanged, int CardsRemoved, bool FieldsChanged, bool TemplatesChanged, bool ProjectChanged, bool FilesChanged = false);
 
 /// <summary>Taking a snapshot found nothing new since the last one.</summary>
 public enum SnapshotResult

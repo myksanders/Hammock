@@ -1539,4 +1539,8 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Italic</value>
     <comment>Added after a weight, e.g. Bold Italic; alone for regular italic.</comment>
   </data>
+  <data name="History_FilesChanged" xml:space="preserve">
+    <value>graphics or fonts changed</value>
+    <comment>Part of a snapshot's summary in History, after e.g. "templates".</comment>
+  </data>
 </root>

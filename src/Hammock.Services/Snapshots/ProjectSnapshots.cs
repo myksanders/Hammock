@@ -9,7 +9,8 @@ namespace Hammock.Services.Snapshots;
 /// A project's snapshots: deliberate checkpoints the person can go back to (decision A). Underneath, the project
 /// folder is a git repository, one commit per snapshot (ADR 0015); nothing here asks the person to know that.
 /// A snapshot is built from a <see cref="Project"/> in memory, not from the files on disk, so it records
-/// exactly the version the person saw even while an autosave is writing. History is never rewritten:
+/// exactly the version the person saw even while an autosave is writing. Beside it go the project's own files
+/// (graphics and fonts, <see cref="ProjectFormat.OwnFileFolders"/>), read from the folder as they are. History is never rewritten:
 /// restoring makes a new edit, and snapshots are only ever added.
 /// Safe to call from any thread; calls run one at a time.
 /// </summary>
@@ -55,6 +56,11 @@ public sealed class ProjectSnapshots
             using var repo = OpenOrCreate();
             var files = ProjectWriter.AllFiles(project);
             files[ProjectFormat.GitIgnoreFile] = ProjectFormat.GitIgnoreContent();
+            foreach (var (path, bytes) in OwnFiles.Read(_folder))
+            {
+                files[path] = bytes;
+            }
+
             var tree = TreeOf(repo, files);
             var tip = repo.Head.Tip;
             if (tip?.Tree.Id == tree.Id)
@@ -129,6 +135,23 @@ public sealed class ProjectSnapshots
         });
     }
 
+    /// <summary>
+    /// The project's own files (graphics and fonts) as they were in a snapshot, by path. Throws
+    /// <see cref="KeyNotFoundException"/> if there is no such snapshot.
+    /// </summary>
+    public IReadOnlyDictionary<string, byte[]> ReadOwnFiles(string snapshotId)
+    {
+        ArgumentNullException.ThrowIfNull(snapshotId);
+        return Locked<IReadOnlyDictionary<string, byte[]>>(() =>
+        {
+            using var repo = new Repository(_folder);
+            var commit = repo.Lookup<Commit>(snapshotId) ?? throw new KeyNotFoundException($"There is no snapshot {snapshotId}.");
+            var contents = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            Collect(commit.Tree, "", contents);
+            return contents.Where(f => ProjectFormat.IsOwnFile(f.Key)).ToDictionary(StringComparer.Ordinal);
+        });
+    }
+
     // One operation at a time; git's own errors become SnapshotException, so callers never depend on git.
     private T Locked<T>(Func<T> operation)
     {
@@ -185,7 +208,7 @@ public sealed class ProjectSnapshots
     {
         var parent = commit.Parents.FirstOrDefault();
         var (added, changed, removed) = (0, 0, 0);
-        var (fields, templates, project) = (false, false, false);
+        var (fields, templates, project, files) = (false, false, false, false);
         foreach (var change in repo.Diff.Compare<TreeChanges>(parent?.Tree, commit.Tree))
         {
             var path = change.Path.Replace('\\', '/');
@@ -216,9 +239,13 @@ public sealed class ProjectSnapshots
             {
                 project = true;
             }
+            else if (ProjectFormat.IsOwnFile(path))
+            {
+                files = true;
+            }
         }
 
-        return new SnapshotChanges(parent is null, added, changed, removed, fields, templates, project);
+        return new SnapshotChanges(parent is null, added, changed, removed, fields, templates, project, files);
     }
 
     private static Tree TreeOf(Repository repo, IReadOnlyDictionary<string, byte[]> files)
