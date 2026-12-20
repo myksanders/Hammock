@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Evaluation: a card and its template become a display list. Pure .NET, no graphics libraries. -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Evaluation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+  </ItemGroup>
+</Project>

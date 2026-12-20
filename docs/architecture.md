@@ -52,7 +52,8 @@ hard logic is testable headlessly (including in CI on Linux).
 Each box is a separate .NET project (assembly), so a wrong-direction dependency is a compile error,
 not a code-review judgement call; `tests/Hammock.Architecture.Tests` also checks what each layer uses.
 Persistence sits above the model because it reads and writes model types (ADR 0010 corrects the first
-draft of this diagram).
+draft of this diagram). Evaluation needs only the model, not persistence; the Skia backend is the
+`Hammock.Rendering` project (ADR 0018).
 
 ## 3. Units and coordinates
 

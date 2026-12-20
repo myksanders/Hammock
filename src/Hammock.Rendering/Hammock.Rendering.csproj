@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rendering: draws display lists with SkiaSharp, to the screen or to images. -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Rendering</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.Rendering.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+    <ProjectReference Include="../Hammock.Evaluation/Hammock.Evaluation.csproj" />
+  </ItemGroup>
+</Project>

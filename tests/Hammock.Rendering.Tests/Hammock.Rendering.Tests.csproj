@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rendering tests, including golden images: reference cards compared with approved pictures. -->
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Repo.cs" Link="Shared/Repo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Rendering/Hammock.Rendering.csproj" />
+  </ItemGroup>
+</Project>
