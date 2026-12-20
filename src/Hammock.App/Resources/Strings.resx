@@ -1156,4 +1156,54 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Sum_SwatchesReordered" xml:space="preserve">
     <value>reordered swatches</value>
   </data>
+  <data name="Edit_DrawPath" xml:space="preserve">
+    <value>Draw path</value>
+  </data>
+  <data name="Edit_EditPath" xml:space="preserve">
+    <value>Edit path</value>
+  </data>
+  <data name="Edit_AddAnchor" xml:space="preserve">
+    <value>Add anchor point</value>
+  </data>
+  <data name="Edit_DeleteAnchor" xml:space="preserve">
+    <value>Delete anchor point</value>
+  </data>
+  <data name="Edit_SetFill" xml:space="preserve">
+    <value>Change fill</value>
+  </data>
+  <data name="Edit_SetStroke" xml:space="preserve">
+    <value>Change outline</value>
+  </data>
+  <data name="Edit_CornerRadius" xml:space="preserve">
+    <value>Round corners</value>
+  </data>
+  <data name="Edit_MakeClippingMask" xml:space="preserve">
+    <value>Make clipping mask</value>
+  </data>
+  <data name="Edit_ReleaseClippingMask" xml:space="preserve">
+    <value>Release clipping mask</value>
+  </data>
+  <data name="Edit_AddSwatch" xml:space="preserve">
+    <value>Add swatch</value>
+  </data>
+  <data name="Edit_RenameSwatch" xml:space="preserve">
+    <value>Rename swatch</value>
+  </data>
+  <data name="Edit_RecolourSwatch" xml:space="preserve">
+    <value>Change swatch colour</value>
+  </data>
+  <data name="Edit_DeleteSwatch" xml:space="preserve">
+    <value>Delete swatch</value>
+  </data>
+  <data name="Edit_MoveSwatch" xml:space="preserve">
+    <value>Move swatch</value>
+  </data>
+  <data name="Layer_Path" xml:space="preserve">
+    <value>Path</value>
+    <comment>Default name of a new path drawn with the pen.</comment>
+  </data>
+  <data name="Layer_ClipGroup" xml:space="preserve">
+    <value>Clipping group</value>
+    <comment>Default name of a group made by Make clipping mask.</comment>
+  </data>
 </root>

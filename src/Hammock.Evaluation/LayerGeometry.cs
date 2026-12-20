@@ -82,6 +82,42 @@ public static class LayerGeometry
         return null;
     }
 
+    /// <summary>
+    /// The innermost layer drawn topmost at <paramref name="point"/>, looking inside groups: what a click with the
+    /// direct selection tool picks. Hidden and locked layers, and everything in hidden or locked groups, are skipped.
+    /// </summary>
+    public static LayerId? HitTestDeep(Template template, PointD point)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return Deep(template, template.Layers, point);
+    }
+
+    private static LayerId? Deep(Template template, ValueList<Layer> layers, PointD point)
+    {
+        for (var i = layers.Count - 1; i >= 0; i--)
+        {
+            var layer = layers[i];
+            if (!layer.Visible || layer.Locked)
+            {
+                continue;
+            }
+
+            if (layer is GroupLayer g)
+            {
+                if (Deep(template, g.Layers, point) is { } inner)
+                {
+                    return inner;
+                }
+            }
+            else if (Hits(template, layer, point))
+            {
+                return layer.Id;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>The top-level layers, visible and unlocked, whose boxes touch <paramref name="area"/> on the card.</summary>
     public static IReadOnlyList<LayerId> InArea(Template template, RectD area)
     {

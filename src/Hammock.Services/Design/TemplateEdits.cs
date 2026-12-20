@@ -66,6 +66,9 @@ public static class TemplateEdits
             ImageLayer i => i with { Transform = moved, Width = Pt(w), Height = Pt(h) },
             ArtFrameLayer a => a with { Transform = moved, Width = Pt(w), Height = Pt(h) },
             TextLayer t => t with { Transform = moved, Width = Pt(w), Height = Pt(h) },
+
+            // A path's points move, so its outline keeps its width (Illustrator's "scale strokes" off).
+            PathLayer p => p with { Transform = moved, Path = PathEdits.Scale(p.Path, sx, sy) },
             _ => layer with { Transform = moved with { ScaleX = layer.Transform.ScaleX * sx, ScaleY = layer.Transform.ScaleY * sy } },
         };
         return template.UpdateLayer(id, _ => resized);
@@ -266,6 +269,84 @@ public static class TemplateEdits
         }
 
         return new Transform(Pt(m.Dx), Pt(m.Dy), Normalize(rotation), rest.M11, rest.M22);
+    }
+
+    /// <summary>The shapes among <paramref name="ids"/>, and the shapes inside any of them that are groups.</summary>
+    public static IEnumerable<LayerId> Shapes(Template template, IEnumerable<LayerId> ids)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return Outermost(template, ids)
+            .Select(id => template.FindLayer(id)!)
+            .SelectMany(l => l is GroupLayer g ? All(g) : [l])
+            .OfType<ShapeLayer>()
+            .Select(l => l.Id)
+            .Distinct();
+
+        static IEnumerable<Layer> All(GroupLayer g) => g.Layers.SelectMany(l => l is GroupLayer inner ? All(inner) : [l]);
+    }
+
+    /// <summary>Gives the shapes among <paramref name="ids"/> (and inside selected groups) another fill; null for none.</summary>
+    public static Template SetFill(Template template, IEnumerable<LayerId> ids, Paint? fill) =>
+        Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l switch
+        {
+            RectangleLayer r => r with { Fill = fill },
+            EllipseLayer e => e with { Fill = fill },
+            PathLayer p => p with { Fill = fill },
+            _ => l,
+        }));
+
+    /// <summary>Changes the outline of the shapes among <paramref name="ids"/> (and inside selected groups); null for none.</summary>
+    public static Template SetStroke(Template template, IEnumerable<LayerId> ids, Func<Stroke?, Stroke?> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l switch
+        {
+            RectangleLayer r => r with { Stroke = change(r.Stroke) },
+            EllipseLayer e => e with { Stroke = change(e.Stroke) },
+            PathLayer p => p with { Stroke = change(p.Stroke) },
+            _ => l,
+        }));
+    }
+
+    /// <summary>Rounds the corners of the rectangles among <paramref name="ids"/>, no more than half their shorter side.</summary>
+    public static Template SetCornerRadius(Template template, IEnumerable<LayerId> ids, Length radius) =>
+        Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l is RectangleLayer r
+            ? r with { CornerRadius = Length.From(Math.Clamp(radius.Points, 0, Math.Min(r.Width.Points, r.Height.Points) / 2), LengthUnit.Point) }
+            : l));
+
+    /// <summary>
+    /// Groups the layers as a clipping group, as Illustrator's Make Clipping Mask: the topmost of them must be a
+    /// shape, and only what lies inside it shows. Returns the group's ID.
+    /// </summary>
+    public static (Template Template, LayerId Group) MakeClippingMask(Template template, IReadOnlyCollection<LayerId> ids, string name)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        if (Outermost(template, ids).Count() < 2)
+        {
+            throw new InvalidOperationException("A clipping mask needs a shape and something to clip.");
+        }
+
+        var (grouped, id) = Group(template, ids, name);
+        var group = (GroupLayer)grouped.FindLayer(id)!;
+        if (group.Layers[^1] is not ShapeLayer mask)
+        {
+            throw new InvalidOperationException("The topmost layer of a clipping mask must be a shape.");
+        }
+
+        // The model keeps the mask first (ADR 0017); Illustrator takes the topmost, so move it down.
+        return (grouped.MoveLayer(mask.Id, id, 0).UpdateLayer(id, l => ((GroupLayer)l) with { Clips = true }), id);
+    }
+
+    /// <summary>Stops a clipping group clipping. Its mask goes back on top, where it was, as an ordinary layer of the group.</summary>
+    public static Template ReleaseClippingMask(Template template, LayerId id)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        if (template.FindLayer(id) is not GroupLayer { Clips: true } group)
+        {
+            throw new InvalidOperationException("Only a clipping group can be released.");
+        }
+
+        return template.UpdateLayer(id, _ => group with { Clips = false }).MoveLayer(group.Layers[0].Id, id, group.Layers.Count - 1);
     }
 
     // The selected layers, minus any inside another selected layer (moving a group moves its contents).

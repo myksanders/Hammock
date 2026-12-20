@@ -61,7 +61,7 @@ internal sealed partial class DesignViewModel : ObservableObject
     {
         _project = project;
         _dialogs = dialogs;
-        Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group);
+        Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup);
         Refresh();
     }
 

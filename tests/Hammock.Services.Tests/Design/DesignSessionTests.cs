@@ -24,7 +24,7 @@ public sealed class DesignSessionTests
         var id = _c.NewTemplate(_s.Set, "Frame");
         _c.AddLayer(id, _a);
         _c.AddLayer(id, _b);
-        _d = new DesignSession(_c, id, new LayerNames("Rectangle", "Ellipse", "Art", "Group"));
+        _d = new DesignSession(_c, id, new LayerNames("Rectangle", "Ellipse", "Art", "Group", "Path", "Clip group"));
     }
 
     private Template T => _d.Template;
@@ -204,4 +204,142 @@ public sealed class DesignSessionTests
     }
 
     private static RectD Round(RectD r) => new(Math.Round(r.X, 2), Math.Round(r.Y, 2), Math.Round(r.Width, 2), Math.Round(r.Height, 2));
+
+    [Fact]
+    public void The_pen_draws_corners_by_clicking_and_closes_on_the_first_anchor_as_one_undo_step()
+    {
+        _d.Tool = DesignTool.Pen;
+        foreach (var p in new[] { new PointD(200, 10), new PointD(240, 10), new PointD(240, 50), new PointD(200, 10) })
+        {
+            _d.Press(p, DragKeys.None, Reach);
+            _d.Release();
+        }
+
+        var path = Assert.IsType<PathLayer>(T.Layers[^1]);
+        Assert.True(path.Path.Figures[0].Closed);
+        Assert.Equal(3, PathEdits.Anchors(path.Path)[0].Anchors.Count);
+        Assert.NotNull(path.Fill);
+        Assert.Equal([path.Id], _d.Selection);
+        Assert.Null(_d.PenAnchors);
+
+        _s.Document.Undo();
+        Assert.Equal(2, T.Layers.Count);
+    }
+
+    [Fact]
+    public void Dragging_with_the_pen_pulls_out_handles_and_another_tool_ends_an_open_path()
+    {
+        _d.Tool = DesignTool.Pen;
+        _d.Press(new PointD(200, 10), DragKeys.None, Reach);
+        _d.Release();
+        _d.Press(new PointD(240, 10), DragKeys.None, Reach);
+        _d.DragTo(new PointD(250, 20), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal(new PointD(230, 0), _d.PenAnchors![1].In);
+
+        _d.Tool = DesignTool.Select;
+
+        var path = Assert.IsType<PathLayer>(T.Layers[^1]);
+        Assert.False(path.Path.Figures[0].Closed);
+        Assert.Null(path.Fill);
+        Assert.IsType<CubicSegment>(path.Path.Figures[0].Segments[0]);
+    }
+
+    [Fact]
+    public void The_pen_adds_an_anchor_on_a_selected_paths_segment_and_deletes_one_it_clicks()
+    {
+        var layer = PathEdits.NewPath("Line", [Anchor.Corner(new PointD(200, 100)), Anchor.Corner(new PointD(260, 100)), Anchor.Corner(new PointD(260, 160))], false, null, NewShapes.Stroke);
+        _c.AddLayer(_d.TemplateId, layer);
+        _d.Select([layer.Id]);
+        _d.Tool = DesignTool.Pen;
+        int Count() => PathEdits.Anchors(((PathLayer)T.FindLayer(layer.Id)!).Path)[0].Anchors.Count;
+
+        _d.Press(new PointD(230, 100.5), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal(4, Count());
+
+        _d.Press(new PointD(260, 160), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal(3, Count());
+        Assert.Null(_d.PenAnchors);
+    }
+
+    [Fact]
+    public void Direct_selection_drags_one_anchor_and_delete_removes_it()
+    {
+        var layer = PathEdits.NewPath("Line", [Anchor.Corner(new PointD(200, 100)), Anchor.Corner(new PointD(260, 100)), Anchor.Corner(new PointD(260, 160))], false, null, NewShapes.Stroke);
+        _c.AddLayer(_d.TemplateId, layer);
+        _d.Select([layer.Id]);
+        _d.Tool = DesignTool.DirectSelect;
+
+        DragFrom(new PointD(260, 100), new PointD(280, 90));
+
+        Assert.Equal(new AnchorRef(layer.Id, 0, 1), _d.SelectedAnchor);
+        var anchors = _d.EditablePaths.Single().Figures[0].Anchors;
+        Assert.Equal(280, anchors[1].At.X, 2);
+        Assert.Equal(90, anchors[1].At.Y, 2);
+        Assert.Equal(200, anchors[0].At.X, 2);
+
+        _d.DeleteSelection();
+        Assert.Equal(2, _d.EditablePaths.Single().Figures[0].Anchors.Count);
+    }
+
+    [Fact]
+    public void Direct_selection_picks_a_layer_inside_a_group()
+    {
+        _d.SelectAll();
+        _d.Group();
+        _d.Tool = DesignTool.DirectSelect;
+
+        _d.Press(new PointD(105, 105), DragKeys.None, Reach);
+        _d.Release();
+
+        Assert.Equal([_b.Id], _d.Selection);
+    }
+
+    [Fact]
+    public void Fill_and_outline_change_every_selected_shape_and_shapes_in_selected_groups()
+    {
+        _d.SelectAll();
+        _d.Group();
+        var red = new SolidPaint(RgbColour.FromHex("#FF0000"));
+
+        _d.SetFill(red);
+        _d.SetStroke(_ => null);
+
+        Assert.All(new[] { _a.Id, _b.Id }, id =>
+        {
+            var r = (RectangleLayer)T.FindLayer(id)!;
+            Assert.Equal(red, r.Fill);
+            Assert.Null(r.Stroke);
+        });
+    }
+
+    [Fact]
+    public void Corner_radius_is_kept_to_half_the_shorter_side()
+    {
+        _d.Select([_a.Id]);
+
+        _d.SetCornerRadius(Length.Point(50));
+
+        Assert.Equal(10, ((RectangleLayer)T.FindLayer(_a.Id)!).CornerRadius.Points, 3);
+    }
+
+    [Fact]
+    public void A_clipping_mask_uses_the_topmost_shape_and_releasing_puts_it_back()
+    {
+        _d.Select([_a.Id, _b.Id]);
+
+        _d.MakeClippingMask();
+
+        var group = Assert.IsType<GroupLayer>(Assert.Single(T.Layers));
+        Assert.True(group.Clips);
+        Assert.Equal([_b.Id, _a.Id], group.Layers.Select(l => l.Id));
+        Assert.Equal([group.Id], _d.Selection);
+
+        _d.ReleaseClippingMask();
+        group = Assert.IsType<GroupLayer>(Assert.Single(T.Layers));
+        Assert.False(group.Clips);
+        Assert.Equal([_a.Id, _b.Id], group.Layers.Select(l => l.Id));
+    }
 }

@@ -51,6 +51,20 @@ public static class EditLabels
     public const string ArrangeLayers = nameof(ArrangeLayers);
     public const string Group = nameof(Group);
     public const string Ungroup = nameof(Ungroup);
+    public const string DrawPath = nameof(DrawPath);
+    public const string EditPath = nameof(EditPath);
+    public const string AddAnchor = nameof(AddAnchor);
+    public const string DeleteAnchor = nameof(DeleteAnchor);
+    public const string SetFill = nameof(SetFill);
+    public const string SetStroke = nameof(SetStroke);
+    public const string CornerRadius = nameof(CornerRadius);
+    public const string MakeClippingMask = nameof(MakeClippingMask);
+    public const string ReleaseClippingMask = nameof(ReleaseClippingMask);
+    public const string AddSwatch = nameof(AddSwatch);
+    public const string RenameSwatch = nameof(RenameSwatch);
+    public const string RecolourSwatch = nameof(RecolourSwatch);
+    public const string DeleteSwatch = nameof(DeleteSwatch);
+    public const string MoveSwatch = nameof(MoveSwatch);
 
     public const string RestoreSnapshot = nameof(RestoreSnapshot);
 

@@ -46,7 +46,7 @@ public sealed class TemplateEditsTests
     }
 
     [Fact]
-    public void Resizing_a_box_changes_its_size_and_a_path_its_scale()
+    public void Resizing_changes_a_boxs_size_and_a_paths_points()
     {
         var resized = TemplateEdits.Resize(_t, _a.Id, new RectD(-5, 0, 40, 20));
         var box = Assert.IsType<RectangleLayer>(resized.FindLayer(_a.Id));
@@ -56,7 +56,7 @@ public sealed class TemplateEditsTests
         var path = PathLayer.Create("P", new PathGeometry([new PathFigure(LengthPoint.Origin, [new LineSegment(new LengthPoint(Ten, Ten))], false)]));
         var withPath = _t.AddLayer(path);
         var stretched = TemplateEdits.Resize(withPath, path.Id, new RectD(0, 0, 30, 10));
-        Assert.Equal(3, stretched.FindLayer(path.Id)!.Transform.ScaleX, 6);
+        Assert.Equal(1, stretched.FindLayer(path.Id)!.Transform.ScaleX, 6);
         Assert.Equal(new RectD(0, 0, 30, 10), Box(stretched, path));
     }
 
