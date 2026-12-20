@@ -46,8 +46,8 @@ public sealed class LayeringTests
         ["Hammock.Rendering"] = ["SkiaSharp"],
         // Only Avalonia's text formatter and font manager (ADR 0003); SkiaSharp reads glyph outlines.
         ["Hammock.Text"] = ["Avalonia", "SkiaSharp"],
-        // SkiaSharp decodes PNG, JPEG and WebP; Magick.NET decodes TIFF and PSD (ADR 0022).
-        ["Hammock.Imaging"] = ["SkiaSharp", "Magick.NET-Q8-AnyCPU"],
+        // SkiaSharp decodes PNG, JPEG and WebP; LibTiff.NET decodes TIFF (ADR 0022).
+        ["Hammock.Imaging"] = ["SkiaSharp", "BitMiracle.LibTiff.NET"],
         ["Hammock.Services"] = ["LibGit2Sharp"],
         ["Hammock.App"] = ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Controls.DataGrid", "CommunityToolkit.Mvvm"],
     };
@@ -93,7 +93,7 @@ public sealed class LayeringTests
     [InlineData("Hammock.Evaluation")]
     public void Model_and_evaluation_use_no_ui_graphics_or_file_format_libraries(string project)
     {
-        string[] forbidden = ["Avalonia", "SkiaSharp", "HarfBuzzSharp", "Svg", "Magick.NET", "LibGit2Sharp", "System.Text.Json"];
+        string[] forbidden = ["Avalonia", "SkiaSharp", "HarfBuzzSharp", "Svg", "BitMiracle", "LibGit2Sharp", "System.Text.Json"];
         var used = Layers[project].GetReferencedAssemblies().Select(a => a.Name!).ToList();
 
         Assert.DoesNotContain(used, u => forbidden.Any(f => u.StartsWith(f, StringComparison.Ordinal)));
@@ -124,11 +124,11 @@ public sealed class LayeringTests
     [InlineData("Hammock.Text")]
     [InlineData("Hammock.Services")]
     [InlineData("Hammock.App")]
-    public void Only_the_imaging_layer_reads_picture_files_with_magick(string project)
+    public void Only_the_imaging_layer_reads_tiff_files(string project)
     {
         var used = Layers[project].GetReferencedAssemblies().Select(a => a.Name!).ToList();
 
-        Assert.DoesNotContain(used, u => u.StartsWith("Magick.NET", StringComparison.Ordinal));
+        Assert.DoesNotContain(used, u => u.StartsWith("BitMiracle", StringComparison.Ordinal));
     }
 
     [Fact]

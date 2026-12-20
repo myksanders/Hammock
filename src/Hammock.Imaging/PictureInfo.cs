@@ -10,8 +10,7 @@ namespace Hammock.Imaging;
 /// <param name="PixelHeight">Height in pixels, after any rotation the file asks for.</param>
 /// <param name="PixelsPerInch">The resolution the file states, or 300 when it states none.</param>
 /// <param name="StatesResolution">Whether the file states a resolution at all.</param>
-/// <param name="IsCmyk">Whether the pixels are stored as CMYK (shown on screen converted to RGB).</param>
-public sealed record PictureInfo(int PixelWidth, int PixelHeight, double PixelsPerInch, bool StatesResolution, bool IsCmyk)
+public sealed record PictureInfo(int PixelWidth, int PixelHeight, double PixelsPerInch, bool StatesResolution)
 {
     /// <summary>The width the picture prints at when placed at its own resolution.</summary>
     public Length Width => Length.From(PixelWidth / PixelsPerInch, LengthUnit.Inch);

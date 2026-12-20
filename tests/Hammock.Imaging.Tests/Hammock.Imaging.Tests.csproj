@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Imaging tests: invented pictures written by Magick.NET at test time, read back as the app reads them. -->
+  <!-- Imaging tests: invented pictures written at test time (SkiaSharp, LibTiff.NET, a small PSD writer), read back as the app reads them. -->
   <ItemGroup>
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="BitMiracle.LibTiff.NET" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Shared/TempFolder.cs" Link="Shared/TempFolder.cs" />

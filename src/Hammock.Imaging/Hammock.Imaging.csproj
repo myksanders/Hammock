@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Imaging: reads the project's pictures (PNG, JPEG, TIFF, PSD…) into images the renderer draws (ADR 0022). -->
+  <!-- Imaging: reads the project's pictures (PNG, JPEG, WebP, TIFF, PSD) into images the renderer draws (ADR 0022). -->
   <PropertyGroup>
     <RootNamespace>Hammock.Imaging</RootNamespace>
   </PropertyGroup>
@@ -8,7 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" />
+    <PackageReference Include="BitMiracle.LibTiff.NET" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />

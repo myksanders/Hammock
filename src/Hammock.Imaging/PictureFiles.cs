@@ -1,155 +1,153 @@
 using Hammock.Rendering;
-using ImageMagick;
 using SkiaSharp;
 
 namespace Hammock.Imaging;
 
 /// <summary>
 /// Reads picture files: their size and resolution from the header, and their pixels at the size they're needed.
-/// PNG, JPEG and WebP are decoded by SkiaSharp, which is fast and honours their colour profiles; TIFF and PSD by
-/// Magick.NET, which also turns CMYK into the RGB the screen shows (ADR 0022). A PSD is read as its flattened
-/// image, the one Photoshop saves for other apps ("maximize compatibility").
+/// PNG, JPEG and WebP are decoded by SkiaSharp, which honours their colour profiles; TIFF by LibTiff.NET; and the
+/// flattened picture in a Photoshop file by Hammock itself (ADR 0022).
 /// </summary>
 /// <remarks>
 /// Every method reads the file afresh and holds no state, so any thread may call them; they are slow enough to
-/// belong on a background thread. The kind of file is taken from its extension and Magick.NET is told it, so a
-/// file can never make Magick.NET pick some other reader for itself.
+/// belong on a background thread. The kind of file is taken from its extension.
 /// </remarks>
 public static class PictureFiles
 {
-    private static readonly Dictionary<string, MagickFormat> Formats = new(StringComparer.OrdinalIgnoreCase)
+    private enum Kind
     {
-        [".png"] = MagickFormat.Png,
-        [".jpg"] = MagickFormat.Jpeg,
-        [".jpeg"] = MagickFormat.Jpeg,
-        [".webp"] = MagickFormat.WebP,
-        [".tif"] = MagickFormat.Tiff,
-        [".tiff"] = MagickFormat.Tiff,
-        [".psd"] = MagickFormat.Psd,
+        Png,
+        Jpeg,
+        WebP,
+        Tiff,
+        Psd,
+    }
+
+    private static readonly Dictionary<string, Kind> Kinds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".png"] = Kind.Png,
+        [".jpg"] = Kind.Jpeg,
+        [".jpeg"] = Kind.Jpeg,
+        [".webp"] = Kind.WebP,
+        [".tif"] = Kind.Tiff,
+        [".tiff"] = Kind.Tiff,
+        [".psd"] = Kind.Psd,
     };
 
     /// <summary>The extensions of the files this reads, with their dot, in lower case.</summary>
-    public static IReadOnlyList<string> Extensions { get; } = [.. Formats.Keys];
+    public static IReadOnlyList<string> Extensions { get; } = [.. Kinds.Keys];
 
     /// <summary>Whether <paramref name="path"/> names a kind of picture this reads.</summary>
-    public static bool CanRead(string path) => Formats.ContainsKey(Path.GetExtension(path));
+    public static bool CanRead(string path) => Kinds.ContainsKey(Path.GetExtension(path));
 
     /// <summary>The picture's size and resolution, read from its header.</summary>
     /// <exception cref="UnreadablePictureException">The file is missing, damaged, or not a picture this reads.</exception>
     public static PictureInfo Inspect(string path)
     {
-        var format = FormatOf(path);
-        try
+        var kind = KindOf(path);
+        return Guarded(path, () =>
         {
-            var info = new MagickImageInfo(path, new MagickReadSettings { Format = format, FrameIndex = 0, FrameCount = 1 });
-            var (width, height) = ((int)info.Width, (int)info.Height);
-            if (Rotated(info.Orientation))
+            var (width, height, ppi) = kind switch
             {
-                (width, height) = (height, width);
-            }
-
-            var ppi = PixelsPerInch(info.Density);
-            return new PictureInfo(width, height, ppi ?? SourceImage.DefaultPixelsPerInch, ppi is not null, info.ColorSpace == ColorSpace.CMYK);
-        }
-        catch (MagickException e)
-        {
-            throw new UnreadablePictureException(path, e.Message, e);
-        }
-        catch (IOException e)
-        {
-            throw new UnreadablePictureException(path, e.Message, e);
-        }
+                Kind.Tiff => TiffFiles.Inspect(path),
+                Kind.Psd => WithFile(path, PsdFile.Inspect),
+                _ => InspectWithSkia(path, kind),
+            };
+            return new PictureInfo(width, height, ppi ?? SourceImage.DefaultPixelsPerInch, ppi is not null);
+        });
     }
 
     /// <summary>
-    /// The picture's pixels, upright and in screen colours, shrunk to fit within <paramref name="maxSide"/> pixels
-    /// on its longer side when it's bigger; never enlarged. The image's resolution shrinks with it, so it still
-    /// prints at the picture's natural size.
+    /// The picture's pixels, upright and ready for the screen, shrunk to fit within <paramref name="maxSide"/>
+    /// pixels on its longer side when it's bigger; never enlarged. The image's resolution shrinks with it, so it
+    /// still prints at the picture's natural size.
     /// </summary>
     /// <exception cref="UnreadablePictureException">The file is missing, damaged, or not a picture this reads.</exception>
     public static SourceImage Read(string path, int maxSide)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxSide, 1);
         var info = Inspect(path);
-        var image = UsesSkia(FormatOf(path)) && !info.IsCmyk ? ReadWithSkia(path, maxSide) : ReadWithMagick(path, maxSide);
-        return new SourceImage(image, info.PixelsPerInch * image.Width / info.PixelWidth);
+        var kind = KindOf(path);
+        return Guarded(path, () =>
+        {
+            using var bitmap = kind switch
+            {
+                Kind.Tiff => Bitmap(TiffFiles.Read(path), SKAlphaType.Premul),
+                Kind.Psd => Bitmap(WithFile(path, PsdFile.Read), SKAlphaType.Unpremul),
+                _ => ReadWithSkia(path),
+            };
+            var image = Shrink(bitmap, maxSide);
+            return new SourceImage(image, info.PixelsPerInch * image.Width / info.PixelWidth);
+        });
     }
 
-    private static MagickFormat FormatOf(string path) =>
-        Formats.TryGetValue(Path.GetExtension(path), out var format)
-            ? format
+    private static Kind KindOf(string path) =>
+        Kinds.TryGetValue(Path.GetExtension(path), out var kind)
+            ? kind
             : throw new UnreadablePictureException(path, "not a kind of picture Hammock reads");
 
-    private static bool UsesSkia(MagickFormat format) => format is MagickFormat.Png or MagickFormat.Jpeg or MagickFormat.WebP;
-
-    private static SKImage ReadWithSkia(string path, int maxSide)
-    {
-        using var codec = SKCodec.Create(path, out var result)
-            ?? throw new UnreadablePictureException(path, result.ToString());
-        var info = codec.Info.WithColorType(SKColorType.Rgba8888).WithAlphaType(codec.Info.AlphaType == SKAlphaType.Opaque ? SKAlphaType.Opaque : SKAlphaType.Premul);
-        using var bitmap = new SKBitmap(info);
-        result = codec.GetPixels(info, bitmap.GetPixels());
-        if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
-        {
-            throw new UnreadablePictureException(path, result.ToString());
-        }
-
-        using var upright = Orient(bitmap, codec.EncodedOrigin);
-        return Shrink(upright, maxSide);
-    }
-
-    private static SKImage ReadWithMagick(string path, int maxSide)
+    /// <summary>Runs a read, turning every way a file can be missing or wrong into one exception.</summary>
+    private static T Guarded<T>(string path, Func<T> read)
     {
         try
         {
-            using var image = new MagickImage(path, new MagickReadSettings { Format = FormatOf(path), FrameIndex = 0, FrameCount = 1 });
-            image.AutoOrient();
-            ToScreenColours(image);
-            if (Math.Max(image.Width, image.Height) > maxSide)
-            {
-                image.FilterType = FilterType.Mitchell;
-                image.Resize(new MagickGeometry((uint)maxSide, (uint)maxSide));
-            }
-
-            using var pixels = image.GetPixelsUnsafe();
-            var bytes = pixels.ToByteArray(PixelMapping.RGBA)
-                ?? throw new UnreadablePictureException(path, "no pixels");
-            var info = new SKImageInfo((int)image.Width, (int)image.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul, SKColorSpace.CreateSrgb());
-            return SKImage.FromPixelCopy(info, bytes) ?? throw new UnreadablePictureException(path, "no pixels");
+            return read();
         }
-        catch (MagickException e)
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException
+            or OverflowException or IndexOutOfRangeException or ArgumentException)
         {
             throw new UnreadablePictureException(path, e.Message, e);
         }
     }
 
-    /// <summary>
-    /// Converts the pixels to sRGB, through the file's own profile when it has one (Adobe RGB, say). CMYK goes through the file's own profile, or through U.S. Web Coated (SWOP)
-    /// when it has none, which is what Photoshop and Illustrator assume too.
-    /// </summary>
-    private static void ToScreenColours(MagickImage image)
+    private static T WithFile<T>(string path, Func<Stream, T> read)
     {
-        var profile = image.GetColorProfile();
-        if (image.ColorSpace == ColorSpace.CMYK)
+        using var stream = File.OpenRead(path);
+        return read(stream);
+    }
+
+    private static (int, int, double?) InspectWithSkia(string path, Kind kind)
+    {
+        using var stream = File.OpenRead(path);
+        using (var codec = SKCodec.Create(path) ?? throw new InvalidDataException("Not a picture SkiaSharp knows."))
         {
-            if (profile is null)
+            var (width, height) = (codec.Info.Width, codec.Info.Height);
+            if (Turned(codec.EncodedOrigin))
             {
-                image.TransformColorSpace(ColorProfiles.USWebCoatedSWOP, ColorProfiles.SRGB);
+                (width, height) = (height, width);
             }
-            else
+
+            var ppi = kind switch
             {
-                image.TransformColorSpace(ColorProfiles.SRGB);
-            }
+                Kind.Png => Resolutions.Png(stream),
+                Kind.Jpeg => Resolutions.Jpeg(stream),
+                _ => null,
+            };
+            return (width, height, ppi);
         }
-        else if (profile is not null)
+    }
+
+    private static SKBitmap ReadWithSkia(string path)
+    {
+        using var codec = SKCodec.Create(path) ?? throw new InvalidDataException("Not a picture SkiaSharp knows.");
+        var alpha = codec.Info.AlphaType == SKAlphaType.Opaque ? SKAlphaType.Opaque : SKAlphaType.Premul;
+        var info = codec.Info.WithColorType(SKColorType.Rgba8888).WithAlphaType(alpha);
+        using var bitmap = new SKBitmap(info);
+        var result = codec.GetPixels(info, bitmap.GetPixels());
+        if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
         {
-            image.TransformColorSpace(ColorProfiles.SRGB);
+            throw new InvalidDataException(result.ToString());
         }
 
-        if (image.ColorSpace != ColorSpace.sRGB)
-        {
-            image.ColorSpace = ColorSpace.sRGB;
-        }
+        return Orient(bitmap, codec.EncodedOrigin);
+    }
+
+    private static SKBitmap Bitmap((int Width, int Height, byte[] Rgba) pixels, SKAlphaType alpha)
+    {
+        var info = new SKImageInfo(pixels.Width, pixels.Height, SKColorType.Rgba8888, alpha, SKColorSpace.CreateSrgb());
+        var bitmap = new SKBitmap(info);
+        System.Runtime.InteropServices.Marshal.Copy(pixels.Rgba, 0, bitmap.GetPixels(), pixels.Rgba.Length);
+        return bitmap;
     }
 
     private static SKImage Shrink(SKBitmap bitmap, int maxSide)
@@ -164,7 +162,9 @@ public static class PictureFiles
         var size = new SKImageInfo(
             Math.Max(1, (int)Math.Round(bitmap.Width * ratio)),
             Math.Max(1, (int)Math.Round(bitmap.Height * ratio)),
-            bitmap.ColorType, bitmap.AlphaType, bitmap.ColorSpace);
+            bitmap.ColorType,
+            bitmap.AlphaType == SKAlphaType.Opaque ? SKAlphaType.Opaque : SKAlphaType.Premul,
+            bitmap.ColorSpace);
         using var smaller = new SKBitmap(size);
         bitmap.ScalePixels(smaller, new SKSamplingOptions(SKCubicResampler.Mitchell));
         return SKImage.FromBitmap(smaller);
@@ -178,14 +178,16 @@ public static class PictureFiles
             return bitmap.Copy();
         }
 
-        var swaps = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
-        var (w, h) = swaps ? (bitmap.Height, bitmap.Width) : (bitmap.Width, bitmap.Height);
+        var (w, h) = Turned(origin) ? (bitmap.Height, bitmap.Width) : (bitmap.Width, bitmap.Height);
         var upright = new SKBitmap(bitmap.Info.WithSize(w, h));
         using var canvas = new SKCanvas(upright);
         canvas.SetMatrix(OriginMatrix(origin, bitmap.Width, bitmap.Height));
         canvas.DrawBitmap(bitmap, 0, 0);
         return upright;
     }
+
+    private static bool Turned(SKEncodedOrigin origin) =>
+        origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
 
     /// <summary>The transform that takes stored pixels to upright ones, for each EXIF orientation.</summary>
     private static SKMatrix OriginMatrix(SKEncodedOrigin origin, int w, int h) => origin switch
@@ -199,23 +201,4 @@ public static class PictureFiles
         SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),
         _ => SKMatrix.Identity,
     };
-
-    private static bool Rotated(Orientation orientation) =>
-        orientation is Orientation.LeftTop or Orientation.RightTop or Orientation.RightBottom or Orientation.LeftBottom;
-
-    /// <summary>The density in pixels per inch, or null when the file gives none (or only an aspect ratio).</summary>
-    private static double? PixelsPerInch(Density? density)
-    {
-        if (density is null || density.X <= 0)
-        {
-            return null;
-        }
-
-        return density.Units switch
-        {
-            DensityUnit.PixelsPerInch => density.X,
-            DensityUnit.PixelsPerCentimeter => density.X * 2.54,
-            _ => null,
-        };
-    }
 }
