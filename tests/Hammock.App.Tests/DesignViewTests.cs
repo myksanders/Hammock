@@ -1,8 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Hammock.App.Resources;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
@@ -255,6 +257,84 @@ public sealed class DesignViewTests : IDisposable
 
         appearance.HasOutline = false;
         Assert.Null(((ShapeLayer)design.Session.Template.Layers.Single()).Stroke);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Every_item_of_a_swatchs_right_click_menu_can_be_chosen()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        DrawRectangle(design, 10, 10, 60, 60);
+        dialogs.Prompts.Enqueue("Gold");
+        await design.Swatches.NewSwatchCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        var chip = window.GetVisualDescendants().OfType<Button>().Single(b => b.DataContext is SwatchRow);
+        var menu = chip.ContextMenu!;
+        menu.Open(chip);
+        Dispatcher.UIThread.RunJobs();
+
+        var items = menu.Items.OfType<MenuItem>().ToList();
+        Assert.Equal(3, items.Count);
+        Assert.All(items, item =>
+        {
+            Assert.NotNull(item.Command);
+            Assert.True(item.IsEffectivelyEnabled, $"{item.Header} can't be chosen.");
+        });
+
+        menu.Close();
+        items.Last().Command!.Execute(items.Last().CommandParameter);
+        Assert.Empty(vm.Project!.Document.Current.Swatches);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Every_item_of_the_template_and_set_menus_can_be_chosen()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+
+        foreach (var name in new[] { "TemplateList", "SetList" })
+        {
+            var list = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == name);
+            var menu = list.ContextMenu!;
+            menu.Open(list);
+            Dispatcher.UIThread.RunJobs();
+            Assert.All(menu.Items.OfType<MenuItem>(), item =>
+            {
+                Assert.NotNull(item.Command);
+                Assert.True(item.IsEffectivelyEnabled, $"{item.Header} can't be chosen.");
+            });
+            menu.Close();
+        }
+
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Right_clicking_a_template_selects_it_so_its_menu_acts_on_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        dialogs.Prompts.Enqueue("Spell frame");
+        await design.NewTemplateCommand.ExecuteAsync(null);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        var list = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "TemplateList");
+        design.SelectedTemplate = design.Templates.Single(t => t.Name == "Frame");
+        Dispatcher.UIThread.RunJobs();
+
+        var row = list.ContainerFromItem(design.Templates.Single(t => t.Name == "Spell frame"))!;
+        var at = row.TranslatePoint(new Avalonia.Point(10, row.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, MouseButton.Right);
+        window.MouseUp(at, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Spell frame", design.SelectedTemplate!.Name);
         await CloseAsync(window);
     }
 

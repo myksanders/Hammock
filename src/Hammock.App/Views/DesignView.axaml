@@ -20,16 +20,17 @@
         </c:HammockPanel.Tools>
         <StackPanel Spacing="8">
           <ListBox x:Name="TemplateList" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" MaxHeight="220">
+            <!-- On the list, not its rows: a right-click selects the row, and the menu acts on the selected template. -->
+            <ListBox.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{x:Static res:Strings.Design_UseForSet}" Command="{Binding UseForSetCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding RenameTemplateCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding DeleteTemplateCommand}" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:TemplateItem">
                 <DockPanel Background="Transparent">
-                  <DockPanel.ContextMenu>
-                    <ContextMenu>
-                      <MenuItem Header="{x:Static res:Strings.Design_UseForSet}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).UseForSetCommand}" />
-                      <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).RenameTemplateCommand}" />
-                      <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).DeleteTemplateCommand}" />
-                    </ContextMenu>
-                  </DockPanel.ContextMenu>
                   <c:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Template}" Foreground="{StaticResource Hammock.Accent}"
                           IsVisible="{Binding IsSetTemplate}" ToolTip.Tip="{x:Static res:Strings.Design_SetTemplateMark}" Margin="8,0,0,0" />
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
@@ -95,13 +96,12 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SwatchRow">
-                <Button Classes="tool" Padding="3" Margin="0,0,2,2" ToolTip.Tip="{Binding Name}"
-                        Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).ApplyCommand}" CommandParameter="{Binding}">
+                <Button Classes="tool" Padding="3" Margin="0,0,2,2" ToolTip.Tip="{Binding Name}" Command="{Binding ApplyCommand}">
                   <Button.ContextMenu>
                     <ContextMenu>
-                      <MenuItem Header="{x:Static res:Strings.Swatch_EditColour}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).EditColourCommand}" CommandParameter="{Binding}" />
-                      <MenuItem Header="{x:Static res:Strings.Swatch_Rename}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}" />
-                      <MenuItem Header="{x:Static res:Strings.Swatch_Delete}" Command="{Binding $parent[ItemsControl].((vm:SwatchesViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_EditColour}" Command="{Binding EditColourCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_Rename}" Command="{Binding RenameCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Swatch_Delete}" Command="{Binding DeleteCommand}" />
                     </ContextMenu>
                   </Button.ContextMenu>
                   <Border Width="22" Height="22" Background="{Binding Chip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
