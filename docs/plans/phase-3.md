@@ -1,0 +1,107 @@
+# Phase 3 plan — Text, the core
+
+> Status: **agreed**, 2026-12-20; decisions M–P below were made by the project lead. Builds on Phase 2
+> (`docs/plans/phase-2.md`), ADR 0003 (text route A) and ADR 0021 (plain text frames, `Hammock.Text`).
+
+## Goal
+Rules text that styles itself. Phase 3 turns a text frame from one plain style into typeset card text:
+- **rich text:** bold, italic and other styles inside a frame, written in the card data as Markdown;
+- **styled paragraphs:** one frame holding several fields (rules, then flavour), each in its own style;
+- **symbols:** `{ATK}` in a card's data shows a small graphic from the project's symbol library;
+- **keywords:** a glossary styles keywords by itself and can add reminder text;
+- **Text Rules:** ordered rules, including patterns (like InDesign's GREP styles), applied to every card.
+
+**Exit (from the roadmap):** every card in the set renders its rules text correctly with zero manual styling.
+
+What "done" looks like to the lead, concretely:
+1. Type `Gain **+5 ATK**` in the sheet (or the grid): the card shows "+5 ATK" in bold, never the stars.
+2. One text frame shows the Effect, then the Flavor in italics under a thin line, then its source; an empty
+   Flavor leaves no gap. The whole box shrinks together to fit.
+3. Make a symbol "ATK" from a placed or drawn graphic: every `{ATK}` in the data shows it, sized to the text.
+4. Add "Flying" to the keyword glossary with reminder text: every card using it shows it bold, with the reminder
+   in italics after its first use.
+5. A pattern rule makes every "(x)" italic across the set.
+6. Text that doesn't fit is flagged in the grid and on the canvas. Click text on the card to edit it.
+7. Find "Atk" across the set and replace it with "ATK", with a preview, as one undo step.
+
+## Decisions by the lead (2026-12-20)
+- **M. Symbols are written `{Name}` in card data,** as most card games write them. In a template's frame
+  words, braces still name fields (`{Cardname}`); the two never mix, because a field's value is never read
+  for fields again.
+- **N. Styling in card data is real Markdown** (CommonMark), "not Markdown-like": `**bold**`, `*italic*`,
+  `_italic_`, backslash escapes and every edge case behave as in any Markdown tool. Hammock parses it with a
+  proper CommonMark parser rather than imitating one.
+- **O. Reminder text is chosen per keyword:** never, after the first use on a card, or after every use. A
+  template can turn reminders off.
+- **P. One frame can hold several fields as styled paragraphs:** each with its own paragraph style and an
+  optional divider; empty ones disappear; they fit together.
+
+## Out of scope for Phase 3
+- Node-graph Text Rules (Phase 5). Rules here are an ordered list with friendly forms; the graph comes later.
+- Right-to-left and vertical scripts. Golden tests stay Latin; Arabic and Japanese come before localization.
+- Hyphenation, text on a path, text wrapping around shapes.
+- Print PDF (Phase 4): text stays outlines, as ADR 0021 says.
+- Markdown beyond what a card needs. Links, images, headings, code and tables aren't drawn as such; their text
+  shows plainly (the ADR says exactly what).
+
+## How the work is split
+Each step is tested on its own, with golden images for anything drawn. Pull requests at natural milestones.
+
+### 1. Rich text: runs of styles, from Markdown
+- A laid-out text is made of **runs**: words with a character style (font, weight, italic, size, colour,
+  tracking, baseline shift, underline and strike).
+- Card data is read as CommonMark (decision N) by **Markdig** (BSD-2-Clause, no dependencies): emphasis →
+  italic, strong emphasis → bold, `~~strike~~`, hard line breaks and paragraphs. Template frame words are not
+  Markdown: they are the frame's own text, with fields in braces.
+- `Hammock.Text` lays out mixed runs in one frame: wrapping, alignment, shrink-to-fit and overset treat them
+  together. Golden images lock the result.
+- No change to project files yet: what a card's data means changes, not what is stored.
+
+### 2. Styles and styled paragraphs (decision P)
+- **Character styles** and **paragraph styles** shared by the project's templates, like swatches: a change to a
+  style changes every frame using it. Paragraph styles add space before and after, first-line indent,
+  alignment and a divider.
+- A text frame lists **paragraphs**, each a style and words with fields (`{Effect}`, `— {Flavor Source}`). A
+  paragraph whose fields are all empty disappears, with its divider.
+- Fitting shrinks the whole frame together, keeping each style's sizes in proportion.
+- A new project format (styles, paragraph lists), with a migration that turns each plain frame into one
+  paragraph.
+
+### 3. The symbol library (decision M)
+- A **symbol** is a named graphic: a placed picture from `assets/` or a drawing made in Hammock (as SVG
+  imports are). The Symbols panel adds, renames and previews them.
+- `{Name}` in card data shows the symbol, scaled to the text size, sitting on the baseline or centred on the
+  x-height (a per-symbol choice), with optional tint by the text colour.
+- An unknown `{Name}` is flagged (shown as its text in the caution colour, and listed), never dropped.
+- Symbols in text are drawn in the display list as vectors or pictures, so export and print match the screen.
+
+### 4. Keyword glossary and reminder text (decision O)
+- The glossary lists keywords (with other spellings, e.g. "flying"), a character style, reminder text and when
+  to show it: never, first use, every use. A template can turn reminders off.
+- Keywords are matched as whole words, ignoring capitals, longest first; text already inside a symbol or
+  Markdown code isn't touched.
+
+### 5. Text Rules
+- An ordered list of rules for the project, each scoped to all templates or some: keyword styling (step 4),
+  symbol substitution (step 3), and **pattern rules**: a regular expression and a character style, like
+  InDesign's GREP styles, with friendly presets ("text in parentheses → italic").
+- Every rule says how many cards it touches; a pattern that can't be read is explained, not applied.
+- Rules are evaluated in `Hammock.Evaluation`, pure and testable; the result is the runs step 1 lays out.
+
+### 6. Editing text on the card; overset everywhere
+- Double-click a text frame on the canvas to edit the preview card's field in place (decision from the vision:
+  never leave the app). Edits are card edits, undoable.
+- Overset frames are marked in the card grid and the set gallery, and listed in a Problems list.
+
+### 7. Search and find/replace
+- Full-text search over all fields; find and replace in chosen fields across the set, with a preview of every
+  change, applied as one undo step. Whole word and match case options.
+
+### 8. Phase 3 exit demo
+- An end-to-end test on invented cards: Markdown styling, styled paragraphs, symbols, keywords with reminders and
+  pattern rules, compared with golden images.
+- The lead renders their real set and judges it.
+
+## Decisions Claude will record as ADRs
+- 0028 Rich text runs and Markdown in card data (step 1).
+- Later steps record styles and paragraphs, symbols, keywords and Text Rules, and find/replace as they land.
