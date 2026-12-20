@@ -122,16 +122,21 @@ The lead has no frame design yet and will draw it in Hammock (decision F), so th
   Ctrl+Alt+7 make and release clipping masks. Still to come: dragging rows in the layers panel, a colour
   picker beside the typed colours, and moving gradient end points on the canvas.
 
-### 5. Fonts and plain text frames
+### 5. Fonts and plain text frames ✅
 - Fonts from the project's `fonts/` folder (copied in, so the project is self-contained) or installed on
   the computer. A missing font is reported, never silently replaced.
 - A text frame has one style (decision G): font, size, colour, alignment, vertical alignment and leading.
   Text wraps; shrink-to-fit has a minimum size; text that still doesn't fit (overset) is flagged.
 - Behind the text interface from ADR 0003, so Phase 3 extends it rather than replacing it.
+- Done as ADR 0021 describes, with project format 4 for font weight and italic. A new `Hammock.Text` layer
+  sets text into glyph outlines; the Text tool (T) and Text panel edit frames, whose words take fields in
+  braces (`{Cardname}`). Add font to project copies files into `fonts/`. Still to come: `fonts/` in
+  snapshots (step 6, with `assets/`), and typing straight into a frame on the canvas.
 
 ### 6. Project graphics
 - Frame pieces and supporting graphics (icons, cost symbols, textures) are copied into the project's
   `assets/` folder when placed, and kept in snapshots like everything else (decision H).
+- Snapshots keep and restore the project's own files beside the model: `assets/` and step 5's `fonts/`.
 - PNG, JPG, TIFF and SVG; PSD as its flattened image. SVG places as editable vectors.
 - Files are decoded on background threads at the size needed; Hammock notices when a file changes.
 - Library choices for TIFF and PSD recorded in an ADR, licences checked (ADR 0004).
@@ -193,9 +198,10 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0018 Evaluation and rendering layers; display list v1; golden-image testing (step 2) ✅.
 - 0019 Swatches, project format 3, path editing, paint and clipping masks (step 4) ✅.
 - 0020 User preferences outside projects (the artboard's look, asked for by the lead) ✅.
-- Still to write, numbered when written: Fonts and plain text frames (step 5); Project graphics and linked
-  card art: formats, libraries, links and what snapshots keep (steps 6–7; ADR 0017 calls this one 0019).
-- ADR 0010 amendment for the new layers; ADR 0015 follow-up: card art isn't versioned, so large files
+- 0021 Fonts and plain text frames, project format 4 (step 5) ✅. It also records `Hammock.Text` among
+  ADR 0010's layers.
+- Still to write, numbered when written: Project graphics and linked card art: formats, libraries, links and what snapshots keep (steps 6–7; ADR 0017 calls this one 0019).
+- ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 
 ## Risks and how they're handled
