@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Hammock.Model.Templates;
 
 /// <summary>What a <see cref="Clause"/> checks about a field's value.</summary>
@@ -62,6 +64,71 @@ public sealed record Clause(FieldId Field, Test Test, ValueList<FieldValue> Valu
     // Null when either side isn't a number, so comparisons with placeholders or empty fields never match.
     private int? Compare(FieldValue? value) =>
         value is NumberValue n && Values.Count == 1 && Values[0] is NumberValue limit ? n.Number.CompareTo(limit.Number) : null;
+
+    /// <summary>
+    /// Why this clause can't test <paramref name="field"/> (a test that doesn't apply to its type, the wrong number
+    /// of values, a value it can't hold), or null when it can.
+    /// </summary>
+    public string? ProblemWith(FieldDef field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        if (!TestsFor(field.Type).Contains(Test))
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"\"{Test}\" doesn't apply to a {field.Type} field.");
+        }
+
+        var count = Values.Count;
+        var countOk = Test switch
+        {
+            Test.IsEmpty or Test.IsNotEmpty => count == 0,
+            Test.IsOneOf => count >= 1,
+            _ => count == 1,
+        };
+        if (!countOk)
+        {
+            return "it compares with the wrong number of values.";
+        }
+
+        foreach (var value in Values)
+        {
+            var fits = (field.Type, value, Test) switch
+            {
+                (FieldType.Text or FieldType.MultilineText, TextValue t, _) => t.Text.Length > 0,
+                (FieldType.Number, NumberValue, _) => true,
+                (FieldType.Number, PlaceholderValue p, Test.Is or Test.IsNot or Test.IsOneOf) => !string.IsNullOrWhiteSpace(p.Text),
+                (FieldType.Choice or FieldType.MultiChoice, ChoiceValue c, _) => field.Choices.Contains(c.Choice, StringComparer.Ordinal),
+                (FieldType.YesNo, YesNoValue, _) => true,
+                _ => false,
+            };
+            if (!fits)
+            {
+                return $"{Describe(value)} isn't a value this field can have.";
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The tests that apply to a field of this type, in the order the rules editor offers them.</summary>
+    public static IReadOnlyList<Test> TestsFor(FieldType type) => type switch
+    {
+        FieldType.Text or FieldType.MultilineText => [Test.Is, Test.IsNot, Test.IsOneOf, Test.Contains, Test.IsEmpty, Test.IsNotEmpty],
+        FieldType.Number => [Test.Is, Test.IsNot, Test.IsOneOf, Test.IsEmpty, Test.IsNotEmpty, Test.LessThan, Test.LessOrEqual, Test.GreaterThan, Test.GreaterOrEqual],
+        FieldType.Choice => [Test.Is, Test.IsNot, Test.IsOneOf, Test.IsEmpty, Test.IsNotEmpty],
+        FieldType.MultiChoice => [Test.Contains, Test.IsEmpty, Test.IsNotEmpty],
+        FieldType.YesNo => [Test.Is, Test.IsEmpty, Test.IsNotEmpty],
+        _ => [],
+    };
+
+    private static string Describe(FieldValue value) => value switch
+    {
+        TextValue t => $"\"{t.Text}\"",
+        NumberValue n => n.Number.ToString(CultureInfo.InvariantCulture),
+        PlaceholderValue p => $"\"{p.Text}\"",
+        ChoiceValue c => $"\"{c.Choice}\"",
+        YesNoValue y => y.Value ? "yes" : "no",
+        _ => value.GetType().Name,
+    };
 
     private static bool Same(FieldValue value, FieldValue other) => (value, other) switch
     {

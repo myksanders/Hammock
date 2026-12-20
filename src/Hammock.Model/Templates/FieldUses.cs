@@ -1,0 +1,149 @@
+namespace Hammock.Model.Templates;
+
+/// <summary>Where templates use a field: what <see cref="FieldUses"/> reports.</summary>
+public enum FieldUseKind
+{
+    /// <summary>A text frame shows the field.</summary>
+    Text,
+
+    /// <summary>A layer's property is bound to the field.</summary>
+    Binding,
+
+    /// <summary>A variant rule of a template looks at the field.</summary>
+    VariantRule,
+
+    /// <summary>A set's template rule looks at the field.</summary>
+    TemplateRule,
+}
+
+/// <summary>
+/// One use of a field by a template or a set. <see cref="Owner"/> is the template's or set's name, <see cref="Layer"/>
+/// the layer's name (text and bindings), <see cref="Rule"/> the rule's number from 1 (rules). <see cref="Removed"/> is
+/// false for a rule that only stops comparing with some of its values ("is one of" with others left).
+/// </summary>
+public sealed record FieldUse(FieldUseKind Kind, string Owner, string? Layer = null, int? Rule = null, BoundProperty? Property = null, bool Removed = true);
+
+/// <summary>
+/// Keeps templates and sets in step with a changed schema (ADR 0025). Deleting a field or a choice, or changing a
+/// field's type, can leave text, bindings and rules using what no longer exists. <see cref="Broken"/> lists those uses
+/// so the person can see them before agreeing; <see cref="Repair"/> takes them out: the field's words from text,
+/// the binding, or the whole rule, since a rule without one of its conditions would match cards it never meant to.
+/// A rule comparing with several values ("is one of") only loses the values that no longer exist, if any are left.
+/// </summary>
+public static class FieldUses
+{
+    /// <summary>The uses in <paramref name="project"/> that don't fit <paramref name="schema"/>, in the order of templates then sets.</summary>
+    public static IReadOnlyList<FieldUse> Broken(Project project, Schema schema)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(schema);
+        var uses = new List<FieldUse>();
+        foreach (var template in project.Templates.Values.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            foreach (var text in template.AllLayers().OfType<TextLayer>())
+            {
+                if (text.Content.Any(p => p is FieldText f && schema.Find(f.Field) is null))
+                {
+                    uses.Add(new FieldUse(FieldUseKind.Text, template.Name, text.Name));
+                }
+            }
+
+            foreach (var binding in template.Bindings.Where(b => !Fits(b, schema)))
+            {
+                uses.Add(new FieldUse(FieldUseKind.Binding, template.Name, template.FindLayer(binding.Layer)?.Name, Property: binding.Property));
+            }
+
+            for (var i = 0; i < template.Rules.Count; i++)
+            {
+                if (Fit(template.Rules[i].When, schema) is var fitted && fitted != template.Rules[i].When)
+                {
+                    uses.Add(new FieldUse(FieldUseKind.VariantRule, template.Name, Rule: i + 1, Removed: fitted is null));
+                }
+            }
+        }
+
+        foreach (var set in project.Sets)
+        {
+            for (var i = 0; i < set.TemplateRules.Count; i++)
+            {
+                if (Fit(set.TemplateRules[i].When, schema) is var fitted && fitted != set.TemplateRules[i].When)
+                {
+                    uses.Add(new FieldUse(FieldUseKind.TemplateRule, set.Name, Rule: i + 1, Removed: fitted is null));
+                }
+            }
+        }
+
+        return uses;
+    }
+
+    /// <summary>The template without the uses that don't fit <paramref name="schema"/>; the same instance when it has none.</summary>
+    public static Template Repair(Template template, Schema schema)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(schema);
+        var repaired = template;
+        foreach (var text in template.AllLayers().OfType<TextLayer>())
+        {
+            var kept = text.Content.Where(p => p is not FieldText f || schema.Find(f.Field) is not null).ToList();
+            if (kept.Count != text.Content.Count)
+            {
+                repaired = repaired.UpdateLayer(text.Id, l => ((TextLayer)l) with { Content = [.. kept] });
+            }
+        }
+
+        if (template.Bindings.Any(b => !Fits(b, schema)))
+        {
+            repaired = repaired with { Bindings = [.. template.Bindings.Where(b => Fits(b, schema))] };
+        }
+
+        var rules = template.Rules.Select(r => Fit(r.When, schema) is { } when ? r with { When = when } : null).OfType<VariantRule>().ToList();
+        return rules.SequenceEqual(template.Rules) ? repaired : repaired with { Rules = [.. rules] };
+    }
+
+    /// <summary>The set without the template rules that don't fit <paramref name="schema"/>; the same instance when it has none.</summary>
+    public static CardSet Repair(CardSet set, Schema schema)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        ArgumentNullException.ThrowIfNull(schema);
+        var rules = set.TemplateRules.Select(r => Fit(r.When, schema) is { } when ? r with { When = when } : null).OfType<TemplateRule>().ToList();
+        return rules.SequenceEqual(set.TemplateRules) ? set : set with { TemplateRules = [.. rules] };
+    }
+
+    private static bool Fits(Binding binding, Schema schema) =>
+        schema.Find(binding.Field) is { } field && Binding.Accepts(binding.Property, field.Type);
+
+    // The condition as it can stay under the schema: unchanged, narrowed ("is one of" losing values that no longer
+    // fit), or null when the rule must go.
+    private static Condition? Fit(Condition condition, Schema schema)
+    {
+        var clauses = new List<Clause>();
+        foreach (var clause in condition.AllOf)
+        {
+            if (schema.Find(clause.Field) is not { } field)
+            {
+                return null;
+            }
+
+            if (clause.ProblemWith(field) is null)
+            {
+                clauses.Add(clause);
+                continue;
+            }
+
+            if (clause.Test != Test.IsOneOf)
+            {
+                return null;
+            }
+
+            var narrowed = clause with { Values = [.. clause.Values.Where(v => (clause with { Values = [v] }).ProblemWith(field) is null)] };
+            if (narrowed.Values.IsEmpty || narrowed.ProblemWith(field) is not null)
+            {
+                return null;
+            }
+
+            clauses.Add(narrowed);
+        }
+
+        return clauses.SequenceEqual(condition.AllOf) ? condition : new Condition([.. clauses]);
+    }
+}

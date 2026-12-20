@@ -85,3 +85,16 @@ internal sealed class AddCardArt : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 6 lets a template bind layer properties to fields (ADR 0025): <c>"bindings"</c> in template files, left out
+/// when there are none. A format 5 template has none, which is what its absence means, so nothing changes.
+/// </summary>
+internal sealed class AddBindings : Migration
+{
+    public override int FromVersion => 5;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

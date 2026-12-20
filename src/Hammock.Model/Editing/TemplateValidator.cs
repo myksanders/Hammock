@@ -1,4 +1,3 @@
-using System.Globalization;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 
@@ -101,6 +100,20 @@ internal static class TemplateValidator
             CheckLayer(schema, layer, $"{where}, layer \"{layer.Name}\"", problems);
         }
 
+        var bound = new HashSet<(LayerId, BoundProperty)>();
+        foreach (var binding in template.Bindings)
+        {
+            if (!bound.Add((binding.Layer, binding.Property)))
+            {
+                problems.Add($"{where} binds the same property of layer {binding.Layer} twice.");
+            }
+
+            if (CheckBinding(schema, template, binding) is { } problem)
+            {
+                problems.Add($"A binding of {where}: {problem}");
+            }
+        }
+
         foreach (var rule in template.Rules)
         {
             CheckCondition(schema, rule.When, $"A variant rule of {where}", problems);
@@ -117,6 +130,21 @@ internal static class TemplateValidator
                 }
             }
         }
+    }
+
+    private static string? CheckBinding(Schema schema, Template template, Binding binding)
+    {
+        var layer = template.FindLayer(binding.Layer);
+        var field = schema.Find(binding.Field);
+        return (layer, field) switch
+        {
+            (null, _) => $"layer {binding.Layer} doesn't exist.",
+            (_, null) => $"field {binding.Field} doesn't exist.",
+            _ when !Enum.IsDefined(binding.Property) => "it binds an unknown property.",
+            _ when !Binding.PropertiesOf(layer).Contains(binding.Property) => $"\"{layer.Name}\" has no {binding.Property} to bind.",
+            _ when !Binding.Accepts(binding.Property, field.Type) => $"a {field.Type} field can't give {binding.Property} a value.",
+            _ => null,
+        };
     }
 
     private static string? CheckChange(LayerChange change, Layer layer) => change switch
@@ -295,71 +323,12 @@ internal static class TemplateValidator
             {
                 problems.Add($"{where} looks at field {clause.Field}, which doesn't exist.");
             }
-            else if (CheckClause(field, clause) is { } problem)
+            else if (clause.ProblemWith(field) is { } problem)
             {
                 problems.Add($"{where}, on field \"{field.Name}\": {problem}");
             }
         }
     }
-
-    private static string? CheckClause(FieldDef field, Clause clause)
-    {
-        if (!Allowed(field.Type).Contains(clause.Test))
-        {
-            return string.Create(CultureInfo.InvariantCulture, $"\"{clause.Test}\" doesn't apply to a {field.Type} field.");
-        }
-
-        var count = clause.Values.Count;
-        var countOk = clause.Test switch
-        {
-            Test.IsEmpty or Test.IsNotEmpty => count == 0,
-            Test.IsOneOf => count >= 1,
-            _ => count == 1,
-        };
-        if (!countOk)
-        {
-            return "it compares with the wrong number of values.";
-        }
-
-        foreach (var value in clause.Values)
-        {
-            var fits = (field.Type, value, clause.Test) switch
-            {
-                (FieldType.Text or FieldType.MultilineText, TextValue t, _) => t.Text.Length > 0,
-                (FieldType.Number, NumberValue, _) => true,
-                (FieldType.Number, PlaceholderValue p, Test.Is or Test.IsNot or Test.IsOneOf) => !string.IsNullOrWhiteSpace(p.Text),
-                (FieldType.Choice or FieldType.MultiChoice, ChoiceValue c, _) => field.Choices.Contains(c.Choice, StringComparer.Ordinal),
-                (FieldType.YesNo, YesNoValue, _) => true,
-                _ => false,
-            };
-            if (!fits)
-            {
-                return $"{Describe(value)} isn't a value this field can have.";
-            }
-        }
-
-        return null;
-    }
-
-    private static Test[] Allowed(FieldType type) => type switch
-    {
-        FieldType.Text or FieldType.MultilineText => [Test.Is, Test.IsNot, Test.IsOneOf, Test.Contains, Test.IsEmpty, Test.IsNotEmpty],
-        FieldType.Number => [Test.Is, Test.IsNot, Test.IsOneOf, Test.IsEmpty, Test.IsNotEmpty, Test.LessThan, Test.LessOrEqual, Test.GreaterThan, Test.GreaterOrEqual],
-        FieldType.Choice => [Test.Is, Test.IsNot, Test.IsOneOf, Test.IsEmpty, Test.IsNotEmpty],
-        FieldType.MultiChoice => [Test.Contains, Test.IsEmpty, Test.IsNotEmpty],
-        FieldType.YesNo => [Test.Is, Test.IsEmpty, Test.IsNotEmpty],
-        _ => [],
-    };
-
-    private static string Describe(FieldValue value) => value switch
-    {
-        TextValue t => $"\"{t.Text}\"",
-        NumberValue n => n.Number.ToString(CultureInfo.InvariantCulture),
-        PlaceholderValue p => $"\"{p.Text}\"",
-        ChoiceValue c => $"\"{c.Choice}\"",
-        YesNoValue y => y.Value ? "yes" : "no",
-        _ => value.GetType().Name,
-    };
 
     private static bool Positive(Length width, Length height) => width > Length.Zero && height > Length.Zero;
 

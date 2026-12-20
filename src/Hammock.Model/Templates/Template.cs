@@ -3,7 +3,8 @@ using Hammock.Model.Units;
 namespace Hammock.Model.Templates;
 
 /// <summary>
-/// A card layout: layers on a card of <see cref="Size"/>, plus the variant rules that adapt it to each card.
+/// A card layout: layers on a card of <see cref="Size"/>, plus what adapts it to each card: <see cref="Bindings"/>
+/// (a layer's property taken from a field) and variant rules.
 /// <see cref="Layers"/> are in drawing order: the first is at the bottom, as the last item of a layers panel.
 /// <see cref="Bleed"/> is how far the artwork reaches past the trim edge; <see cref="SafeMargin"/> is how far
 /// inside the trim edge important content should stay. Both are shown as guides.
@@ -15,7 +16,8 @@ public sealed record Template(
     Length Bleed,
     Length SafeMargin,
     ValueList<Layer> Layers,
-    ValueList<VariantRule> Rules)
+    ValueList<VariantRule> Rules,
+    ValueList<Binding> Bindings = default)
 {
     /// <summary>3 mm, the usual bleed print shops ask for.</summary>
     public static Length StandardBleed { get; } = Length.Millimetre(3);
@@ -25,6 +27,26 @@ public sealed record Template(
 
     public static Template Create(string name, PhysicalSize size) =>
         new(TemplateId.New(), name, size, StandardBleed, StandardSafeMargin, [], []);
+
+    /// <summary>The field a layer's property is bound to, or null when it keeps the template's own value.</summary>
+    public FieldId? BindingOf(LayerId layer, BoundProperty property) =>
+        Bindings.FirstOrDefault(b => b.Layer == layer && b.Property == property)?.Field;
+
+    /// <summary>
+    /// Binds a layer's property to <paramref name="field"/>, replacing any binding it had, or unbinds it when
+    /// <paramref name="field"/> is null. A new binding goes after the others, so the file lists them in the order made.
+    /// </summary>
+    public Template Bind(LayerId layer, BoundProperty property, FieldId? field)
+    {
+        var index = Bindings.FindIndex(b => b.Layer == layer && b.Property == property);
+        return (index, field) switch
+        {
+            (< 0, null) => this,
+            (< 0, { } f) => this with { Bindings = Bindings.Add(new Binding(layer, property, f)) },
+            (_, null) => this with { Bindings = Bindings.RemoveAt(index) },
+            (_, { } f) => this with { Bindings = Bindings.SetItem(index, new Binding(layer, property, f)) },
+        };
+    }
 
     /// <summary>Every layer, depth first, each group before its children.</summary>
     public IEnumerable<Layer> AllLayers() => Flatten(Layers);
@@ -77,15 +99,15 @@ public sealed record Template(
     }
 
     /// <summary>
-    /// Removes a layer and everything inside it. Variant rules stop changing the removed layers; a rule left with
-    /// no changes stays, so its condition isn't lost.
+    /// Removes a layer and everything inside it, with the bindings of the removed layers. Variant rules stop changing
+    /// them; a rule left with no changes stays, so its condition isn't lost.
     /// </summary>
     public Template RemoveLayer(LayerId id)
     {
         var layer = FindLayer(id) ?? throw new KeyNotFoundException($"Layer {id} doesn't exist.");
         var removed = Flatten([layer]).Select(l => l.Id).ToHashSet();
         var rules = Rules.Select(r => r with { Changes = [.. r.Changes.Where(c => !removed.Contains(c.Layer))] });
-        return this with { Layers = Remove(Layers, id), Rules = [.. rules] };
+        return this with { Layers = Remove(Layers, id), Rules = [.. rules], Bindings = [.. Bindings.Where(b => !removed.Contains(b.Layer))] };
     }
 
     /// <summary>Moves a layer into <paramref name="parent"/> (or the top level) at <paramref name="index"/>, counted after it is taken out.</summary>

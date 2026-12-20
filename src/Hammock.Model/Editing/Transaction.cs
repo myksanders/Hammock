@@ -247,6 +247,31 @@ public sealed class Transaction
         }
     }
 
+    /// <summary>
+    /// Takes out of templates and sets what no longer fits the schema as this edit has left it (text showing a deleted
+    /// field, bindings and rules using a deleted field or choice, or one whose type changed), as
+    /// <see cref="FieldUses.Repair(Template, Schema)"/> describes. Call it after changing the schema, in the same edit.
+    /// </summary>
+    public void FitTemplatesToSchema()
+    {
+        var schema = Project.Schema;
+        foreach (var template in Project.Templates.Values.ToList())
+        {
+            if (FieldUses.Repair(template, schema) is var repaired && !ReferenceEquals(repaired, template))
+            {
+                PutTemplate(repaired);
+            }
+        }
+
+        foreach (var set in Project.Sets.ToList())
+        {
+            if (FieldUses.Repair(set, schema) is var repaired && !ReferenceEquals(repaired, set))
+            {
+                UpdateSet(repaired);
+            }
+        }
+    }
+
     public Template GetTemplate(TemplateId id) =>
         Project.Templates.TryGetValue(id, out var template) ? template : throw new KeyNotFoundException($"Template {id} doesn't exist.");
 
