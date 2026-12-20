@@ -18,6 +18,7 @@
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewProjectCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding ShowPreferencesCommand}" />
   </Window.KeyBindings>
   <DockPanel>
     <!--
@@ -49,6 +50,10 @@
           <MenuItem Header="{x:Static res:Strings.Menu_Edit}">
             <MenuItem x:Name="UndoMenu" Header="{Binding UndoText}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
             <MenuItem Header="{Binding RedoText}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+            <Separator />
+            <MenuItem x:Name="PreferencesMenu" Header="{x:Static res:Strings.Menu_Preferences}" Command="{Binding ShowPreferencesCommand}" InputGesture="Ctrl+K">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Settings}" /></MenuItem.Icon>
+            </MenuItem>
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.Menu_Project}" IsEnabled="{Binding HasProject}">
             <MenuItem Header="{x:Static res:Strings.Menu_EditFields}" Command="{Binding EditFieldsCommand}">

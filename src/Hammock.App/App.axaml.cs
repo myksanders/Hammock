@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
+using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
 
 namespace Hammock.App;
@@ -16,7 +17,10 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow();
-            var main = new MainWindowViewModel(new Dialogs(window), new RecentProjects(SettingsFile("recent-projects.json")));
+            var main = new MainWindowViewModel(
+                new Dialogs(window),
+                new RecentProjects(SettingsFile("recent-projects.json")),
+                preferences: new PreferencesStore(SettingsFile("preferences.json")));
             window.DataContext = main;
             desktop.MainWindow = window;
 

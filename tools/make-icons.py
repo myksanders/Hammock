@@ -68,6 +68,7 @@ ICONS = {
     "Icon.DirectSelect": "pointer-2",
     "Icon.ClipMask": "mask",
     "Icon.ReleaseMask": "mask-off",
+    "Icon.Settings": "settings",
     "Icon.Swatches": "color-swatch",
     "Icon.NoPaint": "square-x",
 }

@@ -26,4 +26,6 @@ internal interface IDialogs
     Task<bool> ShowImportAsync(ImportViewModel import);
 
     Task ShowHistoryAsync(HistoryViewModel history);
+
+    Task ShowPreferencesAsync(PreferencesViewModel preferences);
 }

@@ -1,0 +1,116 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Hammock.Services.Preferences;
+
+/// <summary>How the design canvas shows the card's sheet (its artboard, out to the bleed).</summary>
+public enum ArtboardStyle
+{
+    /// <summary>Only an outline: the layers sit on the dark canvas, so the sheet doesn't glare.</summary>
+    Outline,
+
+    /// <summary>A filled sheet, like paper.</summary>
+    Filled,
+}
+
+/// <summary>
+/// The person's own settings for Hammock, the same for every project. They change how Hammock looks while
+/// working, never what a card looks like, so they live outside projects and are not undone.
+/// </summary>
+/// <param name="Artboard">How the artboard is drawn.</param>
+/// <param name="ArtboardColour">
+/// The artboard's colour as <c>#RRGGBB</c> (its outline, or its fill when filled); null for the theme's accent.
+/// </param>
+public sealed record UserPreferences(ArtboardStyle Artboard = ArtboardStyle.Outline, string? ArtboardColour = null)
+{
+    public static UserPreferences Default { get; } = new();
+
+    /// <summary>Whether <paramref name="text"/> is a screen colour written <c>#RRGGBB</c>.</summary>
+    public static bool IsColour(string? text) =>
+        text is ['#', .. var hex] && hex.Length == 6 && int.TryParse(hex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out _);
+}
+
+/// <summary>
+/// Keeps <see cref="UserPreferences"/> in a small JSON file in the settings folder, or only in memory when there
+/// is no file (tests). A missing or damaged file, or a value that doesn't read, falls back to the default: a
+/// preference is never worth an error.
+/// </summary>
+public sealed class PreferencesStore
+{
+    private readonly string? _file;
+
+    public PreferencesStore(string? file)
+    {
+        if (file is not null && !Path.IsPathFullyQualified(file))
+        {
+            throw new ArgumentException("The preferences file needs a full path.", nameof(file));
+        }
+
+        _file = file;
+        Current = file is null ? UserPreferences.Default : Load(file);
+    }
+
+    public UserPreferences Current { get; private set; }
+
+    public event EventHandler? Changed;
+
+    /// <summary>Takes new preferences, saves them and tells whoever shows them.</summary>
+    public void Set(UserPreferences preferences)
+    {
+        ArgumentNullException.ThrowIfNull(preferences);
+        var clean = Clean(preferences);
+        if (clean == Current)
+        {
+            return;
+        }
+
+        Current = clean;
+        Save();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static UserPreferences Clean(UserPreferences p) => p with
+    {
+        Artboard = Enum.IsDefined(p.Artboard) ? p.Artboard : ArtboardStyle.Outline,
+        ArtboardColour = UserPreferences.IsColour(p.ArtboardColour) ? p.ArtboardColour!.ToUpperInvariant() : null,
+    };
+
+    private static UserPreferences Load(string file)
+    {
+        try
+        {
+            return File.Exists(file)
+                ? Clean(JsonSerializer.Deserialize(File.ReadAllBytes(file), PreferencesContext.Default.UserPreferences) ?? UserPreferences.Default)
+                : UserPreferences.Default;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return UserPreferences.Default;
+        }
+    }
+
+    private void Save()
+    {
+        if (_file is null)
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_file))!);
+            var temp = _file + ".tmp";
+            File.WriteAllBytes(temp, JsonSerializer.SerializeToUtf8Bytes(Current, PreferencesContext.Default.UserPreferences));
+            File.Move(temp, _file, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Kept for this session all the same; failing to store a preference must never get in the way.
+        }
+    }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]
+[JsonSerializable(typeof(UserPreferences))]
+internal sealed partial class PreferencesContext : JsonSerializerContext;

@@ -192,8 +192,9 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0017 Template model: scene tree, bindings, variant rules (step 1) ✅.
 - 0018 Evaluation and rendering layers; display list v1; golden-image testing (step 2) ✅.
 - 0019 Swatches, project format 3, path editing, paint and clipping masks (step 4) ✅.
-- 0020 Project graphics and linked card art: formats, libraries, links and what snapshots keep. (ADR 0017
-  calls this one 0019; the number moved when swatches came first.)
+- 0020 User preferences outside projects (the artboard's look, asked for by the lead) ✅.
+- Next free number: Project graphics and linked card art: formats, libraries, links and what snapshots
+  keep. (ADR 0017 calls this one 0019; numbers are no longer reserved ahead.)
 - 0020 Fonts and plain text frames.
 - ADR 0010 amendment for the new layers; ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).

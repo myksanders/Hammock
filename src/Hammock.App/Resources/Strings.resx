@@ -1358,4 +1358,40 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Arrange_ReleaseMask" xml:space="preserve">
     <value>Release clipping mask (Ctrl+Alt+7)</value>
   </data>
+  <data name="Menu_Preferences" xml:space="preserve">
+    <value>Preferences…</value>
+    <comment>Edit menu</comment>
+  </data>
+  <data name="Prefs_Title" xml:space="preserve">
+    <value>Preferences</value>
+    <comment>Preferences window title</comment>
+  </data>
+  <data name="Prefs_CanvasHeading" xml:space="preserve">
+    <value>Design canvas</value>
+  </data>
+  <data name="Prefs_Artboard" xml:space="preserve">
+    <value>Artboard</value>
+    <comment>The card's sheet on the design canvas</comment>
+  </data>
+  <data name="Prefs_ArtboardOutline" xml:space="preserve">
+    <value>Outline only</value>
+  </data>
+  <data name="Prefs_ArtboardFilled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Prefs_ArtboardColour" xml:space="preserve">
+    <value>Colour</value>
+  </data>
+  <data name="Prefs_ColourAccent" xml:space="preserve">
+    <value>Accent colour</value>
+  </data>
+  <data name="Prefs_ColourCustom" xml:space="preserve">
+    <value>My own colour</value>
+  </data>
+  <data name="Prefs_ColourHint" xml:space="preserve">
+    <value>#RRGGBB</value>
+  </data>
+  <data name="Prefs_ArtboardHint" xml:space="preserve">
+    <value>The artboard is the card's sheet, out to the bleed. These settings change only how the canvas looks while you work, never how cards print.</value>
+  </data>
 </root>

@@ -60,6 +60,8 @@ internal sealed class Dialogs(Window main) : IDialogs
         return ShowAsync<object?>(window);
     }
 
+    public Task ShowPreferencesAsync(PreferencesViewModel preferences) => ShowAsync<object?>(new PreferencesWindow { DataContext = preferences });
+
     public Task<bool> ShowImportAsync(ImportViewModel import) => ShowAsync<bool>(new ImportWindow { DataContext = import });
 
     private async Task<T> ShowAsync<T>(Window dialog)

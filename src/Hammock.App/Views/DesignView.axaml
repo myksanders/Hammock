@@ -165,7 +165,9 @@
         <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" Label="{Binding TemplateLabel}"
                       Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
                       AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
-                      LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True" />
+                      LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True"
+                      ArtboardFilled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardFilled, FallbackValue=False}"
+                      ArtboardBrush="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardBrush, FallbackValue={x:Null}}" />
       </DockPanel>
     </c:HammockPanel>
 
