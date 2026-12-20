@@ -58,6 +58,13 @@ public static class EditLabels
     public const string SetFill = nameof(SetFill);
     public const string SetStroke = nameof(SetStroke);
     public const string CornerRadius = nameof(CornerRadius);
+    public const string EditText = nameof(EditText);
+    public const string Font = nameof(Font);
+    public const string FontSize = nameof(FontSize);
+    public const string TextColour = nameof(TextColour);
+    public const string AlignText = nameof(AlignText);
+    public const string Leading = nameof(Leading);
+    public const string ShrinkToFit = nameof(ShrinkToFit);
     public const string MakeClippingMask = nameof(MakeClippingMask);
     public const string ReleaseClippingMask = nameof(ReleaseClippingMask);
     public const string AddSwatch = nameof(AddSwatch);

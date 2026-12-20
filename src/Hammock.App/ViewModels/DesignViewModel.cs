@@ -64,8 +64,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _dialogs = dialogs;
         Appearance = new AppearanceViewModel(this);
         Swatches = new SwatchesViewModel(this, dialogs);
+        Text = new TextViewModel(this, dialogs);
         _project.Typesetter.Changed += OnFontsChanged;
-        Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup);
+        Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup, Strings.Layer_Text);
         Refresh();
     }
 
@@ -79,6 +80,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>The Swatches panel.</summary>
     public SwatchesViewModel Swatches { get; }
+
+    /// <summary>The Text panel.</summary>
+    public TextViewModel Text { get; }
 
     /// <summary>Runs a change; a refused edit becomes a message, and so does one the layers can't take (a clipping mask that isn't a shape, say).</summary>
     public void Do(Action action)
@@ -141,6 +145,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     public bool IsArtFrameTool => Tool == DesignTool.ArtFrame;
 
+    public bool IsTextTool => Tool == DesignTool.Text;
+
     public bool IsPenTool => Tool == DesignTool.Pen;
 
     public bool IsDirectSelectTool => Tool == DesignTool.DirectSelect;
@@ -200,7 +206,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshTemplate();
     }
 
-    partial void OnPreviewCardChanged(PreviewCard? value) => RefreshDrawing();
+    partial void OnPreviewCardChanged(PreviewCard? value)
+    {
+        RefreshDrawing();
+        Text.Refresh();
+    }
 
     /// <summary>Brings everything up to date after any change to the project or a new set being chosen.</summary>
     public void Refresh()
@@ -256,6 +266,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         SyncSelection();
         RefreshProperties();
         Appearance.Refresh();
+        Text.Refresh();
         ToolChanged();
     }
 
@@ -266,6 +277,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsRectangleTool));
         OnPropertyChanged(nameof(IsEllipseTool));
         OnPropertyChanged(nameof(IsArtFrameTool));
+        OnPropertyChanged(nameof(IsTextTool));
         OnPropertyChanged(nameof(IsPenTool));
         OnPropertyChanged(nameof(IsDirectSelectTool));
     }
@@ -304,6 +316,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         SyncSelection();
         RefreshProperties();
         Appearance.Refresh();
+        Text.Refresh();
         Swatches.Refresh();
     }
 
@@ -339,6 +352,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         GroupLayer => "Icon.Group",
         EllipseLayer => "Icon.Ellipse",
         ArtFrameLayer or ImageLayer => "Icon.ArtFrame",
+        TextLayer => "Icon.Text",
         _ => "Icon.Rectangle",
     };
 
@@ -359,7 +373,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Drawing = drawing;
     }
 
-    private void OnFontsChanged(object? sender, EventArgs e) => RefreshDrawing();
+    private void OnFontsChanged(object? sender, EventArgs e)
+    {
+        RefreshDrawing();
+        Text.FontsChanged();
+    }
 
     public void Dispose() => _project.Typesetter.Changed -= OnFontsChanged;
 

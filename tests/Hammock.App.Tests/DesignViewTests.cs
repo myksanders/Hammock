@@ -374,6 +374,168 @@ public sealed class DesignViewTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task A_text_frame_takes_typed_words_with_fields_in_braces()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawText(design, 10, 10, 150, 40);
+        var text = design.Text;
+        Assert.True(text.HasText);
+        Assert.Equal(Strings.Layer_Text, text.Words);
+
+        text.Words = "{name} costs {Cost}";
+        text.CommitWords();
+
+        var frame = Assert.IsType<TextLayer>(design.Session!.Template.Layers.Single());
+        var schema = vm.Project!.Document.Current.Schema;
+        Assert.Equal([new FieldText(schema.FindByName("Name")!.Id), new LiteralText(" costs "), new FieldText(schema.FindByName("Cost")!.Id)], frame.Content);
+        Assert.Equal("{Name} costs {Cost}", text.Words);
+        Assert.Contains("Card", design.Drawing!.Texts().Single().Text.Text, StringComparison.Ordinal);
+
+        text.Words = "Power {Power}";
+        text.CommitWords();
+        Assert.Equal(Wording.Format(Strings.Text_UnknownField, "Power"), text.WordsProblem);
+        Assert.Equal(frame, design.Session.Template.Layers.Single());
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_text_panel_sets_size_spacing_alignment_and_shrinking()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawText(design, 10, 10, 150, 40);
+        var text = design.Text;
+        TextStyle Style() => ((TextLayer)design.Session!.Template.Layers.Single()).Style;
+
+        text.Size = "14";
+        text.CommitSize();
+        text.Leading = "150%";
+        text.CommitLeading();
+        text.AlignCommand.Execute(TextAlignment.Right);
+        text.AlignInFrameCommand.Execute(VerticalAlignment.Bottom);
+        text.Shrink = true;
+
+        Assert.Equal(Hammock.Model.Units.Length.Point(14), Style().Size);
+        Assert.Equal(1.5, Style().Leading, 6);
+        Assert.Equal(TextAlignment.Right, Style().Alignment);
+        Assert.True(text.IsRight);
+        Assert.Equal(VerticalAlignment.Bottom, Style().VerticalAlignment);
+        Assert.Equal(Hammock.Model.Units.Length.Point(6), Style().MinimumSize);
+        Assert.Equal("14 pt", text.Size);
+        Assert.Equal("150%", text.Leading);
+
+        text.Size = "4";
+        text.CommitSize();
+        Assert.Equal(Hammock.Model.Units.Length.Point(4), Style().MinimumSize);
+
+        text.Leading = "lots";
+        text.CommitLeading();
+        Assert.Equal("150%", text.Leading);
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("14 pt", text.Size);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Choosing_a_face_and_a_colour_changes_the_text()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawText(design, 10, 10, 150, 40);
+        var text = design.Text;
+
+        text.Face = text.Faces.Single(f => f.Weight == TextStyle.Bold && f.Italic);
+        text.Colour = "0 100 100 0";
+        text.CommitColour();
+
+        var style = ((TextLayer)design.Session!.Template.Layers.Single()).Style;
+        Assert.Equal((TextStyle.Bold, true), (style.Weight, style.Italic));
+        Assert.Equal(new CmykColour(0, 100, 100, 0), style.Colour);
+        Assert.Equal("Bold Italic", text.Face!.Label);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_font_the_computer_and_project_lack_is_shown_as_missing_and_said_so()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawText(design, 10, 10, 150, 40);
+
+        design.Session!.SetTextStyle(Hammock.Services.Editing.EditLabels.Font, s => s with { FontFamily = "No Such Font Anywhere" });
+        Dispatcher.UIThread.RunJobs();
+
+        var text = design.Text;
+        Assert.True(text.Family!.Missing);
+        Assert.Equal(Wording.Format(Strings.Text_Missing, "No Such Font Anywhere"), text.Family.Label);
+        Assert.Equal(Strings.Text_FontMissing, text.Notice);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Adding_a_font_copies_it_into_the_project_and_refuses_other_files()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var font = Path.Combine(Repo.Root, "src", "Hammock.App", "Assets", "Fonts", "ChakraPetch-Bold.ttf");
+        var notes = _temp.Sub("notes.txt");
+        File.WriteAllText(notes, "not a font");
+        dialogs.FontFiles.Enqueue([font, notes]);
+
+        await design.Text.AddFontCommand.ExecuteAsync(null);
+
+        Assert.True(File.Exists(Path.Combine(vm.Project!.Session.Path, "fonts", "ChakraPetch-Bold.ttf")));
+        Assert.Equal(Wording.Format(Strings.Text_NotAFont, "notes.txt"), vm.Message);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_swatch_colours_a_selected_text_frames_words()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawText(design, 10, 10, 150, 40);
+        dialogs.Prompts.Enqueue("Ink");
+        await design.Swatches.NewSwatchCommand.ExecuteAsync(null);
+        var swatch = design.Swatches.Swatches.Single();
+        Assert.Equal(new SwatchColour(swatch.Id), ((TextLayer)design.Session!.Template.Layers.Single()).Style.Colour);
+        design.Text.Colour = "0 100 100 0";
+        design.Text.CommitColour();
+
+        design.Swatches.ApplyCommand.Execute(swatch);
+
+        Assert.Equal(new SwatchColour(swatch.Id), ((TextLayer)design.Session!.Template.Layers.Single()).Style.Colour);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_t_key_chooses_the_text_tool()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        window.FindControl<DesignView>("DesignView")!.FindControl<Controls.CardCanvas>("Canvas")!.Focus();
+
+        window.KeyPress(Key.T, RawInputModifiers.None, PhysicalKey.T, "t");
+
+        Assert.True(design.IsTextTool);
+        await CloseAsync(window);
+    }
+
+    private static void DrawText(DesignViewModel design, double x1, double y1, double x2, double y2)
+    {
+        design.UseToolCommand.Execute(DesignTool.Text);
+        var session = design.Session!;
+        session.Press(new PointD(x1, y1), default, 1);
+        session.DragTo(new PointD(x2, y2), default, 1);
+        session.Release();
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private static void Click(DesignViewModel design, double x, double y)
     {
         var session = design.Session!;

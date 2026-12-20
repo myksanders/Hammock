@@ -15,6 +15,9 @@ internal interface IDialogs
 
     Task<string?> PickCsvToSaveAsync(string title, string suggestedName);
 
+    /// <summary>Asks for one or more font files (TrueType, OpenType); none when cancelled.</summary>
+    Task<IReadOnlyList<string>> PickFontFilesAsync(string title);
+
     /// <summary>Asks for a line of text; <paramref name="validate"/> returns an error to show, or null when the text is fine.</summary>
     Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate);
 

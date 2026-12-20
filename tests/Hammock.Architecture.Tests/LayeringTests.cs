@@ -18,7 +18,7 @@ public sealed class LayeringTests
         ["Hammock.Persistence"] = typeof(Hammock.Persistence.PersistenceLayer).Assembly,
         ["Hammock.Evaluation"] = typeof(Hammock.Evaluation.EvaluationLayer).Assembly,
         ["Hammock.Rendering"] = typeof(Hammock.Rendering.RenderingLayer).Assembly,
-        ["Hammock.Text"] = typeof(Hammock.Text.TextLayer).Assembly,
+        ["Hammock.Text"] = typeof(Hammock.Text.TextLayoutLayer).Assembly,
         ["Hammock.Services"] = typeof(Hammock.Services.ServicesLayer).Assembly,
         ["Hammock.App"] = typeof(Hammock.App.Views.MainWindow).Assembly,
     };

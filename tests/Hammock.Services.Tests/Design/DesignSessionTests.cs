@@ -24,7 +24,7 @@ public sealed class DesignSessionTests
         var id = _c.NewTemplate(_s.Set, "Frame");
         _c.AddLayer(id, _a);
         _c.AddLayer(id, _b);
-        _d = new DesignSession(_c, id, new LayerNames("Rectangle", "Ellipse", "Art", "Group", "Path", "Clip group"));
+        _d = new DesignSession(_c, id, new LayerNames("Rectangle", "Ellipse", "Art", "Group", "Path", "Clip group", "Text"));
     }
 
     private Template T => _d.Template;
@@ -129,6 +129,63 @@ public sealed class DesignSessionTests
         _d.Release();
         var frame = Assert.IsType<ArtFrameLayer>(T.Layers[^1]);
         Assert.Equal(Length.Millimetre(20).Points, frame.Width.Points, 3);
+    }
+
+    [Fact]
+    public void The_text_tool_drags_out_a_text_frame_that_says_what_it_is()
+    {
+        _d.Tool = DesignTool.Text;
+        DragFrom(new PointD(20, 40), new PointD(120, 70));
+
+        var text = Assert.IsType<TextLayer>(T.Layers[^1]);
+        Assert.Equal("Text", text.Name);
+        Assert.Equal([new LiteralText("Text")], text.Content);
+        Assert.Equal(NewShapes.Text, text.Style);
+        Assert.Equal(new CmykColour(0, 0, 0, 100), text.Style.Colour);
+        Assert.Equal(new RectD(20, 40, 100, 30), Round(Box(text.Id)));
+        Assert.Equal([text.Id], _d.Selection);
+    }
+
+    [Fact]
+    public void The_text_style_changes_for_every_selected_text_frame_and_nothing_else()
+    {
+        _d.Tool = DesignTool.Text;
+        DragFrom(new PointD(20, 40), new PointD(120, 70));
+        var first = _d.Selection[0];
+        _d.Tool = DesignTool.Text;
+        DragFrom(new PointD(20, 140), new PointD(120, 170));
+        _d.Select([first, _d.Selection[0], _a.Id]);
+
+        _d.SetTextStyle(EditLabels.FontSize, s => s with { Size = Length.Point(14) });
+
+        Assert.Equal(2, _d.SelectedText.Count);
+        Assert.All(_d.SelectedText, t => Assert.Equal(Length.Point(14), t.Style.Size));
+        Assert.Equal(EditLabels.FontSize, _s.Document.UndoLabel);
+        Assert.Equal(_a, T.FindLayer(_a.Id));
+    }
+
+    [Fact]
+    public void Text_frames_in_a_selected_group_take_the_change_too()
+    {
+        _d.Tool = DesignTool.Text;
+        DragFrom(new PointD(20, 40), new PointD(120, 70));
+        _d.Select([_d.Selection[0], _a.Id]);
+        _d.Group();
+
+        _d.SetTextContent([new LiteralText("Grouped")]);
+
+        Assert.Equal([new LiteralText("Grouped")], Assert.Single(_d.SelectedText).Content);
+        Assert.Equal(EditLabels.EditText, _s.Document.UndoLabel);
+    }
+
+    [Fact]
+    public void A_style_the_template_cannot_take_is_refused()
+    {
+        _d.Tool = DesignTool.Text;
+        DragFrom(new PointD(20, 40), new PointD(120, 70));
+
+        Assert.Throws<Hammock.Model.Editing.InvalidEditException>(() => _d.SetTextStyle(EditLabels.Font, s => s with { Weight = 5000 }));
+        Assert.Equal(TextStyle.Regular, Assert.Single(_d.SelectedText).Style.Weight);
     }
 
     [Fact]

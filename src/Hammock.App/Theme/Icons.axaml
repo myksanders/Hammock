@@ -22,6 +22,8 @@
   <StreamGeometry x:Key="Icon.Backward">M12 20l0 -10 M12 20l4 -4 M12 20l-4 -4 M4 4l16 0</StreamGeometry>
   <!-- cards -->
   <StreamGeometry x:Key="Icon.Cards">M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304l0 .001 M15 4h1a1 1 0 0 1 1 1v3.5 M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374</StreamGeometry>
+  <!-- alert-triangle -->
+  <StreamGeometry x:Key="Icon.Caution">M12 9v4 M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0 M12 16h.01</StreamGeometry>
   <!-- mask -->
   <StreamGeometry x:Key="Icon.ClipMask">M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12</StreamGeometry>
   <!-- x -->
@@ -88,6 +90,16 @@
   <StreamGeometry x:Key="Icon.Swatches">M19 3h-4a2 2 0 0 0 -2 2v12a4 4 0 0 0 8 0v-12a2 2 0 0 0 -2 -2 M13 7.35l-2 -2a2 2 0 0 0 -2.828 0l-2.828 2.828a2 2 0 0 0 0 2.828l9 9 M7.3 13h-2.3a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h12 M17 17l0 .01</StreamGeometry>
   <!-- template -->
   <StreamGeometry x:Key="Icon.Template">M4 5a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1l0 -2 M4 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6 M14 12l6 0 M14 16l6 0 M14 20l6 0</StreamGeometry>
+  <!-- typography -->
+  <StreamGeometry x:Key="Icon.Text">M4 20l3 0 M14 20l7 0 M6.9 15l6.9 0 M10.2 6.3l5.8 13.7 M5 20l6 -16l2 0l7 16</StreamGeometry>
+  <!-- align-center -->
+  <StreamGeometry x:Key="Icon.TextCentre">M4 6l16 0 M8 12l8 0 M6 18l12 0</StreamGeometry>
+  <!-- align-justified -->
+  <StreamGeometry x:Key="Icon.TextJustify">M4 6l16 0 M4 12l16 0 M4 18l10 0</StreamGeometry>
+  <!-- align-left -->
+  <StreamGeometry x:Key="Icon.TextLeft">M4 6l16 0 M4 12l10 0 M4 18l14 0</StreamGeometry>
+  <!-- align-right -->
+  <StreamGeometry x:Key="Icon.TextRight">M4 6l16 0 M10 12l10 0 M6 18l14 0</StreamGeometry>
   <!-- box-off -->
   <StreamGeometry x:Key="Icon.Ungroup">M17.765 17.757l-5.765 3.243l-8 -4.5v-9l2.236 -1.258m2.57 -1.445l3.194 -1.797l8 4.5v8.5 M14.561 10.559l5.439 -3.059 M12 12v9 M12 12l-8 -4.5 M3 3l18 18</StreamGeometry>
   <!-- lock-open -->

@@ -88,7 +88,7 @@ public static class CardEvaluator
         ShapeLayer s => Shape(s),
         ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit),
         ArtFrameLayer a => new ArtOp(a.Transform, a.Opacity, context.Card.Id, a.Width, a.Height, a.Fit, a.Offset, a.Scale),
-        TextLayer t => new TextOp(t.Transform, t.Opacity, Text(t.Content, context), t.Style, t.Width, t.Height),
+        TextLayer t => new TextOp(t.Transform, t.Opacity, Text(t.Content, context), t.Style, t.Width, t.Height, t.Id),
         _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
     };
 

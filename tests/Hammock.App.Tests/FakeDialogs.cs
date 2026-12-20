@@ -9,6 +9,8 @@ internal sealed class FakeDialogs : IDialogs
 
     public Queue<string?> Files { get; } = [];
 
+    public Queue<IReadOnlyList<string>> FontFiles { get; } = [];
+
     public Queue<string?> Prompts { get; } = [];
 
     public Queue<int?> Choices { get; } = [];
@@ -23,6 +25,12 @@ internal sealed class FakeDialogs : IDialogs
     public Task<string?> PickCsvToOpenAsync(string title) => Answer(title, Files);
 
     public Task<string?> PickCsvToSaveAsync(string title, string suggestedName) => Answer(title, Files);
+
+    public Task<IReadOnlyList<string>> PickFontFilesAsync(string title)
+    {
+        Asked.Add(title);
+        return Task.FromResult(FontFiles.Dequeue());
+    }
 
     public Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate)
     {

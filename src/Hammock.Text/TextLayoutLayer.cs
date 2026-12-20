@@ -5,4 +5,4 @@ namespace Hammock.Text;
 /// doing shaping, line breaking and bidirectional text (ADR 0003). Nothing outside this project touches
 /// Avalonia's text types; what leaves it is Hammock's own <see cref="Evaluation.LaidOutText"/>.
 /// </summary>
-public static class TextLayer;
+public static class TextLayoutLayer;

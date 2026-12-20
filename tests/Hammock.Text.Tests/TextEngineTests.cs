@@ -62,7 +62,25 @@ public sealed class TextEngineTests
         Assert.Contains(new FontFace(400, false), mono.Faces);
         Assert.Contains(new FontFace(700, false), mono.Faces);
         Assert.Contains(new FontFace(400, true), mono.Faces);
-        Assert.True(families.TakeWhile(f => f.InProject).Count() >= 2);
+        Assert.Contains(new FontFace(500, false), mono.Faces);
+        Assert.Equal([Petch, PlexMono], families.TakeWhile(f => f.InProject).Select(f => f.Name).Order(StringComparer.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void Each_weight_is_set_in_its_own_file_of_the_family()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var text = "Mmmm";
+
+        var medium = engine.Layout(Frame(text, Style(Petch) with { Weight = 500 }, 300, 40));
+        var semibold = engine.Layout(Frame(text, Style(Petch) with { Weight = 600 }, 300, 40));
+        var bold = engine.Layout(Frame(text, Style(Petch) with { Weight = TextStyle.Bold }, 300, 40));
+
+        Assert.False(medium.FontMissing);
+        Assert.NotEqual(medium.Glyphs, semibold.Glyphs);
+        Assert.NotEqual(semibold.Glyphs, bold.Glyphs);
+        Assert.Equal([new FontFace(500, false), new FontFace(600, false), new FontFace(700, false)], fonts.Families().Single(f => f.Name == Petch).Faces);
     }
 
     [AvaloniaFact]

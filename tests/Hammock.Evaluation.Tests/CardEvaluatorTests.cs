@@ -54,6 +54,7 @@ public sealed class CardEvaluatorTests
 
         Assert.Equal("Card 0", title.Text);
         Assert.Equal(_t.Title.Style, title.Style);
+        Assert.Equal(_t.Title.Id, title.Layer);
     }
 
     [Fact]
