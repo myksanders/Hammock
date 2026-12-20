@@ -8,6 +8,7 @@
   <Folder Name="/src/">
     <Project Path="src/Hammock.App/Hammock.App.csproj" />
     <Project Path="src/Hammock.Evaluation/Hammock.Evaluation.csproj" />
+    <Project Path="src/Hammock.Imaging/Hammock.Imaging.csproj" />
     <Project Path="src/Hammock.Model/Hammock.Model.csproj" />
     <Project Path="src/Hammock.Persistence/Hammock.Persistence.csproj" />
     <Project Path="src/Hammock.Rendering/Hammock.Rendering.csproj" />
@@ -18,6 +19,7 @@
     <Project Path="tests/Hammock.App.Tests/Hammock.App.Tests.csproj" />
     <Project Path="tests/Hammock.Architecture.Tests/Hammock.Architecture.Tests.csproj" />
     <Project Path="tests/Hammock.Evaluation.Tests/Hammock.Evaluation.Tests.csproj" />
+    <Project Path="tests/Hammock.Imaging.Tests/Hammock.Imaging.Tests.csproj" />
     <Project Path="tests/Hammock.Model.Tests/Hammock.Model.Tests.csproj" />
     <Project Path="tests/Hammock.Persistence.Tests/Hammock.Persistence.Tests.csproj" />
     <Project Path="tests/Hammock.Rendering.Tests/Hammock.Rendering.Tests.csproj" />
