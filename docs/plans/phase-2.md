@@ -192,6 +192,12 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - An end-to-end test on an invented game: draw a frame, bind it, link art by pattern and by hand, add
   variants, render the set and compare it with golden images.
 - The lead builds a real card type in a CI-built app, and judges it.
+- The end-to-end test is `tests/Hammock.App.Tests/Phase2ExitDemoTests.cs`: on the Phase 1 demo's invented sheet it
+  adds the app's open fonts and deck-coloured swatches, draws a frame (border to the bleed, panel, art frame, cost
+  disc, keyword gem, three text frames), binds the border's fill to the deck and the gem to the keywords, adds rules
+  for spells and specials, links art by pattern with one card by hand and one missing, reopens the project, and
+  exports the set at 100 ppi against eight approved pictures (`tests/Hammock.App.Tests/Golden/exit-demo-*.png`).
+  Waiting on the lead's judgement with a real card type.
 
 ## Decisions by the lead (2026-12-19)
 - **E. Card art is linked, not copied.** The main card art stays outside the project, wherever the lead
