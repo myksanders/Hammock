@@ -28,6 +28,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Detail = new CardDetailViewModel(this);
         RefreshSets();
         SelectedSet = Sets.FirstOrDefault();
+        Design = new DesignViewModel(this, dialogs);
         Document.Changed += OnChanged;
     }
 
@@ -43,10 +44,17 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
     public CardDetailViewModel Detail { get; }
 
+    /// <summary>The Design mode: templates and the canvas.</summary>
+    public DesignViewModel Design { get; }
+
     [ObservableProperty]
     private SetItem? _selectedSet;
 
-    partial void OnSelectedSetChanged(SetItem? value) => Grid.Reload();
+    partial void OnSelectedSetChanged(SetItem? value)
+    {
+        Grid.Reload();
+        Design?.Refresh();
+    }
 
     public ValueTask DisposeAsync()
     {
@@ -289,6 +297,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
         Grid.Apply(changes);
         Detail.Refresh();
+        Design.Refresh();
     }
 
     private void RefreshSets()

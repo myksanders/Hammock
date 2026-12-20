@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
     <ProjectReference Include="../Hammock.Persistence/Hammock.Persistence.csproj" />
+    <ProjectReference Include="../Hammock.Evaluation/Hammock.Evaluation.csproj" />
   </ItemGroup>
 </Project>

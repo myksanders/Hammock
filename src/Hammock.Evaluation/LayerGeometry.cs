@@ -1,0 +1,139 @@
+using Hammock.Model;
+using Hammock.Model.Templates;
+
+namespace Hammock.Evaluation;
+
+/// <summary>Where layers are on the card: their boxes, their placement and what lies under a point. All in points.</summary>
+public static class LayerGeometry
+{
+    /// <summary>
+    /// The layer's box in its own space, before its transform: (0, 0, width, height) for boxes, the outline's
+    /// extent for paths (curves by their control points), the union of the children for groups.
+    /// </summary>
+    public static RectD LocalBounds(Layer layer)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        return layer switch
+        {
+            RectangleLayer r => new RectD(0, 0, r.Width.Points, r.Height.Points),
+            EllipseLayer e => new RectD(0, 0, e.Width.Points, e.Height.Points),
+            ImageLayer i => new RectD(0, 0, i.Width.Points, i.Height.Points),
+            ArtFrameLayer a => new RectD(0, 0, a.Width.Points, a.Height.Points),
+            TextLayer t => new RectD(0, 0, t.Width.Points, t.Height.Points),
+            PathLayer p => RectD.Around(PathPoints(p.Path)),
+            GroupLayer g => GroupBounds(g),
+            _ => default,
+        };
+    }
+
+    /// <summary>The transform from a layer's own space to the card, through every group holding it.</summary>
+    public static Affine ToCard(Template template, LayerId id)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        var layer = template.FindLayer(id) ?? throw new KeyNotFoundException($"Layer {id} doesn't exist.");
+        var transform = Affine.Of(layer.Transform);
+        for (var parent = template.ParentOf(id); parent is not null; parent = template.ParentOf(parent.Id))
+        {
+            transform = transform.Then(Affine.Of(parent.Transform));
+        }
+
+        return transform;
+    }
+
+    /// <summary>The transform from a layer's parent space (the card, or its group's space) to the card.</summary>
+    public static Affine ParentToCard(Template template, LayerId id)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return template.ParentOf(id) is { } parent ? ToCard(template, parent.Id) : Affine.Identity;
+    }
+
+    /// <summary>The four corners of a layer's box on the card, clockwise from its own top-left.</summary>
+    public static PointD[] Corners(Template template, LayerId id)
+    {
+        var layer = template.FindLayer(id) ?? throw new KeyNotFoundException($"Layer {id} doesn't exist.");
+        var box = LocalBounds(layer);
+        var toCard = ToCard(template, id);
+        return
+        [
+            toCard.Apply(new PointD(box.X, box.Y)), toCard.Apply(new PointD(box.Right, box.Y)),
+            toCard.Apply(new PointD(box.Right, box.Bottom)), toCard.Apply(new PointD(box.X, box.Bottom)),
+        ];
+    }
+
+    /// <summary>The upright rectangle around a layer on the card.</summary>
+    public static RectD CardBounds(Template template, LayerId id) => RectD.Around(Corners(template, id));
+
+    /// <summary>
+    /// The top-level layer drawn topmost at <paramref name="point"/> on the card, skipping hidden and locked
+    /// ones: what a click with the selection tool picks. A layer counts as hit anywhere inside its box.
+    /// </summary>
+    public static LayerId? HitTest(Template template, PointD point)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        for (var i = template.Layers.Count - 1; i >= 0; i--)
+        {
+            var layer = template.Layers[i];
+            if (layer.Visible && !layer.Locked && Hits(template, layer, point))
+            {
+                return layer.Id;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The top-level layers, visible and unlocked, whose boxes touch <paramref name="area"/> on the card.</summary>
+    public static IReadOnlyList<LayerId> InArea(Template template, RectD area)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return [.. template.Layers.Where(l => l.Visible && !l.Locked && CardBounds(template, l.Id).Intersects(area)).Select(l => l.Id)];
+    }
+
+    private static bool Hits(Template template, Layer layer, PointD point)
+    {
+        if (layer is GroupLayer g)
+        {
+            return g.Layers.Any(child => child.Visible && Hits(template, child, point));
+        }
+
+        return ToCard(template, layer.Id).Invert() is { } fromCard && LocalBounds(layer).Contains(fromCard.Apply(point));
+    }
+
+    private static RectD GroupBounds(GroupLayer group)
+    {
+        RectD? total = null;
+        foreach (var child in group.Layers)
+        {
+            var box = LocalBounds(child);
+            var place = Affine.Of(child.Transform);
+            var corners = new[]
+            {
+                place.Apply(new PointD(box.X, box.Y)), place.Apply(new PointD(box.Right, box.Y)),
+                place.Apply(new PointD(box.Right, box.Bottom)), place.Apply(new PointD(box.X, box.Bottom)),
+            };
+            var bounds = RectD.Around(corners);
+            total = total is { } t ? t.Union(bounds) : bounds;
+        }
+
+        return total ?? default;
+    }
+
+    private static IEnumerable<PointD> PathPoints(PathGeometry path)
+    {
+        static PointD P(LengthPoint p) => new(p.X.Points, p.Y.Points);
+        foreach (var figure in path.Figures)
+        {
+            yield return P(figure.Start);
+            foreach (var segment in figure.Segments)
+            {
+                if (segment is CubicSegment c)
+                {
+                    yield return P(c.Control1);
+                    yield return P(c.Control2);
+                }
+
+                yield return P(segment.To);
+            }
+        }
+    }
+}

@@ -1,0 +1,473 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Platform;
+using Avalonia.Rendering.SceneGraph;
+using Avalonia.Skia;
+using Hammock.Evaluation;
+using Hammock.Rendering;
+using Hammock.Services.Design;
+using SkiaSharp;
+
+namespace Hammock.App.Controls;
+
+/// <summary>
+/// The designer's canvas: the template drawn on a card-sized artboard, with its trim, bleed and safe guides,
+/// zoomed and panned, and the selection on top. It only turns pointer input into card points: what a press
+/// or drag does is <see cref="DesignSession"/>'s business. The card is drawn by the same renderer as every
+/// export (ADR 0018), so what you edit is what you get.
+/// </summary>
+public sealed class CardCanvas : Control
+{
+    public static readonly StyledProperty<DesignSession?> SessionProperty =
+        AvaloniaProperty.Register<CardCanvas, DesignSession?>(nameof(Session));
+
+    public static readonly StyledProperty<DisplayList?> DrawingProperty =
+        AvaloniaProperty.Register<CardCanvas, DisplayList?>(nameof(Drawing));
+
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<CardCanvas, string?>(nameof(Label));
+
+    public static readonly StyledProperty<IBrush?> BackgroundProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(Background));
+
+    public static readonly StyledProperty<IBrush?> DotBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(DotBrush));
+
+    public static readonly StyledProperty<IBrush?> AccentBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(AccentBrush));
+
+    public static readonly StyledProperty<IBrush?> GuideBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(GuideBrush));
+
+    public static readonly StyledProperty<IBrush?> LabelBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(LabelBrush));
+
+    private const double GripSize = 7;
+    private const double FitMargin = 48;
+
+    private double _zoom = 1;
+    private Vector _pan;
+    private bool _fitted;
+    private Point? _panFrom;
+    private bool _spaceHeld;
+
+    static CardCanvas()
+    {
+        AffectsRender<CardCanvas>(DrawingProperty, LabelProperty, BackgroundProperty);
+        FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
+        ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
+    }
+
+    public DesignSession? Session
+    {
+        get => GetValue(SessionProperty);
+        set => SetValue(SessionProperty, value);
+    }
+
+    /// <summary>The card to show, as the template draws it for the preview card.</summary>
+    public DisplayList? Drawing
+    {
+        get => GetValue(DrawingProperty);
+        set => SetValue(DrawingProperty, value);
+    }
+
+    /// <summary>The artboard's name, shown above it.</summary>
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public IBrush? Background
+    {
+        get => GetValue(BackgroundProperty);
+        set => SetValue(BackgroundProperty, value);
+    }
+
+    public IBrush? DotBrush
+    {
+        get => GetValue(DotBrushProperty);
+        set => SetValue(DotBrushProperty, value);
+    }
+
+    public IBrush? AccentBrush
+    {
+        get => GetValue(AccentBrushProperty);
+        set => SetValue(AccentBrushProperty, value);
+    }
+
+    public IBrush? GuideBrush
+    {
+        get => GetValue(GuideBrushProperty);
+        set => SetValue(GuideBrushProperty, value);
+    }
+
+    public IBrush? LabelBrush
+    {
+        get => GetValue(LabelBrushProperty);
+        set => SetValue(LabelBrushProperty, value);
+    }
+
+    /// <summary>Screen pixels per point.</summary>
+    public double Zoom => _zoom;
+
+    /// <summary>Zooms so the whole card, with its bleed, fits the canvas.</summary>
+    public void FitCard()
+    {
+        if (Drawing is not { } d || Bounds.Width <= 0 || Bounds.Height <= 0)
+        {
+            _fitted = false;
+            return;
+        }
+
+        var bleed = d.Bleed.Points;
+        var (w, h) = (d.Size.Width.Points + (2 * bleed), d.Size.Height.Points + (2 * bleed));
+        _zoom = Math.Max(0.05, Math.Min((Bounds.Width - (2 * FitMargin)) / w, (Bounds.Height - (2 * FitMargin)) / h));
+        _pan = new Vector((Bounds.Width - (d.Size.Width.Points * _zoom)) / 2, (Bounds.Height - (d.Size.Height.Points * _zoom)) / 2);
+        _fitted = true;
+        InvalidateVisual();
+    }
+
+    /// <summary>Zooms by <paramref name="factor"/> keeping the card point under <paramref name="anchor"/> (screen) still.</summary>
+    public void ZoomBy(double factor, Point? anchor = null)
+    {
+        var at = anchor ?? new Point(Bounds.Width / 2, Bounds.Height / 2);
+        var card = ToCard(at);
+        _zoom = Math.Clamp(_zoom * factor, 0.05, 64);
+        _pan = new Vector(at.X - (card.X * _zoom), at.Y - (card.Y * _zoom));
+        InvalidateVisual();
+    }
+
+    public PointD ToCard(Point screen) => new((screen.X - _pan.X) / _zoom, (screen.Y - _pan.Y) / _zoom);
+
+    public Point ToScreen(PointD card) => new((card.X * _zoom) + _pan.X, (card.Y * _zoom) + _pan.Y);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SessionProperty)
+        {
+            if (change.OldValue is DesignSession old)
+            {
+                old.Changed -= OnSessionChanged;
+            }
+
+            if (change.NewValue is DesignSession session)
+            {
+                session.Changed += OnSessionChanged;
+            }
+
+            _fitted = false;
+        }
+        else if (change.Property == BoundsProperty && !_fitted)
+        {
+            FitCard();
+        }
+        else if (change.Property == DrawingProperty && !_fitted)
+        {
+            FitCard();
+        }
+    }
+
+    private void OnSessionChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+    public override void Render(DrawingContext context)
+    {
+        var area = new Rect(Bounds.Size);
+        context.FillRectangle(Background ?? Brushes.Black, area);
+        DrawDots(context, area);
+        if (Drawing is not { } drawing)
+        {
+            return;
+        }
+
+        context.Custom(new DrawCard(area, drawing, _zoom, _pan));
+        DrawGuides(context, drawing);
+        if (Label is { } label)
+        {
+            var text = new FormattedText(label, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, LabelBrush ?? Brushes.Gray);
+            var corner = ToScreen(new PointD(-drawing.Bleed.Points, -drawing.Bleed.Points));
+            context.DrawText(text, new Point(corner.X, corner.Y - text.Height - 6));
+        }
+
+        DrawSelection(context);
+    }
+
+    private void DrawDots(DrawingContext context, Rect area)
+    {
+        // A dot every 5 mm on the card's grid, when they are far enough apart to read as a grid.
+        var step = 5 * 72 / 25.4 * _zoom;
+        while (step < 12)
+        {
+            step *= 2;
+        }
+
+        var brush = DotBrush ?? Brushes.DimGray;
+        var (x0, y0) = (_pan.X % step, _pan.Y % step);
+        for (var x = x0; x < area.Width; x += step)
+        {
+            for (var y = y0; y < area.Height; y += step)
+            {
+                context.FillRectangle(brush, new Rect(x - 0.5, y - 0.5, 1.2, 1.2));
+            }
+        }
+    }
+
+    private void DrawGuides(DrawingContext context, DisplayList drawing)
+    {
+        var (w, h) = (drawing.Size.Width.Points, drawing.Size.Height.Points);
+        var guide = GuideBrush ?? Brushes.Cyan;
+        var bleed = drawing.Bleed.Points;
+        var trim = new Pen(LabelBrush ?? Brushes.Gray, 1);
+        var dashed = new Pen(guide, 1, new DashStyle([4, 3], 0));
+        Box(context, trim, -bleed, -bleed, w + (2 * bleed), h + (2 * bleed));
+        Box(context, new Pen(guide, 1), 0, 0, w, h);
+        if (Session?.Template.SafeMargin.Points is { } safe and > 0)
+        {
+            Box(context, dashed, safe, safe, w - (2 * safe), h - (2 * safe));
+        }
+    }
+
+    private void Box(DrawingContext context, Pen pen, double x, double y, double w, double h)
+    {
+        var a = ToScreen(new PointD(x, y));
+        var b = ToScreen(new PointD(x + w, y + h));
+        context.DrawRectangle(null, pen, new Rect(Snap(a.X), Snap(a.Y), Math.Round(b.X - a.X), Math.Round(b.Y - a.Y)));
+    }
+
+    private static double Snap(double v) => Math.Round(v) + 0.5;
+
+    private void DrawSelection(DrawingContext context)
+    {
+        if (Session is not { } session)
+        {
+            return;
+        }
+
+        var accent = AccentBrush ?? Brushes.Lime;
+        var pen = new Pen(accent, 1);
+        if (session.Guides is { } snap)
+        {
+            var guidePen = new Pen(accent, 1, new DashStyle([2, 2], 0));
+            if (snap.LineX is { } x)
+            {
+                var sx = Snap(ToScreen(new PointD(x, 0)).X);
+                context.DrawLine(guidePen, new Point(sx, 0), new Point(sx, Bounds.Height));
+            }
+
+            if (snap.LineY is { } y)
+            {
+                var sy = Snap(ToScreen(new PointD(0, y)).Y);
+                context.DrawLine(guidePen, new Point(0, sy), new Point(Bounds.Width, sy));
+            }
+        }
+
+        if (session.Marquee is { } m)
+        {
+            var a = ToScreen(new PointD(m.X, m.Y));
+            var b = ToScreen(new PointD(m.Right, m.Bottom));
+            context.DrawRectangle(null, new Pen(accent, 1, new DashStyle([3, 3], 0)), new Rect(a, b));
+        }
+
+        if (session.Frame is not { } frame)
+        {
+            return;
+        }
+
+        var corners = frame.Corners.Select(ToScreen).ToList();
+        var outline = new StreamGeometry();
+        using (var g = outline.Open())
+        {
+            g.BeginFigure(corners[0], false);
+            foreach (var c in corners.Skip(1))
+            {
+                g.LineTo(c);
+            }
+
+            g.EndFigure(true);
+        }
+
+        context.DrawGeometry(null, pen, outline);
+        if (!frame.CanResize)
+        {
+            return;
+        }
+
+        foreach (var (_, at) in frame.Grips())
+        {
+            var p = ToScreen(at);
+            context.DrawRectangle(Background ?? Brushes.Black, pen, new Rect(p.X - (GripSize / 2), p.Y - (GripSize / 2), GripSize, GripSize));
+        }
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        Focus();
+        var point = e.GetCurrentPoint(this);
+        if (point.Properties.IsMiddleButtonPressed || (_spaceHeld && point.Properties.IsLeftButtonPressed))
+        {
+            _panFrom = point.Position;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
+
+        if (point.Properties.IsLeftButtonPressed && Session is { } session)
+        {
+            session.Press(ToCard(point.Position), Keys(e.KeyModifiers), Reach);
+            e.Pointer.Capture(this);
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var position = e.GetPosition(this);
+        if (_panFrom is { } from)
+        {
+            _pan += position - from;
+            _panFrom = position;
+            InvalidateVisual();
+            return;
+        }
+
+        if (Session is not { } session)
+        {
+            return;
+        }
+
+        if (session.IsDragging)
+        {
+            session.DragTo(ToCard(position), Keys(e.KeyModifiers), Reach);
+        }
+        else
+        {
+            Cursor = CursorFor(session.Tool == DesignTool.Select ? session.GripAt(ToCard(position), Reach) : Grip.None, session.Tool);
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        // Finish first: letting go of the pointer counts as losing it, which cancels an unfinished drag.
+        if (_panFrom is not null)
+        {
+            _panFrom = null;
+        }
+        else
+        {
+            Session?.Release();
+        }
+
+        e.Pointer.Capture(null);
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        _panFrom = null;
+        if (Session is { IsDragging: true } session)
+        {
+            session.Cancel();
+        }
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+        {
+            ZoomBy(Math.Pow(1.2, e.Delta.Y), e.GetPosition(this));
+        }
+        else
+        {
+            var delta = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? new Vector(e.Delta.Y, e.Delta.X) : e.Delta;
+            _pan += delta * 40;
+            InvalidateVisual();
+        }
+
+        e.Handled = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Space)
+        {
+            _spaceHeld = true;
+            Cursor = new Cursor(StandardCursorType.Hand);
+            e.Handled = true;
+            return;
+        }
+
+        base.OnKeyDown(e);
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        if (e.Key == Key.Space)
+        {
+            _spaceHeld = false;
+            Cursor = Cursor.Default;
+            e.Handled = true;
+            return;
+        }
+
+        base.OnKeyUp(e);
+    }
+
+    // How far from a grip still grabs it: a few screen pixels, whatever the zoom.
+    private double Reach => 5 / _zoom;
+
+    private static DragKeys Keys(KeyModifiers modifiers) =>
+        (modifiers.HasFlag(KeyModifiers.Shift) ? DragKeys.Shift : DragKeys.None) | (modifiers.HasFlag(KeyModifiers.Alt) ? DragKeys.Alt : DragKeys.None);
+
+    private static Cursor CursorFor(Grip grip, DesignTool tool) => new(tool != DesignTool.Select ? StandardCursorType.Cross : grip switch
+    {
+        Grip.Top or Grip.Bottom => StandardCursorType.SizeNorthSouth,
+        Grip.Left or Grip.Right => StandardCursorType.SizeWestEast,
+        Grip.TopLeft or Grip.BottomRight => StandardCursorType.TopLeftCorner,
+        Grip.TopRight or Grip.BottomLeft => StandardCursorType.TopRightCorner,
+        Grip.Rotate => StandardCursorType.Hand,
+        Grip.Body => StandardCursorType.SizeAll,
+        _ => StandardCursorType.Arrow,
+    });
+
+    /// <summary>Draws the card with the export renderer, on the render thread.</summary>
+    private sealed class DrawCard(Rect bounds, DisplayList drawing, double zoom, Vector pan) : ICustomDrawOperation
+    {
+        public Rect Bounds => bounds;
+
+        public bool HitTest(Point p) => false;
+
+        public bool Equals(ICustomDrawOperation? other) => false;
+
+        public void Dispose()
+        {
+        }
+
+        public void Render(ImmediateDrawingContext context)
+        {
+            var lease = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
+            if (lease is null)
+            {
+                return;
+            }
+
+            using var skia = lease.Lease();
+            var canvas = skia.SkCanvas;
+            var saved = canvas.Save();
+            canvas.Translate((float)pan.X, (float)pan.Y);
+            canvas.Scale((float)zoom);
+            var bleed = (float)drawing.Bleed.Points;
+            var card = SKRect.Create(-bleed, -bleed, (float)drawing.Size.Width.Points + (2 * bleed), (float)drawing.Size.Height.Points + (2 * bleed));
+            canvas.ClipRect(card);
+            canvas.Clear(SKColors.White);
+            SkiaRenderer.Draw(canvas, drawing, NoSources.Instance);
+            canvas.RestoreToCount(saved);
+        }
+    }
+}

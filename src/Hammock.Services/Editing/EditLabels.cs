@@ -1,7 +1,7 @@
 namespace Hammock.Services.Editing;
 
 /// <summary>
-/// The labels of the edits <see cref="ProjectCommands"/> makes, as keys. The app shows them translated
+/// The labels of the edits <see cref="ProjectCommands"/> and <see cref="TemplateCommands"/> make, as keys. The app shows them translated
 /// ("Undo Rename field") from <c>Strings.resx</c> entries named <c>Edit_&lt;key&gt;</c>; a test checks that every
 /// key has one. Layers below the app never hold user-visible text.
 /// </summary>
@@ -30,6 +30,27 @@ public static class EditLabels
     public const string EditValue = nameof(EditValue);
     public const string EditValues = nameof(EditValues);
     public const string ImportCsv = nameof(ImportCsv);
+
+    public const string NewTemplate = nameof(NewTemplate);
+    public const string RenameTemplate = nameof(RenameTemplate);
+    public const string DeleteTemplate = nameof(DeleteTemplate);
+    public const string UseTemplate = nameof(UseTemplate);
+    public const string AddLayer = nameof(AddLayer);
+    public const string DeleteLayers = nameof(DeleteLayers);
+    public const string RenameLayer = nameof(RenameLayer);
+    public const string ShowLayer = nameof(ShowLayer);
+    public const string HideLayer = nameof(HideLayer);
+    public const string LockLayer = nameof(LockLayer);
+    public const string UnlockLayer = nameof(UnlockLayer);
+    public const string EditLayer = nameof(EditLayer);
+    public const string MoveLayers = nameof(MoveLayers);
+    public const string ResizeLayer = nameof(ResizeLayer);
+    public const string RotateLayers = nameof(RotateLayers);
+    public const string AlignLayers = nameof(AlignLayers);
+    public const string DistributeLayers = nameof(DistributeLayers);
+    public const string ArrangeLayers = nameof(ArrangeLayers);
+    public const string Group = nameof(Group);
+    public const string Ungroup = nameof(Ungroup);
 
     public const string RestoreSnapshot = nameof(RestoreSnapshot);
 

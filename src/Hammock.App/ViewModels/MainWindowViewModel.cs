@@ -47,6 +47,15 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
     public bool HasProject => Project is not null;
 
+    /// <summary>Which mode tab is open: 0 for Cards, 1 for Design.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCardsMode), nameof(IsDesignMode))]
+    private int _mode;
+
+    public bool IsCardsMode => Mode == 0;
+
+    public bool IsDesignMode => Mode == 1;
+
     public string Title => Project is null ? Strings.AppTitle : Text.Format(Strings.WindowTitle, Project.Name);
 
     public string UndoText => Project?.Document.UndoLabel is { } l ? Text.Format(Strings.Menu_UndoWhat, EditLabelText.For(l)) : Strings.Menu_Undo;

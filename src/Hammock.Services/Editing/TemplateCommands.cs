@@ -1,0 +1,159 @@
+using Hammock.Model;
+using Hammock.Model.Editing;
+using Hammock.Model.Templates;
+using Hammock.Services.Design;
+
+namespace Hammock.Services.Editing;
+
+/// <summary>
+/// Everything the template designer does to a project, each as one undoable edit with its label
+/// (<see cref="EditLabels"/>). Drags are gestures (<see cref="BeginChange"/>): live while dragging, one undo
+/// step when released.
+/// </summary>
+public sealed class TemplateCommands(Document document)
+{
+    public Document Document { get; } = document ?? throw new ArgumentNullException(nameof(document));
+
+    private Project Current => Document.Current;
+
+    public Template Get(TemplateId id) => Current.FindTemplate(id) ?? throw new KeyNotFoundException($"Template {id} doesn't exist.");
+
+    /// <summary>A free template name: <paramref name="wanted"/>, or with a number after it.</summary>
+    public string FreeName(string wanted)
+    {
+        var taken = Current.Templates.Values.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!taken.Contains(wanted))
+        {
+            return wanted;
+        }
+
+        for (var n = 2; ; n++)
+        {
+            var name = $"{wanted} {n}";
+            if (!taken.Contains(name))
+            {
+                return name;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Makes a template the size of the set's cards. A set without a template starts using it.
+    /// </summary>
+    public TemplateId NewTemplate(SetId set, string name)
+    {
+        var cards = Current.FindSet(set) ?? throw new KeyNotFoundException($"Set {set} doesn't exist.");
+        var template = Template.Create(FreeName(name.Trim()), cards.CardSize);
+        Document.Edit(EditLabels.NewTemplate, t =>
+        {
+            t.AddTemplate(template);
+            if (cards.Template is null)
+            {
+                t.UpdateSet(cards with { Template = template.Id });
+            }
+        });
+        return template.Id;
+    }
+
+    public void RenameTemplate(TemplateId id, string name) =>
+        Document.Edit(EditLabels.RenameTemplate, t => t.UpdateTemplate(id, x => x with { Name = name.Trim() }));
+
+    /// <summary>Deletes a template. Sets that used it stop using it, and their rules that chose it go.</summary>
+    public void DeleteTemplate(TemplateId id) => Document.Edit(EditLabels.DeleteTemplate, t =>
+    {
+        foreach (var set in t.Project.Sets.Where(s => s.Templates.Contains(id)).ToList())
+        {
+            t.UpdateSet(set with
+            {
+                Template = set.Template == id ? null : set.Template,
+                TemplateRules = [.. set.TemplateRules.Where(r => r.Template != id)],
+            });
+        }
+
+        t.RemoveTemplate(id);
+    });
+
+    /// <summary>Makes <paramref name="template"/> the set's template (null: none).</summary>
+    public void UseTemplate(SetId set, TemplateId? template) =>
+        Document.Edit(EditLabels.UseTemplate, t => t.UpdateSet(t.Project.FindSet(set)! with { Template = template }));
+
+    public void AddLayer(TemplateId id, Layer layer, LayerId? parent = null, int? index = null) =>
+        Change(EditLabels.AddLayer, id, x => x.AddLayer(layer, parent, index));
+
+    public void DeleteLayers(TemplateId id, IReadOnlyCollection<LayerId> layers) =>
+        Change(EditLabels.DeleteLayers, id, x => layers.Where(l => x.FindLayer(l) is not null).Aggregate(x, (t, l) => t.FindLayer(l) is null ? t : t.RemoveLayer(l)));
+
+    public void RenameLayer(TemplateId id, LayerId layer, string name) =>
+        Change(EditLabels.RenameLayer, id, x => x.UpdateLayer(layer, l => l with { Name = name.Trim() }));
+
+    public void SetVisible(TemplateId id, LayerId layer, bool visible) =>
+        Change(visible ? EditLabels.ShowLayer : EditLabels.HideLayer, id, x => x.UpdateLayer(layer, l => l with { Visible = visible }));
+
+    public void SetLocked(TemplateId id, LayerId layer, bool locked) =>
+        Change(locked ? EditLabels.LockLayer : EditLabels.UnlockLayer, id, x => x.UpdateLayer(layer, l => l with { Locked = locked }));
+
+    /// <summary>Changes one layer as the properties panel does, e.g. its position or opacity.</summary>
+    public void UpdateLayer(TemplateId id, LayerId layer, Func<Layer, Layer> change) =>
+        Change(EditLabels.EditLayer, id, x => x.UpdateLayer(layer, change));
+
+    /// <summary>Applies a designer action (align, distribute, arrange…) as one edit.</summary>
+    public void Apply(string label, TemplateId id, Func<Template, Template> change) => Change(label, id, change);
+
+    public LayerId Group(TemplateId id, IReadOnlyCollection<LayerId> layers, string name)
+    {
+        var group = default(LayerId);
+        Change(EditLabels.Group, id, x =>
+        {
+            var (result, g) = TemplateEdits.Group(x, layers, name);
+            group = g;
+            return result;
+        });
+        return group;
+    }
+
+    public void Ungroup(TemplateId id, LayerId group) => Change(EditLabels.Ungroup, id, x => TemplateEdits.Ungroup(x, group));
+
+    /// <summary>
+    /// Starts a drag on a template. Each <see cref="TemplateChange.Show"/> replaces the template with what the
+    /// drag makes of it as it was at the start; <see cref="TemplateChange.Finish"/> keeps the result as one
+    /// undo step, and disposing without finishing puts it back.
+    /// </summary>
+    public TemplateChange BeginChange(string label, TemplateId id) => new(Document.BeginGesture(label), Get(id));
+
+    private void Change(string label, TemplateId id, Func<Template, Template> change) =>
+        Document.Edit(label, t => t.UpdateTemplate(id, change));
+}
+
+/// <summary>A drag in progress on one template; see <see cref="TemplateCommands.BeginChange"/>.</summary>
+public sealed class TemplateChange : IDisposable
+{
+    private readonly Document.Gesture _gesture;
+
+    internal TemplateChange(Document.Gesture gesture, Template start)
+    {
+        _gesture = gesture;
+        Start = start;
+    }
+
+    /// <summary>The template when the drag began.</summary>
+    public Template Start { get; }
+
+    /// <summary>Shows the drag's current effect. A result that breaks the rules is ignored.</summary>
+    public void Show(Func<Template, Template> fromStart)
+    {
+        ArgumentNullException.ThrowIfNull(fromStart);
+        var next = fromStart(Start);
+        try
+        {
+            _gesture.Update(t => t.UpdateTemplate(next));
+        }
+        catch (InvalidEditException)
+        {
+            // Keep the last good state; a drag can pass through shapes the rules refuse (a zero size).
+        }
+    }
+
+    public void Finish() => _gesture.Commit();
+
+    public void Dispose() => _gesture.Dispose();
+}

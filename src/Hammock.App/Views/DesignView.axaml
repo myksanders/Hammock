@@ -1,0 +1,193 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Hammock.App.Resources"
+             xmlns:vm="using:Hammock.App.ViewModels"
+             xmlns:c="using:Hammock.App.Controls"
+             xmlns:d="using:Hammock.Services.Design"
+             xmlns:t="using:Hammock.Model.Templates"
+             x:Class="Hammock.App.Views.DesignView"
+             x:DataType="vm:DesignViewModel"
+             Focusable="True">
+  <Grid ColumnDefinitions="250,6,*,6,300">
+    <!-- Templates above, the open template's layers below -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,6,*">
+      <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
+        <c:HammockPanel.Tools>
+          <Button x:Name="NewTemplateButton" Classes="tool" Command="{Binding NewTemplateCommand}" IsEnabled="{Binding HasSet}"
+                  ToolTip.Tip="{x:Static res:Strings.Design_NewTemplate}" Padding="5">
+            <c:Icon Data="{StaticResource Icon.Add}" />
+          </Button>
+        </c:HammockPanel.Tools>
+        <StackPanel Spacing="8">
+          <ListBox x:Name="TemplateList" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" MaxHeight="220">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:TemplateItem">
+                <DockPanel Background="Transparent">
+                  <DockPanel.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{x:Static res:Strings.Design_UseForSet}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).UseForSetCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).RenameTemplateCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).DeleteTemplateCommand}" />
+                    </ContextMenu>
+                  </DockPanel.ContextMenu>
+                  <c:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Template}" Foreground="{StaticResource Hammock.Accent}"
+                          IsVisible="{Binding IsSetTemplate}" ToolTip.Tip="{x:Static res:Strings.Design_SetTemplateMark}" Margin="8,0,0,0" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSet}" IsVisible="{Binding !HasSet}" />
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoTemplate}" IsVisible="{Binding ShowNoTemplate}" />
+          <WrapPanel IsVisible="{Binding HasTemplate}">
+            <Button Classes="tool" Command="{Binding UseForSetCommand}" Content="{x:Static res:Strings.Design_UseForSet}" />
+            <Button Classes="tool" Command="{Binding RenameTemplateCommand}" Content="{x:Static res:Strings.Design_RenameTemplate}" />
+            <Button Classes="tool" Command="{Binding DeleteTemplateCommand}" Content="{x:Static res:Strings.Design_DeleteTemplate}" />
+          </WrapPanel>
+        </StackPanel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Design_LayersTitle}" Padding="8">
+        <ListBox x:Name="LayerList" ItemsSource="{Binding Layers}" SelectionMode="Multiple"
+                 SelectionChanged="OnLayerSelectionChanged">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LayerRow">
+              <DockPanel Background="Transparent">
+                <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding ToggleLockedCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.Layer_ToggleLocked}">
+                  <Panel>
+                    <c:Icon Data="{StaticResource Icon.Locked}" IsVisible="{Binding Locked}" />
+                    <c:Icon Data="{StaticResource Icon.Unlocked}" IsVisible="{Binding !Locked}" Foreground="{StaticResource Hammock.TextFaint}" />
+                  </Panel>
+                </Button>
+                <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding ToggleVisibleCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.Layer_ToggleVisible}">
+                  <Panel>
+                    <c:Icon Data="{StaticResource Icon.Visible}" IsVisible="{Binding Visible}" />
+                    <c:Icon Data="{StaticResource Icon.Hidden}" IsVisible="{Binding !Visible}" Foreground="{StaticResource Hammock.TextFaint}" />
+                  </Panel>
+                </Button>
+                <StackPanel Orientation="Horizontal" Spacing="7" Margin="{Binding Indent, Converter={x:Static vm:Converters.LeftMargin}}" VerticalAlignment="Center">
+                  <c:Icon Data="{Binding Kind, Converter={x:Static vm:Converters.IconResource}}" Foreground="{StaticResource Hammock.TextDim}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </c:HammockPanel>
+    </Grid>
+
+    <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+    <!-- The canvas, with the tools down its left side -->
+    <c:HammockPanel Grid.Column="2" Header="{Binding TemplateLabel}" Padding="0">
+      <c:HammockPanel.Tools>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasTemplate}">
+          <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.Design_PreviewWith}" />
+          <ComboBox x:Name="PreviewPicker" ItemsSource="{Binding PreviewCards}" SelectedItem="{Binding PreviewCard}" MinWidth="180" MaxWidth="260">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PreviewCard">
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </c:HammockPanel.Tools>
+      <DockPanel>
+        <Border DockPanel.Dock="Left" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="0,0,1,0" Padding="4" IsEnabled="{Binding HasTemplate}">
+          <StackPanel Spacing="2">
+            <Button Classes="tool" Classes.active="{Binding IsSelectTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Select}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_Select}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.Select}" />
+            </Button>
+            <Button Classes="tool" Classes.active="{Binding IsRectangleTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Rectangle}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_Rectangle}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.Rectangle}" />
+            </Button>
+            <Button Classes="tool" Classes.active="{Binding IsEllipseTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Ellipse}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_Ellipse}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.Ellipse}" />
+            </Button>
+            <Button Classes="tool" Classes.active="{Binding IsArtFrameTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.ArtFrame}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_ArtFrame}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.ArtFrame}" />
+            </Button>
+            <Border Height="1" Margin="2,6" Background="{StaticResource Hammock.LineSoft}" />
+            <Button Classes="tool" Padding="7" Click="OnZoomFit" ToolTip.Tip="{x:Static res:Strings.Tool_ZoomFit}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.ZoomFit}" />
+            </Button>
+          </StackPanel>
+        </Border>
+        <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" Label="{Binding TemplateLabel}"
+                      Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
+                      AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
+                      LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True" />
+      </DockPanel>
+    </c:HammockPanel>
+
+    <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
+
+    <!-- The selected layer, and arranging the selection -->
+    <Grid Grid.Column="4" RowDefinitions="Auto,6,*">
+      <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
+        <Panel>
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_ManySelected}">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="HasSelection" />
+                <Binding Path="!HasSingleSelection" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+          <Grid x:Name="Properties" ColumnDefinitions="Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto" IsVisible="{Binding HasSingleSelection}">
+            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
+            <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_X}" />
+            <TextBox x:Name="XBox" Grid.Row="2" Grid.Column="1" Text="{Binding X}" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Y}" />
+            <TextBox x:Name="YBox" Grid.Row="2" Grid.Column="4" Text="{Binding Y}" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Width}" />
+            <TextBox x:Name="WidthBox" Grid.Row="4" Grid.Column="1" Text="{Binding Width}" />
+            <TextBlock Grid.Row="4" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Height}" />
+            <TextBox x:Name="HeightBox" Grid.Row="4" Grid.Column="4" Text="{Binding Height}" />
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Rotation}" />
+            <TextBox x:Name="RotationBox" Grid.Row="6" Grid.Column="1" Text="{Binding Rotation}" />
+            <TextBlock Grid.Row="6" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
+            <TextBox x:Name="OpacityBox" Grid.Row="6" Grid.Column="4" Text="{Binding Opacity}" />
+          </Grid>
+        </Panel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
+        <StackPanel Spacing="8" IsEnabled="{Binding HasSelection}">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Left}" ToolTip.Tip="{x:Static res:Strings.Align_Left}"><c:Icon Data="{StaticResource Icon.AlignLeft}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Centre}" ToolTip.Tip="{x:Static res:Strings.Align_Centre}"><c:Icon Data="{StaticResource Icon.AlignCentre}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Right}" ToolTip.Tip="{x:Static res:Strings.Align_Right}"><c:Icon Data="{StaticResource Icon.AlignRight}" /></Button>
+            <Border Width="8" />
+            <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Top}" ToolTip.Tip="{x:Static res:Strings.Align_Top}"><c:Icon Data="{StaticResource Icon.AlignTop}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Middle}" ToolTip.Tip="{x:Static res:Strings.Align_Middle}"><c:Icon Data="{StaticResource Icon.AlignMiddle}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Bottom}" ToolTip.Tip="{x:Static res:Strings.Align_Bottom}"><c:Icon Data="{StaticResource Icon.AlignBottom}" /></Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="tool" Padding="6" Command="{Binding DistributeAcrossCommand}" ToolTip.Tip="{x:Static res:Strings.Distribute_Horizontal}"><c:Icon Data="{StaticResource Icon.DistributeHorizontal}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding DistributeDownCommand}" ToolTip.Tip="{x:Static res:Strings.Distribute_Vertical}"><c:Icon Data="{StaticResource Icon.DistributeVertical}" /></Button>
+            <Border Width="8" />
+            <Button Classes="tool" Padding="6" Command="{Binding BringForwardCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Forward}"><c:Icon Data="{StaticResource Icon.Forward}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding SendBackwardCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Backward}"><c:Icon Data="{StaticResource Icon.Backward}" /></Button>
+            <Border Width="8" />
+            <Button Classes="tool" Padding="6" Command="{Binding GroupCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Group}"><c:Icon Data="{StaticResource Icon.Group}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding UngroupCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Ungroup}"><c:Icon Data="{StaticResource Icon.Ungroup}" /></Button>
+            <Button Classes="tool" Padding="6" Command="{Binding DeleteSelectionCommand}" ToolTip.Tip="{x:Static res:Strings.Arrange_Delete}"><c:Icon Data="{StaticResource Icon.Delete}" /></Button>
+          </StackPanel>
+          <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Align_Hint}" />
+        </StackPanel>
+      </c:HammockPanel>
+    </Grid>
+  </Grid>
+</UserControl>

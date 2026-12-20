@@ -167,6 +167,14 @@
   <Style Selector="Button.tool.primary c|Icon">
     <Setter Property="Foreground" Value="{StaticResource Hammock.Accent}" />
   </Style>
+  <!-- The tool in use (the designer's toolbar) keeps an accent outline and icon. -->
+  <Style Selector="Button.tool.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Hammock.Raised}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hammock.Accent}" />
+  </Style>
+  <Style Selector="Button.tool.active c|Icon">
+    <Setter Property="Foreground" Value="{StaticResource Hammock.Accent}" />
+  </Style>
   <Style Selector="Button.tool:disabled c|Icon">
     <Setter Property="Foreground" Value="{StaticResource Hammock.TextFaint}" />
   </Style>
