@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Threading.Channels;
 using Avalonia.Media.Imaging;
 using Hammock.App.ViewModels;
 using Hammock.Evaluation;
@@ -10,8 +9,9 @@ namespace Hammock.App.Drawing;
 
 /// <summary>
 /// Every card of the set drawn small, for the set gallery (step 9, ADR 0009's background rendering). On the UI thread
-/// each card is evaluated and its text laid out; a background worker draws it with Skia, one card at a time, in the
-/// order asked (the cards just edited first). A card is drawn again only when what it shows changed: its display
+/// each card is evaluated and its text laid out; a background worker draws it with Skia, one card at a time. Cards
+/// that already have a thumbnail (the ones just edited) are drawn first, then the rest in the order asked: the set's
+/// order, so the cards at the top of the gallery appear first. A card is drawn again only when what it shows changed: its display
 /// list, the pictures and fonts it is drawn with, or the thumbnail size. A drawing that is out of date by the time it
 /// finishes is dropped, so a quick run of edits draws each card once, at the end.
 /// </summary>
@@ -23,7 +23,10 @@ internal sealed class SetThumbnails : IDisposable
 
     // The key each card should be drawn for, read by the worker to skip drawings already out of date.
     private readonly ConcurrentDictionary<CardId, Key> _wanted = new();
-    private readonly Channel<Job> _jobs = Channel.CreateUnbounded<Job>(new UnboundedChannelOptions { SingleReader = true });
+    // Waiting work: redraws of cards already shown come before first drawings, each in the order asked.
+    private readonly PriorityQueue<Job, (int Urgency, long Order)> _jobs = new();
+    private readonly SemaphoreSlim _queued = new(0);
+    private long _order;
     private readonly CancellationTokenSource _stop = new();
     private readonly Task _worker;
     private int _version;
@@ -89,6 +92,7 @@ internal sealed class SetThumbnails : IDisposable
                 continue;
             }
 
+            var redraw = entry?.Bitmap is not null;
             entry ??= _entries[id] = new Entry();
             entry.Key = key;
             _wanted[id] = key;
@@ -101,7 +105,12 @@ internal sealed class SetThumbnails : IDisposable
 
             var sources = _project.Prepare(drawing);
             Interlocked.Increment(ref _pending);
-            _jobs.Writer.TryWrite(new Job(id, key, drawing, sources, _width));
+            lock (_jobs)
+            {
+                _jobs.Enqueue(new Job(id, key, drawing, sources, _width), (redraw ? 0 : 1, _order++));
+            }
+
+            _queued.Release();
         }
     }
 
@@ -116,7 +125,6 @@ internal sealed class SetThumbnails : IDisposable
 
         _disposed = true;
         _stop.Cancel();
-        _jobs.Writer.TryComplete();
         try
         {
             _worker.Wait(TimeSpan.FromSeconds(2));
@@ -127,14 +135,22 @@ internal sealed class SetThumbnails : IDisposable
         }
 
         _stop.Dispose();
+        _queued.Dispose();
     }
 
     private async Task WorkAsync()
     {
         try
         {
-            await foreach (var job in _jobs.Reader.ReadAllAsync(_stop.Token))
+            while (true)
             {
+                await _queued.WaitAsync(_stop.Token).ConfigureAwait(false);
+                Job job;
+                lock (_jobs)
+                {
+                    job = _jobs.Dequeue();
+                }
+
                 try
                 {
                     if (!_wanted.TryGetValue(job.Card, out var wanted) || wanted != job.Key)

@@ -179,10 +179,14 @@ stays where the lead keeps it, outside the project, like InDesign's links.
   matches and the matching cards to show on the canvas. Deleting a field or a choice, or changing a field's type,
   lists the text, bindings and rules that use it and removes them in the same undo step.
 
-### 9. The whole set
+### 9. The whole set ✅
 - Every card rendered as a thumbnail in a set gallery next to the grid, updating as you edit (the
   prioritised background rendering from ADR 0009).
 - PNG export for a set: chosen DPI, with or without bleed, file names from a field pattern.
+- Done as ADR 0026 describes. The **Set gallery** sits beside the grid in Cards mode (the lead's choice): clicking a
+  thumbnail selects the card, a slider sets the size, and an edit redraws only the cards it changes, first.
+  **File → Export set as PNG…** writes the selected set at a chosen resolution, with or without bleed, named from a
+  pattern, and names any card drawn with a placeholder or a stand-in font.
 
 ### 10. Phase 2 exit demo
 - An end-to-end test on an invented game: draw a frame, bind it, link art by pattern and by hand, add
@@ -219,6 +223,7 @@ stays where the lead keeps it, outside the project, like InDesign's links.
 - 0023 Card art links, project format 5 (step 7) ✅.
 - 0024 In-app updates with Velopack (asked for by the lead, outside the steps) ✅.
 - 0025 Bindings, the variant rules editor and field uses, project format 6 (step 8) ✅.
+- 0026 The set gallery and PNG export (step 9) ✅.
 - ADR 0015 follow-up: card art isn't versioned, so large files
   need no special storage for now (decision H).
 
