@@ -1,0 +1,539 @@
+using Hammock.Evaluation;
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
+using Hammock.Services.Editing;
+
+namespace Hammock.Services.Design;
+
+/// <summary>The designer's tools (decision J: Illustrator's, with its letters).</summary>
+public enum DesignTool
+{
+    /// <summary>V: select, move, resize and rotate.</summary>
+    Select,
+
+    /// <summary>M: drag out a rectangle.</summary>
+    Rectangle,
+
+    /// <summary>L: drag out an ellipse.</summary>
+    Ellipse,
+
+    /// <summary>Drag out the frame the card's art appears in.</summary>
+    ArtFrame,
+}
+
+/// <summary>Keys held during a drag. Shift constrains (straight lines, squares, 15° turns); Alt works from the centre.</summary>
+[Flags]
+public enum DragKeys
+{
+    None = 0,
+    Shift = 1,
+    Alt = 2,
+}
+
+/// <summary>A part of the selection frame the pointer can grab.</summary>
+public enum Grip
+{
+    None,
+    Body,
+    Top,
+    TopRight,
+    Right,
+    BottomRight,
+    Bottom,
+    BottomLeft,
+    Left,
+    TopLeft,
+    Rotate,
+}
+
+/// <summary>The names new layers get; the app supplies them in the user's language.</summary>
+public sealed record LayerNames(string Rectangle, string Ellipse, string ArtFrame, string Group);
+
+/// <summary>
+/// The frame drawn around the selection, on the card: its corners clockwise from the top-left (turned with a
+/// single turned layer), and whether its side and corner grips resize.
+/// </summary>
+public sealed record SelectionFrame(IReadOnlyList<PointD> Corners, bool CanResize)
+{
+    public PointD Centre => new((Corners[0].X + Corners[2].X) / 2, (Corners[0].Y + Corners[2].Y) / 2);
+
+    /// <summary>Where each resize grip sits, clockwise from the top edge's middle.</summary>
+    public IEnumerable<(Grip Grip, PointD At)> Grips()
+    {
+        PointD Mid(int a, int b) => new((Corners[a].X + Corners[b].X) / 2, (Corners[a].Y + Corners[b].Y) / 2);
+        yield return (Grip.Top, Mid(0, 1));
+        yield return (Grip.TopRight, Corners[1]);
+        yield return (Grip.Right, Mid(1, 2));
+        yield return (Grip.BottomRight, Corners[2]);
+        yield return (Grip.Bottom, Mid(2, 3));
+        yield return (Grip.BottomLeft, Corners[3]);
+        yield return (Grip.Left, Mid(3, 0));
+        yield return (Grip.TopLeft, Corners[0]);
+    }
+}
+
+/// <summary>
+/// One template open in the designer: the selection and the active tool, and what a press, drag and release
+/// on the canvas do. Points are on the card, in points; <c>reach</c> is how far from a grip still grabs it,
+/// in points at the current zoom. Every change goes through <see cref="TemplateCommands"/>, so it is undoable;
+/// a whole drag is one undo step.
+/// </summary>
+public sealed class DesignSession
+{
+    private readonly TemplateCommands _commands;
+    private readonly LayerNames _names;
+    private List<LayerId> _selection = [];
+    private Drag? _drag;
+
+    public DesignSession(TemplateCommands commands, TemplateId template, LayerNames names)
+    {
+        _commands = commands ?? throw new ArgumentNullException(nameof(commands));
+        _names = names ?? throw new ArgumentNullException(nameof(names));
+        TemplateId = template;
+    }
+
+    /// <summary>Raised when the selection, the marquee or the snap guides change.</summary>
+    public event EventHandler? Changed;
+
+    public TemplateId TemplateId { get; }
+
+    public Template Template => _commands.Get(TemplateId);
+
+    public DesignTool Tool { get; set; }
+
+    /// <summary>The selected layers that still exist, in the order they were selected.</summary>
+    public IReadOnlyList<LayerId> Selection => [.. _selection.Where(id => Template.FindLayer(id) is not null)];
+
+    /// <summary>The rectangle being dragged out to select, while there is one.</summary>
+    public RectD? Marquee { get; private set; }
+
+    /// <summary>The guide lines the moving selection has snapped to, while dragging.</summary>
+    public Snap? Guides { get; private set; }
+
+    public bool IsDragging => _drag is not null;
+
+    /// <summary>The frame around the selection, or null with nothing selected.</summary>
+    public SelectionFrame? Frame
+    {
+        get
+        {
+            var selection = Selection;
+            if (selection.Count == 0)
+            {
+                return null;
+            }
+
+            var template = Template;
+            if (selection.Count == 1)
+            {
+                return new SelectionFrame(LayerGeometry.Corners(template, selection[0]), CanResize: true);
+            }
+
+            var box = selection.Select(id => LayerGeometry.CardBounds(template, id)).Aggregate((a, b) => a.Union(b));
+            return new SelectionFrame([new(box.X, box.Y), new(box.Right, box.Y), new(box.Right, box.Bottom), new(box.X, box.Bottom)], CanResize: false);
+        }
+    }
+
+    public void Select(IEnumerable<LayerId> layers)
+    {
+        _selection = [.. layers.Distinct()];
+        OnChanged();
+    }
+
+    public void SelectAll() => Select(Template.Layers.Where(l => l.Visible && !l.Locked).Select(l => l.Id));
+
+    /// <summary>What the pointer would grab at <paramref name="point"/>: a grip, the selection's body, or nothing.</summary>
+    public Grip GripAt(PointD point, double reach)
+    {
+        if (Frame is not { } frame)
+        {
+            return Grip.None;
+        }
+
+        if (frame.CanResize)
+        {
+            foreach (var (grip, at) in frame.Grips())
+            {
+                if (Distance(point, at) <= reach)
+                {
+                    return grip;
+                }
+            }
+        }
+
+        if (Inside(frame, point))
+        {
+            return Grip.Body;
+        }
+
+        // Just outside a corner turns the selection, as in Illustrator.
+        return frame.Corners.Any(c => Distance(point, c) <= reach * 4) ? Grip.Rotate : Grip.None;
+    }
+
+    public void Press(PointD point, DragKeys keys, double reach)
+    {
+        Cancel();
+        if (Tool != DesignTool.Select)
+        {
+            _drag = new Drag(DragKind.Draw, point, Template, Begin(EditLabels.AddLayer), Grip.None);
+            return;
+        }
+
+        var grip = GripAt(point, reach);
+        if (grip is Grip.None or Grip.Body)
+        {
+            var hit = LayerGeometry.HitTest(Template, point);
+            if (hit is { } id)
+            {
+                if (keys.HasFlag(DragKeys.Shift))
+                {
+                    Select(_selection.Contains(id) ? _selection.Where(s => s != id) : _selection.Append(id));
+                    return;
+                }
+
+                if (!_selection.Contains(id))
+                {
+                    Select([id]);
+                }
+
+                grip = Grip.Body;
+            }
+            else if (grip == Grip.None)
+            {
+                if (!keys.HasFlag(DragKeys.Shift))
+                {
+                    Select([]);
+                }
+
+                _drag = new Drag(DragKind.Marquee, point, Template, null, Grip.None) { Before = Selection };
+                return;
+            }
+        }
+
+        var (kind, label) = grip switch
+        {
+            Grip.Body => (DragKind.Move, EditLabels.MoveLayers),
+            Grip.Rotate => (DragKind.Rotate, EditLabels.RotateLayers),
+            _ => (DragKind.Resize, EditLabels.ResizeLayer),
+        };
+        _drag = new Drag(kind, point, Template, Begin(label), grip) { Before = Selection };
+    }
+
+    public void DragTo(PointD point, DragKeys keys, double reach)
+    {
+        if (_drag is not { } drag)
+        {
+            return;
+        }
+
+        switch (drag.Kind)
+        {
+            case DragKind.Marquee:
+                Marquee = RectD.Around([drag.From, point]);
+                Select(drag.Before.Concat(LayerGeometry.InArea(drag.Start, Marquee.Value)));
+                break;
+            case DragKind.Move:
+                MoveTo(drag, point, keys, reach);
+                break;
+            case DragKind.Resize:
+                ResizeTo(drag, point, keys);
+                break;
+            case DragKind.Rotate:
+                RotateTo(drag, point, keys);
+                break;
+            case DragKind.Draw:
+                DrawTo(drag, point, keys);
+                break;
+        }
+    }
+
+    public void Release()
+    {
+        if (_drag is not { } drag)
+        {
+            return;
+        }
+
+        _drag = null;
+        if (drag.Kind == DragKind.Draw && drag.NewLayer is null)
+        {
+            // A click without a drag: a shape of a standard size, starting at the click.
+            var size = Length.Millimetre(20).Points;
+            DrawTo(drag, new PointD(drag.From.X + size, drag.From.Y + size), DragKeys.None);
+        }
+
+        drag.Change?.Finish();
+        drag.Change?.Dispose();
+        if (drag.NewLayer is { } layer)
+        {
+            Tool = DesignTool.Select;
+            Select([layer]);
+        }
+
+        Marquee = null;
+        Guides = null;
+        OnChanged();
+    }
+
+    /// <summary>Abandons a drag in progress, putting everything back as it was.</summary>
+    public void Cancel()
+    {
+        if (_drag is not { } drag)
+        {
+            return;
+        }
+
+        _drag = null;
+        drag.Change?.Dispose();
+        Marquee = null;
+        Guides = null;
+        OnChanged();
+    }
+
+    /// <summary>Moves the selection by a step, as the arrow keys do.</summary>
+    public void Nudge(double dx, double dy) => Act(EditLabels.MoveLayers, t => TemplateEdits.Move(t, Selection, dx, dy));
+
+    public void DeleteSelection()
+    {
+        var selection = Selection;
+        if (selection.Count > 0)
+        {
+            _commands.DeleteLayers(TemplateId, selection);
+            Select([]);
+        }
+    }
+
+    public void Align(AlignTo edge)
+    {
+        var card = new RectD(0, 0, Template.Size.Width.Points, Template.Size.Height.Points);
+        Act(EditLabels.AlignLayers, t => TemplateEdits.Align(t, Selection, edge, card));
+    }
+
+    public void Distribute(bool horizontally) => Act(EditLabels.DistributeLayers, t => TemplateEdits.Distribute(t, Selection, horizontally));
+
+    /// <summary>Moves the selection up (positive) or down among its siblings.</summary>
+    public void Arrange(int steps) => Act(EditLabels.ArrangeLayers, t => TemplateEdits.Arrange(t, Selection, steps));
+
+    public void Group()
+    {
+        if (Selection.Count > 0)
+        {
+            Select([_commands.Group(TemplateId, Selection, _names.Group)]);
+        }
+    }
+
+    public void Ungroup()
+    {
+        var groups = Selection.Where(id => Template.FindLayer(id) is GroupLayer).ToList();
+        var freed = new List<LayerId>();
+        foreach (var id in groups)
+        {
+            freed.AddRange(((GroupLayer)Template.FindLayer(id)!).Layers.Select(l => l.Id));
+            _commands.Ungroup(TemplateId, id);
+        }
+
+        if (groups.Count > 0)
+        {
+            Select(Selection.Concat(freed));
+        }
+    }
+
+    private TemplateChange Begin(string label) => _commands.BeginChange(label, TemplateId);
+
+    private void Act(string label, Func<Template, Template> change)
+    {
+        if (Selection.Count > 0)
+        {
+            _commands.Apply(label, TemplateId, change);
+            OnChanged();
+        }
+    }
+
+    private void MoveTo(Drag drag, PointD point, DragKeys keys, double reach)
+    {
+        var (dx, dy) = (point.X - drag.From.X, point.Y - drag.From.Y);
+        if (keys.HasFlag(DragKeys.Shift))
+        {
+            (dx, dy) = Math.Abs(dx) >= Math.Abs(dy) ? (dx, 0.0) : (0.0, dy);
+        }
+
+        var moving = drag.Before;
+        var bounds = moving.Select(id => LayerGeometry.CardBounds(drag.Start, id)).Aggregate((a, b) => a.Union(b));
+        drag.Lines ??= SnapLines.For(drag.Start, moving);
+        var snap = Snap.Find(bounds with { X = bounds.X + dx, Y = bounds.Y + dy }, drag.Lines, reach);
+        if (keys.HasFlag(DragKeys.Shift))
+        {
+            snap = dx == 0 ? snap with { Dx = 0, LineX = null } : snap with { Dy = 0, LineY = null };
+        }
+
+        Guides = snap;
+        drag.Change!.Show(t => TemplateEdits.Move(t, moving, dx + snap.Dx, dy + snap.Dy));
+        OnChanged();
+    }
+
+    private void ResizeTo(Drag drag, PointD point, DragKeys keys)
+    {
+        var id = drag.Before[0];
+        var layer = drag.Start.FindLayer(id)!;
+        var box = LayerGeometry.LocalBounds(layer);
+        var fromCard = LayerGeometry.ToCard(drag.Start, id).Invert() ?? Affine.Identity;
+        var p = fromCard.Apply(point);
+        var (left, top, right, bottom) = (box.X, box.Y, box.Right, box.Bottom);
+        var g = drag.Grip;
+        if (g is Grip.Left or Grip.TopLeft or Grip.BottomLeft)
+        {
+            left = p.X;
+        }
+
+        if (g is Grip.Right or Grip.TopRight or Grip.BottomRight)
+        {
+            right = p.X;
+        }
+
+        if (g is Grip.Top or Grip.TopLeft or Grip.TopRight)
+        {
+            top = p.Y;
+        }
+
+        if (g is Grip.Bottom or Grip.BottomLeft or Grip.BottomRight)
+        {
+            bottom = p.Y;
+        }
+
+        if (keys.HasFlag(DragKeys.Alt))
+        {
+            // From the centre: the opposite side mirrors the dragged one.
+            var c = box.Centre;
+            if (left != box.X) { right = (2 * c.X) - left; }
+            if (right != box.Right) { left = (2 * c.X) - right; }
+            if (top != box.Y) { bottom = (2 * c.Y) - top; }
+            if (bottom != box.Bottom) { top = (2 * c.Y) - bottom; }
+        }
+
+        if (keys.HasFlag(DragKeys.Shift) && box.Width > 0 && box.Height > 0 && g is Grip.TopLeft or Grip.TopRight or Grip.BottomLeft or Grip.BottomRight)
+        {
+            // Keep the proportions, following whichever side moved further.
+            var scale = Math.Max((right - left) / box.Width, (bottom - top) / box.Height);
+            var (w, h) = (box.Width * scale, box.Height * scale);
+            if (g is Grip.TopLeft or Grip.BottomLeft) { left = right - w; } else { right = left + w; }
+            if (g is Grip.TopLeft or Grip.TopRight) { top = bottom - h; } else { bottom = top + h; }
+        }
+
+        drag.Change!.Show(t => TemplateEdits.Resize(t, id, RectD.FromCorners(left, top, right, bottom)));
+        OnChanged();
+    }
+
+    private void RotateTo(Drag drag, PointD point, DragKeys keys)
+    {
+        var pivot = drag.Pivot ??= FrameOf(drag.Start, drag.Before).Centre;
+        var angle = (Math.Atan2(point.Y - pivot.Y, point.X - pivot.X) - Math.Atan2(drag.From.Y - pivot.Y, drag.From.X - pivot.X)) * 180 / Math.PI;
+        if (keys.HasFlag(DragKeys.Shift))
+        {
+            angle = Math.Round(angle / 15) * 15;
+        }
+
+        drag.Change!.Show(t => TemplateEdits.Rotate(t, drag.Before, angle, pivot));
+        OnChanged();
+    }
+
+    private void DrawTo(Drag drag, PointD point, DragKeys keys)
+    {
+        var (dx, dy) = (point.X - drag.From.X, point.Y - drag.From.Y);
+        if (keys.HasFlag(DragKeys.Shift))
+        {
+            var side = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            (dx, dy) = (Math.CopySign(side, dx), Math.CopySign(side, dy));
+        }
+
+        var box = keys.HasFlag(DragKeys.Alt)
+            ? RectD.Around([new(drag.From.X - dx, drag.From.Y - dy), new(drag.From.X + dx, drag.From.Y + dy)])
+            : RectD.Around([drag.From, new(drag.From.X + dx, drag.From.Y + dy)]);
+        var layer = NewShape(box, drag.NewLayer ?? LayerId.New());
+        drag.NewLayer = layer.Id;
+        drag.Change!.Show(t => t.AddLayer(layer));
+        OnChanged();
+    }
+
+    private Layer NewShape(RectD box, LayerId id)
+    {
+        static Length Pt(double v) => Length.From(Math.Max(v, TemplateEdits.MinimumSize), LengthUnit.Point);
+        var at = Transform.At(Length.From(box.X, LengthUnit.Point), Length.From(box.Y, LengthUnit.Point));
+        return Tool switch
+        {
+            DesignTool.Ellipse => new EllipseLayer(id, _names.Ellipse, at, 1, true, false, NewShapes.Fill, NewShapes.Stroke, Pt(box.Width), Pt(box.Height)),
+            DesignTool.ArtFrame => new ArtFrameLayer(id, _names.ArtFrame, at, 1, true, false, Pt(box.Width), Pt(box.Height)),
+            _ => new RectangleLayer(id, _names.Rectangle, at, 1, true, false, NewShapes.Fill, NewShapes.Stroke, Pt(box.Width), Pt(box.Height), Length.Zero),
+        };
+    }
+
+    private static SelectionFrame FrameOf(Template template, IReadOnlyList<LayerId> layers) =>
+        layers.Count == 1
+            ? new SelectionFrame(LayerGeometry.Corners(template, layers[0]), true)
+            : new SelectionFrame(Corners(layers.Select(id => LayerGeometry.CardBounds(template, id)).Aggregate((a, b) => a.Union(b))), false);
+
+    private static PointD[] Corners(RectD r) => [new(r.X, r.Y), new(r.Right, r.Y), new(r.Right, r.Bottom), new(r.X, r.Bottom)];
+
+    private static double Distance(PointD a, PointD b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
+
+    // Inside the frame's quadrilateral: on the same side of all four edges.
+    private static bool Inside(SelectionFrame frame, PointD p)
+    {
+        var c = frame.Corners;
+        var sign = 0;
+        for (var i = 0; i < 4; i++)
+        {
+            var (a, b) = (c[i], c[(i + 1) % 4]);
+            var cross = ((b.X - a.X) * (p.Y - a.Y)) - ((b.Y - a.Y) * (p.X - a.X));
+            var s = Math.Sign(cross);
+            if (s != 0 && sign != 0 && s != sign)
+            {
+                return false;
+            }
+
+            sign = s != 0 ? s : sign;
+        }
+
+        return true;
+    }
+
+    private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+    private enum DragKind
+    {
+        Marquee,
+        Move,
+        Resize,
+        Rotate,
+        Draw,
+    }
+
+    private sealed class Drag(DragKind kind, PointD from, Template start, TemplateChange? change, Grip grip)
+    {
+        public DragKind Kind { get; } = kind;
+
+        public PointD From { get; } = from;
+
+        public Template Start { get; } = start;
+
+        public TemplateChange? Change { get; } = change;
+
+        public Grip Grip { get; } = grip;
+
+        public IReadOnlyList<LayerId> Before { get; init; } = [];
+
+        public SnapLines? Lines { get; set; }
+
+        public PointD? Pivot { get; set; }
+
+        public LayerId? NewLayer { get; set; }
+    }
+}
+
+/// <summary>How new shapes look (decision K: colours start in CMYK): white with a thin black outline, as in Illustrator.</summary>
+public static class NewShapes
+{
+    public static Paint Fill { get; } = new SolidPaint(new CmykColour(0, 0, 0, 0));
+
+    public static Stroke Stroke { get; } = new(new SolidPaint(new CmykColour(0, 0, 0, 100)), Length.Point(1));
+}
