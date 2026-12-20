@@ -1,6 +1,6 @@
 # 0025. Bindings: layer properties from card fields (project format 6); the variant rules editor; field uses
 
-- **Status:** Accepted
+- **Status:** Accepted; "Show when" and the From card data panel superseded by [ADR 0027](0027-designer-ui-point-release.md)
 - **Date:** 2026-12-20
 
 ## Context
