@@ -220,11 +220,24 @@ public static class CardEvaluator
     /// divider, so an empty flavour text leaves no gap. A paragraph of fixed words only always shows.
     /// </summary>
     private static ValueList<ParagraphOp> Paragraphs(TextLayer text, Context context) =>
-    [
-        .. text.Paragraphs
-            .Where(p => !p.Content.OfType<FieldText>().Any() || p.Content.OfType<FieldText>().Any(f => !IsEmpty(context.Card.Get(f.Field))))
-            .Select(p => new ParagraphOp(Text(p.Content, context), p.Style)),
-    ];
+        [.. ShownParagraphs(text, context.Card).Select(i => new ParagraphOp(Text(text.Paragraphs[i].Content, context), text.Paragraphs[i].Style))];
+
+    /// <summary>
+    /// Which of the frame's paragraphs show on <paramref name="card"/>, by their place in the frame: those with no field,
+    /// and those with a field that isn't empty (ADR 0029). The n-th paragraph drawn is the n-th of these.
+    /// </summary>
+    public static IReadOnlyList<int> ShownParagraphs(TextLayer text, Card card)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(card);
+        return
+        [
+            .. text.Paragraphs
+                .Select((p, i) => (p, i))
+                .Where(x => !x.p.Content.OfType<FieldText>().Any() || x.p.Content.OfType<FieldText>().Any(f => !IsEmpty(card.Get(f.Field))))
+                .Select(x => x.i),
+        ];
+    }
 
     private static bool IsEmpty(FieldValue? value) => value switch
     {

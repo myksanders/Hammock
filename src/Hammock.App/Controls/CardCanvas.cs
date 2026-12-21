@@ -180,7 +180,7 @@ public sealed class CardCanvas : Control
         _zoom = Math.Max(0.05, Math.Min((Bounds.Width - (2 * FitMargin)) / w, (Bounds.Height - (2 * FitMargin)) / h));
         _pan = new Vector((Bounds.Width - (d.Size.Width.Points * _zoom)) / 2, (Bounds.Height - (d.Size.Height.Points * _zoom)) / 2);
         _fitted = true;
-        InvalidateVisual();
+        ViewMoved();
     }
 
     /// <summary>Zooms by <paramref name="factor"/> keeping the card point under <paramref name="anchor"/> (screen) still.</summary>
@@ -190,7 +190,22 @@ public sealed class CardCanvas : Control
         var card = ToCard(at);
         _zoom = Math.Clamp(_zoom * factor, 0.05, 64);
         _pan = new Vector(at.X - (card.X * _zoom), at.Y - (card.Y * _zoom));
+        ViewMoved();
+    }
+
+    /// <summary>The card moved or was zoomed on screen: anything placed over it should follow.</summary>
+    public event EventHandler? ViewChanged;
+
+    /// <summary>
+    /// A double-click on the card with the selection tool (or with no design session, as in the card window), at this card
+    /// point: a request to edit the text there in place.
+    /// </summary>
+    public event EventHandler<PointD>? TextDoubleClicked;
+
+    private void ViewMoved()
+    {
         InvalidateVisual();
+        ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public PointD ToCard(Point screen) => new((screen.X - _pan.X) / _zoom, (screen.Y - _pan.Y) / _zoom);
@@ -526,6 +541,15 @@ public sealed class CardCanvas : Control
             return;
         }
 
+        if (point.Properties.IsLeftButtonPressed && e.ClickCount == 2 && TextDoubleClicked is { } edit
+            && (Session is null || Session.Tool == DesignTool.Select))
+        {
+            Session?.Cancel();
+            edit(this, ToCard(point.Position));
+            e.Handled = true;
+            return;
+        }
+
         if (point.Properties.IsLeftButtonPressed && Session is { } session)
         {
             session.Press(ToCard(point.Position), Keys(e.KeyModifiers), Reach);
@@ -542,7 +566,7 @@ public sealed class CardCanvas : Control
         {
             _pan += position - from;
             _panFrom = position;
-            InvalidateVisual();
+            ViewMoved();
             return;
         }
 
@@ -603,7 +627,7 @@ public sealed class CardCanvas : Control
         {
             var delta = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? new Vector(e.Delta.Y, e.Delta.X) : e.Delta;
             _pan += delta * 40;
-            InvalidateVisual();
+            ViewMoved();
         }
 
         e.Handled = true;

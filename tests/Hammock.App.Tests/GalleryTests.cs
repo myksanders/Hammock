@@ -99,6 +99,7 @@ public sealed class GalleryTests : IDisposable
         var row = Assert.Single(project.Problems.Rows);
         Assert.Equal(card, row.Card);
         Assert.Equal(Hammock.App.Resources.Strings.Problems_OneCard, project.Problems.Summary);
+        Assert.Equal("1", project.Problems.Count);
         Assert.Contains(frame.Name, row.Frames, StringComparison.Ordinal);
 
         // Choosing it shows the card, even past a filter that hid it.

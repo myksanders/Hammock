@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        xmlns:v="using:Hammock.App.Views"
+        x:Class="Hammock.App.Views.CardWindow"
+        x:DataType="vm:CardWindowViewModel"
+        Title="{Binding Label}"
+        Width="760" Height="900" MinWidth="420" MinHeight="480" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <!-- One card, large, from the gallery: double-click its text to edit it in place. -->
+  <DockPanel Margin="16">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="PreviousButton" Content="{x:Static res:Strings.CardWindow_Previous}" Command="{Binding PreviousCommand}" />
+        <Button x:Name="NextButton" Content="{x:Static res:Strings.CardWindow_Next}" Command="{Binding NextCommand}" />
+        <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" />
+      </StackPanel>
+      <TextBlock Classes="dim" VerticalAlignment="Center" TextWrapping="Wrap" Text="{x:Static res:Strings.CardWindow_Hint}" />
+    </DockPanel>
+    <Border BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
+      <Panel>
+        <c:CardCanvas x:Name="Canvas" Drawing="{Binding Drawing}" Sources="{Binding Sources}"
+                      Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
+                      AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
+                      ProblemBrush="{StaticResource Hammock.Problem}" CautionBrush="{StaticResource Hammock.Caution}"
+                      LabelBrush="{StaticResource Hammock.TextDim}" />
+        <TextBlock Classes="dim" Margin="16" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Text="{x:Static res:Strings.Gallery_NeedsTemplate}" IsVisible="{Binding CannotShow}" />
+        <Canvas x:Name="TextEditLayer" IsVisible="{Binding TextEditor, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <v:CardTextBox x:Name="TextEditBox" DataContext="{Binding TextEditor}" />
+        </Canvas>
+      </Panel>
+    </Border>
+  </DockPanel>
+</Window>

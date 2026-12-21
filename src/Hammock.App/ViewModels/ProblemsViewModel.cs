@@ -24,6 +24,10 @@ internal sealed partial class ProblemsViewModel(ProjectViewModel project) : Obse
     [ObservableProperty]
     private bool _hasProblems;
 
+    /// <summary>How many cards, for the mark in the card list's header; <see cref="Summary"/> says it in words.</summary>
+    [ObservableProperty]
+    private string _count = string.Empty;
+
     /// <summary>Lists the cards anew, in set order, then in each set's card order.</summary>
     public void Refresh()
     {
@@ -56,6 +60,7 @@ internal sealed partial class ProblemsViewModel(ProjectViewModel project) : Obse
         }
 
         HasProblems = rows.Count > 0;
+        Count = rows.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
         Summary = rows.Count == 1 ? Strings.Problems_OneCard : Wording.Format(Strings.Problems_Cards, rows.Count);
     }
 

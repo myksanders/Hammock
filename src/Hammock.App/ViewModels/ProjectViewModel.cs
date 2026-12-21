@@ -41,7 +41,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         WatchArtFolder();
         Grid = new CardGridViewModel(this);
         Detail = new CardDetailViewModel(this);
-        Gallery = new GalleryViewModel(this, ui);
+        Gallery = new GalleryViewModel(this, dialogs, ui);
         TextChecks = new TextChecks(this, ui);
         Problems = new ProblemsViewModel(this);
         TextChecks.Changed += OnTextChecked;

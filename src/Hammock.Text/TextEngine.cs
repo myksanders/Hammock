@@ -239,6 +239,7 @@ public sealed class TextEngine
         // Only whole lines that fit are drawn, top to bottom across the paragraphs; the rest is overset.
         var placed = new List<(PreparedParagraph Paragraph, TextLine Line, double Top)>();
         var dividers = new List<(ParagraphDivider Divider, double Middle)>();
+        var starts = new List<double>();
         var used = 0.0;
         var overset = false;
         for (var i = 0; i < set.Layouts.Count && !overset; i++)
@@ -254,6 +255,8 @@ public sealed class TextEngine
 
                 used += gap;
             }
+
+            starts.Add(used);
 
             foreach (var line in layout.TextLines)
             {
@@ -353,7 +356,12 @@ public sealed class TextEngine
             }
         }
 
-        return new LaidOutText([.. pieces], scale, overset, missing) { Symbols = [.. symbols], HasUnknownSymbols = unknown };
+        return new LaidOutText([.. pieces], scale, overset, missing)
+        {
+            Symbols = [.. symbols],
+            HasUnknownSymbols = unknown,
+            ParagraphTops = [.. starts.Select(s => Pt(offset + s))],
+        };
     }
 
     private static Length Pt(double points) => Length.From(points, LengthUnit.Point);

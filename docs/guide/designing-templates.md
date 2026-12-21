@@ -175,7 +175,28 @@ Draw a text frame with **T**, then fill in the **Text** panel:
   keeping the sizes in proportion, but not below this percentage of them (60% to start with).
 
 Warnings appear in the panel when words don't fit the frame on the card you're previewing, when a field name
-is misspelt, or when a brace is left open.
+is misspelt, or when a brace is left open. On the canvas, a frame whose words don't all fit gets a small red
+plus at its bottom-right corner, as in Illustrator.
+
+### Typing a card's words on the card
+
+With the selection tool, **double-click** a text frame on the canvas to change the words of the card you're
+previewing (the one chosen in **Preview with**). A box opens just under the frame and shows the words as your
+card data holds them, with the stars of **bold** and *italic* and the braces of `{Symbols}`. The card redraws as
+you type, so you see at once whether the words fit.
+
+![Typing the rules text on the card](images/edit-on-card.png)
+
+- **Enter** starts a new line in a multi-line field. In a one-line field, such as a name, it finishes.
+- **Ctrl+Enter**, or clicking anywhere else, finishes. The change is one step for **Undo**.
+- **Esc** cancels and leaves the card as it was.
+- When a frame shows several fields, the box opens on the field of the line you double-clicked. The list at
+  its top switches to another one.
+- Only text fields are typed on the card. A frame showing only numbers, choices or the template's own words
+  says so; change those in the card grid or the card panel.
+
+You can also do this from the Cards tab: see
+[Showing a card large](set-gallery-and-export.md#showing-a-card-large-and-editing-its-words).
 
 ### Several fields in one frame: paragraphs
 

@@ -165,6 +165,25 @@ public sealed class TextEngineTests
     }
 
     [AvaloniaFact]
+    public void Where_each_paragraph_starts_is_known_so_a_click_finds_its_paragraph()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var laid = engine.Layout(Paragraphs(200, 200, null, ("First", Style()), ("Second, which wraps onto more than one line here", Style()), ("Third", Style())));
+
+        Assert.Equal(3, laid.ParagraphTops.Count);
+        Assert.Equal(0, laid.ParagraphTops[0].Points, 3);
+        Assert.True(laid.ParagraphTops[1] < laid.ParagraphTops[2]);
+        Assert.Equal(0, laid.ParagraphAt(Pt(1)));
+        Assert.Equal(1, laid.ParagraphAt(laid.ParagraphTops[1] + Pt(1)));
+        Assert.Equal(2, laid.ParagraphAt(Pt(199)));
+
+        // A paragraph pushed out of a frame that's too short has no place.
+        Assert.Single(engine.Layout(Paragraphs(200, 14, null, ("First", Style()), ("Second", Style()))).ParagraphTops);
+    }
+
+    [AvaloniaFact]
     public void Text_that_does_not_fit_and_may_not_shrink_is_overset_and_only_whole_lines_are_drawn()
     {
         using var fonts = Library();

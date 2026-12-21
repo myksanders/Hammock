@@ -177,6 +177,27 @@ public sealed record LaidOutText(ValueList<InkedOutline> Pieces, double FittedSc
     /// <summary>Whether a <c>{Name}</c> that no symbol has is shown, flagged.</summary>
     public bool HasUnknownSymbols { get; init; }
 
+    /// <summary>
+    /// Where each paragraph that got a line starts, from the frame's top, in the frame's paragraph order: what a click in
+    /// the frame finds its paragraph by. Paragraphs pushed out by overset text have none.
+    /// </summary>
+    public ValueList<Length> ParagraphTops { get; init; }
+
+    /// <summary>The paragraph a point <paramref name="y"/> below the frame's top falls in: the last that starts above it.</summary>
+    public int ParagraphAt(Length y)
+    {
+        var index = 0;
+        for (var i = 1; i < ParagraphTops.Count; i++)
+        {
+            if (ParagraphTops[i] <= y)
+            {
+                index = i;
+            }
+        }
+
+        return index;
+    }
+
     /// <summary>Every outline, whatever its colour.</summary>
     public PathGeometry Glyphs => new([.. Pieces.SelectMany(p => p.Outline.Figures)]);
 }

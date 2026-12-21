@@ -38,3 +38,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0030](0030-symbols-in-text.md) | Symbols in card text (format 9) | Accepted |
 | [0031](0031-keywords-and-reminder-text.md) | Keywords and reminder text, character styles (format 10) | Accepted |
 | [0032](0032-text-rules.md) | Text rules: patterns that style words (format 10) | Accepted |
+| [0033](0033-editing-text-on-the-card-and-overset-checks.md) | Editing text on the card, and checking every card for text that doesn't fit | Accepted |

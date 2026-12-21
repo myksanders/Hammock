@@ -141,4 +141,15 @@ internal sealed class FakeDialogs : IDialogs
         Asked.Add(nameof(PickColourAsync));
         return Task.FromResult(Colour(picker));
     }
+
+    public Func<CardWindowViewModel, Task> Card { get; set; } = _ => Task.CompletedTask;
+
+    public async Task ShowCardAsync(CardWindowViewModel card)
+    {
+        Asked.Add(nameof(ShowCardAsync));
+        using (card)
+        {
+            await Card(card);
+        }
+    }
 }

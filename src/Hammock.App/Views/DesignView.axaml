@@ -3,6 +3,7 @@
              xmlns:res="using:Hammock.App.Resources"
              xmlns:vm="using:Hammock.App.ViewModels"
              xmlns:c="using:Hammock.App.Controls"
+             xmlns:v="using:Hammock.App.Views"
              xmlns:d="using:Hammock.Services.Design"
              xmlns:t="using:Hammock.Model.Templates"
              x:Class="Hammock.App.Views.DesignView"
@@ -270,6 +271,7 @@
             </Button>
           </StackPanel>
         </Border>
+        <Panel>
         <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" Sources="{Binding Sources}" Label="{Binding TemplateLabel}"
                       Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
                       AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
@@ -277,6 +279,11 @@
                       LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True"
                       ArtboardFilled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardFilled, FallbackValue=False}"
                       ArtboardBrush="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardBrush, FallbackValue={x:Null}}" />
+        <!-- The preview card's text, edited in place under the frame double-clicked. -->
+        <Canvas x:Name="TextEditLayer" ClipToBounds="True" IsVisible="{Binding TextEditor, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <v:CardTextBox x:Name="TextEditBox" DataContext="{Binding TextEditor}" />
+        </Canvas>
+        </Panel>
       </DockPanel>
     </c:HammockPanel>
 

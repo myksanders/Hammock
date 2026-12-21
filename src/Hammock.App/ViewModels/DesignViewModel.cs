@@ -328,6 +328,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             return;
         }
 
+        TextEditor?.Finish();
         if (Session is { } old)
         {
             old.Cancel();
@@ -349,6 +350,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     partial void OnPreviewCardChanged(PreviewCard? value)
     {
+        if (TextEditor is { } editor && editor.Card != value?.Id)
+        {
+            editor.Finish();
+        }
+
         RefreshDrawing();
         Text.Refresh();
     }
@@ -530,6 +536,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
+        card = TextEditor?.Preview(card) ?? card;
         var drawing = CardEvaluator.Evaluate(Current, template, card, v => Wording.Of(v));
 
         // Text and pictures first, so the canvas never draws the new card with the old card's.
@@ -550,6 +557,52 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     {
         RefreshDrawing();
         Symbols.PicturesChanged();
+    }
+
+    /// <summary>The preview card's text being edited in place on the canvas, or null.</summary>
+    [ObservableProperty]
+    private CardTextEditor? _textEditor;
+
+    /// <summary>
+    /// Starts editing the preview card's text under <paramref name="point"/> (card points), after a double-click. False
+    /// when there is nothing there to type in (the reason is shown) or no card to edit.
+    /// </summary>
+    public bool EditTextAt(PointD point)
+    {
+        TextEditor?.Finish();
+        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template
+            || PreviewCard is not { } preview || !Current.Cards.TryGetValue(preview.Id, out var card))
+        {
+            return false;
+        }
+
+        if (CardTextEditor.At(_project, template, card, Sources, point) is not { } editor)
+        {
+            return false;
+        }
+
+        editor.Changed += OnTextEdited;
+        editor.Ended += OnTextEditEnded;
+        TextEditor = editor;
+        RefreshDrawing();
+        return true;
+    }
+
+    private void OnTextEdited(object? sender, EventArgs e) => RefreshDrawing();
+
+    private void OnTextEditEnded(object? sender, EventArgs e)
+    {
+        if (sender is CardTextEditor editor)
+        {
+            editor.Changed -= OnTextEdited;
+            editor.Ended -= OnTextEditEnded;
+        }
+
+        if (ReferenceEquals(sender, TextEditor))
+        {
+            TextEditor = null;
+            RefreshDrawing();
+        }
     }
 
     public void Dispose()

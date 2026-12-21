@@ -48,7 +48,40 @@
     <!-- Cards -->
     <c:HammockPanel Grid.Column="2" Header="{Binding SelectedSet.Name, FallbackValue={x:Null}}" Padding="0">
       <c:HammockPanel.Tools>
-        <TextBlock Text="{Binding Grid.CountText}" Classes="dim" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="ProblemsButton" Classes="tool" Padding="6,2" IsVisible="{Binding Problems.HasProblems}"
+                  ToolTip.Tip="{Binding Problems.Summary}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" />
+              <TextBlock Text="{Binding Problems.Count}" Foreground="{StaticResource Hammock.Problem}" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="360" Spacing="8" DataContext="{Binding Problems}" x:DataType="vm:ProblemsViewModel">
+                  <TextBlock Classes="label" Text="{x:Static res:Strings.Problems_Title}" />
+                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Problems_Hint}" />
+                  <ListBox x:Name="ProblemList" ItemsSource="{Binding Rows}" MaxHeight="360">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ProblemRow">
+                        <Button Classes="tool" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4"
+                                Command="{Binding $parent[ListBox].((vm:ProblemsViewModel)DataContext).ShowCommand}" CommandParameter="{Binding}">
+                          <StackPanel Spacing="2">
+                            <DockPanel>
+                              <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Where}" Margin="8,0,0,0" />
+                              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <TextBlock Classes="dim" Text="{Binding Frames}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock Text="{Binding Grid.CountText}" Classes="dim" VerticalAlignment="Center" />
+        </StackPanel>
       </c:HammockPanel.Tools>
       <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="8,8,12,8">
@@ -78,36 +111,6 @@
               </StackPanel>
             </Button>
           </StackPanel>
-          <Button x:Name="ProblemsButton" DockPanel.Dock="Right" Classes="tool" Margin="8,0,0,0" IsVisible="{Binding Problems.HasProblems}">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" />
-              <TextBlock Text="{Binding Problems.Summary}" />
-            </StackPanel>
-            <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight">
-                <StackPanel Width="360" Spacing="8" DataContext="{Binding Problems}" x:DataType="vm:ProblemsViewModel">
-                  <TextBlock Classes="label" Text="{x:Static res:Strings.Problems_Title}" />
-                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Problems_Hint}" />
-                  <ListBox x:Name="ProblemList" ItemsSource="{Binding Rows}" MaxHeight="360">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:ProblemRow">
-                        <Button Classes="tool" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4"
-                                Command="{Binding $parent[ListBox].((vm:ProblemsViewModel)DataContext).ShowCommand}" CommandParameter="{Binding}">
-                          <StackPanel Spacing="2">
-                            <DockPanel>
-                              <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Where}" Margin="8,0,0,0" />
-                              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            </DockPanel>
-                            <TextBlock Classes="dim" Text="{Binding Frames}" TextTrimming="CharacterEllipsis" />
-                          </StackPanel>
-                        </Button>
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
-                </StackPanel>
-              </Flyout>
-            </Button.Flyout>
-          </Button>
           <TextBox x:Name="FilterBox" Text="{Binding Grid.Filter}" PlaceholderText="{x:Static res:Strings.Grid_Filter}"
                    HorizontalAlignment="Right" MinWidth="240" Margin="12,0,0,0">
             <TextBox.InnerLeftContent>
@@ -142,7 +145,8 @@
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:GalleryItem">
-              <StackPanel Spacing="4" Width="{Binding $parent[ListBox].((vm:GalleryViewModel)DataContext).Size}">
+              <StackPanel Spacing="4" Width="{Binding $parent[ListBox].((vm:GalleryViewModel)DataContext).Size}"
+                          ToolTip.Tip="{x:Static res:Strings.Gallery_OpenTip}">
                 <Panel>
                   <Border Background="{StaticResource Hammock.LineSoft}" CornerRadius="3" ClipToBounds="True" MinHeight="40">
                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
