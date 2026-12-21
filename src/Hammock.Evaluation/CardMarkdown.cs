@@ -22,7 +22,8 @@ namespace Hammock.Evaluation;
 /// paragraph, shown as an empty line until paragraph styles give it its own spacing.</item>
 /// <item>Block syntax (headings, lists, quotes, code blocks, rules, HTML) isn't read: "1. Draw" or "- Discard" at the
 /// start of a cell is card text, shown as typed.</item>
-/// <item>Code spans show their words without the backticks and without reading them, so <c>`*`</c> shows a star;
+/// <item>Code spans show their words without the backticks and without reading them, so <c>`*`</c> shows a star
+/// (and keywords aren't looked for in them, ADR 0031);
 /// links show their text; inline HTML shows as typed.</item>
 /// </list>
 /// Nothing typed is ever dropped: what isn't emphasis shows as text.
@@ -170,8 +171,12 @@ public static partial class CardMarkdown
                 case LineBreakInline:
                     Add("\n", emphasis);
                     break;
-                case CodeInline code:
-                    Add(code.Content, emphasis);
+                case CodeInline code when code.Content.Length > 0:
+                    // Its own run, so keywords are never looked for in it.
+                    Flush();
+                    _runs.Add(new TextRun(code.Content, emphasis) { Verbatim = true });
+                    break;
+                case CodeInline:
                     break;
                 case HtmlEntityInline entity:
                     Add(entity.Transcoded.ToString(), emphasis);

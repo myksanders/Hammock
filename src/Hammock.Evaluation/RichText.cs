@@ -31,6 +31,42 @@ public sealed record TextRun(string Text, Emphasis Emphasis)
     public InlineSymbol? Symbol { get; init; }
 
     public bool Unknown { get; init; }
+
+    /// <summary>
+    /// How the words differ from their paragraph: a keyword's look, or the reminder text's (ADR 0031), its colours already
+    /// resolved. Null for the paragraph's own look.
+    /// </summary>
+    public CharacterStyle? Style { get; init; }
+
+    /// <summary>Words from a Markdown code span: shown as typed, and never searched for keywords (ADR 0031).</summary>
+    public bool Verbatim { get; init; }
+
+    /// <summary>Whether it is words (not a symbol, nor a flagged <c>{Name}</c>), which may join the words beside them.</summary>
+    public bool IsWords => Symbol is null && !Unknown;
+
+    /// <summary>
+    /// Adds <paramref name="run"/> to <paramref name="runs"/>, joined to the last run when both are words that look alike,
+    /// so text built in pieces compares equal to text built at once. Empty words add nothing.
+    /// </summary>
+    public static void Append(List<TextRun> runs, TextRun run)
+    {
+        ArgumentNullException.ThrowIfNull(runs);
+        ArgumentNullException.ThrowIfNull(run);
+        if (run.Text.Length == 0)
+        {
+            return;
+        }
+
+        if (runs.Count > 0 && runs[^1] is var last && last.IsWords && run.IsWords
+            && last.Emphasis == run.Emphasis && last.Verbatim == run.Verbatim && Equals(last.Style, run.Style))
+        {
+            runs[^1] = last with { Text = last.Text + run.Text };
+        }
+        else
+        {
+            runs.Add(run);
+        }
+    }
 }
 
 /// <summary>

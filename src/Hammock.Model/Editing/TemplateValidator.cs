@@ -11,6 +11,8 @@ internal static class TemplateValidator
         CheckSwatches(project, problems);
         CheckParagraphStyles(project, problems);
         CheckSymbols(project, problems);
+        CheckKeywords(project, problems);
+        CheckTextRules(project, problems);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, template) in project.Templates)
         {
@@ -48,6 +50,98 @@ internal static class TemplateValidator
             {
                 CheckCondition(project.Schema, rule.When, $"A template rule of set \"{set.Name}\"", problems);
             }
+        }
+    }
+
+    private static void CheckKeywords(Project project, List<string> problems)
+    {
+        var ids = new HashSet<KeywordId>();
+        var words = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var keyword in project.Keywords)
+        {
+            if (!ids.Add(keyword.Id))
+            {
+                problems.Add($"Keyword ID {keyword.Id} is used twice.");
+            }
+
+            foreach (var word in keyword.Words)
+            {
+                if (!Keyword.IsValidWord(word))
+                {
+                    problems.Add($"Keyword {keyword.Id}: \"{word}\" needs to be words on one line, without braces or spaces around them.");
+                }
+                else if (!words.Add(word))
+                {
+                    problems.Add($"Two keywords are written \"{word}\".");
+                }
+            }
+
+            if (!Enum.IsDefined(keyword.ShowReminder))
+            {
+                problems.Add($"Keyword \"{keyword.Name}\": it has an unknown choice of when to show its reminder.");
+            }
+
+            CheckCharacterStyle(project, keyword.Style, $"Keyword \"{keyword.Name}\"", problems);
+        }
+
+        CheckCharacterStyle(project, project.ReminderStyle, "The reminder style", problems);
+    }
+
+    // A pattern that can't be read is allowed: the panel explains it, and it styles nothing until it is fixed.
+    private static void CheckTextRules(Project project, List<string> problems)
+    {
+        var ids = new HashSet<TextRuleId>();
+        foreach (var rule in project.TextRules)
+        {
+            var where = $"Text rule \"{rule.Name}\"";
+            if (!ids.Add(rule.Id))
+            {
+                problems.Add($"Text rule ID {rule.Id} is used twice.");
+            }
+
+            if (string.IsNullOrWhiteSpace(rule.Name) || rule.Name != rule.Name.Trim())
+            {
+                problems.Add($"Text rule {rule.Id} needs a name without spaces around it.");
+            }
+
+            if (rule.Pattern is null)
+            {
+                problems.Add($"{where} has no pattern.");
+            }
+
+            foreach (var template in rule.Templates ?? [])
+            {
+                if (!project.Templates.ContainsKey(template))
+                {
+                    problems.Add($"{where} applies on template {template}, which doesn't exist.");
+                }
+            }
+
+            CheckCharacterStyle(project, rule.Style, where, problems);
+        }
+    }
+
+    private static void CheckCharacterStyle(Project project, CharacterStyle? style, string where, List<string> problems)
+    {
+        if (style is null)
+        {
+            problems.Add($"{where} is missing.");
+            return;
+        }
+
+        if (style.Weight is { } weight && weight is < 1 or > 1000)
+        {
+            problems.Add($"{where}: its weight must be from 1 to 1000.");
+        }
+
+        if (style.FontFamily is { } family && string.IsNullOrWhiteSpace(family))
+        {
+            problems.Add($"{where}: its font needs a name.");
+        }
+
+        if (style.Colour is SwatchColour swatch && project.FindSwatch(swatch.Swatch) is null)
+        {
+            problems.Add($"{where} uses swatch {swatch.Swatch}, which doesn't exist.");
         }
     }
 

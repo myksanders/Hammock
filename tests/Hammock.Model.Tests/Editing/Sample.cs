@@ -80,9 +80,21 @@ internal sealed class Sample
             text.Append(CultureInfo.InvariantCulture, $"Y {y} {y.Placement} {y.Scale} {y.Tint}\n");
         }
 
+        foreach (var k in project.Keywords)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"K {k} [{string.Join('|', k.Spellings)}] {k.Reminder} {k.ShowReminder}\n");
+        }
+
+        text.Append(CultureInfo.InvariantCulture, $"R {project.ReminderStyle}\n");
+        foreach (var r in project.TextRules)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"X {r} {r.IgnoreCase} {r.Enabled} [{string.Join('|', r.Templates ?? [])}] {r.Templates is null}\n");
+        }
+
+
         foreach (var t in project.Templates.Values)
         {
-            text.Append(CultureInfo.InvariantCulture, $"T {t}\n");
+            text.Append(CultureInfo.InvariantCulture, $"T {t} {t.Reminders}\n");
         }
 
         foreach (var c in project.Cards.Values)

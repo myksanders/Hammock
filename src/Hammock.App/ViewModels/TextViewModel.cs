@@ -153,6 +153,10 @@ internal sealed partial class TextViewModel : ObservableObject
     [ObservableProperty]
     private bool _divider;
 
+    /// <summary>Whether the paragraph is rules text: keywords and text rules style it (ADR 0031, 0032).</summary>
+    [ObservableProperty]
+    private bool _rulesText;
+
     /// <summary>How thick the line above is, in points.</summary>
     [ObservableProperty]
     private string _dividerThickness = "";
@@ -223,6 +227,7 @@ internal sealed partial class TextViewModel : ObservableObject
             SpaceBefore = Points(style.SpaceBefore);
             SpaceAfter = Points(style.SpaceAfter);
             Divider = style.Divider is not null;
+            RulesText = style.RulesText;
             DividerThickness = Points(style.Divider?.Thickness ?? DefaultDivider);
             DividerInset = Points(style.Divider?.Inset ?? Length.Zero);
             DividerColour = ColourText.Format(style.Divider?.Colour ?? style.Colour, Current, Culture);
@@ -517,8 +522,9 @@ internal sealed partial class TextViewModel : ObservableObject
 
     // --- Words ---
 
-    // In the frame's own words, {Name} is a symbol when no field has the name (ADR 0030).
-    private bool IsSymbol(string name) => Current.FindSymbol(name) is not null;
+    // In the frame's own words, {Name} is a symbol when no field has the name (ADR 0030), or a keyword when no symbol has
+    // it either (ADR 0031): both keep their braces in the frame's words.
+    private bool IsSymbol(string name) => Current.FindSymbol(name) is not null || Current.FindKeyword(name) is not null;
 
     public void CommitWords()
     {
@@ -676,6 +682,8 @@ internal sealed partial class TextViewModel : ObservableObject
             Refresh();
         }
     }
+
+    partial void OnRulesTextChanged(bool value) => Change(EditLabels.ParagraphRulesText, s => s with { RulesText = value });
 
     partial void OnDividerChanged(bool value) =>
         Change(EditLabels.ParagraphDivider, s => s with { Divider = value ? s.Divider ?? new ParagraphDivider(s.Colour, DefaultDivider) : null });

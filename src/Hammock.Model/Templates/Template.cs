@@ -21,6 +21,12 @@ public sealed record Template(
     ValueList<Binding> Bindings = default,
     ValueList<ShowCondition> ShowConditions = default)
 {
+    /// <summary>
+    /// Whether keywords on cards drawn with this template are followed by their reminder text (decision O, ADR 0031). A
+    /// template for players who know the game can turn reminders off; keywords are still styled.
+    /// </summary>
+    public bool Reminders { get; init; } = true;
+
     /// <summary>3 mm, the usual bleed print shops ask for.</summary>
     public static Length StandardBleed { get; } = Length.Millimetre(3);
 

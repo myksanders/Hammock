@@ -7,11 +7,13 @@ namespace Hammock.Persistence;
 /// The project format on disk (ADR 0012). A project is a folder:
 /// <code>
 /// project.json        format version, name, sets in order, swatches in order (format 3), art folder and pattern (format 5),
-///                     paragraph styles (format 8), symbols (format 9)
+///                     paragraph styles (format 8), symbols (format 9), keywords, the reminder style and text rules
+///                     (format 10)
 /// schema.json         fields in order
 /// cards/&lt;id&gt;.json     one file per card, with its own art link and placement (format 5)
 /// templates/&lt;id&gt;.json one file per template (format 2; text faces with weight and italic, format 4; bindings, format 6;
-///                     show conditions and folders, format 7; paragraphs, format 8)
+///                     show conditions and folders, format 7; paragraphs, format 8;
+///                     reminders off and paragraphs of rules text, format 10)
 /// .hammock/           working files (save journal, backups, card art shrunk for the screen); never part of a snapshot
 /// </code>
 /// Files are UTF-8 JSON, two-space indented, "\n" line endings, keys in a fixed order: saving the same project
@@ -20,7 +22,7 @@ namespace Hammock.Persistence;
 public static class ProjectFormat
 {
     /// <summary>The format this version of Hammock writes.</summary>
-    public const int CurrentVersion = 9;
+    public const int CurrentVersion = 10;
 
     public const string ProjectFile = "project.json";
     public const string SchemaFile = "schema.json";
@@ -79,7 +81,7 @@ public static class ProjectFormat
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings(), new AddShowConditions(), new AddParagraphs(), new AddSymbols()];
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings(), new AddShowConditions(), new AddParagraphs(), new AddSymbols(), new AddKeywords()];
 
     /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
     public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];

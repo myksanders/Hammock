@@ -16,6 +16,53 @@ public sealed class ValidatorTests
 
     [Theory]
     [InlineData("")]
+    [InlineData(" Padded")]
+    [InlineData("{Braced}")]
+    [InlineData("Two\nlines")]
+    public void A_keyword_must_be_written_as_words_on_one_line_without_braces(string word)
+    {
+        var keyword = Model.Templates.Keyword.Create("Flying");
+
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { Keywords = [keyword with { Name = word }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { Keywords = [keyword with { Spellings = [word] }] }));
+    }
+
+    [Fact]
+    public void Two_keywords_cannot_be_written_the_same_even_in_different_case()
+    {
+        var flying = Model.Templates.Keyword.Create("Flying") with { Spellings = ["flies"] };
+
+        Assert.Empty(ProjectValidator.Validate(Valid with { Keywords = [flying, Model.Templates.Keyword.Create("Reach")] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { Keywords = [flying, Model.Templates.Keyword.Create("FLIES")] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { Keywords = [flying with { Spellings = ["FLYING"] }] }));
+    }
+
+    [Fact]
+    public void Keyword_and_reminder_styles_must_use_swatches_that_exist_and_sensible_weights()
+    {
+        var missing = new Model.Templates.SwatchColour(SwatchId.New());
+
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { Keywords = [Model.Templates.Keyword.Create("Flying") with { Style = new(Colour: missing) }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { ReminderStyle = new(Colour: missing) }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { ReminderStyle = new(Weight: 0) }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { ReminderStyle = new(FontFamily: " ") }));
+    }
+
+    [Fact]
+    public void A_text_rule_needs_a_name_templates_that_exist_and_a_sound_style_but_may_have_a_broken_pattern()
+    {
+        var rule = Model.Templates.TextRule.Create("Brackets", "(unclosed", Model.Templates.CharacterStyle.ItalicText);
+
+        Assert.Empty(ProjectValidator.Validate(Valid with { TextRules = [rule] }));
+        Assert.Empty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Templates = [] }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Name = " " }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Templates = [TemplateId.New()] }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Style = new(Weight: 1001) }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule, rule] }));
+    }
+
+    [Theory]
+    [InlineData("")]
     [InlineData("   ")]
     [InlineData(" Padded")]
     public void Names_must_be_present_and_trimmed(string name)

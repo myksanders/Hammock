@@ -2643,4 +2643,332 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>There's no field or symbol called "{0}". Use a field's or symbol's name in braces, or double the braces to type one.</value>
     <comment>Text panel: the frame's words name something in braces that is neither a field nor a symbol.</comment>
   </data>
+  <data name="Sum_KeywordsChanged" xml:space="preserve">
+    <value>changed the keywords</value>
+    <comment>Snapshot summary part: the keyword glossary or the look of reminder text changed.</comment>
+  </data>
+  <data name="Edit_AddKeyword" xml:space="preserve">
+    <value>Add keyword</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_RenameKeyword" xml:space="preserve">
+    <value>Rename keyword</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_KeywordSpellings" xml:space="preserve">
+    <value>Keyword spellings</value>
+    <comment>Undo label: the other ways a keyword is written changed.</comment>
+  </data>
+  <data name="Edit_KeywordStyle" xml:space="preserve">
+    <value>Keyword look</value>
+    <comment>Undo label: how a keyword looks in card text (bold, italic, colour, font).</comment>
+  </data>
+  <data name="Edit_KeywordReminder" xml:space="preserve">
+    <value>Reminder text</value>
+    <comment>Undo label: a keyword's reminder text changed.</comment>
+  </data>
+  <data name="Edit_KeywordShowReminder" xml:space="preserve">
+    <value>When to remind</value>
+    <comment>Undo label: when a keyword's reminder text shows (never, first use, every use).</comment>
+  </data>
+  <data name="Edit_DeleteKeyword" xml:space="preserve">
+    <value>Delete keyword</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_MoveKeyword" xml:space="preserve">
+    <value>Reorder keywords</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_ReminderStyle" xml:space="preserve">
+    <value>Reminder look</value>
+    <comment>Undo label: how all reminder text looks.</comment>
+  </data>
+  <data name="Edit_TemplateReminders" xml:space="preserve">
+    <value>Reminder text on template</value>
+    <comment>Undo label: whether this template's cards show reminder text after keywords.</comment>
+  </data>
+  <data name="Keywords_Title" xml:space="preserve">
+    <value>Keywords</value>
+    <comment>Header of the Keywords panel in the Design view: the project's keyword glossary.</comment>
+  </data>
+  <data name="Keywords_Add" xml:space="preserve">
+    <value>Add a keyword</value>
+    <comment>Tooltip of the + button in the Keywords panel.</comment>
+  </data>
+  <data name="Keywords_Empty" xml:space="preserve">
+    <value>No keywords yet. Add one with +, then tick Rules text for a paragraph in the Text panel: the keyword is styled wherever that paragraph's text uses it.</value>
+    <comment>Shown in the Keywords panel when the glossary is empty.</comment>
+  </data>
+  <data name="Keywords_TemplateReminders" xml:space="preserve">
+    <value>Reminder text on this template</value>
+    <comment>Checkbox in the Keywords panel: whether cards drawn with the open template show reminder text after their keywords.</comment>
+  </data>
+  <data name="Keywords_TemplateRemindersHint" xml:space="preserve">
+    <value>Untick for a template for players who know the game: keywords are still styled, without their reminders.</value>
+    <comment>Tooltip of the template reminder checkbox.</comment>
+  </data>
+  <data name="Keywords_Rename" xml:space="preserve">
+    <value>Rename…</value>
+    <comment>Right-click menu item on a keyword.</comment>
+  </data>
+  <data name="Keywords_Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Right-click menu item on a keyword.</comment>
+  </data>
+  <data name="Keywords_Also" xml:space="preserve">
+    <value>Also written</value>
+    <comment>Label of the box for a keyword's other spellings, e.g. "flies, flew".</comment>
+  </data>
+  <data name="Keywords_AlsoHint" xml:space="preserve">
+    <value>e.g. flies, flew</value>
+    <comment>Placeholder of the other spellings box: spellings separated by commas.</comment>
+  </data>
+  <data name="Keywords_Look" xml:space="preserve">
+    <value>Look</value>
+    <comment>Label of the list choosing how a keyword (or reminder text) looks: bold, italic…</comment>
+  </data>
+  <data name="Keywords_Font" xml:space="preserve">
+    <value>Font</value>
+    <comment>Label of the list choosing a keyword's font family.</comment>
+  </data>
+  <data name="Keywords_FontParagraph" xml:space="preserve">
+    <value>The paragraph's font</value>
+    <comment>First choice in a keyword's Font list: keep the font of the text around it.</comment>
+  </data>
+  <data name="Keywords_Colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Label of a keyword's (or reminder text's) colour box.</comment>
+  </data>
+  <data name="Keywords_ColourHint" xml:space="preserve">
+    <value>The paragraph's</value>
+    <comment>Placeholder of a keyword's colour box: left empty, the keyword keeps the text's colour. A hex colour or swatch name can be typed.</comment>
+  </data>
+  <data name="Keywords_Reminder" xml:space="preserve">
+    <value>Reminder</value>
+    <comment>Label of the box for a keyword's reminder text.</comment>
+  </data>
+  <data name="Keywords_ReminderHint" xml:space="preserve">
+    <value>What it means, without brackets</value>
+    <comment>Placeholder of the reminder text box. Hammock adds the brackets.</comment>
+  </data>
+  <data name="Keywords_Remind" xml:space="preserve">
+    <value>Show it</value>
+    <comment>Label of the list choosing when a keyword's reminder text shows.</comment>
+  </data>
+  <data name="Keywords_RemindNever" xml:space="preserve">
+    <value>Never</value>
+    <comment>When a keyword's reminder text shows: never.</comment>
+  </data>
+  <data name="Keywords_RemindFirst" xml:space="preserve">
+    <value>After first use</value>
+    <comment>When a keyword's reminder text shows: only after the first time the keyword is used on a card. Keep it short: it fits a narrow list.</comment>
+  </data>
+  <data name="Keywords_RemindEvery" xml:space="preserve">
+    <value>After every use</value>
+    <comment>When a keyword's reminder text shows: each time the keyword is used.</comment>
+  </data>
+  <data name="Keywords_LookParagraph" xml:space="preserve">
+    <value>As the paragraph</value>
+    <comment>A look choice: change nothing about the paragraph's look.</comment>
+  </data>
+  <data name="Keywords_LookBold" xml:space="preserve">
+    <value>Bold</value>
+    <comment>A look choice.</comment>
+  </data>
+  <data name="Keywords_LookBlack" xml:space="preserve">
+    <value>Black (extra bold)</value>
+    <comment>A look choice: the heaviest weight of the font.</comment>
+  </data>
+  <data name="Keywords_LookItalic" xml:space="preserve">
+    <value>Italic</value>
+    <comment>A look choice.</comment>
+  </data>
+  <data name="Keywords_LookBoldItalic" xml:space="preserve">
+    <value>Bold italic</value>
+    <comment>A look choice.</comment>
+  </data>
+  <data name="Keywords_LookUpright" xml:space="preserve">
+    <value>Regular upright</value>
+    <comment>A look choice: regular weight, not italic, even in a bold or italic paragraph.</comment>
+  </data>
+  <data name="Keywords_ReminderLookTitle" xml:space="preserve">
+    <value>Reminder text, for every keyword</value>
+    <comment>Heading above the look and colour of reminder text, which apply to all keywords.</comment>
+  </data>
+  <data name="Keywords_NewTitle" xml:space="preserve">
+    <value>New keyword</value>
+    <comment>Title of the dialog naming a new keyword.</comment>
+  </data>
+  <data name="Keywords_RenameTitle" xml:space="preserve">
+    <value>Rename keyword</value>
+    <comment>Title of the dialog renaming a keyword.</comment>
+  </data>
+  <data name="Keywords_Name" xml:space="preserve">
+    <value>Keyword</value>
+    <comment>Label of the name box in the new and rename keyword dialogs.</comment>
+  </data>
+  <data name="Keywords_BadName" xml:space="preserve">
+    <value>A keyword is one line of words, without braces and without spaces at either end.</value>
+    <comment>Shown when a keyword's name can't be used.</comment>
+  </data>
+  <data name="Keywords_Taken" xml:space="preserve">
+    <value>Another keyword is already written this way.</value>
+    <comment>Shown when a keyword's name or spelling is another keyword's, whatever the capitals.</comment>
+  </data>
+  <data name="Keywords_SpellingsLeftOut" xml:space="preserve">
+    <value>Left out: {0}. Each spelling must be different from this keyword's name and from every other keyword's words.</value>
+    <comment>Shown after setting a keyword's spellings when some couldn't be used. {0} lists them.</comment>
+  </data>
+  <data name="Edit_ParagraphRulesText" xml:space="preserve">
+    <value>Rules text</value>
+    <comment>Undo label: whether a paragraph is rules text, styled by keywords and text rules.</comment>
+  </data>
+  <data name="Text_RulesText" xml:space="preserve">
+    <value>Rules text</value>
+    <comment>Checkbox in the Text panel: this paragraph is rules text, so keywords and text rules style it.</comment>
+  </data>
+  <data name="Text_RulesTextHint" xml:space="preserve">
+    <value>Style this paragraph with the Keywords panel's keywords (and their reminders) and the Text rules panel's rules. Leave it off for names and titles.</value>
+    <comment>Tooltip of the Rules text checkbox in the Text panel.</comment>
+  </data>
+  <data name="Sum_TextRulesChanged" xml:space="preserve">
+    <value>changed the text rules</value>
+    <comment>Snapshot summary part: the text rules (patterns that style matching words) changed.</comment>
+  </data>
+  <data name="Edit_AddTextRule" xml:space="preserve">
+    <value>Add text rule</value>
+    <comment>Undo label: a text rule was added to the Text rules panel.</comment>
+  </data>
+  <data name="Edit_RenameTextRule" xml:space="preserve">
+    <value>Rename text rule</value>
+    <comment>Undo label: a text rule was renamed.</comment>
+  </data>
+  <data name="Edit_TextRulePattern" xml:space="preserve">
+    <value>Change text rule pattern</value>
+    <comment>Undo label: the pattern a text rule looks for was changed.</comment>
+  </data>
+  <data name="Edit_TextRuleIgnoreCase" xml:space="preserve">
+    <value>Change text rule capitals</value>
+    <comment>Undo label: whether a text rule ignores capitals was changed.</comment>
+  </data>
+  <data name="Edit_TextRuleEnabled" xml:space="preserve">
+    <value>Switch text rule on or off</value>
+    <comment>Undo label: a text rule was switched on or off.</comment>
+  </data>
+  <data name="Edit_TextRuleStyle" xml:space="preserve">
+    <value>Change text rule look</value>
+    <comment>Undo label: the look (font, weight, italic, colour) a text rule gives was changed.</comment>
+  </data>
+  <data name="Edit_TextRuleTemplates" xml:space="preserve">
+    <value>Change text rule templates</value>
+    <comment>Undo label: which templates a text rule applies on was changed.</comment>
+  </data>
+  <data name="Edit_DeleteTextRule" xml:space="preserve">
+    <value>Delete text rule</value>
+    <comment>Undo label: a text rule was deleted.</comment>
+  </data>
+  <data name="Edit_MoveTextRule" xml:space="preserve">
+    <value>Move text rule</value>
+    <comment>Undo label: a text rule was moved up or down the list.</comment>
+  </data>
+  <data name="TextRules_Title" xml:space="preserve">
+    <value>Text rules</value>
+    <comment>Header of the Text rules panel in the Design view: patterns that style the words they find, like InDesign's GREP styles.</comment>
+  </data>
+  <data name="TextRules_Add" xml:space="preserve">
+    <value>Add a text rule</value>
+    <comment>Tooltip of the + button of the Text rules panel, which opens a menu of ready-made rules.</comment>
+  </data>
+  <data name="TextRules_Empty" xml:space="preserve">
+    <value>No text rules yet. Add one with +: it styles every match of its pattern in paragraphs with Rules text ticked in the Text panel, such as numbers in bold or text in brackets in italic.</value>
+    <comment>Shown in the Text rules panel when there are none.</comment>
+  </data>
+  <data name="TextRules_PresetBlank" xml:space="preserve">
+    <value>Your own pattern</value>
+    <comment>Add-menu item of the Text rules panel: a rule with an empty pattern to type. Also the new rule's name.</comment>
+  </data>
+  <data name="TextRules_PresetBrackets" xml:space="preserve">
+    <value>Text in brackets in italic</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: text in round brackets, italic.</comment>
+  </data>
+  <data name="TextRules_PresetPlusMinus" xml:space="preserve">
+    <value>+N and −N in bold</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: a plus or minus sign before a number, bold.</comment>
+  </data>
+  <data name="TextRules_PresetNumbers" xml:space="preserve">
+    <value>Numbers in bold</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: every number, bold.</comment>
+  </data>
+  <data name="TextRules_PresetCapitals" xml:space="preserve">
+    <value>Words in capitals in bold</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: words of two or more capital letters, bold.</comment>
+  </data>
+  <data name="TextRules_Rename" xml:space="preserve">
+    <value>Rename…</value>
+    <comment>Right-click menu item of a text rule.</comment>
+  </data>
+  <data name="TextRules_Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Right-click menu item of a text rule.</comment>
+  </data>
+  <data name="TextRules_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+    <comment>Right-click menu item of a text rule: earlier in the list, so later rules are laid over it.</comment>
+  </data>
+  <data name="TextRules_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+    <comment>Right-click menu item of a text rule: later in the list, laid over the rules before it.</comment>
+  </data>
+  <data name="TextRules_RenameTitle" xml:space="preserve">
+    <value>Rename text rule</value>
+    <comment>Title of the dialog that renames a text rule.</comment>
+  </data>
+  <data name="TextRules_Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label of the name box when renaming a text rule.</comment>
+  </data>
+  <data name="TextRules_Enabled" xml:space="preserve">
+    <value>On</value>
+    <comment>Tooltip of the box before each text rule in the list: whether it applies.</comment>
+  </data>
+  <data name="TextRules_Pattern" xml:space="preserve">
+    <value>Pattern</value>
+    <comment>Label of the box holding the text rule's pattern (a regular expression).</comment>
+  </data>
+  <data name="TextRules_PatternHint" xml:space="preserve">
+    <value>e.g. \d+ for numbers</value>
+    <comment>Placeholder of the empty pattern box of the Text rules panel.</comment>
+  </data>
+  <data name="TextRules_PatternTip" xml:space="preserve">
+    <value>A regular expression, like InDesign's GREP: \d+ finds numbers, \([^)]*\) text in brackets, \b(Tap|Untap)\b either word. Press Enter or leave the box to apply it.</value>
+    <comment>Tooltip of the pattern box of the Text rules panel.</comment>
+  </data>
+  <data name="TextRules_IgnoreCase" xml:space="preserve">
+    <value>Ignore capitals</value>
+    <comment>Checkbox of the Text rules panel: the pattern matches whatever the capitals.</comment>
+  </data>
+  <data name="TextRules_AllTemplates" xml:space="preserve">
+    <value>On every template</value>
+    <comment>Checkbox of the Text rules panel: the rule applies on cards of every template, new ones too. Unticked, the templates to use are ticked below.</comment>
+  </data>
+  <data name="TextRules_ProblemEmpty" xml:space="preserve">
+    <value>Type a pattern: until then this rule styles nothing.</value>
+    <comment>Shown under the pattern box of the Text rules panel when the pattern is empty.</comment>
+  </data>
+  <data name="TextRules_ProblemUnreadable" xml:space="preserve">
+    <value>Hammock can't read this pattern, so the rule styles nothing. Check its brackets and backslashes.</value>
+    <comment>Shown under the pattern box when the regular expression can't be read.</comment>
+  </data>
+  <data name="TextRules_ProblemUnreadableAt" xml:space="preserve">
+    <value>Hammock can't read this pattern from character {0} on, so the rule styles nothing. Check its brackets and backslashes.</value>
+    <comment>Shown under the pattern box when the regular expression can't be read. {0}: the position (counted from 1) where the trouble starts.</comment>
+  </data>
+  <data name="TextRules_ProblemMatchesNothing" xml:space="preserve">
+    <value>This pattern also matches no text at all, so it can't mark words: use + rather than *, for example \d+ rather than \d*.</value>
+    <comment>Shown under the pattern box when the regular expression matches the empty text.</comment>
+  </data>
+  <data name="TextRules_ProblemTooSlow" xml:space="preserve">
+    <value>This pattern takes too long to try, so the rule styles nothing. Make it simpler.</value>
+    <comment>Shown under the pattern box when the regular expression times out.</comment>
+  </data>
 </root>

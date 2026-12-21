@@ -26,6 +26,15 @@ public sealed record Project(
     /// <summary>The symbols card text can show by name, written <c>{Name}</c> (decision M, ADR 0030).</summary>
     public ImmutableList<Symbol> Symbols { get; init; } = [];
 
+    /// <summary>The keyword glossary: words card text styles by itself, with their reminder text (decision O, ADR 0031).</summary>
+    public ImmutableList<Keyword> Keywords { get; init; } = [];
+
+    /// <summary>How reminder text looks, for every keyword: italic to start with.</summary>
+    public CharacterStyle ReminderStyle { get; init; } = CharacterStyle.ItalicText;
+
+    /// <summary>Pattern rules that style rules text, in the order they apply (ADR 0032).</summary>
+    public ImmutableList<TextRule> TextRules { get; init; } = [];
+
     /// <summary>Where the cards' own art is found: the art folder and the file name pattern (decision E).</summary>
     public ArtSource Art { get; init; } = ArtSource.None;
 
@@ -45,6 +54,14 @@ public sealed record Project(
 
     /// <summary>The symbol called <paramref name="name"/>, whatever its capitals, as <c>{name}</c> in card data finds it.</summary>
     public Symbol? FindSymbol(string name) => Symbols.Find(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    public Keyword? FindKeyword(KeywordId id) => Keywords.Find(k => k.Id == id);
+
+    public TextRule? FindTextRule(TextRuleId id) => TextRules.Find(r => r.Id == id);
+
+    /// <summary>The keyword written <paramref name="word"/>, by its name or a spelling, whatever the capitals.</summary>
+    public Keyword? FindKeyword(string word) =>
+        Keywords.Find(k => k.Words.Any(w => string.Equals(w, word, StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>
     /// The template with each linked paragraph showing its paragraph style's look. A link to a style that no longer

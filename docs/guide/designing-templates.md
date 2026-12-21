@@ -190,6 +190,9 @@ hold them all as **paragraphs**, stacked down the frame:
 - On a card where all of a paragraph's fields are empty, the paragraph disappears, with its space and its line:
   the paragraphs below move up. A paragraph with no fields always shows.
 - Alignment down the frame and shrinking are for the whole frame: all its paragraphs move and shrink together.
+- **Rules text** styles the glossary's keywords in this paragraph, adds their reminder text, and applies your text
+  rules (see [Keywords and reminder text](#keywords-and-reminder-text) and
+  [Text rules](#text-rules-styling-by-pattern)). Tick it for the paragraphs that hold a card's rules.
 
 ### Paragraph styles
 
@@ -265,7 +268,8 @@ Good to know:
 
 - Capitals don't matter: `{atk}` shows the symbol called ATK.
 - A name in braces that no symbol has is **shown as typed, in orange**, on screen and in exported cards, so a typo is
-  easy to spot. The Text panel says so, and PNG export lists the cards that have one. Add the symbol, or fix the
+  easy to spot. (If a keyword has that name, it shows as the keyword instead: see
+  [Keywords and reminder text](#keywords-and-reminder-text).) The Text panel says so, and PNG export lists the cards that have one. Add the symbol, or fix the
   spelling.
 - To type a real brace in card data, put a backslash before it: `\{`.
 - In a frame's own words in the Text panel, braces name a field first. If no field has the name but a symbol does,
@@ -274,4 +278,75 @@ Good to know:
   symbol has that name again.
 - Symbols belong to the project and are kept in snapshots with it.
 
-Still to come in Phase 3: keywords that style themselves and add their reminder text.
+### Keywords and reminder text
+
+A card game names its rules with **keywords**, like Flying or First strike, and often explains one in brackets after
+it: "Flying (It can't be blocked except by units with Reach.)". Hammock's keyword glossary does both by itself, on
+every card, so your card data just says "Flying".
+
+The **Keywords** panel in the Design view (on the right, under Symbols) keeps the glossary:
+
+![The Keywords panel](images/keywords-panel.png)
+
+- **+** adds a keyword. It starts out bold, with no reminder yet.
+- Choose a keyword in the list to set:
+  - **Also written**: other ways your cards write it, separated by commas, such as `flies, flew`. Capitals never
+    matter.
+  - **Look**, **Font** and **Colour**: how the keyword differs from the text around it. "As the paragraph", "The
+    paragraph's font" and an empty colour keep the paragraph's own. Type a hex colour or a swatch's name.
+  - **Reminder**: what the keyword means, **without brackets**. Hammock adds the brackets. Stars and `{Symbols}` work
+    in it as in card data.
+  - **Show it**: **Never**, **After first use** (only the first time the keyword appears on a card) or **After every
+    use**.
+- **Reminder text, for every keyword**: the look and colour of all reminders. Italic to start with.
+- **Reminder text on this template**: untick it for a template whose players know the game. Its keywords are still
+  styled, without reminders.
+- Right-click a keyword to rename or delete it.
+
+Keywords are only looked for where you ask. In the **Text** panel, tick **Rules text** for the paragraphs that hold
+rules text. Leave it off for names and titles, so a card called "Flying Fox" keeps a plain title. If the paragraph
+uses a paragraph style, ticking it there changes the style, and so every paragraph in it.
+
+Good to know:
+
+- Keywords are found as whole words: "Flying" isn't found inside "Overflying".
+- Where two keywords could match, the longer one wins: "First strike" before "First".
+- "After first use" counts once per card, reading the card's text frames from top to bottom.
+- A keyword in braces, `{Flying}`, shows as the keyword when no symbol has that name, even in a paragraph that doesn't
+  look for keywords. A symbol of the same name wins.
+- Words between backticks, and the words of a symbol, are never styled as keywords.
+- Keywords and the reminder look belong to the project and are kept in snapshots with it.
+
+### Text rules: styling by pattern
+
+**Text rules** style every piece of text that matches a pattern, like InDesign's GREP styles: text in brackets in
+italic, `+2` and `−1` in bold red, words in capitals in another font. They work in the same paragraphs as keywords:
+the ones with **Rules text** ticked in the Text panel.
+
+The **Text rules** panel in the Design view sits under Keywords:
+
+![The Text rules panel](images/text-rules-panel.png)
+
+- **+** opens a menu of ready-made rules: **Text in brackets in italic**, **+N and −N in bold**, **Numbers in bold**
+  and **Words in capitals in bold**, or **Your own pattern** to type one.
+- Each row has a box to switch the rule on or off, its name, and how many cards it styles something on. A warning
+  mark means its pattern can't be used, so it styles nothing for now.
+- Choose a rule in the list to set:
+  - **Pattern**: what to find, as a *regular expression* (the same idea as GREP). `\d+` finds numbers, `\([^)]*\)`
+    text in brackets, `\b(Tap|Untap)\b` either word. Press Enter or click away to apply it. If Hammock can't read
+    it, it says so under the box.
+  - **Ignore capitals**: tick it so `tap` finds "Tap" and "TAP" too.
+  - **Look**, **Font** and **Colour**: as for keywords. What you leave as the paragraph's stays the paragraph's.
+  - **On every template**: untick it to keep the rule to some templates, then tick the ones it's for.
+- Right-click a rule to rename it, move it up or down, or delete it.
+
+Good to know:
+
+- Rules apply in the list's order. Where two find the same words, the lower one's look goes on top of the higher
+  one's: with brackets in italic above numbers in bold, the 2 in "(+2 strength)" is bold italic.
+- Rules also style keywords and reminder text, on top of their own look.
+- Words between backticks are never styled. A pattern for words or numbers stops at a symbol; one that takes in a
+  tinted symbol gives it its colour.
+- Text rules belong to the project and are kept in snapshots with it.
+
+Still to come in Phase 3: editing text on the card, and find and replace.

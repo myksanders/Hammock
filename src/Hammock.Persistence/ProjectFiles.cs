@@ -288,3 +288,17 @@ internal sealed class AddSymbols : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 9 → 10: the keyword glossary (ADR 0031) and text rules (ADR 0032) arrive. A project without "keywords" or
+/// "textRules" has none, no paragraph is rules text and every template shows reminders, so the files need nothing but
+/// their new format number.
+/// </summary>
+internal sealed class AddKeywords : Migration
+{
+    public override int FromVersion => 9;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

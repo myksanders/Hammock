@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v9");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v10");
+
+    public static string FolderV9 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v9");
 
     public static string FolderV8 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v8");
 
@@ -61,11 +63,58 @@ internal static class Golden
     public static readonly SymbolId Mana = new(Id(70));
     public static readonly SymbolId Tap = new(Id(71));
 
+    public static readonly KeywordId Flying = new(Id(80));
+    public static readonly KeywordId FirstStrike = new(Id(81));
+
+    public static readonly TextRuleId Brackets = new(Id(90));
+    public static readonly TextRuleId Numbers = new(Id(91));
+
     /// <summary>
-    /// The current golden project: format 8's, with a picture symbol at its defaults and a drawn one, centred, larger and
-    /// tinted, with a shape and a picture inside (format 9).
+    /// The current golden project: format 9's, with a glossary of two keywords (one bold in a swatch with another spelling
+    /// and a reminder after its first use; one in its own face and colour, never reminded), a grey italic reminder style,
+    /// the Body paragraph style as rules text, the unit template showing no reminders, and two text rules (one with its
+    /// defaults; one switched off, ignoring capitals, for the unit template only, in a swatch) (format 10).
     /// </summary>
     public static Project Project()
+    {
+        var v9 = ProjectV9();
+        var unit = v9.Templates[new TemplateId(Id(30))];
+        unit = unit.MapParagraphs(p => p.Linked == Body ? p with { Style = p.Style with { RulesText = true } } : p) with { Reminders = false };
+        return v9 with
+        {
+            Templates = v9.Templates.SetItem(unit.Id, unit),
+            ParagraphStyles = [.. v9.ParagraphStyles.Select(s => s.Id == Body ? s with { Style = s.Style with { RulesText = true } } : s)],
+            Keywords =
+            [
+                new Keyword(Flying, "Flying", new CharacterStyle(Weight: TextStyle.Bold, Colour: new SwatchColour(Gold)))
+                {
+                    Spellings = ["flies"],
+                    Reminder = "This can't be blocked except by *Flying* or {Mana}.",
+                },
+                new Keyword(FirstStrike, "First strike", new CharacterStyle("IBM Plex Mono", 900, false, new CmykColour(0, 100, 100, 0)))
+                {
+                    ShowReminder = ReminderUse.Never,
+                },
+            ],
+            ReminderStyle = new CharacterStyle(Italic: true, Colour: new CmykColour(0, 0, 0, 60)),
+            TextRules =
+            [
+                new TextRule(Brackets, "Text in brackets", @"\([^)]*\)", CharacterStyle.ItalicText),
+                new TextRule(Numbers, "Plus and minus numbers", @"[+−-]\d+", new CharacterStyle(Weight: 900, Colour: new SwatchColour(Gold)))
+                {
+                    IgnoreCase = true,
+                    Enabled = false,
+                    Templates = [unit.Id],
+                },
+            ],
+        };
+    }
+
+    /// <summary>
+    /// The format 9 golden project: format 8's, with a picture symbol at its defaults and a drawn one, centred, larger and
+    /// tinted, with a shape and a picture inside (format 9).
+    /// </summary>
+    public static Project ProjectV9()
     {
         var v8 = ProjectV8();
         var mm = (decimal v) => Length.Millimetre(v);

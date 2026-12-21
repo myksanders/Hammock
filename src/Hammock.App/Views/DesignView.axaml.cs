@@ -68,6 +68,12 @@ internal sealed partial class DesignView : UserControl
                 e.Handled = true;
             }
         };
+        CommitKeyword(KeywordSpellingsBox, k => k.CommitSpellings());
+        CommitKeyword(KeywordColourBox, k => k.CommitColour());
+        CommitKeyword(ReminderColourBox, k => k.CommitReminderColour());
+        CommitKeyword(KeywordReminderBox, k => k.CommitReminder());
+        CommitTextRule(TextRulePatternBox, r => r.CommitPattern());
+        CommitTextRule(TextRuleColourBox, r => r.CommitColour());
         ArtScaleBox.LostFocus += (_, _) => Model?.Art.CommitScale();
         ArtScaleBox.Stepped += (_, _) => Model?.Art.CommitScale();
         ArtScaleBox.KeyDown += (_, e) =>
@@ -145,6 +151,46 @@ internal sealed partial class DesignView : UserControl
             if (e.Key == Key.Enter && Model is { } m)
             {
                 commit(m.Appearance);
+                e.Handled = true;
+            }
+        };
+    }
+
+    // The Keywords panel's boxes apply when left or on Enter.
+    private void CommitKeyword(TextBox box, Action<KeywordsViewModel> commit)
+    {
+        box.LostFocus += (_, _) =>
+        {
+            if (Model is { } m)
+            {
+                commit(m.Keywords);
+            }
+        };
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && Model is { } m)
+            {
+                commit(m.Keywords);
+                e.Handled = true;
+            }
+        };
+    }
+
+    // The Text rules panel's boxes apply when left or on Enter.
+    private void CommitTextRule(TextBox box, Action<TextRulesViewModel> commit)
+    {
+        box.LostFocus += (_, _) =>
+        {
+            if (Model is { } m)
+            {
+                commit(m.TextRules);
+            }
+        };
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && Model is { } m)
+            {
+                commit(m.TextRules);
                 e.Handled = true;
             }
         };

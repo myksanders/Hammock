@@ -125,8 +125,15 @@ public sealed class TextEngine
         var style = paragraph.Style;
         var (typeface, faceMissing) = Fonts.Resolve(style.FontFamily, style.Weight, style.Italic);
         missing |= faceMissing;
-        var pieces = Pieces(paragraph.Content, style, typeface, ref missing);
-        return new PreparedParagraph(pieces, typeface, style, XHeight(typeface));
+        var inks = new Dictionary<Colour, IImmutableSolidColorBrush>();
+        var pieces = Pieces(paragraph.Content, style, typeface, inks, ref missing);
+        var colours = new Dictionary<IBrush, Colour>(ReferenceEqualityComparer.Instance);
+        foreach (var (colour, ink) in inks)
+        {
+            colours[ink] = colour;
+        }
+
+        return new PreparedParagraph(pieces, typeface, style, XHeight(typeface), colours);
     }
 
     /// <summary>The height of the face's lowercase letters, as a fraction of its size: where centred symbols sit.</summary>
@@ -154,16 +161,19 @@ public sealed class TextEngine
 
     /// <summary>
     /// A paragraph's runs as pieces to set: words in their face (a face is resolved as the paragraph's is; a family that
-    /// can't be found marks the frame missing), symbols, and unknown <c>{Name}</c>s, flagged.
+    /// can't be found marks the frame missing), symbols, and unknown <c>{Name}</c>s, flagged. A run's character style
+    /// (a keyword's or a reminder's, ADR 0031) changes the face and colour first, and emphasis applies on top of it.
+    /// Words in another colour get a brush of their own in <paramref name="inks"/>, one per colour.
     /// </summary>
-    private List<Piece> Pieces(RichText content, TextStyle style, Typeface paragraphFace, ref bool missing)
+    private List<Piece> Pieces(RichText content, TextStyle style, Typeface paragraphFace, Dictionary<Colour, IImmutableSolidColorBrush> inks, ref bool missing)
     {
         var pieces = new List<Piece>();
         foreach (var run in content.Runs)
         {
+            var colour = run.Style?.Colour is { } own && !Equals(own, style.Colour) ? own : null;
             if (run.Symbol is { } symbol)
             {
-                pieces.Add(new Piece(SymbolText, paragraphFace, Struck: false, Flagged: false, symbol));
+                pieces.Add(new Piece(SymbolText, paragraphFace, Struck: false, Flagged: false, symbol, null, colour));
                 continue;
             }
 
@@ -173,16 +183,25 @@ public sealed class TextEngine
                 continue;
             }
 
+            var (family, baseWeight, baseItalic) = (run.Style?.FontFamily ?? style.FontFamily, run.Style?.Weight ?? style.Weight, run.Style?.Italic ?? style.Italic);
             var face = paragraphFace;
-            if (run.Emphasis is not Emphasis.None and not Emphasis.Strikethrough)
+            var emphasised = run.Emphasis is not Emphasis.None and not Emphasis.Strikethrough;
+            if (emphasised || family != style.FontFamily || baseWeight != style.Weight || baseItalic != style.Italic)
             {
-                var weight = run.Emphasis.HasFlag(Emphasis.Strong) ? StrongWeight(style.Weight) : style.Weight;
-                var italic = run.Emphasis.HasFlag(Emphasis.Italic) ? !style.Italic : style.Italic;
-                (face, var faceMissing) = Fonts.Resolve(style.FontFamily, weight, italic);
+                var weight = run.Emphasis.HasFlag(Emphasis.Strong) ? StrongWeight(baseWeight) : baseWeight;
+                var italic = run.Emphasis.HasFlag(Emphasis.Italic) ? !baseItalic : baseItalic;
+                (face, var faceMissing) = Fonts.Resolve(family, weight, italic);
                 missing |= faceMissing;
             }
 
-            pieces.Add(new Piece(words, face, run.Emphasis.HasFlag(Emphasis.Strikethrough), run.Unknown, Symbol: null));
+            IImmutableSolidColorBrush? ink = null;
+            if (colour is not null && !inks.TryGetValue(colour, out ink))
+            {
+                // Any brush will do: Hammock only tells the colours apart by their brush, and draws them itself.
+                ink = inks[colour] = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromUInt32(0xFF000000u | (uint)inks.Count));
+            }
+
+            pieces.Add(new Piece(words, face, run.Emphasis.HasFlag(Emphasis.Strikethrough), run.Unknown, Symbol: null, ink, colour));
         }
 
         return pieces;
@@ -207,13 +226,13 @@ public sealed class TextEngine
             indent: 0,
             letterSpacing: 0);
         var source = new Source([.. paragraph.Pieces.Select(p => p.Symbol is { } symbol
-            ? (Avalonia.Media.TextFormatting.TextRun)new SymbolRun(symbol, size, paragraph.XHeight)
+            ? (Avalonia.Media.TextFormatting.TextRun)new SymbolRun(symbol, size, paragraph.XHeight, p.Colour)
             : new TextCharacters(p.Text, Properties(p, size)))]);
         return new AvaloniaLayout(source, properties, TextTrimming.None, width, double.PositiveInfinity, 0);
     }
 
     private static GenericTextRunProperties Properties(Piece piece, double size) =>
-        new(piece.Typeface, size, piece.Struck ? TextDecorations.Strikethrough : null, piece.Flagged ? Flagged : null);
+        new(piece.Typeface, size, piece.Struck ? TextDecorations.Strikethrough : null, piece.Flagged ? Flagged : piece.Ink);
 
     private LaidOutText Outlines(SetParagraphs set, TextFit fit, double scale, double width, double height, bool missing)
     {
@@ -274,6 +293,7 @@ public sealed class TextEngine
         {
             var figures = new List<PathFigure>();
             var flagged = new List<PathFigure>();
+            var coloured = new Dictionary<Colour, List<PathFigure>>();
             foreach (var (paragraph, line, lineTop) in group)
             {
                 var baseline = offset + lineTop + line.Baseline;
@@ -290,7 +310,11 @@ public sealed class TextEngine
                 {
                     if (run is ShapedTextRun shaped)
                     {
-                        var ink = ReferenceEquals(shaped.Properties.ForegroundBrush, Flagged) ? flagged : figures;
+                        var brush = shaped.Properties.ForegroundBrush;
+                        var ink = ReferenceEquals(brush, Flagged) ? flagged
+                            : brush is not null && paragraph.Colours.TryGetValue(brush, out var colour)
+                                ? coloured.TryGetValue(colour, out var list) ? list : coloured[colour] = []
+                                : figures;
                         var from = x;
                         x = Glyphs(ink, shaped.ShapedBuffer, x, baseline);
                         if (shaped.Properties.TextDecorations is { Count: > 0 } decorations
@@ -302,7 +326,7 @@ public sealed class TextEngine
                     else if (run is SymbolRun symbol)
                     {
                         var box = symbol.Size;
-                        symbols.Add(new PlacedSymbol(symbol.Symbol, Pt(x), Pt(baseline - symbol.Baseline), Pt(box.Width), Pt(box.Height), paragraph.Style.Colour));
+                        symbols.Add(new PlacedSymbol(symbol.Symbol, Pt(x), Pt(baseline - symbol.Baseline), Pt(box.Width), Pt(box.Height), symbol.Colour ?? paragraph.Style.Colour));
                         x += box.Width;
                     }
                     else if (run is DrawableTextRun drawable)
@@ -315,6 +339,11 @@ public sealed class TextEngine
             if (figures.Count > 0)
             {
                 pieces.Add(new InkedOutline(new PathGeometry([.. figures]), group.Key.Style.Colour));
+            }
+
+            foreach (var (colour, list) in coloured)
+            {
+                pieces.Add(new InkedOutline(new PathGeometry([.. list]), colour));
             }
 
             if (flagged.Count > 0)
@@ -444,7 +473,8 @@ public sealed class TextEngine
     private sealed record Key(ValueList<ParagraphOp> Paragraphs, TextFit Fit, Length Width, Length Height);
 
     /// <summary>A paragraph ready to set: its words in one string, its emphasised runs and its face.</summary>
-    private sealed record PreparedParagraph(IReadOnlyList<Piece> Pieces, Typeface Typeface, TextStyle Style, double XHeight);
+    /// <remarks><see cref="Colours"/> tells, from a piece's brush, the colour of words not in the paragraph's colour.</remarks>
+    private sealed record PreparedParagraph(IReadOnlyList<Piece> Pieces, Typeface Typeface, TextStyle Style, double XHeight, IReadOnlyDictionary<IBrush, Colour> Colours);
 
     /// <summary>The paragraphs set at one scale, top to bottom.</summary>
     private sealed class SetParagraphs(IReadOnlyList<(PreparedParagraph Paragraph, AvaloniaLayout Layout)> layouts, double scale) : IDisposable
@@ -474,7 +504,8 @@ public sealed class TextEngine
     /// A piece of a paragraph: words in a face, struck through or flagged (an unknown <c>{Name}</c>), or a symbol (whose
     /// text is one object character, as the formatter counts it).
     /// </summary>
-    private sealed record Piece(string Text, Typeface Typeface, bool Struck, bool Flagged, InlineSymbol? Symbol);
+    /// <remarks>Words in another colour than the paragraph's (a keyword's, say) have it in <see cref="Colour"/>, marked by <see cref="Ink"/>.</remarks>
+    private sealed record Piece(string Text, Typeface Typeface, bool Struck, bool Flagged, InlineSymbol? Symbol, IImmutableSolidColorBrush? Ink = null, Colour? Colour = null);
 
     /// <summary>A paragraph's pieces for Avalonia's formatter, which asks for the run at each place in turn.</summary>
     private sealed class Source(IReadOnlyList<Avalonia.Media.TextFormatting.TextRun> runs) : ITextSource
@@ -516,9 +547,12 @@ public sealed class TextEngine
     /// A symbol in a line: as wide as its proportions make it at its height in this text, standing on the baseline or
     /// centred on the lowercase letters' middle. Hammock draws it (see <see cref="Outlines"/>), not Avalonia.
     /// </summary>
-    private sealed class SymbolRun(InlineSymbol symbol, double size, double xHeight) : DrawableTextRun
+    private sealed class SymbolRun(InlineSymbol symbol, double size, double xHeight, Colour? colour) : DrawableTextRun
     {
         public InlineSymbol Symbol => symbol;
+
+        /// <summary>The colour of the words it is among, when not the paragraph's: what a tinted symbol takes.</summary>
+        public Colour? Colour => colour;
 
         public override Avalonia.Size Size => new(Height * symbol.Aspect, Height);
 
