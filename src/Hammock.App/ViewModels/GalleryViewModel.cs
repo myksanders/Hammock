@@ -16,6 +16,10 @@ internal sealed partial class GalleryItem(CardId id, string label) : ObservableO
 
     [ObservableProperty]
     private Bitmap? _thumbnail;
+
+    /// <summary>Whether some of the card's text doesn't fit its frame.</summary>
+    [ObservableProperty]
+    private bool _overset;
 }
 
 /// <summary>
@@ -93,12 +97,22 @@ internal sealed partial class GalleryViewModel : ObservableObject, IDisposable
         foreach (var row in rows)
         {
             _items[row.Id].Label = _project.CardLabel(row.Card);
+            _items[row.Id].Overset = _project.TextChecks.Overset(row.Id).Count > 0;
         }
 
         var set = _project.SelectedSet is { } s ? _project.Document.Current.FindSet(s.Id) : null;
         NeedsTemplate = Items.Count > 0 && set is not null && set.Template is null && set.TemplateRules.IsEmpty;
         Thumbnails.Update(ids);
         SyncSelection();
+    }
+
+    /// <summary>The card's overset text came or went.</summary>
+    public void MarkOverset(CardId card)
+    {
+        if (_items.TryGetValue(card, out var item))
+        {
+            item.Overset = _project.TextChecks.Overset(card).Count > 0;
+        }
     }
 
     /// <summary>Pictures or fonts changed: every card is drawn again.</summary>

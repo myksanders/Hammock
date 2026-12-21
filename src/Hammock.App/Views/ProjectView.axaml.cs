@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Hammock.App.ViewModels;
@@ -59,6 +60,14 @@ public sealed partial class ProjectView : UserControl
             return;
         }
 
+        CardGrid.Columns.Add(new DataGridTemplateColumn
+        {
+            CellTemplate = (IDataTemplate)Resources["OversetMark"]!,
+            Width = new DataGridLength(28),
+            CanUserSort = false,
+            CanUserResize = false,
+            IsReadOnly = true,
+        });
         foreach (var field in _vm.Grid.Columns)
         {
             CardGrid.Columns.Add(new DataGridTextColumn

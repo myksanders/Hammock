@@ -2971,4 +2971,28 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>This pattern takes too long to try, so the rule styles nothing. Make it simpler.</value>
     <comment>Shown under the pattern box when the regular expression times out.</comment>
   </data>
+  <data name="Problems_OneCard" xml:space="preserve">
+    <value>1 card with overset text</value>
+    <comment>Button in the Cards view that opens the Problems list, when one card's text doesn't fit.</comment>
+  </data>
+  <data name="Problems_Cards" xml:space="preserve">
+    <value>{0} cards with overset text</value>
+    <comment>Button in the Cards view that opens the Problems list. {0}: how many cards have text that doesn't fit.</comment>
+  </data>
+  <data name="Problems_Overset" xml:space="preserve">
+    <value>Overset: {0}</value>
+    <comment>A row of the Problems list: the text frames whose text doesn't fit. {0}: their names, comma separated.</comment>
+  </data>
+  <data name="Problems_Title" xml:space="preserve">
+    <value>Text that doesn't fit</value>
+    <comment>Heading of the Problems list in the Cards view.</comment>
+  </data>
+  <data name="Problems_Hint" xml:space="preserve">
+    <value>Choose a card to show it. Shorten its text, or let its frame shrink further (Text panel, Shrink to fit).</value>
+    <comment>Explanation at the top of the Problems list.</comment>
+  </data>
+  <data name="Grid_OversetTip" xml:space="preserve">
+    <value>Some of this card's text doesn't fit its frame</value>
+    <comment>Tooltip of the red mark in a card grid row or on a gallery thumbnail.</comment>
+  </data>
 </root>

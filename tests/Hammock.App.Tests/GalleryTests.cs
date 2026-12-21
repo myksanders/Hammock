@@ -76,6 +76,43 @@ public sealed class GalleryTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task Text_that_doesnt_fit_is_marked_in_the_grid_and_gallery_and_listed_until_it_fits()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        var project = vm.Project!;
+        await project.TextChecks.Idle;
+        Assert.False(project.Problems.HasProblems);
+
+        // A name far too long for its frame, on the second card.
+        var card = project.Gallery.Items[1].Id;
+        var name = project.Document.Current.Schema.FindByName("Name")!.Id;
+        project.Session.Commands.SetValue(card, name, new TextValue(string.Concat(Enumerable.Repeat("Much too long a name ", 40))));
+        await Until(() => project.TextChecks.Idle.IsCompleted && project.Problems.HasProblems);
+
+        var frame = Assert.Single(project.TextChecks.Overset(card));
+        Assert.Equal(project.Design.Session!.Template.AllLayers().OfType<Model.Templates.TextLayer>().Single().Name, frame.Name);
+        Assert.True(project.Grid.Rows.Single(r => r.Id == card).Overset);
+        Assert.True(project.Gallery.Items[1].Overset);
+        Assert.False(project.Gallery.Items[0].Overset);
+        var row = Assert.Single(project.Problems.Rows);
+        Assert.Equal(card, row.Card);
+        Assert.Equal(Hammock.App.Resources.Strings.Problems_OneCard, project.Problems.Summary);
+        Assert.Contains(frame.Name, row.Frames, StringComparison.Ordinal);
+
+        // Choosing it shows the card, even past a filter that hid it.
+        project.Grid.Filter = "nothing matches this";
+        project.Problems.ShowCommand.Execute(row);
+        Assert.Equal([card], project.Grid.Selection);
+
+        // Shortened, it fits again.
+        project.Session.Commands.SetValue(card, name, new TextValue("Short"));
+        await Until(() => project.TextChecks.Idle.IsCompleted && !project.Problems.HasProblems);
+        Assert.False(project.Gallery.Items[1].Overset);
+        await CloseAsync(window);
+    }
+
     private static async Task WithTemplateAsync(MainWindowViewModel vm, FakeDialogs dialogs)
     {
         dialogs.Prompts.Enqueue("Frame");

@@ -37,6 +37,11 @@ internal sealed class CardRow(Card card, ProjectViewModel project) : INotifyProp
     }
 
     public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+
+    /// <summary>Whether some of the card's text doesn't fit its frame.</summary>
+    public bool Overset => project.TextChecks.Overset(Id).Count > 0;
+
+    public void RefreshOverset() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Overset)));
 }
 
 /// <summary>
@@ -99,6 +104,15 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
     }
 
     /// <summary>Rebuilds the rows: a different set, filter or sort.</summary>
+    /// <summary>The card's overset text came or went.</summary>
+    public void MarkOverset(CardId card)
+    {
+        foreach (var row in Rows.Where(r => r.Id == card))
+        {
+            row.RefreshOverset();
+        }
+    }
+
     public void Reload()
     {
         RefreshColumns();
