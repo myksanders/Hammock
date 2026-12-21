@@ -17,7 +17,11 @@ internal static class Fonts
     public static Length Pt(double points) => Length.From(points, LengthUnit.Point);
 
     public static TextOp Frame(string text, TextStyle style, double width, double height) =>
-        new(Transform.Identity, 1, text, style, Pt(width), Pt(height));
+        new(Transform.Identity, 1, RichText.Of(text), style, Pt(width), Pt(height));
+
+    /// <summary>A frame whose words are read as card data, Markdown and all.</summary>
+    public static TextOp Markdown(string text, TextStyle style, double width, double height) =>
+        new(Transform.Identity, 1, new RichText([.. CardMarkdown.Read(text)]), style, Pt(width), Pt(height));
 
     public static TextStyle Style(string family = PlexMono, double size = 12) => new(family, Pt(size), RgbColour.Black);
 

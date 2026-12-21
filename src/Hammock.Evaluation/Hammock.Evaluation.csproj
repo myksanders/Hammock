@@ -1,9 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Evaluation: a card and its template become a display list. Pure .NET, no graphics libraries. -->
+  <!-- Evaluation: a card and its template become a display list. Pure .NET, no graphics libraries;
+       Markdig reads the Markdown in card data (ADR 0028). -->
   <PropertyGroup>
     <RootNamespace>Hammock.Evaluation</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" />
   </ItemGroup>
 </Project>

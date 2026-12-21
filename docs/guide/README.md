@@ -34,7 +34,8 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 
 Hammock is young. These come in later phases (see the [roadmap](../roadmap.md)):
 
-- Rich rules text: keyword styling, inline symbols such as `{R}`, styles. Text frames are plain for now.
+- Rich rules text beyond bold and italic: keyword styling, inline symbols such as `{R}`, paragraph styles. Phase 3
+  is under way: bold, italic and struck-through words already work (see [Designing templates](designing-templates.md#bold-and-italic-words-in-your-card-data)).
 - Print PDF with CMYK, crop marks and sheets of cards. Until then, export PNG files.
 - Choosing a different template per card type within one set. For now a set uses one template, and variant
   rules change its look per card.

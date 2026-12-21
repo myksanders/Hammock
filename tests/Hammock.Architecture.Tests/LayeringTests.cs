@@ -42,7 +42,8 @@ public sealed class LayeringTests
     {
         ["Hammock.Model"] = [],
         ["Hammock.Persistence"] = [],
-        ["Hammock.Evaluation"] = [],
+        // Markdig reads the Markdown in card data (ADR 0028).
+        ["Hammock.Evaluation"] = ["Markdig"],
         ["Hammock.Rendering"] = ["SkiaSharp"],
         // Only Avalonia's text formatter and font manager (ADR 0003); SkiaSharp reads glyph outlines.
         ["Hammock.Text"] = ["Avalonia", "SkiaSharp"],

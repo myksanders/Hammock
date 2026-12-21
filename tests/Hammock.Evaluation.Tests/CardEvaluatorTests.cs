@@ -79,6 +79,31 @@ public sealed class CardEvaluatorTests
     }
 
     [Fact]
+    public void A_text_fields_markdown_styles_its_words_but_the_templates_own_words_stay_as_typed()
+    {
+        var card = Unit.With(_s.Rules.Id, new TextValue("Gain **+5 ATK**")).With(_s.Keywords.Id, new MultiChoiceValue(["Fast"]));
+        var text = TextLayer.Create("T", Ten, Ten, Ten, Ten,
+            [new LiteralText("*Rules:* "), new FieldText(_s.Rules.Id), new LiteralText(" "), new FieldText(_s.Keywords.Id)]);
+        var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text);
+
+        var op = Assert.IsType<TextOp>(CardEvaluator.Evaluate(template, card).Ops[0]);
+
+        Assert.Equal(
+            new RichText([new("*Rules:* Gain ", Emphasis.None), new("+5 ATK", Emphasis.Strong), new(" Fast", Emphasis.None)]),
+            op.Content);
+    }
+
+    [Fact]
+    public void Only_text_values_are_read_as_markdown()
+    {
+        var card = Unit.With(_s.Keywords.Id, new MultiChoiceValue(["*Fast*"]));
+        var text = TextLayer.Create("T", Ten, Ten, Ten, Ten, [new FieldText(_s.Keywords.Id)]);
+        var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text);
+
+        Assert.Equal(RichText.Of("*Fast*"), Assert.IsType<TextOp>(CardEvaluator.Evaluate(template, card).Ops[0]).Content);
+    }
+
+    [Fact]
     public void Variant_rules_apply_only_to_the_cards_they_match()
     {
         var unit = Background(CardEvaluator.Evaluate(P, Unit)!);

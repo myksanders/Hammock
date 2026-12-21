@@ -47,7 +47,7 @@ What "done" looks like to the lead, concretely:
 ## How the work is split
 Each step is tested on its own, with golden images for anything drawn. Pull requests at natural milestones.
 
-### 1. Rich text: runs of styles, from Markdown
+### 1. Rich text: runs of styles, from Markdown ✅
 - A laid-out text is made of **runs**: words with a character style (font, weight, italic, size, colour,
   tracking, baseline shift, underline and strike).
 - Card data is read as CommonMark (decision N) by **Markdig** (BSD-2-Clause, no dependencies): emphasis →
@@ -56,6 +56,9 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 - `Hammock.Text` lays out mixed runs in one frame: wrapping, alignment, shrink-to-fit and overset treat them
   together. Golden images lock the result.
 - No change to project files yet: what a card's data means changes, not what is stored.
+- Done as ADR 0028 describes. Runs carry emphasis (italic, strong, strikethrough) over the frame's style; Markdig
+  reads inline Markdown and paragraphs only, so "1. Draw" or "- Discard" stay card text, and a line break typed
+  in a cell stays one. Strikethrough is drawn from the font's own metrics. `rich-text-reference` locks the look.
 
 ### 2. Styles and styled paragraphs (decision P)
 - **Character styles** and **paragraph styles** shared by the project's templates, like swatches: a change to a
@@ -103,5 +106,5 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 - The lead renders their real set and judges it.
 
 ## Decisions Claude will record as ADRs
-- 0028 Rich text runs and Markdown in card data (step 1).
+- 0028 Rich text runs and Markdown in card data (step 1) ✅.
 - Later steps record styles and paragraphs, symbols, keywords and Text Rules, and find/replace as they land.

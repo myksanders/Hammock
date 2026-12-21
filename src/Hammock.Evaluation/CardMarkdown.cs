@@ -1,0 +1,187 @@
+using System.Text;
+using Hammock.Model;
+using Markdig;
+using Markdig.Extensions.EmphasisExtras;
+using Markdig.Parsers;
+using Markdig.Parsers.Inlines;
+using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
+
+namespace Hammock.Evaluation;
+
+/// <summary>
+/// Reads the Markdown in a card's text (decision N, ADR 0028) with Markdig, a CommonMark parser, so emphasis follows
+/// CommonMark's rules exactly: <c>*italic*</c> and <c>_italic_</c>, <c>**bold**</c>, <c>~~struck~~</c> (GitHub's
+/// extension), backslash escapes and character references.
+/// </summary>
+/// <remarks>
+/// Card text is a few lines in a frame, so only what styles words is read:
+/// <list type="bullet">
+/// <item>A line break typed in a cell stays a line break, as GitHub's comments keep it; a blank line starts a new
+/// paragraph, shown as an empty line until paragraph styles give it its own spacing.</item>
+/// <item>Block syntax (headings, lists, quotes, code blocks, rules, HTML) isn't read: "1. Draw" or "- Discard" at the
+/// start of a cell is card text, shown as typed.</item>
+/// <item>Code spans show their words without the backticks and without reading them, so <c>`*`</c> shows a star;
+/// links show their text; inline HTML shows as typed.</item>
+/// </list>
+/// Nothing typed is ever dropped: what isn't emphasis shows as text.
+/// </remarks>
+public static class CardMarkdown
+{
+    private static readonly MarkdownPipeline Pipeline = Build();
+
+    /// <summary>The runs of one cell's text, with neighbouring runs of the same emphasis joined.</summary>
+    public static IReadOnlyList<TextRun> Read(string markdown)
+    {
+        ArgumentNullException.ThrowIfNull(markdown);
+        var text = markdown.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
+        if (text.Length == 0)
+        {
+            return [];
+        }
+
+        var document = Markdown.Parse(text, Pipeline);
+        var runs = new Runs(text);
+        var first = true;
+        foreach (var block in document)
+        {
+            if (!first)
+            {
+                runs.Add("\n\n", Emphasis.None);
+            }
+
+            first = false;
+            if (block is LeafBlock { Inline: { } inline })
+            {
+                runs.AddAll(inline, Emphasis.None);
+            }
+            else
+            {
+                // Only paragraphs are read, so this is never reached; if it were, the block's own words still show.
+                runs.Add(text[block.Span.Start..(block.Span.End + 1)], Emphasis.None);
+            }
+        }
+
+        return runs.Result;
+    }
+
+    private static MarkdownPipeline Build()
+    {
+        var builder = new MarkdownPipelineBuilder()
+            .UseEmphasisExtras(EmphasisExtraOptions.Strikethrough)
+            .UsePreciseSourceLocation();
+
+        // Block syntax would misread card text ("1. Draw a card" as a list), so only paragraphs are read.
+        builder.BlockParsers.TryRemove<ThematicBreakParser>();
+        builder.BlockParsers.TryRemove<HeadingBlockParser>();
+        builder.BlockParsers.TryRemove<QuoteBlockParser>();
+        builder.BlockParsers.TryRemove<ListBlockParser>();
+        builder.BlockParsers.TryRemove<HtmlBlockParser>();
+        builder.BlockParsers.TryRemove<FencedCodeBlockParser>();
+        builder.BlockParsers.TryRemove<IndentedCodeBlockParser>();
+        if (builder.BlockParsers.Find<ParagraphBlockParser>() is { } paragraphs)
+        {
+            paragraphs.ParseSetextHeadings = false;
+        }
+
+        if (builder.InlineParsers.Find<AutolinkInlineParser>() is { } autolinks)
+        {
+            autolinks.Options.EnableHtmlParsing = false;
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>Gathers runs, joining a run to the one before when their emphasis is the same.</summary>
+    private sealed class Runs(string source)
+    {
+        private readonly List<TextRun> _runs = [];
+        private readonly StringBuilder _words = new();
+        private Emphasis _emphasis;
+
+        public IReadOnlyList<TextRun> Result
+        {
+            get
+            {
+                Flush();
+                return _runs;
+            }
+        }
+
+        public void Add(string words, Emphasis emphasis)
+        {
+            if (words.Length == 0)
+            {
+                return;
+            }
+
+            if (emphasis != _emphasis)
+            {
+                Flush();
+                _emphasis = emphasis;
+            }
+
+            _words.Append(words);
+        }
+
+        public void AddAll(ContainerInline container, Emphasis emphasis)
+        {
+            foreach (var inline in container)
+            {
+                AddOne(inline, emphasis);
+            }
+        }
+
+        private void AddOne(Inline inline, Emphasis emphasis)
+        {
+            switch (inline)
+            {
+                case LiteralInline literal:
+                    Add(literal.Content.ToString(), emphasis);
+                    break;
+                case EmphasisInline e:
+                    AddAll(e, emphasis | Kind(e));
+                    break;
+                case LineBreakInline:
+                    Add("\n", emphasis);
+                    break;
+                case CodeInline code:
+                    Add(code.Content, emphasis);
+                    break;
+                case HtmlEntityInline entity:
+                    Add(entity.Transcoded.ToString(), emphasis);
+                    break;
+                case AutolinkInline link:
+                    Add(link.Url, emphasis);
+                    break;
+                case ContainerInline container:
+                    // Links and images show their text.
+                    AddAll(container, emphasis);
+                    break;
+                default:
+                    // Anything else shows as it was typed.
+                    Add(Typed(inline), emphasis);
+                    break;
+            }
+        }
+
+        private string Typed(Inline inline) =>
+            inline.Span.IsEmpty || inline.Span.End >= source.Length ? string.Empty : source[inline.Span.Start..(inline.Span.End + 1)];
+
+        private static Emphasis Kind(EmphasisInline e) => (e.DelimiterChar, e.DelimiterCount) switch
+        {
+            ('~', _) => Emphasis.Strikethrough,
+            (_, >= 2) => Emphasis.Strong,
+            _ => Emphasis.Italic,
+        };
+
+        private void Flush()
+        {
+            if (_words.Length > 0)
+            {
+                _runs.Add(new TextRun(_words.ToString(), _emphasis));
+                _words.Clear();
+            }
+        }
+    }
+}

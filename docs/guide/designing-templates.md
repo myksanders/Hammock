@@ -186,5 +186,30 @@ Hammock can use fonts installed on your computer, but for a project that looks t
 If a frame's font is neither installed nor in the project, a stand-in is shown, the font is marked
 "(missing)", and PNG export tells you which cards used a stand-in.
 
-Text frames are deliberately plain for now: rich rules text (keywords in bold, symbols such as `{R}`, styles)
-is Phase 3.
+### Bold and italic words in your card data
+
+A card's text can style its own words with **Markdown**, the same stars and underscores used in chat apps,
+GitHub and many note apps. Type them in the grid, the card's details or your spreadsheet:
+
+| You type | The card shows |
+|---|---|
+| `**+5 ATK**` | **+5 ATK** (bold) |
+| `*Flying*` or `_Flying_` | *Flying* (italic) |
+| `***Legendary***` | ***Legendary*** (bold italic) |
+| `~~3~~ 2` | ~~3~~ 2 (struck through) |
+| `\*` | a plain star: the backslash stops it styling |
+| `` `**` `` | `**` as typed: words between backticks are never styled |
+
+Good to know:
+
+- Hammock follows Markdown's own rules exactly, so a lone star (`2 * 3`) or underscores inside a word
+  (`snake_case`) stay as typed.
+- Bold words in a bold frame are set in the family's black face when it has one; italic words in an italic frame
+  stand upright, as typesetters do.
+- A line break typed in a cell stays a line break; a blank line between paragraphs stays an empty line.
+- Lines starting with `1.`, `-`, `#` or `>` are card text, not lists or headings: they show as typed.
+- Only text fields are read this way. The frame's own words in the Text panel, and numbers, choices and yes/no
+  values, always show exactly as typed.
+
+Still to come in Phase 3: several fields in one frame with their own styles, symbols such as `{ATK}`, and
+keywords that style themselves.

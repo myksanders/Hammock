@@ -106,11 +106,16 @@ public sealed record ArtOp(
 
 /// <summary>
 /// Text with its fields filled in, to be laid out in a box. Laying it out into lines and glyphs is the text
-/// layer's job (ADR 0003, <c>Hammock.Text</c>), so the list keeps the text and style. <see cref="Layer"/> is the
-/// template's text frame it comes from, so the designer can say which frame is overset; it doesn't change the look.
+/// layer's job (ADR 0003, <c>Hammock.Text</c>), so the list keeps the text and style. <see cref="Content"/> is in
+/// runs of emphasis (ADR 0028) over the frame's <see cref="Style"/>. <see cref="Layer"/> is the template's text frame
+/// it comes from, so the designer can say which frame is overset; it doesn't change the look.
 /// </summary>
-public sealed record TextOp(Transform Transform, double Opacity, string Text, TextStyle Style, Length Width, Length Height, LayerId? Layer = null)
-    : DrawOp(Transform, Opacity);
+public sealed record TextOp(Transform Transform, double Opacity, RichText Content, TextStyle Style, Length Width, Length Height, LayerId? Layer = null)
+    : DrawOp(Transform, Opacity)
+{
+    /// <summary>The words alone, without their emphasis.</summary>
+    public string Text => Content.Plain;
+}
 
 /// <summary>
 /// A text frame once laid out: its glyphs as outlines, in points from the frame's top-left, to be filled with the

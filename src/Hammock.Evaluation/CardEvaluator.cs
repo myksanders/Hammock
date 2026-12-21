@@ -143,13 +143,56 @@ public static class CardEvaluator
         _ => throw new NotSupportedException($"No outline for a {shape.GetType().Name}."),
     };
 
-    private static string Text(ValueList<TextPart> parts, Context context) =>
-        string.Concat(parts.Select(part => part switch
+    /// <summary>
+    /// A frame's words: the template's own words as typed, and each field's value. A text field's value is read as
+    /// Markdown (decision N, ADR 0028); other values (numbers, choices, yes or no) are shown as they read.
+    /// </summary>
+    private static RichText Text(ValueList<TextPart> parts, Context context)
+    {
+        var runs = new List<TextRun>();
+        foreach (var part in parts)
         {
-            LiteralText l => l.Text,
-            FieldText f => context.Card.Get(f.Field) is { } value ? context.Format(value) : string.Empty,
-            _ => throw new NotSupportedException($"No text for a {part.GetType().Name}."),
-        }));
+            switch (part)
+            {
+                case LiteralText l:
+                    Append(runs, new TextRun(l.Text, Emphasis.None));
+                    break;
+                case FieldText f when context.Card.Get(f.Field) is TextValue value:
+                    foreach (var run in CardMarkdown.Read(context.Format(value)))
+                    {
+                        Append(runs, run);
+                    }
+
+                    break;
+                case FieldText f when context.Card.Get(f.Field) is { } value:
+                    Append(runs, new TextRun(context.Format(value), Emphasis.None));
+                    break;
+                case FieldText:
+                    break;
+                default:
+                    throw new NotSupportedException($"No text for a {part.GetType().Name}.");
+            }
+        }
+
+        return new RichText([.. runs]);
+    }
+
+    private static void Append(List<TextRun> runs, TextRun run)
+    {
+        if (run.Text.Length == 0)
+        {
+            return;
+        }
+
+        if (runs.Count > 0 && runs[^1].Emphasis == run.Emphasis)
+        {
+            runs[^1] = runs[^1] with { Text = runs[^1].Text + run.Text };
+        }
+        else
+        {
+            runs.Add(run);
+        }
+    }
 
     private sealed record Context(Card Card, ValueFormatter Format);
 }

@@ -199,4 +199,83 @@ public sealed class TextEngineTests
         Assert.Empty(laid.Glyphs.Figures);
         Assert.False(laid.Overset);
     }
+
+    [AvaloniaFact]
+    public void Strong_and_italic_runs_are_set_in_the_bold_and_italic_faces()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        Assert.Equal(engine.Layout(Frame("Mmmm", Style() with { Weight = TextStyle.Bold }, 300, 40)).Glyphs, engine.Layout(Markdown("**Mmmm**", Style(), 300, 40)).Glyphs);
+        Assert.Equal(engine.Layout(Frame("Mmmm", Style() with { Italic = true }, 300, 40)).Glyphs, engine.Layout(Markdown("*Mmmm*", Style(), 300, 40)).Glyphs);
+    }
+
+    [AvaloniaFact]
+    public void Emphasis_in_an_italic_frame_stands_upright()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var upright = engine.Layout(Frame("Mmmm", Style(), 300, 40)).Glyphs;
+        var emphasised = engine.Layout(Markdown("*Mmmm*", Style() with { Italic = true }, 300, 40)).Glyphs;
+
+        Assert.Equal(upright, emphasised);
+    }
+
+    [AvaloniaFact]
+    public void Runs_of_different_faces_share_their_lines()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        // Plex Mono's faces all have the same advance, so mixed faces end where plain text does, on one line (the
+        // italic m's ink reaches a little further than the upright one's).
+        var plain = Bounds(engine.Layout(Frame("Mm Mm Mm", Style(), 300, 40)).Glyphs);
+        var mixed = engine.Layout(Markdown("Mm **Mm** *Mm*", Style(), 300, 40));
+
+        Assert.InRange(Bounds(mixed.Glyphs).Right, plain.Right - 0.5, plain.Right + 0.5);
+        Assert.InRange(Bounds(mixed.Glyphs).Bottom, plain.Bottom - 0.5, plain.Bottom + 0.5);
+        Assert.False(mixed.FontMissing);
+    }
+
+    [AvaloniaFact]
+    public void Struck_words_get_a_line_through_their_middle()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var plain = engine.Layout(Frame("Mmmm", Style(), 300, 40)).Glyphs;
+        var struck = engine.Layout(Markdown("~~Mmmm~~", Style(), 300, 40)).Glyphs;
+
+        Assert.Equal(plain.Figures.Count + 1, struck.Figures.Count);
+        var line = Bounds(new PathGeometry([struck.Figures[^1]]));
+        var letters = Bounds(plain);
+        // The line runs the words' whole width, side bearings included.
+        Assert.InRange(line.Left, 0, letters.Left);
+        Assert.InRange(line.Right, letters.Right - 1, letters.Right + 2);
+        Assert.InRange((line.Top + line.Bottom) / 2, letters.Top, letters.Bottom);
+        Assert.InRange(line.Bottom - line.Top, 0.3, 2);
+    }
+
+    [AvaloniaFact]
+    public void Emphasised_text_shrinks_to_fit_with_the_rest()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var words = "**Gain +5 ATK** and *1 Movement*, or gain +5 Movement and +1 ATK.";
+
+        var laid = engine.Layout(Markdown(words, Style() with { MinimumSize = Pt(4) }, 120, 30));
+
+        Assert.False(laid.Overset);
+        Assert.True(laid.FittedSize < Pt(12), $"{laid.FittedSize} should be smaller than 12 pt");
+    }
+
+    [AvaloniaFact]
+    public void The_same_words_with_other_emphasis_are_laid_out_again()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        Assert.NotEqual(engine.Layout(Frame("Mmmm", Style(), 300, 40)).Glyphs, engine.Layout(Markdown("**Mmmm**", Style(), 300, 40)).Glyphs);
+    }
 }
