@@ -91,6 +91,14 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   to show it: never, first use, every use. A template can turn reminders off.
 - Keywords are matched as whole words, ignoring capitals, longest first; text already inside a symbol or
   Markdown code isn't touched.
+- *The lead's choices (2026-12-21):*
+  - Keywords are looked for only in paragraphs where they are switched on (a "Keywords" switch per paragraph,
+    in the Text panel), so a card named "Flying Fox" keeps a plain title.
+  - Reminder text is typed without brackets; Hammock shows it after the keyword in parentheses, in a reminder
+    look (italic to start with) that the glossary sets for all keywords.
+  - `{Name}` that no symbol has but a keyword does shows as that keyword (braces dropped, styled, with its
+    reminder); a symbol of that name still wins.
+  - "First use" counts once per card, reading the card's frames in order, not once per frame.
 
 ### 5. Text Rules
 - An ordered list of rules for the project, each scoped to all templates or some: keyword styling (step 4),
