@@ -164,6 +164,17 @@ public static class ProjectWriter
             TemplateJson.WriteCharacterStyle(w, project.ReminderStyle);
         }
 
+        if (!project.TextRules.IsEmpty)
+        {
+            w.WriteStartArray("textRules");
+            foreach (var rule in project.TextRules)
+            {
+                TemplateJson.WriteTextRule(w, rule);
+            }
+
+            w.WriteEndArray();
+        }
+
         ArtJson.WriteSource(w, project.Art);
     });
 

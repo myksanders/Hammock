@@ -54,10 +54,10 @@ public sealed record TextStyle(
     public ParagraphDivider? Divider { get; init; }
 
     /// <summary>
-    /// Whether the glossary's keywords are looked for in this paragraph's words and styled (ADR 0031). Off by default, so a
-    /// card called "Flying Fox" keeps a plain title; switched on for rules text.
+    /// Whether this paragraph is rules text: the glossary's keywords are looked for in its words and styled (ADR 0031), and
+    /// the project's text rules apply to it (ADR 0032). Off by default, so a card called "Flying Fox" keeps a plain title.
     /// </summary>
-    public bool Keywords { get; init; }
+    public bool RulesText { get; init; }
 }
 
 /// <summary>A thin rule above a paragraph, inset from the frame's sides, centred in the space between it and the paragraph before.</summary>

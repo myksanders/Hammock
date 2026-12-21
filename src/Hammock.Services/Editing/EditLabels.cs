@@ -112,7 +112,16 @@ public static class EditLabels
     public const string MoveKeyword = nameof(MoveKeyword);
     public const string ReminderStyle = nameof(ReminderStyle);
     public const string TemplateReminders = nameof(TemplateReminders);
-    public const string ParagraphKeywords = nameof(ParagraphKeywords);
+    public const string ParagraphRulesText = nameof(ParagraphRulesText);
+    public const string AddTextRule = nameof(AddTextRule);
+    public const string RenameTextRule = nameof(RenameTextRule);
+    public const string TextRulePattern = nameof(TextRulePattern);
+    public const string TextRuleIgnoreCase = nameof(TextRuleIgnoreCase);
+    public const string TextRuleEnabled = nameof(TextRuleEnabled);
+    public const string TextRuleStyle = nameof(TextRuleStyle);
+    public const string TextRuleTemplates = nameof(TextRuleTemplates);
+    public const string DeleteTextRule = nameof(DeleteTextRule);
+    public const string MoveTextRule = nameof(MoveTextRule);
 
     public const string ArtFolder = nameof(ArtFolder);
     public const string ArtPattern = nameof(ArtPattern);

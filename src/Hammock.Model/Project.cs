@@ -32,6 +32,9 @@ public sealed record Project(
     /// <summary>How reminder text looks, for every keyword: italic to start with.</summary>
     public CharacterStyle ReminderStyle { get; init; } = CharacterStyle.ItalicText;
 
+    /// <summary>Pattern rules that style rules text, in the order they apply (ADR 0032).</summary>
+    public ImmutableList<TextRule> TextRules { get; init; } = [];
+
     /// <summary>Where the cards' own art is found: the art folder and the file name pattern (decision E).</summary>
     public ArtSource Art { get; init; } = ArtSource.None;
 
@@ -53,6 +56,8 @@ public sealed record Project(
     public Symbol? FindSymbol(string name) => Symbols.Find(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
 
     public Keyword? FindKeyword(KeywordId id) => Keywords.Find(k => k.Id == id);
+
+    public TextRule? FindTextRule(TextRuleId id) => TextRules.Find(r => r.Id == id);
 
     /// <summary>The keyword written <paramref name="word"/>, by its name or a spelling, whatever the capitals.</summary>
     public Keyword? FindKeyword(string word) =>

@@ -86,6 +86,11 @@ internal sealed class Sample
         }
 
         text.Append(CultureInfo.InvariantCulture, $"R {project.ReminderStyle}\n");
+        foreach (var r in project.TextRules)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"X {r} {r.IgnoreCase} {r.Enabled} [{string.Join('|', r.Templates ?? [])}] {r.Templates is null}\n");
+        }
+
 
         foreach (var t in project.Templates.Values)
         {

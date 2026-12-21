@@ -196,6 +196,26 @@ public readonly record struct KeywordId(Guid Value) : IComparable<KeywordId>
     public override string ToString() => Value.ToString("N");
 }
 
+/// <summary>The identity of one of the project's text rules (ADR 0032).</summary>
+public readonly record struct TextRuleId(Guid Value) : IComparable<TextRuleId>
+{
+    public static TextRuleId New() => new(Uuid7.Next());
+
+    public static TextRuleId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(TextRuleId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(TextRuleId left, TextRuleId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(TextRuleId left, TextRuleId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(TextRuleId left, TextRuleId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(TextRuleId left, TextRuleId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
 /// <summary>The identity of a layer in a template. Variant rules refer to layers by it, so renaming a layer breaks nothing.</summary>
 public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
 {

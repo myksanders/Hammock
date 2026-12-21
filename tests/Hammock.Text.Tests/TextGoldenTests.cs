@@ -214,12 +214,12 @@ public sealed class TextGoldenTests
         {
             var styler = new KeywordStyler(glossary, reminder, reminders, c => c, library);
             return (DrawOp)new TextOp(Transform.At(Pt(x), Pt(y)), 1,
-                [.. paragraphs.Select(p => new ParagraphOp(styler.Apply(new RichText([.. CardMarkdown.Read(p.Markdown, library)]), p.Style.Keywords), p.Style))],
+                [.. paragraphs.Select(p => new ParagraphOp(styler.Apply(new RichText([.. CardMarkdown.Read(p.Markdown, library)]), p.Style.RulesText), p.Style))],
                 fit ?? TextFit.Default, Pt(w), Pt(h));
         };
 
         var title = new TextStyle(PlexMono, Pt(10), ink, Weight: TextStyle.Bold) { SpaceAfter = Pt(3) };
-        var body = new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3) { SpaceAfter = Pt(4), Keywords = true };
+        var body = new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3) { SpaceAfter = Pt(4), RulesText = true };
         (string, TextStyle)[] card =
         [
             ("Flying Fox", title),
@@ -240,6 +240,55 @@ public sealed class TextGoldenTests
         using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
 
         GoldenImage.Check("keyword-reference", image);
+    }
+
+    [AvaloniaFact]
+    public void The_text_rule_reference_card_looks_as_approved()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var ink = new CmykColour(0, 0, 0, 100);
+        var red = new CmykColour(0, 90, 85, 10);
+        var blue = new CmykColour(85, 50, 0, 0);
+
+        // Invented rules: text in brackets italic, +N and −N black in red, capitals in another family and blue; the second
+        // laid over the first where both find words, and a keyword's bold kept under them.
+        TextRule[] rules =
+        [
+            TextRule.Create("Brackets", @"\([^()]*\)", CharacterStyle.ItalicText),
+            TextRule.Create("Plus and minus", @"(?<![\p{L}\p{N}])[+−-]\d+(?![\p{L}\p{N}])", new CharacterStyle(Weight: 900, Colour: red)),
+            TextRule.Create("Capitals", @"\b\p{Lu}{2,}\b", new CharacterStyle(Petch, TextStyle.Bold, Colour: blue)),
+        ];
+        Keyword[] glossary = [Keyword.Create("Guard") with { ShowReminder = ReminderUse.Never }];
+        var template = TemplateId.New();
+        var outline = (double x, double y, double w, double h) => (DrawOp)new ShapeOp(Transform.At(Pt(x), Pt(y)), 1,
+            new RectangleOutline(Pt(w), Pt(h), Length.Zero), null, new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 25)), Pt(0.5)));
+        var frame = (double x, double y, double w, double h, (string Markdown, TextStyle Style)[] paragraphs) =>
+        {
+            var keywords = new KeywordStyler(glossary, CharacterStyle.ItalicText, true, c => c, null);
+            var styler = new TextRuleStyler(rules, template, c => c);
+            return (DrawOp)new TextOp(Transform.At(Pt(x), Pt(y)), 1,
+                [.. paragraphs.Select(p =>
+                {
+                    var text = keywords.Apply(new RichText([.. CardMarkdown.Read(p.Markdown, null)]), p.Style.RulesText);
+                    return new ParagraphOp(p.Style.RulesText ? styler.Apply(text) : text, p.Style);
+                })],
+                TextFit.Default, Pt(w), Pt(h));
+        };
+
+        var title = new TextStyle(PlexMono, Pt(10), ink, Weight: TextStyle.Bold) { SpaceAfter = Pt(3) };
+        var body = new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3) { SpaceAfter = Pt(4), RulesText = true };
+        (string, TextStyle)[] card =
+        [
+            ("Shield Wall (+2)", title),
+            ("Guard. Each ally gets +1 DEF (and −1 ATK while it has Guard).", body),
+            ("**Gain +3** until END of turn. (`+3` is shown as typed.)", body),
+        ];
+        var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [outline(12, 12, 155, 110), frame(12, 12, 155, 110, card)]);
+
+        using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
+
+        GoldenImage.Check("text-rule-reference", image);
     }
 
     private sealed class EngineSources(TextEngine engine) : IRenderSources

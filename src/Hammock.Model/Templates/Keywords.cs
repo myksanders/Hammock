@@ -26,6 +26,10 @@ public enum ReminderUse
 /// <param name="Colour">Another colour, or null for the paragraph's.</param>
 public sealed record CharacterStyle(string? FontFamily = null, int? Weight = null, bool? Italic = null, Colour? Colour = null)
 {
+    /// <summary>This style laid over <paramref name="below"/>: what this one sets wins, the rest comes from below.</summary>
+    public CharacterStyle Over(CharacterStyle? below) =>
+        below is null ? this : new(FontFamily ?? below.FontFamily, Weight ?? below.Weight, Italic ?? below.Italic, Colour ?? below.Colour);
+
     /// <summary>Changes nothing.</summary>
     public static CharacterStyle None { get; } = new();
 

@@ -66,20 +66,24 @@ internal static class Golden
     public static readonly KeywordId Flying = new(Id(80));
     public static readonly KeywordId FirstStrike = new(Id(81));
 
+    public static readonly TextRuleId Brackets = new(Id(90));
+    public static readonly TextRuleId Numbers = new(Id(91));
+
     /// <summary>
     /// The current golden project: format 9's, with a glossary of two keywords (one bold in a swatch with another spelling
     /// and a reminder after its first use; one in its own face and colour, never reminded), a grey italic reminder style,
-    /// the Body paragraph style looking for keywords, and the unit template showing no reminders (format 10).
+    /// the Body paragraph style as rules text, the unit template showing no reminders, and two text rules (one with its
+    /// defaults; one switched off, ignoring capitals, for the unit template only, in a swatch) (format 10).
     /// </summary>
     public static Project Project()
     {
         var v9 = ProjectV9();
         var unit = v9.Templates[new TemplateId(Id(30))];
-        unit = unit.MapParagraphs(p => p.Linked == Body ? p with { Style = p.Style with { Keywords = true } } : p) with { Reminders = false };
+        unit = unit.MapParagraphs(p => p.Linked == Body ? p with { Style = p.Style with { RulesText = true } } : p) with { Reminders = false };
         return v9 with
         {
             Templates = v9.Templates.SetItem(unit.Id, unit),
-            ParagraphStyles = [.. v9.ParagraphStyles.Select(s => s.Id == Body ? s with { Style = s.Style with { Keywords = true } } : s)],
+            ParagraphStyles = [.. v9.ParagraphStyles.Select(s => s.Id == Body ? s with { Style = s.Style with { RulesText = true } } : s)],
             Keywords =
             [
                 new Keyword(Flying, "Flying", new CharacterStyle(Weight: TextStyle.Bold, Colour: new SwatchColour(Gold)))
@@ -93,6 +97,16 @@ internal static class Golden
                 },
             ],
             ReminderStyle = new CharacterStyle(Italic: true, Colour: new CmykColour(0, 0, 0, 60)),
+            TextRules =
+            [
+                new TextRule(Brackets, "Text in brackets", @"\([^)]*\)", CharacterStyle.ItalicText),
+                new TextRule(Numbers, "Plus and minus numbers", @"[+−-]\d+", new CharacterStyle(Weight: 900, Colour: new SwatchColour(Gold)))
+                {
+                    IgnoreCase = true,
+                    Enabled = false,
+                    Templates = [unit.Id],
+                },
+            ],
         };
     }
 

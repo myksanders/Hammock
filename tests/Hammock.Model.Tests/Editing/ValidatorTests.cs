@@ -48,6 +48,19 @@ public sealed class ValidatorTests
         Assert.NotEmpty(ProjectValidator.Validate(Valid with { ReminderStyle = new(FontFamily: " ") }));
     }
 
+    [Fact]
+    public void A_text_rule_needs_a_name_templates_that_exist_and_a_sound_style_but_may_have_a_broken_pattern()
+    {
+        var rule = Model.Templates.TextRule.Create("Brackets", "(unclosed", Model.Templates.CharacterStyle.ItalicText);
+
+        Assert.Empty(ProjectValidator.Validate(Valid with { TextRules = [rule] }));
+        Assert.Empty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Templates = [] }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Name = " " }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Templates = [TemplateId.New()] }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule with { Style = new(Weight: 1001) }] }));
+        Assert.NotEmpty(ProjectValidator.Validate(Valid with { TextRules = [rule, rule] }));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

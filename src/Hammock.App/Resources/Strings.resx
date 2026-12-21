@@ -2687,10 +2687,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Reminder text on template</value>
     <comment>Undo label: whether this template's cards show reminder text after keywords.</comment>
   </data>
-  <data name="Edit_ParagraphKeywords" xml:space="preserve">
-    <value>Keywords in paragraph</value>
-    <comment>Undo label: whether a paragraph looks for keywords to style.</comment>
-  </data>
   <data name="Keywords_Title" xml:space="preserve">
     <value>Keywords</value>
     <comment>Header of the Keywords panel in the Design view: the project's keyword glossary.</comment>
@@ -2700,7 +2696,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>Tooltip of the + button in the Keywords panel.</comment>
   </data>
   <data name="Keywords_Empty" xml:space="preserve">
-    <value>No keywords yet. Add one with +, then tick Keywords for a paragraph in the Text panel: the keyword is styled wherever that paragraph's text uses it.</value>
+    <value>No keywords yet. Add one with +, then tick Rules text for a paragraph in the Text panel: the keyword is styled wherever that paragraph's text uses it.</value>
     <comment>Shown in the Keywords panel when the glossary is empty.</comment>
   </data>
   <data name="Keywords_TemplateReminders" xml:space="preserve">
@@ -2823,12 +2819,156 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Left out: {0}. Each spelling must be different from this keyword's name and from every other keyword's words.</value>
     <comment>Shown after setting a keyword's spellings when some couldn't be used. {0} lists them.</comment>
   </data>
-  <data name="Text_Keywords" xml:space="preserve">
-    <value>Keywords</value>
-    <comment>Checkbox in the Text panel: look for the glossary's keywords in this paragraph and style them.</comment>
+  <data name="Edit_ParagraphRulesText" xml:space="preserve">
+    <value>Rules text</value>
+    <comment>Undo label: whether a paragraph is rules text, styled by keywords and text rules.</comment>
   </data>
-  <data name="Text_KeywordsHint" xml:space="preserve">
-    <value>Style the Keywords panel's keywords in this paragraph, and add their reminder text. Leave it off for names and titles.</value>
-    <comment>Tooltip of the Keywords checkbox in the Text panel.</comment>
+  <data name="Text_RulesText" xml:space="preserve">
+    <value>Rules text</value>
+    <comment>Checkbox in the Text panel: this paragraph is rules text, so keywords and text rules style it.</comment>
+  </data>
+  <data name="Text_RulesTextHint" xml:space="preserve">
+    <value>Style this paragraph with the Keywords panel's keywords (and their reminders) and the Text rules panel's rules. Leave it off for names and titles.</value>
+    <comment>Tooltip of the Rules text checkbox in the Text panel.</comment>
+  </data>
+  <data name="Sum_TextRulesChanged" xml:space="preserve">
+    <value>changed the text rules</value>
+    <comment>Snapshot summary part: the text rules (patterns that style matching words) changed.</comment>
+  </data>
+  <data name="Edit_AddTextRule" xml:space="preserve">
+    <value>Add text rule</value>
+    <comment>Undo label: a text rule was added to the Text rules panel.</comment>
+  </data>
+  <data name="Edit_RenameTextRule" xml:space="preserve">
+    <value>Rename text rule</value>
+    <comment>Undo label: a text rule was renamed.</comment>
+  </data>
+  <data name="Edit_TextRulePattern" xml:space="preserve">
+    <value>Change text rule pattern</value>
+    <comment>Undo label: the pattern a text rule looks for was changed.</comment>
+  </data>
+  <data name="Edit_TextRuleIgnoreCase" xml:space="preserve">
+    <value>Change text rule capitals</value>
+    <comment>Undo label: whether a text rule ignores capitals was changed.</comment>
+  </data>
+  <data name="Edit_TextRuleEnabled" xml:space="preserve">
+    <value>Switch text rule on or off</value>
+    <comment>Undo label: a text rule was switched on or off.</comment>
+  </data>
+  <data name="Edit_TextRuleStyle" xml:space="preserve">
+    <value>Change text rule look</value>
+    <comment>Undo label: the look (font, weight, italic, colour) a text rule gives was changed.</comment>
+  </data>
+  <data name="Edit_TextRuleTemplates" xml:space="preserve">
+    <value>Change text rule templates</value>
+    <comment>Undo label: which templates a text rule applies on was changed.</comment>
+  </data>
+  <data name="Edit_DeleteTextRule" xml:space="preserve">
+    <value>Delete text rule</value>
+    <comment>Undo label: a text rule was deleted.</comment>
+  </data>
+  <data name="Edit_MoveTextRule" xml:space="preserve">
+    <value>Move text rule</value>
+    <comment>Undo label: a text rule was moved up or down the list.</comment>
+  </data>
+  <data name="TextRules_Title" xml:space="preserve">
+    <value>Text rules</value>
+    <comment>Header of the Text rules panel in the Design view: patterns that style the words they find, like InDesign's GREP styles.</comment>
+  </data>
+  <data name="TextRules_Add" xml:space="preserve">
+    <value>Add a text rule</value>
+    <comment>Tooltip of the + button of the Text rules panel, which opens a menu of ready-made rules.</comment>
+  </data>
+  <data name="TextRules_Empty" xml:space="preserve">
+    <value>No text rules yet. Add one with +: it styles every match of its pattern in paragraphs with Rules text ticked in the Text panel, such as numbers in bold or text in brackets in italic.</value>
+    <comment>Shown in the Text rules panel when there are none.</comment>
+  </data>
+  <data name="TextRules_PresetBlank" xml:space="preserve">
+    <value>Your own pattern</value>
+    <comment>Add-menu item of the Text rules panel: a rule with an empty pattern to type. Also the new rule's name.</comment>
+  </data>
+  <data name="TextRules_PresetBrackets" xml:space="preserve">
+    <value>Text in brackets in italic</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: text in round brackets, italic.</comment>
+  </data>
+  <data name="TextRules_PresetPlusMinus" xml:space="preserve">
+    <value>+N and −N in bold</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: a plus or minus sign before a number, bold.</comment>
+  </data>
+  <data name="TextRules_PresetNumbers" xml:space="preserve">
+    <value>Numbers in bold</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: every number, bold.</comment>
+  </data>
+  <data name="TextRules_PresetCapitals" xml:space="preserve">
+    <value>Words in capitals in bold</value>
+    <comment>Add-menu item of the Text rules panel, and the new rule's name: words of two or more capital letters, bold.</comment>
+  </data>
+  <data name="TextRules_Rename" xml:space="preserve">
+    <value>Rename…</value>
+    <comment>Right-click menu item of a text rule.</comment>
+  </data>
+  <data name="TextRules_Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Right-click menu item of a text rule.</comment>
+  </data>
+  <data name="TextRules_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+    <comment>Right-click menu item of a text rule: earlier in the list, so later rules are laid over it.</comment>
+  </data>
+  <data name="TextRules_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+    <comment>Right-click menu item of a text rule: later in the list, laid over the rules before it.</comment>
+  </data>
+  <data name="TextRules_RenameTitle" xml:space="preserve">
+    <value>Rename text rule</value>
+    <comment>Title of the dialog that renames a text rule.</comment>
+  </data>
+  <data name="TextRules_Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label of the name box when renaming a text rule.</comment>
+  </data>
+  <data name="TextRules_Enabled" xml:space="preserve">
+    <value>On</value>
+    <comment>Tooltip of the box before each text rule in the list: whether it applies.</comment>
+  </data>
+  <data name="TextRules_Pattern" xml:space="preserve">
+    <value>Pattern</value>
+    <comment>Label of the box holding the text rule's pattern (a regular expression).</comment>
+  </data>
+  <data name="TextRules_PatternHint" xml:space="preserve">
+    <value>e.g. \d+ for numbers</value>
+    <comment>Placeholder of the empty pattern box of the Text rules panel.</comment>
+  </data>
+  <data name="TextRules_PatternTip" xml:space="preserve">
+    <value>A regular expression, like InDesign's GREP: \d+ finds numbers, \([^)]*\) text in brackets, \b(Tap|Untap)\b either word. Press Enter or leave the box to apply it.</value>
+    <comment>Tooltip of the pattern box of the Text rules panel.</comment>
+  </data>
+  <data name="TextRules_IgnoreCase" xml:space="preserve">
+    <value>Ignore capitals</value>
+    <comment>Checkbox of the Text rules panel: the pattern matches whatever the capitals.</comment>
+  </data>
+  <data name="TextRules_AllTemplates" xml:space="preserve">
+    <value>On every template</value>
+    <comment>Checkbox of the Text rules panel: the rule applies on cards of every template, new ones too. Unticked, the templates to use are ticked below.</comment>
+  </data>
+  <data name="TextRules_ProblemEmpty" xml:space="preserve">
+    <value>Type a pattern: until then this rule styles nothing.</value>
+    <comment>Shown under the pattern box of the Text rules panel when the pattern is empty.</comment>
+  </data>
+  <data name="TextRules_ProblemUnreadable" xml:space="preserve">
+    <value>Hammock can't read this pattern, so the rule styles nothing. Check its brackets and backslashes.</value>
+    <comment>Shown under the pattern box when the regular expression can't be read.</comment>
+  </data>
+  <data name="TextRules_ProblemUnreadableAt" xml:space="preserve">
+    <value>Hammock can't read this pattern from character {0} on, so the rule styles nothing. Check its brackets and backslashes.</value>
+    <comment>Shown under the pattern box when the regular expression can't be read. {0}: the position (counted from 1) where the trouble starts.</comment>
+  </data>
+  <data name="TextRules_ProblemMatchesNothing" xml:space="preserve">
+    <value>This pattern also matches no text at all, so it can't mark words: use + rather than *, for example \d+ rather than \d*.</value>
+    <comment>Shown under the pattern box when the regular expression matches the empty text.</comment>
+  </data>
+  <data name="TextRules_ProblemTooSlow" xml:space="preserve">
+    <value>This pattern takes too long to try, so the rule styles nothing. Make it simpler.</value>
+    <comment>Shown under the pattern box when the regular expression times out.</comment>
   </data>
 </root>

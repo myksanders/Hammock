@@ -69,7 +69,7 @@
         "align": "justify",
         "leading": 1.25,
         "spaceAfter": "1.058333mm",
-        "keywords": true
+        "rulesText": true
       }
     },
     {
@@ -198,6 +198,32 @@
       ]
     }
   },
+  "textRules": [
+    {
+      "id": "01900000000070008000000000000090",
+      "name": "Text in brackets",
+      "pattern": "\\([^)]*\\)",
+      "style": {
+        "italic": true
+      }
+    },
+    {
+      "id": "01900000000070008000000000000091",
+      "name": "Plus and minus numbers",
+      "pattern": "[+−-]\\d+",
+      "ignoreCase": true,
+      "enabled": false,
+      "templates": [
+        "01900000000070008000000000000030"
+      ],
+      "style": {
+        "weight": 900,
+        "colour": {
+          "swatch": "01900000000070008000000000000050"
+        }
+      }
+    }
+  ],
   "art": {
     "folder": "C:\\Users\\Lead\\Art\\Golden game",
     "pattern": [

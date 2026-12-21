@@ -159,6 +159,7 @@ public sealed class Transaction
             })],
             Keywords = [.. Project.Keywords.Select(k => k with { Style = k.Style.MapColours(c => c is SwatchColour s && s.Swatch == id ? swatch.Colour : c) })],
             ReminderStyle = Project.ReminderStyle.MapColours(c => c is SwatchColour s && s.Swatch == id ? swatch.Colour : c),
+            TextRules = [.. Project.TextRules.Select(r => r with { Style = r.Style.MapColours(c => c is SwatchColour s && s.Swatch == id ? swatch.Colour : c) })],
         };
         Touched.Structure = true;
     }
@@ -266,6 +267,48 @@ public sealed class Transaction
     {
         var index = Project.Keywords.FindIndex(k => k.Id == id);
         return index >= 0 ? index : throw new KeyNotFoundException($"Keyword {id} doesn't exist.");
+    }
+
+    // --- Text rules (ADR 0032) ---
+
+    public void AddTextRule(TextRule rule, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+        if (Project.FindTextRule(rule.Id) is not null)
+        {
+            throw new ArgumentException($"Text rule {rule.Id} already exists.", nameof(rule));
+        }
+
+        Project = Project with { TextRules = Project.TextRules.Insert(index ?? Project.TextRules.Count, rule) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>Replaces the text rule with the same ID.</summary>
+    public void UpdateTextRule(TextRule rule)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+        Project = Project with { TextRules = Project.TextRules.SetItem(IndexOfTextRule(rule.Id), rule) };
+        Touched.Structure = true;
+    }
+
+    public void RemoveTextRule(TextRuleId id)
+    {
+        Project = Project with { TextRules = Project.TextRules.RemoveAt(IndexOfTextRule(id)) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>Moves a text rule; a later rule's style goes on top of an earlier one's.</summary>
+    public void MoveTextRule(TextRuleId id, int newIndex)
+    {
+        var rule = Project.TextRules[IndexOfTextRule(id)];
+        Project = Project with { TextRules = Project.TextRules.Remove(rule).Insert(newIndex, rule) };
+        Touched.Structure = true;
+    }
+
+    private int IndexOfTextRule(TextRuleId id)
+    {
+        var index = Project.TextRules.FindIndex(r => r.Id == id);
+        return index >= 0 ? index : throw new KeyNotFoundException($"Text rule {id} doesn't exist.");
     }
 
     // --- Paragraph styles ---
@@ -382,6 +425,14 @@ public sealed class Transaction
         _ = GetTemplate(id);
         Project = Project with { Templates = Project.Templates.Remove(id) };
         Touched.Templates.Add(id);
+        if (Project.TextRules.Any(r => r.Templates?.Contains(id) == true))
+        {
+            Project = Project with
+            {
+                TextRules = [.. Project.TextRules.Select(r => r.Templates?.Contains(id) == true ? r with { Templates = [.. r.Templates.Value.Where(t => t != id)] } : r)],
+            };
+            Touched.Structure = true;
+        }
     }
 
     /// <summary>

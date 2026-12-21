@@ -212,6 +212,9 @@ public static class ProjectReader
         var reminderStyle = project.Has("reminderStyle")
             ? TemplateJson.ReadCharacterStyle(project.Object(project.Json["reminderStyle"], "reminderStyle"))
             : Model.Templates.CharacterStyle.ItalicText;
+        var textRules = project.Has("textRules")
+            ? project.Array("textRules").Select((node, i) => TemplateJson.ReadTextRule(project.Object(node, $"textRules[{i}]"))).ToImmutableList()
+            : [];
 
         var templates = ImmutableSortedDictionary.CreateBuilder<Model.TemplateId, Model.Templates.Template>();
         foreach (var (path, json) in files.Templates)
@@ -245,6 +248,7 @@ public static class ProjectReader
             Symbols = symbols,
             Keywords = keywords,
             ReminderStyle = reminderStyle,
+            TextRules = textRules,
             Art = ArtJson.ReadSource(project),
         };
     }

@@ -7,12 +7,13 @@ namespace Hammock.Persistence;
 /// The project format on disk (ADR 0012). A project is a folder:
 /// <code>
 /// project.json        format version, name, sets in order, swatches in order (format 3), art folder and pattern (format 5),
-///                     paragraph styles (format 8), symbols (format 9), keywords and the reminder style (format 10)
+///                     paragraph styles (format 8), symbols (format 9), keywords, the reminder style and text rules
+///                     (format 10)
 /// schema.json         fields in order
 /// cards/&lt;id&gt;.json     one file per card, with its own art link and placement (format 5)
 /// templates/&lt;id&gt;.json one file per template (format 2; text faces with weight and italic, format 4; bindings, format 6;
 ///                     show conditions and folders, format 7; paragraphs, format 8;
-///                     reminders off and paragraphs that look for keywords, format 10)
+///                     reminders off and paragraphs of rules text, format 10)
 /// .hammock/           working files (save journal, backups, card art shrunk for the screen); never part of a snapshot
 /// </code>
 /// Files are UTF-8 JSON, two-space indented, "\n" line endings, keys in a fixed order: saving the same project

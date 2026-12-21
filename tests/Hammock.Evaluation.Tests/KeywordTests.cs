@@ -32,7 +32,7 @@ public sealed class KeywordTests
     private static TextRun Styled(string text, CharacterStyle style, Emphasis emphasis = Emphasis.None) => new(text, emphasis) { Style = style };
 
     private static TextLayer Frame(string name, Length y, bool keywords, params TextPart[] content) =>
-        TextLayer.Create(name, Ten, y, Ten, Ten, [.. content]).WithStyles(s => s with { Keywords = keywords });
+        TextLayer.Create(name, Ten, y, Ten, Ten, [.. content]).WithStyles(s => s with { RulesText = keywords });
 
     // The words of each frame of the template drawn for a card whose rules say `rules`.
     private IReadOnlyList<RichText> Texts(Project project, Template template, string rules) =>

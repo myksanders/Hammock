@@ -38,7 +38,7 @@ internal sealed class KeywordRow(KeywordsViewModel owner, Keyword keyword)
 internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs dialogs) : ObservableObject
 {
     /// <summary>The looks offered, as (weight, italic) changes: null keeps the paragraph's.</summary>
-    private static readonly (int? Weight, bool? Italic)[] LookValues =
+    internal static readonly (int? Weight, bool? Italic)[] LookValues =
     [
         (null, null), (TextStyle.Bold, null), (900, null), (null, true), (TextStyle.Bold, true), (TextStyle.Regular, false),
     ];
@@ -54,11 +54,7 @@ internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs
     public ObservableCollection<KeywordRow> Keywords { get; } = [];
 
     /// <summary>The looks offered for keywords and reminders, in <see cref="LookValues"/> order.</summary>
-    public IReadOnlyList<string> Looks { get; } =
-    [
-        Strings.Keywords_LookParagraph, Strings.Keywords_LookBold, Strings.Keywords_LookBlack, Strings.Keywords_LookItalic,
-        Strings.Keywords_LookBoldItalic, Strings.Keywords_LookUpright,
-    ];
+    public IReadOnlyList<string> Looks { get; } = LookNames;
 
     /// <summary>When a reminder shows, in <see cref="ReminderUse"/> order.</summary>
     public IReadOnlyList<string> Uses { get; } = [Strings.Keywords_RemindNever, Strings.Keywords_RemindFirst, Strings.Keywords_RemindEvery];
@@ -270,7 +266,29 @@ internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs
 
     private string Format(Colour? colour) => colour is null ? string.Empty : ColourText.Format(colour, Current, Culture);
 
-    private static int LookOf(CharacterStyle style) => Array.IndexOf(LookValues, (style.Weight, style.Italic));
+    internal static int LookOf(CharacterStyle style) => Array.IndexOf(LookValues, (style.Weight, style.Italic));
+
+    /// <summary>The looks offered, in <see cref="LookValues"/> order.</summary>
+    internal static IReadOnlyList<string> LookNames { get; } =
+    [
+        Strings.Keywords_LookParagraph, Strings.Keywords_LookBold, Strings.Keywords_LookBlack, Strings.Keywords_LookItalic,
+        Strings.Keywords_LookBoldItalic, Strings.Keywords_LookUpright,
+    ];
+
+    /// <summary>
+    /// The fonts to choose from: the paragraph's, then every family, with a missing one <paramref name="family"/> names kept
+    /// in the list; and the index of <paramref name="family"/> in it.
+    /// </summary>
+    internal static (List<string> Items, int Index) FontChoices(DesignViewModel design, string? family)
+    {
+        List<string> items = [Strings.Keywords_FontParagraph, .. design.Owner.Typesetter.Fonts.Families().Select(f => f.Name)];
+        if (family is not null && !items.Skip(1).Contains(family, StringComparer.OrdinalIgnoreCase))
+        {
+            items.Add(family);
+        }
+
+        return (items, family is null ? 0 : items.FindIndex(1, f => string.Equals(f, family, StringComparison.OrdinalIgnoreCase)));
+    }
 
     private void Show()
     {
@@ -301,12 +319,7 @@ internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs
     // The fonts to choose from: the paragraph's, then every family, with a missing one the keyword names kept in the list.
     private void ShowFonts(string? family)
     {
-        List<string> items = [Strings.Keywords_FontParagraph, .. design.Owner.Typesetter.Fonts.Families().Select(f => f.Name)];
-        if (family is not null && !items.Skip(1).Contains(family, StringComparer.OrdinalIgnoreCase))
-        {
-            items.Add(family);
-        }
-
+        var (items, index) = FontChoices(design, family);
         if (!items.SequenceEqual(Fonts))
         {
             Fonts.Clear();
@@ -319,7 +332,7 @@ internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs
             FontIndex = -1;
         }
 
-        FontIndex = family is null ? 0 : items.FindIndex(1, f => string.Equals(f, family, StringComparison.OrdinalIgnoreCase));
+        FontIndex = index;
     }
 
     private Func<string, string?> CheckName(KeywordId? renaming) => name =>

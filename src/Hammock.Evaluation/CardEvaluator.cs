@@ -25,11 +25,32 @@ public static class CardEvaluator
     /// The display list for <paramref name="card"/> drawn with <paramref name="template"/>, its swatches
     /// taken from <paramref name="project"/>.
     /// </summary>
-    public static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter = null)
+    public static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter = null) =>
+        Evaluate(project, template, card, formatter, null);
+
+    /// <summary>
+    /// The text rules (ADR 0032) that style something on <paramref name="card"/>, as the panel counts the cards each
+    /// touches. None when its set has no template.
+    /// </summary>
+    public static IReadOnlySet<TextRuleId> MatchedRules(Project project, Card card)
     {
         ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(card);
+        var matched = new HashSet<TextRuleId>();
+        if (!project.TextRules.IsEmpty && project.FindSet(card.Set)?.TemplateFor(card) is { } id && project.FindTemplate(id) is { } template)
+        {
+            _ = Evaluate(project, template, card, null, matched);
+        }
+
+        return matched;
+    }
+
+    private static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter, ISet<TextRuleId>? matched)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(card);
         var adapted = Adapt(project.ResolveParagraphStyles(template), card, project.Swatches).MapColours(project.Resolve);
-        return Draw(adapted, card, formatter, project.Symbols, project);
+        return Draw(adapted, card, formatter, project.Symbols, project, matched);
     }
 
     /// <summary>
@@ -37,7 +58,7 @@ public static class CardEvaluator
     /// not use swatches, and fields naming swatches mean nothing; use the overload with the project for one that may.
     /// </summary>
     public static DisplayList Evaluate(Template template, Card card, ValueFormatter? formatter = null) =>
-        Draw(Adapt(template, card, []), card, formatter, null, null);
+        Draw(Adapt(template, card, []), card, formatter, null, null, null);
 
     /// <summary>
     /// The template as it looks for this card: layers whose show condition the card doesn't meet hidden, its bindings
@@ -67,13 +88,15 @@ public static class CardEvaluator
         return adapted;
     }
 
-    private static DisplayList Draw(Template adapted, Card card, ValueFormatter? formatter, IReadOnlyList<Symbol>? symbols, Project? glossary)
+    private static DisplayList Draw(
+        Template adapted, Card card, ValueFormatter? formatter, IReadOnlyList<Symbol>? symbols, Project? glossary, ISet<TextRuleId>? matched)
     {
         var context = new Context(card, formatter ?? ValueFormatters.Plain, symbols);
-        if (glossary is { Keywords.IsEmpty: false })
+        var rules = glossary is { TextRules.IsEmpty: false } ? new TextRuleStyler(glossary.TextRules, adapted.Id, glossary.Resolve, matched) : null;
+        if (glossary is not null && (!glossary.Keywords.IsEmpty || rules is { IsEmpty: false }))
         {
             // Keywords are styled frame by frame in reading order, top to bottom and then left to right, so a reminder shown
-            // "after the first use" follows the first use a player reads (ADR 0031).
+            // "after the first use" follows the first use a player reads (ADR 0031). Text rules follow (ADR 0032).
             var styler = new KeywordStyler(glossary.Keywords, glossary.ReminderStyle, adapted.Reminders, glossary.Resolve, context.FindSymbol);
             var texts = new Dictionary<LayerId, ValueList<ParagraphOp>>();
             foreach (var frame in ShownText(adapted.Layers)
@@ -82,10 +105,16 @@ public static class CardEvaluator
                 .ThenBy(f => Math.Round(f.Bounds.X, 3))
                 .Select(f => f.Text))
             {
-                texts[frame.Id] = [.. Paragraphs(frame, context).Select(p => p with { Content = styler.Apply(p.Content, p.Style.Keywords) })];
+                texts[frame.Id] = [.. Paragraphs(frame, context).Select(p => p with { Content = Styled(p.Content, p.Style.RulesText) })];
             }
 
             context = context with { Texts = texts };
+
+            RichText Styled(RichText content, bool rulesText)
+            {
+                content = styler.Apply(content, rulesText);
+                return rulesText && rules is not null ? rules.Apply(content) : content;
+            }
         }
 
         return new DisplayList(adapted.Size, adapted.Bleed, Draw(adapted.Layers, context));

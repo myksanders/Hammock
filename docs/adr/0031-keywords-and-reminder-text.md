@@ -31,7 +31,8 @@ use to start with). Every name and spelling is unique across the glossary, ignor
 words without braces (braces name symbols). `Project.ReminderStyle` is the character style of every reminder: italic
 to start with.
 
-**Where keywords are found.** `TextStyle.Keywords` switches a paragraph on (decision 1). It belongs to the paragraph's
+**Where keywords are found.** `TextStyle.RulesText` switches a paragraph on (decision 1); text rules (ADR 0032) use
+the same switch. It belongs to the paragraph's
 look, so a paragraph style for rules text carries it, and switching it in the Text panel redefines a linked style as
 any other look does. In those paragraphs, a keyword's name or spelling is found as whole words (no letter, digit or
 underscore either side), ignoring capitals; where two could match at the same place the longest wins ("First strike"
@@ -68,23 +69,22 @@ reference images are unchanged.
 rename, spellings, look, font, colour, reminder, when to show it, delete and reorder, each one undo step; the reminder
 look for the whole glossary; and the open template's "Reminder text on this template". Setting spellings leaves out
 blanks, repeats, the keyword's own name and other keywords' words, and the panel says which. The Text panel's
-**Keywords** box switches a paragraph on. `ChangeSet.KeywordsChanged` covers the glossary and the reminder style, so
+**Rules text** box switches a paragraph on. `ChangeSet.KeywordsChanged` covers the glossary and the reminder style, so
 such an edit is a change for validation, saving and snapshot summaries.
 
 **Format 10** adds to `project.json` a `keywords` list (id, name, `spellings` when there are some, `style`,
 `reminder` when there is one, `showReminder`) and `reminderStyle` when it isn't the plain italic every project starts
 with; a character style writes only what it changes (`font`, `weight`, `italic`, `colour`). A paragraph's style writes
-`"keywords": true` when on, and a template `"reminders": false` when off. The `AddKeywords` migration from format 9 has
+`"rulesText": true` when on, and a template `"reminders": false` when off. The `AddKeywords` migration from format 9 has
 nothing to change. The format 10 golden project has two keywords (one bold in a swatch with a spelling and a reminder,
 one in its own face and colour, never reminded), a grey italic reminder style, the Body style switched on and the unit
 template's reminders off. `keyword-reference` is the reference image.
 
 ## Consequences
-- The exit test's "Flying" (`docs/plans/phase-3.md`) works: add it to the glossary with reminder text, tick Keywords
+- The exit test's "Flying" (`docs/plans/phase-3.md`) works: add it to the glossary with reminder text, tick Rules text
   for the rules paragraph, and every card shows it bold, explained the first time.
 - `{Flying}` in the lead's sheet stops showing in orange once Flying is a keyword.
-- Character styles exist only inside keywords and the reminder style for now. Text Rules (step 5) will apply them by
-  pattern; a list of named character styles shared like paragraph styles can come then if rules need one.
-- Matching is per paragraph run; Text Rules will use the same kind of pass over runs.
+- Character styles exist only inside keywords, the reminder style and text rules (ADR 0032); a list of named character
+  styles shared like paragraph styles can come if the lead needs one.
 - Renaming a keyword doesn't change card data; nothing needs to, as the text is matched afresh on every card.
 - Older Hammocks can't open format 10 projects; this one opens every earlier format.

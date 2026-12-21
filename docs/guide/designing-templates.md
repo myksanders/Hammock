@@ -190,8 +190,9 @@ hold them all as **paragraphs**, stacked down the frame:
 - On a card where all of a paragraph's fields are empty, the paragraph disappears, with its space and its line:
   the paragraphs below move up. A paragraph with no fields always shows.
 - Alignment down the frame and shrinking are for the whole frame: all its paragraphs move and shrink together.
-- **Keywords** styles the glossary's keywords in this paragraph and adds their reminder text (see
-  [Keywords and reminder text](#keywords-and-reminder-text)).
+- **Rules text** styles the glossary's keywords in this paragraph, adds their reminder text, and applies your text
+  rules (see [Keywords and reminder text](#keywords-and-reminder-text) and
+  [Text rules](#text-rules-styling-by-pattern)). Tick it for the paragraphs that hold a card's rules.
 
 ### Paragraph styles
 
@@ -302,7 +303,7 @@ The **Keywords** panel in the Design view (on the right, under Symbols) keeps th
   styled, without reminders.
 - Right-click a keyword to rename or delete it.
 
-Keywords are only looked for where you ask. In the **Text** panel, tick **Keywords** for the paragraphs that hold
+Keywords are only looked for where you ask. In the **Text** panel, tick **Rules text** for the paragraphs that hold
 rules text. Leave it off for names and titles, so a card called "Flying Fox" keeps a plain title. If the paragraph
 uses a paragraph style, ticking it there changes the style, and so every paragraph in it.
 
@@ -316,5 +317,36 @@ Good to know:
 - Words between backticks, and the words of a symbol, are never styled as keywords.
 - Keywords and the reminder look belong to the project and are kept in snapshots with it.
 
-Still to come in Phase 3: text rules (patterns that style text, like InDesign's GREP styles), editing text on the
-card, and find and replace.
+### Text rules: styling by pattern
+
+**Text rules** style every piece of text that matches a pattern, like InDesign's GREP styles: text in brackets in
+italic, `+2` and `−1` in bold red, words in capitals in another font. They work in the same paragraphs as keywords:
+the ones with **Rules text** ticked in the Text panel.
+
+The **Text rules** panel in the Design view sits under Keywords:
+
+![The Text rules panel](images/text-rules-panel.png)
+
+- **+** opens a menu of ready-made rules: **Text in brackets in italic**, **+N and −N in bold**, **Numbers in bold**
+  and **Words in capitals in bold**, or **Your own pattern** to type one.
+- Each row has a box to switch the rule on or off, its name, and how many cards it styles something on. A warning
+  mark means its pattern can't be used, so it styles nothing for now.
+- Choose a rule in the list to set:
+  - **Pattern**: what to find, as a *regular expression* (the same idea as GREP). `\d+` finds numbers, `\([^)]*\)`
+    text in brackets, `\b(Tap|Untap)\b` either word. Press Enter or click away to apply it. If Hammock can't read
+    it, it says so under the box.
+  - **Ignore capitals**: tick it so `tap` finds "Tap" and "TAP" too.
+  - **Look**, **Font** and **Colour**: as for keywords. What you leave as the paragraph's stays the paragraph's.
+  - **On every template**: untick it to keep the rule to some templates, then tick the ones it's for.
+- Right-click a rule to rename it, move it up or down, or delete it.
+
+Good to know:
+
+- Rules apply in the list's order. Where two find the same words, the lower one's look goes on top of the higher
+  one's: with brackets in italic above numbers in bold, the 2 in "(+2 strength)" is bold italic.
+- Rules also style keywords and reminder text, on top of their own look.
+- Words between backticks are never styled. A pattern for words or numbers stops at a symbol; one that takes in a
+  tinted symbol gives it its colour.
+- Text rules belong to the project and are kept in snapshots with it.
+
+Still to come in Phase 3: editing text on the card, and find and replace.

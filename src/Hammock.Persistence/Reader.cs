@@ -88,6 +88,8 @@ internal sealed record Reader(string Path, JsonObject Json)
 
     public Model.KeywordId KeywordId(string key) => new(Guid(key));
 
+    public Model.TextRuleId TextRuleId(string key) => new(Guid(key));
+
     public FieldType FieldType(string key) => String(key) switch
     {
         "text" => Model.FieldType.Text,
@@ -126,6 +128,10 @@ internal sealed record Reader(string Path, JsonObject Json)
             throw new ProjectLoadException(LoadProblem.Corrupt, Path, $"The number in \"{field.Name}\" is out of range.", e);
         }
     }
+
+    /// <summary>An ID in a list, such as the templates a text rule is for.</summary>
+    public Model.TemplateId TemplateIdValue(JsonNode? node, string where) =>
+        System.Guid.TryParseExact(StringValue(node, where), "N", out var g) ? new(g) : throw Fail($"\"{where}\" has a malformed ID.");
 
     private Guid Guid(string key) =>
         System.Guid.TryParseExact(String(key), "N", out var g) ? g : throw Fail($"\"{key}\" has a malformed ID.");

@@ -92,8 +92,8 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 - Keywords are matched as whole words, ignoring capitals, longest first; text already inside a symbol or
   Markdown code isn't touched.
 - *The lead's choices (2026-12-21):*
-  - Keywords are looked for only in paragraphs where they are switched on (a "Keywords" switch per paragraph,
-    in the Text panel), so a card named "Flying Fox" keeps a plain title.
+  - Keywords are looked for only in paragraphs where they are switched on (a switch per paragraph in the Text
+    panel, now called "Rules text"), so a card named "Flying Fox" keeps a plain title.
   - Reminder text is typed without brackets; Hammock shows it after the keyword in parentheses, in a reminder
     look (italic to start with) that the glossary sets for all keywords.
   - `{Name}` that no symbol has but a keyword does shows as that keyword (braces dropped, styled, with its
@@ -103,12 +103,17 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   optional); the glossary has one reminder style; the Keywords panel sits under Symbols. `keyword-reference` locks
   the look.
 
-### 5. Text Rules
+### 5. Text Rules ✅
 - An ordered list of rules for the project, each scoped to all templates or some: keyword styling (step 4),
   symbol substitution (step 3), and **pattern rules**: a regular expression and a character style, like
   InDesign's GREP styles, with friendly presets ("text in parentheses → italic").
 - Every rule says how many cards it touches; a pattern that can't be read is explained, not applied.
 - Rules are evaluated in `Hammock.Evaluation`, pure and testable; the result is the runs step 1 lays out.
+- The lead's choice (2026-12-21): text rules apply through the same switch as keywords. The Text panel's "Keywords"
+  box became **Rules text**: one tick per paragraph turns on both.
+- Done as ADR 0032 describes (still format 10, unreleased). Keywords and symbols keep their own panels; the Text rules
+  panel, under Keywords, holds pattern rules only, with five presets, a card count per rule and a caution mark on a
+  pattern that can't be used. `text-rule-reference` locks the look.
 
 ### 6. Editing text on the card; overset everywhere
 - Double-click a text frame on the canvas to edit the preview card's field in place (decision from the vision:
@@ -129,4 +134,5 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 - 0029 Paragraphs, paragraph styles and how a frame fits them, format 8 (step 2) ✅.
 - 0030 Symbols in card text, format 9 (step 3) ✅.
 - 0031 Keywords and reminder text, character styles, format 10 (step 4) ✅.
-- Later steps record Text Rules, and find/replace as they land.
+- 0032 Text rules: patterns that style words, format 10 (step 5) ✅.
+- Later steps record find/replace as it lands.

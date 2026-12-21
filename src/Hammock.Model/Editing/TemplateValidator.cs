@@ -12,6 +12,7 @@ internal static class TemplateValidator
         CheckParagraphStyles(project, problems);
         CheckSymbols(project, problems);
         CheckKeywords(project, problems);
+        CheckTextRules(project, problems);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, template) in project.Templates)
         {
@@ -84,6 +85,40 @@ internal static class TemplateValidator
         }
 
         CheckCharacterStyle(project, project.ReminderStyle, "The reminder style", problems);
+    }
+
+    // A pattern that can't be read is allowed: the panel explains it, and it styles nothing until it is fixed.
+    private static void CheckTextRules(Project project, List<string> problems)
+    {
+        var ids = new HashSet<TextRuleId>();
+        foreach (var rule in project.TextRules)
+        {
+            var where = $"Text rule \"{rule.Name}\"";
+            if (!ids.Add(rule.Id))
+            {
+                problems.Add($"Text rule ID {rule.Id} is used twice.");
+            }
+
+            if (string.IsNullOrWhiteSpace(rule.Name) || rule.Name != rule.Name.Trim())
+            {
+                problems.Add($"Text rule {rule.Id} needs a name without spaces around it.");
+            }
+
+            if (rule.Pattern is null)
+            {
+                problems.Add($"{where} has no pattern.");
+            }
+
+            foreach (var template in rule.Templates ?? [])
+            {
+                if (!project.Templates.ContainsKey(template))
+                {
+                    problems.Add($"{where} applies on template {template}, which doesn't exist.");
+                }
+            }
+
+            CheckCharacterStyle(project, rule.Style, where, problems);
+        }
     }
 
     private static void CheckCharacterStyle(Project project, CharacterStyle? style, string where, List<string> problems)

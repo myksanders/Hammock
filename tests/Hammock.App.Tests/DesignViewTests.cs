@@ -903,15 +903,15 @@ public sealed class DesignViewTests : IDisposable
         keywords.ReminderLookIndex = 5;
         Assert.Equal(new CharacterStyle(Weight: TextStyle.Regular, Italic: false), vm.Project.Document.Current.ReminderStyle);
 
-        // A paragraph styles keywords only once its Keywords box is ticked.
+        // A paragraph styles keywords only once its Rules text box is ticked.
         DrawText(design, 10, 50, 150, 100);
         design.Text.Words = "Flying fox flies";
         design.Text.CommitWords();
-        Assert.False(design.Text.Keywords);
+        Assert.False(design.Text.RulesText);
         string Shown() => CardEvaluator.Evaluate(vm.Project!.Document.Current, design.Session!.Template, Card()).Ops.OfType<TextOp>().Single().Text;
         Assert.Equal("Flying fox flies", Shown());
-        design.Text.Keywords = true;
-        Assert.True(design.Session!.Template.AllLayers().OfType<TextLayer>().Single().Paragraphs[0].Style.Keywords);
+        design.Text.RulesText = true;
+        Assert.True(design.Session!.Template.AllLayers().OfType<TextLayer>().Single().Paragraphs[0].Style.RulesText);
         Assert.Equal("Flying (It can't be blocked.) fox flies (It can't be blocked.)", Shown());
 
         // The template can turn reminders off.
@@ -931,6 +931,74 @@ public sealed class DesignViewTests : IDisposable
         keywords.Keywords.Single().DeleteCommand.Execute(null);
         Assert.Empty(vm.Project.Document.Current.Keywords);
         Assert.True(keywords.IsEmpty);
+        await CloseAsync(window);
+
+        Model.Card Card() => new(Model.CardId.New(), vm.Project!.Document.Current.Sets[0].Id, System.Collections.Immutable.ImmutableDictionary<Model.FieldId, Model.FieldValue>.Empty);
+    }
+
+    [AvaloniaFact]
+    public async Task The_text_rules_panel_adds_ready_made_rules_explains_broken_patterns_and_keeps_rules_to_templates()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var rules = design.TextRules;
+        Assert.True(rules.IsEmpty);
+        DrawText(design, 10, 50, 150, 100);
+        design.Text.Words = "Draw 2 (then discard 1).";
+        design.Text.CommitWords();
+        design.Text.RulesText = true;
+        IReadOnlyList<TextRun> Runs() =>
+            [.. CardEvaluator.Evaluate(vm.Project!.Document.Current, design.Session!.Template, Card()).Ops.OfType<TextOp>().Single().Paragraphs[0].Content.Runs];
+
+        // A ready-made rule, chosen, named after what it does, styling at once.
+        rules.AddCommand.Execute("Brackets");
+        var brackets = Assert.Single(vm.Project!.Document.Current.TextRules);
+        Assert.Equal((brackets.Id, Strings.TextRules_PresetBrackets), (rules.Selected?.Id, brackets.Name));
+        Assert.Equal(CharacterStyle.ItalicText, Runs().Single(r => r.Text == "(then discard 1)").Style);
+        Assert.Equal(3, rules.LookIndex); // italic
+        Assert.True(rules.AllTemplates);
+        Assert.False(rules.HasProblem);
+
+        // A pattern of one's own: a broken one is kept and explained, and styles nothing.
+        rules.AddCommand.Execute("Blank");
+        Assert.True(rules.HasProblem);
+        rules.Pattern = @"\d+(";
+        rules.CommitPattern();
+        Assert.True(rules.HasProblem);
+        Assert.True(rules.Rules[1].IsBroken);
+        rules.Pattern = @"\d+";
+        rules.CommitPattern();
+        Assert.False(rules.HasProblem);
+        rules.LookIndex = 2;
+        rules.Colour = "#C00000";
+        rules.CommitColour();
+        var black = new CharacterStyle(null, 900, null, new RgbColour(192, 0, 0));
+        Assert.Equal(black, vm.Project.Document.Current.TextRules[1].Style);
+        Assert.Equal(black, Runs().Single(r => r.Text == "2").Style);
+        Assert.Equal(black.Over(CharacterStyle.ItalicText), Runs().Single(r => r.Text == "1").Style); // laid over the brackets
+
+        // Kept to some templates: unticking starts on the one being designed.
+        rules.AllTemplates = false;
+        Assert.Equal([design.Session!.TemplateId], vm.Project.Document.Current.TextRules[1].Templates!.Value);
+        Assert.True(Assert.Single(rules.Templates).Chosen);
+        rules.Templates[0].Chosen = false;
+        Assert.Empty(vm.Project.Document.Current.TextRules[1].Templates!.Value);
+        Assert.Null(Runs().Single(r => r.Text.Contains("Draw 2", StringComparison.Ordinal)).Style);
+
+        // Switched off, moved, renamed and deleted from its row.
+        rules.Rules[0].Enabled = false;
+        Assert.False(vm.Project.Document.Current.TextRules[0].Enabled);
+        Assert.DoesNotContain(Runs(), r => r.Style is not null);
+        rules.Rules[1].MoveUpCommand.Execute(null);
+        Assert.Equal(brackets.Id, vm.Project.Document.Current.TextRules[1].Id);
+        dialogs.Prompts.Enqueue("Numbers");
+        await rules.Rules[0].RenameCommand.ExecuteAsync(null);
+        Assert.Equal("Numbers", vm.Project.Document.Current.TextRules[0].Name);
+        await rules.Counting;
+        Assert.All(rules.Rules, r => Assert.NotEmpty(r.Cards));
+        rules.Rules[0].DeleteCommand.Execute(null);
+        rules.Rules[0].DeleteCommand.Execute(null);
+        Assert.True(rules.IsEmpty);
         await CloseAsync(window);
 
         Model.Card Card() => new(Model.CardId.New(), vm.Project!.Document.Current.Sets[0].Id, System.Collections.Immutable.ImmutableDictionary<Model.FieldId, Model.FieldValue>.Empty);

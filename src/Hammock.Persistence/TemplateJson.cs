@@ -379,9 +379,9 @@ internal static class TemplateJson
             w.WriteEndObject();
         }
 
-        if (style.Keywords)
+        if (style.RulesText)
         {
-            w.WriteBoolean("keywords", true);
+            w.WriteBoolean("rulesText", true);
         }
 
         w.WriteEndObject();
@@ -424,6 +424,52 @@ internal static class TemplateJson
             Spellings = r.Has("spellings") ? [.. r.Array("spellings").Select((node, i) => r.StringValue(node, $"spellings[{i}]"))] : [],
             Reminder = r.Has("reminder") ? r.String("reminder") : string.Empty,
             ShowReminder = r.Name("showReminder", ReminderUses.Values),
+        };
+
+    /// <summary>
+    /// A text rule (ADR 0032): its name, pattern and look; whether capitals are ignored and whether it is on only when they
+    /// differ from the defaults; and the templates it is for only when it names some.
+    /// </summary>
+    internal static void WriteTextRule(Utf8JsonWriter w, TextRule rule)
+    {
+        w.WriteStartObject();
+        w.WriteString("id", rule.Id.ToString());
+        w.WriteString("name", rule.Name);
+        w.WriteString("pattern", rule.Pattern);
+        if (rule.IgnoreCase)
+        {
+            w.WriteBoolean("ignoreCase", true);
+        }
+
+        if (!rule.Enabled)
+        {
+            w.WriteBoolean("enabled", false);
+        }
+
+        if (rule.Templates is { } templates)
+        {
+            w.WriteStartArray("templates");
+            foreach (var template in templates)
+            {
+                w.WriteStringValue(template.ToString());
+            }
+
+            w.WriteEndArray();
+        }
+
+        w.WritePropertyName("style");
+        WriteCharacterStyle(w, rule.Style);
+        w.WriteEndObject();
+    }
+
+    internal static TextRule ReadTextRule(Reader r) =>
+        new(r.TextRuleId("id"), r.String("name"), r.String("pattern"), ReadCharacterStyle(r.Object(r.Json["style"], "style")))
+        {
+            IgnoreCase = r.Has("ignoreCase") && r.Bool("ignoreCase"),
+            Enabled = !r.Has("enabled") || r.Bool("enabled"),
+            Templates = r.Has("templates")
+                ? [.. r.Array("templates").Select((node, i) => r.TemplateIdValue(node, $"templates[{i}]"))]
+                : null,
         };
 
     /// <summary>How some words differ from their paragraph: only what it changes is written, so nothing gives <c>{}</c>.</summary>
@@ -808,7 +854,7 @@ internal static class TemplateJson
         SpaceBefore = s.Has("spaceBefore") ? s.AnyLength("spaceBefore") : Length.Zero,
         SpaceAfter = s.Has("spaceAfter") ? s.AnyLength("spaceAfter") : Length.Zero,
         Divider = s.Has("divider") ? ReadDivider(s.Object(s.Json["divider"], "divider")) : null,
-        Keywords = s.Has("keywords") && s.Bool("keywords"),
+        RulesText = s.Has("rulesText") && s.Bool("rulesText"),
     };
 
     private static ParagraphDivider ReadDivider(Reader d) => new(

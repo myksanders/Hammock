@@ -290,8 +290,9 @@ internal sealed class AddSymbols : Migration
 }
 
 /// <summary>
-/// Format 9 → 10: the keyword glossary arrives (ADR 0031). A project without "keywords" has none, no paragraph looks for
-/// them and every template shows reminders, so the files need nothing but their new format number.
+/// Format 9 → 10: the keyword glossary (ADR 0031) and text rules (ADR 0032) arrive. A project without "keywords" or
+/// "textRules" has none, no paragraph is rules text and every template shows reminders, so the files need nothing but
+/// their new format number.
 /// </summary>
 internal sealed class AddKeywords : Migration
 {
