@@ -78,10 +78,12 @@ internal sealed partial class CardDataViewModel(DesignViewModel design) : Observ
         var uses = new List<FieldAction> { new(target.Name) };
         if (target is TextLayer frame)
         {
-            uses.Add(new FieldAction(Wording.Format(Strings.CardData_ShowWords, def.Name), () => SetWords(frame.Id, [new FieldText(def.Id)])));
-            if (!frame.Content.IsEmpty)
+            var paragraph = design.Text.ParagraphOf(frame);
+            var words = frame.Paragraphs[paragraph].Content;
+            uses.Add(new FieldAction(Wording.Format(Strings.CardData_ShowWords, def.Name), () => SetWords(frame.Id, paragraph, [new FieldText(def.Id)])));
+            if (!words.IsEmpty)
             {
-                uses.Add(new FieldAction(Wording.Format(Strings.CardData_AddWords, def.Name), () => SetWords(frame.Id, Appended(frame.Content, def.Id))));
+                uses.Add(new FieldAction(Wording.Format(Strings.CardData_AddWords, def.Name), () => SetWords(frame.Id, paragraph, Appended(words, def.Id))));
             }
         }
 
@@ -108,13 +110,14 @@ internal sealed partial class CardDataViewModel(DesignViewModel design) : Observ
         return uses;
     }
 
-    /// <summary>A click on a field: adds it to the words of the one selected text frame.</summary>
+    /// <summary>A click on a field: adds it to the words of the one selected text frame (its paragraph chosen in the Text panel).</summary>
     [RelayCommand]
     private void Insert(CardDataRow? row)
     {
         if (row is not null && design.Session is { Selection: [var only] } session && session.Template.FindLayer(only) is TextLayer frame)
         {
-            SetWords(frame.Id, Appended(frame.Content, row.Id));
+            var paragraph = design.Text.ParagraphOf(frame);
+            SetWords(frame.Id, paragraph, Appended(frame.Paragraphs[paragraph].Content, row.Id));
         }
     }
 
@@ -124,10 +127,10 @@ internal sealed partial class CardDataViewModel(DesignViewModel design) : Observ
     private static ValueList<TextPart> Appended(ValueList<TextPart> content, FieldId field) =>
         content.IsEmpty ? [new FieldText(field)] : content.Add(new LiteralText(" ")).Add(new FieldText(field));
 
-    private void SetWords(LayerId frame, ValueList<TextPart> words) => design.Do(() =>
+    private void SetWords(LayerId frame, int paragraph, ValueList<TextPart> words) => design.Do(() =>
     {
         design.Session!.Select([frame]);
-        design.Session.SetTextContent(words);
+        design.Session.SetTextContent(words, paragraph);
     });
 
     private void Bind(LayerId layer, BoundProperty property, FieldId field) => design.Do(() =>

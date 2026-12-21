@@ -78,7 +78,10 @@ public static class SkiaRenderer
             case TextOp t:
                 if (sources.Text(t) is { } laid)
                 {
-                    DrawShape(canvas, new ShapeOp(Transform.Identity, 1, new PathOutline(laid.Glyphs), new SolidPaint(t.Style.Colour), null));
+                    foreach (var piece in laid.Pieces)
+                    {
+                        DrawShape(canvas, new ShapeOp(Transform.Identity, 1, new PathOutline(piece.Outline), new SolidPaint(piece.Colour), null));
+                    }
                 }
 
                 break;

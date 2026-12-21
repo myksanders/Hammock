@@ -689,11 +689,51 @@ public sealed class DesignSession
     /// Changes the selected text frames' style, as one undo step called <paramref name="label"/> (an
     /// <see cref="EditLabels"/> key). A style the template can't take (a weight out of range, say) is refused.
     /// </summary>
-    public void SetTextStyle(string label, Func<TextStyle, TextStyle> change) => Act(label, t => TemplateEdits.SetTextStyle(t, Selection, change));
+    public void SetTextStyle(string label, Func<TextStyle, TextStyle> change, int? paragraph = null) =>
+        Act(label, t => TemplateEdits.SetTextStyle(t, Selection, change, paragraph));
 
-    /// <summary>Gives the selected text frames these words.</summary>
-    public void SetTextContent(ValueList<TextPart> content) =>
-        Act(EditLabels.EditText, t => TemplateEdits.TextFrames(t, Selection).Aggregate(t, (x, id) => x.UpdateLayer(id, l => l is TextLayer text ? text with { Content = content } : l)));
+    /// <summary>Gives paragraph <paramref name="paragraph"/> of the selected text frames these words.</summary>
+    public void SetTextContent(ValueList<TextPart> content, int paragraph = 0) =>
+        Act(EditLabels.EditText, t => TemplateEdits.UpdateParagraphs(t, Selection, paragraph, p => p with { Content = content }));
+
+    /// <summary>Changes how the selected text frames fit their paragraphs: down the frame, and shrinking (an <see cref="EditLabels"/> key).</summary>
+    public void SetTextFit(string label, Func<TextFit, TextFit> change) => Act(label, t => TemplateEdits.SetTextFit(t, Selection, change));
+
+    /// <summary>
+    /// Links paragraph <paramref name="paragraph"/> of the selected text frames to a paragraph style, taking its look; null
+    /// unlinks it and keeps the look it has.
+    /// </summary>
+    public void LinkParagraphStyle(int paragraph, ParagraphStyle? style) =>
+        Act(EditLabels.ParagraphStyle, t => TemplateEdits.UpdateParagraphs(t, Selection, paragraph, p => style is null
+            ? p with { Linked = null }
+            : p with { Linked = style.Id, Style = style.Style }));
+
+    /// <summary>Adds a paragraph after paragraph <paramref name="after"/> of the one selected text frame, in its look.</summary>
+    public void AddParagraph(int after, ValueList<TextPart> content)
+    {
+        if (Selection is [var frame])
+        {
+            Act(EditLabels.AddParagraph, t => TemplateEdits.AddParagraph(t, frame, after, content));
+        }
+    }
+
+    /// <summary>Removes paragraph <paramref name="index"/> of the one selected text frame; a frame keeps at least one.</summary>
+    public void RemoveParagraph(int index)
+    {
+        if (Selection is [var frame])
+        {
+            Act(EditLabels.RemoveParagraph, t => TemplateEdits.RemoveParagraph(t, frame, index));
+        }
+    }
+
+    /// <summary>Moves paragraph <paramref name="from"/> of the one selected text frame to place <paramref name="to"/>.</summary>
+    public void MoveParagraph(int from, int to)
+    {
+        if (Selection is [var frame])
+        {
+            Act(EditLabels.MoveParagraph, t => TemplateEdits.MoveParagraph(t, frame, from, to));
+        }
+    }
 
     public void SetCornerRadius(Length radius) => Act(EditLabels.CornerRadius, t => TemplateEdits.SetCornerRadius(t, Selection, radius));
 
@@ -757,7 +797,7 @@ public sealed class DesignSession
         var height = Length.Millimetre(8);
         var x = Math.Clamp(at.X, 0, Math.Max(0, (Template.Size.Width - width).Points));
         var y = Math.Clamp(at.Y, 0, Math.Max(0, (Template.Size.Height - height).Points));
-        var layer = new TextLayer(LayerId.New(), name, Transform.At(Length.From(x, LengthUnit.Point), Length.From(y, LengthUnit.Point)), 1, true, false, content, NewShapes.Text, width, height);
+        var layer = new TextLayer(LayerId.New(), name, Transform.At(Length.From(x, LengthUnit.Point), Length.From(y, LengthUnit.Point)), 1, true, false, [new TextParagraph(content, NewShapes.Text)], TextFit.Default, width, height);
         Tool = DesignTool.Select;
         _commands.Apply(EditLabels.AddLayer, TemplateId, t => t.AddLayer(layer));
         _selection = [layer.Id];
@@ -901,7 +941,7 @@ public sealed class DesignSession
         {
             DesignTool.Ellipse => new EllipseLayer(id, _names.Ellipse, at, 1, true, false, NewShapes.Fill, NewShapes.Stroke, Pt(box.Width), Pt(box.Height)),
             DesignTool.ArtFrame => new ArtFrameLayer(id, _names.ArtFrame, at, 1, true, false, Pt(box.Width), Pt(box.Height)),
-            DesignTool.Text => new TextLayer(id, _names.Text, at, 1, true, false, [new LiteralText(_names.Text)], NewShapes.Text, Pt(box.Width), Pt(box.Height)),
+            DesignTool.Text => new TextLayer(id, _names.Text, at, 1, true, false, [new TextParagraph([new LiteralText(_names.Text)], NewShapes.Text)], TextFit.Default, Pt(box.Width), Pt(box.Height)),
             _ => new RectangleLayer(id, _names.Rectangle, at, 1, true, false, NewShapes.Fill, NewShapes.Stroke, Pt(box.Width), Pt(box.Height), Length.Zero),
         };
     }

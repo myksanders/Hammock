@@ -21,7 +21,7 @@ public sealed class RendererTests
             new LineSegment(new LengthPoint(pt(10), pt(30))),
         ], true)]);
         var style = TextStyle.Default with { Colour = new RgbColour(255, 0, 0) };
-        var text = new TextOp(Transform.At(pt(20), pt(30)), 1, RichText.Of("x"), style, pt(100), pt(50));
+        var text = TextOp.Of(Transform.At(pt(20), pt(30)), RichText.Of("x"), style, pt(100), pt(50));
         var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [text]);
 
         using var image = SkiaRenderer.Render(list, 72, withBleed: false, new OneText(square));
@@ -149,6 +149,6 @@ public sealed class RendererTests
 
         public SourceImage? Art(Hammock.Model.CardId card) => null;
 
-        public LaidOutText? Text(TextOp text) => new(glyphs, text.Style.Size, false, false);
+        public LaidOutText? Text(TextOp text) => new([new InkedOutline(glyphs, text.Paragraphs[0].Style.Colour)], 1, false, false);
     }
 }

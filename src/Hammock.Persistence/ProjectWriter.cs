@@ -119,6 +119,22 @@ public static class ProjectWriter
             w.WriteEndArray();
         }
 
+        if (!project.ParagraphStyles.IsEmpty)
+        {
+            w.WriteStartArray("paragraphStyles");
+            foreach (var style in project.ParagraphStyles)
+            {
+                w.WriteStartObject();
+                w.WriteString("id", style.Id.ToString());
+                w.WriteString("name", style.Name);
+                w.WritePropertyName("style");
+                TemplateJson.WriteStyle(w, style.Style);
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+        }
+
         ArtJson.WriteSource(w, project.Art);
     });
 

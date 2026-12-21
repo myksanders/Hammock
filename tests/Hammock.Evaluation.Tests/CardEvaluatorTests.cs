@@ -53,7 +53,7 @@ public sealed class CardEvaluatorTests
         var title = Assert.IsType<TextOp>(CardEvaluator.Evaluate(P, Unit)!.Ops[1]);
 
         Assert.Equal("Card 0", title.Text);
-        Assert.Equal(_t.Title.Style, title.Style);
+        Assert.Equal(_t.Title.Paragraphs[0].Style, title.Paragraphs[0].Style);
         Assert.Equal(_t.Title.Id, title.Layer);
     }
 
@@ -73,7 +73,7 @@ public sealed class CardEvaluatorTests
 
         Assert.Equal("2.5 | Fast, Guard | Yes | .", op.Text);
         Assert.Equal("Oui", CardEvaluator.Evaluate(
-            Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text with { Content = [new FieldText(_s.Rare.Id)] }),
+            Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text with { Paragraphs = [text.Paragraphs[0] with { Content = [new FieldText(_s.Rare.Id)] }] }),
             card,
             v => v is YesNoValue { Value: true } ? "Oui" : "Non").Ops.OfType<TextOp>().Single().Text);
     }
@@ -90,7 +90,31 @@ public sealed class CardEvaluatorTests
 
         Assert.Equal(
             new RichText([new("*Rules:* Gain ", Emphasis.None), new("+5 ATK", Emphasis.Strong), new(" Fast", Emphasis.None)]),
-            op.Content);
+            op.Paragraphs[0].Content);
+    }
+
+    [Fact]
+    public void A_paragraph_whose_fields_are_all_empty_is_left_out_with_its_space_and_line()
+    {
+        var card = Unit.With(_s.Rules.Id, new TextValue("  ")).With(_s.Keywords.Id, new MultiChoiceValue([])).With(_s.Cost.Id, new NumberValue(3));
+        var text = TextLayer.Create("T", Ten, Ten, Ten, Ten, [new LiteralText("Title")]);
+        var style = text.Paragraphs[0].Style;
+        text = text with
+        {
+            Paragraphs =
+            [
+                text.Paragraphs[0],
+                new TextParagraph([new LiteralText("Rules: "), new FieldText(_s.Rules.Id)], style),
+                new TextParagraph([new FieldText(_s.Keywords.Id), new FieldText(_s.Rules.Id)], style),
+                new TextParagraph([new FieldText(_s.Keywords.Id), new LiteralText(" costs "), new FieldText(_s.Cost.Id)], style),
+                new TextParagraph([], style),
+            ],
+        };
+        var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text);
+
+        var op = Assert.IsType<TextOp>(CardEvaluator.Evaluate(template, card).Ops[0]);
+
+        Assert.Equal(["Title", " costs 3", ""], op.Paragraphs.Select(p => p.Content.Plain));
     }
 
     [Fact]
@@ -100,7 +124,7 @@ public sealed class CardEvaluatorTests
         var text = TextLayer.Create("T", Ten, Ten, Ten, Ten, [new FieldText(_s.Keywords.Id)]);
         var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(text);
 
-        Assert.Equal(RichText.Of("*Fast*"), Assert.IsType<TextOp>(CardEvaluator.Evaluate(template, card).Ops[0]).Content);
+        Assert.Equal(RichText.Of("*Fast*"), Assert.IsType<TextOp>(CardEvaluator.Evaluate(template, card).Ops[0]).Paragraphs[0].Content);
     }
 
     [Fact]
@@ -146,7 +170,7 @@ public sealed class CardEvaluatorTests
         Assert.Equal(blue, shape.Stroke!.Paint);
         Assert.Equal(0.5, shape.Opacity);
         Assert.Null(shape.Fill);
-        Assert.Equal(RgbColour.White, Assert.IsType<TextOp>(list.Ops[1]).Style.Colour);
+        Assert.Equal(RgbColour.White, Assert.IsType<TextOp>(list.Ops[1]).Paragraphs[0].Style.Colour);
     }
 
     [Fact]

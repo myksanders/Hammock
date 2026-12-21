@@ -60,15 +60,18 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   reads inline Markdown and paragraphs only, so "1. Draw" or "- Discard" stay card text, and a line break typed
   in a cell stays one. Strikethrough is drawn from the font's own metrics. `rich-text-reference` locks the look.
 
-### 2. Styles and styled paragraphs (decision P)
-- **Character styles** and **paragraph styles** shared by the project's templates, like swatches: a change to a
-  style changes every frame using it. Paragraph styles add space before and after, first-line indent,
-  alignment and a divider.
+### 2. Styles and styled paragraphs (decision P) ✅
+- **Paragraph styles** shared by the project's templates, like swatches: a change to a style changes every
+  paragraph using it. Styles add space before and after, alignment and a line above (divider).
 - A text frame lists **paragraphs**, each a style and words with fields (`{Effect}`, `— {Flavor Source}`). A
   paragraph whose fields are all empty disappears, with its divider.
 - Fitting shrinks the whole frame together, keeping each style's sizes in proportion.
 - A new project format (styles, paragraph lists), with a migration that turns each plain frame into one
   paragraph.
+- Done as ADR 0029 describes (format 8). Vertical alignment and shrinking moved to the frame; shrinking is a
+  percentage. Editing a styled paragraph's look redefines its style; None detaches it. Character styles move to
+  steps 4 and 5, where keywords and Text Rules apply them; first-line indent was dropped (rare on cards).
+  `paragraph-reference` locks the look.
 
 ### 3. The symbol library (decision M)
 - A **symbol** is a named graphic: a placed picture from `assets/` or a drawing made in Hammock (as SVG
@@ -107,4 +110,5 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 
 ## Decisions Claude will record as ADRs
 - 0028 Rich text runs and Markdown in card data (step 1) ✅.
-- Later steps record styles and paragraphs, symbols, keywords and Text Rules, and find/replace as they land.
+- 0029 Paragraphs, paragraph styles and how a frame fits them, format 8 (step 2) ✅.
+- Later steps record symbols, keywords and Text Rules, and find/replace as they land.

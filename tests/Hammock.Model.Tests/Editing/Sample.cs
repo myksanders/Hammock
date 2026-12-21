@@ -70,6 +70,11 @@ internal sealed class Sample
             text.Append(CultureInfo.InvariantCulture, $"W {w}\n");
         }
 
+        foreach (var p in project.ParagraphStyles)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"P {p}\n");
+        }
+
         foreach (var t in project.Templates.Values)
         {
             text.Append(CultureInfo.InvariantCulture, $"T {t}\n");

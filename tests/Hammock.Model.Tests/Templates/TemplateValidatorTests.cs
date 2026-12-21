@@ -148,8 +148,42 @@ public sealed class TemplateValidatorTests
         Assert.NotEmpty(CheckLayer(Text(style with { FontFamily = " " }, new LiteralText("x"))));
         Assert.NotEmpty(CheckLayer(Text(style with { Size = Length.Zero }, new LiteralText("x"))));
         Assert.NotEmpty(CheckLayer(Text(style with { Leading = 0 }, new LiteralText("x"))));
-        Assert.NotEmpty(CheckLayer(Text(style with { MinimumSize = style.Size + Ten }, new LiteralText("x"))));
-        Assert.Empty(CheckLayer(Text(style with { MinimumSize = Length.Point(6) }, new LiteralText("x"))));
+        Assert.NotEmpty(CheckLayer(Text(style with { SpaceBefore = Length.Point(-1) }, new LiteralText("x"))));
+        Assert.NotEmpty(CheckLayer(Text(style with { Divider = new ParagraphDivider(RgbColour.Black, Length.Zero) }, new LiteralText("x"))));
+        Assert.NotEmpty(CheckLayer(Text(style with { Divider = new ParagraphDivider(new SwatchColour(SwatchId.New()), Length.Point(1)) }, new LiteralText("x"))));
+        Assert.Empty(CheckLayer(Text(style with { SpaceAfter = Length.Point(4), Divider = new ParagraphDivider(RgbColour.Black, Length.Point(1), Length.Point(2)) }, new LiteralText("x"))));
+    }
+
+    [Fact]
+    public void A_text_frame_has_at_least_one_paragraph_and_shrinks_by_a_fraction_between_none_and_all()
+    {
+        var text = TextLayer.Create("Text", Length.Zero, Length.Zero, Ten, Ten, [new LiteralText("x")]);
+
+        Assert.NotEmpty(CheckLayer(text with { Paragraphs = [] }));
+        Assert.NotEmpty(CheckLayer(text with { Fit = new TextFit(ShrinkTo: 0) }));
+        Assert.NotEmpty(CheckLayer(text with { Fit = new TextFit(ShrinkTo: 1) }));
+        Assert.NotEmpty(CheckLayer(text with { Fit = new TextFit((VerticalAlignment)9) }));
+        Assert.Empty(CheckLayer(text with { Fit = new TextFit(VerticalAlignment.Bottom, 0.5) }));
+        Assert.Empty(CheckLayer(text with { Paragraphs = text.Paragraphs.Add(text.Paragraphs[0]) }));
+    }
+
+    [Fact]
+    public void Paragraph_styles_have_unique_names_usable_looks_and_paragraphs_link_only_to_ones_that_exist()
+    {
+        var style = ParagraphStyle.Create("Rules", TextStyle.Default);
+        var linked = TextLayer.Create("Text", Length.Zero, Length.Zero, Ten, Ten, [new LiteralText("x")]);
+        linked = linked with { Paragraphs = [linked.Paragraphs[0] with { Linked = style.Id }] };
+        List<string> CheckStyles(Project project) => ProjectValidator.Validate(project);
+        var withStyle = Valid with { ParagraphStyles = [style] };
+
+        Assert.Empty(CheckStyles(withStyle));
+        Assert.NotEmpty(CheckStyles(Valid with { ParagraphStyles = [style, ParagraphStyle.Create(" rules ", TextStyle.Default)] }));
+        Assert.NotEmpty(CheckStyles(Valid with { ParagraphStyles = [style, style] }));
+        Assert.NotEmpty(CheckStyles(Valid with { ParagraphStyles = [style with { Name = " " }] }));
+        Assert.NotEmpty(CheckStyles(Valid with { ParagraphStyles = [style with { Style = TextStyle.Default with { Size = Length.Zero } }] }));
+        Assert.NotEmpty(CheckLayer(linked));
+        var template = _t.Template.AddLayer(linked);
+        Assert.Empty(CheckStyles(withStyle with { Templates = withStyle.Templates.SetItem(template.Id, template) }));
     }
 
     [Fact]

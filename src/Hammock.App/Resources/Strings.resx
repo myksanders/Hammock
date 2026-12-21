@@ -2405,4 +2405,118 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="CardData_ShortHint" xml:space="preserve">
     <value>Drag a field onto a layer or the card.</value>
   </data>
+  <data name="Edit_AlignTextDown" xml:space="preserve">
+    <value>Align text down the frame</value>
+  </data>
+  <data name="Edit_ParagraphSpacing" xml:space="preserve">
+    <value>Paragraph spacing</value>
+  </data>
+  <data name="Edit_ParagraphDivider" xml:space="preserve">
+    <value>Paragraph divider</value>
+  </data>
+  <data name="Edit_ParagraphStyle" xml:space="preserve">
+    <value>Paragraph style</value>
+  </data>
+  <data name="Edit_AddParagraph" xml:space="preserve">
+    <value>Add paragraph</value>
+  </data>
+  <data name="Edit_RemoveParagraph" xml:space="preserve">
+    <value>Remove paragraph</value>
+  </data>
+  <data name="Edit_MoveParagraph" xml:space="preserve">
+    <value>Move paragraph</value>
+  </data>
+  <data name="Edit_AddParagraphStyle" xml:space="preserve">
+    <value>New paragraph style</value>
+  </data>
+  <data name="Edit_RenameParagraphStyle" xml:space="preserve">
+    <value>Rename paragraph style</value>
+  </data>
+  <data name="Edit_RedefineParagraphStyle" xml:space="preserve">
+    <value>Redefine paragraph style</value>
+  </data>
+  <data name="Edit_DeleteParagraphStyle" xml:space="preserve">
+    <value>Delete paragraph style</value>
+  </data>
+  <data name="Text_ParagraphItem" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>A paragraph in the Text panel's paragraph list: its number, then its first words.</comment>
+  </data>
+  <data name="Text_Paragraph" xml:space="preserve">
+    <value>The paragraph the words and look below are for</value>
+  </data>
+  <data name="Text_AddParagraph" xml:space="preserve">
+    <value>Add a paragraph after this one</value>
+  </data>
+  <data name="Text_RemoveParagraph" xml:space="preserve">
+    <value>Remove this paragraph</value>
+  </data>
+  <data name="Text_MoveParagraphUp" xml:space="preserve">
+    <value>Move this paragraph up</value>
+  </data>
+  <data name="Text_MoveParagraphDown" xml:space="preserve">
+    <value>Move this paragraph down</value>
+  </data>
+  <data name="Text_ParagraphStyle" xml:space="preserve">
+    <value>Para style</value>
+  </data>
+  <data name="Text_NoParagraphStyle" xml:space="preserve">
+    <value>None</value>
+    <comment>The paragraph style list's first choice: the paragraph has a look of its own.</comment>
+  </data>
+  <data name="Text_NewStyle" xml:space="preserve">
+    <value>New paragraph style from this paragraph</value>
+  </data>
+  <data name="Text_RenameStyle" xml:space="preserve">
+    <value>Rename this paragraph style</value>
+  </data>
+  <data name="Text_DeleteStyle" xml:space="preserve">
+    <value>Delete this paragraph style (its paragraphs keep their look)</value>
+  </data>
+  <data name="Text_NewStyleTitle" xml:space="preserve">
+    <value>New paragraph style</value>
+  </data>
+  <data name="Text_RenameStyleTitle" xml:space="preserve">
+    <value>Rename paragraph style</value>
+  </data>
+  <data name="Text_StyleName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Text_NewStyleName" xml:space="preserve">
+    <value>Paragraph style</value>
+  </data>
+  <data name="Text_StyleNameEmpty" xml:space="preserve">
+    <value>Give the style a name.</value>
+  </data>
+  <data name="Text_StyleNameTaken" xml:space="preserve">
+    <value>Another paragraph style has that name.</value>
+  </data>
+  <data name="Text_StyledNote" xml:space="preserve">
+    <value>Changes here change every paragraph in this style. Choose None to change only this one.</value>
+  </data>
+  <data name="Text_SpaceBefore" xml:space="preserve">
+    <value>Space before</value>
+  </data>
+  <data name="Text_SpaceAfter" xml:space="preserve">
+    <value>Space after</value>
+  </data>
+  <data name="Text_Divider" xml:space="preserve">
+    <value>Line above</value>
+  </data>
+  <data name="Text_DividerThickness" xml:space="preserve">
+    <value>Thickness</value>
+  </data>
+  <data name="Text_DividerInset" xml:space="preserve">
+    <value>Inset</value>
+  </data>
+  <data name="Text_DividerColour" xml:space="preserve">
+    <value>Line colour</value>
+  </data>
+  <data name="Text_ShrinkHint" xml:space="preserve">
+    <value>How small the text may get, as a percentage of its size</value>
+  </data>
+  <data name="Sum_ParagraphStylesChanged" xml:space="preserve">
+    <value>changed the paragraph styles</value>
+    <comment>Part of a snapshot's suggested message, like the other Sum_ entries.</comment>
+  </data>
 </root>

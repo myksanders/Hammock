@@ -130,7 +130,7 @@ public sealed class BindingTests
         var list = CardEvaluator.Evaluate(P, template, With(Unit, _colour, new TextValue("#00FF00")));
 
         Assert.Equal(new SolidPaint(RgbColour.FromHex("#00FF00")), Background(list).Stroke!.Paint);
-        Assert.Equal(RgbColour.FromHex("#00FF00"), Assert.IsType<TextOp>(list.Ops[1]).Style.Colour);
+        Assert.Equal(RgbColour.FromHex("#00FF00"), Assert.IsType<TextOp>(list.Ops[1]).Paragraphs[0].Style.Colour);
     }
 
     [Fact]

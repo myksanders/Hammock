@@ -20,6 +20,7 @@ public sealed class ProjectSession : IAsyncDisposable
         Commands = new ProjectCommands(Document);
         Templates = new TemplateCommands(Document);
         Swatches = new SwatchCommands(Document);
+        ParagraphStyles = new ParagraphStyleCommands(Document);
         Autosaver = new Autosaver(Document, folder, time);
         Snapshots = new ProjectSnapshots(folder.Path, time);
         Fonts = new ProjectFonts(folder.Path);
@@ -41,6 +42,8 @@ public sealed class ProjectSession : IAsyncDisposable
     public TemplateCommands Templates { get; }
 
     public SwatchCommands Swatches { get; }
+
+    public ParagraphStyleCommands ParagraphStyles { get; }
 
     public Autosaver Autosaver { get; }
 

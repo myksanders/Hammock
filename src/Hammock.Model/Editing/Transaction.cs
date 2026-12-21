@@ -150,7 +150,14 @@ public sealed class Transaction
             }
         }
 
-        Project = Project with { Swatches = Project.Swatches.Remove(swatch) };
+        Project = Project with
+        {
+            Swatches = Project.Swatches.Remove(swatch),
+            ParagraphStyles = [.. Project.ParagraphStyles.Select(p => p with
+            {
+                Style = TemplateColours.Map(p.Style, c => c is SwatchColour s && s.Swatch == id ? swatch.Colour : c),
+            })],
+        };
         Touched.Structure = true;
     }
 
@@ -165,6 +172,70 @@ public sealed class Transaction
     {
         var index = Project.Swatches.FindIndex(s => s.Id == id);
         return index >= 0 ? index : throw new KeyNotFoundException($"Swatch {id} doesn't exist.");
+    }
+
+    // --- Paragraph styles ---
+
+    public void AddParagraphStyle(ParagraphStyle style, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        if (Project.FindParagraphStyle(style.Id) is not null)
+        {
+            throw new ArgumentException($"Paragraph style {style.Id} already exists.", nameof(style));
+        }
+
+        Project = Project with { ParagraphStyles = Project.ParagraphStyles.Insert(index ?? Project.ParagraphStyles.Count, style) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>
+    /// Replaces the paragraph style with the same ID: a new name or look. Every paragraph linked to it takes the new look,
+    /// in the same edit, so a paragraph's own look is always what it shows.
+    /// </summary>
+    public void UpdateParagraphStyle(ParagraphStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        Project = Project with { ParagraphStyles = Project.ParagraphStyles.SetItem(IndexOfParagraphStyle(style.Id), style) };
+        foreach (var template in Project.Templates.Values.ToList())
+        {
+            var updated = template.MapParagraphs(p => p.Linked == style.Id && !Equals(p.Style, style.Style) ? p with { Style = style.Style } : p);
+            if (!ReferenceEquals(updated, template))
+            {
+                PutTemplate(updated);
+            }
+        }
+
+        Touched.Structure = true;
+    }
+
+    /// <summary>Removes a paragraph style. Paragraphs linked to it keep its look as their own, so no card changes look.</summary>
+    public void RemoveParagraphStyle(ParagraphStyleId id)
+    {
+        var style = Project.ParagraphStyles[IndexOfParagraphStyle(id)];
+        foreach (var template in Project.Templates.Values.ToList())
+        {
+            var updated = template.MapParagraphs(p => p.Linked == id ? p with { Style = style.Style, Linked = null } : p);
+            if (!ReferenceEquals(updated, template))
+            {
+                PutTemplate(updated);
+            }
+        }
+
+        Project = Project with { ParagraphStyles = Project.ParagraphStyles.Remove(style) };
+        Touched.Structure = true;
+    }
+
+    public void MoveParagraphStyle(ParagraphStyleId id, int newIndex)
+    {
+        var style = Project.ParagraphStyles[IndexOfParagraphStyle(id)];
+        Project = Project with { ParagraphStyles = Project.ParagraphStyles.Remove(style).Insert(newIndex, style) };
+        Touched.Structure = true;
+    }
+
+    private int IndexOfParagraphStyle(ParagraphStyleId id)
+    {
+        var index = Project.ParagraphStyles.FindIndex(s => s.Id == id);
+        return index >= 0 ? index : throw new KeyNotFoundException($"Paragraph style {id} doesn't exist.");
     }
 
     // --- Card art ---

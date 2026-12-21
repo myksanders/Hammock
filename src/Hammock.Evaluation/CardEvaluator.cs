@@ -28,7 +28,7 @@ public static class CardEvaluator
     public static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter = null)
     {
         ArgumentNullException.ThrowIfNull(project);
-        return Draw(Adapt(template, card, project.Swatches).MapColours(project.Resolve), card, formatter);
+        return Draw(Adapt(project.ResolveParagraphStyles(template), card, project.Swatches).MapColours(project.Resolve), card, formatter);
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public static class CardEvaluator
         (SetOpacity o, _) => layer with { Opacity = o.Opacity },
         (SetFill f, ShapeLayer shape) => shape with { Fill = f.Fill },
         (SetStrokePaint s, ShapeLayer { Stroke: { } stroke } shape) => shape with { Stroke = stroke with { Paint = s.Paint } },
-        (SetTextColour c, TextLayer text) => text with { Style = text.Style with { Colour = c.Colour } },
+        (SetTextColour c, TextLayer text) => text.WithStyles(s => s with { Colour = c.Colour }),
         _ => layer,
     };
 
@@ -115,7 +115,7 @@ public static class CardEvaluator
         ShapeLayer s => Shape(s),
         ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit),
         ArtFrameLayer a => Art(a, context.Card),
-        TextLayer t => new TextOp(t.Transform, t.Opacity, Text(t.Content, context), t.Style, t.Width, t.Height, t.Id),
+        TextLayer t => new TextOp(t.Transform, t.Opacity, Paragraphs(t, context), t.Fit, t.Width, t.Height, t.Id),
         _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
     };
 
@@ -144,7 +144,26 @@ public static class CardEvaluator
     };
 
     /// <summary>
-    /// A frame's words: the template's own words as typed, and each field's value. A text field's value is read as
+    /// The paragraphs that show on this card (ADR 0029): a paragraph whose fields are all empty disappears, with its
+    /// divider, so an empty flavour text leaves no gap. A paragraph of fixed words only always shows.
+    /// </summary>
+    private static ValueList<ParagraphOp> Paragraphs(TextLayer text, Context context) =>
+    [
+        .. text.Paragraphs
+            .Where(p => !p.Content.OfType<FieldText>().Any() || p.Content.OfType<FieldText>().Any(f => !IsEmpty(context.Card.Get(f.Field))))
+            .Select(p => new ParagraphOp(Text(p.Content, context), p.Style)),
+    ];
+
+    private static bool IsEmpty(FieldValue? value) => value switch
+    {
+        null => true,
+        TextValue t => string.IsNullOrWhiteSpace(t.Text),
+        MultiChoiceValue m => m.Choices.IsEmpty,
+        _ => false,
+    };
+
+    /// <summary>
+    /// A paragraph's words: the template's own words as typed, and each field's value. A text field's value is read as
     /// Markdown (decision N, ADR 0028); other values (numbers, choices, yes or no) are shown as they read.
     /// </summary>
     private static RichText Text(ValueList<TextPart> parts, Context context)

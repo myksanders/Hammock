@@ -171,11 +171,41 @@ Draw a text frame with **T**, then fill in the **Text** panel:
   [The Card data panel](card-data-and-rules.md#the-card-data-panel)).
 - **Font**, **Style** (weight and italic), **Size**, **Colour** and **Line spacing**.
 - Alignment across (left, centre, right, justify) and down (top, middle, bottom of the frame).
-- **Shrink to fit, down to**: on cards whose text is too long, Hammock makes the text smaller, but not below
-  this size.
+- **Shrink to fit, down to**: on cards whose text is too long, Hammock makes all of the frame's text smaller,
+  keeping the sizes in proportion, but not below this percentage of them (60% to start with).
 
 Warnings appear in the panel when words don't fit the frame on the card you're previewing, when a field name
 is misspelt, or when a brace is left open.
+
+### Several fields in one frame: paragraphs
+
+A rules box often holds a keyword line, the effect and some flavour text, each in its own look. One text frame can
+hold them all as **paragraphs**, stacked down the frame:
+
+- The list at the top of the Text panel shows the frame's paragraphs. Choose one to change its words and look;
+  **+** adds a paragraph after it in the same look, **−** removes it, and the arrows move it up or down.
+- **Space before** and **Space after** set the gap between paragraphs. Where both meet, the larger one is used.
+- **Line above** draws a thin rule between this paragraph and the one before, with its own **Thickness**,
+  **Inset** (how far in from each side) and **Line colour**.
+- On a card where all of a paragraph's fields are empty, the paragraph disappears, with its space and its line:
+  the paragraphs below move up. A paragraph with no fields always shows.
+- Alignment down the frame and shrinking are for the whole frame: all its paragraphs move and shrink together.
+
+### Paragraph styles
+
+A **paragraph style** is a named look that paragraphs in any of the project's templates can share, as swatches do
+for colours. Change the style once and every paragraph in it changes, on every template.
+
+- To make one, style a paragraph the way you like, then press **+** beside **Para style** and name it. That
+  paragraph now uses it.
+- To use one, choose it in the **Para style** list. The paragraph takes its look.
+- While a paragraph uses a style, the font, size, colour, spacing and line controls change **the style**, and so
+  every paragraph in it; the panel reminds you. To change just this paragraph, choose **None** first: it keeps its
+  look and is on its own from then on.
+- The pencil renames the style; the bin deletes it. Paragraphs that used a deleted style keep their look.
+
+When several text frames are selected, the panel changes all their paragraphs at once, and those paragraphs stop
+using their styles.
 
 ### Fonts
 
@@ -211,5 +241,4 @@ Good to know:
 - Only text fields are read this way. The frame's own words in the Text panel, and numbers, choices and yes/no
   values, always show exactly as typed.
 
-Still to come in Phase 3: several fields in one frame with their own styles, symbols such as `{ATK}`, and
-keywords that style themselves.
+Still to come in Phase 3: symbols such as `{ATK}`, and keywords that style themselves.

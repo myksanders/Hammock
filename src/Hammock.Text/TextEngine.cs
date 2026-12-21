@@ -2,6 +2,7 @@ using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Utilities;
 using Hammock.Evaluation;
+using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 using SkiaSharp;
@@ -48,7 +49,7 @@ public sealed class TextEngine
     public LaidOutText Layout(TextOp text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var key = new Key(text.Content, text.Style, text.Width, text.Height);
+        var key = new Key(text.Paragraphs, text.Fit, text.Width, text.Height);
         lock (_gate)
         {
             if (_laidOut.TryGetValue(key, out var known))
@@ -67,25 +68,30 @@ public sealed class TextEngine
 
     private LaidOutText LayoutNow(Key key)
     {
-        var style = key.Style;
-        var (typeface, missing) = Fonts.Resolve(style.FontFamily, style.Weight, style.Italic);
         var (width, height) = (key.Width.Points, key.Height.Points);
-        var (text, runs) = Runs(key.Content, style, ref missing);
-        var size = style.Size.Points;
-        using var layout = Set(text, typeface, size, style, width, runs);
-        if (Fits(layout, width, height) || style.MinimumSize is not { } minimum || minimum >= style.Size)
+        var missing = false;
+        var paragraphs = key.Paragraphs.Select(p => Prepare(p, ref missing)).ToList();
+        if (paragraphs.Count == 0)
         {
-            return Outlines(layout, style, size, width, height, missing);
+            return new LaidOutText([], 1, Overset: false, missing);
         }
 
-        // Shrink: the largest size, in steps, at which the text fits; the smallest allowed when none does.
-        var (low, high) = (Steps(minimum.Points), Steps(size) - 1);
+        using var full = SetAll(paragraphs, 1, width);
+        if (full.Fits(width, height) || key.Fit.ShrinkTo is not { } shrinkTo)
+        {
+            return Outlines(full, key.Fit, 1, width, height, missing);
+        }
+
+        // Shrink: the largest scale at which the text fits, in steps of a twentieth of a point on the first paragraph's
+        // size, every paragraph in proportion; the smallest allowed when none fits.
+        var first = paragraphs[0].Style.Size.Points;
+        var (low, high) = (Steps(first * shrinkTo), Steps(first) - 1);
         var best = (int?)null;
         while (low <= high)
         {
             var mid = (low + high) / 2;
-            using var trial = Set(text, typeface, mid * SizeStep, style, width, runs);
-            if (Fits(trial, width, height))
+            using var trial = SetAll(paragraphs, mid * SizeStep / first, width);
+            if (trial.Fits(width, height))
             {
                 best = mid;
                 low = mid + 1;
@@ -96,10 +102,23 @@ public sealed class TextEngine
             }
         }
 
-        var fitted = best is { } b ? b * SizeStep : minimum.Points;
-        using var final = Set(text, typeface, fitted, style, width, runs);
-        return Outlines(final, style, fitted, width, height, missing);
+        var scale = best is { } b ? b * SizeStep / first : shrinkTo;
+        using var final = SetAll(paragraphs, scale, width);
+        return Outlines(final, key.Fit, scale, width, height, missing);
     }
+
+    /// <summary>A paragraph's words and faces, found once however often it is set while shrinking.</summary>
+    private PreparedParagraph Prepare(ParagraphOp paragraph, ref bool missing)
+    {
+        var style = paragraph.Style;
+        var (typeface, faceMissing) = Fonts.Resolve(style.FontFamily, style.Weight, style.Italic);
+        missing |= faceMissing;
+        var (text, runs) = Runs(paragraph.Content, style, ref missing);
+        return new PreparedParagraph(text, runs, typeface, style);
+    }
+
+    private static SetParagraphs SetAll(IReadOnlyList<PreparedParagraph> paragraphs, double scale, double width) =>
+        new([.. paragraphs.Select(p => (p, Set(p.Text, p.Typeface, p.Style.Size.Points * scale, p.Style, width, p.Runs)))], scale);
 
     private static int Steps(double points) => (int)Math.Round(points / SizeStep);
 
@@ -158,68 +177,106 @@ public sealed class TextEngine
     private static GenericTextRunProperties Properties(FacedRun run, double size) =>
         new(run.Typeface, size, run.Struck ? TextDecorations.Strikethrough : null);
 
-    private static bool Fits(AvaloniaLayout layout, double width, double height) =>
-        layout.Height <= height + Tolerance && layout.TextLines.All(l => l.Width <= width + Tolerance);
-
-    private LaidOutText Outlines(AvaloniaLayout layout, TextStyle style, double size, double width, double height, bool missing)
+    private LaidOutText Outlines(SetParagraphs set, TextFit fit, double scale, double width, double height, bool missing)
     {
-        // Only whole lines that fit are drawn; the rest is overset.
-        var lines = new List<TextLine>();
+        // Only whole lines that fit are drawn, top to bottom across the paragraphs; the rest is overset.
+        var placed = new List<(PreparedParagraph Paragraph, TextLine Line, double Top)>();
+        var dividers = new List<(ParagraphDivider Divider, double Middle)>();
         var used = 0.0;
-        foreach (var line in layout.TextLines)
+        var overset = false;
+        for (var i = 0; i < set.Layouts.Count && !overset; i++)
         {
-            if (used + line.Height > height + Tolerance)
+            var (paragraph, layout) = set.Layouts[i];
+            if (i > 0)
             {
-                break;
+                var gap = set.Gap(i);
+                if (paragraph.Style.Divider is { } divider)
+                {
+                    dividers.Add((divider, used + (gap / 2)));
+                }
+
+                used += gap;
             }
 
-            lines.Add(line);
-            used += line.Height;
+            foreach (var line in layout.TextLines)
+            {
+                if (used + line.Height > height + Tolerance)
+                {
+                    overset = true;
+                    break;
+                }
+
+                placed.Add((paragraph, line, used));
+                used += line.Height;
+            }
         }
 
-        var overset = lines.Count < layout.TextLines.Count || lines.Any(l => l.Width > width + Tolerance);
-        var top = style.VerticalAlignment switch
+        overset |= placed.Any(p => p.Line.Width > width + Tolerance);
+        var offset = fit.VerticalAlignment switch
         {
             VerticalAlignment.Middle => Math.Max(0, (height - used) / 2),
             VerticalAlignment.Bottom => Math.Max(0, height - used),
             _ => 0,
         };
 
-        var figures = new List<PathFigure>();
-        foreach (var line in lines)
+        var pieces = new List<InkedOutline>();
+        foreach (var (divider, middle) in dividers)
         {
-            var baseline = top + line.Baseline;
+            var top = offset + middle - (divider.Thickness.Points / 2);
+            var (left, right) = (divider.Inset.Points, width - divider.Inset.Points);
+            if (right > left)
+            {
+                pieces.Add(new InkedOutline(new PathGeometry([Rectangle(left, top, right, top + divider.Thickness.Points)]), divider.Colour));
+            }
+        }
 
-            // Aligned by the line's width without trailing spaces, as typesetters do: a space at the end of a
-            // line doesn't push a right-aligned line in from the edge.
-            var x = style.Alignment switch
+        foreach (var group in placed.GroupBy(p => p.Paragraph))
+        {
+            var figures = new List<PathFigure>();
+            foreach (var (paragraph, line, lineTop) in group)
             {
-                TextAlignment.Right => width - line.Width,
-                TextAlignment.Centre => (width - line.Width) / 2,
-                _ => line.Start,
-            };
-            foreach (var run in line.TextRuns)
-            {
-                if (run is ShapedTextRun shaped)
+                var baseline = offset + lineTop + line.Baseline;
+
+                // Aligned by the line's width without trailing spaces, as typesetters do: a space at the end of a
+                // line doesn't push a right-aligned line in from the edge.
+                var x = paragraph.Style.Alignment switch
                 {
-                    var from = x;
-                    x = Glyphs(figures, shaped.ShapedBuffer, x, baseline);
-                    if (shaped.Properties.TextDecorations is { Count: > 0 } decorations
-                        && decorations.Any(d => d.Location == TextDecorationLocation.Strikethrough))
+                    TextAlignment.Right => width - line.Width,
+                    TextAlignment.Centre => (width - line.Width) / 2,
+                    _ => line.Start,
+                };
+                foreach (var run in line.TextRuns)
+                {
+                    if (run is ShapedTextRun shaped)
                     {
-                        Strike(figures, shaped.ShapedBuffer, TrailingSpaces(shaped.Text.Span), from, x, baseline);
+                        var from = x;
+                        x = Glyphs(figures, shaped.ShapedBuffer, x, baseline);
+                        if (shaped.Properties.TextDecorations is { Count: > 0 } decorations
+                            && decorations.Any(d => d.Location == TextDecorationLocation.Strikethrough))
+                        {
+                            Strike(figures, shaped.ShapedBuffer, TrailingSpaces(shaped.Text.Span), from, x, baseline);
+                        }
                     }
-                }
-                else if (run is DrawableTextRun drawable)
-                {
-                    x += drawable.Size.Width;
+                    else if (run is DrawableTextRun drawable)
+                    {
+                        x += drawable.Size.Width;
+                    }
                 }
             }
 
-            top += line.Height;
+            if (figures.Count > 0)
+            {
+                pieces.Add(new InkedOutline(new PathGeometry([.. figures]), group.Key.Style.Colour));
+            }
         }
 
-        return new LaidOutText(new PathGeometry([.. figures]), Length.From(size, LengthUnit.Point), overset, missing);
+        return new LaidOutText([.. pieces], scale, overset, missing);
+    }
+
+    private static PathFigure Rectangle(double left, double top, double right, double bottom)
+    {
+        static LengthPoint At(double x, double y) => new(Length.From(x, LengthUnit.Point), Length.From(y, LengthUnit.Point));
+        return new PathFigure(At(left, top), [new LineSegment(At(right, top)), new LineSegment(At(right, bottom)), new LineSegment(At(left, bottom))], Closed: true);
     }
 
     private double Glyphs(List<PathFigure> figures, ShapedBuffer buffer, double x, double baseline)
@@ -328,7 +385,34 @@ public sealed class TextEngine
         return found;
     }
 
-    private sealed record Key(RichText Content, TextStyle Style, Length Width, Length Height);
+    private sealed record Key(ValueList<ParagraphOp> Paragraphs, TextFit Fit, Length Width, Length Height);
+
+    /// <summary>A paragraph ready to set: its words in one string, its emphasised runs and its face.</summary>
+    private sealed record PreparedParagraph(string Text, IReadOnlyList<FacedRun> Runs, Typeface Typeface, TextStyle Style);
+
+    /// <summary>The paragraphs set at one scale, top to bottom.</summary>
+    private sealed class SetParagraphs(IReadOnlyList<(PreparedParagraph Paragraph, AvaloniaLayout Layout)> layouts, double scale) : IDisposable
+    {
+        public IReadOnlyList<(PreparedParagraph Paragraph, AvaloniaLayout Layout)> Layouts => layouts;
+
+        /// <summary>The space between paragraph <paramref name="index"/> and the one before: the larger of its space before and their space after.</summary>
+        public double Gap(int index) =>
+            Math.Max(layouts[index - 1].Paragraph.Style.SpaceAfter.Points, layouts[index].Paragraph.Style.SpaceBefore.Points) * scale;
+
+        public bool Fits(double width, double height)
+        {
+            var total = layouts.Sum(l => l.Layout.Height) + Enumerable.Range(1, Math.Max(0, layouts.Count - 1)).Sum(Gap);
+            return total <= height + Tolerance && layouts.All(l => l.Layout.TextLines.All(line => line.Width <= width + Tolerance));
+        }
+
+        public void Dispose()
+        {
+            foreach (var (_, layout) in layouts)
+            {
+                layout.Dispose();
+            }
+        }
+    }
 
     /// <summary>An emphasised run's place in the frame's words, its face, and whether it is struck through.</summary>
     private sealed record FacedRun(int Start, int Length, Typeface Typeface, bool Struck);

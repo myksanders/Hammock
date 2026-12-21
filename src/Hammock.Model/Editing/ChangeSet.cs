@@ -55,17 +55,18 @@ public sealed record ChangeSet(
     bool SetOrderChanged,
     bool ProjectChanged,
     bool SwatchesChanged = false,
-    bool ArtSourceChanged = false)
+    bool ArtSourceChanged = false,
+    bool ParagraphStylesChanged = false)
 {
     /// <summary>The document's revision after this change; 0 until the document publishes it.</summary>
     public long Revision { get; init; }
 
     public bool IsEmpty =>
-        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && Templates.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged && !SwatchesChanged && !ArtSourceChanged;
+        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && Templates.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged && !SwatchesChanged && !ArtSourceChanged && !ParagraphStylesChanged;
 
     /// <summary>The change that takes <see cref="After"/> back to <see cref="Before"/>.</summary>
     public ChangeSet Inverse(ChangeKind kind) => new(
-        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), Templates.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged, SwatchesChanged, ArtSourceChanged);
+        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), Templates.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged, SwatchesChanged, ArtSourceChanged, ParagraphStylesChanged);
 
     /// <summary>Compares <paramref name="before"/> and <paramref name="after"/> at the keys in <paramref name="touched"/>.</summary>
     public static ChangeSet Between(string label, ChangeKind kind, Project before, Project after, Touched touched)
@@ -81,7 +82,8 @@ public sealed record ChangeSet(
         var fieldOrder = OrderChanged(before.Schema.Fields.Select(f => f.Id), after.Schema.Fields.Select(f => f.Id));
         var setOrder = OrderChanged(before.Sets.Select(s => s.Id), after.Sets.Select(s => s.Id));
         return new(label, kind, before, after, cards, fields, sets, templates, fieldOrder, setOrder, before.Name != after.Name,
-            !ReferenceEquals(before.Swatches, after.Swatches) && !before.Swatches.SequenceEqual(after.Swatches), !before.Art.Equals(after.Art));
+            !ReferenceEquals(before.Swatches, after.Swatches) && !before.Swatches.SequenceEqual(after.Swatches), !before.Art.Equals(after.Art),
+            !ReferenceEquals(before.ParagraphStyles, after.ParagraphStyles) && !before.ParagraphStyles.SequenceEqual(after.ParagraphStyles));
     }
 
     /// <summary>Everything that differs between two whole projects (e.g. a snapshot and the current project).</summary>
