@@ -34,7 +34,7 @@ dropped. Without a project to look in (a template drawn on its own), braces are 
 is the symbol: the Text panel stores fixed words "{Name}", which show the symbol, and shows them back the same way. A
 field wins over a symbol of the same name; `{{` still types a brace. This was not part of decision M as asked (it
 said the two never mix), but designers reasonably expect "Pay {Mana}:" in a frame to work, and the rule is
-unambiguous; the lead can ask for it to be taken out.
+unambiguous. Asked, the lead chose to keep it (2026-12-21).
 
 **Laying out.** The text engine gives Avalonia's paragraph layout an `ITextSource` whose symbol runs are drawable
 runs as wide as the symbol in proportion and `size × scale` tall, so lines break around them like words and they

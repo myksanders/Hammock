@@ -28,6 +28,8 @@ What "done" looks like to the lead, concretely:
 - **M. Symbols are written `{Name}` in card data,** as most card games write them. In a template's frame
   words, braces still name fields (`{Cardname}`); the two never mix, because a field's value is never read
   for fields again.
+  *Later (2026-12-21):* in a frame's own words, a name in braces that no field has but a symbol does shows the
+  symbol; a field wins over a symbol of the same name. The lead chose to keep this (ADR 0030).
 - **N. Styling in card data is real Markdown** (CommonMark), "not Markdown-like": `**bold**`, `*italic*`,
   `_italic_`, backslash escapes and every edge case behave as in any Markdown tool. Hammock parses it with a
   proper CommonMark parser rather than imitating one.
