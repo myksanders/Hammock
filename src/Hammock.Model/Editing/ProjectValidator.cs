@@ -32,7 +32,7 @@ public static class ProjectValidator
     public static List<string> Validate(Project project, ChangeSet changes)
     {
         ArgumentNullException.ThrowIfNull(changes);
-        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
+        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.KeywordsChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
         {
             return Validate(project);
         }

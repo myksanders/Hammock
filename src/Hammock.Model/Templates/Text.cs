@@ -52,6 +52,12 @@ public sealed record TextStyle(
     public Length SpaceAfter { get; init; } = Length.Zero;
 
     public ParagraphDivider? Divider { get; init; }
+
+    /// <summary>
+    /// Whether the glossary's keywords are looked for in this paragraph's words and styled (ADR 0031). Off by default, so a
+    /// card called "Flying Fox" keeps a plain title; switched on for rules text.
+    /// </summary>
+    public bool Keywords { get; init; }
 }
 
 /// <summary>A thin rule above a paragraph, inset from the frame's sides, centred in the space between it and the paragraph before.</summary>

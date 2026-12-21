@@ -22,6 +22,7 @@ public sealed class ProjectSession : IAsyncDisposable
         Swatches = new SwatchCommands(Document);
         ParagraphStyles = new ParagraphStyleCommands(Document);
         Symbols = new SymbolCommands(Document);
+        Keywords = new KeywordCommands(Document);
         Autosaver = new Autosaver(Document, folder, time);
         Snapshots = new ProjectSnapshots(folder.Path, time);
         Fonts = new ProjectFonts(folder.Path);
@@ -48,6 +49,9 @@ public sealed class ProjectSession : IAsyncDisposable
 
     /// <summary>The symbol library: what <c>{Name}</c> in card text shows (ADR 0030).</summary>
     public SymbolCommands Symbols { get; }
+
+    /// <summary>The keyword glossary: words card text styles by itself, with their reminder text (ADR 0031).</summary>
+    public KeywordCommands Keywords { get; }
 
     public Autosaver Autosaver { get; }
 

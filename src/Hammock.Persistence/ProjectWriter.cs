@@ -146,6 +146,24 @@ public static class ProjectWriter
             w.WriteEndArray();
         }
 
+        if (!project.Keywords.IsEmpty)
+        {
+            w.WriteStartArray("keywords");
+            foreach (var keyword in project.Keywords)
+            {
+                TemplateJson.WriteKeyword(w, keyword);
+            }
+
+            w.WriteEndArray();
+        }
+
+        // Left out while it is the italic every project starts with.
+        if (!project.ReminderStyle.Equals(Model.Templates.CharacterStyle.ItalicText))
+        {
+            w.WritePropertyName("reminderStyle");
+            TemplateJson.WriteCharacterStyle(w, project.ReminderStyle);
+        }
+
         ArtJson.WriteSource(w, project.Art);
     });
 

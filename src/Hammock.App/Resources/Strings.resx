@@ -2643,4 +2643,52 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>There's no field or symbol called "{0}". Use a field's or symbol's name in braces, or double the braces to type one.</value>
     <comment>Text panel: the frame's words name something in braces that is neither a field nor a symbol.</comment>
   </data>
+  <data name="Sum_KeywordsChanged" xml:space="preserve">
+    <value>changed the keywords</value>
+    <comment>Snapshot summary part: the keyword glossary or the look of reminder text changed.</comment>
+  </data>
+  <data name="Edit_AddKeyword" xml:space="preserve">
+    <value>Add keyword</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_RenameKeyword" xml:space="preserve">
+    <value>Rename keyword</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_KeywordSpellings" xml:space="preserve">
+    <value>Keyword spellings</value>
+    <comment>Undo label: the other ways a keyword is written changed.</comment>
+  </data>
+  <data name="Edit_KeywordStyle" xml:space="preserve">
+    <value>Keyword look</value>
+    <comment>Undo label: how a keyword looks in card text (bold, italic, colour, font).</comment>
+  </data>
+  <data name="Edit_KeywordReminder" xml:space="preserve">
+    <value>Reminder text</value>
+    <comment>Undo label: a keyword's reminder text changed.</comment>
+  </data>
+  <data name="Edit_KeywordShowReminder" xml:space="preserve">
+    <value>When to remind</value>
+    <comment>Undo label: when a keyword's reminder text shows (never, first use, every use).</comment>
+  </data>
+  <data name="Edit_DeleteKeyword" xml:space="preserve">
+    <value>Delete keyword</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_MoveKeyword" xml:space="preserve">
+    <value>Reorder keywords</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_ReminderStyle" xml:space="preserve">
+    <value>Reminder look</value>
+    <comment>Undo label: how all reminder text looks.</comment>
+  </data>
+  <data name="Edit_TemplateReminders" xml:space="preserve">
+    <value>Reminder text on template</value>
+    <comment>Undo label: whether this template's cards show reminder text after keywords.</comment>
+  </data>
+  <data name="Edit_ParagraphKeywords" xml:space="preserve">
+    <value>Keywords in paragraph</value>
+    <comment>Undo label: whether a paragraph looks for keywords to style.</comment>
+  </data>
 </root>

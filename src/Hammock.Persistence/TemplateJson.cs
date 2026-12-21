@@ -20,6 +20,7 @@ internal static class TemplateJson
     private static readonly Names<LineJoin> Joins = new([(LineJoin.Miter, "miter"), (LineJoin.Round, "round"), (LineJoin.Bevel, "bevel")]);
     private static readonly Names<LineCap> Caps = new([(LineCap.Butt, "butt"), (LineCap.Round, "round"), (LineCap.Square, "square")]);
     private static readonly Names<FillRule> FillRules = new([(FillRule.NonZero, "nonZero"), (FillRule.EvenOdd, "evenOdd")]);
+    private static readonly Names<ReminderUse> ReminderUses = new([(ReminderUse.Never, "never"), (ReminderUse.FirstUse, "firstUse"), (ReminderUse.EveryUse, "everyUse")]);
     private static readonly Names<SymbolPlacement> Placements = new([(SymbolPlacement.Baseline, "baseline"), (SymbolPlacement.Centred, "centred")]);
 
     private static readonly Names<ImageFit> Fits = new([(ImageFit.Fill, "fill"), (ImageFit.Fit, "fit"), (ImageFit.Manual, "manual")]);
@@ -77,6 +78,12 @@ internal static class TemplateJson
             }
 
             w.WriteEndArray();
+        }
+
+        // Left out when on, as every template before format 10 was.
+        if (!template.Reminders)
+        {
+            w.WriteBoolean("reminders", false);
         }
 
         w.WriteStartArray("rules");
@@ -372,8 +379,86 @@ internal static class TemplateJson
             w.WriteEndObject();
         }
 
+        if (style.Keywords)
+        {
+            w.WriteBoolean("keywords", true);
+        }
+
         w.WriteEndObject();
     }
+
+    /// <summary>
+    /// A keyword of the glossary (ADR 0031): its name, other spellings, look, and reminder text with when it shows. The
+    /// spellings and reminder are left out when there are none.
+    /// </summary>
+    internal static void WriteKeyword(Utf8JsonWriter w, Keyword keyword)
+    {
+        w.WriteStartObject();
+        w.WriteString("id", keyword.Id.ToString());
+        w.WriteString("name", keyword.Name);
+        if (!keyword.Spellings.IsEmpty)
+        {
+            w.WriteStartArray("spellings");
+            foreach (var spelling in keyword.Spellings)
+            {
+                w.WriteStringValue(spelling);
+            }
+
+            w.WriteEndArray();
+        }
+
+        w.WritePropertyName("style");
+        WriteCharacterStyle(w, keyword.Style);
+        if (keyword.Reminder.Length > 0)
+        {
+            w.WriteString("reminder", keyword.Reminder);
+        }
+
+        w.WriteString("showReminder", ReminderUses.Name(keyword.ShowReminder));
+        w.WriteEndObject();
+    }
+
+    internal static Keyword ReadKeyword(Reader r) =>
+        new(r.KeywordId("id"), r.String("name"), ReadCharacterStyle(r.Object(r.Json["style"], "style")))
+        {
+            Spellings = r.Has("spellings") ? [.. r.Array("spellings").Select((node, i) => r.StringValue(node, $"spellings[{i}]"))] : [],
+            Reminder = r.Has("reminder") ? r.String("reminder") : string.Empty,
+            ShowReminder = r.Name("showReminder", ReminderUses.Values),
+        };
+
+    /// <summary>How some words differ from their paragraph: only what it changes is written, so nothing gives <c>{}</c>.</summary>
+    internal static void WriteCharacterStyle(Utf8JsonWriter w, CharacterStyle style)
+    {
+        w.WriteStartObject();
+        if (style.FontFamily is { } family)
+        {
+            w.WriteString("font", family);
+        }
+
+        if (style.Weight is { } weight)
+        {
+            w.WriteNumber("weight", weight);
+        }
+
+        if (style.Italic is { } italic)
+        {
+            w.WriteBoolean("italic", italic);
+        }
+
+        if (style.Colour is { } colour)
+        {
+            w.WritePropertyName("colour");
+            WriteColour(w, colour);
+        }
+
+        w.WriteEndObject();
+    }
+
+    internal static CharacterStyle ReadCharacterStyle(Reader s) => new(
+        s.Has("font") ? s.String("font") : null,
+        s.Has("weight") ? s.Int("weight") : null,
+        s.Has("italic") ? s.Bool("italic") : null,
+        s.Has("colour") ? ReadColour(s, s.Json["colour"], "colour") : null);
 
     private static void WriteLengthUnlessZero(Utf8JsonWriter w, string key, Length length)
     {
@@ -602,7 +687,10 @@ internal static class TemplateJson
                 return new ShowCondition(c.LayerId("layer"), ReadCondition(c, schema));
             })]
             : [];
-        return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules], bindings, showWhen);
+        return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules], bindings, showWhen)
+        {
+            Reminders = !r.Has("reminders") || r.Bool("reminders"),
+        };
     }
 
     /// <summary>A set's template and template rules from its entry in project.json.</summary>
@@ -720,6 +808,7 @@ internal static class TemplateJson
         SpaceBefore = s.Has("spaceBefore") ? s.AnyLength("spaceBefore") : Length.Zero,
         SpaceAfter = s.Has("spaceAfter") ? s.AnyLength("spaceAfter") : Length.Zero,
         Divider = s.Has("divider") ? ReadDivider(s.Object(s.Json["divider"], "divider")) : null,
+        Keywords = s.Has("keywords") && s.Bool("keywords"),
     };
 
     private static ParagraphDivider ReadDivider(Reader d) => new(

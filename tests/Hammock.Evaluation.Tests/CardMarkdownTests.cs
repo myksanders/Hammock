@@ -97,7 +97,8 @@ public sealed class CardMarkdownTests
     [Fact]
     public void Code_spans_show_their_words_unread()
     {
-        Assert.Equal([new TextRun("Type **this**", N)], CardMarkdown.Read("Type `**this**`"));
+        // A run of its own, marked, so keywords are never looked for in it (ADR 0031).
+        Assert.Equal([new TextRun("Type ", N), new TextRun("**this**", N) { Verbatim = true }], CardMarkdown.Read("Type `**this**`"));
     }
 
     [Fact]

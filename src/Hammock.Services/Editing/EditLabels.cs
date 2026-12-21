@@ -102,6 +102,17 @@ public static class EditLabels
     public const string SymbolTint = nameof(SymbolTint);
     public const string DeleteSymbol = nameof(DeleteSymbol);
     public const string MoveSymbol = nameof(MoveSymbol);
+    public const string AddKeyword = nameof(AddKeyword);
+    public const string RenameKeyword = nameof(RenameKeyword);
+    public const string KeywordSpellings = nameof(KeywordSpellings);
+    public const string KeywordStyle = nameof(KeywordStyle);
+    public const string KeywordReminder = nameof(KeywordReminder);
+    public const string KeywordShowReminder = nameof(KeywordShowReminder);
+    public const string DeleteKeyword = nameof(DeleteKeyword);
+    public const string MoveKeyword = nameof(MoveKeyword);
+    public const string ReminderStyle = nameof(ReminderStyle);
+    public const string TemplateReminders = nameof(TemplateReminders);
+    public const string ParagraphKeywords = nameof(ParagraphKeywords);
 
     public const string ArtFolder = nameof(ArtFolder);
     public const string ArtPattern = nameof(ArtPattern);

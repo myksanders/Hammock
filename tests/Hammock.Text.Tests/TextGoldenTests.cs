@@ -182,6 +182,66 @@ public sealed class TextGoldenTests
         GoldenImage.Check("symbol-reference", image);
     }
 
+    [AvaloniaFact]
+    public void The_keyword_reference_card_looks_as_approved()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var ink = new CmykColour(0, 0, 0, 100);
+        var red = new CmykColour(0, 90, 85, 10);
+        var grey = new CmykColour(0, 0, 0, 65);
+
+        // An invented glossary: a bold red keyword with a spelling and a reminder after its first use, a black-weight one
+        // reminded every time with a symbol in its reminder, and one in another family, never reminded.
+        var arrow = Symbol.Create("Tap", new DrawnArt(
+        [
+            new PathLayer(LayerId.New(), "Arrow", Transform.Identity, 1, true, false, new SolidPaint(new RgbColour(0, 0, 0)), null,
+                new PathGeometry([new PathFigure(new LengthPoint(Pt(0), Pt(3)), [new LineSegment(new LengthPoint(Pt(7), Pt(3))), new LineSegment(new LengthPoint(Pt(7), Pt(0))), new LineSegment(new LengthPoint(Pt(12), Pt(5))), new LineSegment(new LengthPoint(Pt(7), Pt(10))), new LineSegment(new LengthPoint(Pt(7), Pt(7))), new LineSegment(new LengthPoint(Pt(0), Pt(7)))], Closed: true)])),
+        ]), Pt(12), Pt(10)) with { Placement = SymbolPlacement.Centred, Scale = 0.8, Tint = true };
+        Keyword[] glossary =
+        [
+            Keyword.Create("Flying") with { Style = new CharacterStyle(Weight: TextStyle.Bold, Colour: red), Spellings = ["flies"], Reminder = "It can't be blocked except by units with *Reach*." },
+            Keyword.Create("Reach") with { Style = new CharacterStyle(Weight: 900), Reminder = "It can block {Tap} units with Flying.", ShowReminder = ReminderUse.EveryUse },
+            Keyword.Create("First strike") with { Style = new CharacterStyle(Petch, TextStyle.Bold), ShowReminder = ReminderUse.Never },
+        ];
+        var reminder = new CharacterStyle(Italic: true, Colour: grey);
+        var library = (string n) => string.Equals(n, "Tap", StringComparison.OrdinalIgnoreCase) ? CardEvaluator.Inline(arrow) : null;
+        var outline = (double x, double y, double w, double h) => (DrawOp)new ShapeOp(Transform.At(Pt(x), Pt(y)), 1,
+            new RectangleOutline(Pt(w), Pt(h), Length.Zero), null, new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 25)), Pt(0.5)));
+
+        // One styler per frame here, as each frame stands for a card of its own.
+        var frame = (double x, double y, double w, double h, TextFit? fit, bool reminders, (string Markdown, TextStyle Style)[] paragraphs) =>
+        {
+            var styler = new KeywordStyler(glossary, reminder, reminders, c => c, library);
+            return (DrawOp)new TextOp(Transform.At(Pt(x), Pt(y)), 1,
+                [.. paragraphs.Select(p => new ParagraphOp(styler.Apply(new RichText([.. CardMarkdown.Read(p.Markdown, library)]), p.Style.Keywords), p.Style))],
+                fit ?? TextFit.Default, Pt(w), Pt(h));
+        };
+
+        var title = new TextStyle(PlexMono, Pt(10), ink, Weight: TextStyle.Bold) { SpaceAfter = Pt(3) };
+        var body = new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3) { SpaceAfter = Pt(4), Keywords = true };
+        (string, TextStyle)[] card =
+        [
+            ("Flying Fox", title),
+            ("Flying. When this unit attacks, each unit that flies gets **+1 ATK**.", body),
+            ("*First strike*, Reach. Gains {Flying} and `Reach` until your turn ends.", body),
+        ];
+        var ops = new List<DrawOp>
+        {
+            outline(12, 12, 155, 110),
+            frame(12, 12, 155, 110, null, true, card),
+            outline(12, 130, 155, 30),
+            frame(12, 130, 155, 30, new TextFit(VerticalAlignment.Top, 0.3), true, card),
+            outline(12, 168, 155, 40),
+            frame(12, 168, 155, 40, null, false, card),
+        };
+        var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [.. ops]);
+
+        using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
+
+        GoldenImage.Check("keyword-reference", image);
+    }
+
     private sealed class EngineSources(TextEngine engine) : IRenderSources
     {
         public SourceImage? Asset(string asset) => null;

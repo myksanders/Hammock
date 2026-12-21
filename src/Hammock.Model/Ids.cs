@@ -176,6 +176,26 @@ public readonly record struct SymbolId(Guid Value) : IComparable<SymbolId>
     public override string ToString() => Value.ToString("N");
 }
 
+/// <summary>The identity of a keyword in the project's glossary (ADR 0031).</summary>
+public readonly record struct KeywordId(Guid Value) : IComparable<KeywordId>
+{
+    public static KeywordId New() => new(Uuid7.Next());
+
+    public static KeywordId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(KeywordId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(KeywordId left, KeywordId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(KeywordId left, KeywordId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(KeywordId left, KeywordId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(KeywordId left, KeywordId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
 /// <summary>The identity of a layer in a template. Variant rules refer to layers by it, so renaming a layer breaks nothing.</summary>
 public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
 {
