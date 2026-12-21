@@ -34,10 +34,10 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 
 Hammock is young. These come in later phases (see the [roadmap](../roadmap.md)):
 
-- Keyword styling and inline symbols such as `{R}`. Phase 3 is under way: bold, italic and struck-through words
-  (see [Designing templates](designing-templates.md#bold-and-italic-words-in-your-card-data)), and frames of several
+- Keywords that style themselves and add their reminder text. Phase 3 is under way: bold, italic and struck-through
+  words (see [Designing templates](designing-templates.md#bold-and-italic-words-in-your-card-data)), frames of several
   paragraphs with shared paragraph styles (see [paragraphs](designing-templates.md#several-fields-in-one-frame-paragraphs))
-  already work.
+  and symbols such as `{ATK}` (see [symbols](designing-templates.md#symbols-small-pictures-in-the-text)) already work.
 - Print PDF with CMYK, crop marks and sheets of cards. Until then, export PNG files.
 - Choosing a different template per card type within one set. For now a set uses one template, and variant
   rules change its look per card.
