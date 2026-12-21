@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Hammock.App.ViewModels;
@@ -17,6 +18,24 @@ public sealed partial class ProjectView : UserControl
         InitializeComponent();
         CardGrid.SelectionChanged += OnGridSelectionChanged;
         CardGrid.Sorting += OnSorting;
+
+        // A double-click on a thumbnail (or Enter on the chosen one) shows the card large, to read and edit its text.
+        GalleryList.DoubleTapped += (_, e) =>
+        {
+            if ((e.Source as Avalonia.StyledElement)?.DataContext is GalleryItem item)
+            {
+                _vm?.Gallery.OpenCommand.Execute(item);
+                e.Handled = true;
+            }
+        };
+        GalleryList.KeyDown += (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.Enter && _vm?.Gallery.Selected is { } item)
+            {
+                _vm.Gallery.OpenCommand.Execute(item);
+                e.Handled = true;
+            }
+        };
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -59,6 +78,14 @@ public sealed partial class ProjectView : UserControl
             return;
         }
 
+        CardGrid.Columns.Add(new DataGridTemplateColumn
+        {
+            CellTemplate = (IDataTemplate)Resources["OversetMark"]!,
+            Width = new DataGridLength(28),
+            CanUserSort = false,
+            CanUserResize = false,
+            IsReadOnly = true,
+        });
         foreach (var field in _vm.Grid.Columns)
         {
             CardGrid.Columns.Add(new DataGridTextColumn

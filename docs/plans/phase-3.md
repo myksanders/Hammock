@@ -115,10 +115,17 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   panel, under Keywords, holds pattern rules only, with five presets, a card count per rule and a caution mark on a
   pattern that can't be used. `text-rule-reference` locks the look.
 
-### 6. Editing text on the card; overset everywhere
+### 6. Editing text on the card; overset everywhere ✅
 - Double-click a text frame on the canvas to edit the preview card's field in place (decision from the vision:
   never leave the app). Edits are card edits, undoable.
 - Overset frames are marked in the card grid and the set gallery, and listed in a Problems list.
+- The lead's choices (2026-12-21):
+  - Text is edited in place on the Design canvas's preview card, and from the gallery: double-clicking a card
+    there opens it large in a window where its text can be edited the same way.
+  - Editing shows the text as stored (Markdown stars, `{Symbol}` braces) in a box over the frame, while the card
+    behind it redraws as you type. Enter adds a line; Ctrl+Enter or clicking away finishes; Esc cancels.
+  - Overset text gets a red mark on the card's grid row and gallery thumbnail, and a Problems list in the Cards
+    view lists every overset card and frame; choosing one shows that card.
 
 ### 7. Search and find/replace
 - Full-text search over all fields; find and replace in chosen fields across the set, with a preview of every
@@ -135,4 +142,5 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 - 0030 Symbols in card text, format 9 (step 3) ✅.
 - 0031 Keywords and reminder text, character styles, format 10 (step 4) ✅.
 - 0032 Text rules: patterns that style words, format 10 (step 5) ✅.
+- 0033 Editing text on the card, and checking every card for text that doesn't fit (step 6) ✅.
 - Later steps record find/replace as it lands.

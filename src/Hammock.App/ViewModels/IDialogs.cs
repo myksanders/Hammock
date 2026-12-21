@@ -58,4 +58,7 @@ internal interface IDialogs
 
     /// <summary>The colour picker; true when the person chose OK.</summary>
     Task<bool> PickColourAsync(ColourPickerViewModel picker);
+
+    /// <summary>Shows a card large, from the gallery, until the window is closed; disposes it then.</summary>
+    Task ShowCardAsync(CardWindowViewModel card);
 }

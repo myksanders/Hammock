@@ -2971,4 +2971,60 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>This pattern takes too long to try, so the rule styles nothing. Make it simpler.</value>
     <comment>Shown under the pattern box when the regular expression times out.</comment>
   </data>
+  <data name="Problems_OneCard" xml:space="preserve">
+    <value>1 card with overset text</value>
+    <comment>Button in the Cards view that opens the Problems list, when one card's text doesn't fit.</comment>
+  </data>
+  <data name="Problems_Cards" xml:space="preserve">
+    <value>{0} cards with overset text</value>
+    <comment>Button in the Cards view that opens the Problems list. {0}: how many cards have text that doesn't fit.</comment>
+  </data>
+  <data name="Problems_Overset" xml:space="preserve">
+    <value>Overset: {0}</value>
+    <comment>A row of the Problems list: the text frames whose text doesn't fit. {0}: their names, comma separated.</comment>
+  </data>
+  <data name="Problems_Title" xml:space="preserve">
+    <value>Text that doesn't fit</value>
+    <comment>Heading of the Problems list in the Cards view.</comment>
+  </data>
+  <data name="Problems_Hint" xml:space="preserve">
+    <value>Choose a card to show it. Shorten its text, or let its frame shrink further (Text panel, Shrink to fit).</value>
+    <comment>Explanation at the top of the Problems list.</comment>
+  </data>
+  <data name="Grid_OversetTip" xml:space="preserve">
+    <value>Some of this card's text doesn't fit its frame</value>
+    <comment>Tooltip of the red mark in a card grid row or on a gallery thumbnail.</comment>
+  </data>
+  <data name="CardText_NothingToType" xml:space="preserve">
+    <value>This frame shows no text field to type in: its words are the template's own, or numbers and choices, which you change in the card grid.</value>
+    <comment>Shown when the lead double-clicks a text frame on a card that has no text field to edit in place.</comment>
+  </data>
+  <data name="CardText_Field" xml:space="preserve">
+    <value>Field</value>
+    <comment>Label of the field chooser in the box for editing a card's text in place, when the frame shows several fields.</comment>
+  </data>
+  <data name="CardText_Hint" xml:space="preserve">
+    <value>Enter: new line · Ctrl+Enter: done · Esc: cancel</value>
+    <comment>Hint under the box for editing a multi-line field in place on the card.</comment>
+  </data>
+  <data name="CardText_HintOneLine" xml:space="preserve">
+    <value>Enter: done · Esc: cancel</value>
+    <comment>Hint under the box for editing a one-line field in place on the card.</comment>
+  </data>
+  <data name="CardWindow_Previous" xml:space="preserve">
+    <value>Previous</value>
+    <comment>Button in the large card window: shows the card before this one in the gallery.</comment>
+  </data>
+  <data name="CardWindow_Next" xml:space="preserve">
+    <value>Next</value>
+    <comment>Button in the large card window: shows the card after this one in the gallery.</comment>
+  </data>
+  <data name="CardWindow_Hint" xml:space="preserve">
+    <value>Double-click the card's text to change it.</value>
+    <comment>Hint at the foot of the large card window opened from the gallery.</comment>
+  </data>
+  <data name="Gallery_OpenTip" xml:space="preserve">
+    <value>Double-click to show this card large and edit its text.</value>
+    <comment>Tooltip on a card thumbnail in the gallery.</comment>
+  </data>
 </root>

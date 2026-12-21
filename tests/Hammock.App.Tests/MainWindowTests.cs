@@ -37,7 +37,8 @@ public sealed class MainWindowTests : IDisposable
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
         var grid = window.GetVisualDescendants().OfType<DataGrid>().Single();
-        Assert.Equal(["Name", "Cost", "Type", "Keywords", "Rules", "Rare"], grid.Columns.Select(c => c.Header as string));
+        // The first column holds the mark for text that doesn't fit, and has no heading.
+        Assert.Equal([null, "Name", "Cost", "Type", "Keywords", "Rules", "Rare"], grid.Columns.Select(c => c.Header as string));
         Assert.Equal(4, grid.ItemsSource!.Cast<object>().Count());
         Assert.Equal(Wording.Format(Strings.WindowTitle, "Sample game"), window.Title);
         await CloseAsync(window);

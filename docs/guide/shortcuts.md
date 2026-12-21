@@ -20,6 +20,17 @@ On a Mac, use Cmd where this page says Ctrl.
 |---|---|
 | Ctrl+F | Find cards |
 | Shift-click, Ctrl-click | Select several cards |
+| Double-click a thumbnail, or Enter | Show the card large, to edit its words |
+| Left, Right (card shown large) | Previous, next card |
+
+## Typing on the card
+
+| Keys | Does |
+|---|---|
+| Double-click a text frame | Type the card's words on the card (selection tool, or a card shown large) |
+| Enter | New line (in a one-line field: finish) |
+| Ctrl+Enter | Finish |
+| Esc | Cancel |
 
 ## Design tab
 

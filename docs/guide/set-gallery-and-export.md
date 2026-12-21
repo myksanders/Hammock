@@ -19,6 +19,31 @@ drawn small with its own data, art and rules.
 Each thumbnail takes some memory (roughly 150 MB for 300 cards at the starting size), which is fine for sets
 of a few hundred cards.
 
+## Showing a card large and editing its words
+
+**Double-click** a thumbnail (or press **Enter** on the chosen one) to open the card large in a window of its own.
+
+![A card shown large, its rules being typed](images/card-window.png)
+
+- **Double-click** the card's text to change it, the same way as on the Design canvas (see
+  [Typing a card's words on the card](designing-templates.md#typing-a-cards-words-on-the-card)): the card
+  redraws as you type, **Ctrl+Enter** or clicking away finishes, **Esc** cancels.
+- **Previous** and **Next**, or the left and right arrow keys, step through the cards in the gallery's order.
+- **Close** or **Esc** closes the window.
+
+## Text that doesn't fit
+
+Hammock checks every card of the project for words that don't fit their frame, and keeps checking as you edit.
+A card with such words gets a red mark at the start of its row in the card grid and on its thumbnail.
+
+![The Problems list](images/problems-list.png)
+
+When any card has words that don't fit, a red warning sign with the number of such cards appears at the top of
+the card list, beside its card count. Click it to list them all, from every set, with the frames concerned. Choose one to show that card: Hammock opens
+its set, clears **Find cards** if that was hiding it, and selects it. Then shorten the words, double-click the
+thumbnail to edit them on the card, or give the frame more room in Design. The mark goes away as soon as the
+words fit.
+
 ## Exporting a set as PNG
 
 **File → Export set as PNG…** turns every card of the selected set into a PNG file at print resolution, for a

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.Input;
 using Hammock.App.Drawing;
 using Hammock.Model;
 
@@ -16,6 +17,10 @@ internal sealed partial class GalleryItem(CardId id, string label) : ObservableO
 
     [ObservableProperty]
     private Bitmap? _thumbnail;
+
+    /// <summary>Whether some of the card's text doesn't fit its frame.</summary>
+    [ObservableProperty]
+    private bool _overset;
 }
 
 /// <summary>
@@ -26,12 +31,14 @@ internal sealed partial class GalleryItem(CardId id, string label) : ObservableO
 internal sealed partial class GalleryViewModel : ObservableObject, IDisposable
 {
     private readonly ProjectViewModel _project;
+    private readonly IDialogs _dialogs;
     private readonly Dictionary<CardId, GalleryItem> _items = [];
     private bool _syncing;
 
-    public GalleryViewModel(ProjectViewModel project, SynchronizationContext ui)
+    public GalleryViewModel(ProjectViewModel project, IDialogs dialogs, SynchronizationContext ui)
     {
         _project = project;
+        _dialogs = dialogs;
         Thumbnails = new SetThumbnails(project, ui);
         Thumbnails.Ready += OnReady;
         Thumbnails.Width = PixelWidth(Size);
@@ -52,6 +59,11 @@ internal sealed partial class GalleryViewModel : ObservableObject, IDisposable
     /// <summary>The set has cards but no template to draw them with yet.</summary>
     [ObservableProperty]
     private bool _needsTemplate;
+
+    /// <summary>Shows a card large in a window of its own, where its text can be edited in place (a double-click).</summary>
+    [RelayCommand]
+    private Task OpenAsync(GalleryItem? item) =>
+        item is null ? Task.CompletedTask : _dialogs.ShowCardAsync(new CardWindowViewModel(_project, item.Id, [.. Items.Select(i => i.Id)]));
 
     partial void OnSizeChanged(double value)
     {
@@ -93,12 +105,22 @@ internal sealed partial class GalleryViewModel : ObservableObject, IDisposable
         foreach (var row in rows)
         {
             _items[row.Id].Label = _project.CardLabel(row.Card);
+            _items[row.Id].Overset = _project.TextChecks.Overset(row.Id).Count > 0;
         }
 
         var set = _project.SelectedSet is { } s ? _project.Document.Current.FindSet(s.Id) : null;
         NeedsTemplate = Items.Count > 0 && set is not null && set.Template is null && set.TemplateRules.IsEmpty;
         Thumbnails.Update(ids);
         SyncSelection();
+    }
+
+    /// <summary>The card's overset text came or went.</summary>
+    public void MarkOverset(CardId card)
+    {
+        if (_items.TryGetValue(card, out var item))
+        {
+            item.Overset = _project.TextChecks.Overset(card).Count > 0;
+        }
     }
 
     /// <summary>Pictures or fonts changed: every card is drawn again.</summary>

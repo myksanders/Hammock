@@ -37,6 +37,15 @@ internal sealed partial class DesignView : UserControl
         AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
+        Canvas.TextDoubleClicked += (_, point) =>
+        {
+            if (Model?.EditTextAt(point) == true)
+            {
+                PlaceTextEditor();
+                Avalonia.Threading.Dispatcher.UIThread.Post(TextEditBox.FocusWords, Avalonia.Threading.DispatcherPriority.Input);
+            }
+        };
+        Canvas.ViewChanged += (_, _) => PlaceTextEditor();
         WireLayerList();
         WireCardData();
 
@@ -107,6 +116,14 @@ internal sealed partial class DesignView : UserControl
 
     private DesignViewModel? Model => DataContext as DesignViewModel;
 
+    private void PlaceTextEditor()
+    {
+        if (Model?.TextEditor is { } editor)
+        {
+            TextEditBox.PlaceUnder(Canvas, editor.Frame);
+        }
+    }
+
     private bool _showingSelection;
 
     /// <summary>Fits the card in the canvas whenever a different template opens.</summary>
@@ -118,6 +135,11 @@ internal sealed partial class DesignView : UserControl
             model.SelectedLayers.CollectionChanged += (_, _) => ShowSelection(model);
             model.PropertyChanged += (_, args) =>
             {
+                if (args.PropertyName == nameof(DesignViewModel.TextEditor))
+                {
+                    PlaceTextEditor();
+                }
+
                 if (args.PropertyName == nameof(DesignViewModel.Session))
                 {
                     Avalonia.Threading.Dispatcher.UIThread.Post(Canvas.FitCard, Avalonia.Threading.DispatcherPriority.Background);

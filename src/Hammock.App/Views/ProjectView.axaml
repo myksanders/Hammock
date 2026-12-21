@@ -5,6 +5,13 @@
              xmlns:c="using:Hammock.App.Controls"
              x:Class="Hammock.App.Views.ProjectView"
              x:DataType="vm:ProjectViewModel">
+  <UserControl.Resources>
+    <!-- The first column of the card grid: a red mark on cards whose text doesn't fit. -->
+    <DataTemplate x:Key="OversetMark" x:DataType="vm:CardRow">
+      <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" IsVisible="{Binding Overset}"
+              HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.Grid_OversetTip}" />
+    </DataTemplate>
+  </UserControl.Resources>
   <Grid ColumnDefinitions="250,6,*,6,*,6,360">
     <!-- Sets -->
     <c:HammockPanel Grid.Column="0" Header="{x:Static res:Strings.Sets_Heading}" Padding="8">
@@ -41,7 +48,40 @@
     <!-- Cards -->
     <c:HammockPanel Grid.Column="2" Header="{Binding SelectedSet.Name, FallbackValue={x:Null}}" Padding="0">
       <c:HammockPanel.Tools>
-        <TextBlock Text="{Binding Grid.CountText}" Classes="dim" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="ProblemsButton" Classes="tool" Padding="6,2" IsVisible="{Binding Problems.HasProblems}"
+                  ToolTip.Tip="{Binding Problems.Summary}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" />
+              <TextBlock Text="{Binding Problems.Count}" Foreground="{StaticResource Hammock.Problem}" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="360" Spacing="8" DataContext="{Binding Problems}" x:DataType="vm:ProblemsViewModel">
+                  <TextBlock Classes="label" Text="{x:Static res:Strings.Problems_Title}" />
+                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Problems_Hint}" />
+                  <ListBox x:Name="ProblemList" ItemsSource="{Binding Rows}" MaxHeight="360">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ProblemRow">
+                        <Button Classes="tool" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4"
+                                Command="{Binding $parent[ListBox].((vm:ProblemsViewModel)DataContext).ShowCommand}" CommandParameter="{Binding}">
+                          <StackPanel Spacing="2">
+                            <DockPanel>
+                              <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Where}" Margin="8,0,0,0" />
+                              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <TextBlock Classes="dim" Text="{Binding Frames}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock Text="{Binding Grid.CountText}" Classes="dim" VerticalAlignment="Center" />
+        </StackPanel>
       </c:HammockPanel.Tools>
       <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="8,8,12,8">
@@ -105,10 +145,17 @@
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:GalleryItem">
-              <StackPanel Spacing="4" Width="{Binding $parent[ListBox].((vm:GalleryViewModel)DataContext).Size}">
-                <Border Background="{StaticResource Hammock.LineSoft}" CornerRadius="3" ClipToBounds="True" MinHeight="40">
-                  <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
-                </Border>
+              <StackPanel Spacing="4" Width="{Binding $parent[ListBox].((vm:GalleryViewModel)DataContext).Size}"
+                          ToolTip.Tip="{x:Static res:Strings.Gallery_OpenTip}">
+                <Panel>
+                  <Border Background="{StaticResource Hammock.LineSoft}" CornerRadius="3" ClipToBounds="True" MinHeight="40">
+                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                  </Border>
+                  <Border IsVisible="{Binding Overset}" Background="{StaticResource Hammock.Problem}" CornerRadius="3" Padding="3"
+                          HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4" ToolTip.Tip="{x:Static res:Strings.Grid_OversetTip}">
+                    <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Base}" />
+                  </Border>
+                </Panel>
                 <TextBlock Text="{Binding Label}" Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
               </StackPanel>
             </DataTemplate>

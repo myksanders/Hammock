@@ -41,7 +41,10 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         WatchArtFolder();
         Grid = new CardGridViewModel(this);
         Detail = new CardDetailViewModel(this);
-        Gallery = new GalleryViewModel(this, ui);
+        Gallery = new GalleryViewModel(this, dialogs, ui);
+        TextChecks = new TextChecks(this, ui);
+        Problems = new ProblemsViewModel(this);
+        TextChecks.Changed += OnTextChecked;
         RefreshSets();
         SelectedSet = Sets.FirstOrDefault();
         Design = new DesignViewModel(this, dialogs);
@@ -52,9 +55,41 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Typesetter.Changed += OnSourcesChanged;
         ArtFilesChanged += OnSourcesChanged;
         Gallery.Refresh();
+        TextChecks.Update();
     }
 
-    private void OnSourcesChanged(object? sender, EventArgs e) => Gallery.SourcesChanged();
+    private void OnSourcesChanged(object? sender, EventArgs e)
+    {
+        Gallery.SourcesChanged();
+        if (sender is Typesetter)
+        {
+            TextChecks.FontsChanged();
+        }
+    }
+
+    /// <summary>Finds the cards whose text doesn't fit, in the background.</summary>
+    public TextChecks TextChecks { get; }
+
+    /// <summary>The Problems list of the Cards view.</summary>
+    public ProblemsViewModel Problems { get; }
+
+    // A card's overset text came or went: its marks and the Problems list follow, once the checks settle.
+    private void OnTextChecked(object? sender, CardId card)
+    {
+        Grid.MarkOverset(card);
+        Gallery.MarkOverset(card);
+        if (!_problemsQueued)
+        {
+            _problemsQueued = true;
+            _ui.Post(_ =>
+            {
+                _problemsQueued = false;
+                Problems.Refresh();
+            }, null);
+        }
+    }
+
+    private bool _problemsQueued;
 
     private readonly FolderWatcher _watcher;
     private readonly SynchronizationContext _ui;
@@ -292,6 +327,8 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
     public ValueTask DisposeAsync()
     {
+        TextChecks.Stop();
+        TextChecks.Changed -= OnTextChecked;
         Document.Changed -= OnChanged;
         Session.OwnFilesChanged -= OnOwnFilesChanged;
         Pictures.Changed -= OnSourcesChanged;
@@ -591,6 +628,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Detail.Refresh();
         Gallery.Refresh();
         Design.Refresh();
+        TextChecks.Update(changes);
+        if (!changes.Sets.IsEmpty || changes.SetOrderChanged || !changes.Cards.IsEmpty || !changes.Fields.IsEmpty)
+        {
+            Problems.Refresh();
+        }
     }
 
     private void RefreshSets()
