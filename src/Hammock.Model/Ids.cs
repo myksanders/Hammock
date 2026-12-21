@@ -156,6 +156,26 @@ public readonly record struct ParagraphStyleId(Guid Value) : IComparable<Paragra
     public override string ToString() => Value.ToString("N");
 }
 
+/// <summary>The identity of a symbol: a named picture or drawing card text shows for <c>{Name}</c>.</summary>
+public readonly record struct SymbolId(Guid Value) : IComparable<SymbolId>
+{
+    public static SymbolId New() => new(Uuid7.Next());
+
+    public static SymbolId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(SymbolId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(SymbolId left, SymbolId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(SymbolId left, SymbolId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(SymbolId left, SymbolId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(SymbolId left, SymbolId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
 /// <summary>The identity of a layer in a template. Variant rules refer to layers by it, so renaming a layer breaks nothing.</summary>
 public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
 {

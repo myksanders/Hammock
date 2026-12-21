@@ -38,6 +38,18 @@ public sealed class TextEngine
     private readonly Dictionary<Key, LaidOutText> _laidOut = [];
     private readonly Dictionary<GlyphTypeface, SKTypeface> _skia = new(ReferenceEqualityComparer.Instance);
 
+    // Marks the words of an unknown {Name} through Avalonia's formatter, which keeps a run's brush when it splits it.
+    private static readonly IImmutableSolidColorBrush Flagged = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.OrangeRed);
+
+    // The object replacement character: one place in the text for each symbol.
+    private const string SymbolText = "\uFFFC";
+
+    /// <summary>
+    /// The colour a <c>{Name}</c> no symbol has is shown in (ADR 0030), so it is seen on the card and in print, and
+    /// fixed before it goes out.
+    /// </summary>
+    public static Colour FlaggedColour { get; } = new RgbColour(232, 89, 12);
+
     public TextEngine(FontLibrary fonts)
     {
         ArgumentNullException.ThrowIfNull(fonts);
@@ -113,12 +125,27 @@ public sealed class TextEngine
         var style = paragraph.Style;
         var (typeface, faceMissing) = Fonts.Resolve(style.FontFamily, style.Weight, style.Italic);
         missing |= faceMissing;
-        var (text, runs) = Runs(paragraph.Content, style, ref missing);
-        return new PreparedParagraph(text, runs, typeface, style);
+        var pieces = Pieces(paragraph.Content, style, typeface, ref missing);
+        return new PreparedParagraph(pieces, typeface, style, XHeight(typeface));
+    }
+
+    /// <summary>The height of the face's lowercase letters, as a fraction of its size: where centred symbols sit.</summary>
+    private double XHeight(Typeface typeface)
+    {
+        if (FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs) && Skia(glyphs) is { } skia)
+        {
+            using var font = new SKFont(skia, 100);
+            if (font.Metrics.XHeight is var x and > 0)
+            {
+                return x / 100;
+            }
+        }
+
+        return 0.5;
     }
 
     private static SetParagraphs SetAll(IReadOnlyList<PreparedParagraph> paragraphs, double scale, double width) =>
-        new([.. paragraphs.Select(p => (p, Set(p.Text, p.Typeface, p.Style.Size.Points * scale, p.Style, width, p.Runs)))], scale);
+        new([.. paragraphs.Select(p => (p, Set(p, p.Style.Size.Points * scale, width)))], scale);
 
     private static int Steps(double points) => (int)Math.Round(points / SizeStep);
 
@@ -126,56 +153,67 @@ public sealed class TextEngine
     private static string Normalise(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
 
     /// <summary>
-    /// The frame's words in one string, and where each emphasised run lies in it with its face. A face is resolved
-    /// as the frame's is; a family that can't be found marks the frame missing.
+    /// A paragraph's runs as pieces to set: words in their face (a face is resolved as the paragraph's is; a family that
+    /// can't be found marks the frame missing), symbols, and unknown <c>{Name}</c>s, flagged.
     /// </summary>
-    private (string Text, IReadOnlyList<FacedRun> Runs) Runs(RichText content, TextStyle style, ref bool missing)
+    private List<Piece> Pieces(RichText content, TextStyle style, Typeface paragraphFace, ref bool missing)
     {
-        var text = new System.Text.StringBuilder();
-        var runs = new List<FacedRun>();
+        var pieces = new List<Piece>();
         foreach (var run in content.Runs)
         {
+            if (run.Symbol is { } symbol)
+            {
+                pieces.Add(new Piece(SymbolText, paragraphFace, Struck: false, Flagged: false, symbol));
+                continue;
+            }
+
             var words = Normalise(run.Text);
-            if (run.Emphasis != Emphasis.None && words.Length > 0)
+            if (words.Length == 0)
+            {
+                continue;
+            }
+
+            var face = paragraphFace;
+            if (run.Emphasis is not Emphasis.None and not Emphasis.Strikethrough)
             {
                 var weight = run.Emphasis.HasFlag(Emphasis.Strong) ? StrongWeight(style.Weight) : style.Weight;
                 var italic = run.Emphasis.HasFlag(Emphasis.Italic) ? !style.Italic : style.Italic;
-                var (face, faceMissing) = Fonts.Resolve(style.FontFamily, weight, italic);
+                (face, var faceMissing) = Fonts.Resolve(style.FontFamily, weight, italic);
                 missing |= faceMissing;
-                runs.Add(new FacedRun(text.Length, words.Length, face, run.Emphasis.HasFlag(Emphasis.Strikethrough)));
             }
 
-            text.Append(words);
+            pieces.Add(new Piece(words, face, run.Emphasis.HasFlag(Emphasis.Strikethrough), run.Unknown, Symbol: null));
         }
 
-        return (text.ToString(), runs);
+        return pieces;
     }
 
     /// <summary>Strong text is bold, or black when the frame is already bold, so it still stands out.</summary>
     private static int StrongWeight(int weight) => weight >= TextStyle.Bold ? 900 : TextStyle.Bold;
 
-    private static AvaloniaLayout Set(string text, Typeface typeface, double size, TextStyle style, double width, IReadOnlyList<FacedRun> runs) =>
-        new(
-            text,
-            typeface,
-            size,
-            null,
+    private static AvaloniaLayout Set(PreparedParagraph paragraph, double size, double width)
+    {
+        var style = paragraph.Style;
+        var plain = new GenericTextRunProperties(paragraph.Typeface, size);
+        var properties = new GenericTextParagraphProperties(
+            FlowDirection.LeftToRight,
             // Centred and right-aligned lines are placed by Hammock (see Outlines); justifying is Avalonia's.
             style.Alignment == TextAlignment.Justify ? AvaloniaAlignment.Justify : AvaloniaAlignment.Left,
+            firstLineInParagraph: true,
+            alwaysCollapsible: false,
+            plain,
             TextWrapping.WrapWithOverflow, // a word too long for the line sticks out, so it counts as not fitting
-            TextTrimming.None,
-            null,
-            FlowDirection.LeftToRight,
-            width,
-            double.PositiveInfinity,
             size * style.Leading,
-            0,
-            0,
-            null,
-            runs.Count == 0 ? null : [.. runs.Select(r => new ValueSpan<TextRunProperties>(r.Start, r.Length, Properties(r, size)))]);
+            indent: 0,
+            letterSpacing: 0);
+        var source = new Source([.. paragraph.Pieces.Select(p => p.Symbol is { } symbol
+            ? (Avalonia.Media.TextFormatting.TextRun)new SymbolRun(symbol, size, paragraph.XHeight)
+            : new TextCharacters(p.Text, Properties(p, size)))]);
+        return new AvaloniaLayout(source, properties, TextTrimming.None, width, double.PositiveInfinity, 0);
+    }
 
-    private static GenericTextRunProperties Properties(FacedRun run, double size) =>
-        new(run.Typeface, size, run.Struck ? TextDecorations.Strikethrough : null);
+    private static GenericTextRunProperties Properties(Piece piece, double size) =>
+        new(piece.Typeface, size, piece.Struck ? TextDecorations.Strikethrough : null, piece.Flagged ? Flagged : null);
 
     private LaidOutText Outlines(SetParagraphs set, TextFit fit, double scale, double width, double height, bool missing)
     {
@@ -230,9 +268,12 @@ public sealed class TextEngine
             }
         }
 
+        var symbols = new List<PlacedSymbol>();
+        var unknown = false;
         foreach (var group in placed.GroupBy(p => p.Paragraph))
         {
             var figures = new List<PathFigure>();
+            var flagged = new List<PathFigure>();
             foreach (var (paragraph, line, lineTop) in group)
             {
                 var baseline = offset + lineTop + line.Baseline;
@@ -249,13 +290,20 @@ public sealed class TextEngine
                 {
                     if (run is ShapedTextRun shaped)
                     {
+                        var ink = ReferenceEquals(shaped.Properties.ForegroundBrush, Flagged) ? flagged : figures;
                         var from = x;
-                        x = Glyphs(figures, shaped.ShapedBuffer, x, baseline);
+                        x = Glyphs(ink, shaped.ShapedBuffer, x, baseline);
                         if (shaped.Properties.TextDecorations is { Count: > 0 } decorations
                             && decorations.Any(d => d.Location == TextDecorationLocation.Strikethrough))
                         {
-                            Strike(figures, shaped.ShapedBuffer, TrailingSpaces(shaped.Text.Span), from, x, baseline);
+                            Strike(ink, shaped.ShapedBuffer, TrailingSpaces(shaped.Text.Span), from, x, baseline);
                         }
+                    }
+                    else if (run is SymbolRun symbol)
+                    {
+                        var box = symbol.Size;
+                        symbols.Add(new PlacedSymbol(symbol.Symbol, Pt(x), Pt(baseline - symbol.Baseline), Pt(box.Width), Pt(box.Height), paragraph.Style.Colour));
+                        x += box.Width;
                     }
                     else if (run is DrawableTextRun drawable)
                     {
@@ -268,10 +316,18 @@ public sealed class TextEngine
             {
                 pieces.Add(new InkedOutline(new PathGeometry([.. figures]), group.Key.Style.Colour));
             }
+
+            if (flagged.Count > 0)
+            {
+                unknown = true;
+                pieces.Add(new InkedOutline(new PathGeometry([.. flagged]), FlaggedColour));
+            }
         }
 
-        return new LaidOutText([.. pieces], scale, overset, missing);
+        return new LaidOutText([.. pieces], scale, overset, missing) { Symbols = [.. symbols], HasUnknownSymbols = unknown };
     }
+
+    private static Length Pt(double points) => Length.From(points, LengthUnit.Point);
 
     private static PathFigure Rectangle(double left, double top, double right, double bottom)
     {
@@ -388,7 +444,7 @@ public sealed class TextEngine
     private sealed record Key(ValueList<ParagraphOp> Paragraphs, TextFit Fit, Length Width, Length Height);
 
     /// <summary>A paragraph ready to set: its words in one string, its emphasised runs and its face.</summary>
-    private sealed record PreparedParagraph(string Text, IReadOnlyList<FacedRun> Runs, Typeface Typeface, TextStyle Style);
+    private sealed record PreparedParagraph(IReadOnlyList<Piece> Pieces, Typeface Typeface, TextStyle Style, double XHeight);
 
     /// <summary>The paragraphs set at one scale, top to bottom.</summary>
     private sealed class SetParagraphs(IReadOnlyList<(PreparedParagraph Paragraph, AvaloniaLayout Layout)> layouts, double scale) : IDisposable
@@ -414,6 +470,64 @@ public sealed class TextEngine
         }
     }
 
-    /// <summary>An emphasised run's place in the frame's words, its face, and whether it is struck through.</summary>
-    private sealed record FacedRun(int Start, int Length, Typeface Typeface, bool Struck);
+    /// <summary>
+    /// A piece of a paragraph: words in a face, struck through or flagged (an unknown <c>{Name}</c>), or a symbol (whose
+    /// text is one object character, as the formatter counts it).
+    /// </summary>
+    private sealed record Piece(string Text, Typeface Typeface, bool Struck, bool Flagged, InlineSymbol? Symbol);
+
+    /// <summary>A paragraph's pieces for Avalonia's formatter, which asks for the run at each place in turn.</summary>
+    private sealed class Source(IReadOnlyList<Avalonia.Media.TextFormatting.TextRun> runs) : ITextSource
+    {
+        private readonly int[] _starts = Starts(runs);
+
+        public Avalonia.Media.TextFormatting.TextRun? GetTextRun(int textSourceIndex)
+        {
+            for (var i = 0; i < runs.Count; i++)
+            {
+                var (start, run) = (_starts[i], runs[i]);
+                if (textSourceIndex < start || textSourceIndex >= start + run.Length)
+                {
+                    continue;
+                }
+
+                // The formatter may ask from the middle of words it split between lines.
+                return textSourceIndex == start || run is not TextCharacters words
+                    ? run
+                    : new TextCharacters(words.Text[(textSourceIndex - start)..], words.Properties!);
+            }
+
+            return new TextEndOfParagraph();
+        }
+
+        private static int[] Starts(IReadOnlyList<Avalonia.Media.TextFormatting.TextRun> runs)
+        {
+            var starts = new int[runs.Count];
+            for (int i = 0, at = 0; i < runs.Count; at += runs[i].Length, i++)
+            {
+                starts[i] = at;
+            }
+
+            return starts;
+        }
+    }
+
+    /// <summary>
+    /// A symbol in a line: as wide as its proportions make it at its height in this text, standing on the baseline or
+    /// centred on the lowercase letters' middle. Hammock draws it (see <see cref="Outlines"/>), not Avalonia.
+    /// </summary>
+    private sealed class SymbolRun(InlineSymbol symbol, double size, double xHeight) : DrawableTextRun
+    {
+        public InlineSymbol Symbol => symbol;
+
+        public override Avalonia.Size Size => new(Height * symbol.Aspect, Height);
+
+        public override double Baseline => symbol.Placement == SymbolPlacement.Centred ? (Height / 2) + (xHeight * size / 2) : Height;
+
+        private double Height => size * symbol.Scale;
+
+        public override void Draw(DrawingContext drawingContext, Avalonia.Point origin)
+        {
+        }
+    }
 }

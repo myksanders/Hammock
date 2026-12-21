@@ -23,6 +23,9 @@ public sealed record Project(
     /// <summary>The named paragraph looks the templates share, in the order the styles panel shows them (ADR 0029).</summary>
     public ImmutableList<ParagraphStyle> ParagraphStyles { get; init; } = [];
 
+    /// <summary>The symbols card text can show by name, written <c>{Name}</c> (decision M, ADR 0030).</summary>
+    public ImmutableList<Symbol> Symbols { get; init; } = [];
+
     /// <summary>Where the cards' own art is found: the art folder and the file name pattern (decision E).</summary>
     public ArtSource Art { get; init; } = ArtSource.None;
 
@@ -37,6 +40,11 @@ public sealed record Project(
     public Swatch? FindSwatch(SwatchId id) => Swatches.Find(s => s.Id == id);
 
     public ParagraphStyle? FindParagraphStyle(ParagraphStyleId id) => ParagraphStyles.Find(s => s.Id == id);
+
+    public Symbol? FindSymbol(SymbolId id) => Symbols.Find(s => s.Id == id);
+
+    /// <summary>The symbol called <paramref name="name"/>, whatever its capitals, as <c>{name}</c> in card data finds it.</summary>
+    public Symbol? FindSymbol(string name) => Symbols.Find(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The template with each linked paragraph showing its paragraph style's look. A link to a style that no longer

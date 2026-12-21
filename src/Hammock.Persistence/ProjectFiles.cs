@@ -275,3 +275,16 @@ internal sealed class AddParagraphs : Migration
     }
 }
 
+
+/// <summary>
+/// Format 8 → 9: symbols arrive (ADR 0030). A project without "symbols" has none, and card data is read the same
+/// way, so the files need nothing but their new format number.
+/// </summary>
+internal sealed class AddSymbols : Migration
+{
+    public override int FromVersion => 8;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

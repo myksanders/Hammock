@@ -174,6 +174,48 @@ public sealed class Transaction
         return index >= 0 ? index : throw new KeyNotFoundException($"Swatch {id} doesn't exist.");
     }
 
+    // --- Symbols ---
+
+    public void AddSymbol(Symbol symbol, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        if (Project.FindSymbol(symbol.Id) is not null)
+        {
+            throw new ArgumentException($"Symbol {symbol.Id} already exists.", nameof(symbol));
+        }
+
+        Project = Project with { Symbols = Project.Symbols.Insert(index ?? Project.Symbols.Count, symbol) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>Replaces the symbol with the same ID: a new name, look or way of sitting in text.</summary>
+    public void UpdateSymbol(Symbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        Project = Project with { Symbols = Project.Symbols.SetItem(IndexOfSymbol(symbol.Id), symbol) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>Removes a symbol. Card text naming it then shows <c>{Name}</c>, flagged, until a symbol has that name again.</summary>
+    public void RemoveSymbol(SymbolId id)
+    {
+        Project = Project with { Symbols = Project.Symbols.RemoveAt(IndexOfSymbol(id)) };
+        Touched.Structure = true;
+    }
+
+    public void MoveSymbol(SymbolId id, int newIndex)
+    {
+        var symbol = Project.Symbols[IndexOfSymbol(id)];
+        Project = Project with { Symbols = Project.Symbols.Remove(symbol).Insert(newIndex, symbol) };
+        Touched.Structure = true;
+    }
+
+    private int IndexOfSymbol(SymbolId id)
+    {
+        var index = Project.Symbols.FindIndex(s => s.Id == id);
+        return index >= 0 ? index : throw new KeyNotFoundException($"Symbol {id} doesn't exist.");
+    }
+
     // --- Paragraph styles ---
 
     public void AddParagraphStyle(ParagraphStyle style, int? index = null)

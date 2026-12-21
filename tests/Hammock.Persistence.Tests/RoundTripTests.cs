@@ -54,8 +54,8 @@ public sealed class RoundTripTests
     [Fact]
     public void The_file_format_has_not_changed_by_accident()
     {
-        // TestData/format-v8 holds the golden project as format 8 writes it. If this fails, the files Hammock
-        // writes changed: either undo that, or introduce format 8 with a migration (ADR 0012).
+        // TestData/format-v9 holds the golden project as format 9 writes it. If this fails, the files Hammock
+        // writes changed: either undo that, or introduce format 10 with a migration (ADR 0012).
         var expected = Snapshot(Golden.Folder);
 
         var written = ProjectWriter.AllFiles(Golden.Project());
@@ -63,7 +63,7 @@ public sealed class RoundTripTests
         Assert.Equal(expected.Keys.Where(k => k != ".gitignore"), written.Keys);
         foreach (var (path, bytes) in written)
         {
-            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 8.");
+            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 9.");
         }
     }
 
@@ -76,6 +76,24 @@ public sealed class RoundTripTests
         var opened = ProjectFolder.Open(temp.Sub("game"));
 
         Assert.Equal(Sample.Fingerprint(Golden.Project()), Sample.Fingerprint(opened.Saved));
+    }
+
+    [Fact]
+    public void A_format_8_project_opens_with_no_symbols_and_its_first_save_upgrades_it()
+    {
+        using var temp = new TempFolder();
+        CopyFolder(Golden.FolderV8, temp.Sub("game"));
+
+        var opened = ProjectFolder.Open(temp.Sub("game"));
+        Assert.Equal(8, opened.OpenedVersion);
+        Assert.True(opened.NeedsUpgrade);
+        Assert.Empty(opened.Saved.Symbols);
+        Assert.Equal(Sample.Fingerprint(Golden.ProjectV8()), Sample.Fingerprint(opened.Saved));
+
+        opened.Save(opened.Saved);
+
+        var files = Snapshot(temp.Sub("game"));
+        Assert.All(ProjectWriter.AllFiles(Golden.ProjectV8()), f => Assert.Equal(f.Value, files[f.Key]));
     }
 
     [Fact]

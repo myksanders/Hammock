@@ -61,7 +61,8 @@ internal static class SetExporter
                     fonts.Add(card);
                 }
 
-                var pictures = drawing.Pictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset))).ToList();
+                var pictures = drawing.Pictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), false))
+                    .Concat(drawing.SymbolPictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), true))).ToList();
                 var location = project.LocateArt(card);
                 var art = drawing.Arts().Select(a => (a, location.Path, location.HasLink)).ToList();
                 var path = Path.Combine(options.Folder, names[i]);
@@ -88,13 +89,13 @@ internal static class SetExporter
 
     // Draws one card and writes it; true when a picture or the art couldn't be read and shows as a placeholder.
     private static bool Write(
-        DisplayList drawing, IReadOnlyList<Typesetting.SetFrame> frames, List<(PlacedPicture Placed, string? Path)> pictures,
+        DisplayList drawing, IReadOnlyList<Typesetting.SetFrame> frames, List<(PlacedPicture Placed, string? Path, bool InText)> pictures,
         List<(PlacedArt Placed, string? Path, bool Linked)> arts, Dictionary<string, (SourceImage? Image, int Side)> assets, ExportOptions options, string path)
     {
         var incomplete = false;
         var found = new Dictionary<string, SourceImage>(StringComparer.Ordinal);
         var missingPictures = new List<PlacedPicture>();
-        foreach (var (placed, file) in pictures)
+        foreach (var (placed, file, inText) in pictures)
         {
             var side = Pixels(placed.Placement, placed.Picture.Width, placed.Picture.Height, options.Dpi);
             var key = placed.Picture.Asset;
@@ -120,7 +121,12 @@ internal static class SetExporter
 
             if (known.Image is not { } picture)
             {
-                missingPictures.Add(placed);
+                // A symbol's picture shows as a placeholder in its line; a picture layer is marked as well.
+                if (!inText)
+                {
+                    missingPictures.Add(placed);
+                }
+
                 incomplete = true;
             }
             else

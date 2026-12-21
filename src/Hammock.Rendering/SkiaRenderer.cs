@@ -82,11 +82,47 @@ public static class SkiaRenderer
                     {
                         DrawShape(canvas, new ShapeOp(Transform.Identity, 1, new PathOutline(piece.Outline), new SolidPaint(piece.Colour), null));
                     }
+
+                    foreach (var symbol in laid.Symbols)
+                    {
+                        DrawSymbol(canvas, symbol, sources);
+                    }
                 }
 
                 break;
             default:
                 throw new NotSupportedException($"No way to draw a {op.GetType().Name}.");
+        }
+
+        canvas.RestoreToCount(saved);
+    }
+
+    /// <summary>
+    /// A symbol in text (ADR 0030): its picture or drawing scaled into its box. A tinted symbol keeps only its shape and
+    /// transparency, filled with the text's colour.
+    /// </summary>
+    private static void DrawSymbol(SKCanvas canvas, PlacedSymbol placed, IRenderSources sources)
+    {
+        var symbol = placed.Symbol;
+        var saved = canvas.Save();
+        canvas.Translate((float)placed.X.Points, (float)placed.Y.Points);
+        if (symbol.Tint)
+        {
+            using var tint = new SKPaint { ColorFilter = SKColorFilter.CreateBlendMode((SKColor)ScreenColours.ToSrgb(placed.Ink), SKBlendMode.SrcIn) };
+            canvas.SaveLayer(tint);
+        }
+
+        if (symbol.Asset is { } asset)
+        {
+            Pictures.Draw(canvas, sources.Asset(asset), placed.Width, placed.Height, ImageFit.Fill, default, 1);
+        }
+        else
+        {
+            canvas.Scale((float)(placed.Width.Points / symbol.Width.Points), (float)(placed.Height.Points / symbol.Height.Points));
+            foreach (var op in symbol.Drawing)
+            {
+                Draw(canvas, op, sources);
+            }
         }
 
         canvas.RestoreToCount(saved);

@@ -75,6 +75,11 @@ internal sealed class Sample
             text.Append(CultureInfo.InvariantCulture, $"P {p}\n");
         }
 
+        foreach (var y in project.Symbols)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"Y {y} {y.Placement} {y.Scale} {y.Tint}\n");
+        }
+
         foreach (var t in project.Templates.Values)
         {
             text.Append(CultureInfo.InvariantCulture, $"T {t}\n");

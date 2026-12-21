@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v8");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v9");
+
+    public static string FolderV8 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v8");
 
     public static string FolderV7 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v7");
 
@@ -56,11 +58,35 @@ internal static class Golden
     public static readonly ParagraphStyleId Body = new(Id(60));
     public static readonly ParagraphStyleId Flavour = new(Id(61));
 
+    public static readonly SymbolId Mana = new(Id(70));
+    public static readonly SymbolId Tap = new(Id(71));
+
     /// <summary>
-    /// The current golden project: format 7's, with paragraph styles and a text frame of three paragraphs, two of them in
-    /// a style, with space between them, a line above one and shrinking down to 70% (format 8).
+    /// The current golden project: format 8's, with a picture symbol at its defaults and a drawn one, centred, larger and
+    /// tinted, with a shape and a picture inside (format 9).
     /// </summary>
     public static Project Project()
+    {
+        var v8 = ProjectV8();
+        var mm = (decimal v) => Length.Millimetre(v);
+        var arrow = new PathLayer(new LayerId(Id(72)), "Arrow", Transform.Identity, 1, true, false, new SolidPaint(new RgbColour(20, 20, 20)), null,
+            new PathGeometry([new PathFigure(LengthPoint.Mm(0, 0), [new LineSegment(LengthPoint.Mm(3, 1.5m)), new LineSegment(LengthPoint.Mm(0, 3))], Closed: true)]));
+        var shine = new ImageLayer(new LayerId(Id(73)), "Shine", Transform.At(mm(1), mm(1)), 0.5, true, false, "symbols/shine.png", mm(1), mm(1), ImageFit.Fit);
+        return v8 with
+        {
+            Symbols =
+            [
+                new Symbol(Mana, "Mana", new PictureArt("symbols/mana.png"), mm(4), mm(4)),
+                new Symbol(Tap, "Tap — turn", new DrawnArt([arrow, shine]), mm(3), mm(3)) { Placement = SymbolPlacement.Centred, Scale = 1.25, Tint = true },
+            ],
+        };
+    }
+
+    /// <summary>
+    /// The format 8 golden project: format 7's, with paragraph styles and a text frame of three paragraphs, two of them in
+    /// a style, with space between them, a line above one and shrinking down to 70% (format 8).
+    /// </summary>
+    public static Project ProjectV8()
     {
         var v7 = ProjectV7();
         var unit = v7.Templates[new TemplateId(Id(30))];

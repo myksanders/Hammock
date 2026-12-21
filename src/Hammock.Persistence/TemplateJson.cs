@@ -20,6 +20,8 @@ internal static class TemplateJson
     private static readonly Names<LineJoin> Joins = new([(LineJoin.Miter, "miter"), (LineJoin.Round, "round"), (LineJoin.Bevel, "bevel")]);
     private static readonly Names<LineCap> Caps = new([(LineCap.Butt, "butt"), (LineCap.Round, "round"), (LineCap.Square, "square")]);
     private static readonly Names<FillRule> FillRules = new([(FillRule.NonZero, "nonZero"), (FillRule.EvenOdd, "evenOdd")]);
+    private static readonly Names<SymbolPlacement> Placements = new([(SymbolPlacement.Baseline, "baseline"), (SymbolPlacement.Centred, "centred")]);
+
     private static readonly Names<ImageFit> Fits = new([(ImageFit.Fill, "fill"), (ImageFit.Fit, "fit"), (ImageFit.Manual, "manual")]);
     private static readonly Names<RgbSpace> Spaces = new([(RgbSpace.Srgb, "sRGB"), (RgbSpace.AdobeRgb, "adobeRGB")]);
     private static readonly Names<TextAlignment> Alignments = new([
@@ -116,6 +118,55 @@ internal static class TemplateJson
 
             w.WriteEndArray();
         }
+    }
+
+    /// <summary>A symbol (ADR 0030): its name, natural size, how it sits in text, and its picture or drawing.</summary>
+    internal static void WriteSymbol(Utf8JsonWriter w, Symbol symbol)
+    {
+        w.WriteStartObject();
+        w.WriteString("id", symbol.Id.ToString());
+        w.WriteString("name", symbol.Name);
+        w.WriteString("width", LengthText.FormatExact(symbol.Width));
+        w.WriteString("height", LengthText.FormatExact(symbol.Height));
+        if (symbol.Placement != SymbolPlacement.Baseline)
+        {
+            w.WriteString("placement", Placements.Name(symbol.Placement));
+        }
+
+        if (symbol.Scale != 1)
+        {
+            w.WriteNumber("scale", symbol.Scale);
+        }
+
+        if (symbol.Tint)
+        {
+            w.WriteBoolean("tint", true);
+        }
+
+        switch (symbol.Art)
+        {
+            case PictureArt picture:
+                w.WriteString("asset", picture.Asset);
+                break;
+            case DrawnArt drawn:
+                WriteLayers(w, "layers", drawn.Layers);
+                break;
+        }
+
+        w.WriteEndObject();
+    }
+
+    internal static Symbol ReadSymbol(Reader r)
+    {
+        SymbolArt art = r.Has("asset") ? new PictureArt(r.String("asset"))
+            : r.Has("layers") ? new DrawnArt(ReadLayers(r, r.Array("layers"), "layers"))
+            : throw r.Fail("A symbol needs an \"asset\" or \"layers\".");
+        return new Symbol(r.SymbolId("id"), r.String("name"), art, r.AnyLength("width"), r.AnyLength("height"))
+        {
+            Placement = r.Has("placement") ? r.Name("placement", Placements.Values) : SymbolPlacement.Baseline,
+            Scale = r.Has("scale") ? r.Double("scale") : 1,
+            Tint = r.Has("tint") && r.Bool("tint"),
+        };
     }
 
     private static void WriteLayers(Utf8JsonWriter w, string key, ValueList<Layer> layers)

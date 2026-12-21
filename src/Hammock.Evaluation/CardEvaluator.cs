@@ -28,7 +28,7 @@ public static class CardEvaluator
     public static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter = null)
     {
         ArgumentNullException.ThrowIfNull(project);
-        return Draw(Adapt(project.ResolveParagraphStyles(template), card, project.Swatches).MapColours(project.Resolve), card, formatter);
+        return Draw(Adapt(project.ResolveParagraphStyles(template), card, project.Swatches).MapColours(project.Resolve), card, formatter, project.Symbols);
     }
 
     /// <summary>
@@ -36,7 +36,7 @@ public static class CardEvaluator
     /// not use swatches, and fields naming swatches mean nothing; use the overload with the project for one that may.
     /// </summary>
     public static DisplayList Evaluate(Template template, Card card, ValueFormatter? formatter = null) =>
-        Draw(Adapt(template, card, []), card, formatter);
+        Draw(Adapt(template, card, []), card, formatter, null);
 
     /// <summary>
     /// The template as it looks for this card: layers whose show condition the card doesn't meet hidden, its bindings
@@ -66,10 +66,26 @@ public static class CardEvaluator
         return adapted;
     }
 
-    private static DisplayList Draw(Template adapted, Card card, ValueFormatter? formatter)
+    private static DisplayList Draw(Template adapted, Card card, ValueFormatter? formatter, IReadOnlyList<Symbol>? symbols)
     {
-        var context = new Context(card, formatter ?? ValueFormatters.Plain);
+        var context = new Context(card, formatter ?? ValueFormatters.Plain, symbols);
         return new DisplayList(adapted.Size, adapted.Bleed, Draw(adapted.Layers, context));
+    }
+
+    /// <summary>
+    /// A symbol as text shows it: its picture, or its drawing as drawing steps (ADR 0030). Without a project's symbols to
+    /// look in (<paramref name="symbols"/> null) braces in card data are just text.
+    /// </summary>
+    public static InlineSymbol Inline(Symbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        var (asset, drawing) = symbol.Art switch
+        {
+            PictureArt p => (p.Asset, default(ValueList<DrawOp>)),
+            DrawnArt d => ((string?)null, Draw(d.Layers, new Context(new Card(default, default, System.Collections.Immutable.ImmutableDictionary<FieldId, FieldValue>.Empty), ValueFormatters.Plain, null))),
+            _ => throw new NotSupportedException($"No way to draw a {symbol.Art.GetType().Name}."),
+        };
+        return new InlineSymbol(symbol.Name, asset, drawing, symbol.Width, symbol.Height, symbol.Placement, symbol.Scale, symbol.Tint);
     }
 
     /// <summary>The template as it looks for this card: every matching variant rule applied, in order.</summary>
@@ -177,7 +193,7 @@ public static class CardEvaluator
                     Append(runs, new TextRun(l.Text, Emphasis.None));
                     break;
                 case FieldText f when context.Card.Get(f.Field) is TextValue value:
-                    foreach (var run in CardMarkdown.Read(context.Format(value)))
+                    foreach (var run in CardMarkdown.Read(context.Format(value), context.FindSymbol))
                     {
                         Append(runs, run);
                     }
@@ -203,7 +219,7 @@ public static class CardEvaluator
             return;
         }
 
-        if (runs.Count > 0 && runs[^1].Emphasis == run.Emphasis)
+        if (runs.Count > 0 && runs[^1].Emphasis == run.Emphasis && IsWords(runs[^1]) && IsWords(run))
         {
             runs[^1] = runs[^1] with { Text = runs[^1].Text + run.Text };
         }
@@ -213,7 +229,14 @@ public static class CardEvaluator
         }
     }
 
-    private sealed record Context(Card Card, ValueFormatter Format);
+    private static bool IsWords(TextRun run) => run.Symbol is null && !run.Unknown;
+
+    private sealed record Context(Card Card, ValueFormatter Format, IReadOnlyList<Symbol>? Symbols)
+    {
+        /// <summary>The symbol <c>{name}</c> shows, whatever its capitals; null for none, or for braces as text when there are no symbols.</summary>
+        public Func<string, InlineSymbol?>? FindSymbol => Symbols is null ? null : name =>
+            Symbols.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) is { } symbol ? Inline(symbol) : null;
+    }
 }
 
 /// <summary>How a field's value reads inside card text.</summary>

@@ -24,6 +24,41 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
     /// </summary>
     public IReadOnlyList<PlacedPicture> Pictures() => [.. Placed<ImageOp>().Select(p => new PlacedPicture(p.Op, p.Placement))];
 
+    /// <summary>
+    /// The project pictures that symbols in text will draw (ADR 0030), on the same terms as <see cref="Pictures"/>: each
+    /// at its symbol's size before any shrinking to fit, which is the largest it can be drawn, placed at its frame's
+    /// top-left. Where it lands depends on the layout, so only its size counts.
+    /// </summary>
+    public IReadOnlyList<PlacedPicture> SymbolPictures()
+    {
+        var found = new List<PlacedPicture>();
+        foreach (var (text, placement) in Placed<TextOp>())
+        {
+            foreach (var paragraph in text.Paragraphs)
+            {
+                foreach (var symbol in paragraph.Content.Runs.Select(r => r.Symbol).OfType<InlineSymbol>())
+                {
+                    var height = paragraph.Style.Size.Points * symbol.Scale;
+                    var width = height * symbol.Aspect;
+                    if (symbol.Asset is { } asset)
+                    {
+                        found.Add(new PlacedPicture(
+                            new ImageOp(Transform.Identity, 1, asset, Length.Point((decimal)width), Length.Point((decimal)height), ImageFit.Fill), placement));
+                    }
+                    else if (symbol.Height.Points > 0)
+                    {
+                        var scale = Affine.Scale(width / symbol.Width.Points, height / symbol.Height.Points).Then(placement);
+                        var inner = new List<(ImageOp, Affine)>();
+                        Collect(symbol.Drawing, scale, inner);
+                        found.AddRange(inner.Select(p => new PlacedPicture(p.Item1, p.Item2)));
+                    }
+                }
+            }
+        }
+
+        return found;
+    }
+
     /// <summary>Every art frame that will be drawn, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
     public IReadOnlyList<PlacedArt> Arts() => [.. Placed<ArtOp>().Select(p => new PlacedArt(p.Op, p.Placement))];
 
@@ -136,9 +171,21 @@ public sealed record ParagraphOp(RichText Content, TextStyle Style);
 /// <param name="FontMissing">A style's font couldn't be found, so a stand-in was used. Never silent: report it.</param>
 public sealed record LaidOutText(ValueList<InkedOutline> Pieces, double FittedScale, bool Overset, bool FontMissing)
 {
+    /// <summary>The symbols in the lines that fit (ADR 0030), drawn over the outlines.</summary>
+    public ValueList<PlacedSymbol> Symbols { get; init; }
+
+    /// <summary>Whether a <c>{Name}</c> that no symbol has is shown, flagged.</summary>
+    public bool HasUnknownSymbols { get; init; }
+
     /// <summary>Every outline, whatever its colour.</summary>
     public PathGeometry Glyphs => new([.. Pieces.SelectMany(p => p.Outline.Figures)]);
 }
 
 /// <summary>Outlines to fill with one colour.</summary>
 public sealed record InkedOutline(PathGeometry Outline, Colour Colour);
+
+/// <summary>
+/// A symbol in laid-out text: its box in points from the frame's top-left (<see cref="X"/>, <see cref="Y"/> its top-left
+/// corner), and the colour of the text around it, which a tinted symbol takes.
+/// </summary>
+public sealed record PlacedSymbol(InlineSymbol Symbol, Length X, Length Y, Length Width, Length Height, Colour Ink);

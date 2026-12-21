@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Hammock.Model;
 using Markdig;
 using Markdig.Extensions.EmphasisExtras;
@@ -25,13 +26,21 @@ namespace Hammock.Evaluation;
 /// links show their text; inline HTML shows as typed.</item>
 /// </list>
 /// Nothing typed is ever dropped: what isn't emphasis shows as text.
+/// <para>
+/// With symbols to look in, <c>{Name}</c> shows the symbol of that name (decision M, ADR 0030); one no symbol has is
+/// flagged. <c>\{</c> types a plain brace, as backslashes stop any Markdown character doing its job.
+/// </para>
 /// </remarks>
-public static class CardMarkdown
+public static partial class CardMarkdown
 {
     private static readonly MarkdownPipeline Pipeline = Build();
 
-    /// <summary>The runs of one cell's text, with neighbouring runs of the same emphasis joined.</summary>
-    public static IReadOnlyList<TextRun> Read(string markdown)
+    /// <summary>
+    /// The runs of one cell's text, with neighbouring runs of the same emphasis joined. With <paramref name="symbols"/>,
+    /// each <c>{Name}</c> becomes a run of the symbol it finds, or an unknown run when it finds none; without, braces
+    /// are text.
+    /// </summary>
+    public static IReadOnlyList<TextRun> Read(string markdown, Func<string, InlineSymbol?>? symbols = null)
     {
         ArgumentNullException.ThrowIfNull(markdown);
         var text = markdown.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
@@ -41,7 +50,7 @@ public static class CardMarkdown
         }
 
         var document = Markdown.Parse(text, Pipeline);
-        var runs = new Runs(text);
+        var runs = new Runs(text, symbols);
         var first = true;
         foreach (var block in document)
         {
@@ -93,7 +102,10 @@ public static class CardMarkdown
     }
 
     /// <summary>Gathers runs, joining a run to the one before when their emphasis is the same.</summary>
-    private sealed class Runs(string source)
+    [GeneratedRegex(@"\{([^{}\n]+)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex SymbolName();
+
+    private sealed class Runs(string source, Func<string, InlineSymbol?>? symbols)
     {
         private readonly List<TextRun> _runs = [];
         private readonly StringBuilder _words = new();
@@ -137,7 +149,7 @@ public static class CardMarkdown
             switch (inline)
             {
                 case LiteralInline literal:
-                    Add(literal.Content.ToString(), emphasis);
+                    Literal(literal, emphasis);
                     break;
                 case EmphasisInline e:
                     AddAll(e, emphasis | Kind(e));
@@ -163,6 +175,38 @@ public static class CardMarkdown
                     Add(Typed(inline), emphasis);
                     break;
             }
+        }
+
+        // Plain words, with each {Name} in them a symbol when there are symbols to look in. An escaped first character
+        // (\{) is only ever text.
+        private void Literal(LiteralInline literal, Emphasis emphasis)
+        {
+            var words = literal.Content.ToString();
+            if (symbols is null || words.IndexOf('{', StringComparison.Ordinal) < 0)
+            {
+                Add(words, emphasis);
+                return;
+            }
+
+            var from = 0;
+            if (literal.IsFirstCharacterEscaped && words.Length > 0)
+            {
+                Add(words[..1], emphasis);
+                from = 1;
+            }
+
+            foreach (Match match in SymbolName().Matches(words, from))
+            {
+                Add(words[from..match.Index], emphasis);
+                var name = match.Groups[1].Value.Trim();
+                Flush();
+                _runs.Add(symbols(name) is { } symbol
+                    ? new TextRun(match.Value, emphasis) { Symbol = symbol }
+                    : new TextRun(match.Value, emphasis) { Unknown = true });
+                from = match.Index + match.Length;
+            }
+
+            Add(words[from..], emphasis);
         }
 
         private string Typed(Inline inline) =>

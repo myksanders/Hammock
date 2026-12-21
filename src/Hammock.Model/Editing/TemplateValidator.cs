@@ -10,6 +10,7 @@ internal static class TemplateValidator
     {
         CheckSwatches(project, problems);
         CheckParagraphStyles(project, problems);
+        CheckSymbols(project, problems);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, template) in project.Templates)
         {
@@ -47,6 +48,83 @@ internal static class TemplateValidator
             {
                 CheckCondition(project.Schema, rule.When, $"A template rule of set \"{set.Name}\"", problems);
             }
+        }
+    }
+
+    private static void CheckSymbols(Project project, List<string> problems)
+    {
+        var ids = new HashSet<SymbolId>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var symbol in project.Symbols)
+        {
+            var where = $"Symbol \"{symbol.Name}\"";
+            if (!ids.Add(symbol.Id))
+            {
+                problems.Add($"Symbol ID {symbol.Id} is used twice.");
+            }
+
+            if (!Symbol.IsValidName(symbol.Name))
+            {
+                problems.Add($"Symbol {symbol.Id} needs a name without braces, line breaks or spaces around it.");
+            }
+            else if (!names.Add(symbol.Name))
+            {
+                problems.Add($"Two symbols are called \"{symbol.Name}\".");
+            }
+
+            if (!Positive(symbol.Width, symbol.Height))
+            {
+                problems.Add($"{where}: its width and height must be above zero.");
+            }
+
+            if (!(double.IsFinite(symbol.Scale) && symbol.Scale > 0))
+            {
+                problems.Add($"{where}: its size in text must be above zero.");
+            }
+
+            if (!Enum.IsDefined(symbol.Placement))
+            {
+                problems.Add($"{where}: it has an unknown way to sit on the line.");
+            }
+
+            switch (symbol.Art)
+            {
+                case PictureArt picture when !IsAssetPath(picture.Asset):
+                    problems.Add($"{where}: \"{picture.Asset}\" isn't a path inside the project's assets folder.");
+                    break;
+                case DrawnArt drawn:
+                    CheckDrawing(project.Schema, drawn, where, problems);
+                    break;
+                case null:
+                    problems.Add($"{where}: it shows nothing.");
+                    break;
+            }
+        }
+    }
+
+    // A symbol's drawing: shapes, groups and pictures in plain colours, each layer usable as in a template.
+    private static void CheckDrawing(Schema schema, DrawnArt drawn, string where, List<string> problems)
+    {
+        var drawing = Template.Create("Symbol", new PhysicalSize(Length.Point(1), Length.Point(1))) with { Layers = drawn.Layers };
+        var ids = new HashSet<LayerId>();
+        foreach (var layer in drawing.AllLayers())
+        {
+            if (!ids.Add(layer.Id))
+            {
+                problems.Add($"{where} has layer ID {layer.Id} twice.");
+            }
+
+            if (layer is TextLayer or ArtFrameLayer)
+            {
+                problems.Add($"{where}, layer \"{layer.Name}\": a symbol can't hold text or card art.");
+            }
+
+            CheckLayer(schema, layer, $"{where}, layer \"{layer.Name}\"", problems);
+        }
+
+        if (drawing.Colours().OfType<SwatchColour>().Any())
+        {
+            problems.Add($"{where}: a symbol's colours are plain colours, not swatches.");
         }
     }
 

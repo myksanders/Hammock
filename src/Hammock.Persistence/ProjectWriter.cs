@@ -135,6 +135,17 @@ public static class ProjectWriter
             w.WriteEndArray();
         }
 
+        if (!project.Symbols.IsEmpty)
+        {
+            w.WriteStartArray("symbols");
+            foreach (var symbol in project.Symbols)
+            {
+                TemplateJson.WriteSymbol(w, symbol);
+            }
+
+            w.WriteEndArray();
+        }
+
         ArtJson.WriteSource(w, project.Art);
     });
 
