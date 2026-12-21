@@ -241,4 +241,37 @@ Good to know:
 - Only text fields are read this way. The frame's own words in the Text panel, and numbers, choices and yes/no
   values, always show exactly as typed.
 
-Still to come in Phase 3: symbols such as `{ATK}`, and keywords that style themselves.
+### Symbols: small pictures in the text
+
+Card text can show small graphics among its words: a cost coin, an attack icon, a "tap" arrow. Each is a
+**symbol** in the project's library, with a name. Write the name in braces in your card data, `{ATK}`, and the card
+shows the symbol there, sized with the text and moving with it as lines wrap and frames shrink.
+
+The **Symbols** panel in the Design view (on the right, under Text) keeps the library:
+
+- **+** adds symbols from picture files (PNG, JPEG, TIFF and the like, copied into the project's `assets/` folder)
+  or SVG files (turned into shapes, as placing one does). Each is named after its file.
+- The second button makes a symbol of the **selected shapes**, as they look on the card. They stay in the template.
+  Text frames and art frames can't become symbols.
+- Choose a symbol in the list to set how it sits in the text:
+  - **Sits**: **On the baseline**, standing on the line like a letter, or **Centred on the letters**, its middle at
+    the middle of the lowercase letters, where icons among words usually look right.
+  - **Size**: its height as a percentage of the text size. 100% is as tall as the type is big.
+  - **Take the text's colour**: the symbol is drawn in the colour of the words around it, keeping only its shape.
+    Handy for one-colour icons in text of different colours.
+- Right-click a symbol to rename or delete it. The list shows what to type for each, like `{ATK}`.
+
+Good to know:
+
+- Capitals don't matter: `{atk}` shows the symbol called ATK.
+- A name in braces that no symbol has is **shown as typed, in orange**, on screen and in exported cards, so a typo is
+  easy to spot. The Text panel says so, and PNG export lists the cards that have one. Add the symbol, or fix the
+  spelling.
+- To type a real brace in card data, put a backslash before it: `\{`.
+- In a frame's own words in the Text panel, braces name a field first. If no field has the name but a symbol does,
+  the frame shows the symbol: `Pay {Mana}:` works there too.
+- Renaming or deleting a symbol doesn't change your card data: text with the old name shows in orange until a
+  symbol has that name again.
+- Symbols belong to the project and are kept in snapshots with it.
+
+Still to come in Phase 3: keywords that style themselves and add their reminder text.

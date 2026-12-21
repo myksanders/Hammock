@@ -21,6 +21,7 @@ public sealed class ProjectSession : IAsyncDisposable
         Templates = new TemplateCommands(Document);
         Swatches = new SwatchCommands(Document);
         ParagraphStyles = new ParagraphStyleCommands(Document);
+        Symbols = new SymbolCommands(Document);
         Autosaver = new Autosaver(Document, folder, time);
         Snapshots = new ProjectSnapshots(folder.Path, time);
         Fonts = new ProjectFonts(folder.Path);
@@ -44,6 +45,9 @@ public sealed class ProjectSession : IAsyncDisposable
     public SwatchCommands Swatches { get; }
 
     public ParagraphStyleCommands ParagraphStyles { get; }
+
+    /// <summary>The symbol library: what <c>{Name}</c> in card text shows (ADR 0030).</summary>
+    public SymbolCommands Symbols { get; }
 
     public Autosaver Autosaver { get; }
 

@@ -73,13 +73,16 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   steps 4 and 5, where keywords and Text Rules apply them; first-line indent was dropped (rare on cards).
   `paragraph-reference` locks the look.
 
-### 3. The symbol library (decision M)
+### 3. The symbol library (decision M) ✅
 - A **symbol** is a named graphic: a placed picture from `assets/` or a drawing made in Hammock (as SVG
   imports are). The Symbols panel adds, renames and previews them.
 - `{Name}` in card data shows the symbol, scaled to the text size, sitting on the baseline or centred on the
   x-height (a per-symbol choice), with optional tint by the text colour.
 - An unknown `{Name}` is flagged (shown as its text in the caution colour, and listed), never dropped.
 - Symbols in text are drawn in the display list as vectors or pictures, so export and print match the screen.
+- Done as ADR 0030 describes (format 9). Symbols come from picture or SVG files or from selected shapes; an unknown
+  name shows as typed in orange and is reported in the Text panel and export. A template's own words can show a
+  symbol too, where no field has its name. `symbol-reference` locks the look.
 
 ### 4. Keyword glossary and reminder text (decision O)
 - The glossary lists keywords (with other spellings, e.g. "flying"), a character style, reminder text and when
@@ -111,4 +114,5 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 ## Decisions Claude will record as ADRs
 - 0028 Rich text runs and Markdown in card data (step 1) ✅.
 - 0029 Paragraphs, paragraph styles and how a frame fits them, format 8 (step 2) ✅.
-- Later steps record symbols, keywords and Text Rules, and find/replace as they land.
+- 0030 Symbols in card text, format 9 (step 3) ✅.
+- Later steps record keywords and Text Rules, and find/replace as they land.

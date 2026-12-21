@@ -81,6 +81,7 @@ ICONS = {
     "Icon.DirectSelect": "pointer-2",
     "Icon.ClipMask": "mask",
     "Icon.ReleaseMask": "mask-off",
+    "Icon.SymbolFromSelection": "category-plus",
     "Icon.Settings": "settings",
     # In-app updates (ADR 0024)
     "Icon.Update": "cloud-download",

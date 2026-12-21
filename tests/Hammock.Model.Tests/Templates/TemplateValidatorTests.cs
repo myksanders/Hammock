@@ -187,6 +187,29 @@ public sealed class TemplateValidatorTests
     }
 
     [Fact]
+    public void Symbols_have_unique_names_without_braces_a_size_and_art_that_draws_the_same_anywhere()
+    {
+        var mana = Symbol.Create("Mana", new PictureArt("symbols/mana.png"), Ten, Ten);
+        var dot = EllipseLayer.Create("Dot", Length.Zero, Length.Zero, Ten, Ten, new SolidPaint(RgbColour.Black));
+        var drawn = Symbol.Create("Dot", new DrawnArt([dot]), Ten, Ten);
+        List<string> Check(params Symbol[] symbols) => ProjectValidator.Validate(Valid with { Symbols = [.. symbols] });
+
+        Assert.Empty(Check(mana, drawn));
+        Assert.NotEmpty(Check(mana, mana));
+        Assert.NotEmpty(Check(mana, drawn with { Name = "MANA" }));
+        Assert.NotEmpty(Check(mana with { Name = "{Mana}" }));
+        Assert.NotEmpty(Check(mana with { Name = " Mana" }));
+        Assert.NotEmpty(Check(mana with { Width = Length.Zero }));
+        Assert.NotEmpty(Check(mana with { Scale = 0 }));
+        Assert.NotEmpty(Check(mana with { Scale = double.NaN }));
+        Assert.NotEmpty(Check(mana with { Placement = (SymbolPlacement)7 }));
+        Assert.NotEmpty(Check(mana with { Art = new PictureArt("../outside.png") }));
+        Assert.NotEmpty(Check(drawn with { Art = new DrawnArt([dot, dot]) }));
+        Assert.NotEmpty(Check(drawn with { Art = new DrawnArt([dot with { Fill = new SolidPaint(new SwatchColour(SwatchId.New())) }]) }));
+        Assert.NotEmpty(Check(drawn with { Art = new DrawnArt([TextLayer.Create("T", Length.Zero, Length.Zero, Ten, Ten, [new LiteralText("x")])]) }));
+    }
+
+    [Fact]
     public void Rule_changes_must_target_an_existing_layer_of_a_fitting_kind()
     {
         Assert.NotEmpty(CheckChange(new ShowLayer(LayerId.New(), false)));

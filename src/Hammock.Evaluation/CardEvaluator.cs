@@ -73,8 +73,7 @@ public static class CardEvaluator
     }
 
     /// <summary>
-    /// A symbol as text shows it: its picture, or its drawing as drawing steps (ADR 0030). Without a project's symbols to
-    /// look in (<paramref name="symbols"/> null) braces in card data are just text.
+    /// A symbol as text shows it: its picture, or its drawing as drawing steps (ADR 0030).
     /// </summary>
     public static InlineSymbol Inline(Symbol symbol)
     {
@@ -179,7 +178,8 @@ public static class CardEvaluator
     };
 
     /// <summary>
-    /// A paragraph's words: the template's own words as typed, and each field's value. A text field's value is read as
+    /// A paragraph's words: the template's own words as typed, and each field's value. In both, <c>{Name}</c> shows a
+    /// symbol of the project's (ADR 0030). A text field's value is read as
     /// Markdown (decision N, ADR 0028); other values (numbers, choices, yes or no) are shown as they read.
     /// </summary>
     private static RichText Text(ValueList<TextPart> parts, Context context)
@@ -190,7 +190,11 @@ public static class CardEvaluator
             switch (part)
             {
                 case LiteralText l:
-                    Append(runs, new TextRun(l.Text, Emphasis.None));
+                    foreach (var run in CardMarkdown.Plain(l.Text, context.FindSymbol))
+                    {
+                        Append(runs, run);
+                    }
+
                     break;
                 case FieldText f when context.Card.Get(f.Field) is TextValue value:
                     foreach (var run in CardMarkdown.Read(context.Format(value), context.FindSymbol))

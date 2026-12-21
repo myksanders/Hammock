@@ -95,6 +95,13 @@ public static class EditLabels
     public const string RenameParagraphStyle = nameof(RenameParagraphStyle);
     public const string RedefineParagraphStyle = nameof(RedefineParagraphStyle);
     public const string DeleteParagraphStyle = nameof(DeleteParagraphStyle);
+    public const string AddSymbol = nameof(AddSymbol);
+    public const string RenameSymbol = nameof(RenameSymbol);
+    public const string SymbolPlacement = nameof(SymbolPlacement);
+    public const string SymbolSize = nameof(SymbolSize);
+    public const string SymbolTint = nameof(SymbolTint);
+    public const string DeleteSymbol = nameof(DeleteSymbol);
+    public const string MoveSymbol = nameof(MoveSymbol);
 
     public const string ArtFolder = nameof(ArtFolder);
     public const string ArtPattern = nameof(ArtPattern);

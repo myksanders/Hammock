@@ -212,7 +212,7 @@ internal sealed partial class TextViewModel : ObservableObject
             var paragraph = Paragraph!;
             var style = paragraph.Style;
             ShowParagraphStyles(paragraph);
-            Words = TextContent.Format(paragraph.Content, Current.Schema);
+            Words = TextContent.Format(paragraph.Content, Current.Schema, IsSymbol);
             WordsProblem = null;
             ShowFamily(style);
             Size = Points(style.Size);
@@ -262,7 +262,7 @@ internal sealed partial class TextViewModel : ObservableObject
     private string ParagraphLabel(int index, TextParagraph paragraph)
     {
         const int Longest = 28;
-        var words = TextContent.Format(paragraph.Content, Current.Schema).ReplaceLineEndings(" ");
+        var words = TextContent.Format(paragraph.Content, Current.Schema, IsSymbol).ReplaceLineEndings(" ");
         if (words.Length > Longest)
         {
             words = string.Concat(words.AsSpan(0, Longest - 1), "…");
@@ -311,6 +311,7 @@ internal sealed partial class TextViewModel : ObservableObject
         {
             { FontMissing: true } => Strings.Text_FontMissing,
             { Overset: true } => Strings.Text_Overset,
+            { HasUnknownSymbols: true } => Strings.Text_UnknownSymbols,
             _ => null,
         };
     }
@@ -516,12 +517,15 @@ internal sealed partial class TextViewModel : ObservableObject
 
     // --- Words ---
 
+    // In the frame's own words, {Name} is a symbol when no field has the name (ADR 0030).
+    private bool IsSymbol(string name) => Current.FindSymbol(name) is not null;
+
     public void CommitWords()
     {
-        var reading = TextContent.Parse(Words, Current.Schema);
+        var reading = TextContent.Parse(Words, Current.Schema, IsSymbol);
         WordsProblem = reading.Problem switch
         {
-            TextContentProblem.UnknownField => Wording.Format(Strings.Text_UnknownField, reading.Field),
+            TextContentProblem.UnknownField => Wording.Format(Strings.Text_UnknownFieldOrSymbol, reading.Field),
             TextContentProblem.Unclosed => Strings.Text_Unclosed,
             _ => null,
         };

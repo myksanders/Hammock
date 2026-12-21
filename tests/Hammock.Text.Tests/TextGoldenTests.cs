@@ -128,6 +128,60 @@ public sealed class TextGoldenTests
         GoldenImage.Check("paragraph-reference", image);
     }
 
+    [AvaloniaFact]
+    public void The_symbol_reference_card_looks_as_approved()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var ink = new CmykColour(0, 0, 0, 100);
+        var red = new CmykColour(0, 90, 85, 10);
+
+        // Invented symbols, drawn in code: a gold coin with a ring, kept in its own colours, and an arrow that takes the text's.
+        var coin = Symbol.Create("Mana", new DrawnArt(
+        [
+            EllipseLayer.Create("Coin", Pt(0), Pt(0), Pt(10), Pt(10), new SolidPaint(new CmykColour(0, 25, 90, 10)), new Stroke(new SolidPaint(new CmykColour(30, 50, 100, 40)), Pt(1))),
+            EllipseLayer.Create("Shine", Pt(2.5), Pt(2), Pt(3), Pt(2.5), new SolidPaint(new RgbColour(255, 255, 255))),
+        ]), Pt(10), Pt(10)) with { Scale = 1.1 };
+        var arrow = Symbol.Create("Tap", new DrawnArt(
+        [
+            new PathLayer(LayerId.New(), "Arrow", Transform.Identity, 1, true, false, new SolidPaint(new RgbColour(0, 0, 0)), null,
+                new PathGeometry([new PathFigure(new LengthPoint(Pt(0), Pt(3)), [new LineSegment(new LengthPoint(Pt(7), Pt(3))), new LineSegment(new LengthPoint(Pt(7), Pt(0))), new LineSegment(new LengthPoint(Pt(12), Pt(5))), new LineSegment(new LengthPoint(Pt(7), Pt(10))), new LineSegment(new LengthPoint(Pt(7), Pt(7))), new LineSegment(new LengthPoint(Pt(0), Pt(7)))], Closed: true)])),
+        ]), Pt(12), Pt(10)) with { Placement = SymbolPlacement.Centred, Scale = 0.8, Tint = true };
+        var library = new Dictionary<string, InlineSymbol>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Mana"] = CardEvaluator.Inline(coin),
+            ["Tap"] = CardEvaluator.Inline(arrow),
+        };
+        var outline = (double x, double y, double w, double h) => (DrawOp)new ShapeOp(Transform.At(Pt(x), Pt(y)), 1,
+            new RectangleOutline(Pt(w), Pt(h), Length.Zero), null, new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 25)), Pt(0.5)));
+        var frame = (double x, double y, double w, double h, TextFit? fit, (string Markdown, TextStyle Style)[] paragraphs) =>
+            (DrawOp)new TextOp(Transform.At(Pt(x), Pt(y)), 1,
+                [.. paragraphs.Select(p => new ParagraphOp(new RichText([.. CardMarkdown.Read(p.Markdown, n => library.GetValueOrDefault(n))]), p.Style))],
+                fit ?? TextFit.Default, Pt(w), Pt(h));
+
+        var body = new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3) { SpaceAfter = Pt(4) };
+        (string, TextStyle)[] rules =
+        [
+            ("{Mana}{Mana}, {Tap}: deal **2 damage** to a unit.", body),
+            ("{tap}: this unit gains *Flying* until your turn ends.", body with { Colour = red }),
+            ("Pay {Mana} or lose {Flying}.", body),
+        ];
+        var ops = new List<DrawOp>
+        {
+            outline(12, 12, 155, 100),
+            frame(12, 12, 155, 100, null, rules),
+            outline(12, 120, 155, 40),
+            frame(12, 120, 155, 40, new TextFit(VerticalAlignment.Top, 0.3), rules),
+            outline(12, 168, 60, 20),
+            frame(12, 168, 60, 20, null, [("{Mana}{Tap}{Mana}", body with { Alignment = TextAlignment.Centre, Size = Pt(14) })]),
+        };
+        var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [.. ops]);
+
+        using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
+
+        GoldenImage.Check("symbol-reference", image);
+    }
+
     private sealed class EngineSources(TextEngine engine) : IRenderSources
     {
         public SourceImage? Asset(string asset) => null;

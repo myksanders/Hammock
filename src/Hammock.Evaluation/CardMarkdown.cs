@@ -101,9 +101,22 @@ public static partial class CardMarkdown
         return builder.Build();
     }
 
-    /// <summary>Gathers runs, joining a run to the one before when their emphasis is the same.</summary>
+    /// <summary>
+    /// The runs of words that aren't Markdown, such as a template's own words: as typed, except that with
+    /// <paramref name="symbols"/> each <c>{Name}</c> becomes a symbol run, or an unknown run, as in <see cref="Read"/>.
+    /// </summary>
+    public static IReadOnlyList<TextRun> Plain(string text, Func<string, InlineSymbol?>? symbols)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var runs = new Runs(text, symbols);
+        runs.Words(text, Emphasis.None, 0);
+        return runs.Result;
+    }
+
     [GeneratedRegex(@"\{([^{}\n]+)\}", RegexOptions.CultureInvariant)]
     private static partial Regex SymbolName();
+
+    /// <summary>Gathers runs, joining a run to the one before when their emphasis is the same.</summary>
 
     private sealed class Runs(string source, Func<string, InlineSymbol?>? symbols)
     {
@@ -193,6 +206,18 @@ public static partial class CardMarkdown
             {
                 Add(words[..1], emphasis);
                 from = 1;
+            }
+
+            Words(words, emphasis, from);
+        }
+
+        // Words from `from` on, each {Name} in them a symbol (or unknown) when there are symbols to look in.
+        public void Words(string words, Emphasis emphasis, int from)
+        {
+            if (symbols is null)
+            {
+                Add(words[from..], emphasis);
+                return;
             }
 
             foreach (Match match in SymbolName().Matches(words, from))

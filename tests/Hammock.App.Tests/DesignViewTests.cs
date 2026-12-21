@@ -563,7 +563,7 @@ public sealed class DesignViewTests : IDisposable
 
         text.Words = "Power {Power}";
         text.CommitWords();
-        Assert.Equal(Wording.Format(Strings.Text_UnknownField, "Power"), text.WordsProblem);
+        Assert.Equal(Wording.Format(Strings.Text_UnknownFieldOrSymbol, "Power"), text.WordsProblem);
         Assert.Equal(frame, design.Session.Template.Layers.Single());
         await CloseAsync(window);
     }
@@ -806,6 +806,60 @@ public sealed class DesignViewTests : IDisposable
         session.DragTo(new PointD(x2, y2), default, 1);
         session.Release();
         Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public async Task The_symbols_panel_adds_a_picture_makes_one_of_shapes_and_sets_how_it_sits_in_text()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var symbols = design.Symbols;
+        Assert.True(symbols.IsEmpty);
+
+        // A picture file: copied into the project, named after the file, with a preview once it is read.
+        dialogs.GraphicFiles.Enqueue([WritePng("mana.png", 60, 60)]);
+        await symbols.AddFromFilesCommand.ExecuteAsync(null);
+        var mana = Assert.Single(vm.Project!.Document.Current.Symbols);
+        Assert.Equal(("mana", new PictureArt("mana.png")), (mana.Name, mana.Art));
+        Assert.Equal(mana.Id, symbols.Selected?.Id);
+        Assert.Equal("{mana}", symbols.Selected!.Code);
+        await Until(() => symbols.Symbols.Single().Preview is not null);
+
+        // Its placement, size and colour.
+        symbols.PlacementIndex = 1;
+        symbols.Size = "80%";
+        symbols.CommitSize();
+        symbols.Tint = true;
+        mana = vm.Project.Document.Current.FindSymbol(mana.Id)!;
+        Assert.Equal((SymbolPlacement.Centred, 0.8, true), (mana.Placement, mana.Scale, mana.Tint));
+        symbols.Size = "nothing";
+        symbols.CommitSize();
+        Assert.Equal("80%", symbols.Size);
+
+        // The selected shapes, as a drawing; the template keeps them.
+        DrawRectangle(design, 10, 10, 40, 30);
+        dialogs.Prompts.Enqueue("Box");
+        await symbols.FromSelectionCommand.ExecuteAsync(null);
+        var box = vm.Project.Document.Current.FindSymbol("Box")!;
+        Assert.IsType<DrawnArt>(box.Art);
+        Assert.Equal(30, box.Width.Points, 3);
+        Assert.Single(design.Session!.Template.Layers);
+        Assert.Equal(2, symbols.Symbols.Count);
+
+        // A text frame shows it where its words say {Box}.
+        DrawText(design, 10, 50, 150, 100);
+        design.Text.Words = "Pay {Box} now";
+        design.Text.CommitWords();
+        Assert.Null(design.Text.WordsProblem);
+        Assert.Equal("Pay {Box} now", design.Text.Words);
+        await Until(() => design.Sources.Frames.Any(f => f.Set.Symbols.Count == 1));
+
+        dialogs.Prompts.Enqueue("Crate");
+        await symbols.Symbols.Single(r => r.Name == "Box").RenameCommand.ExecuteAsync(null);
+        symbols.Symbols.Single(r => r.Name == "Crate").DeleteCommand.Execute(null);
+        Assert.Single(vm.Project.Document.Current.Symbols);
+        await Until(() => design.Sources.Frames.Any(f => f.Set.HasUnknownSymbols));
+        await CloseAsync(window);
     }
 
     [AvaloniaFact]

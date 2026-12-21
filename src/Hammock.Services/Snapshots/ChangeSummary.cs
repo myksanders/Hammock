@@ -37,7 +37,8 @@ public sealed record ChangeSummary(
     Rename? ProjectRenamed,
     bool ArtFolderChanged = false,
     bool ArtPatternChanged = false,
-    bool ParagraphStylesChanged = false)
+    bool ParagraphStylesChanged = false,
+    bool SymbolsChanged = false)
 {
     public bool IsEmpty =>
         CardsAdded + CardsEdited + CardsRemoved == 0 && FieldsAdded.IsEmpty && FieldsRemoved.IsEmpty && FieldsRenamed.IsEmpty
@@ -45,7 +46,7 @@ public sealed record ChangeSummary(
         && SetsResized.IsEmpty && SetsRetemplated.IsEmpty && TemplatesAdded.IsEmpty && TemplatesRemoved.IsEmpty
         && TemplatesRenamed.IsEmpty && TemplatesEdited.IsEmpty && SwatchesAdded.IsEmpty && SwatchesRemoved.IsEmpty
         && SwatchesRenamed.IsEmpty && SwatchesRecoloured.IsEmpty && !SwatchesReordered && ProjectRenamed is null
-        && !ArtFolderChanged && !ArtPatternChanged && !ParagraphStylesChanged;
+        && !ArtFolderChanged && !ArtPatternChanged && !ParagraphStylesChanged && !SymbolsChanged;
 
     /// <summary>
     /// Summarizes the difference between <paramref name="before"/> and <paramref name="after"/>. Cards that only
@@ -159,7 +160,8 @@ public sealed record ChangeSummary(
             before.Name != after.Name ? new Rename(before.Name, after.Name) : null,
             before.Art.Folder != after.Art.Folder,
             !before.Art.Pattern.Equals(after.Art.Pattern),
-            changes.ParagraphStylesChanged);
+            changes.ParagraphStylesChanged,
+            changes.SymbolsChanged);
     }
 
     private static bool OnlyLostRemovedFields(Card before, Card after, HashSet<FieldId> removed) =>

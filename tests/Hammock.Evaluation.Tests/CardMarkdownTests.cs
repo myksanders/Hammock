@@ -1,4 +1,6 @@
 using Hammock.Evaluation;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
 
 namespace Hammock.Evaluation.Tests;
 
@@ -133,4 +135,53 @@ public sealed class CardMarkdownTests
     }
 
     private static string Plain(string markdown) => string.Concat(CardMarkdown.Read(markdown).Select(r => r.Text));
+
+    private static readonly InlineSymbol Mana = new("Mana", "symbols/mana.png", [], Length.Millimetre(4), Length.Millimetre(4), SymbolPlacement.Baseline, 1, false);
+
+    private static InlineSymbol? Library(string name) => string.Equals(name, "mana", StringComparison.OrdinalIgnoreCase) ? Mana : null;
+
+    [Fact]
+    public void A_name_in_braces_is_a_symbol_whose_run_keeps_the_typed_text()
+    {
+        Assert.Equal(
+            [new("Pay ", N), new("{Mana}", N) { Symbol = Mana }, new(" twice.", N)],
+            CardMarkdown.Read("Pay {Mana} twice.", Library));
+    }
+
+    [Fact]
+    public void Symbols_next_to_each_other_are_runs_of_their_own()
+    {
+        Assert.Equal([new("{mana}", N) { Symbol = Mana }, new("{ Mana }", N) { Symbol = Mana }], CardMarkdown.Read("{mana}{ Mana }", Library));
+    }
+
+    [Fact]
+    public void A_symbol_takes_the_emphasis_around_it()
+    {
+        Assert.Equal([new("Pay ", B), new("{Mana}", B) { Symbol = Mana }], CardMarkdown.Read("**Pay {Mana}**", Library));
+    }
+
+    [Fact]
+    public void A_name_no_symbol_has_is_flagged_as_typed()
+    {
+        Assert.Equal([new("Has ", N), new("{Flying}", N) { Unknown = true }, new(".", N)], CardMarkdown.Read("Has {Flying}.", Library));
+    }
+
+    [Fact]
+    public void An_escaped_brace_is_only_text()
+    {
+        Assert.Equal("Pay {Mana}.", string.Concat(CardMarkdown.Read(@"Pay \{Mana}.", Library).Select(r => r.Text)));
+        Assert.All(CardMarkdown.Read(@"Pay \{Mana}.", Library), r => Assert.True(r.Symbol is null && !r.Unknown));
+    }
+
+    [Fact]
+    public void Without_a_library_braces_are_plain_text()
+    {
+        Assert.Equal([new TextRun("Pay {Mana}.", N)], CardMarkdown.Read("Pay {Mana}.", null));
+    }
+
+    [Fact]
+    public void Braces_in_code_are_not_symbols()
+    {
+        Assert.All(CardMarkdown.Read("`{Mana}`", Library), r => Assert.Null(r.Symbol));
+    }
 }

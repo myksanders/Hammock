@@ -1,4 +1,5 @@
 using Avalonia.Headless.XUnit;
+using Hammock.Evaluation;
 using Hammock.Model.Templates;
 using static Hammock.Text.Tests.Fonts;
 
@@ -378,5 +379,71 @@ public sealed class TextEngineTests
 
         Assert.Empty(laid.Glyphs.Figures);
         Assert.False(laid.Overset);
+    }
+
+    private static InlineSymbol Square(SymbolPlacement placement = SymbolPlacement.Baseline, double scale = 1) =>
+        new("Sq", null, [], Pt(10), Pt(10), placement, scale, false);
+
+    private static TextOp WithSymbols(string text, TextStyle style, double width, double height, InlineSymbol symbol, TextFit? fit = null) =>
+        TextOp.Of(Transform.Identity, new RichText([.. CardMarkdown.Read(text, name => name == symbol.Name ? symbol : null)]), style, Pt(width), Pt(height), fit);
+
+    [AvaloniaFact]
+    public void A_symbol_is_as_tall_as_the_type_times_its_scale_and_takes_its_room_in_the_line()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var without = Bounds(engine.Layout(Frame("MM", Style(), 300, 40)).Glyphs);
+        var laid = engine.Layout(WithSymbols("M{Sq}M", Style(), 300, 40, Square(scale: 1.5)));
+
+        var placed = Assert.Single(laid.Symbols);
+        Assert.Equal(18, placed.Height.Points, 3);
+        Assert.Equal(18, placed.Width.Points, 3);
+        Assert.Equal(without.Right + 18, Bounds(laid.Glyphs).Right, 1);
+        Assert.Equal(RgbColour.Black, placed.Ink);
+        Assert.False(laid.HasUnknownSymbols);
+    }
+
+    [AvaloniaFact]
+    public void A_symbol_stands_on_the_baseline_or_centres_on_the_lowercase_letters()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var standing = engine.Layout(WithSymbols("M{Sq}", Style(), 300, 40, Square()));
+        var baseline = Bounds(standing.Glyphs).Bottom; // M has no descender
+        var onBaseline = Assert.Single(standing.Symbols);
+        Assert.Equal(baseline, (onBaseline.Y + onBaseline.Height).Points, 0);
+
+        var centred = engine.Layout(WithSymbols("x{Sq}", Style(), 300, 40, Square(SymbolPlacement.Centred)));
+        var x = Bounds(centred.Glyphs);
+        var middle = Assert.Single(centred.Symbols);
+        Assert.Equal((x.Top + x.Bottom) / 2, (middle.Y + middle.Height / 2).Points, 0);
+    }
+
+    [AvaloniaFact]
+    public void A_symbol_shrinks_with_the_text_to_fit()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var laid = engine.Layout(WithSymbols("{Sq} Draw a card, then draw another.", Style(), 100, 20, Square(), new TextFit(VerticalAlignment.Top, 0.3)));
+
+        Assert.True(laid.FittedScale < 1);
+        Assert.Equal(12 * laid.FittedScale, Assert.Single(laid.Symbols).Height.Points, 1);
+    }
+
+    [AvaloniaFact]
+    public void A_name_no_symbol_has_shows_as_typed_in_the_flagged_colour()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var laid = engine.Layout(WithSymbols("Has {Flying}.", Style(), 300, 40, Square()));
+
+        Assert.True(laid.HasUnknownSymbols);
+        Assert.Empty(laid.Symbols);
+        Assert.Contains(laid.Pieces, p => p.Colour == TextEngine.FlaggedColour && p.Outline.Figures.Count > 0);
+        Assert.Contains(laid.Pieces, p => p.Colour == RgbColour.Black && p.Outline.Figures.Count > 0);
     }
 }

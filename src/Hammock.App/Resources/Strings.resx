@@ -2519,4 +2519,128 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>changed the paragraph styles</value>
     <comment>Part of a snapshot's suggested message, like the other Sum_ entries.</comment>
   </data>
+  <data name="Sum_SymbolsChanged" xml:space="preserve">
+    <value>changed the symbols</value>
+    <comment>Snapshot summary part: the project's symbol library changed.</comment>
+  </data>
+  <data name="Edit_AddSymbol" xml:space="preserve">
+    <value>Add symbol</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_RenameSymbol" xml:space="preserve">
+    <value>Rename symbol</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_SymbolPlacement" xml:space="preserve">
+    <value>Symbol placement</value>
+    <comment>Undo label: how a symbol sits on the line.</comment>
+  </data>
+  <data name="Edit_SymbolSize" xml:space="preserve">
+    <value>Symbol size</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_SymbolTint" xml:space="preserve">
+    <value>Symbol colour</value>
+    <comment>Undo label: whether a symbol takes the text's colour.</comment>
+  </data>
+  <data name="Edit_DeleteSymbol" xml:space="preserve">
+    <value>Delete symbol</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_MoveSymbol" xml:space="preserve">
+    <value>Reorder symbols</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Export_UnknownSymbols" xml:space="preserve">
+    <value>Names in braces that no symbol has, printed as typed in orange: {0}.</value>
+    <comment>Export result line; {0} lists cards whose text names a {Symbol} the project doesn't have.</comment>
+  </data>
+  <data name="Text_UnknownSymbols" xml:space="preserve">
+    <value>Orange words in braces name a symbol the project doesn't have. Add it in the Symbols panel, or check the spelling.</value>
+    <comment>Text panel notice when card text says {Name} and no symbol has that name.</comment>
+  </data>
+  <data name="Symbols_Title" xml:space="preserve">
+    <value>Symbols</value>
+    <comment>Panel title: the project's symbol library.</comment>
+  </data>
+  <data name="Symbols_Add" xml:space="preserve">
+    <value>Add symbols from picture or SVG files</value>
+    <comment>Tooltip of the panel's + button.</comment>
+  </data>
+  <data name="Symbols_FromSelection" xml:space="preserve">
+    <value>Make a symbol of the selected shapes</value>
+    <comment>Tooltip of the panel's button that turns selected shapes into a symbol.</comment>
+  </data>
+  <data name="Symbols_AddTitle" xml:space="preserve">
+    <value>Add symbols</value>
+    <comment>File picker title.</comment>
+  </data>
+  <data name="Symbols_NewTitle" xml:space="preserve">
+    <value>New symbol</value>
+    <comment>Name prompt title.</comment>
+  </data>
+  <data name="Symbols_RenameTitle" xml:space="preserve">
+    <value>Rename symbol</value>
+    <comment>Name prompt title.</comment>
+  </data>
+  <data name="Symbols_Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Name prompt label.</comment>
+  </data>
+  <data name="Symbols_DefaultName" xml:space="preserve">
+    <value>Symbol</value>
+    <comment>Default name for a symbol made of several shapes.</comment>
+  </data>
+  <data name="Symbols_BadName" xml:space="preserve">
+    <value>A symbol's name can't have braces or line breaks.</value>
+    <comment>Name prompt error.</comment>
+  </data>
+  <data name="Symbols_CannotMake" xml:space="preserve">
+    <value>Select shapes or pictures first. Text frames and art frames can't become symbols.</value>
+    <comment>Error when making a symbol from the selection isn't possible.</comment>
+  </data>
+  <data name="Symbols_Empty" xml:space="preserve">
+    <value>Symbols are small pictures in card text: write {Name} in card data and the symbol called Name shows there. Add one from a picture or SVG file, or select shapes and make one of them.</value>
+    <comment>Empty-state help in the Symbols panel.</comment>
+  </data>
+  <data name="Symbols_Hint" xml:space="preserve">
+    <value>Type its name in braces in card data, like {0}.</value>
+    <comment>Under the chosen symbol; {0} is e.g. {Mana}.</comment>
+  </data>
+  <data name="Symbols_Sits" xml:space="preserve">
+    <value>Sits</value>
+    <comment>Label: how a symbol sits on the line.</comment>
+  </data>
+  <data name="Symbols_OnBaseline" xml:space="preserve">
+    <value>On the baseline</value>
+    <comment>Placement choice: the symbol stands on the line like a letter.</comment>
+  </data>
+  <data name="Symbols_Centred" xml:space="preserve">
+    <value>Centred on the letters</value>
+    <comment>Placement choice: the symbol's middle at the middle of lowercase letters.</comment>
+  </data>
+  <data name="Symbols_Size" xml:space="preserve">
+    <value>Size</value>
+    <comment>Label: the symbol's height as a percentage of the text size.</comment>
+  </data>
+  <data name="Symbols_SizeHint" xml:space="preserve">
+    <value>Height, as a percentage of the text size.</value>
+    <comment>Tooltip of the size box.</comment>
+  </data>
+  <data name="Symbols_Tint" xml:space="preserve">
+    <value>Take the text's colour</value>
+    <comment>Checkbox: the symbol is drawn in the colour of the text around it.</comment>
+  </data>
+  <data name="Symbols_Rename" xml:space="preserve">
+    <value>Rename…</value>
+    <comment>Context menu item.</comment>
+  </data>
+  <data name="Symbols_Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Context menu item. Text naming the symbol then shows the name in orange.</comment>
+  </data>
+  <data name="Text_UnknownFieldOrSymbol" xml:space="preserve">
+    <value>There's no field or symbol called "{0}". Use a field's or symbol's name in braces, or double the braces to type one.</value>
+    <comment>Text panel: the frame's words name something in braces that is neither a field nor a symbol.</comment>
+  </data>
 </root>

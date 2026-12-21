@@ -133,6 +133,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Appearance = new AppearanceViewModel(this);
         Swatches = new SwatchesViewModel(this, dialogs);
         Text = new TextViewModel(this, dialogs);
+        Symbols = new SymbolsViewModel(this, dialogs);
         Art = new CardArtViewModel(this, dialogs);
         Bindings = new BindingsViewModel(this);
         CardData = new CardDataViewModel(this);
@@ -157,6 +158,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>The Text panel.</summary>
     public TextViewModel Text { get; }
+
+    /// <summary>The Symbols panel.</summary>
+    public SymbolsViewModel Symbols { get; }
 
     /// <summary>The Card art panel.</summary>
     public CardArtViewModel Art { get; }
@@ -459,6 +463,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Appearance.Refresh();
         Text.Refresh();
         Swatches.Refresh();
+        Symbols.Refresh();
     }
 
     /// <summary>Changes a list only if its items differ, so lists bound to it keep their place and selection.</summary>
@@ -531,7 +536,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Text.FontsChanged();
     }
 
-    private void OnPicturesChanged(object? sender, EventArgs e) => RefreshDrawing();
+    private void OnPicturesChanged(object? sender, EventArgs e)
+    {
+        RefreshDrawing();
+        Symbols.PicturesChanged();
+    }
 
     public void Dispose()
     {
@@ -829,7 +838,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static string LeftOutText(SvgLeftOut part) => part switch
+    internal static string LeftOutText(SvgLeftOut part) => part switch
     {
         SvgLeftOut.Text => Strings.Design_LeftOut_Text,
         SvgLeftOut.Picture => Strings.Design_LeftOut_Picture,
