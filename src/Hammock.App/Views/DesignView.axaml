@@ -284,7 +284,7 @@
 
     <!-- The selected layer, and arranging the selection -->
     <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
-    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto">
+    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
@@ -405,11 +405,32 @@
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Text_NoText}" IsVisible="{Binding !HasText}" />
           <StackPanel Spacing="8" IsVisible="{Binding HasText}">
+            <DockPanel IsVisible="{Binding IsSingle}">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" Margin="4,0,0,0">
+                <Button x:Name="AddParagraphButton" Classes="tool" Padding="4" Command="{Binding AddParagraphCommand}" ToolTip.Tip="{x:Static res:Strings.Text_AddParagraph}"><c:Icon Data="{StaticResource Icon.Add}" /></Button>
+                <Button Classes="tool" Padding="4" Command="{Binding RemoveParagraphCommand}" IsEnabled="{Binding HasParagraphs}" ToolTip.Tip="{x:Static res:Strings.Text_RemoveParagraph}"><c:Icon Data="{StaticResource Icon.Remove}" /></Button>
+                <Button Classes="tool" Padding="4" Command="{Binding MoveParagraphUpCommand}" IsEnabled="{Binding HasParagraphs}" ToolTip.Tip="{x:Static res:Strings.Text_MoveParagraphUp}"><c:Icon Data="{StaticResource Icon.MoveUp}" /></Button>
+                <Button Classes="tool" Padding="4" Command="{Binding MoveParagraphDownCommand}" IsEnabled="{Binding HasParagraphs}" ToolTip.Tip="{x:Static res:Strings.Text_MoveParagraphDown}"><c:Icon Data="{StaticResource Icon.MoveDown}" /></Button>
+              </StackPanel>
+              <ComboBox x:Name="ParagraphBox" ItemsSource="{Binding Paragraphs}" SelectedIndex="{Binding SelectedParagraph}" HorizontalAlignment="Stretch"
+                        ToolTip.Tip="{x:Static res:Strings.Text_Paragraph}" />
+            </DockPanel>
             <TextBox x:Name="WordsBox" Text="{Binding Words}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" MaxHeight="140"
                      PlaceholderText="{x:Static res:Strings.Text_WordsHint}" ToolTip.Tip="{x:Static res:Strings.Text_WordsHint}" />
             <TextBlock Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" Text="{Binding WordsProblem}" IsVisible="{Binding WordsProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" Margin="4,0,0,0">
+                <Button x:Name="NewStyleButton" Classes="tool" Padding="4" Command="{Binding NewParagraphStyleCommand}" IsEnabled="{Binding IsSingle}" ToolTip.Tip="{x:Static res:Strings.Text_NewStyle}"><c:Icon Data="{StaticResource Icon.Add}" /></Button>
+                <Button Classes="tool" Padding="4" Command="{Binding RenameParagraphStyleCommand}" IsEnabled="{Binding IsStyled}" ToolTip.Tip="{x:Static res:Strings.Text_RenameStyle}"><c:Icon Data="{StaticResource Icon.Rename}" /></Button>
+                <Button Classes="tool" Padding="4" Command="{Binding DeleteParagraphStyleCommand}" IsEnabled="{Binding IsStyled}" ToolTip.Tip="{x:Static res:Strings.Text_DeleteStyle}"><c:Icon Data="{StaticResource Icon.Delete}" /></Button>
+              </StackPanel>
+              <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_ParagraphStyle}" />
+              <ComboBox x:Name="ParagraphStyleBox" ItemsSource="{Binding ParagraphStyles}" SelectedItem="{Binding ParagraphStyle}" HorizontalAlignment="Stretch" />
+            </DockPanel>
+            <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Text_StyledNote}" IsVisible="{Binding IsStyled}" />
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto">
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_Font}" />
               <ComboBox x:Name="FamilyBox" Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Families}" SelectedItem="{Binding Family}" HorizontalAlignment="Stretch" MaxDropDownHeight="360">
                 <ComboBox.ItemTemplate>
@@ -440,6 +461,10 @@
               </StackPanel>
               <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_Leading}" />
               <c:NumberBox x:Name="LeadingBox" Step="5" Minimum="10" Grid.Row="8" Grid.Column="1" Text="{Binding Leading}" />
+              <TextBlock Grid.Row="10" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_SpaceBefore}" />
+              <c:NumberBox x:Name="SpaceBeforeBox" Step="1" Minimum="0" Grid.Row="10" Grid.Column="1" Text="{Binding SpaceBefore}" />
+              <TextBlock Grid.Row="12" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_SpaceAfter}" />
+              <c:NumberBox x:Name="SpaceAfterBox" Step="1" Minimum="0" Grid.Row="12" Grid.Column="1" Text="{Binding SpaceAfter}" />
             </Grid>
 
             <StackPanel Orientation="Horizontal" Spacing="2">
@@ -453,9 +478,19 @@
               <Button Classes="tool" Classes.active="{Binding IsBottom}" Padding="6" Command="{Binding AlignInFrameCommand}" CommandParameter="{x:Static t:VerticalAlignment.Bottom}" ToolTip.Tip="{x:Static res:Strings.Text_AlignBottom}"><c:Icon Data="{StaticResource Icon.AlignBottom}" /></Button>
             </StackPanel>
 
+            <CheckBox x:Name="DividerBox" IsChecked="{Binding Divider}" Content="{x:Static res:Strings.Text_Divider}" />
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto" IsVisible="{Binding Divider}">
+              <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_DividerThickness}" />
+              <c:NumberBox x:Name="DividerThicknessBox" Step="0.25" Minimum="0.1" Grid.Row="0" Grid.Column="1" Text="{Binding DividerThickness}" />
+              <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_DividerInset}" />
+              <c:NumberBox x:Name="DividerInsetBox" Step="1" Minimum="0" Grid.Row="2" Grid.Column="1" Text="{Binding DividerInset}" />
+              <TextBlock Grid.Row="4" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_DividerColour}" />
+              <TextBox x:Name="DividerColourBox" Grid.Row="4" Grid.Column="1" Text="{Binding DividerColour}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" />
+            </Grid>
+
             <DockPanel>
               <CheckBox x:Name="ShrinkBox" DockPanel.Dock="Left" IsChecked="{Binding Shrink}" Content="{x:Static res:Strings.Text_Shrink}" Margin="0,0,8,0" />
-              <c:NumberBox x:Name="MinimumSizeBox" Step="1" Minimum="1" Text="{Binding MinimumSize}" IsEnabled="{Binding Shrink}" />
+              <c:NumberBox x:Name="ShrinkToBox" Step="5" Minimum="5" Text="{Binding ShrinkTo}" IsEnabled="{Binding Shrink}" ToolTip.Tip="{x:Static res:Strings.Text_ShrinkHint}" />
             </DockPanel>
 
             <DockPanel IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -466,7 +501,49 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Art_PanelTitle}" Padding="10" DataContext="{Binding Art}" x:DataType="vm:CardArtViewModel">
+      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Symbols_Title}" Padding="10" DataContext="{Binding Symbols}" x:DataType="vm:SymbolsViewModel">
+        <c:HammockPanel.Tools>
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button x:Name="SymbolFromSelectionButton" Classes="tool" Padding="4" Command="{Binding FromSelectionCommand}" ToolTip.Tip="{x:Static res:Strings.Symbols_FromSelection}">
+              <c:Icon Data="{StaticResource Icon.SymbolFromSelection}" />
+            </Button>
+            <Button x:Name="AddSymbolButton" Classes="tool" Padding="4" Command="{Binding AddFromFilesCommand}" ToolTip.Tip="{x:Static res:Strings.Symbols_Add}">
+              <c:Icon Data="{StaticResource Icon.Add}" />
+            </Button>
+          </StackPanel>
+        </c:HammockPanel.Tools>
+        <StackPanel Spacing="8">
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Symbols_Empty}" IsVisible="{Binding IsEmpty}" />
+          <ListBox x:Name="SymbolList" ItemsSource="{Binding Symbols}" SelectedItem="{Binding Selected}" MaxHeight="200" IsVisible="{Binding !IsEmpty}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SymbolRow">
+                <DockPanel Background="Transparent">
+                  <DockPanel.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{x:Static res:Strings.Symbols_Rename}" Command="{Binding RenameCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Symbols_Delete}" Command="{Binding DeleteCommand}" />
+                    </ContextMenu>
+                  </DockPanel.ContextMenu>
+                  <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0">
+                    <Image Source="{Binding Preview}" Stretch="Uniform" />
+                  </Border>
+                  <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Code}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="120" />
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto" IsVisible="{Binding HasSelected}">
+            <TextBlock Grid.Row="0" Classes="label" Text="{x:Static res:Strings.Symbols_Sits}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox x:Name="SymbolPlacementBox" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Placements}" SelectedIndex="{Binding PlacementIndex}" />
+            <TextBlock Grid.Row="2" Classes="label" Text="{x:Static res:Strings.Symbols_Size}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <c:NumberBox x:Name="SymbolSizeBox" Grid.Row="2" Grid.Column="1" Step="5" Minimum="5" Text="{Binding Size}" ToolTip.Tip="{x:Static res:Strings.Symbols_SizeHint}" />
+            <CheckBox x:Name="SymbolTintBox" Grid.Row="4" Grid.ColumnSpan="2" IsChecked="{Binding Tint}" Content="{x:Static res:Strings.Symbols_Tint}" />
+          </Grid>
+        </StackPanel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Art_PanelTitle}" Padding="10" DataContext="{Binding Art}" x:DataType="vm:CardArtViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="AllArtButton" Classes="tool" Padding="4" Command="{Binding ShowLinksCommand}" ToolTip.Tip="{x:Static res:Strings.Art_AllCards}">
             <c:Icon Data="{StaticResource Icon.Link}" />
@@ -510,7 +587,7 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
+      <c:HammockPanel Grid.Row="10" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
         <StackPanel Spacing="8" IsEnabled="{Binding HasSelection}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Left}" ToolTip.Tip="{x:Static res:Strings.Align_Left}"><c:Icon Data="{StaticResource Icon.AlignLeft}" /></Button>

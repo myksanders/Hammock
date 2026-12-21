@@ -171,11 +171,41 @@ Draw a text frame with **T**, then fill in the **Text** panel:
   [The Card data panel](card-data-and-rules.md#the-card-data-panel)).
 - **Font**, **Style** (weight and italic), **Size**, **Colour** and **Line spacing**.
 - Alignment across (left, centre, right, justify) and down (top, middle, bottom of the frame).
-- **Shrink to fit, down to**: on cards whose text is too long, Hammock makes the text smaller, but not below
-  this size.
+- **Shrink to fit, down to**: on cards whose text is too long, Hammock makes all of the frame's text smaller,
+  keeping the sizes in proportion, but not below this percentage of them (60% to start with).
 
 Warnings appear in the panel when words don't fit the frame on the card you're previewing, when a field name
 is misspelt, or when a brace is left open.
+
+### Several fields in one frame: paragraphs
+
+A rules box often holds a keyword line, the effect and some flavour text, each in its own look. One text frame can
+hold them all as **paragraphs**, stacked down the frame:
+
+- The list at the top of the Text panel shows the frame's paragraphs. Choose one to change its words and look;
+  **+** adds a paragraph after it in the same look, **−** removes it, and the arrows move it up or down.
+- **Space before** and **Space after** set the gap between paragraphs. Where both meet, the larger one is used.
+- **Line above** draws a thin rule between this paragraph and the one before, with its own **Thickness**,
+  **Inset** (how far in from each side) and **Line colour**.
+- On a card where all of a paragraph's fields are empty, the paragraph disappears, with its space and its line:
+  the paragraphs below move up. A paragraph with no fields always shows.
+- Alignment down the frame and shrinking are for the whole frame: all its paragraphs move and shrink together.
+
+### Paragraph styles
+
+A **paragraph style** is a named look that paragraphs in any of the project's templates can share, as swatches do
+for colours. Change the style once and every paragraph in it changes, on every template.
+
+- To make one, style a paragraph the way you like, then press **+** beside **Para style** and name it. That
+  paragraph now uses it.
+- To use one, choose it in the **Para style** list. The paragraph takes its look.
+- While a paragraph uses a style, the font, size, colour, spacing and line controls change **the style**, and so
+  every paragraph in it; the panel reminds you. To change just this paragraph, choose **None** first: it keeps its
+  look and is on its own from then on.
+- The pencil renames the style; the bin deletes it. Paragraphs that used a deleted style keep their look.
+
+When several text frames are selected, the panel changes all their paragraphs at once, and those paragraphs stop
+using their styles.
 
 ### Fonts
 
@@ -186,5 +216,62 @@ Hammock can use fonts installed on your computer, but for a project that looks t
 If a frame's font is neither installed nor in the project, a stand-in is shown, the font is marked
 "(missing)", and PNG export tells you which cards used a stand-in.
 
-Text frames are deliberately plain for now: rich rules text (keywords in bold, symbols such as `{R}`, styles)
-is Phase 3.
+### Bold and italic words in your card data
+
+A card's text can style its own words with **Markdown**, the same stars and underscores used in chat apps,
+GitHub and many note apps. Type them in the grid, the card's details or your spreadsheet:
+
+| You type | The card shows |
+|---|---|
+| `**+5 ATK**` | **+5 ATK** (bold) |
+| `*Flying*` or `_Flying_` | *Flying* (italic) |
+| `***Legendary***` | ***Legendary*** (bold italic) |
+| `~~3~~ 2` | ~~3~~ 2 (struck through) |
+| `\*` | a plain star: the backslash stops it styling |
+| `` `**` `` | `**` as typed: words between backticks are never styled |
+
+Good to know:
+
+- Hammock follows Markdown's own rules exactly, so a lone star (`2 * 3`) or underscores inside a word
+  (`snake_case`) stay as typed.
+- Bold words in a bold frame are set in the family's black face when it has one; italic words in an italic frame
+  stand upright, as typesetters do.
+- A line break typed in a cell stays a line break; a blank line between paragraphs stays an empty line.
+- Lines starting with `1.`, `-`, `#` or `>` are card text, not lists or headings: they show as typed.
+- Only text fields are read this way. The frame's own words in the Text panel, and numbers, choices and yes/no
+  values, always show exactly as typed.
+
+### Symbols: small pictures in the text
+
+Card text can show small graphics among its words: a cost coin, an attack icon, a "tap" arrow. Each is a
+**symbol** in the project's library, with a name. Write the name in braces in your card data, `{ATK}`, and the card
+shows the symbol there, sized with the text and moving with it as lines wrap and frames shrink.
+
+The **Symbols** panel in the Design view (on the right, under Text) keeps the library:
+
+- **+** adds symbols from picture files (PNG, JPEG, TIFF and the like, copied into the project's `assets/` folder)
+  or SVG files (turned into shapes, as placing one does). Each is named after its file.
+- The second button makes a symbol of the **selected shapes**, as they look on the card. They stay in the template.
+  Text frames and art frames can't become symbols.
+- Choose a symbol in the list to set how it sits in the text:
+  - **Sits**: **On the baseline**, standing on the line like a letter, or **Centred on the letters**, its middle at
+    the middle of the lowercase letters, where icons among words usually look right.
+  - **Size**: its height as a percentage of the text size. 100% is as tall as the type is big.
+  - **Take the text's colour**: the symbol is drawn in the colour of the words around it, keeping only its shape.
+    Handy for one-colour icons in text of different colours.
+- Right-click a symbol to rename or delete it. The list shows what to type for each, like `{ATK}`.
+
+Good to know:
+
+- Capitals don't matter: `{atk}` shows the symbol called ATK.
+- A name in braces that no symbol has is **shown as typed, in orange**, on screen and in exported cards, so a typo is
+  easy to spot. The Text panel says so, and PNG export lists the cards that have one. Add the symbol, or fix the
+  spelling.
+- To type a real brace in card data, put a backslash before it: `\{`.
+- In a frame's own words in the Text panel, braces name a field first. If no field has the name but a symbol does,
+  the frame shows the symbol: `Pay {Mana}:` works there too.
+- Renaming or deleting a symbol doesn't change your card data: text with the old name shows in orange until a
+  symbol has that name again.
+- Symbols belong to the project and are kept in snapshots with it.
+
+Still to come in Phase 3: keywords that style themselves and add their reminder text.

@@ -15,6 +15,7 @@
 | Colour management | **LittleCMS 2** (native, via P/Invoke) | MIT | The standard open-source ICC engine: RGB↔CMYK conversion, soft-proofing, rendering intents. |
 | Print PDF | **Own PDF/X-4 writer** over our display list (ADR 0007) | — | We need DeviceCMYK vectors, ICC output intents, outlined or embedded fonts, transparency groups, later spot colours/overprint. Few libraries do all of that well; the PDF format itself is well specified. |
 | Image import | **SkiaSharp** (PNG, JPEG, WebP), **LibTiff.NET** (TIFF), own readers for Photoshop's flattened picture and SVG (ADR 0022) | MIT / BSD | SVG imports as editable vectors. Magick.NET was rejected: its native library bundles LGPL code. |
+| Styling in card data | **Markdig** (CommonMark, inline syntax and paragraphs; ADR 0028) | BSD-2-Clause | The lead types `**bold**` and `*italic*` in the sheet; a real parser follows CommonMark's rules exactly. |
 | Versioning | **LibGit2Sharp** (embedded libgit2) | MIT wrapper; libgit2 is GPLv2 with a linking exception, shipped unmodified (ADR 0004 amendment, ADR 0015) | Git without needing git installed or understood. |
 | Look: fonts and icons | **IBM Plex Mono**, **Chakra Petch**; **Tabler Icons** (ADR 0016) | SIL OFL 1.1 / MIT | Open fonts built into the app, so it looks the same everywhere; one consistent outline icon set. |
 | Installing and updating | **Velopack** (ADR 0024) | MIT | One-click updates from GitHub releases on Windows, macOS and Linux; installers and delta packages. |

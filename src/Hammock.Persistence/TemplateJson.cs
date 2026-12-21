@@ -20,6 +20,8 @@ internal static class TemplateJson
     private static readonly Names<LineJoin> Joins = new([(LineJoin.Miter, "miter"), (LineJoin.Round, "round"), (LineJoin.Bevel, "bevel")]);
     private static readonly Names<LineCap> Caps = new([(LineCap.Butt, "butt"), (LineCap.Round, "round"), (LineCap.Square, "square")]);
     private static readonly Names<FillRule> FillRules = new([(FillRule.NonZero, "nonZero"), (FillRule.EvenOdd, "evenOdd")]);
+    private static readonly Names<SymbolPlacement> Placements = new([(SymbolPlacement.Baseline, "baseline"), (SymbolPlacement.Centred, "centred")]);
+
     private static readonly Names<ImageFit> Fits = new([(ImageFit.Fill, "fill"), (ImageFit.Fit, "fit"), (ImageFit.Manual, "manual")]);
     private static readonly Names<RgbSpace> Spaces = new([(RgbSpace.Srgb, "sRGB"), (RgbSpace.AdobeRgb, "adobeRGB")]);
     private static readonly Names<TextAlignment> Alignments = new([
@@ -118,6 +120,55 @@ internal static class TemplateJson
         }
     }
 
+    /// <summary>A symbol (ADR 0030): its name, natural size, how it sits in text, and its picture or drawing.</summary>
+    internal static void WriteSymbol(Utf8JsonWriter w, Symbol symbol)
+    {
+        w.WriteStartObject();
+        w.WriteString("id", symbol.Id.ToString());
+        w.WriteString("name", symbol.Name);
+        w.WriteString("width", LengthText.FormatExact(symbol.Width));
+        w.WriteString("height", LengthText.FormatExact(symbol.Height));
+        if (symbol.Placement != SymbolPlacement.Baseline)
+        {
+            w.WriteString("placement", Placements.Name(symbol.Placement));
+        }
+
+        if (symbol.Scale != 1)
+        {
+            w.WriteNumber("scale", symbol.Scale);
+        }
+
+        if (symbol.Tint)
+        {
+            w.WriteBoolean("tint", true);
+        }
+
+        switch (symbol.Art)
+        {
+            case PictureArt picture:
+                w.WriteString("asset", picture.Asset);
+                break;
+            case DrawnArt drawn:
+                WriteLayers(w, "layers", drawn.Layers);
+                break;
+        }
+
+        w.WriteEndObject();
+    }
+
+    internal static Symbol ReadSymbol(Reader r)
+    {
+        SymbolArt art = r.Has("asset") ? new PictureArt(r.String("asset"))
+            : r.Has("layers") ? new DrawnArt(ReadLayers(r, r.Array("layers"), "layers"))
+            : throw r.Fail("A symbol needs an \"asset\" or \"layers\".");
+        return new Symbol(r.SymbolId("id"), r.String("name"), art, r.AnyLength("width"), r.AnyLength("height"))
+        {
+            Placement = r.Has("placement") ? r.Name("placement", Placements.Values) : SymbolPlacement.Baseline,
+            Scale = r.Has("scale") ? r.Double("scale") : 1,
+            Tint = r.Has("tint") && r.Bool("tint"),
+        };
+    }
+
     private static void WriteLayers(Utf8JsonWriter w, string key, ValueList<Layer> layers)
     {
         w.WriteStartArray(key);
@@ -202,8 +253,8 @@ internal static class TemplateJson
                 break;
             case TextLayer t:
                 WriteSize(w, t.Width, t.Height);
-                WriteContent(w, "content", t.Content);
-                WriteStyle(w, t.Style);
+                WriteParagraphs(w, t.Paragraphs);
+                WriteFit(w, t.Fit);
                 break;
         }
 
@@ -247,9 +298,52 @@ internal static class TemplateJson
         }
     }
 
-    private static void WriteStyle(Utf8JsonWriter w, TextStyle style)
+    private static void WriteParagraphs(Utf8JsonWriter w, ValueList<TextParagraph> paragraphs)
     {
-        w.WriteStartObject("style");
+        w.WriteStartArray("paragraphs");
+        foreach (var paragraph in paragraphs)
+        {
+            w.WriteStartObject();
+            WriteContent(w, "content", paragraph.Content);
+            if (paragraph.Linked is { } linked)
+            {
+                w.WriteString("paragraphStyle", linked.ToString());
+            }
+
+            w.WritePropertyName("style");
+            WriteStyle(w, paragraph.Style);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+    }
+
+    // The fit is left out when it is the default: top of the frame, no shrinking.
+    private static void WriteFit(Utf8JsonWriter w, TextFit fit)
+    {
+        if (fit == TextFit.Default)
+        {
+            return;
+        }
+
+        w.WriteStartObject("fit");
+        if (fit.VerticalAlignment != VerticalAlignment.Top)
+        {
+            w.WriteString("verticalAlign", VerticalAlignments.Name(fit.VerticalAlignment));
+        }
+
+        if (fit.ShrinkTo is { } shrink)
+        {
+            w.WriteNumber("shrinkTo", shrink);
+        }
+
+        w.WriteEndObject();
+    }
+
+    /// <summary>A paragraph's look, as an object; what is at its default (no spacing, no divider) is left out.</summary>
+    internal static void WriteStyle(Utf8JsonWriter w, TextStyle style)
+    {
+        w.WriteStartObject();
         w.WriteString("font", style.FontFamily);
         if (style.Weight != TextStyle.Regular)
         {
@@ -265,14 +359,28 @@ internal static class TemplateJson
         w.WritePropertyName("colour");
         WriteColour(w, style.Colour);
         w.WriteString("align", Alignments.Name(style.Alignment));
-        w.WriteString("verticalAlign", VerticalAlignments.Name(style.VerticalAlignment));
         w.WriteNumber("leading", style.Leading);
-        if (style.MinimumSize is { } min)
+        WriteLengthUnlessZero(w, "spaceBefore", style.SpaceBefore);
+        WriteLengthUnlessZero(w, "spaceAfter", style.SpaceAfter);
+        if (style.Divider is { } divider)
         {
-            w.WriteString("minimumSize", LengthText.FormatExact(min));
+            w.WriteStartObject("divider");
+            w.WritePropertyName("colour");
+            WriteColour(w, divider.Colour);
+            w.WriteString("thickness", LengthText.FormatExact(divider.Thickness));
+            WriteLengthUnlessZero(w, "inset", divider.Inset);
+            w.WriteEndObject();
         }
 
         w.WriteEndObject();
+    }
+
+    private static void WriteLengthUnlessZero(Utf8JsonWriter w, string key, Length length)
+    {
+        if (length != Length.Zero)
+        {
+            w.WriteString(key, LengthText.FormatExact(length));
+        }
     }
 
     private static void WritePaint(Utf8JsonWriter w, Paint paint)
@@ -543,7 +651,7 @@ internal static class TemplateJson
                 r.AnyLength("width"), r.AnyLength("height"), r.Name("fit", Fits.Values)),
             "artFrame" => new ArtFrameLayer(id, name, transform, opacity, visible, locked, r.AnyLength("width"), r.AnyLength("height"),
                 r.Name("fit", Fits.Values), ReadPoint(r, r.Json["offset"], "offset"), r.Double("scale")),
-            "text" => new TextLayer(id, name, transform, opacity, visible, locked, ReadContent(r), ReadStyle(r.Object(r.Json["style"], "style")),
+            "text" => new TextLayer(id, name, transform, opacity, visible, locked, ReadParagraphs(r), ReadFit(r),
                 r.AnyLength("width"), r.AnyLength("height")),
             var other => throw r.Fail($"\"type\" is an unknown kind of layer \"{other}\"."),
         };
@@ -563,7 +671,34 @@ internal static class TemplateJson
         return new Stroke(ReadPaint(s, s.Json["paint"], "paint"), s.AnyLength("width"), s.Name("join", Joins.Values), s.Name("cap", Caps.Values), dashes);
     }
 
-    private static ValueList<TextPart> ReadContent(Reader r) => ReadContent(r, "content");
+    private static ValueList<TextParagraph> ReadParagraphs(Reader r)
+    {
+        ValueList<TextParagraph> paragraphs =
+        [
+            .. r.Array("paragraphs").Select((node, i) =>
+            {
+                var p = r.Object(node, $"paragraphs[{i}]");
+                return new TextParagraph(ReadContent(p, "content"), ReadStyle(p.Object(p.Json["style"], "style")))
+                {
+                    Linked = p.Has("paragraphStyle") ? p.ParagraphStyleId("paragraphStyle") : null,
+                };
+            }),
+        ];
+        return paragraphs.IsEmpty ? throw r.Fail("\"paragraphs\" is empty: a text frame has at least one.") : paragraphs;
+    }
+
+    private static TextFit ReadFit(Reader r)
+    {
+        if (!r.Has("fit"))
+        {
+            return TextFit.Default;
+        }
+
+        var f = r.Object(r.Json["fit"], "fit");
+        return new TextFit(
+            f.Has("verticalAlign") ? f.Name("verticalAlign", VerticalAlignments.Values) : VerticalAlignment.Top,
+            f.Has("shrinkTo") ? f.Double("shrinkTo") : null);
+    }
 
     internal static ValueList<TextPart> ReadContent(Reader r, string key) =>
     [
@@ -572,16 +707,25 @@ internal static class TemplateJson
             : new LiteralText(r.StringValue(node, $"{key}[{i}]"))),
     ];
 
-    private static TextStyle ReadStyle(Reader s) => new(
+    /// <summary>A paragraph's look, as <see cref="WriteStyle"/> writes it.</summary>
+    internal static TextStyle ReadStyle(Reader s) => new(
         s.String("font"),
         s.AnyLength("size"),
         ReadColour(s, s.Json["colour"], "colour"),
         s.Name("align", Alignments.Values),
-        s.Name("verticalAlign", VerticalAlignments.Values),
         s.Double("leading"),
-        s.Has("minimumSize") ? s.AnyLength("minimumSize") : null,
         s.Has("weight") ? s.Int("weight") : TextStyle.Regular,
-        s.Has("italic") && s.Bool("italic"));
+        s.Has("italic") && s.Bool("italic"))
+    {
+        SpaceBefore = s.Has("spaceBefore") ? s.AnyLength("spaceBefore") : Length.Zero,
+        SpaceAfter = s.Has("spaceAfter") ? s.AnyLength("spaceAfter") : Length.Zero,
+        Divider = s.Has("divider") ? ReadDivider(s.Object(s.Json["divider"], "divider")) : null,
+    };
+
+    private static ParagraphDivider ReadDivider(Reader d) => new(
+        ReadColour(d, d.Json["colour"], "colour"),
+        d.AnyLength("thickness"),
+        d.Has("inset") ? d.AnyLength("inset") : Length.Zero);
 
     private static Paint ReadPaint(Reader parent, JsonNode? node, string where)
     {

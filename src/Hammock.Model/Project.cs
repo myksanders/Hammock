@@ -20,6 +20,12 @@ public sealed record Project(
     /// <summary>The named colours the templates share, in the order the swatches panel shows them.</summary>
     public ImmutableList<Swatch> Swatches { get; init; } = [];
 
+    /// <summary>The named paragraph looks the templates share, in the order the styles panel shows them (ADR 0029).</summary>
+    public ImmutableList<ParagraphStyle> ParagraphStyles { get; init; } = [];
+
+    /// <summary>The symbols card text can show by name, written <c>{Name}</c> (decision M, ADR 0030).</summary>
+    public ImmutableList<Symbol> Symbols { get; init; } = [];
+
     /// <summary>Where the cards' own art is found: the art folder and the file name pattern (decision E).</summary>
     public ArtSource Art { get; init; } = ArtSource.None;
 
@@ -32,6 +38,27 @@ public sealed record Project(
     public Template? FindTemplate(TemplateId id) => Templates.GetValueOrDefault(id);
 
     public Swatch? FindSwatch(SwatchId id) => Swatches.Find(s => s.Id == id);
+
+    public ParagraphStyle? FindParagraphStyle(ParagraphStyleId id) => ParagraphStyles.Find(s => s.Id == id);
+
+    public Symbol? FindSymbol(SymbolId id) => Symbols.Find(s => s.Id == id);
+
+    /// <summary>The symbol called <paramref name="name"/>, whatever its capitals, as <c>{name}</c> in card data finds it.</summary>
+    public Symbol? FindSymbol(string name) => Symbols.Find(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// The template with each linked paragraph showing its paragraph style's look. A link to a style that no longer
+    /// exists keeps the paragraph's own look.
+    /// </summary>
+    public Template ResolveParagraphStyles(Template template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return ParagraphStyles.IsEmpty
+            ? template
+            : template.MapParagraphs(p => p.Linked is { } id && FindParagraphStyle(id) is { } style && !Equals(style.Style, p.Style)
+                ? p with { Style = style.Style }
+                : p);
+    }
 
     /// <summary>The colour itself: a swatch's colour for a <see cref="SwatchColour"/>, otherwise the colour unchanged.</summary>
     public Colour Resolve(Colour colour) => colour is SwatchColour s && FindSwatch(s.Swatch) is { } swatch ? swatch.Colour : colour;

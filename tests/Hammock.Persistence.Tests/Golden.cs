@@ -20,7 +20,11 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v7");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v9");
+
+    public static string FolderV8 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v8");
+
+    public static string FolderV7 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v7");
 
     public static string FolderV6 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v6");
 
@@ -49,11 +53,66 @@ internal static class Golden
 
     public static readonly LayerId Decorations = new(Id(49));
 
+    public static readonly LayerId RulesBox = new(Id(54));
+
+    public static readonly ParagraphStyleId Body = new(Id(60));
+    public static readonly ParagraphStyleId Flavour = new(Id(61));
+
+    public static readonly SymbolId Mana = new(Id(70));
+    public static readonly SymbolId Tap = new(Id(71));
+
     /// <summary>
-    /// The current golden project: format 6's, with a folder and a layer and a folder shown only on some cards
-    /// (format 7).
+    /// The current golden project: format 8's, with a picture symbol at its defaults and a drawn one, centred, larger and
+    /// tinted, with a shape and a picture inside (format 9).
     /// </summary>
     public static Project Project()
+    {
+        var v8 = ProjectV8();
+        var mm = (decimal v) => Length.Millimetre(v);
+        var arrow = new PathLayer(new LayerId(Id(72)), "Arrow", Transform.Identity, 1, true, false, new SolidPaint(new RgbColour(20, 20, 20)), null,
+            new PathGeometry([new PathFigure(LengthPoint.Mm(0, 0), [new LineSegment(LengthPoint.Mm(3, 1.5m)), new LineSegment(LengthPoint.Mm(0, 3))], Closed: true)]));
+        var shine = new ImageLayer(new LayerId(Id(73)), "Shine", Transform.At(mm(1), mm(1)), 0.5, true, false, "symbols/shine.png", mm(1), mm(1), ImageFit.Fit);
+        return v8 with
+        {
+            Symbols =
+            [
+                new Symbol(Mana, "Mana", new PictureArt("symbols/mana.png"), mm(4), mm(4)),
+                new Symbol(Tap, "Tap — turn", new DrawnArt([arrow, shine]), mm(3), mm(3)) { Placement = SymbolPlacement.Centred, Scale = 1.25, Tint = true },
+            ],
+        };
+    }
+
+    /// <summary>
+    /// The format 8 golden project: format 7's, with paragraph styles and a text frame of three paragraphs, two of them in
+    /// a style, with space between them, a line above one and shrinking down to 70% (format 8).
+    /// </summary>
+    public static Project ProjectV8()
+    {
+        var v7 = ProjectV7();
+        var unit = v7.Templates[new TemplateId(Id(30))];
+        var mm = (decimal v) => Length.Millimetre(v);
+        var body = new TextStyle("IBM Plex Mono", Length.Point(7.5m), new SwatchColour(Ink), TextAlignment.Justify, 1.25) { SpaceAfter = Length.Point(3) };
+        var flavour = new TextStyle("IBM Plex Mono", Length.Point(7), new CmykColour(0, 0, 0, 80), Italic: true)
+        {
+            SpaceBefore = Length.Point(4.5m),
+            Divider = new ParagraphDivider(new SwatchColour(Gold), Length.Point(0.5m), mm(2)),
+        };
+        var rules = new TextLayer(RulesBox, "Rules", Transform.At(mm(6), mm(60)), 1, true, false,
+        [
+            new TextParagraph([new FieldText(Keywords.Id)], body with { Weight = TextStyle.Bold, SpaceAfter = Length.Point(1) }),
+            new TextParagraph([new FieldText(Rules.Id)], body) { Linked = Body },
+            new TextParagraph([new LiteralText("“"), new FieldText(Name.Id), new LiteralText(" was here.”")], flavour) { Linked = Flavour },
+        ], new TextFit(VerticalAlignment.Bottom, 0.7), mm(57), mm(28));
+        unit = unit.AddLayer(rules);
+        return v7 with
+        {
+            Templates = v7.Templates.SetItem(unit.Id, unit),
+            ParagraphStyles = [new ParagraphStyle(Body, "Body", body), new ParagraphStyle(Flavour, "Flavour — italic", flavour)],
+        };
+    }
+
+    /// <summary>The format 7 golden project: format 6's, with a folder and a layer and a folder shown only on some cards.</summary>
+    public static Project ProjectV7()
     {
         var v6 = ProjectV6();
         var unit = v6.Templates[new TemplateId(Id(30))];
@@ -110,8 +169,8 @@ internal static class Golden
         var v3 = ProjectV3();
         var unit = v3.Templates[new TemplateId(Id(30))];
         unit = unit
-            .UpdateLayer(Title, l => ((TextLayer)l) with { Style = ((TextLayer)l).Style with { Weight = TextStyle.Bold } })
-            .UpdateLayer(Cost47, l => ((TextLayer)l) with { Style = ((TextLayer)l).Style with { Weight = 500, Italic = true } });
+            .UpdateLayer(Title, l => ((TextLayer)l).WithStyles(s => s with { Weight = TextStyle.Bold }))
+            .UpdateLayer(Cost47, l => ((TextLayer)l).WithStyles(s => s with { Weight = 500, Italic = true }));
         return v3 with { Templates = v3.Templates.SetItem(unit.Id, unit) };
     }
 
@@ -159,10 +218,11 @@ internal static class Golden
                     new PathFigure(LengthPoint.Mm(-1.000001m, 3), [new LineSegment(LengthPoint.Mm(2, 3))], Closed: false),
                 ], FillRule.EvenOdd)),
             new ArtFrameLayer(new LayerId(Id(45)), "Art", Transform.At(mm(5), mm(18)), 1, true, false, mm(53), mm(38), ImageFit.Manual, LengthPoint.Mm(-2, 1.5m), 1.25),
-            new TextLayer(Title, "Title", Transform.At(mm(6), mm(5)), 1, true, false, [new FieldText(Name.Id)],
-                new TextStyle("Chakra Petch", Length.Point(10.5m), RgbColour.Black), mm(40), mm(8)),
-            new TextLayer(new LayerId(Id(47)), "Cost", Transform.At(mm(50), mm(5)), 1, true, false, [new LiteralText("Cost: "), new FieldText(Cost.Id), new LiteralText(" ⚡")],
-                new TextStyle("IBM Plex Mono", Length.Point(9), new CmykColour(0, 100, 100, 0), TextAlignment.Centre, VerticalAlignment.Middle, 1.15, Length.Point(6)), mm(8), mm(8)),
+            new TextLayer(Title, "Title", Transform.At(mm(6), mm(5)), 1, true, false,
+                [new TextParagraph([new FieldText(Name.Id)], new TextStyle("Chakra Petch", Length.Point(10.5m), RgbColour.Black))], TextFit.Default, mm(40), mm(8)),
+            new TextLayer(new LayerId(Id(47)), "Cost", Transform.At(mm(50), mm(5)), 1, true, false,
+                [new TextParagraph([new LiteralText("Cost: "), new FieldText(Cost.Id), new LiteralText(" ⚡")], new TextStyle("IBM Plex Mono", Length.Point(9), new CmykColour(0, 100, 100, 0), TextAlignment.Centre, 1.15))],
+                new TextFit(VerticalAlignment.Middle, 6.0 / 9), mm(8), mm(8)),
             new RectangleLayer(Gem, "Rare gem", Transform.At(mm(30), mm(80)), 1, false, false, red, null, mm(3), mm(3)),
         ];
 

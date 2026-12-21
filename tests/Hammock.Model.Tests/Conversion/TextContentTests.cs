@@ -67,4 +67,29 @@ public sealed class TextContentTests
 
         Assert.Equal("{Title}!", TextContent.Format([new FieldText(Name.Id), new LiteralText("!")], renamed));
     }
+
+    private static bool IsSymbol(string name) => name is "Mana" or "Cost";
+
+    [Fact]
+    public void A_symbols_name_in_braces_is_fixed_words_that_show_the_symbol_and_reads_back_the_same()
+    {
+        var reading = TextContent.Parse("Pay {Mana}: {Name}", Schema, IsSymbol);
+
+        Assert.Equal([new LiteralText("Pay {Mana}: "), new FieldText(Name.Id)], reading.Parts);
+        Assert.Equal("Pay {Mana}: {Name}", TextContent.Format(reading.Parts, Schema, IsSymbol));
+    }
+
+    [Fact]
+    public void A_field_wins_over_a_symbol_of_the_same_name()
+    {
+        Assert.Equal([new FieldText(Cost.Id)], TextContent.Parse("{Cost}", Schema, IsSymbol).Parts);
+        Assert.Equal("{{Cost}}", TextContent.Format([new LiteralText("{Cost}")], Schema, IsSymbol));
+    }
+
+    [Fact]
+    public void Braces_around_a_name_no_symbol_has_stay_doubled()
+    {
+        Assert.Equal("{{Fly}} {Mana}", TextContent.Format([new LiteralText("{Fly} {Mana}")], Schema, IsSymbol));
+        Assert.Equal(TextContentProblem.UnknownField, TextContent.Parse("{Fly}", Schema, IsSymbol).Problem);
+    }
 }

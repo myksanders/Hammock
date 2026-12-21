@@ -86,7 +86,7 @@ public sealed class CardDataPanelTests : IDisposable
 
         var uses = design.CardData.UsesOn(frame, Field(vm, "Rules"), default);
         uses.Single(u => u.Label == Wording.Format(Strings.CardData_ShowWords, "Rules")).Command!.Execute(null);
-        Assert.Equal([new FieldText(Field(vm, "Rules"))], ((TextLayer)design.Session!.Template.FindLayer(frame)!).Content);
+        Assert.Equal([new FieldText(Field(vm, "Rules"))], ((TextLayer)design.Session!.Template.FindLayer(frame)!).Paragraphs[0].Content);
 
         var cost = design.CardData.UsesOn(frame, Field(vm, "Cost"), default);
         Assert.DoesNotContain(cost, u => u.Label == Wording.Format(Strings.CardData_TextColour, "Cost"));
@@ -120,7 +120,7 @@ public sealed class CardDataPanelTests : IDisposable
 
         var frame = Assert.IsType<TextLayer>(design.Session!.Template.Layers.Single());
         Assert.Equal("Name", frame.Name);
-        Assert.Equal([new FieldText(row.Id)], frame.Content);
+        Assert.Equal([new FieldText(row.Id)], frame.Paragraphs[0].Content);
         Assert.Equal([frame.Id], design.Session.Selection);
         await CloseAsync(window);
     }
@@ -162,7 +162,7 @@ public sealed class CardDataPanelTests : IDisposable
 
         Assert.Equal("Costs {Cost} mana", design.Text.Words);
         Assert.Equal([new LiteralText("Costs "), new FieldText(Field(vm, "Cost")), new LiteralText(" mana")],
-            ((TextLayer)design.Session!.Template.Layers.Single()).Content);
+            ((TextLayer)design.Session!.Template.Layers.Single()).Paragraphs[0].Content);
         await CloseAsync(window);
     }
 

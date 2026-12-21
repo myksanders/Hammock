@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
+using Hammock.Model.Units;
 
 namespace Hammock.Persistence;
 
@@ -188,5 +190,101 @@ internal sealed class AddShowConditions : Migration
         }
 
         return null;
+    }
+}
+
+/// <summary>
+/// Format 7 → 8: text frames hold paragraphs (ADR 0029). A frame's words and style become its one paragraph; the
+/// style's vertical alignment and smallest size move to the frame's fit, the smallest size as a fraction of the size.
+/// Paragraph styles arrive too: a project without "paragraphStyles" has none.
+/// </summary>
+internal sealed class AddParagraphs : Migration
+{
+    public override int FromVersion => 7;
+
+    public override void Apply(ProjectFiles files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        foreach (var (_, template) in files.Templates)
+        {
+            if (template["layers"] is JsonArray layers)
+            {
+                Upgrade(layers);
+            }
+        }
+    }
+
+    private static void Upgrade(JsonArray layers)
+    {
+        foreach (var layer in layers.OfType<JsonObject>())
+        {
+            if (layer["layers"] is JsonArray children)
+            {
+                Upgrade(children);
+            }
+
+            if ((string?)layer["type"] == "text" && layer["style"] is JsonObject style)
+            {
+                UpgradeText(layer, style);
+            }
+        }
+    }
+
+    private static void UpgradeText(JsonObject layer, JsonObject style)
+    {
+        var fit = new JsonObject();
+        if (style["verticalAlign"] is { } vertical && (string?)vertical != "top")
+        {
+            fit["verticalAlign"] = (string?)vertical;
+        }
+
+        if ((string?)style["minimumSize"] is { } minimum && (string?)style["size"] is { } size
+            && LengthText.TryParse(minimum, CultureInfo.InvariantCulture, LengthUnit.Point, out var min)
+            && LengthText.TryParse(size, CultureInfo.InvariantCulture, LengthUnit.Point, out var full)
+            && min < full && min > Length.Zero)
+        {
+            fit["shrinkTo"] = min.Points / full.Points;
+        }
+
+        style.Remove("verticalAlign");
+        style.Remove("minimumSize");
+
+        // Keys in the order format 8 writes them: "paragraphs" where "content" was, then "fit" where "style" was.
+        var ordered = layer.ToList();
+        layer.Clear();
+        foreach (var (key, value) in ordered)
+        {
+            switch (key)
+            {
+                case "content":
+                    var content = value;
+                    layer["paragraphs"] = new JsonArray(new JsonObject { ["content"] = content, ["style"] = style });
+                    break;
+                case "style":
+                    if (fit.Count > 0)
+                    {
+                        layer["fit"] = fit;
+                    }
+
+                    break;
+                default:
+                    layer[key] = value;
+                    break;
+            }
+        }
+    }
+}
+
+
+/// <summary>
+/// Format 8 → 9: symbols arrive (ADR 0030). A project without "symbols" has none, and card data is read the same
+/// way, so the files need nothing but their new format number.
+/// </summary>
+internal sealed class AddSymbols : Migration
+{
+    public override int FromVersion => 8;
+
+    public override void Apply(ProjectFiles files)
+    {
     }
 }

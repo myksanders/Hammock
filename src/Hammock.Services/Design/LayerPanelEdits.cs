@@ -152,7 +152,8 @@ public static class LayerPanelEdits
         return (grouped.UpdateLayer(id, l => ((GroupLayer)l) with { IsFolder = true }), id);
     }
 
-    private static Layer Renew(Layer layer, Dictionary<LayerId, LayerId> newIds)
+    /// <summary>A copy of <paramref name="layer"/> with new IDs throughout, each recorded in <paramref name="newIds"/>.</summary>
+    internal static Layer Renew(Layer layer, Dictionary<LayerId, LayerId> newIds)
     {
         var id = LayerId.New();
         newIds[layer.Id] = id;

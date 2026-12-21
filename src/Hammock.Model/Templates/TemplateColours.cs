@@ -37,9 +37,21 @@ public static class TemplateColours
         RectangleLayer r => Keep(r, r with { Fill = Map(r.Fill, map), Stroke = Map(r.Stroke, map) }),
         EllipseLayer e => Keep(e, e with { Fill = Map(e.Fill, map), Stroke = Map(e.Stroke, map) }),
         PathLayer p => Keep(p, p with { Fill = Map(p.Fill, map), Stroke = Map(p.Stroke, map) }),
-        TextLayer t => Keep(t, t with { Style = t.Style with { Colour = map(t.Style.Colour) } }),
+        TextLayer t => Keep(t, t with { Paragraphs = MapList(t.Paragraphs, p => Keep(p, p with { Style = Map(p.Style, map) })) }),
         _ => layer,
     };
+
+    /// <summary>A paragraph look with its text and divider colours mapped.</summary>
+    public static TextStyle Map(TextStyle style, Func<Colour, Colour> map)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        ArgumentNullException.ThrowIfNull(map);
+        var colour = map(style.Colour);
+        var divider = style.Divider is { } d ? Keep(d, d with { Colour = map(d.Colour) }) : null;
+        return Equals(colour, style.Colour) && ReferenceEquals(divider, style.Divider)
+            ? style
+            : style with { Colour = colour, Divider = divider };
+    }
 
     public static Paint? Map(Paint? paint, Func<Colour, Colour> map) => paint switch
     {

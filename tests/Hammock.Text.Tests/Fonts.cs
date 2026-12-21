@@ -16,8 +16,16 @@ internal static class Fonts
 
     public static Length Pt(double points) => Length.From(points, LengthUnit.Point);
 
-    public static TextOp Frame(string text, TextStyle style, double width, double height) =>
-        new(Transform.Identity, 1, text, style, Pt(width), Pt(height));
+    public static TextOp Frame(string text, TextStyle style, double width, double height, TextFit? fit = null) =>
+        TextOp.Of(Transform.Identity, RichText.Of(text), style, Pt(width), Pt(height), fit);
+
+    /// <summary>A frame whose words are read as card data, Markdown and all.</summary>
+    public static TextOp Markdown(string text, TextStyle style, double width, double height, TextFit? fit = null) =>
+        TextOp.Of(Transform.Identity, new RichText([.. CardMarkdown.Read(text)]), style, Pt(width), Pt(height), fit);
+
+    /// <summary>A frame of several paragraphs, each plain words in its own look.</summary>
+    public static TextOp Paragraphs(double width, double height, TextFit? fit, params (string Text, TextStyle Style)[] paragraphs) =>
+        new(Transform.Identity, 1, [.. paragraphs.Select(p => new ParagraphOp(RichText.Of(p.Text), p.Style))], fit ?? TextFit.Default, Pt(width), Pt(height));
 
     public static TextStyle Style(string family = PlexMono, double size = 12) => new(family, Pt(size), RgbColour.Black);
 

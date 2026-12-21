@@ -176,6 +176,11 @@ internal sealed partial class ExportViewModel : ObservableObject, IDisposable
             lines.Add(Wording.Format(Strings.Export_FontsMissing, Wording.List(result.FontsMissing.Select(_project.CardLabel))));
         }
 
+        if (result.UnknownSymbols.Count > 0)
+        {
+            lines.Add(Wording.Format(Strings.Export_UnknownSymbols, Wording.List(result.UnknownSymbols.Select(_project.CardLabel))));
+        }
+
         return string.Join("\n", lines);
     }
 }

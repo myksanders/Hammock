@@ -300,12 +300,70 @@ public static class TemplateEdits
         static IEnumerable<Layer> All(GroupLayer g) => g.Layers.SelectMany(l => l is GroupLayer inner ? All(inner) : [l]);
     }
 
-    /// <summary>Changes the style of each text frame among <paramref name="ids"/> (and inside selected groups).</summary>
-    public static Template SetTextStyle(Template template, IEnumerable<LayerId> ids, Func<TextStyle, TextStyle> change)
+    /// <summary>
+    /// Changes the look of paragraph <paramref name="paragraph"/> (every paragraph when null) of each text frame among
+    /// <paramref name="ids"/> (and inside selected groups). A paragraph whose look changes is no longer linked to its
+    /// paragraph style, as in InDesign once a paragraph is styled by hand; it keeps the look it was given.
+    /// </summary>
+    public static Template SetTextStyle(Template template, IEnumerable<LayerId> ids, Func<TextStyle, TextStyle> change, int? paragraph = null)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return TextFrames(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l is TextLayer text ? text with { Style = change(text.Style) } : l));
+        return UpdateParagraphs(template, ids, paragraph, p =>
+        {
+            var style = change(p.Style);
+            return Equals(style, p.Style) ? p : p with { Style = style, Linked = null };
+        });
     }
+
+    /// <summary>Changes paragraph <paramref name="paragraph"/> (every paragraph when null) of each text frame among <paramref name="ids"/>.</summary>
+    public static Template UpdateParagraphs(Template template, IEnumerable<LayerId> ids, int? paragraph, Func<TextParagraph, TextParagraph> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return TextFrames(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l is TextLayer text
+            ? text with { Paragraphs = [.. text.Paragraphs.Select((p, i) => paragraph is null || paragraph == i ? change(p) : p)] }
+            : l));
+    }
+
+    /// <summary>Changes how each text frame among <paramref name="ids"/> fits its paragraphs.</summary>
+    public static Template SetTextFit(Template template, IEnumerable<LayerId> ids, Func<TextFit, TextFit> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return TextFrames(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l is TextLayer text ? text with { Fit = change(text.Fit) } : l));
+    }
+
+    /// <summary>
+    /// Adds a paragraph after paragraph <paramref name="after"/> of the text frame <paramref name="frame"/>, in the same look
+    /// (and paragraph style) as that one, holding <paramref name="content"/>.
+    /// </summary>
+    public static Template AddParagraph(Template template, LayerId frame, int after, ValueList<TextPart> content) =>
+        UpdateFrame(template, frame, text =>
+        {
+            var index = Math.Clamp(after, 0, text.Paragraphs.Count - 1);
+            var model = text.Paragraphs[index];
+            return text with { Paragraphs = text.Paragraphs.Insert(index + 1, model with { Content = content }) };
+        });
+
+    /// <summary>Removes paragraph <paramref name="index"/> of a text frame; its last paragraph stays.</summary>
+    public static Template RemoveParagraph(Template template, LayerId frame, int index) =>
+        UpdateFrame(template, frame, text => text.Paragraphs.Count <= 1 || index < 0 || index >= text.Paragraphs.Count
+            ? text
+            : text with { Paragraphs = text.Paragraphs.RemoveAt(index) });
+
+    /// <summary>Moves paragraph <paramref name="from"/> of a text frame to place <paramref name="to"/>.</summary>
+    public static Template MoveParagraph(Template template, LayerId frame, int from, int to) =>
+        UpdateFrame(template, frame, text =>
+        {
+            if (from < 0 || from >= text.Paragraphs.Count || to < 0 || to >= text.Paragraphs.Count || from == to)
+            {
+                return text;
+            }
+
+            var moved = text.Paragraphs[from];
+            return text with { Paragraphs = text.Paragraphs.RemoveAt(from).Insert(to, moved) };
+        });
+
+    private static Template UpdateFrame(Template template, LayerId frame, Func<TextLayer, TextLayer> change) =>
+        template.UpdateLayer(frame, l => l is TextLayer text ? change(text) : l);
 
     /// <summary>Gives the shapes among <paramref name="ids"/> (and inside selected groups) another fill; null for none.</summary>
     public static Template SetFill(Template template, IEnumerable<LayerId> ids, Paint? fill) => SetFill(template, ids, (_, _) => fill);

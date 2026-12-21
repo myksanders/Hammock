@@ -91,7 +91,7 @@ public sealed class FieldUsesTests
     [Fact]
     public void Text_loses_only_the_deleted_fields_words()
     {
-        Change(x => x.UpdateLayer(_t.Title.Id, l => ((TextLayer)l) with { Content = [new LiteralText("Cost "), new FieldText(_s.Cost.Id), new FieldText(_s.Name.Id)] }));
+        Change(x => x.UpdateLayer(_t.Title.Id, l => ((TextLayer)l) with { Paragraphs = [((TextLayer)l).Paragraphs[0] with { Content = [new LiteralText("Cost "), new FieldText(_s.Cost.Id), new FieldText(_s.Name.Id)] }] }));
 
         Assert.True(_s.Document.Edit("Delete", t =>
         {
@@ -99,7 +99,7 @@ public sealed class FieldUsesTests
             t.FitTemplatesToSchema();
         }));
 
-        Assert.Equal([new LiteralText("Cost "), new FieldText(_s.Cost.Id)], ((TextLayer)Template.FindLayer(_t.Title.Id)!).Content);
+        Assert.Equal([new LiteralText("Cost "), new FieldText(_s.Cost.Id)], ((TextLayer)Template.FindLayer(_t.Title.Id)!).Paragraphs[0].Content);
     }
 
     [Fact]

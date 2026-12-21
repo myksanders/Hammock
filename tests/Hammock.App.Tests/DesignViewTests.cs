@@ -557,13 +557,13 @@ public sealed class DesignViewTests : IDisposable
 
         var frame = Assert.IsType<TextLayer>(design.Session!.Template.Layers.Single());
         var schema = vm.Project!.Document.Current.Schema;
-        Assert.Equal([new FieldText(schema.FindByName("Name")!.Id), new LiteralText(" costs "), new FieldText(schema.FindByName("Cost")!.Id)], frame.Content);
+        Assert.Equal([new FieldText(schema.FindByName("Name")!.Id), new LiteralText(" costs "), new FieldText(schema.FindByName("Cost")!.Id)], frame.Paragraphs[0].Content);
         Assert.Equal("{Name} costs {Cost}", text.Words);
         Assert.Contains("Card", design.Drawing!.Texts().Single().Text.Text, StringComparison.Ordinal);
 
         text.Words = "Power {Power}";
         text.CommitWords();
-        Assert.Equal(Wording.Format(Strings.Text_UnknownField, "Power"), text.WordsProblem);
+        Assert.Equal(Wording.Format(Strings.Text_UnknownFieldOrSymbol, "Power"), text.WordsProblem);
         Assert.Equal(frame, design.Session.Template.Layers.Single());
         await CloseAsync(window);
     }
@@ -575,7 +575,8 @@ public sealed class DesignViewTests : IDisposable
         var design = await WithTemplateAsync(vm, dialogs);
         DrawText(design, 10, 10, 150, 40);
         var text = design.Text;
-        TextStyle Style() => ((TextLayer)design.Session!.Template.Layers.Single()).Style;
+        TextLayer Frame() => (TextLayer)design.Session!.Template.Layers.Single();
+        TextStyle Style() => Frame().Paragraphs[0].Style;
 
         text.Size = "14";
         text.CommitSize();
@@ -589,14 +590,32 @@ public sealed class DesignViewTests : IDisposable
         Assert.Equal(1.5, Style().Leading, 6);
         Assert.Equal(TextAlignment.Right, Style().Alignment);
         Assert.True(text.IsRight);
-        Assert.Equal(VerticalAlignment.Bottom, Style().VerticalAlignment);
-        Assert.Equal(Hammock.Model.Units.Length.Point(6), Style().MinimumSize);
+        Assert.Equal(VerticalAlignment.Bottom, Frame().Fit.VerticalAlignment);
+        Assert.Equal(0.6, Frame().Fit.ShrinkTo);
         Assert.Equal("14 pt", text.Size);
         Assert.Equal("150%", text.Leading);
+        Assert.Equal("60%", text.ShrinkTo);
 
-        text.Size = "4";
-        text.CommitSize();
-        Assert.Equal(Hammock.Model.Units.Length.Point(4), Style().MinimumSize);
+        text.ShrinkTo = "45%";
+        text.CommitShrinkTo();
+        Assert.Equal(0.45, Frame().Fit.ShrinkTo!.Value, 6);
+        text.ShrinkTo = "120%";
+        text.CommitShrinkTo();
+        Assert.Equal("45%", text.ShrinkTo);
+
+        text.SpaceAfter = "3";
+        text.CommitSpaceAfter();
+        text.Divider = true;
+        Assert.Equal(Hammock.Model.Units.Length.Point(3), Style().SpaceAfter);
+        Assert.Equal(Hammock.Model.Units.Length.Point(0.5m), Style().Divider!.Thickness);
+        text.DividerThickness = "1";
+        text.DividerColour = "0 0 0 50";
+        text.CommitDivider();
+        Assert.Equal(new ParagraphDivider(new CmykColour(0, 0, 0, 50), Hammock.Model.Units.Length.Point(1)), Style().Divider);
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
 
         text.Leading = "lots";
         text.CommitLeading();
@@ -604,6 +623,71 @@ public sealed class DesignViewTests : IDisposable
 
         vm.UndoCommand.Execute(null);
         Assert.Equal("14 pt", text.Size);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_text_panel_adds_chooses_and_styles_paragraphs_one_by_one()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawText(design, 10, 10, 150, 60);
+        var text = design.Text;
+        TextLayer Frame() => (TextLayer)design.Session!.Template.Layers.Single();
+        Assert.True(text.IsSingle);
+        Assert.False(text.HasParagraphs);
+
+        text.AddParagraphCommand.Execute(null);
+        Assert.Equal(2, Frame().Paragraphs.Count);
+        Assert.Equal(1, text.SelectedParagraph);
+        Assert.True(text.HasParagraphs);
+        text.Words = "{Cost}";
+        text.CommitWords();
+        text.Size = "6";
+        text.CommitSize();
+
+        Assert.Equal([new LiteralText(Strings.Layer_Text)], Frame().Paragraphs[0].Content);
+        Assert.Equal(Hammock.Model.Units.Length.Point(6), Frame().Paragraphs[1].Style.Size);
+        Assert.NotEqual(Hammock.Model.Units.Length.Point(6), Frame().Paragraphs[0].Style.Size);
+        Assert.Equal(Wording.Format(Strings.Text_ParagraphItem, 2, "{Cost}"), text.Paragraphs[1].Label);
+
+        text.SelectedParagraph = 0;
+        Assert.Equal(Strings.Layer_Text, text.Words);
+        text.MoveParagraphDownCommand.Execute(null);
+        Assert.Equal(1, text.SelectedParagraph);
+        Assert.Equal(Strings.Layer_Text, text.Words);
+
+        // A style made from the chosen paragraph: changing the look then changes the style and every paragraph in it.
+        dialogs.Prompts.Enqueue("Rules");
+        await text.NewParagraphStyleCommand.ExecuteAsync(null);
+        var style = Assert.Single(vm.Project!.Document.Current.ParagraphStyles);
+        Assert.True(text.IsStyled);
+        Assert.Equal("Rules", text.ParagraphStyle!.Label);
+        text.SelectedParagraph = 0;
+        text.ParagraphStyle = text.ParagraphStyles.Single(s => s.Id == style.Id);
+        Assert.Equal(style.Id, Frame().Paragraphs[0].Linked);
+
+        text.Leading = "200%";
+        text.CommitLeading();
+        Assert.All(Frame().Paragraphs, p => Assert.Equal(2, p.Style.Leading, 6));
+        Assert.Equal(2, vm.Project.Document.Current.ParagraphStyles.Single().Style.Leading, 6);
+
+        // None: the paragraph keeps the look, and is styled on its own from then on.
+        text.ParagraphStyle = text.ParagraphStyles[0];
+        text.Leading = "100%";
+        text.CommitLeading();
+        Assert.Null(Frame().Paragraphs[0].Linked);
+        Assert.Equal(1, Frame().Paragraphs[0].Style.Leading, 6);
+        Assert.Equal(2, Frame().Paragraphs[1].Style.Leading, 6);
+
+        text.SelectedParagraph = 1;
+        text.DeleteParagraphStyleCommand.Execute(null);
+        Assert.Empty(vm.Project.Document.Current.ParagraphStyles);
+        Assert.Equal(2, Frame().Paragraphs[1].Style.Leading, 6);
+
+        text.RemoveParagraphCommand.Execute(null);
+        Assert.Single(Frame().Paragraphs);
+        Assert.False(text.HasParagraphs);
         await CloseAsync(window);
     }
 
@@ -619,7 +703,7 @@ public sealed class DesignViewTests : IDisposable
         text.Colour = "0 100 100 0";
         text.CommitColour();
 
-        var style = ((TextLayer)design.Session!.Template.Layers.Single()).Style;
+        var style = ((TextLayer)design.Session!.Template.Layers.Single()).Paragraphs[0].Style;
         Assert.Equal((TextStyle.Bold, true), (style.Weight, style.Italic));
         Assert.Equal(new CmykColour(0, 100, 100, 0), style.Colour);
         Assert.Equal("Bold Italic", text.Face!.Label);
@@ -669,13 +753,13 @@ public sealed class DesignViewTests : IDisposable
         dialogs.Prompts.Enqueue("Ink");
         await design.Swatches.NewSwatchCommand.ExecuteAsync(null);
         var swatch = design.Swatches.Swatches.Single();
-        Assert.Equal(new SwatchColour(swatch.Id), ((TextLayer)design.Session!.Template.Layers.Single()).Style.Colour);
+        Assert.Equal(new SwatchColour(swatch.Id), ((TextLayer)design.Session!.Template.Layers.Single()).Paragraphs[0].Style.Colour);
         design.Text.Colour = "0 100 100 0";
         design.Text.CommitColour();
 
         design.Swatches.ApplyCommand.Execute(swatch);
 
-        Assert.Equal(new SwatchColour(swatch.Id), ((TextLayer)design.Session!.Template.Layers.Single()).Style.Colour);
+        Assert.Equal(new SwatchColour(swatch.Id), ((TextLayer)design.Session!.Template.Layers.Single()).Paragraphs[0].Style.Colour);
         await CloseAsync(window);
     }
 
@@ -722,6 +806,60 @@ public sealed class DesignViewTests : IDisposable
         session.DragTo(new PointD(x2, y2), default, 1);
         session.Release();
         Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public async Task The_symbols_panel_adds_a_picture_makes_one_of_shapes_and_sets_how_it_sits_in_text()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var symbols = design.Symbols;
+        Assert.True(symbols.IsEmpty);
+
+        // A picture file: copied into the project, named after the file, with a preview once it is read.
+        dialogs.GraphicFiles.Enqueue([WritePng("mana.png", 60, 60)]);
+        await symbols.AddFromFilesCommand.ExecuteAsync(null);
+        var mana = Assert.Single(vm.Project!.Document.Current.Symbols);
+        Assert.Equal(("mana", new PictureArt("mana.png")), (mana.Name, mana.Art));
+        Assert.Equal(mana.Id, symbols.Selected?.Id);
+        Assert.Equal("{mana}", symbols.Selected!.Code);
+        await Until(() => symbols.Symbols.Single().Preview is not null);
+
+        // Its placement, size and colour.
+        symbols.PlacementIndex = 1;
+        symbols.Size = "80%";
+        symbols.CommitSize();
+        symbols.Tint = true;
+        mana = vm.Project.Document.Current.FindSymbol(mana.Id)!;
+        Assert.Equal((SymbolPlacement.Centred, 0.8, true), (mana.Placement, mana.Scale, mana.Tint));
+        symbols.Size = "nothing";
+        symbols.CommitSize();
+        Assert.Equal("80%", symbols.Size);
+
+        // The selected shapes, as a drawing; the template keeps them.
+        DrawRectangle(design, 10, 10, 40, 30);
+        dialogs.Prompts.Enqueue("Box");
+        await symbols.FromSelectionCommand.ExecuteAsync(null);
+        var box = vm.Project.Document.Current.FindSymbol("Box")!;
+        Assert.IsType<DrawnArt>(box.Art);
+        Assert.Equal(30, box.Width.Points, 3);
+        Assert.Single(design.Session!.Template.Layers);
+        Assert.Equal(2, symbols.Symbols.Count);
+
+        // A text frame shows it where its words say {Box}.
+        DrawText(design, 10, 50, 150, 100);
+        design.Text.Words = "Pay {Box} now";
+        design.Text.CommitWords();
+        Assert.Null(design.Text.WordsProblem);
+        Assert.Equal("Pay {Box} now", design.Text.Words);
+        await Until(() => design.Sources.Frames.Any(f => f.Set.Symbols.Count == 1));
+
+        dialogs.Prompts.Enqueue("Crate");
+        await symbols.Symbols.Single(r => r.Name == "Box").RenameCommand.ExecuteAsync(null);
+        symbols.Symbols.Single(r => r.Name == "Crate").DeleteCommand.Execute(null);
+        Assert.Single(vm.Project.Document.Current.Symbols);
+        await Until(() => design.Sources.Frames.Any(f => f.Set.HasUnknownSymbols));
+        await CloseAsync(window);
     }
 
     [AvaloniaFact]

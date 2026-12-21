@@ -11,7 +11,7 @@ public sealed class DisplayListTests
     private static Transform At(decimal x, decimal y, double rotation = 0) => new(Length.Point(x), Length.Point(y), rotation);
 
     private static TextOp Text(string words, Transform at, double opacity = 1) =>
-        new(at, opacity, words, Style, Length.Point(50), Length.Point(20));
+        TextOp.Of(at, RichText.Of(words), Style, Length.Point(50), Length.Point(20)) with { Opacity = opacity };
 
     private static DisplayList Card(params DrawOp[] ops) =>
         new(new PhysicalSize(Length.Point(180), Length.Point(252)), Length.Zero, [.. ops]);

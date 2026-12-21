@@ -1,4 +1,5 @@
 using Avalonia.Headless.XUnit;
+using Hammock.Evaluation;
 using Hammock.Model.Templates;
 using static Hammock.Text.Tests.Fonts;
 
@@ -121,8 +122,8 @@ public sealed class TextEngineTests
         var left = Bounds(engine.Layout(Frame("Hi", Style(), 200, 100)).Glyphs);
         var centred = Bounds(engine.Layout(Frame("Hi", Style() with { Alignment = TextAlignment.Centre }, 200, 100)).Glyphs);
         var right = Bounds(engine.Layout(Frame("Hi", Style() with { Alignment = TextAlignment.Right }, 200, 100)).Glyphs);
-        var bottom = Bounds(engine.Layout(Frame("Hi", Style() with { VerticalAlignment = VerticalAlignment.Bottom }, 200, 100)).Glyphs);
-        var middle = Bounds(engine.Layout(Frame("Hi", Style() with { VerticalAlignment = VerticalAlignment.Middle }, 200, 100)).Glyphs);
+        var bottom = Bounds(engine.Layout(Frame("Hi", Style(), 200, 100, new TextFit(VerticalAlignment.Bottom))).Glyphs);
+        var middle = Bounds(engine.Layout(Frame("Hi", Style(), 200, 100, new TextFit(VerticalAlignment.Middle))).Glyphs);
 
         Assert.InRange((centred.Left + centred.Right) / 2, 98, 102);
         Assert.InRange(right.Right, 190, 200.01);
@@ -150,17 +151,17 @@ public sealed class TextEngineTests
     {
         using var fonts = Library();
         var engine = new TextEngine(fonts);
-        var style = Style(size: 12) with { MinimumSize = Pt(6) };
+        var fit = new TextFit(ShrinkTo: 0.5);
 
-        var shrunk = engine.Layout(Frame("A rather long card name", style, 100, 16));
+        var shrunk = engine.Layout(Frame("A rather long card name", Style(size: 12), 100, 16, fit));
 
         Assert.False(shrunk.Overset);
-        Assert.InRange(shrunk.FittedSize.Points, 6, 11.95);
+        Assert.InRange(shrunk.FittedScale, 0.5, 0.996);
         Assert.True(Bounds(shrunk.Glyphs).Right <= 100.01);
 
-        var tooMuch = engine.Layout(Frame(string.Join(' ', Enumerable.Repeat("words", 60)), style, 100, 16));
+        var tooMuch = engine.Layout(Frame(string.Join(' ', Enumerable.Repeat("words", 60)), Style(size: 12), 100, 16, fit));
         Assert.True(tooMuch.Overset);
-        Assert.Equal(6, tooMuch.FittedSize.Points, 3);
+        Assert.Equal(0.5, tooMuch.FittedScale, 3);
     }
 
     [AvaloniaFact]
@@ -172,7 +173,7 @@ public sealed class TextEngineTests
         var laid = engine.Layout(Frame("one two three four five six seven eight nine ten", Style(), 60, 30));
 
         Assert.True(laid.Overset);
-        Assert.Equal(12, laid.FittedSize.Points, 3);
+        Assert.Equal(1, laid.FittedScale, 3);
         Assert.True(Bounds(laid.Glyphs).Bottom <= 30.01);
     }
 
@@ -198,5 +199,251 @@ public sealed class TextEngineTests
 
         Assert.Empty(laid.Glyphs.Figures);
         Assert.False(laid.Overset);
+    }
+
+    [AvaloniaFact]
+    public void Strong_and_italic_runs_are_set_in_the_bold_and_italic_faces()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        Assert.Equal(engine.Layout(Frame("Mmmm", Style() with { Weight = TextStyle.Bold }, 300, 40)).Glyphs, engine.Layout(Markdown("**Mmmm**", Style(), 300, 40)).Glyphs);
+        Assert.Equal(engine.Layout(Frame("Mmmm", Style() with { Italic = true }, 300, 40)).Glyphs, engine.Layout(Markdown("*Mmmm*", Style(), 300, 40)).Glyphs);
+    }
+
+    [AvaloniaFact]
+    public void Emphasis_in_an_italic_frame_stands_upright()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var upright = engine.Layout(Frame("Mmmm", Style(), 300, 40)).Glyphs;
+        var emphasised = engine.Layout(Markdown("*Mmmm*", Style() with { Italic = true }, 300, 40)).Glyphs;
+
+        Assert.Equal(upright, emphasised);
+    }
+
+    [AvaloniaFact]
+    public void Runs_of_different_faces_share_their_lines()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        // Plex Mono's faces all have the same advance, so mixed faces end where plain text does, on one line (the
+        // italic m's ink reaches a little further than the upright one's).
+        var plain = Bounds(engine.Layout(Frame("Mm Mm Mm", Style(), 300, 40)).Glyphs);
+        var mixed = engine.Layout(Markdown("Mm **Mm** *Mm*", Style(), 300, 40));
+
+        Assert.InRange(Bounds(mixed.Glyphs).Right, plain.Right - 0.5, plain.Right + 0.5);
+        Assert.InRange(Bounds(mixed.Glyphs).Bottom, plain.Bottom - 0.5, plain.Bottom + 0.5);
+        Assert.False(mixed.FontMissing);
+    }
+
+    [AvaloniaFact]
+    public void Struck_words_get_a_line_through_their_middle()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var plain = engine.Layout(Frame("Mmmm", Style(), 300, 40)).Glyphs;
+        var struck = engine.Layout(Markdown("~~Mmmm~~", Style(), 300, 40)).Glyphs;
+
+        Assert.Equal(plain.Figures.Count + 1, struck.Figures.Count);
+        var line = Bounds(new PathGeometry([struck.Figures[^1]]));
+        var letters = Bounds(plain);
+        // The line runs the words' whole width, side bearings included.
+        Assert.InRange(line.Left, 0, letters.Left);
+        Assert.InRange(line.Right, letters.Right - 1, letters.Right + 2);
+        Assert.InRange((line.Top + line.Bottom) / 2, letters.Top, letters.Bottom);
+        Assert.InRange(line.Bottom - line.Top, 0.3, 2);
+    }
+
+    [AvaloniaFact]
+    public void Emphasised_text_shrinks_to_fit_with_the_rest()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var words = "**Gain +5 ATK** and *1 Movement*, or gain +5 Movement and +1 ATK.";
+
+        var laid = engine.Layout(Markdown(words, Style(), 120, 30, new TextFit(ShrinkTo: 0.3)));
+
+        Assert.False(laid.Overset);
+        Assert.True(laid.FittedScale < 1, $"{laid.FittedScale} should be less than 1");
+    }
+
+    [AvaloniaFact]
+    public void The_same_words_with_other_emphasis_are_laid_out_again()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        Assert.NotEqual(engine.Layout(Frame("Mmmm", Style(), 300, 40)).Glyphs, engine.Layout(Markdown("**Mmmm**", Style(), 300, 40)).Glyphs);
+    }
+
+    private static double Height(PathGeometry glyphs) => Bounds(glyphs).Bottom - Bounds(glyphs).Top;
+
+    [AvaloniaFact]
+    public void Paragraphs_stack_down_the_frame_each_in_its_own_look_and_colour()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var red = new RgbColour(255, 0, 0);
+
+        var laid = engine.Layout(Paragraphs(200, 100, null, ("Big", Style(size: 20)), ("small", Style(size: 8) with { Colour = red })));
+
+        Assert.Equal(2, laid.Pieces.Count);
+        Assert.Equal(RgbColour.Black, laid.Pieces[0].Colour);
+        Assert.Equal(red, laid.Pieces[1].Colour);
+        var (big, small) = (Bounds(laid.Pieces[0].Outline), Bounds(laid.Pieces[1].Outline));
+        Assert.True(small.Top >= big.Bottom - 0.01, $"{small.Top} should be below {big.Bottom}");
+        Assert.True(Height(laid.Pieces[0].Outline) > 2 * Height(laid.Pieces[1].Outline));
+    }
+
+    [AvaloniaFact]
+    public void Space_between_paragraphs_is_the_larger_of_the_space_after_one_and_before_the_next()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        double SecondTop(TextStyle first, TextStyle second) =>
+            Bounds(engine.Layout(Paragraphs(200, 200, null, ("One", first), ("Two", second))).Pieces[1].Outline).Top;
+
+        var none = SecondTop(Style(), Style());
+        var after = SecondTop(Style() with { SpaceAfter = Pt(10) }, Style());
+        var both = SecondTop(Style() with { SpaceAfter = Pt(10) }, Style() with { SpaceBefore = Pt(4) });
+        var before = SecondTop(Style() with { SpaceAfter = Pt(4) }, Style() with { SpaceBefore = Pt(10) });
+
+        Assert.Equal(none + 10, after, 2);
+        Assert.Equal(after, both, 2);
+        Assert.Equal(after, before, 2);
+    }
+
+    [AvaloniaFact]
+    public void Space_before_the_first_paragraph_and_after_the_last_is_not_added()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var plain = Bounds(engine.Layout(Frame("One", Style(), 200, 100)).Glyphs);
+        var spaced = Bounds(engine.Layout(Frame("One", Style() with { SpaceBefore = Pt(20), SpaceAfter = Pt(20) }, 200, 100, new TextFit(VerticalAlignment.Bottom))).Glyphs);
+        var bottom = Bounds(engine.Layout(Frame("One", Style(), 200, 100, new TextFit(VerticalAlignment.Bottom))).Glyphs);
+
+        Assert.True(plain.Top < 15);
+        Assert.Equal(bottom.Bottom, spaced.Bottom, 2);
+    }
+
+    [AvaloniaFact]
+    public void A_line_above_a_paragraph_sits_in_the_middle_of_the_space_before_it_but_never_above_the_first()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var rule = new RgbColour(0, 0, 255);
+        var divided = Style() with { SpaceBefore = Pt(10), Divider = new ParagraphDivider(rule, Pt(1), Pt(5)) };
+
+        var laid = engine.Layout(Paragraphs(200, 200, null, ("One", divided), ("Two", divided)));
+
+        var line = Assert.Single(laid.Pieces, p => p.Colour == rule);
+        var (left, top, right, bottom) = Bounds(line.Outline);
+        var words = laid.Pieces.Where(p => p.Colour != rule).ToList();
+        Assert.Equal(2, words.Count);
+        var (one, two) = (Bounds(words[0].Outline), Bounds(words[1].Outline));
+        Assert.Equal(5, left, 2);
+        Assert.Equal(195, right, 2);
+        Assert.Equal(1, bottom - top, 2);
+        Assert.True(top > one.Bottom && bottom < two.Top, $"line {top}–{bottom}, first paragraph ends {one.Bottom}, second starts {two.Top}");
+    }
+
+    [AvaloniaFact]
+    public void Paragraphs_shrink_together_keeping_their_proportions()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var words = string.Join(' ', Enumerable.Repeat("words", 12));
+
+        var full = engine.Layout(Paragraphs(400, 400, null, ("Title", Style(size: 20)), (words, Style(size: 10))));
+        var shrunk = engine.Layout(Paragraphs(100, 60, new TextFit(ShrinkTo: 0.2), ("Title", Style(size: 20)), (words, Style(size: 10))));
+
+        Assert.False(shrunk.Overset);
+        Assert.InRange(shrunk.FittedScale, 0.2, 0.99);
+        var ratio = Height(shrunk.Pieces[0].Outline) / Height(full.Pieces[0].Outline);
+        Assert.Equal(shrunk.FittedScale, ratio, 1);
+        Assert.True(Bounds(shrunk.Glyphs).Bottom <= 60.01);
+    }
+
+    [AvaloniaFact]
+    public void A_frame_with_no_paragraphs_to_show_draws_nothing()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var laid = engine.Layout(Paragraphs(100, 50, null));
+
+        Assert.Empty(laid.Glyphs.Figures);
+        Assert.False(laid.Overset);
+    }
+
+    private static InlineSymbol Square(SymbolPlacement placement = SymbolPlacement.Baseline, double scale = 1) =>
+        new("Sq", null, [], Pt(10), Pt(10), placement, scale, false);
+
+    private static TextOp WithSymbols(string text, TextStyle style, double width, double height, InlineSymbol symbol, TextFit? fit = null) =>
+        TextOp.Of(Transform.Identity, new RichText([.. CardMarkdown.Read(text, name => name == symbol.Name ? symbol : null)]), style, Pt(width), Pt(height), fit);
+
+    [AvaloniaFact]
+    public void A_symbol_is_as_tall_as_the_type_times_its_scale_and_takes_its_room_in_the_line()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var without = Bounds(engine.Layout(Frame("MM", Style(), 300, 40)).Glyphs);
+        var laid = engine.Layout(WithSymbols("M{Sq}M", Style(), 300, 40, Square(scale: 1.5)));
+
+        var placed = Assert.Single(laid.Symbols);
+        Assert.Equal(18, placed.Height.Points, 3);
+        Assert.Equal(18, placed.Width.Points, 3);
+        Assert.Equal(without.Right + 18, Bounds(laid.Glyphs).Right, 1);
+        Assert.Equal(RgbColour.Black, placed.Ink);
+        Assert.False(laid.HasUnknownSymbols);
+    }
+
+    [AvaloniaFact]
+    public void A_symbol_stands_on_the_baseline_or_centres_on_the_lowercase_letters()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var standing = engine.Layout(WithSymbols("M{Sq}", Style(), 300, 40, Square()));
+        var baseline = Bounds(standing.Glyphs).Bottom; // M has no descender
+        var onBaseline = Assert.Single(standing.Symbols);
+        Assert.Equal(baseline, (onBaseline.Y + onBaseline.Height).Points, 0);
+
+        var centred = engine.Layout(WithSymbols("x{Sq}", Style(), 300, 40, Square(SymbolPlacement.Centred)));
+        var x = Bounds(centred.Glyphs);
+        var middle = Assert.Single(centred.Symbols);
+        Assert.Equal((x.Top + x.Bottom) / 2, (middle.Y + middle.Height / 2).Points, 0);
+    }
+
+    [AvaloniaFact]
+    public void A_symbol_shrinks_with_the_text_to_fit()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var laid = engine.Layout(WithSymbols("{Sq} Draw a card, then draw another.", Style(), 100, 20, Square(), new TextFit(VerticalAlignment.Top, 0.3)));
+
+        Assert.True(laid.FittedScale < 1);
+        Assert.Equal(12 * laid.FittedScale, Assert.Single(laid.Symbols).Height.Points, 1);
+    }
+
+    [AvaloniaFact]
+    public void A_name_no_symbol_has_shows_as_typed_in_the_flagged_colour()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+
+        var laid = engine.Layout(WithSymbols("Has {Flying}.", Style(), 300, 40, Square()));
+
+        Assert.True(laid.HasUnknownSymbols);
+        Assert.Empty(laid.Symbols);
+        Assert.Contains(laid.Pieces, p => p.Colour == TextEngine.FlaggedColour && p.Outline.Figures.Count > 0);
+        Assert.Contains(laid.Pieces, p => p.Colour == RgbColour.Black && p.Outline.Figures.Count > 0);
     }
 }

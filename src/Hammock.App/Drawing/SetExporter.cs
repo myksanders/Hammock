@@ -14,7 +14,7 @@ internal sealed record ExportOptions(string Folder, double Dpi, bool WithBleed);
 /// What an export did: how many files it wrote, the cards it couldn't draw (their set has no template), and the cards
 /// drawn with a placeholder where a picture or art couldn't be read, so nothing is silently blank.
 /// </summary>
-internal sealed record ExportResult(int Written, IReadOnlyList<Card> NoTemplate, IReadOnlyList<Card> MissingPictures, IReadOnlyList<Card> FontsMissing);
+internal sealed record ExportResult(int Written, IReadOnlyList<Card> NoTemplate, IReadOnlyList<Card> MissingPictures, IReadOnlyList<Card> FontsMissing, IReadOnlyList<Card> UnknownSymbols);
 
 /// <summary>
 /// Writes cards as PNG files at print resolution (step 9). Each card is evaluated and its text laid out on the UI
@@ -40,6 +40,7 @@ internal static class SetExporter
         var noTemplate = new List<Card>();
         var missing = new List<Card>();
         var fonts = new List<Card>();
+        var unknown = new List<Card>();
         var written = 0;
         try
         {
@@ -61,7 +62,13 @@ internal static class SetExporter
                     fonts.Add(card);
                 }
 
-                var pictures = drawing.Pictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset))).ToList();
+                if (frames.Any(f => f.Set.HasUnknownSymbols))
+                {
+                    unknown.Add(card);
+                }
+
+                var pictures = drawing.Pictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), false))
+                    .Concat(drawing.SymbolPictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), true))).ToList();
                 var location = project.LocateArt(card);
                 var art = drawing.Arts().Select(a => (a, location.Path, location.HasLink)).ToList();
                 var path = Path.Combine(options.Folder, names[i]);
@@ -83,18 +90,18 @@ internal static class SetExporter
             }
         }
 
-        return new ExportResult(written, noTemplate, missing, fonts);
+        return new ExportResult(written, noTemplate, missing, fonts, unknown);
     }
 
     // Draws one card and writes it; true when a picture or the art couldn't be read and shows as a placeholder.
     private static bool Write(
-        DisplayList drawing, IReadOnlyList<Typesetting.SetFrame> frames, List<(PlacedPicture Placed, string? Path)> pictures,
+        DisplayList drawing, IReadOnlyList<Typesetting.SetFrame> frames, List<(PlacedPicture Placed, string? Path, bool InText)> pictures,
         List<(PlacedArt Placed, string? Path, bool Linked)> arts, Dictionary<string, (SourceImage? Image, int Side)> assets, ExportOptions options, string path)
     {
         var incomplete = false;
         var found = new Dictionary<string, SourceImage>(StringComparer.Ordinal);
         var missingPictures = new List<PlacedPicture>();
-        foreach (var (placed, file) in pictures)
+        foreach (var (placed, file, inText) in pictures)
         {
             var side = Pixels(placed.Placement, placed.Picture.Width, placed.Picture.Height, options.Dpi);
             var key = placed.Picture.Asset;
@@ -120,7 +127,12 @@ internal static class SetExporter
 
             if (known.Image is not { } picture)
             {
-                missingPictures.Add(placed);
+                // A symbol's picture shows as a placeholder in its line; a picture layer is marked as well.
+                if (!inText)
+                {
+                    missingPictures.Add(placed);
+                }
+
                 incomplete = true;
             }
             else

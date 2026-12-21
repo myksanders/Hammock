@@ -46,7 +46,7 @@ public static class FieldUses
         {
             foreach (var text in template.AllLayers().OfType<TextLayer>())
             {
-                if (text.Content.Any(p => p is FieldText f && schema.Find(f.Field) is null))
+                if (text.Parts.Any(p => p is FieldText f && schema.Find(f.Field) is null))
                 {
                     uses.Add(new FieldUse(FieldUseKind.Text, template.Name, text.Name));
                 }
@@ -96,10 +96,15 @@ public static class FieldUses
         var repaired = template;
         foreach (var text in template.AllLayers().OfType<TextLayer>())
         {
-            var kept = text.Content.Where(p => p is not FieldText f || schema.Find(f.Field) is not null).ToList();
-            if (kept.Count != text.Content.Count)
+            if (text.Parts.Any(p => p is FieldText f && schema.Find(f.Field) is null))
             {
-                repaired = repaired.UpdateLayer(text.Id, l => ((TextLayer)l) with { Content = [.. kept] });
+                repaired = repaired.UpdateLayer(text.Id, l => ((TextLayer)l) with
+                {
+                    Paragraphs = [.. ((TextLayer)l).Paragraphs.Select(paragraph => paragraph with
+                    {
+                        Content = [.. paragraph.Content.Where(p => p is not FieldText f || schema.Find(f.Field) is not null)],
+                    })],
+                });
             }
         }
 

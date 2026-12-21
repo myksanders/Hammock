@@ -106,12 +106,27 @@ public sealed record ArtFrameLayer(
         new(LayerId.New(), name, Transform.At(x, y), 1, true, false, width, height);
 }
 
-/// <summary>A box of text that wraps inside <see cref="Width"/> × <see cref="Height"/>, mixing fixed words and card fields.</summary>
+/// <summary>
+/// A box of text that wraps inside <see cref="Width"/> × <see cref="Height"/>: paragraphs, one after another, each
+/// mixing fixed words and card fields in its own style (decision P), fitted together as <see cref="Fit"/> says.
+/// </summary>
 public sealed record TextLayer(
     LayerId Id, string Name, Transform Transform, double Opacity, bool Visible, bool Locked,
-    ValueList<TextPart> Content, TextStyle Style, Length Width, Length Height)
+    ValueList<TextParagraph> Paragraphs, TextFit Fit, Length Width, Length Height)
     : Layer(Id, Name, Transform, Opacity, Visible, Locked)
 {
-    public static TextLayer Create(string name, Length x, Length y, Length width, Length height, ValueList<TextPart> content, TextStyle? style = null) =>
-        new(LayerId.New(), name, Transform.At(x, y), 1, true, false, content, style ?? TextStyle.Default, width, height);
+    /// <summary>A frame of one paragraph.</summary>
+    public static TextLayer Create(
+        string name, Length x, Length y, Length width, Length height, ValueList<TextPart> content, TextStyle? style = null, TextFit? fit = null) =>
+        new(LayerId.New(), name, Transform.At(x, y), 1, true, false, [new TextParagraph(content, style ?? TextStyle.Default)], fit ?? TextFit.Default, width, height);
+
+    /// <summary>Every part of every paragraph, in order: where the frame uses fields.</summary>
+    public IEnumerable<TextPart> Parts => Paragraphs.SelectMany(p => p.Content);
+
+    /// <summary>The frame with each paragraph's look changed by <paramref name="change"/>.</summary>
+    public TextLayer WithStyles(Func<TextStyle, TextStyle> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return this with { Paragraphs = [.. Paragraphs.Select(p => p with { Style = change(p.Style) })] };
+    }
 }

@@ -193,6 +193,19 @@ public static class ProjectReader
             }).ToImmutableList()
             : [];
 
+        var paragraphStyles = project.Has("paragraphStyles")
+            ? project.Array("paragraphStyles").Select((node, i) =>
+            {
+                var style = project.Object(node, $"paragraphStyles[{i}]");
+                return new Model.Templates.ParagraphStyle(
+                    style.ParagraphStyleId("id"), style.String("name"), TemplateJson.ReadStyle(style.Object(style.Json["style"], "style")));
+            }).ToImmutableList()
+            : [];
+
+        var symbols = project.Has("symbols")
+            ? project.Array("symbols").Select((node, i) => TemplateJson.ReadSymbol(project.Object(node, $"symbols[{i}]"))).ToImmutableList()
+            : [];
+
         var templates = ImmutableSortedDictionary.CreateBuilder<Model.TemplateId, Model.Templates.Template>();
         foreach (var (path, json) in files.Templates)
         {
@@ -221,6 +234,8 @@ public static class ProjectReader
         {
             Templates = templates.ToImmutable(),
             Swatches = swatches,
+            ParagraphStyles = paragraphStyles,
+            Symbols = symbols,
             Art = ArtJson.ReadSource(project),
         };
     }

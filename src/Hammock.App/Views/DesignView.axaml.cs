@@ -52,7 +52,22 @@ internal sealed partial class DesignView : UserControl
         CommitText(SizeBox, t => t.CommitSize());
         CommitText(TextColourBox, t => t.CommitColour());
         CommitText(LeadingBox, t => t.CommitLeading());
-        CommitText(MinimumSizeBox, t => t.CommitMinimumSize());
+        CommitText(SpaceBeforeBox, t => t.CommitSpaceBefore());
+        CommitText(SpaceAfterBox, t => t.CommitSpaceAfter());
+        CommitText(DividerThicknessBox, t => t.CommitDivider());
+        CommitText(DividerInsetBox, t => t.CommitDivider());
+        CommitText(DividerColourBox, t => t.CommitDivider());
+        CommitText(ShrinkToBox, t => t.CommitShrinkTo());
+        SymbolSizeBox.LostFocus += (_, _) => Model?.Symbols.CommitSize();
+        SymbolSizeBox.Stepped += (_, _) => Model?.Symbols.CommitSize();
+        SymbolSizeBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && Model is { } m)
+            {
+                m.Symbols.CommitSize();
+                e.Handled = true;
+            }
+        };
         ArtScaleBox.LostFocus += (_, _) => Model?.Art.CommitScale();
         ArtScaleBox.Stepped += (_, _) => Model?.Art.CommitScale();
         ArtScaleBox.KeyDown += (_, e) =>

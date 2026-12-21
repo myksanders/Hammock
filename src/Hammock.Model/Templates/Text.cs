@@ -27,19 +27,17 @@ public enum VerticalAlignment
 }
 
 /// <summary>
-/// How a text frame's text looks: one style for the whole frame in Phase 2 (decision G). <see cref="FontFamily"/>,
-/// <see cref="Weight"/> (100 thin to 900 black, 400 regular, 700 bold) and <see cref="Italic"/> pick the face.
-/// <see cref="Leading"/> is the line height as a multiple of the font size. When <see cref="MinimumSize"/> is set,
-/// text that doesn't fit shrinks, but never below it.
+/// How a paragraph's text looks (ADR 0029). <see cref="FontFamily"/>, <see cref="Weight"/> (100 thin to 900 black, 400
+/// regular, 700 bold) and <see cref="Italic"/> pick the face. <see cref="Leading"/> is the line height as a multiple of the
+/// font size. <see cref="SpaceBefore"/> and <see cref="SpaceAfter"/> separate it from its neighbours (the larger of the
+/// two between paragraphs, as InDesign does); a <see cref="Divider"/> draws a rule above it when a paragraph comes before it.
 /// </summary>
 public sealed record TextStyle(
     string FontFamily,
     Length Size,
     Colour Colour,
     TextAlignment Alignment = TextAlignment.Left,
-    VerticalAlignment VerticalAlignment = VerticalAlignment.Top,
     double Leading = 1.2,
-    Length? MinimumSize = null,
     int Weight = TextStyle.Regular,
     bool Italic = false)
 {
@@ -48,4 +46,39 @@ public sealed record TextStyle(
     public const int Bold = 700;
 
     public static TextStyle Default { get; } = new("Arial", Length.Point(9), RgbColour.Black);
+
+    public Length SpaceBefore { get; init; } = Length.Zero;
+
+    public Length SpaceAfter { get; init; } = Length.Zero;
+
+    public ParagraphDivider? Divider { get; init; }
+}
+
+/// <summary>A thin rule above a paragraph, inset from the frame's sides, centred in the space between it and the paragraph before.</summary>
+public sealed record ParagraphDivider(Colour Colour, Length Thickness, Length Inset = default);
+
+/// <summary>
+/// One paragraph of a text frame: its words, with fields in braces, and how it looks. When <see cref="Linked"/> names one
+/// of the project's paragraph styles, that style's look is used and <see cref="Style"/> is what it looked like when it was
+/// last linked or changed, kept so the paragraph keeps its look if the style is deleted.
+/// </summary>
+public sealed record TextParagraph(ValueList<TextPart> Content, TextStyle Style)
+{
+    public ParagraphStyleId? Linked { get; init; }
+}
+
+/// <summary>
+/// How a frame fits its paragraphs: where they sit down the frame, and how far they may shrink to fit. With
+/// <see cref="ShrinkTo"/> set (a fraction, 0.6 for 60 %), text that doesn't fit is made smaller, every paragraph in
+/// proportion, but never below that fraction of its size.
+/// </summary>
+public sealed record TextFit(VerticalAlignment VerticalAlignment = VerticalAlignment.Top, double? ShrinkTo = null)
+{
+    public static TextFit Default { get; } = new();
+}
+
+/// <summary>A named paragraph look the project's templates share, like a swatch for colours (ADR 0029).</summary>
+public sealed record ParagraphStyle(ParagraphStyleId Id, string Name, TextStyle Style)
+{
+    public static ParagraphStyle Create(string name, TextStyle style) => new(ParagraphStyleId.New(), name, style);
 }

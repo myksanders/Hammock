@@ -81,6 +81,7 @@ ICONS = {
     "Icon.DirectSelect": "pointer-2",
     "Icon.ClipMask": "mask",
     "Icon.ReleaseMask": "mask-off",
+    "Icon.SymbolFromSelection": "category-plus",
     "Icon.Settings": "settings",
     # In-app updates (ADR 0024)
     "Icon.Update": "cloud-download",
@@ -91,6 +92,10 @@ ICONS = {
     # Card art links (Phase 2, step 7)
     "Icon.Link": "link",
     "Icon.Unlink": "unlink",
+    # Paragraphs (Phase 3, step 2)
+    "Icon.MoveUp": "arrow-up",
+    "Icon.MoveDown": "arrow-down",
+    "Icon.Remove": "minus",
 }
 
 SVG = "{http://www.w3.org/2000/svg}"

@@ -146,7 +146,7 @@ public sealed class ProjectCommandsTests
         Assert.Equal([new FieldUse(FieldUseKind.Text, "Frame", "Title")], _c.UsesOf(_s.Name.Id));
         _c.DeleteField(_s.Name.Id);
 
-        Assert.True(((TextLayer)P.Templates[frame.Id].Layers[0]).Content.IsEmpty);
+        Assert.True(((TextLayer)P.Templates[frame.Id].Layers[0]).Paragraphs[0].Content.IsEmpty);
     }
 
     [Fact]

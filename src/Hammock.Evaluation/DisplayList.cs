@@ -24,6 +24,41 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
     /// </summary>
     public IReadOnlyList<PlacedPicture> Pictures() => [.. Placed<ImageOp>().Select(p => new PlacedPicture(p.Op, p.Placement))];
 
+    /// <summary>
+    /// The project pictures that symbols in text will draw (ADR 0030), on the same terms as <see cref="Pictures"/>: each
+    /// at its symbol's size before any shrinking to fit, which is the largest it can be drawn, placed at its frame's
+    /// top-left. Where it lands depends on the layout, so only its size counts.
+    /// </summary>
+    public IReadOnlyList<PlacedPicture> SymbolPictures()
+    {
+        var found = new List<PlacedPicture>();
+        foreach (var (text, placement) in Placed<TextOp>())
+        {
+            foreach (var paragraph in text.Paragraphs)
+            {
+                foreach (var symbol in paragraph.Content.Runs.Select(r => r.Symbol).OfType<InlineSymbol>())
+                {
+                    var height = paragraph.Style.Size.Points * symbol.Scale;
+                    var width = height * symbol.Aspect;
+                    if (symbol.Asset is { } asset)
+                    {
+                        found.Add(new PlacedPicture(
+                            new ImageOp(Transform.Identity, 1, asset, Length.Point((decimal)width), Length.Point((decimal)height), ImageFit.Fill), placement));
+                    }
+                    else if (symbol.Height.Points > 0)
+                    {
+                        var scale = Affine.Scale(width / symbol.Width.Points, height / symbol.Height.Points).Then(placement);
+                        var inner = new List<(ImageOp, Affine)>();
+                        Collect(symbol.Drawing, scale, inner);
+                        found.AddRange(inner.Select(p => new PlacedPicture(p.Item1, p.Item2)));
+                    }
+                }
+            }
+        }
+
+        return found;
+    }
+
     /// <summary>Every art frame that will be drawn, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
     public IReadOnlyList<PlacedArt> Arts() => [.. Placed<ArtOp>().Select(p => new PlacedArt(p.Op, p.Placement))];
 
@@ -105,19 +140,52 @@ public sealed record ArtOp(
     : DrawOp(Transform, Opacity);
 
 /// <summary>
-/// Text with its fields filled in, to be laid out in a box. Laying it out into lines and glyphs is the text
-/// layer's job (ADR 0003, <c>Hammock.Text</c>), so the list keeps the text and style. <see cref="Layer"/> is the
-/// template's text frame it comes from, so the designer can say which frame is overset; it doesn't change the look.
+/// A text frame with its fields filled in, to be laid out in a box. Laying it out into lines and glyphs is the text
+/// layer's job (ADR 0003, <c>Hammock.Text</c>), so the list keeps the words and styles: the paragraphs that show on this
+/// card (ADR 0029), each in runs of emphasis (ADR 0028) over its paragraph's style, and how they fit the frame.
+/// <see cref="Layer"/> is the template's text frame it comes from, so the designer can say which frame is overset; it
+/// doesn't change the look.
 /// </summary>
-public sealed record TextOp(Transform Transform, double Opacity, string Text, TextStyle Style, Length Width, Length Height, LayerId? Layer = null)
-    : DrawOp(Transform, Opacity);
+public sealed record TextOp(
+    Transform Transform, double Opacity, ValueList<ParagraphOp> Paragraphs, TextFit Fit, Length Width, Length Height, LayerId? Layer = null)
+    : DrawOp(Transform, Opacity)
+{
+    /// <summary>The words alone, paragraphs on lines of their own, without their emphasis.</summary>
+    public string Text => string.Join("\n", Paragraphs.Select(p => p.Content.Plain));
+
+    /// <summary>A frame of one paragraph in one style, fitted the default way.</summary>
+    public static TextOp Of(Transform transform, RichText content, TextStyle style, Length width, Length height, TextFit? fit = null) =>
+        new(transform, 1, [new ParagraphOp(content, style)], fit ?? TextFit.Default, width, height);
+}
+
+/// <summary>One paragraph of a text frame: its words, filled in for the card, and its look.</summary>
+public sealed record ParagraphOp(RichText Content, TextStyle Style);
 
 /// <summary>
-/// A text frame once laid out: its glyphs as outlines, in points from the frame's top-left, to be filled with the
-/// style's colour. Outlines draw the same on screen, in pictures and in print, and need no fonts afterwards.
+/// A text frame once laid out: its glyphs and dividers as outlines, in points from the frame's top-left, each piece to be
+/// filled with its colour. Outlines draw the same on screen, in pictures and in print, and need no fonts afterwards.
 /// </summary>
-/// <param name="Glyphs">The outlines of the glyphs that fit in the frame.</param>
-/// <param name="FittedSize">The size the text was set at: the style's, or smaller when it shrank to fit.</param>
+/// <param name="Pieces">The outlines that fit in the frame, a piece per paragraph and divider.</param>
+/// <param name="FittedScale">How much the text shrank to fit: 1 when it didn't, 0.8 when every size became 80 %.</param>
 /// <param name="Overset">Text that didn't fit, even at the smallest size allowed; it isn't drawn.</param>
-/// <param name="FontMissing">The style's font couldn't be found, so a stand-in was used. Never silent: report it.</param>
-public sealed record LaidOutText(PathGeometry Glyphs, Length FittedSize, bool Overset, bool FontMissing);
+/// <param name="FontMissing">A style's font couldn't be found, so a stand-in was used. Never silent: report it.</param>
+public sealed record LaidOutText(ValueList<InkedOutline> Pieces, double FittedScale, bool Overset, bool FontMissing)
+{
+    /// <summary>The symbols in the lines that fit (ADR 0030), drawn over the outlines.</summary>
+    public ValueList<PlacedSymbol> Symbols { get; init; }
+
+    /// <summary>Whether a <c>{Name}</c> that no symbol has is shown, flagged.</summary>
+    public bool HasUnknownSymbols { get; init; }
+
+    /// <summary>Every outline, whatever its colour.</summary>
+    public PathGeometry Glyphs => new([.. Pieces.SelectMany(p => p.Outline.Figures)]);
+}
+
+/// <summary>Outlines to fill with one colour.</summary>
+public sealed record InkedOutline(PathGeometry Outline, Colour Colour);
+
+/// <summary>
+/// A symbol in laid-out text: its box in points from the frame's top-left (<see cref="X"/>, <see cref="Y"/> its top-left
+/// corner), and the colour of the text around it, which a tinted symbol takes.
+/// </summary>
+public sealed record PlacedSymbol(InlineSymbol Symbol, Length X, Length Y, Length Width, Length Height, Colour Ink);

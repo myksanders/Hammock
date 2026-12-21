@@ -15,6 +15,9 @@ namespace Hammock.Text.Tests;
 /// </summary>
 public sealed class TextGoldenTests
 {
+    private static readonly TextFit Middle = new(VerticalAlignment.Middle);
+    private static readonly TextFit Bottom = new(VerticalAlignment.Bottom);
+
     [AvaloniaFact]
     public void The_text_reference_card_looks_as_approved()
     {
@@ -22,31 +25,161 @@ public sealed class TextGoldenTests
         var engine = new TextEngine(fonts);
         var ink = new CmykColour(0, 0, 0, 100);
         var red = new CmykColour(0, 90, 85, 0);
-        var frame = (double x, double y, double w, double h, string text, TextStyle style) =>
-            (DrawOp)new TextOp(Transform.At(Pt(x), Pt(y)), 1, text, style, Pt(w), Pt(h));
+        var frame = (double x, double y, double w, double h, string text, TextStyle style, TextFit? fit) =>
+            (DrawOp)TextOp.Of(Transform.At(Pt(x), Pt(y)), RichText.Of(text), style, Pt(w), Pt(h), fit);
         var outline = (double x, double y, double w, double h) => (DrawOp)new ShapeOp(Transform.At(Pt(x), Pt(y)), 1,
             new RectangleOutline(Pt(w), Pt(h), Length.Zero), null, new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 25)), Pt(0.5)));
 
         var ops = new List<DrawOp>
         {
             outline(12, 12, 155, 26),
-            frame(12, 12, 155, 26, "Ember Drake", new TextStyle(Petch, Pt(16), ink, TextAlignment.Centre, VerticalAlignment.Middle, Weight: TextStyle.Bold)),
+            frame(12, 12, 155, 26, "Ember Drake", new TextStyle(Petch, Pt(16), ink, TextAlignment.Centre, Weight: TextStyle.Bold), Middle),
             outline(12, 44, 155, 16),
-            frame(12, 44, 155, 16, "A name far too long for its frame", new TextStyle(Petch, Pt(12), red, VerticalAlignment: VerticalAlignment.Middle, MinimumSize: Pt(5), Weight: 600)),
+            frame(12, 44, 155, 16, "A name far too long for its frame", new TextStyle(Petch, Pt(12), red, Weight: 600), new TextFit(VerticalAlignment.Middle, 5.0 / 12)),
             outline(12, 66, 155, 92),
-            frame(12, 66, 155, 92, "When this enters play, deal 2 damage to each other unit.\nGuard: units next to it can't be attacked.", new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3)),
+            frame(12, 66, 155, 92, "When this enters play, deal 2 damage to each other unit.\nGuard: units next to it can't be attacked.", new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3), null),
             outline(12, 162, 155, 40),
-            frame(12, 162, 155, 40, "\u201CNo fire burns forever, but this one tries.\u201D", new TextStyle(PlexMono, Pt(7.5), ink, TextAlignment.Right, VerticalAlignment.Bottom, Italic: true)),
+            frame(12, 162, 155, 40, "\u201CNo fire burns forever, but this one tries.\u201D", new TextStyle(PlexMono, Pt(7.5), ink, TextAlignment.Right, Italic: true), Bottom),
             outline(12, 206, 60, 20),
-            frame(12, 206, 60, 20, "Overset text that cannot fit and may not shrink", new TextStyle(PlexMono, Pt(8), ink)),
+            frame(12, 206, 60, 20, "Overset text that cannot fit and may not shrink", new TextStyle(PlexMono, Pt(8), ink), null),
             outline(130, 206, 37, 20),
-            frame(130, 206, 37, 20, "12", new TextStyle(Petch, Pt(14), ink, TextAlignment.Right, VerticalAlignment.Middle, Weight: TextStyle.Bold)),
+            frame(130, 206, 37, 20, "12", new TextStyle(Petch, Pt(14), ink, TextAlignment.Right, Weight: TextStyle.Bold), Middle),
         };
         var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [.. ops]);
 
         using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
 
         GoldenImage.Check("text-reference", image);
+    }
+
+    [AvaloniaFact]
+    public void The_rich_text_reference_card_looks_as_approved()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var ink = new CmykColour(0, 0, 0, 100);
+        var frame = (double x, double y, double w, double h, string markdown, TextStyle style, TextFit? fit) =>
+            (DrawOp)TextOp.Of(Transform.At(Pt(x), Pt(y)), new RichText([.. CardMarkdown.Read(markdown)]), style, Pt(w), Pt(h), fit);
+        var outline = (double x, double y, double w, double h) => (DrawOp)new ShapeOp(Transform.At(Pt(x), Pt(y)), 1,
+            new RectangleOutline(Pt(w), Pt(h), Length.Zero), null, new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 25)), Pt(0.5)));
+
+        var ops = new List<DrawOp>
+        {
+            outline(12, 12, 155, 60),
+            frame(12, 12, 155, 60, "Gain **+5 ATK** and *1 Movement*, or gain ***+5 Movement*** and +1 ATK. ~~Discard~~ your hand.", new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3), null),
+            outline(12, 78, 155, 30),
+            frame(12, 78, 155, 30, "When *this* enters play\\\ndraw **two** cards.", new TextStyle(PlexMono, Pt(8), ink, TextAlignment.Centre), Middle),
+            outline(12, 114, 155, 40),
+            frame(12, 114, 155, 40, "\u201CWhy do I have to *choose*?\u201D", new TextStyle(PlexMono, Pt(8), ink, TextAlignment.Right, Italic: true), Bottom),
+            outline(12, 160, 155, 22),
+            frame(12, 160, 155, 22, "**Shrinks** together: *every* run of this sentence gets smaller to fit the frame.", new TextStyle(Petch, Pt(10), ink, Weight: 500), new TextFit(ShrinkTo: 0.4)),
+            outline(12, 188, 155, 30),
+            frame(12, 188, 155, 30, "Strong in a **bold** frame, and a `**code**` span", new TextStyle(Petch, Pt(9), ink, Weight: TextStyle.Bold), null),
+        };
+        var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [.. ops]);
+
+        using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
+
+        GoldenImage.Check("rich-text-reference", image);
+    }
+
+    [AvaloniaFact]
+    public void The_paragraph_reference_card_looks_as_approved()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var ink = new CmykColour(0, 0, 0, 100);
+        var grey = new CmykColour(0, 0, 0, 60);
+        var gold = new CmykColour(0, 25, 90, 10);
+        var outline = (double x, double y, double w, double h) => (DrawOp)new ShapeOp(Transform.At(Pt(x), Pt(y)), 1,
+            new RectangleOutline(Pt(w), Pt(h), Length.Zero), null, new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 25)), Pt(0.5)));
+        var frame = (double x, double y, double w, double h, TextFit? fit, (string Markdown, TextStyle Style)[] paragraphs) =>
+            (DrawOp)new TextOp(Transform.At(Pt(x), Pt(y)), 1,
+                [.. paragraphs.Select(p => new ParagraphOp(new RichText([.. CardMarkdown.Read(p.Markdown)]), p.Style))],
+                fit ?? TextFit.Default, Pt(w), Pt(h));
+
+        var keyword = new TextStyle(Petch, Pt(9), ink, Weight: TextStyle.Bold) { SpaceAfter = Pt(2) };
+        var body = new TextStyle(PlexMono, Pt(7.5), ink, TextAlignment.Justify, 1.25) { SpaceAfter = Pt(3) };
+        var flavour = new TextStyle(PlexMono, Pt(7), grey, TextAlignment.Right, Italic: true)
+        {
+            SpaceBefore = Pt(8),
+            Divider = new ParagraphDivider(gold, Pt(0.75), Pt(20)),
+        };
+        (string, TextStyle)[] rules =
+        [
+            ("Flying · Guard", keyword),
+            ("When this enters play, deal **2 damage** to each other unit.", body),
+            ("Units next to it can't be attacked.", body),
+            ("\u201CNo fire burns forever, but this one tries.\u201D", flavour),
+        ];
+        var ops = new List<DrawOp>
+        {
+            outline(12, 12, 155, 110),
+            frame(12, 12, 155, 110, null, rules),
+            outline(12, 128, 155, 60),
+            frame(12, 128, 155, 60, new TextFit(VerticalAlignment.Bottom, 0.3), rules),
+            outline(12, 194, 155, 34),
+            frame(12, 194, 155, 34, new TextFit(VerticalAlignment.Middle), [("Centred", keyword with { Alignment = TextAlignment.Centre, SpaceAfter = Length.Zero }), ("down the frame", body with { Alignment = TextAlignment.Centre })]),
+        };
+        var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [.. ops]);
+
+        using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
+
+        GoldenImage.Check("paragraph-reference", image);
+    }
+
+    [AvaloniaFact]
+    public void The_symbol_reference_card_looks_as_approved()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var ink = new CmykColour(0, 0, 0, 100);
+        var red = new CmykColour(0, 90, 85, 10);
+
+        // Invented symbols, drawn in code: a gold coin with a ring, kept in its own colours, and an arrow that takes the text's.
+        var coin = Symbol.Create("Mana", new DrawnArt(
+        [
+            EllipseLayer.Create("Coin", Pt(0), Pt(0), Pt(10), Pt(10), new SolidPaint(new CmykColour(0, 25, 90, 10)), new Stroke(new SolidPaint(new CmykColour(30, 50, 100, 40)), Pt(1))),
+            EllipseLayer.Create("Shine", Pt(2.5), Pt(2), Pt(3), Pt(2.5), new SolidPaint(new RgbColour(255, 255, 255))),
+        ]), Pt(10), Pt(10)) with { Scale = 1.1 };
+        var arrow = Symbol.Create("Tap", new DrawnArt(
+        [
+            new PathLayer(LayerId.New(), "Arrow", Transform.Identity, 1, true, false, new SolidPaint(new RgbColour(0, 0, 0)), null,
+                new PathGeometry([new PathFigure(new LengthPoint(Pt(0), Pt(3)), [new LineSegment(new LengthPoint(Pt(7), Pt(3))), new LineSegment(new LengthPoint(Pt(7), Pt(0))), new LineSegment(new LengthPoint(Pt(12), Pt(5))), new LineSegment(new LengthPoint(Pt(7), Pt(10))), new LineSegment(new LengthPoint(Pt(7), Pt(7))), new LineSegment(new LengthPoint(Pt(0), Pt(7)))], Closed: true)])),
+        ]), Pt(12), Pt(10)) with { Placement = SymbolPlacement.Centred, Scale = 0.8, Tint = true };
+        var library = new Dictionary<string, InlineSymbol>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Mana"] = CardEvaluator.Inline(coin),
+            ["Tap"] = CardEvaluator.Inline(arrow),
+        };
+        var outline = (double x, double y, double w, double h) => (DrawOp)new ShapeOp(Transform.At(Pt(x), Pt(y)), 1,
+            new RectangleOutline(Pt(w), Pt(h), Length.Zero), null, new Stroke(new SolidPaint(new CmykColour(0, 0, 0, 25)), Pt(0.5)));
+        var frame = (double x, double y, double w, double h, TextFit? fit, (string Markdown, TextStyle Style)[] paragraphs) =>
+            (DrawOp)new TextOp(Transform.At(Pt(x), Pt(y)), 1,
+                [.. paragraphs.Select(p => new ParagraphOp(new RichText([.. CardMarkdown.Read(p.Markdown, n => library.GetValueOrDefault(n))]), p.Style))],
+                fit ?? TextFit.Default, Pt(w), Pt(h));
+
+        var body = new TextStyle(PlexMono, Pt(8), ink, Leading: 1.3) { SpaceAfter = Pt(4) };
+        (string, TextStyle)[] rules =
+        [
+            ("{Mana}{Mana}, {Tap}: deal **2 damage** to a unit.", body),
+            ("{tap}: this unit gains *Flying* until your turn ends.", body with { Colour = red }),
+            ("Pay {Mana} or lose {Flying}.", body),
+        ];
+        var ops = new List<DrawOp>
+        {
+            outline(12, 12, 155, 100),
+            frame(12, 12, 155, 100, null, rules),
+            outline(12, 120, 155, 40),
+            frame(12, 120, 155, 40, new TextFit(VerticalAlignment.Top, 0.3), rules),
+            outline(12, 168, 60, 20),
+            frame(12, 168, 60, 20, null, [("{Mana}{Tap}{Mana}", body with { Alignment = TextAlignment.Centre, Size = Pt(14) })]),
+        };
+        var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [.. ops]);
+
+        using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
+
+        GoldenImage.Check("symbol-reference", image);
     }
 
     private sealed class EngineSources(TextEngine engine) : IRenderSources

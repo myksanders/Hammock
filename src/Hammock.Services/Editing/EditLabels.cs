@@ -65,6 +65,13 @@ public static class EditLabels
     public const string AlignText = nameof(AlignText);
     public const string Leading = nameof(Leading);
     public const string ShrinkToFit = nameof(ShrinkToFit);
+    public const string AlignTextDown = nameof(AlignTextDown);
+    public const string ParagraphSpacing = nameof(ParagraphSpacing);
+    public const string ParagraphDivider = nameof(ParagraphDivider);
+    public const string ParagraphStyle = nameof(ParagraphStyle);
+    public const string AddParagraph = nameof(AddParagraph);
+    public const string RemoveParagraph = nameof(RemoveParagraph);
+    public const string MoveParagraph = nameof(MoveParagraph);
     public const string PlaceGraphic = nameof(PlaceGraphic);
     public const string MakeClippingMask = nameof(MakeClippingMask);
     public const string ReleaseClippingMask = nameof(ReleaseClippingMask);
@@ -84,6 +91,17 @@ public static class EditLabels
     public const string RecolourSwatch = nameof(RecolourSwatch);
     public const string DeleteSwatch = nameof(DeleteSwatch);
     public const string MoveSwatch = nameof(MoveSwatch);
+    public const string AddParagraphStyle = nameof(AddParagraphStyle);
+    public const string RenameParagraphStyle = nameof(RenameParagraphStyle);
+    public const string RedefineParagraphStyle = nameof(RedefineParagraphStyle);
+    public const string DeleteParagraphStyle = nameof(DeleteParagraphStyle);
+    public const string AddSymbol = nameof(AddSymbol);
+    public const string RenameSymbol = nameof(RenameSymbol);
+    public const string SymbolPlacement = nameof(SymbolPlacement);
+    public const string SymbolSize = nameof(SymbolSize);
+    public const string SymbolTint = nameof(SymbolTint);
+    public const string DeleteSymbol = nameof(DeleteSymbol);
+    public const string MoveSymbol = nameof(MoveSymbol);
 
     public const string ArtFolder = nameof(ArtFolder);
     public const string ArtPattern = nameof(ArtPattern);

@@ -9,6 +9,8 @@ internal static class TemplateValidator
     public static void Check(Project project, List<string> problems)
     {
         CheckSwatches(project, problems);
+        CheckParagraphStyles(project, problems);
+        CheckSymbols(project, problems);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, template) in project.Templates)
         {
@@ -45,6 +47,129 @@ internal static class TemplateValidator
             foreach (var rule in set.TemplateRules)
             {
                 CheckCondition(project.Schema, rule.When, $"A template rule of set \"{set.Name}\"", problems);
+            }
+        }
+    }
+
+    private static void CheckSymbols(Project project, List<string> problems)
+    {
+        var ids = new HashSet<SymbolId>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var symbol in project.Symbols)
+        {
+            var where = $"Symbol \"{symbol.Name}\"";
+            if (!ids.Add(symbol.Id))
+            {
+                problems.Add($"Symbol ID {symbol.Id} is used twice.");
+            }
+
+            if (!Symbol.IsValidName(symbol.Name))
+            {
+                problems.Add($"Symbol {symbol.Id} needs a name without braces, line breaks or spaces around it.");
+            }
+            else if (!names.Add(symbol.Name))
+            {
+                problems.Add($"Two symbols are called \"{symbol.Name}\".");
+            }
+
+            if (!Positive(symbol.Width, symbol.Height))
+            {
+                problems.Add($"{where}: its width and height must be above zero.");
+            }
+
+            if (!(double.IsFinite(symbol.Scale) && symbol.Scale > 0))
+            {
+                problems.Add($"{where}: its size in text must be above zero.");
+            }
+
+            if (!Enum.IsDefined(symbol.Placement))
+            {
+                problems.Add($"{where}: it has an unknown way to sit on the line.");
+            }
+
+            switch (symbol.Art)
+            {
+                case PictureArt picture when !IsAssetPath(picture.Asset):
+                    problems.Add($"{where}: \"{picture.Asset}\" isn't a path inside the project's assets folder.");
+                    break;
+                case DrawnArt drawn:
+                    CheckDrawing(project.Schema, drawn, where, problems);
+                    break;
+                case null:
+                    problems.Add($"{where}: it shows nothing.");
+                    break;
+            }
+        }
+    }
+
+    // A symbol's drawing: shapes, groups and pictures in plain colours, each layer usable as in a template.
+    private static void CheckDrawing(Schema schema, DrawnArt drawn, string where, List<string> problems)
+    {
+        var drawing = Template.Create("Symbol", new PhysicalSize(Length.Point(1), Length.Point(1))) with { Layers = drawn.Layers };
+        var ids = new HashSet<LayerId>();
+        foreach (var layer in drawing.AllLayers())
+        {
+            if (!ids.Add(layer.Id))
+            {
+                problems.Add($"{where} has layer ID {layer.Id} twice.");
+            }
+
+            if (layer is TextLayer or ArtFrameLayer)
+            {
+                problems.Add($"{where}, layer \"{layer.Name}\": a symbol can't hold text or card art.");
+            }
+
+            CheckLayer(schema, layer, $"{where}, layer \"{layer.Name}\"", problems);
+        }
+
+        if (drawing.Colours().OfType<SwatchColour>().Any())
+        {
+            problems.Add($"{where}: a symbol's colours are plain colours, not swatches.");
+        }
+    }
+
+    private static void CheckParagraphStyles(Project project, List<string> problems)
+    {
+        var ids = new HashSet<ParagraphStyleId>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var style in project.ParagraphStyles)
+        {
+            if (!ids.Add(style.Id))
+            {
+                problems.Add($"Paragraph style ID {style.Id} is used twice.");
+            }
+
+            if (string.IsNullOrWhiteSpace(style.Name) || style.Name != style.Name.Trim())
+            {
+                problems.Add($"Paragraph style {style.Id} needs a name without spaces around it.");
+            }
+            else if (!names.Add(style.Name))
+            {
+                problems.Add($"Two paragraph styles are called \"{style.Name}\".");
+            }
+
+            if (CheckTextStyle(style.Style) is { } problem)
+            {
+                problems.Add($"Paragraph style \"{style.Name}\": {problem}");
+            }
+
+            foreach (var colour in new[] { style.Style.Colour, style.Style.Divider?.Colour }.OfType<SwatchColour>())
+            {
+                if (project.FindSwatch(colour.Swatch) is null)
+                {
+                    problems.Add($"Paragraph style \"{style.Name}\" uses swatch {colour.Swatch}, which doesn't exist.");
+                }
+            }
+        }
+
+        foreach (var template in project.Templates.Values)
+        {
+            foreach (var missing in template.Paragraphs().Select(p => p.Linked).OfType<ParagraphStyleId>().Distinct())
+            {
+                if (project.FindParagraphStyle(missing) is null)
+                {
+                    problems.Add($"Template \"{template.Name}\" uses paragraph style {missing}, which doesn't exist.");
+                }
             }
         }
     }
@@ -229,7 +354,7 @@ internal static class TemplateValidator
 
     private static string? CheckText(Schema schema, TextLayer text)
     {
-        foreach (var part in text.Content)
+        foreach (var part in text.Parts)
         {
             if (part is FieldText f && schema.Find(f.Field) is null)
             {
@@ -237,7 +362,35 @@ internal static class TemplateValidator
             }
         }
 
-        var style = text.Style;
+        if (text.Paragraphs.IsEmpty)
+        {
+            return "it has no paragraph.";
+        }
+
+        if (text.Fit.ShrinkTo is { } shrink && !(double.IsFinite(shrink) && shrink is > 0 and < 1))
+        {
+            return "it may only shrink to a size between 0 and 100 %.";
+        }
+
+        if (!Enum.IsDefined(text.Fit.VerticalAlignment))
+        {
+            return "it has an unknown alignment.";
+        }
+
+        foreach (var paragraph in text.Paragraphs)
+        {
+            if (CheckTextStyle(paragraph.Style) is { } problem)
+            {
+                return problem;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>What is wrong with a paragraph's look, or null; used for paragraphs and paragraph styles alike.</summary>
+    internal static string? CheckTextStyle(TextStyle style)
+    {
         if (string.IsNullOrWhiteSpace(style.FontFamily))
         {
             return "it has no font.";
@@ -253,14 +406,27 @@ internal static class TemplateValidator
             return "its font weight must be between 1 and 1000.";
         }
 
-        if (style.MinimumSize is { } min && (min <= Length.Zero || min > style.Size))
+        if (style.SpaceBefore < Length.Zero || style.SpaceAfter < Length.Zero)
         {
-            return "its smallest size must be above zero and no bigger than its size.";
+            return "its spacing can't be negative.";
         }
 
-        if (!Enum.IsDefined(style.Alignment) || !Enum.IsDefined(style.VerticalAlignment))
+        if (!Enum.IsDefined(style.Alignment))
         {
             return "it has an unknown alignment.";
+        }
+
+        if (style.Divider is { } divider)
+        {
+            if (divider.Thickness <= Length.Zero || divider.Inset < Length.Zero)
+            {
+                return "its divider must be thicker than zero, with an inset of zero or more.";
+            }
+
+            if (CheckColour(divider.Colour) is { } dividerProblem)
+            {
+                return dividerProblem;
+            }
         }
 
         return CheckColour(style.Colour);

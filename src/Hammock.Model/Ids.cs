@@ -136,6 +136,46 @@ public readonly record struct SwatchId(Guid Value) : IComparable<SwatchId>
     public override string ToString() => Value.ToString("N");
 }
 
+/// <summary>The identity of a paragraph style: a named paragraph look the project's templates share.</summary>
+public readonly record struct ParagraphStyleId(Guid Value) : IComparable<ParagraphStyleId>
+{
+    public static ParagraphStyleId New() => new(Uuid7.Next());
+
+    public static ParagraphStyleId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(ParagraphStyleId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(ParagraphStyleId left, ParagraphStyleId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(ParagraphStyleId left, ParagraphStyleId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(ParagraphStyleId left, ParagraphStyleId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(ParagraphStyleId left, ParagraphStyleId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
+/// <summary>The identity of a symbol: a named picture or drawing card text shows for <c>{Name}</c>.</summary>
+public readonly record struct SymbolId(Guid Value) : IComparable<SymbolId>
+{
+    public static SymbolId New() => new(Uuid7.Next());
+
+    public static SymbolId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(SymbolId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(SymbolId left, SymbolId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(SymbolId left, SymbolId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(SymbolId left, SymbolId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(SymbolId left, SymbolId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
 /// <summary>The identity of a layer in a template. Variant rules refer to layers by it, so renaming a layer breaks nothing.</summary>
 public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
 {

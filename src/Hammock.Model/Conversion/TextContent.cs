@@ -20,11 +20,12 @@ public sealed record TextContentReading(ValueList<TextPart> Parts, TextContentPr
 /// <summary>
 /// A text frame's words as the designer types them: fixed words, with a card's field in braces, e.g.
 /// "Cost: {Cost}". Two braces stand for one ("{{" types a "{"). Field names are matched as the schema matches them
-/// (ignoring case and surrounding spaces), so a frame keeps its field when the field is renamed.
+/// (ignoring case and surrounding spaces), so a frame keeps its field when the field is renamed. Where a symbol is
+/// known by a name no field has (<c>isSymbol</c>, ADR 0030), "{Mana}" is the symbol: fixed words the frame shows it in.
 /// </summary>
-public static class TextContent
+public static partial class TextContent
 {
-    public static string Format(IEnumerable<TextPart> parts, Schema schema)
+    public static string Format(IEnumerable<TextPart> parts, Schema schema, Func<string, bool>? isSymbol = null)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(schema);
@@ -34,7 +35,18 @@ public static class TextContent
             switch (part)
             {
                 case LiteralText l:
-                    text.Append(l.Text.Replace("{", "{{", StringComparison.Ordinal).Replace("}", "}}", StringComparison.Ordinal));
+                    var from = 0;
+                    foreach (System.Text.RegularExpressions.Match match in SymbolName().Matches(l.Text))
+                    {
+                        var inBraces = match.Groups[1].Value;
+                        if (isSymbol is not null && isSymbol(inBraces.Trim()) && schema.FindByName(inBraces) is null)
+                        {
+                            text.Append(Escaped(l.Text[from..match.Index])).Append(match.Value);
+                            from = match.Index + match.Length;
+                        }
+                    }
+
+                    text.Append(Escaped(l.Text[from..]));
                     break;
                 case FieldText f:
                     var name = schema.Find(f.Field)?.Name ?? "?";
@@ -46,7 +58,7 @@ public static class TextContent
         return text.ToString();
     }
 
-    public static TextContentReading Parse(string text, Schema schema)
+    public static TextContentReading Parse(string text, Schema schema, Func<string, bool>? isSymbol = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(schema);
@@ -77,6 +89,13 @@ public static class TextContent
 
                 if (schema.FindByName(name) is not { } field)
                 {
+                    if (isSymbol is not null && isSymbol(name.Trim()) && name.IndexOfAny(['{', '}', '\n']) < 0)
+                    {
+                        literal.Append('{').Append(name).Append('}');
+                        i = end;
+                        continue;
+                    }
+
                     return new([], TextContentProblem.UnknownField, name.Trim());
                 }
 
@@ -94,6 +113,11 @@ public static class TextContent
         Flush(parts, literal);
         return new([.. parts]);
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\{([^{}\n]+)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex SymbolName();
+
+    private static string Escaped(string words) => words.Replace("{", "{{", StringComparison.Ordinal).Replace("}", "}}", StringComparison.Ordinal);
 
     private static bool At(string text, int i, char c) => i < text.Length && text[i] == c;
 

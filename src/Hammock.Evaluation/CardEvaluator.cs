@@ -28,7 +28,7 @@ public static class CardEvaluator
     public static DisplayList Evaluate(Project project, Template template, Card card, ValueFormatter? formatter = null)
     {
         ArgumentNullException.ThrowIfNull(project);
-        return Draw(Adapt(template, card, project.Swatches).MapColours(project.Resolve), card, formatter);
+        return Draw(Adapt(project.ResolveParagraphStyles(template), card, project.Swatches).MapColours(project.Resolve), card, formatter, project.Symbols);
     }
 
     /// <summary>
@@ -36,7 +36,7 @@ public static class CardEvaluator
     /// not use swatches, and fields naming swatches mean nothing; use the overload with the project for one that may.
     /// </summary>
     public static DisplayList Evaluate(Template template, Card card, ValueFormatter? formatter = null) =>
-        Draw(Adapt(template, card, []), card, formatter);
+        Draw(Adapt(template, card, []), card, formatter, null);
 
     /// <summary>
     /// The template as it looks for this card: layers whose show condition the card doesn't meet hidden, its bindings
@@ -66,10 +66,25 @@ public static class CardEvaluator
         return adapted;
     }
 
-    private static DisplayList Draw(Template adapted, Card card, ValueFormatter? formatter)
+    private static DisplayList Draw(Template adapted, Card card, ValueFormatter? formatter, IReadOnlyList<Symbol>? symbols)
     {
-        var context = new Context(card, formatter ?? ValueFormatters.Plain);
+        var context = new Context(card, formatter ?? ValueFormatters.Plain, symbols);
         return new DisplayList(adapted.Size, adapted.Bleed, Draw(adapted.Layers, context));
+    }
+
+    /// <summary>
+    /// A symbol as text shows it: its picture, or its drawing as drawing steps (ADR 0030).
+    /// </summary>
+    public static InlineSymbol Inline(Symbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        var (asset, drawing) = symbol.Art switch
+        {
+            PictureArt p => (p.Asset, default(ValueList<DrawOp>)),
+            DrawnArt d => ((string?)null, Draw(d.Layers, new Context(new Card(default, default, System.Collections.Immutable.ImmutableDictionary<FieldId, FieldValue>.Empty), ValueFormatters.Plain, null))),
+            _ => throw new NotSupportedException($"No way to draw a {symbol.Art.GetType().Name}."),
+        };
+        return new InlineSymbol(symbol.Name, asset, drawing, symbol.Width, symbol.Height, symbol.Placement, symbol.Scale, symbol.Tint);
     }
 
     /// <summary>The template as it looks for this card: every matching variant rule applied, in order.</summary>
@@ -102,7 +117,7 @@ public static class CardEvaluator
         (SetOpacity o, _) => layer with { Opacity = o.Opacity },
         (SetFill f, ShapeLayer shape) => shape with { Fill = f.Fill },
         (SetStrokePaint s, ShapeLayer { Stroke: { } stroke } shape) => shape with { Stroke = stroke with { Paint = s.Paint } },
-        (SetTextColour c, TextLayer text) => text with { Style = text.Style with { Colour = c.Colour } },
+        (SetTextColour c, TextLayer text) => text.WithStyles(s => s with { Colour = c.Colour }),
         _ => layer,
     };
 
@@ -115,7 +130,7 @@ public static class CardEvaluator
         ShapeLayer s => Shape(s),
         ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit),
         ArtFrameLayer a => Art(a, context.Card),
-        TextLayer t => new TextOp(t.Transform, t.Opacity, Text(t.Content, context), t.Style, t.Width, t.Height, t.Id),
+        TextLayer t => new TextOp(t.Transform, t.Opacity, Paragraphs(t, context), t.Fit, t.Width, t.Height, t.Id),
         _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
     };
 
@@ -143,15 +158,89 @@ public static class CardEvaluator
         _ => throw new NotSupportedException($"No outline for a {shape.GetType().Name}."),
     };
 
-    private static string Text(ValueList<TextPart> parts, Context context) =>
-        string.Concat(parts.Select(part => part switch
-        {
-            LiteralText l => l.Text,
-            FieldText f => context.Card.Get(f.Field) is { } value ? context.Format(value) : string.Empty,
-            _ => throw new NotSupportedException($"No text for a {part.GetType().Name}."),
-        }));
+    /// <summary>
+    /// The paragraphs that show on this card (ADR 0029): a paragraph whose fields are all empty disappears, with its
+    /// divider, so an empty flavour text leaves no gap. A paragraph of fixed words only always shows.
+    /// </summary>
+    private static ValueList<ParagraphOp> Paragraphs(TextLayer text, Context context) =>
+    [
+        .. text.Paragraphs
+            .Where(p => !p.Content.OfType<FieldText>().Any() || p.Content.OfType<FieldText>().Any(f => !IsEmpty(context.Card.Get(f.Field))))
+            .Select(p => new ParagraphOp(Text(p.Content, context), p.Style)),
+    ];
 
-    private sealed record Context(Card Card, ValueFormatter Format);
+    private static bool IsEmpty(FieldValue? value) => value switch
+    {
+        null => true,
+        TextValue t => string.IsNullOrWhiteSpace(t.Text),
+        MultiChoiceValue m => m.Choices.IsEmpty,
+        _ => false,
+    };
+
+    /// <summary>
+    /// A paragraph's words: the template's own words as typed, and each field's value. In both, <c>{Name}</c> shows a
+    /// symbol of the project's (ADR 0030). A text field's value is read as
+    /// Markdown (decision N, ADR 0028); other values (numbers, choices, yes or no) are shown as they read.
+    /// </summary>
+    private static RichText Text(ValueList<TextPart> parts, Context context)
+    {
+        var runs = new List<TextRun>();
+        foreach (var part in parts)
+        {
+            switch (part)
+            {
+                case LiteralText l:
+                    foreach (var run in CardMarkdown.Plain(l.Text, context.FindSymbol))
+                    {
+                        Append(runs, run);
+                    }
+
+                    break;
+                case FieldText f when context.Card.Get(f.Field) is TextValue value:
+                    foreach (var run in CardMarkdown.Read(context.Format(value), context.FindSymbol))
+                    {
+                        Append(runs, run);
+                    }
+
+                    break;
+                case FieldText f when context.Card.Get(f.Field) is { } value:
+                    Append(runs, new TextRun(context.Format(value), Emphasis.None));
+                    break;
+                case FieldText:
+                    break;
+                default:
+                    throw new NotSupportedException($"No text for a {part.GetType().Name}.");
+            }
+        }
+
+        return new RichText([.. runs]);
+    }
+
+    private static void Append(List<TextRun> runs, TextRun run)
+    {
+        if (run.Text.Length == 0)
+        {
+            return;
+        }
+
+        if (runs.Count > 0 && runs[^1].Emphasis == run.Emphasis && IsWords(runs[^1]) && IsWords(run))
+        {
+            runs[^1] = runs[^1] with { Text = runs[^1].Text + run.Text };
+        }
+        else
+        {
+            runs.Add(run);
+        }
+    }
+
+    private static bool IsWords(TextRun run) => run.Symbol is null && !run.Unknown;
+
+    private sealed record Context(Card Card, ValueFormatter Format, IReadOnlyList<Symbol>? Symbols)
+    {
+        /// <summary>The symbol <c>{name}</c> shows, whatever its capitals; null for none, or for braces as text when there are no symbols.</summary>
+        public Func<string, InlineSymbol?>? FindSymbol => Symbols is null ? null : name =>
+            Symbols.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) is { } symbol ? Inline(symbol) : null;
+    }
 }
 
 /// <summary>How a field's value reads inside card text.</summary>

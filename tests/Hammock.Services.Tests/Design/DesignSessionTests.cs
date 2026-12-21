@@ -139,9 +139,11 @@ public sealed class DesignSessionTests
 
         var text = Assert.IsType<TextLayer>(T.Layers[^1]);
         Assert.Equal("Text", text.Name);
-        Assert.Equal([new LiteralText("Text")], text.Content);
-        Assert.Equal(NewShapes.Text, text.Style);
-        Assert.Equal(new CmykColour(0, 0, 0, 100), text.Style.Colour);
+        var paragraph = Assert.Single(text.Paragraphs);
+        Assert.Equal([new LiteralText("Text")], paragraph.Content);
+        Assert.Equal(NewShapes.Text, paragraph.Style);
+        Assert.Equal(new CmykColour(0, 0, 0, 100), paragraph.Style.Colour);
+        Assert.Equal(TextFit.Default, text.Fit);
         Assert.Equal(new RectD(20, 40, 100, 30), Round(Box(text.Id)));
         Assert.Equal([text.Id], _d.Selection);
     }
@@ -159,7 +161,7 @@ public sealed class DesignSessionTests
         _d.SetTextStyle(EditLabels.FontSize, s => s with { Size = Length.Point(14) });
 
         Assert.Equal(2, _d.SelectedText.Count);
-        Assert.All(_d.SelectedText, t => Assert.Equal(Length.Point(14), t.Style.Size));
+        Assert.All(_d.SelectedText, t => Assert.Equal(Length.Point(14), t.Paragraphs[0].Style.Size));
         Assert.Equal(EditLabels.FontSize, _s.Document.UndoLabel);
         Assert.Equal(_a, T.FindLayer(_a.Id));
     }
@@ -174,7 +176,7 @@ public sealed class DesignSessionTests
 
         _d.SetTextContent([new LiteralText("Grouped")]);
 
-        Assert.Equal([new LiteralText("Grouped")], Assert.Single(_d.SelectedText).Content);
+        Assert.Equal([new LiteralText("Grouped")], Assert.Single(_d.SelectedText).Paragraphs[0].Content);
         Assert.Equal(EditLabels.EditText, _s.Document.UndoLabel);
     }
 
@@ -185,7 +187,85 @@ public sealed class DesignSessionTests
         DragFrom(new PointD(20, 40), new PointD(120, 70));
 
         Assert.Throws<Hammock.Model.Editing.InvalidEditException>(() => _d.SetTextStyle(EditLabels.Font, s => s with { Weight = 5000 }));
-        Assert.Equal(TextStyle.Regular, Assert.Single(_d.SelectedText).Style.Weight);
+        Assert.Equal(TextStyle.Regular, Assert.Single(_d.SelectedText).Paragraphs[0].Style.Weight);
+    }
+
+    private TextLayer NewText()
+    {
+        _d.Tool = DesignTool.Text;
+        DragFrom(new PointD(20, 40), new PointD(120, 70));
+        return Assert.Single(_d.SelectedText);
+    }
+
+    private TextLayer Text => Assert.Single(_d.SelectedText);
+
+    [Fact]
+    public void A_paragraph_is_added_after_the_chosen_one_in_its_look_and_can_be_moved_and_removed()
+    {
+        NewText();
+        _d.SetTextStyle(EditLabels.FontSize, s => s with { Size = Length.Point(14) });
+
+        _d.AddParagraph(0, [new LiteralText("Second")]);
+        _d.AddParagraph(0, [new LiteralText("Middle")]);
+
+        Assert.Equal(["Text", "Middle", "Second"], Text.Paragraphs.Select(p => ((LiteralText)p.Content[0]).Text));
+        Assert.All(Text.Paragraphs, p => Assert.Equal(Length.Point(14), p.Style.Size));
+        Assert.Equal(EditLabels.AddParagraph, _s.Document.UndoLabel);
+
+        _d.MoveParagraph(2, 0);
+        Assert.Equal(["Second", "Text", "Middle"], Text.Paragraphs.Select(p => ((LiteralText)p.Content[0]).Text));
+
+        _d.RemoveParagraph(1);
+        _d.RemoveParagraph(1);
+        _d.RemoveParagraph(0);
+        Assert.Equal("Second", ((LiteralText)Assert.Single(Text.Paragraphs).Content[0]).Text);
+    }
+
+    [Fact]
+    public void Words_and_looks_change_only_the_chosen_paragraph()
+    {
+        NewText();
+        _d.AddParagraph(0, [new LiteralText("Second")]);
+
+        _d.SetTextContent([new LiteralText("Changed")], 1);
+        _d.SetTextStyle(EditLabels.Leading, s => s with { Leading = 1.5 }, 1);
+
+        Assert.Equal([new LiteralText("Text")], Text.Paragraphs[0].Content);
+        Assert.Equal([new LiteralText("Changed")], Text.Paragraphs[1].Content);
+        Assert.Equal(NewShapes.Text.Leading, Text.Paragraphs[0].Style.Leading);
+        Assert.Equal(1.5, Text.Paragraphs[1].Style.Leading);
+    }
+
+    [Fact]
+    public void How_a_frame_fits_its_paragraphs_is_one_setting_for_the_frame()
+    {
+        NewText();
+
+        _d.SetTextFit(EditLabels.ShrinkToFit, f => f with { ShrinkTo = 0.5, VerticalAlignment = VerticalAlignment.Bottom });
+
+        Assert.Equal(new TextFit(VerticalAlignment.Bottom, 0.5), Text.Fit);
+        Assert.Equal(EditLabels.ShrinkToFit, _s.Document.UndoLabel);
+    }
+
+    [Fact]
+    public void A_paragraph_linked_to_a_style_takes_its_look_and_styling_it_by_hand_unlinks_it()
+    {
+        NewText();
+        var style = ParagraphStyle.Create("Rules", NewShapes.Text with { Size = Length.Point(7), SpaceAfter = Length.Point(2) });
+        _s.Document.Edit("Add style", t => t.AddParagraphStyle(style));
+
+        _d.LinkParagraphStyle(0, style);
+        Assert.Equal(style.Id, Text.Paragraphs[0].Linked);
+        Assert.Equal(style.Style, Text.Paragraphs[0].Style);
+
+        _d.SetTextStyle(EditLabels.Leading, s => s with { Leading = 2 }, 0);
+        Assert.Null(Text.Paragraphs[0].Linked);
+        Assert.Equal(Length.Point(7), Text.Paragraphs[0].Style.Size);
+
+        _d.LinkParagraphStyle(0, style);
+        _d.LinkParagraphStyle(0, null);
+        Assert.Null(Text.Paragraphs[0].Linked);
+        Assert.Equal(style.Style, Text.Paragraphs[0].Style);
     }
 
     [Fact]

@@ -206,6 +206,16 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             }
         }
 
+        // Symbols' pictures (ADR 0030) draw where the layout puts them; one that can't be read shows as a placeholder in
+        // the line, so it isn't marked like a missing picture layer.
+        foreach (var placed in drawing.SymbolPictures())
+        {
+            if (!pictures.ContainsKey(placed.Picture.Asset) && Pictures.Get(placed.Picture.Asset, PixelsFor(placed)) is { } image)
+            {
+                pictures.Add(placed.Picture.Asset, image);
+            }
+        }
+
         var art = new Dictionary<CardId, Rendering.SourceImage>();
         var missingArt = new List<PlacedArt>();
         foreach (var placed in drawing.Arts())

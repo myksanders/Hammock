@@ -45,6 +45,10 @@ copied; the frame is designed in Hammock; text frames are plain until Phase 3.
 - Search and find/replace across the set.
 - **Exit**: every card in the set renders its rules text correctly with zero manual styling.
 
+**Plan:** `docs/plans/phase-3.md`. The lead's decisions: symbols are written `{Name}` in card data; styling in
+card data is real Markdown; reminder text is chosen per keyword; one frame can hold several fields as styled
+paragraphs.
+
 ## Phase 4 — Print
 - Output profiles (size, bleed, safe, DPI, ICC, marks), soft-proofing.
 - PDF/X-4 backend; imposition (n-up sheets, gutters); fonts embedded or outlined.

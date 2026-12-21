@@ -1,0 +1,112 @@
+{
+  "format": 8,
+  "name": "Golden game",
+  "sets": [
+    {
+      "id": "01900000000070008000000000000010",
+      "name": "Core set",
+      "cardWidth": "63mm",
+      "cardHeight": "88mm",
+      "template": "01900000000070008000000000000030",
+      "templateRules": [
+        {
+          "when": [
+            {
+              "field": "01900000000070008000000000000003",
+              "test": "is",
+              "values": [
+                "Spell"
+              ]
+            },
+            {
+              "field": "01900000000070008000000000000004",
+              "test": "isEmpty"
+            }
+          ],
+          "template": "01900000000070008000000000000031"
+        }
+      ]
+    },
+    {
+      "id": "01900000000070008000000000000011",
+      "name": "Été — mini",
+      "cardWidth": "44mm",
+      "cardHeight": "67.5mm"
+    }
+  ],
+  "swatches": [
+    {
+      "id": "01900000000070008000000000000050",
+      "name": "Gold",
+      "colour": {
+        "cmyk": [
+          0,
+          20,
+          80,
+          10
+        ]
+      }
+    },
+    {
+      "id": "01900000000070008000000000000051",
+      "name": "Ink — dark",
+      "colour": {
+        "rgb": "#1A1A2E",
+        "space": "adobeRGB"
+      }
+    }
+  ],
+  "paragraphStyles": [
+    {
+      "id": "01900000000070008000000000000060",
+      "name": "Body",
+      "style": {
+        "font": "IBM Plex Mono",
+        "size": "2.645833mm",
+        "colour": {
+          "swatch": "01900000000070008000000000000051"
+        },
+        "align": "justify",
+        "leading": 1.25,
+        "spaceAfter": "1.058333mm"
+      }
+    },
+    {
+      "id": "01900000000070008000000000000061",
+      "name": "Flavour — italic",
+      "style": {
+        "font": "IBM Plex Mono",
+        "italic": true,
+        "size": "2.469444mm",
+        "colour": {
+          "cmyk": [
+            0,
+            0,
+            0,
+            80
+          ]
+        },
+        "align": "left",
+        "leading": 1.2,
+        "spaceBefore": "1.5875mm",
+        "divider": {
+          "colour": {
+            "swatch": "01900000000070008000000000000050"
+          },
+          "thickness": "0.176389mm",
+          "inset": "2mm"
+        }
+      }
+    }
+  ],
+  "art": {
+    "folder": "C:\\Users\\Lead\\Art\\Golden game",
+    "pattern": [
+      "cards/",
+      {
+        "field": "01900000000070008000000000000001"
+      },
+      ".png"
+    ]
+  }
+}
