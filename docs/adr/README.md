@@ -36,3 +36,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0028](0028-rich-text-runs-and-markdown.md) | Rich text: runs of emphasis, read from Markdown in card data | Accepted |
 | [0029](0029-paragraphs-and-paragraph-styles.md) | Paragraphs in a text frame, paragraph styles, and how a frame fits them (format 8) | Accepted |
 | [0030](0030-symbols-in-text.md) | Symbols in card text (format 9) | Accepted |
+| [0031](0031-keywords-and-reminder-text.md) | Keywords and reminder text, character styles (format 10) | Accepted |

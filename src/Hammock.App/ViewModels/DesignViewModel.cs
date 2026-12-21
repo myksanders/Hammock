@@ -134,6 +134,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Swatches = new SwatchesViewModel(this, dialogs);
         Text = new TextViewModel(this, dialogs);
         Symbols = new SymbolsViewModel(this, dialogs);
+        Keywords = new KeywordsViewModel(this, dialogs);
         Art = new CardArtViewModel(this, dialogs);
         Bindings = new BindingsViewModel(this);
         CardData = new CardDataViewModel(this);
@@ -161,6 +162,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>The Symbols panel.</summary>
     public SymbolsViewModel Symbols { get; }
+
+    /// <summary>The Keywords panel.</summary>
+    public KeywordsViewModel Keywords { get; }
 
     /// <summary>The Card art panel.</summary>
     public CardArtViewModel Art { get; }
@@ -464,6 +468,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Text.Refresh();
         Swatches.Refresh();
         Symbols.Refresh();
+        Keywords.Refresh();
     }
 
     /// <summary>Changes a list only if its items differ, so lists bound to it keep their place and selection.</summary>

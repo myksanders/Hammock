@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Hammock.Model;
 using Hammock.Model.Templates;
@@ -23,8 +24,12 @@ namespace Hammock.Evaluation;
 /// </remarks>
 public sealed class KeywordStyler
 {
+    // What finds a glossary's words, made once per glossary: a project's list is the same object until it is edited, and
+    // every card drawn in between shares it.
+    private static readonly ConditionalWeakTable<IReadOnlyList<Keyword>, Finder> Finders = [];
+
     private readonly Regex? _pattern;
-    private readonly Dictionary<string, Keyword> _byWord = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IReadOnlyDictionary<string, Keyword> _byWord;
     private readonly Dictionary<KeywordId, CharacterStyle> _styles = [];
     private readonly CharacterStyle _reminderStyle;
     private readonly bool _reminders;
@@ -45,28 +50,13 @@ public sealed class KeywordStyler
         foreach (var keyword in keywords)
         {
             _styles[keyword.Id] = keyword.Style.MapColours(resolve);
-            foreach (var word in keyword.Words.Where(Keyword.IsValidWord))
-            {
-                _byWord.TryAdd(Spaced(word), keyword);
-            }
         }
 
+        var finder = Finders.GetValue(keywords, k => new Finder(k));
+        (_pattern, _byWord) = (finder.Pattern, finder.ByWord);
         _reminderStyle = reminderStyle.MapColours(resolve);
         _reminders = reminders;
         _symbols = symbols;
-        if (_byWord.Count > 0)
-        {
-            // Longest first, as a regular expression takes the first alternative that matches. A space in a keyword matches
-            // any run of spaces or a line break, as text wraps.
-            var alternatives = _byWord.Keys
-                .OrderByDescending(w => w.Length)
-                .ThenBy(w => w, StringComparer.Ordinal)
-                .Select(w => Regex.Escape(w).Replace("\\ ", "\\s+", StringComparison.Ordinal));
-            _pattern = new Regex(
-                $"(?<![\\p{{L}}\\p{{N}}_])(?:{string.Join('|', alternatives)})(?![\\p{{L}}\\p{{N}}_])",
-                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-                TimeSpan.FromSeconds(1));
-        }
     }
 
     /// <summary>Whether there are keywords to find at all.</summary>
@@ -150,6 +140,41 @@ public sealed class KeywordStyler
         }
 
         TextRun.Append(runs, new TextRun(")", Emphasis.None) { Style = _reminderStyle });
+    }
+
+    /// <summary>Every way the glossary's keywords are written, and a pattern that finds them as whole words.</summary>
+    private sealed class Finder
+    {
+        public Finder(IReadOnlyList<Keyword> keywords)
+        {
+            var byWord = new Dictionary<string, Keyword>(StringComparer.OrdinalIgnoreCase);
+            foreach (var keyword in keywords)
+            {
+                foreach (var word in keyword.Words.Where(Keyword.IsValidWord))
+                {
+                    byWord.TryAdd(Spaced(word), keyword);
+                }
+            }
+
+            ByWord = byWord;
+            if (byWord.Count > 0)
+            {
+                // Longest first, as a regular expression takes the first alternative that matches. A space in a keyword
+                // matches any run of spaces or a line break, as text wraps.
+                var alternatives = byWord.Keys
+                    .OrderByDescending(w => w.Length)
+                    .ThenBy(w => w, StringComparer.Ordinal)
+                    .Select(w => Regex.Escape(w).Replace("\\ ", "\\s+", StringComparison.Ordinal));
+                Pattern = new Regex(
+                    $"(?<![\\p{{L}}\\p{{N}}_])(?:{string.Join('|', alternatives)})(?![\\p{{L}}\\p{{N}}_])",
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+                    TimeSpan.FromSeconds(1));
+            }
+        }
+
+        public IReadOnlyDictionary<string, Keyword> ByWord { get; }
+
+        public Regex? Pattern { get; }
     }
 
     // "{ Flying }" → "Flying".

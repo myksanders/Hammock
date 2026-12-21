@@ -86,7 +86,7 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   name shows as typed in orange and is reported in the Text panel and export. A template's own words can show a
   symbol too, where no field has its name. `symbol-reference` locks the look.
 
-### 4. Keyword glossary and reminder text (decision O)
+### 4. Keyword glossary and reminder text (decision O) ✅
 - The glossary lists keywords (with other spellings, e.g. "flying"), a character style, reminder text and when
   to show it: never, first use, every use. A template can turn reminders off.
 - Keywords are matched as whole words, ignoring capitals, longest first; text already inside a symbol or
@@ -99,6 +99,9 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   - `{Name}` that no symbol has but a keyword does shows as that keyword (braces dropped, styled, with its
     reminder); a symbol of that name still wins.
   - "First use" counts once per card, reading the card's frames in order, not once per frame.
+- Done as ADR 0031 describes (format 10). A keyword's look is a character style (font, weight, slant, colour, each
+  optional); the glossary has one reminder style; the Keywords panel sits under Symbols. `keyword-reference` locks
+  the look.
 
 ### 5. Text Rules
 - An ordered list of rules for the project, each scoped to all templates or some: keyword styling (step 4),
@@ -125,4 +128,5 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 - 0028 Rich text runs and Markdown in card data (step 1) ✅.
 - 0029 Paragraphs, paragraph styles and how a frame fits them, format 8 (step 2) ✅.
 - 0030 Symbols in card text, format 9 (step 3) ✅.
-- Later steps record keywords and Text Rules, and find/replace as they land.
+- 0031 Keywords and reminder text, character styles, format 10 (step 4) ✅.
+- Later steps record Text Rules, and find/replace as they land.

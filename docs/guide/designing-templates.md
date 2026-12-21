@@ -190,6 +190,8 @@ hold them all as **paragraphs**, stacked down the frame:
 - On a card where all of a paragraph's fields are empty, the paragraph disappears, with its space and its line:
   the paragraphs below move up. A paragraph with no fields always shows.
 - Alignment down the frame and shrinking are for the whole frame: all its paragraphs move and shrink together.
+- **Keywords** styles the glossary's keywords in this paragraph and adds their reminder text (see
+  [Keywords and reminder text](#keywords-and-reminder-text)).
 
 ### Paragraph styles
 
@@ -265,7 +267,8 @@ Good to know:
 
 - Capitals don't matter: `{atk}` shows the symbol called ATK.
 - A name in braces that no symbol has is **shown as typed, in orange**, on screen and in exported cards, so a typo is
-  easy to spot. The Text panel says so, and PNG export lists the cards that have one. Add the symbol, or fix the
+  easy to spot. (If a keyword has that name, it shows as the keyword instead: see
+  [Keywords and reminder text](#keywords-and-reminder-text).) The Text panel says so, and PNG export lists the cards that have one. Add the symbol, or fix the
   spelling.
 - To type a real brace in card data, put a backslash before it: `\{`.
 - In a frame's own words in the Text panel, braces name a field first. If no field has the name but a symbol does,
@@ -274,4 +277,44 @@ Good to know:
   symbol has that name again.
 - Symbols belong to the project and are kept in snapshots with it.
 
-Still to come in Phase 3: keywords that style themselves and add their reminder text.
+### Keywords and reminder text
+
+A card game names its rules with **keywords**, like Flying or First strike, and often explains one in brackets after
+it: "Flying (It can't be blocked except by units with Reach.)". Hammock's keyword glossary does both by itself, on
+every card, so your card data just says "Flying".
+
+The **Keywords** panel in the Design view (on the right, under Symbols) keeps the glossary:
+
+![The Keywords panel](images/keywords-panel.png)
+
+- **+** adds a keyword. It starts out bold, with no reminder yet.
+- Choose a keyword in the list to set:
+  - **Also written**: other ways your cards write it, separated by commas, such as `flies, flew`. Capitals never
+    matter.
+  - **Look**, **Font** and **Colour**: how the keyword differs from the text around it. "As the paragraph", "The
+    paragraph's font" and an empty colour keep the paragraph's own. Type a hex colour or a swatch's name.
+  - **Reminder**: what the keyword means, **without brackets**. Hammock adds the brackets. Stars and `{Symbols}` work
+    in it as in card data.
+  - **Show it**: **Never**, **After first use** (only the first time the keyword appears on a card) or **After every
+    use**.
+- **Reminder text, for every keyword**: the look and colour of all reminders. Italic to start with.
+- **Reminder text on this template**: untick it for a template whose players know the game. Its keywords are still
+  styled, without reminders.
+- Right-click a keyword to rename or delete it.
+
+Keywords are only looked for where you ask. In the **Text** panel, tick **Keywords** for the paragraphs that hold
+rules text. Leave it off for names and titles, so a card called "Flying Fox" keeps a plain title. If the paragraph
+uses a paragraph style, ticking it there changes the style, and so every paragraph in it.
+
+Good to know:
+
+- Keywords are found as whole words: "Flying" isn't found inside "Overflying".
+- Where two keywords could match, the longer one wins: "First strike" before "First".
+- "After first use" counts once per card, reading the card's text frames from top to bottom.
+- A keyword in braces, `{Flying}`, shows as the keyword when no symbol has that name, even in a paragraph that doesn't
+  look for keywords. A symbol of the same name wins.
+- Words between backticks, and the words of a symbol, are never styled as keywords.
+- Keywords and the reminder look belong to the project and are kept in snapshots with it.
+
+Still to come in Phase 3: text rules (patterns that style text, like InDesign's GREP styles), editing text on the
+card, and find and replace.

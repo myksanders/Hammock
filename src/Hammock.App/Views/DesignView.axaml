@@ -284,7 +284,7 @@
 
     <!-- The selected layer, and arranging the selection -->
     <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
-    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto">
+    <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto">
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
@@ -478,6 +478,7 @@
               <Button Classes="tool" Classes.active="{Binding IsBottom}" Padding="6" Command="{Binding AlignInFrameCommand}" CommandParameter="{x:Static t:VerticalAlignment.Bottom}" ToolTip.Tip="{x:Static res:Strings.Text_AlignBottom}"><c:Icon Data="{StaticResource Icon.AlignBottom}" /></Button>
             </StackPanel>
 
+            <CheckBox x:Name="KeywordsBox" IsChecked="{Binding Keywords}" Content="{x:Static res:Strings.Text_Keywords}" ToolTip.Tip="{x:Static res:Strings.Text_KeywordsHint}" />
             <CheckBox x:Name="DividerBox" IsChecked="{Binding Divider}" Content="{x:Static res:Strings.Text_Divider}" />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto" IsVisible="{Binding Divider}">
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_DividerThickness}" />
@@ -543,7 +544,56 @@
         </StackPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Art_PanelTitle}" Padding="10" DataContext="{Binding Art}" x:DataType="vm:CardArtViewModel">
+      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Keywords_Title}" Padding="10" DataContext="{Binding Keywords}" x:DataType="vm:KeywordsViewModel">
+        <c:HammockPanel.Tools>
+          <Button x:Name="AddKeywordButton" Classes="tool" Padding="4" Command="{Binding AddCommand}" ToolTip.Tip="{x:Static res:Strings.Keywords_Add}">
+            <c:Icon Data="{StaticResource Icon.Add}" />
+          </Button>
+        </c:HammockPanel.Tools>
+        <StackPanel Spacing="8">
+          <CheckBox x:Name="TemplateRemindersBox" IsChecked="{Binding Reminders}" IsVisible="{Binding HasTemplate}" Content="{x:Static res:Strings.Keywords_TemplateReminders}" ToolTip.Tip="{x:Static res:Strings.Keywords_TemplateRemindersHint}" />
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Keywords_Empty}" IsVisible="{Binding IsEmpty}" />
+          <ListBox x:Name="KeywordList" ItemsSource="{Binding Keywords}" SelectedItem="{Binding Selected}" MaxHeight="200" IsVisible="{Binding !IsEmpty}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:KeywordRow">
+                <DockPanel Background="Transparent">
+                  <DockPanel.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{x:Static res:Strings.Keywords_Rename}" Command="{Binding RenameCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.Keywords_Delete}" Command="{Binding DeleteCommand}" />
+                    </ContextMenu>
+                  </DockPanel.ContextMenu>
+                  <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Also}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="120" />
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto" IsVisible="{Binding HasSelected}">
+            <TextBlock Grid.Row="0" Classes="label" Width="96" Text="{x:Static res:Strings.Keywords_Also}" VerticalAlignment="Center" />
+            <TextBox x:Name="KeywordSpellingsBox" Grid.Row="0" Grid.Column="1" Text="{Binding Spellings}" PlaceholderText="{x:Static res:Strings.Keywords_AlsoHint}" />
+            <TextBlock Grid.Row="2" Classes="label" Text="{x:Static res:Strings.Keywords_Look}" VerticalAlignment="Center" />
+            <ComboBox x:Name="KeywordLookBox" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Looks}" SelectedIndex="{Binding LookIndex}" />
+            <TextBlock Grid.Row="4" Classes="label" Text="{x:Static res:Strings.Keywords_Font}" VerticalAlignment="Center" />
+            <ComboBox x:Name="KeywordFontBox" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Fonts}" SelectedIndex="{Binding FontIndex}" />
+            <TextBlock Grid.Row="6" Classes="label" Text="{x:Static res:Strings.Keywords_Colour}" VerticalAlignment="Center" />
+            <TextBox x:Name="KeywordColourBox" Grid.Row="6" Grid.Column="1" Text="{Binding Colour}" PlaceholderText="{x:Static res:Strings.Keywords_ColourHint}" />
+            <TextBlock Grid.Row="8" Classes="label" Text="{x:Static res:Strings.Keywords_Reminder}" VerticalAlignment="Top" Margin="0,6,0,0" />
+            <TextBox x:Name="KeywordReminderBox" Grid.Row="8" Grid.Column="1" Text="{Binding Reminder}" TextWrapping="Wrap" MinHeight="48" PlaceholderText="{x:Static res:Strings.Keywords_ReminderHint}" />
+            <TextBlock Grid.Row="10" Classes="label" Text="{x:Static res:Strings.Keywords_Remind}" VerticalAlignment="Center" />
+            <ComboBox x:Name="KeywordRemindBox" Grid.Row="10" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Uses}" SelectedIndex="{Binding UseIndex}" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto" Margin="0,6,0,0" IsVisible="{Binding !IsEmpty}">
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Classes="label" Text="{x:Static res:Strings.Keywords_ReminderLookTitle}" />
+            <TextBlock Grid.Row="2" Classes="label" Width="96" Text="{x:Static res:Strings.Keywords_Look}" VerticalAlignment="Center" />
+            <ComboBox x:Name="ReminderLookBox" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Looks}" SelectedIndex="{Binding ReminderLookIndex}" />
+            <TextBlock Grid.Row="4" Classes="label" Text="{x:Static res:Strings.Keywords_Colour}" VerticalAlignment="Center" />
+            <TextBox x:Name="ReminderColourBox" Grid.Row="4" Grid.Column="1" Text="{Binding ReminderColour}" PlaceholderText="{x:Static res:Strings.Keywords_ColourHint}" />
+          </Grid>
+        </StackPanel>
+      </c:HammockPanel>
+
+      <c:HammockPanel Grid.Row="10" Header="{x:Static res:Strings.Art_PanelTitle}" Padding="10" DataContext="{Binding Art}" x:DataType="vm:CardArtViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="AllArtButton" Classes="tool" Padding="4" Command="{Binding ShowLinksCommand}" ToolTip.Tip="{x:Static res:Strings.Art_AllCards}">
             <c:Icon Data="{StaticResource Icon.Link}" />
@@ -587,7 +637,7 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="10" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
+      <c:HammockPanel Grid.Row="12" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
         <StackPanel Spacing="8" IsEnabled="{Binding HasSelection}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Left}" ToolTip.Tip="{x:Static res:Strings.Align_Left}"><c:Icon Data="{StaticResource Icon.AlignLeft}" /></Button>

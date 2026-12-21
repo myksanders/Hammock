@@ -2691,4 +2691,144 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Keywords in paragraph</value>
     <comment>Undo label: whether a paragraph looks for keywords to style.</comment>
   </data>
+  <data name="Keywords_Title" xml:space="preserve">
+    <value>Keywords</value>
+    <comment>Header of the Keywords panel in the Design view: the project's keyword glossary.</comment>
+  </data>
+  <data name="Keywords_Add" xml:space="preserve">
+    <value>Add a keyword</value>
+    <comment>Tooltip of the + button in the Keywords panel.</comment>
+  </data>
+  <data name="Keywords_Empty" xml:space="preserve">
+    <value>No keywords yet. Add one with +, then tick Keywords for a paragraph in the Text panel: the keyword is styled wherever that paragraph's text uses it.</value>
+    <comment>Shown in the Keywords panel when the glossary is empty.</comment>
+  </data>
+  <data name="Keywords_TemplateReminders" xml:space="preserve">
+    <value>Reminder text on this template</value>
+    <comment>Checkbox in the Keywords panel: whether cards drawn with the open template show reminder text after their keywords.</comment>
+  </data>
+  <data name="Keywords_TemplateRemindersHint" xml:space="preserve">
+    <value>Untick for a template for players who know the game: keywords are still styled, without their reminders.</value>
+    <comment>Tooltip of the template reminder checkbox.</comment>
+  </data>
+  <data name="Keywords_Rename" xml:space="preserve">
+    <value>Rename…</value>
+    <comment>Right-click menu item on a keyword.</comment>
+  </data>
+  <data name="Keywords_Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Right-click menu item on a keyword.</comment>
+  </data>
+  <data name="Keywords_Also" xml:space="preserve">
+    <value>Also written</value>
+    <comment>Label of the box for a keyword's other spellings, e.g. "flies, flew".</comment>
+  </data>
+  <data name="Keywords_AlsoHint" xml:space="preserve">
+    <value>e.g. flies, flew</value>
+    <comment>Placeholder of the other spellings box: spellings separated by commas.</comment>
+  </data>
+  <data name="Keywords_Look" xml:space="preserve">
+    <value>Look</value>
+    <comment>Label of the list choosing how a keyword (or reminder text) looks: bold, italic…</comment>
+  </data>
+  <data name="Keywords_Font" xml:space="preserve">
+    <value>Font</value>
+    <comment>Label of the list choosing a keyword's font family.</comment>
+  </data>
+  <data name="Keywords_FontParagraph" xml:space="preserve">
+    <value>The paragraph's font</value>
+    <comment>First choice in a keyword's Font list: keep the font of the text around it.</comment>
+  </data>
+  <data name="Keywords_Colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Label of a keyword's (or reminder text's) colour box.</comment>
+  </data>
+  <data name="Keywords_ColourHint" xml:space="preserve">
+    <value>The paragraph's</value>
+    <comment>Placeholder of a keyword's colour box: left empty, the keyword keeps the text's colour. A hex colour or swatch name can be typed.</comment>
+  </data>
+  <data name="Keywords_Reminder" xml:space="preserve">
+    <value>Reminder</value>
+    <comment>Label of the box for a keyword's reminder text.</comment>
+  </data>
+  <data name="Keywords_ReminderHint" xml:space="preserve">
+    <value>What it means, without brackets</value>
+    <comment>Placeholder of the reminder text box. Hammock adds the brackets.</comment>
+  </data>
+  <data name="Keywords_Remind" xml:space="preserve">
+    <value>Show it</value>
+    <comment>Label of the list choosing when a keyword's reminder text shows.</comment>
+  </data>
+  <data name="Keywords_RemindNever" xml:space="preserve">
+    <value>Never</value>
+    <comment>When a keyword's reminder text shows: never.</comment>
+  </data>
+  <data name="Keywords_RemindFirst" xml:space="preserve">
+    <value>After first use</value>
+    <comment>When a keyword's reminder text shows: only after the first time the keyword is used on a card. Keep it short: it fits a narrow list.</comment>
+  </data>
+  <data name="Keywords_RemindEvery" xml:space="preserve">
+    <value>After every use</value>
+    <comment>When a keyword's reminder text shows: each time the keyword is used.</comment>
+  </data>
+  <data name="Keywords_LookParagraph" xml:space="preserve">
+    <value>As the paragraph</value>
+    <comment>A look choice: change nothing about the paragraph's look.</comment>
+  </data>
+  <data name="Keywords_LookBold" xml:space="preserve">
+    <value>Bold</value>
+    <comment>A look choice.</comment>
+  </data>
+  <data name="Keywords_LookBlack" xml:space="preserve">
+    <value>Black (extra bold)</value>
+    <comment>A look choice: the heaviest weight of the font.</comment>
+  </data>
+  <data name="Keywords_LookItalic" xml:space="preserve">
+    <value>Italic</value>
+    <comment>A look choice.</comment>
+  </data>
+  <data name="Keywords_LookBoldItalic" xml:space="preserve">
+    <value>Bold italic</value>
+    <comment>A look choice.</comment>
+  </data>
+  <data name="Keywords_LookUpright" xml:space="preserve">
+    <value>Regular upright</value>
+    <comment>A look choice: regular weight, not italic, even in a bold or italic paragraph.</comment>
+  </data>
+  <data name="Keywords_ReminderLookTitle" xml:space="preserve">
+    <value>Reminder text, for every keyword</value>
+    <comment>Heading above the look and colour of reminder text, which apply to all keywords.</comment>
+  </data>
+  <data name="Keywords_NewTitle" xml:space="preserve">
+    <value>New keyword</value>
+    <comment>Title of the dialog naming a new keyword.</comment>
+  </data>
+  <data name="Keywords_RenameTitle" xml:space="preserve">
+    <value>Rename keyword</value>
+    <comment>Title of the dialog renaming a keyword.</comment>
+  </data>
+  <data name="Keywords_Name" xml:space="preserve">
+    <value>Keyword</value>
+    <comment>Label of the name box in the new and rename keyword dialogs.</comment>
+  </data>
+  <data name="Keywords_BadName" xml:space="preserve">
+    <value>A keyword is one line of words, without braces and without spaces at either end.</value>
+    <comment>Shown when a keyword's name can't be used.</comment>
+  </data>
+  <data name="Keywords_Taken" xml:space="preserve">
+    <value>Another keyword is already written this way.</value>
+    <comment>Shown when a keyword's name or spelling is another keyword's, whatever the capitals.</comment>
+  </data>
+  <data name="Keywords_SpellingsLeftOut" xml:space="preserve">
+    <value>Left out: {0}. Each spelling must be different from this keyword's name and from every other keyword's words.</value>
+    <comment>Shown after setting a keyword's spellings when some couldn't be used. {0} lists them.</comment>
+  </data>
+  <data name="Text_Keywords" xml:space="preserve">
+    <value>Keywords</value>
+    <comment>Checkbox in the Text panel: look for the glossary's keywords in this paragraph and style them.</comment>
+  </data>
+  <data name="Text_KeywordsHint" xml:space="preserve">
+    <value>Style the Keywords panel's keywords in this paragraph, and add their reminder text. Leave it off for names and titles.</value>
+    <comment>Tooltip of the Keywords checkbox in the Text panel.</comment>
+  </data>
 </root>

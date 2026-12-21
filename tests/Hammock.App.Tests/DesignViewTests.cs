@@ -863,6 +863,80 @@ public sealed class DesignViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_keywords_panel_keeps_the_glossary_and_a_paragraph_chooses_to_style_them()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var keywords = design.Keywords;
+        Assert.True(keywords.IsEmpty);
+        Assert.True(keywords.HasTemplate);
+        Assert.True(keywords.Reminders);
+
+        // A new keyword, chosen, bold, reminded after its first use.
+        dialogs.Prompts.Enqueue("Flying");
+        await keywords.AddCommand.ExecuteAsync(null);
+        var flying = Assert.Single(vm.Project!.Document.Current.Keywords);
+        Assert.Equal(flying.Id, keywords.Selected?.Id);
+        Assert.Equal((1, 0, 1), (keywords.LookIndex, keywords.FontIndex, keywords.UseIndex));
+
+        // Its spellings, look, colour and reminder; a spelling that is its own name is left out, and said so.
+        keywords.Spellings = "flies, flying";
+        keywords.CommitSpellings();
+        Assert.Equal("flies", keywords.Spellings);
+        Assert.NotNull(vm.Message);
+        keywords.LookIndex = 4;
+        keywords.Colour = "#C00000";
+        keywords.CommitColour();
+        keywords.Reminder = "It can't be blocked.";
+        keywords.CommitReminder();
+        keywords.UseIndex = 2;
+        flying = vm.Project.Document.Current.FindKeyword(flying.Id)!;
+        Assert.Equal(new CharacterStyle(null, TextStyle.Bold, true, new RgbColour(192, 0, 0)), flying.Style);
+        Assert.Equal(["flies"], flying.Spellings);
+        Assert.Equal(("It can't be blocked.", ReminderUse.EveryUse), (flying.Reminder, flying.ShowReminder));
+        Assert.Equal("flies", keywords.Keywords.Single().Also);
+        keywords.Colour = "";
+        keywords.CommitColour();
+        Assert.Null(vm.Project.Document.Current.FindKeyword(flying.Id)!.Style.Colour);
+
+        // The reminder look, for every keyword.
+        keywords.ReminderLookIndex = 5;
+        Assert.Equal(new CharacterStyle(Weight: TextStyle.Regular, Italic: false), vm.Project.Document.Current.ReminderStyle);
+
+        // A paragraph styles keywords only once its Keywords box is ticked.
+        DrawText(design, 10, 50, 150, 100);
+        design.Text.Words = "Flying fox flies";
+        design.Text.CommitWords();
+        Assert.False(design.Text.Keywords);
+        string Shown() => CardEvaluator.Evaluate(vm.Project!.Document.Current, design.Session!.Template, Card()).Ops.OfType<TextOp>().Single().Text;
+        Assert.Equal("Flying fox flies", Shown());
+        design.Text.Keywords = true;
+        Assert.True(design.Session!.Template.AllLayers().OfType<TextLayer>().Single().Paragraphs[0].Style.Keywords);
+        Assert.Equal("Flying (It can't be blocked.) fox flies (It can't be blocked.)", Shown());
+
+        // The template can turn reminders off.
+        keywords.Reminders = false;
+        Assert.False(design.Session.Template.Reminders);
+        Assert.Equal("Flying fox flies", Shown());
+
+        // A frame's own words can name a keyword in braces, as card data can.
+        design.Text.Words = "Gains {flying}";
+        design.Text.CommitWords();
+        Assert.Null(design.Text.WordsProblem);
+        Assert.Equal("Gains flying", Shown());
+
+        dialogs.Prompts.Enqueue("Soaring");
+        await keywords.Keywords.Single().RenameCommand.ExecuteAsync(null);
+        Assert.Equal("Soaring", vm.Project.Document.Current.Keywords.Single().Name);
+        keywords.Keywords.Single().DeleteCommand.Execute(null);
+        Assert.Empty(vm.Project.Document.Current.Keywords);
+        Assert.True(keywords.IsEmpty);
+        await CloseAsync(window);
+
+        Model.Card Card() => new(Model.CardId.New(), vm.Project!.Document.Current.Sets[0].Id, System.Collections.Immutable.ImmutableDictionary<Model.FieldId, Model.FieldValue>.Empty);
+    }
+
+    [AvaloniaFact]
     public async Task A_placed_picture_is_copied_in_and_drawn_once_it_has_been_read()
     {
         var (window, vm, dialogs) = await OpenAsync();
