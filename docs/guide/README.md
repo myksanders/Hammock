@@ -1,6 +1,6 @@
 # Hammock user guide
 
-This guide is for people who use Hammock to make cards. It describes **Hammock 0.10.0**: Phase 1 (projects,
+This guide is for people who use Hammock to make cards. It describes **Hammock 0.9.0**: Phase 1 (projects,
 cards, fields, CSV, snapshots), Phase 2 (templates, pictures, card art, card data, variant rules, the set
 gallery and PNG export) and Phase 3, rich card text:
 [bold and italic words](designing-templates.md#bold-and-italic-words-in-your-card-data),
