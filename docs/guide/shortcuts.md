@@ -13,6 +13,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
 | Ctrl+K | Preferences |
+| Ctrl+H | Find and Replace |
 
 ## Cards tab
 

@@ -137,6 +137,8 @@ internal sealed class Dialogs(Window main) : IDialogs
         return ShowAsync<bool>(window);
     }
 
+    public Task ShowFindReplaceAsync(FindReplaceViewModel find) => ShowAsync<object?>(new FindReplaceWindow { DataContext = find });
+
     public async Task ShowCardAsync(CardWindowViewModel card)
     {
         using (card)

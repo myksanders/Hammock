@@ -287,6 +287,28 @@ public sealed class ProjectCommands(Document document)
         });
     }
 
+    /// <summary>
+    /// Find and Replace: puts each change's new text in its card's field, as one step. Text replaced by nothing empties
+    /// the field, as clearing a cell does. Changes to cards deleted since they were found are skipped.
+    /// </summary>
+    public void ReplaceText(IEnumerable<TextChange> changes)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        var list = changes.Where(c => Current.Cards.ContainsKey(c.Card)).ToList();
+        if (list.Count == 0)
+        {
+            return;
+        }
+
+        Document.Edit(EditLabels.ReplaceText, t =>
+        {
+            foreach (var change in list)
+            {
+                t.SetValue(change.Card, change.Field, change.After.Length == 0 ? null : new TextValue(change.After));
+            }
+        });
+    }
+
     /// <summary>Makes the project what it was in a snapshot, as one undoable step.</summary>
     public void RestoreSnapshot(Project snapshot)
     {

@@ -3027,4 +3027,132 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Double-click to show this card large and edit its text.</value>
     <comment>Tooltip on a card thumbnail in the gallery.</comment>
   </data>
+  <data name="Edit_ReplaceText" xml:space="preserve">
+    <value>Replace Text</value>
+    <comment>Undo label: shown as "Undo Replace Text" in the Edit menu after Find and Replace.</comment>
+  </data>
+  <data name="Find_Title" xml:space="preserve">
+    <value>Find and Replace</value>
+    <comment>Title of the Find and Replace window, and its Edit menu item.</comment>
+  </data>
+  <data name="Menu_FindReplace" xml:space="preserve">
+    <value>Find and Replace…</value>
+    <comment>Edit menu item that opens the Find and Replace window (Ctrl+H).</comment>
+  </data>
+  <data name="Find_Find" xml:space="preserve">
+    <value>Find</value>
+    <comment>Label of the box for the words to find, in the Find and Replace window.</comment>
+  </data>
+  <data name="Find_Replace" xml:space="preserve">
+    <value>Replace with</value>
+    <comment>Label of the box for the words to put in their place, in the Find and Replace window.</comment>
+  </data>
+  <data name="Find_MatchCase" xml:space="preserve">
+    <value>Match case</value>
+    <comment>Option in Find and Replace: capitals must match.</comment>
+  </data>
+  <data name="Find_WholeWord" xml:space="preserve">
+    <value>Whole word</value>
+    <comment>Option in Find and Replace: "art" doesn't find "start".</comment>
+  </data>
+  <data name="Find_UsePattern" xml:space="preserve">
+    <value>Use pattern</value>
+    <comment>Option in Find and Replace: the find text is a regular expression, as in Text rules.</comment>
+  </data>
+  <data name="Find_UsePatternTip" xml:space="preserve">
+    <value>Read the find text as a pattern, as in Text rules: \d+ finds numbers. In the replacement, $1 puts back what the first brackets found.</value>
+    <comment>Tooltip on Use pattern in Find and Replace.</comment>
+  </data>
+  <data name="Find_In" xml:space="preserve">
+    <value>Look in</value>
+    <comment>Label of the choice of cards in Find and Replace.</comment>
+  </data>
+  <data name="Find_Fields" xml:space="preserve">
+    <value>Fields</value>
+    <comment>Label of the list of text fields Find and Replace looks in.</comment>
+  </data>
+  <data name="Find_FieldsHint" xml:space="preserve">
+    <value>Only text fields are searched. Rename a choice in Project → Fields, and change numbers in the grid.</value>
+    <comment>Hint under the fields list in Find and Replace.</comment>
+  </data>
+  <data name="Find_NoFields" xml:space="preserve">
+    <value>This project has no text fields to search.</value>
+    <comment>Shown in Find and Replace when the project has no text or multi-line text fields.</comment>
+  </data>
+  <data name="Find_ScopeSelected" xml:space="preserve">
+    <value>Selected cards ({0})</value>
+    <comment>Choice of cards in Find and Replace: the cards selected in the grid; {0} is how many.</comment>
+  </data>
+  <data name="Find_ScopeSet" xml:space="preserve">
+    <value>This set: {0}</value>
+    <comment>Choice of cards in Find and Replace: every card of the set open in the grid; {0} is its name.</comment>
+  </data>
+  <data name="Find_ScopeProject" xml:space="preserve">
+    <value>Every set</value>
+    <comment>Choice of cards in Find and Replace: every card in the project.</comment>
+  </data>
+  <data name="Find_TypeSomething" xml:space="preserve">
+    <value>Type what to find, and every change shows here before anything is replaced.</value>
+    <comment>Shown in Find and Replace while the find box is empty.</comment>
+  </data>
+  <data name="Find_NothingFound" xml:space="preserve">
+    <value>Nothing found.</value>
+    <comment>Shown in Find and Replace when no card's text matches.</comment>
+  </data>
+  <data name="Find_Changes" xml:space="preserve">
+    <value>{0} in {1}. Untick any you want to leave as they are.</value>
+    <comment>Summary in Find and Replace; {0} is the number of changes, {1} of cards.</comment>
+  </data>
+  <data name="Find_ChangesTicked" xml:space="preserve">
+    <value>{0} of {1} ticked, in {2}.</value>
+    <comment>Summary in Find and Replace when some changes are unticked.</comment>
+  </data>
+  <data name="Find_Done" xml:space="preserve">
+    <value>Replaced {0} in {1}. Undo puts them all back.</value>
+    <comment>Shown in Find and Replace after Replace; {0} is the number of changes, {1} of cards.</comment>
+  </data>
+  <data name="Find_TickAll" xml:space="preserve">
+    <value>Tick all / none</value>
+    <comment>Button in Find and Replace that ticks every change, or unticks them all when all are ticked.</comment>
+  </data>
+  <data name="Find_ReplaceTicked" xml:space="preserve">
+    <value>Replace ticked</value>
+    <comment>Button in Find and Replace that makes the ticked changes.</comment>
+  </data>
+  <data name="Find_ColumnCard" xml:space="preserve">
+    <value>Card</value>
+    <comment>Column header in the Find and Replace list of changes.</comment>
+  </data>
+  <data name="Find_ColumnField" xml:space="preserve">
+    <value>Field</value>
+    <comment>Column header in the Find and Replace list of changes.</comment>
+  </data>
+  <data name="Find_ColumnChange" xml:space="preserve">
+    <value>Before → after</value>
+    <comment>Column header in the Find and Replace list of changes.</comment>
+  </data>
+  <data name="Find_ProblemUnreadable" xml:space="preserve">
+    <value>Hammock can't read this pattern, so it finds nothing. Check its brackets and backslashes, or untick Use pattern.</value>
+    <comment>Shown in Find and Replace when the pattern isn't a regular expression .NET can read.</comment>
+  </data>
+  <data name="Find_ProblemUnreadableAt" xml:space="preserve">
+    <value>Hammock can't read this pattern from character {0} on, so it finds nothing. Check its brackets and backslashes, or untick Use pattern.</value>
+    <comment>Shown in Find and Replace when the pattern can't be read; {0} is where the trouble starts.</comment>
+  </data>
+  <data name="Find_ProblemMatchesNothing" xml:space="preserve">
+    <value>This pattern also matches no text at all, so it can't find words: use + rather than *, for example \d+ rather than \d*.</value>
+    <comment>Shown in Find and Replace when the pattern matches the empty text.</comment>
+  </data>
+  <data name="Find_ProblemTooSlow" xml:space="preserve">
+    <value>This pattern takes too long to try on some card's text. Make it simpler.</value>
+    <comment>Shown in Find and Replace when the pattern times out.</comment>
+  </data>
+  <data name="Find_OneChange" xml:space="preserve">
+    <value>1 change</value>
+    <comment>Count of changes in Find and Replace, for exactly one; used in Find_Changes, Find_ChangesTicked and Find_Done.</comment>
+  </data>
+  <data name="Find_ChangeCount" xml:space="preserve">
+    <value>{0} changes</value>
+    <comment>Count of changes in Find and Replace, for any other number; used in Find_Changes, Find_ChangesTicked and Find_Done.</comment>
+  </data>
 </root>

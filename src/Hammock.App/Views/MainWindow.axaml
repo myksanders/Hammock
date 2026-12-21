@@ -20,6 +20,7 @@
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewProjectCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding ShowPreferencesCommand}" />
+    <KeyBinding Gesture="Ctrl+H" Command="{Binding FindReplaceCommand}" />
   </Window.KeyBindings>
   <DockPanel>
     <!--
@@ -54,6 +55,10 @@
           <MenuItem Header="{x:Static res:Strings.Menu_Edit}">
             <MenuItem x:Name="UndoMenu" Header="{Binding UndoText}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
             <MenuItem Header="{Binding RedoText}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+            <Separator />
+            <MenuItem x:Name="FindReplaceMenu" Header="{x:Static res:Strings.Menu_FindReplace}" Command="{Binding FindReplaceCommand}" InputGesture="Ctrl+H">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Search}" /></MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem x:Name="PreferencesMenu" Header="{x:Static res:Strings.Menu_Preferences}" Command="{Binding ShowPreferencesCommand}" InputGesture="Ctrl+K">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Settings}" /></MenuItem.Icon>

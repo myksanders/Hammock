@@ -152,4 +152,12 @@ internal sealed class FakeDialogs : IDialogs
             await Card(card);
         }
     }
+
+    public Func<FindReplaceViewModel, Task> FindReplace { get; set; } = _ => Task.CompletedTask;
+
+    public Task ShowFindReplaceAsync(FindReplaceViewModel find)
+    {
+        Asked.Add(nameof(ShowFindReplaceAsync));
+        return FindReplace(find);
+    }
 }

@@ -193,6 +193,11 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
     }
 
+    /// <summary>Find and Replace in the cards' text (Ctrl+H).</summary>
+    [RelayCommand(CanExecute = nameof(HasProject))]
+    private Task FindReplaceAsync() =>
+        Project is { } p ? _dialogs.ShowFindReplaceAsync(new FindReplaceViewModel(p)) : Task.CompletedTask;
+
     [RelayCommand]
     private Task ShowPreferencesAsync() => _dialogs.ShowPreferencesAsync(new PreferencesViewModel(Preferences));
 
@@ -347,5 +352,6 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         TakeSnapshotCommand.NotifyCanExecuteChanged();
         ShowHistoryCommand.NotifyCanExecuteChanged();
         ExportCsvCommand.NotifyCanExecuteChanged();
+        FindReplaceCommand.NotifyCanExecuteChanged();
     }
 }
