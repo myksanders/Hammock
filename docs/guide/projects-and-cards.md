@@ -74,6 +74,25 @@ The **Card** panel on the right shows the selected card's fields as a form. With
 what you type applies to all of them, and fields where they differ say **Several values**. This is how to
 bulk-edit: select, then change.
 
+## Find and Replace
+
+To change words across many cards at once, such as renaming "Goblin" to "Orc" everywhere, choose
+**Edit → Find and Replace…** (Ctrl+H).
+
+![Find and Replace](images/find-replace.png)
+
+- Type what to find and what to put in its place. The list below shows **every change before anything
+  changes**: the card, the field, and the words around it, before (struck through) and after.
+- **Match case**: capitals must match. **Whole word**: "art" doesn't find "start".
+- **Use pattern** reads the find text as a pattern, as in [Text rules](designing-templates.md#text-rules-styling-by-pattern):
+  `\d+` finds numbers. In the replacement, `$1` puts back what the first brackets found, so finding
+  `(\d+) damage` and replacing with `$1 {DMG}` turns "Deal 3 damage" into "Deal 3 {DMG}".
+- **Look in** chooses the cards: the selected cards, this set (to start with), or every set.
+- **Fields** chooses which text fields to look in. Numbers, choices and yes/no values aren't searched:
+  rename a choice everywhere in **Project → Fields…**, and change numbers in the grid.
+- Every change is ticked to start. Untick any you want to leave as they are, or use **Tick all / none**.
+- **Replace ticked** makes the ticked changes as one step: one **Undo** puts them all back.
+
 ## Importing and exporting CSV
 
 Hammock reads and writes CSV, the format Google Sheets and Excel export.

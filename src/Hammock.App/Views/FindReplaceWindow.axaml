@@ -1,0 +1,81 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        x:Class="Hammock.App.Views.FindReplaceWindow"
+        x:DataType="vm:FindReplaceViewModel"
+        Title="{x:Static res:Strings.Find_Title}"
+        Width="780" Height="680" MinWidth="560" MinHeight="460" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <!-- Find and Replace: what to find, where, and every change it would make, each with a tick. -->
+  <DockPanel Margin="16">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="ReplaceButton" Content="{x:Static res:Strings.Find_ReplaceTicked}" Command="{Binding ReplaceTickedCommand}" Classes="accent" />
+        <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" />
+      </StackPanel>
+      <TextBlock Classes="dim" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Done}" />
+    </DockPanel>
+
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto,8,Auto">
+      <TextBlock Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Find_Find}" />
+      <TextBox x:Name="FindBox" Grid.Column="2" Text="{Binding Find}" />
+
+      <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Find_Replace}" />
+      <TextBox x:Name="ReplaceBox" Grid.Row="2" Grid.Column="2" Text="{Binding Replace}" />
+
+      <WrapPanel Grid.Row="4" Grid.Column="2">
+        <CheckBox x:Name="MatchCaseBox" Content="{x:Static res:Strings.Find_MatchCase}" IsChecked="{Binding MatchCase}" Margin="0,0,16,0" />
+        <CheckBox x:Name="WholeWordBox" Content="{x:Static res:Strings.Find_WholeWord}" IsChecked="{Binding WholeWord}" Margin="0,0,16,0" />
+        <CheckBox x:Name="UsePatternBox" Content="{x:Static res:Strings.Find_UsePattern}" IsChecked="{Binding UsePattern}"
+                  ToolTip.Tip="{x:Static res:Strings.Find_UsePatternTip}" />
+      </WrapPanel>
+
+      <TextBlock Grid.Row="6" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Find_In}" />
+      <ComboBox x:Name="ScopeBox" Grid.Row="6" Grid.Column="2" ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" MinWidth="260" />
+
+      <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{x:Static res:Strings.Find_Fields}" />
+      <StackPanel Grid.Row="8" Grid.Column="2" Spacing="2">
+        <ItemsControl ItemsSource="{Binding Fields}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FindFieldChoice">
+              <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Find_FieldsHint}" IsVisible="{Binding HasFields}" />
+        <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Find_NoFields}" IsVisible="{Binding !HasFields}" />
+      </StackPanel>
+    </Grid>
+
+    <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,14,0,10" />
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Hammock.Problem}" Text="{Binding Problem}"
+               IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="0,0,0,8" />
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Button x:Name="TickAllButton" DockPanel.Dock="Right" Classes="tool" Content="{x:Static res:Strings.Find_TickAll}" Command="{Binding TickAllCommand}" />
+      <TextBlock x:Name="SummaryText" Classes="dim" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Summary}" />
+    </DockPanel>
+
+    <Border BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="4">
+      <ListBox x:Name="ChangeList" ItemsSource="{Binding Rows}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:FindChangeRow">
+            <DockPanel>
+              <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" VerticalAlignment="Top" Margin="0,0,8,0" />
+              <StackPanel Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding Card}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Field}" Classes="dim" />
+                </StackPanel>
+                <TextBlock Text="{Binding Before}" Classes="dim" TextDecorations="Strikethrough" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding After}" Foreground="{StaticResource Hammock.Accent}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</Window>

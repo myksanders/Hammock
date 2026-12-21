@@ -27,6 +27,7 @@ public static class EditLabels
     public const string AddCard = nameof(AddCard);
     public const string DuplicateCards = nameof(DuplicateCards);
     public const string DeleteCards = nameof(DeleteCards);
+    public const string ReplaceText = nameof(ReplaceText);
     public const string EditValue = nameof(EditValue);
     public const string EditValues = nameof(EditValues);
     public const string ImportCsv = nameof(ImportCsv);

@@ -1,16 +1,23 @@
 # Hammock user guide
 
-This guide is for people who use Hammock to make cards. It describes **Hammock 0.6.0**: everything built in
-Phase 1 (projects, cards, fields, CSV, snapshots) and Phase 2 up to step 10 (templates, pictures, card art,
-card data, the set gallery and PNG export), the designer's controls reworked after 0.5.0 (number boxes, the
-colour picker, layer folders, the Card data panel, Show only when), plus installing and updating.
+This guide is for people who use Hammock to make cards. It describes **Hammock 0.10.0**: Phase 1 (projects,
+cards, fields, CSV, snapshots), Phase 2 (templates, pictures, card art, card data, variant rules, the set
+gallery and PNG export) and Phase 3, rich card text:
+[bold and italic words](designing-templates.md#bold-and-italic-words-in-your-card-data),
+[paragraphs and paragraph styles](designing-templates.md#several-fields-in-one-frame-paragraphs),
+[symbols](designing-templates.md#symbols-small-pictures-in-the-text),
+[keywords with reminder text](designing-templates.md#keywords-and-reminder-text),
+[text rules](designing-templates.md#text-rules-styling-by-pattern),
+[typing on the card](designing-templates.md#typing-a-cards-words-on-the-card),
+[text that doesn't fit](set-gallery-and-export.md#text-that-doesnt-fit) and
+[Find and Replace](projects-and-cards.md#find-and-replace). It also covers installing and updating.
 
 For how Hammock is built, see the [developer documentation](../README.md) instead.
 
 | Page | What's in it |
 |---|---|
 | [Install and update](install-and-update.md) | Getting Hammock onto your computer and keeping it up to date |
-| [Projects, sets and cards](projects-and-cards.md) | Making a project, fields, the card grid, CSV import and export, undo, saving, snapshots |
+| [Projects, sets and cards](projects-and-cards.md) | Making a project, fields, the card grid, Find and Replace, CSV import and export, undo, saving, snapshots |
 | [Designing templates](designing-templates.md) | The Design tab: tools, layers, shapes, the pen, colours and swatches, text frames and fonts |
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, and linking each card's own art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
@@ -34,15 +41,6 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 
 Hammock is young. These come in later phases (see the [roadmap](../roadmap.md)):
 
-- Find and replace. Phase 3 is under way: bold, italic
-  and struck-through words (see [Designing templates](designing-templates.md#bold-and-italic-words-in-your-card-data)),
-  frames of several paragraphs with shared paragraph styles (see
-  [paragraphs](designing-templates.md#several-fields-in-one-frame-paragraphs)), symbols such as `{ATK}` (see
-  [symbols](designing-templates.md#symbols-small-pictures-in-the-text)) and keywords with reminder text (see
-  [keywords](designing-templates.md#keywords-and-reminder-text)) and text rules that style patterns (see
-  [text rules](designing-templates.md#text-rules-styling-by-pattern)), typing words on the card (see
-  [typing on the card](designing-templates.md#typing-a-cards-words-on-the-card)) and finding every card whose
-  words don't fit (see [text that doesn't fit](set-gallery-and-export.md#text-that-doesnt-fit)) already work.
 - Print PDF with CMYK, crop marks and sheets of cards. Until then, export PNG files.
 - Choosing a different template per card type within one set. For now a set uses one template, and variant
   rules change its look per card.

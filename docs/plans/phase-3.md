@@ -127,9 +127,17 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   - Overset text gets a red mark on the card's grid row and gallery thumbnail, and a Problems list in the Cards
     view lists every overset card and frame; choosing one shows that card.
 
-### 7. Search and find/replace
+### 7. Search and find/replace ✅
 - Full-text search over all fields; find and replace in chosen fields across the set, with a preview of every
   change, applied as one undo step. Whole word and match case options.
+- The lead's choices (2026-12-21):
+  - Find and Replace is a window (Edit menu, Ctrl+H) with find and replace boxes, options and a preview list.
+  - It covers the cards chosen each time: the selected cards, this set (to start with), or every set.
+  - The preview lists every change (card, field, before and after) with a tick box, all ticked to start;
+    Replace applies the ticked ones as one undo step.
+  - Besides Match case and Whole word, a "Use pattern" option reads the find text as a regular expression,
+    as in Text rules, and the replacement can reuse what was found (`$1`).
+  - "Find cards" above the grid stays the full-text search over all fields.
 
 ### 8. Phase 3 exit demo
 - An end-to-end test on invented cards: Markdown styling, styled paragraphs, symbols, keywords with reminders and
@@ -143,4 +151,4 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 - 0031 Keywords and reminder text, character styles, format 10 (step 4) ✅.
 - 0032 Text rules: patterns that style words, format 10 (step 5) ✅.
 - 0033 Editing text on the card, and checking every card for text that doesn't fit (step 6) ✅.
-- Later steps record find/replace as it lands.
+- 0034 Find and Replace in card text (step 7) ✅.
