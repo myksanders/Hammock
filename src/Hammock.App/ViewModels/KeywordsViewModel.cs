@@ -295,7 +295,7 @@ internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs
         _loading = true;
         try
         {
-            HasTemplate = design.Session is not null;
+            HasTemplate = design.Session is not null && !design.IsEditingSymbol; // a symbol has no reminder text of its own
             Reminders = design.Session?.Template.Reminders ?? true;
             ReminderLookIndex = LookOf(Current.ReminderStyle);
             ReminderColour = Format(Current.ReminderStyle.Colour);

@@ -10,6 +10,7 @@ using Hammock.App.ViewModels;
 using Hammock.App.Views;
 using Hammock.Evaluation;
 using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
@@ -165,7 +166,7 @@ public sealed class LayersPanelTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Ctrl_j_copies_the_selected_layer_above_itself()
+    public async Task Ctrl_d_copies_the_selected_layer_above_itself()
     {
         var (window, vm, dialogs) = await OpenAsync();
         var design = await WithTemplateAsync(vm, dialogs);
@@ -174,7 +175,7 @@ public sealed class LayersPanelTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         window.GetVisualDescendants().OfType<DesignView>().Single().Focus();
 
-        window.KeyPressQwerty(PhysicalKey.J, RawInputModifiers.Control);
+        window.KeyPressQwerty(PhysicalKey.D, RawInputModifiers.Control);
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(2, design.Layers.Count);
@@ -268,6 +269,230 @@ public sealed class LayersPanelTests : IDisposable
         menu.Close();
         await CloseAsync(window);
     }
+
+    [AvaloniaFact]
+    public async Task Double_clicking_a_group_works_inside_it_with_the_rest_faded_and_Esc_steps_back_out()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        Draw(design, 60, 60, 90, 90);
+        design.SelectLayers(design.Layers.Select(r => r.Id));
+        design.GroupCommand.Execute(null);
+        Draw(design, 10, 150, 40, 180);
+        design.UseToolCommand.Execute(DesignTool.Select);
+        var group = ((GroupLayer)design.Session!.Template.Layers[0]).Id;
+        var inner = ((GroupLayer)design.Session.Template.Layers[0]).Layers[0].Id;
+        Assert.False(design.IsIsolated);
+        Assert.Null(design.IsolatedDrawing);
+
+        design.DoubleClickAt(new PointD(20, 20));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(group, design.Session.Isolated);
+        Assert.True(design.IsIsolated);
+        Assert.Equal([("Frame", false), ("Group", true)], design.IsolationCrumbs.Select(c => (c.Name, c.IsLast)));
+        Assert.Equal(2, design.IsolatedDrawing!.Ops.OfType<GroupOp>().Single().Children.Count(c => c is ShapeOp));
+        Assert.DoesNotContain(design.IsolatedDrawing.Ops, op => op is ShapeOp); // the rectangle outside isn't drawn over the veil
+
+        // A second double-click goes into the shape; Esc comes back a level, then out.
+        design.DoubleClickAt(new PointD(20, 20));
+        Assert.Equal(inner, design.Session.Isolated);
+        Assert.Equal(["Frame", "Group", "Rectangle"], design.IsolationCrumbs.Select(c => c.Name));
+        design.Escape();
+        Assert.Equal(group, design.Session.Isolated);
+        design.IsolateAtCommand.Execute(design.IsolationCrumbs[0]);
+        Assert.False(design.IsIsolated);
+        Assert.Null(design.IsolatedDrawing);
+        Assert.Equal([group], design.Session.Selection);
+
+        // Double-clicking nothing leaves isolation too.
+        design.DoubleClickAt(new PointD(20, 20));
+        design.DoubleClickAt(new PointD(150, 230));
+        Assert.Null(design.Session.Isolated);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_view_menus_guide_settings_reach_the_canvas_and_are_kept_as_preferences()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        var canvas = window.GetVisualDescendants().OfType<Hammock.App.Controls.CardCanvas>().First(c => c.Name == "Canvas");
+        Assert.True(canvas.ShowsRulers);
+
+        vm.ToggleRulersCommand.Execute(null);
+        vm.ToggleLockGuidesCommand.Execute(null);
+        vm.ToggleGuidesCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(canvas.ShowsRulers);
+        Assert.True(design.Session!.GuidesLocked);
+        Assert.False(design.Session.GuidesShown);
+        Assert.Equal((false, false, true), (vm.Preferences.Current.ShowRulers, vm.Preferences.Current.ShowGuides, vm.Preferences.Current.LockGuides));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Pressing_a_shapes_point_with_direct_selection_asks_once_to_make_it_a_path()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        Draw(design, 10, 10, 40, 30);
+        var first = design.Session!.Selection.Single();
+        Draw(design, 50, 10, 80, 30);
+        var second = design.Session.Selection.Single();
+
+        dialogs.Choices.Enqueue(2); // Cancel: it stays a rectangle
+        Assert.False(await design.ConvertShapeAsync(first));
+        Assert.IsType<RectangleLayer>(design.Session.Template.FindLayer(first));
+
+        dialogs.Choices.Enqueue(1); // Convert, and don't ask again
+        Assert.True(await design.ConvertShapeAsync(first));
+        Assert.IsType<PathLayer>(design.Session.Template.FindLayer(first));
+        Assert.False(vm.Preferences.Current.AskBeforeConvertingShapes);
+
+        Assert.True(await design.ConvertShapeAsync(second)); // no question this time
+        Assert.Empty(dialogs.Choices);
+        Assert.IsType<PathLayer>(design.Session.Template.FindLayer(second));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Create_outlines_turns_a_frame_of_fixed_words_into_paths_and_refuses_one_showing_card_data()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        design.UseToolCommand.Execute(DesignTool.Text);
+        design.Session!.Press(new PointD(10, 10), DragKeys.None, 4);
+        design.Session.DragTo(new PointD(120, 40), DragKeys.None, 4);
+        design.Session.Release();
+        Dispatcher.UIThread.RunJobs();
+        var frame = design.Session.Selection.Single();
+        dialogs.FontFiles.Enqueue([Path.Combine(Repo.Root, "src", "Hammock.App", "Assets", "Fonts", "ChakraPetch-Bold.ttf")]);
+        await design.Text.AddFontCommand.ExecuteAsync(null);
+        design.Session.SetTextStyle(Hammock.Services.Editing.EditLabels.Font, s => s with { FontFamily = "Chakra Petch", Weight = 700 });
+        Dispatcher.UIThread.RunJobs();
+
+        using var before = Picture(vm.Project!, design);
+
+        design.CreateOutlinesCommand.Execute(null);
+
+        Assert.Null(vm.Message);
+        using var after = Picture(vm.Project!, design);
+        Assert.Equal(before.GetPixelSpan().ToArray(), after.GetPixelSpan().ToArray()); // the outlines look exactly as the words did
+        var group = Assert.IsType<GroupLayer>(design.Session.Template.FindLayer(frame));
+        var path = Assert.IsType<PathLayer>(Assert.Single(group.Layers)); // "Text", all in black
+        Assert.NotEmpty(path.Path.Figures);
+        Assert.Equal(new SolidPaint(new CmykColour(0, 0, 0, 100)), path.Fill);
+
+        design.UseToolCommand.Execute(DesignTool.Text);
+        design.Session.Press(new PointD(10, 50), DragKeys.None, 4);
+        design.Session.DragTo(new PointD(120, 80), DragKeys.None, 4);
+        design.Session.Release();
+        var data = design.Session.Selection.Single();
+        design.Session.SetTextContent([new FieldText(Field(vm, "Name"))]);
+        Dispatcher.UIThread.RunJobs();
+
+        design.CreateOutlinesCommand.Execute(null);
+
+        Assert.IsType<TextLayer>(design.Session.Template.FindLayer(data));
+        Assert.Equal(Wording.Format(Strings.Outline_ShowsData, "Text"), vm.Message);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_drawn_symbol_opens_alone_on_the_canvas_edits_the_symbol_and_Esc_goes_back_to_the_template()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        Draw(design, 10, 10, 30, 30);
+        dialogs.Prompts.Enqueue("Gem");
+        await design.Symbols.FromSelectionCommand.ExecuteAsync(null);
+        var template = design.Session!.TemplateId;
+        var row = design.Symbols.Symbols.Single();
+        Assert.True(row.IsDrawn);
+
+        await row.OpenCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(design.IsEditingSymbol);
+        Assert.False(design.CanUseCardTools);
+        Assert.Equal([design.SelectedTemplate!.Name, Wording.Format(Strings.Isolation_Symbol, "Gem")], design.IsolationCrumbs.Select(c => c.Name));
+        Assert.Equal(Length.Millimetre(0), design.Drawing!.Bleed);
+        Assert.Single(design.Layers);
+
+        Draw(design, 1, 1, 4, 4); // a second shape, in the symbol
+        var symbol = vm.Project!.Document.Current.Symbols.Single();
+        Assert.Equal(2, ((DrawnArt)symbol.Art).Layers.Count);
+        design.UseToolCommand.Execute(DesignTool.Text);
+        Assert.NotEqual(DesignTool.Text, design.Session!.Tool);
+
+        design.Escape();
+
+        Assert.False(design.IsEditingSymbol);
+        Assert.Equal(template, design.Session!.TemplateId);
+        Assert.Empty(design.IsolationCrumbs);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_picture_symbol_is_replaced_from_a_file_keeping_its_name_and_settings()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        dialogs.GraphicFiles.Enqueue([Png("gem.png", 40, 40)]);
+        await design.Symbols.AddFromFilesCommand.ExecuteAsync(null);
+        var row = design.Symbols.Symbols.Single();
+        vm.Project!.Session.Symbols.SetTint(row.Id, true);
+        Assert.True(row.IsPicture);
+
+        dialogs.GraphicFiles.Enqueue([Png("wide gem.png", 80, 40)]);
+        await design.Symbols.Symbols.Single().OpenCommand.ExecuteAsync(null);
+
+        var symbol = vm.Project.Document.Current.Symbols.Single();
+        Assert.Equal(("gem", true), (symbol.Name, symbol.Tint));
+        Assert.Equal(2, symbol.Width / symbol.Height, 6);
+        Assert.False(design.IsEditingSymbol);
+        await CloseAsync(window);
+    }
+
+    private string Png(string name, int width, int height)
+    {
+        var path = _temp.Sub(name);
+        using var bitmap = new SkiaSharp.SKBitmap(width, height);
+        bitmap.Erase(SkiaSharp.SKColors.Teal);
+        using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        File.WriteAllBytes(path, data.ToArray());
+        return path;
+    }
+
+    [AvaloniaFact]
+    public async Task Changing_a_preference_in_the_window_keeps_the_view_menus_settings()
+    {
+        var (window, vm, _) = await OpenAsync();
+        vm.ToggleRulersCommand.Execute(null);
+        var preferences = new PreferencesViewModel(vm.Preferences);
+
+        preferences.CheckForUpdates = !preferences.CheckForUpdates;
+        preferences.AskBeforeConvertingShapes = false;
+
+        Assert.False(vm.Preferences.Current.ShowRulers);
+        Assert.False(vm.Preferences.Current.AskBeforeConvertingShapes);
+        await CloseAsync(window);
+    }
+
+    private static SkiaSharp.SKBitmap Picture(ProjectViewModel project, DesignViewModel design)
+    {
+        Dispatcher.UIThread.RunJobs();
+        var drawing = design.Drawing!;
+        using var image = Hammock.Rendering.SkiaRenderer.Render(drawing, 300, true, project.Prepare(drawing));
+        return SkiaSharp.SKBitmap.FromImage(image);
+    }
+
+    private static Hammock.Model.FieldId Field(MainWindowViewModel vm, string name) => vm.Project!.Document.Current.Schema.FindByName(name)!.Id;
 
     private static ListBoxItem RowItem(ListBox list, LayerRow row) => (ListBoxItem)list.ContainerFromItem(row)!;
 

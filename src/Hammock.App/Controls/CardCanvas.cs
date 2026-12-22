@@ -7,6 +7,9 @@ using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Hammock.App.Drawing;
 using Hammock.Evaluation;
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Rendering;
 using Hammock.Services.Design;
 using SkiaSharp;
@@ -60,6 +63,40 @@ public sealed class CardCanvas : Control
     public static readonly StyledProperty<IBrush?> ArtboardBrushProperty =
         AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(ArtboardBrush));
 
+    public static readonly StyledProperty<DisplayList?> IsolatedDrawingProperty =
+        AvaloniaProperty.Register<CardCanvas, DisplayList?>(nameof(IsolatedDrawing));
+
+    /// <summary>How much of the card shows through the veil over it in isolation mode.</summary>
+    public const double IsolationVeil = 0.7;
+
+    /// <summary>Whether rulers run along the top and left, in millimetres from the trim's corner (View → Rulers).</summary>
+    public static readonly StyledProperty<bool> ShowsRulersProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsRulers));
+
+    /// <summary>Whether the template's ruler guides show, and snap (View → Guides).</summary>
+    public static readonly StyledProperty<bool> ShowsGuidesProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsGuides), defaultValue: true);
+
+    /// <summary>Whether ruler guides stay put (View → Lock Guides).</summary>
+    public static readonly StyledProperty<bool> GuidesLockedProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(GuidesLocked));
+
+    /// <summary>The rulers' background.</summary>
+    public static readonly StyledProperty<IBrush?> RulerBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(RulerBrush));
+
+    /// <summary>How wide the rulers are, in screen pixels.</summary>
+    public const double RulerWidth = 20;
+
+    // How strongly ruler guides show: plainly there, yet quieter than the snap line that lights up on one.
+    private const double GuideOpacity = 0.6;
+
+    public static readonly StyledProperty<bool> ShowsPasteboardProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsPasteboard));
+
+    /// <summary>How strongly what lies outside the card shows on the pasteboard: enough to find and grab, plainly not printed.</summary>
+    public const double PasteboardOpacity = 0.35;
+
     private const double GripSize = 7;
     private const double FitMargin = 48;
 
@@ -68,10 +105,11 @@ public sealed class CardCanvas : Control
     private bool _fitted;
     private Point? _panFrom;
     private bool _spaceHeld;
+    private Point? _lastPointer;
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty, IsolatedDrawingProperty, ShowsRulersProperty, ShowsGuidesProperty, RulerBrushProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -136,6 +174,23 @@ public sealed class CardCanvas : Control
     }
 
     /// <summary>Whether the artboard (the card's sheet, out to the bleed) is filled; otherwise only outlined.</summary>
+    /// <summary>
+    /// In isolation mode, what is being worked inside, drawn at full strength over a veil across the rest of the
+    /// card (as Illustrator fades everything else); null otherwise.
+    /// </summary>
+    public DisplayList? IsolatedDrawing
+    {
+        get => GetValue(IsolatedDrawingProperty);
+        set => SetValue(IsolatedDrawingProperty, value);
+    }
+
+    /// <summary>Whether what lies outside the card shows faded around it (the Design canvas), or is cut off at the bleed.</summary>
+    public bool ShowsPasteboard
+    {
+        get => GetValue(ShowsPasteboardProperty);
+        set => SetValue(ShowsPasteboardProperty, value);
+    }
+
     public bool ArtboardFilled
     {
         get => GetValue(ArtboardFilledProperty);
@@ -150,6 +205,30 @@ public sealed class CardCanvas : Control
     }
 
     private IBrush Artboard => ArtboardBrush ?? AccentBrush ?? Brushes.Lime;
+
+    public bool ShowsRulers
+    {
+        get => GetValue(ShowsRulersProperty);
+        set => SetValue(ShowsRulersProperty, value);
+    }
+
+    public bool ShowsGuides
+    {
+        get => GetValue(ShowsGuidesProperty);
+        set => SetValue(ShowsGuidesProperty, value);
+    }
+
+    public bool GuidesLocked
+    {
+        get => GetValue(GuidesLockedProperty);
+        set => SetValue(GuidesLockedProperty, value);
+    }
+
+    public IBrush? RulerBrush
+    {
+        get => GetValue(RulerBrushProperty);
+        set => SetValue(RulerBrushProperty, value);
+    }
 
     public IBrush? GuideBrush
     {
@@ -200,7 +279,22 @@ public sealed class CardCanvas : Control
     /// A double-click on the card with the selection tool (or with no design session, as in the card window), at this card
     /// point: a request to edit the text there in place.
     /// </summary>
-    public event EventHandler<PointD>? TextDoubleClicked;
+    public event EventHandler<PointD>? DoubleClicked;
+
+    /// <summary>
+    /// Asked when direct selection presses a point of a rectangle or ellipse: turns it into a path (asking first, as
+    /// the view model decides) and says whether it did.
+    /// </summary>
+    public Func<LayerId, Task<bool>>? ConvertShape { get; set; }
+
+    private async Task ConvertThenPick(DesignSession session, Func<LayerId, Task<bool>> convert, LayerId shape, PointD at)
+    {
+        if (await convert(shape) && ReferenceEquals(Session, session))
+        {
+            session.Press(at, DragKeys.None, Reach);
+            session.Release();
+        }
+    }
 
     private void ViewMoved()
     {
@@ -215,6 +309,16 @@ public sealed class CardCanvas : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == SessionProperty || change.Property == ShowsGuidesProperty || change.Property == GuidesLockedProperty)
+        {
+            // The session decides what a press picks and what snaps; it hears the view settings from here.
+            if (Session is { } shown)
+            {
+                shown.GuidesShown = ShowsGuides;
+                shown.GuidesLocked = GuidesLocked;
+            }
+        }
+
         if (change.Property == SessionProperty)
         {
             if (change.OldValue is DesignSession old)
@@ -254,10 +358,15 @@ public sealed class CardCanvas : Control
         SKColor? paper = ArtboardFilled && Artboard is ISolidColorBrush solid
             ? new SKColor(solid.Color.R, solid.Color.G, solid.Color.B, solid.Color.A)
             : null;
-        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper));
+        SKColor? veil = IsolatedDrawing is not null && Background is ISolidColorBrush ground
+            ? new SKColor(ground.Color.R, ground.Color.G, ground.Color.B, (byte)Math.Round(255 * IsolationVeil))
+            : null;
+        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing), IsolatedDrawing, veil));
+        DrawRulerGuides(context);
         DrawGuides(context, drawing);
         DrawMarkers(context);
-        if (Label is { } label)
+        // In isolation mode the bar across the top names the template instead.
+        if (Label is { } label && IsolatedDrawing is null)
         {
             var text = new FormattedText(label, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, LabelBrush ?? Brushes.Gray);
             var corner = ToScreen(new PointD(-drawing.Bleed.Points, -drawing.Bleed.Points));
@@ -265,8 +374,223 @@ public sealed class CardCanvas : Control
         }
 
         DrawSelection(context);
+        DrawSpread(context);
+        DrawGradient(context);
         DrawPaths(context);
+        DrawRulers(context, area);
     }
+
+    // Smart selection: a handle in each gap of evenly spaced selected layers, and a dot on each layer to move it along
+    // the row, as Figma's. Not while dragging: the gaps show as measurements then.
+    private void DrawSpread(DrawingContext context)
+    {
+        if (Session is not { IsDragging: false, Spread: { } spread })
+        {
+            return;
+        }
+
+        var accent = AccentBrush ?? Brushes.Lime;
+        var ground = Background ?? Brushes.Black;
+        var across = spread.Axis == SpreadAxis.Across;
+        foreach (var handle in spread.GapHandles)
+        {
+            var at = ToScreen(handle);
+            var pill = across ? new Rect(at.X - 2, at.Y - 8, 4, 16) : new Rect(at.X - 8, at.Y - 2, 16, 4);
+            context.DrawRectangle(accent, new Pen(ground, 1), pill, 2, 2);
+        }
+
+        var outline = new Pen(accent, 1.5);
+        foreach (var box in spread.Boxes)
+        {
+            context.DrawEllipse(ground, outline, ToScreen(box.Centre), 4, 4);
+        }
+    }
+
+    // The Gradient tool's handles, as Illustrator's gradient annotator: the line from start to end, drawn light over dark
+    // so it shows on any colour; a round start (a radial gradient's centre, with its edge dashed round it), a square end;
+    // a square in each colour along the line, and a diamond at each midpoint.
+    private void DrawGradient(DrawingContext context)
+    {
+        if (Session is not { Gradient: { } gradient } session)
+        {
+            return;
+        }
+
+        var accent = AccentBrush ?? Brushes.Lime;
+        var ground = Background ?? Brushes.Black;
+        var dark = new Pen(ground, 3);
+        var light = new Pen(accent, 1.25);
+        var (start, end) = (ToScreen(gradient.Start), ToScreen(gradient.End));
+        if (gradient.Ring.Count > 1)
+        {
+            var ring = new StreamGeometry();
+            using (var g = ring.Open())
+            {
+                g.BeginFigure(ToScreen(gradient.Ring[0]), false);
+                foreach (var p in gradient.Ring.Skip(1))
+                {
+                    g.LineTo(ToScreen(p));
+                }
+
+                g.EndFigure(true);
+            }
+
+            context.DrawGeometry(null, dark, ring);
+            context.DrawGeometry(null, new Pen(accent, 1.25, new DashStyle([4, 3], 0)), ring);
+        }
+
+        context.DrawLine(dark, start, end);
+        context.DrawLine(light, start, end);
+
+        var outline = new Pen(ground, 1);
+        foreach (var (at, stop) in gradient.StopPoints.Zip(gradient.Stops))
+        {
+            var c = ScreenColours.ToSrgb(session.Resolve(stop.Colour), stop.Opacity);
+            var colour = new SolidColorBrush(Color.FromArgb((byte)Math.Round(c.Alpha * 255), (byte)Math.Round(c.Red * 255), (byte)Math.Round(c.Green * 255), (byte)Math.Round(c.Blue * 255)));
+            var box = new Rect(ToScreen(at) - new Point(5, 5), new Size(10, 10));
+            context.DrawRectangle(accent, outline, box.Inflate(1.5));
+            context.DrawRectangle(colour, outline, box);
+        }
+
+        foreach (var at in gradient.MidpointPoints.Select(ToScreen))
+        {
+            var diamond = new StreamGeometry();
+            using (var g = diamond.Open())
+            {
+                g.BeginFigure(at + new Point(0, -4.5), true);
+                g.LineTo(at + new Point(4.5, 0));
+                g.LineTo(at + new Point(0, 4.5));
+                g.LineTo(at + new Point(-4.5, 0));
+                g.EndFigure(true);
+            }
+
+            context.DrawGeometry(accent, outline, diamond);
+        }
+
+        context.DrawEllipse(ground, new Pen(accent, 1.5), start, 4, 4);
+        context.DrawRectangle(ground, new Pen(accent, 1.5), new Rect(end - new Point(3.5, 3.5), new Size(7, 7)));
+    }
+
+    // Over a part of a spread a press would take: a gap's handle, or a layer's dot.
+    private Cursor? SpreadCursor(DesignSession session, Point position)
+    {
+        if (session.Spread is not { } spread)
+        {
+            return null;
+        }
+
+        var point = ToCard(position);
+        var near = Reach * 2;
+        static double Apart(PointD a, PointD b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
+        if (spread.GapHandles.Any(h => Apart(h, point) <= near))
+        {
+            return new Cursor(spread.Axis == SpreadAxis.Across ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth);
+        }
+
+        return spread.Boxes.Any(b => Apart(b.Centre, point) <= near)
+            ? new Cursor(StandardCursorType.Hand)
+            : null;
+    }
+
+    // The template's ruler guides, right across the canvas.
+    private void DrawRulerGuides(DrawingContext context)
+    {
+        if (!ShowsGuides || Session?.Template.Guides is not { Count: > 0 } guides)
+        {
+            return;
+        }
+
+        using var faded = context.PushOpacity(GuideOpacity);
+        var pen = new Pen(GuideBrush ?? Brushes.Cyan, 1);
+        foreach (var guide in guides)
+        {
+            if (guide.Axis == GuideAxis.Vertical)
+            {
+                var x = Snap(ToScreen(new PointD(guide.At.Points, 0)).X);
+                context.DrawLine(pen, new Point(x, 0), new Point(x, Bounds.Height));
+            }
+            else
+            {
+                var y = Snap(ToScreen(new PointD(0, guide.At.Points)).Y);
+                context.DrawLine(pen, new Point(0, y), new Point(Bounds.Width, y));
+            }
+        }
+    }
+
+    // Rulers along the top and left, in millimetres from the trim's top-left corner, as the panels measure. A label every
+    // step that leaves room for its number, with finer ticks between.
+    private void DrawRulers(DrawingContext context, Rect area)
+    {
+        if (!ShowsRulers || Drawing is null)
+        {
+            return;
+        }
+
+        var ground = RulerBrush ?? Brushes.Black;
+        var ink = LabelBrush ?? Brushes.Gray;
+        var tick = new Pen(ink, 1);
+        var edge = new Pen(DotBrush ?? Brushes.DimGray, 1);
+        context.FillRectangle(ground, new Rect(0, 0, area.Width, RulerWidth));
+        context.FillRectangle(ground, new Rect(0, 0, RulerWidth, area.Height));
+        context.DrawLine(edge, new Point(0, RulerWidth - 0.5), new Point(area.Width, RulerWidth - 0.5));
+        context.DrawLine(edge, new Point(RulerWidth - 0.5, 0), new Point(RulerWidth - 0.5, area.Height));
+
+        var pixelsPerMm = _zoom * Length.Millimetre(1).Points;
+        var (step, divisions) = new (double Step, int Divisions)[] { (1, 2), (2, 2), (5, 5), (10, 10), (20, 4), (50, 5), (100, 10), (200, 4), (500, 5) }
+            .FirstOrDefault(s => s.Step * pixelsPerMm >= 44, (1000, 10));
+        var origin = ToScreen(new PointD(0, 0));
+        foreach (var vertical in new[] { false, true })
+        {
+            var (from, length) = vertical ? (origin.Y, area.Height) : (origin.X, area.Width);
+            var first = Math.Floor((RulerWidth - from) / pixelsPerMm / step) * step;
+            for (var mm = first; (mm * pixelsPerMm) + from <= length; mm += step / divisions)
+            {
+                var at = Snap((mm * pixelsPerMm) + from);
+                if (at < RulerWidth)
+                {
+                    continue;
+                }
+
+                var major = Math.Abs(Math.IEEERemainder(mm, step)) < step / divisions / 2;
+                var half = !major && divisions % 2 == 0 && Math.Abs(Math.IEEERemainder(mm, step / 2)) < step / divisions / 2;
+                var size = major ? RulerWidth : half ? RulerWidth * 0.45 : RulerWidth * 0.25;
+                if (vertical)
+                {
+                    context.DrawLine(tick, new Point(RulerWidth - size, at), new Point(RulerWidth, at));
+                }
+                else
+                {
+                    context.DrawLine(tick, new Point(at, RulerWidth - size), new Point(at, RulerWidth));
+                }
+
+                if (!major)
+                {
+                    continue;
+                }
+
+                var label = new FormattedText(Math.Round(mm).ToString(System.Globalization.CultureInfo.CurrentCulture), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 9, ink);
+                if (vertical)
+                {
+                    // Read from below, as Illustrator's left ruler.
+                    using (context.PushTransform(Matrix.CreateRotation(-Math.PI / 2) * Matrix.CreateTranslation(2, at - 3)))
+                    {
+                        context.DrawText(label, new Point(0, 0));
+                    }
+                }
+                else
+                {
+                    context.DrawText(label, new Point(at + 3, 1));
+                }
+            }
+        }
+
+        context.FillRectangle(ground, new Rect(0, 0, RulerWidth, RulerWidth));
+        context.DrawLine(edge, new Point(RulerWidth - 0.5, 0), new Point(RulerWidth - 0.5, RulerWidth));
+        context.DrawLine(edge, new Point(0, RulerWidth - 0.5), new Point(RulerWidth, RulerWidth - 0.5));
+    }
+
+    // Whether a point on the control lies on a ruler (or the corner where they meet).
+    private bool OnRuler(Point point) => ShowsRulers && (point.X < RulerWidth || point.Y < RulerWidth);
 
     // The anchors of paths being drawn or edited, with the handles of the one in hand.
     private void DrawPaths(DrawingContext context)
@@ -278,13 +602,20 @@ public sealed class CardCanvas : Control
 
         var accent = AccentBrush ?? Brushes.Lime;
         var line = new Pen(accent, 1);
+        var anchors = session.SelectedAnchors.ToHashSet();
+        // A selected rectangle's or ellipse's points, as Illustrator shows a live shape's: pressing one makes it a path.
+        foreach (var at in session.LiveShapes.SelectMany(s => s.Anchors))
+        {
+            DrawAnchor(context, at, line, Background ?? Brushes.Black);
+        }
+
         foreach (var (layer, figures) in session.EditablePaths)
         {
             for (var f = 0; f < figures.Count; f++)
             {
                 for (var i = 0; i < figures[f].Anchors.Count; i++)
                 {
-                    var picked = session.SelectedAnchor == new AnchorRef(layer, f, i);
+                    var picked = anchors.Contains(new AnchorRef(layer, f, i));
                     if (picked)
                     {
                         DrawHandles(context, figures[f].Anchors[i], line, accent);
@@ -465,6 +796,36 @@ public sealed class CardCanvas : Control
 
     private static double Snap(double v) => Math.Round(v) + 0.5;
 
+    private static void Cross(DrawingContext context, Pen pen, Point at)
+    {
+        const double Arm = 3;
+        context.DrawLine(pen, new Point(at.X - Arm, at.Y - Arm), new Point(at.X + Arm, at.Y + Arm));
+        context.DrawLine(pen, new Point(at.X - Arm, at.Y + Arm), new Point(at.X + Arm, at.Y - Arm));
+    }
+
+    // A distance, as Figma shows one: a line with a tick at each end, and its length in millimetres on a small tag.
+    private void DrawMeasure(DrawingContext context, Pen pen, IBrush accent, Measure measure)
+    {
+        const double Tick = 4;
+        var (a, b) = (ToScreen(measure.From), ToScreen(measure.To));
+        var level = Math.Abs(a.Y - b.Y) < Math.Abs(a.X - b.X);
+        (a, b) = level ? (new Point(a.X, Snap(a.Y)), new Point(b.X, Snap(a.Y))) : (new Point(Snap(a.X), a.Y), new Point(Snap(a.X), b.Y));
+        context.DrawLine(pen, a, b);
+        foreach (var end in new[] { a, b })
+        {
+            context.DrawLine(pen, level ? new Point(end.X, end.Y - Tick) : new Point(end.X - Tick, end.Y), level ? new Point(end.X, end.Y + Tick) : new Point(end.X + Tick, end.Y));
+        }
+
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var text = new FormattedText(LengthText.Format(Length.From(Math.Round(Length.From(measure.Length, LengthUnit.Point).Millimetres, 1), LengthUnit.Millimetre), LengthUnit.Millimetre, culture), culture, FlowDirection.LeftToRight, Typeface.Default, 10, Background ?? Brushes.Black);
+        var middle = new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+        var tag = level
+            ? new Rect(middle.X - (text.Width / 2) - 3, middle.Y + 5, text.Width + 6, text.Height + 2)
+            : new Rect(middle.X + 6, middle.Y - (text.Height / 2) - 1, text.Width + 6, text.Height + 2);
+        context.DrawRectangle(accent, null, tag, 2, 2);
+        context.DrawText(text, new Point(tag.X + 3, tag.Y + 1));
+    }
+
     private void DrawSelection(DrawingContext context)
     {
         if (Session is not { } session)
@@ -487,6 +848,20 @@ public sealed class CardCanvas : Control
             {
                 var sy = Snap(ToScreen(new PointD(0, y)).Y);
                 context.DrawLine(guidePen, new Point(0, sy), new Point(Bounds.Width, sy));
+            }
+
+            foreach (var link in snap.Links)
+            {
+                // A point lined up with another: a line between them, a small cross at each end.
+                var (a, b) = (ToScreen(link.From), ToScreen(link.To));
+                context.DrawLine(guidePen, a, b);
+                Cross(context, pen, a);
+                Cross(context, pen, b);
+            }
+
+            foreach (var measure in snap.Measures)
+            {
+                DrawMeasure(context, pen, accent, measure);
             }
         }
 
@@ -516,7 +891,9 @@ public sealed class CardCanvas : Control
         }
 
         context.DrawGeometry(null, pen, outline);
-        if (!frame.CanResize)
+
+        // The Gradient tool doesn't resize; its own handles take their place, as in Illustrator.
+        if (!frame.CanResize || Session?.Tool == DesignTool.Gradient)
         {
             return;
         }
@@ -541,12 +918,35 @@ public sealed class CardCanvas : Control
             return;
         }
 
-        if (point.Properties.IsLeftButtonPressed && e.ClickCount == 2 && TextDoubleClicked is { } edit
+        // Out of a ruler drags a new guide: from the top one, a guide across; from the left one, a guide up and down.
+        if (point.Properties.IsLeftButtonPressed && OnRuler(point.Position))
+        {
+            var (x, y) = (point.Position.X, point.Position.Y);
+            if (Session is { } guiding && ShowsGuides && (x >= RulerWidth || y >= RulerWidth))
+            {
+                guiding.PressGuide(null, y < RulerWidth ? GuideAxis.Horizontal : GuideAxis.Vertical, ToCard(point.Position));
+                e.Pointer.Capture(this);
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (point.Properties.IsLeftButtonPressed && e.ClickCount == 2 && DoubleClicked is { } edit
             && (Session is null || Session.Tool == DesignTool.Select))
         {
             Session?.Cancel();
             edit(this, ToCard(point.Position));
             e.Handled = true;
+            return;
+        }
+
+        if (point.Properties.IsLeftButtonPressed && Session is { Tool: DesignTool.DirectSelect } direct && ConvertShape is { } convert
+            && direct.LiveShapeAt(ToCard(point.Position), Reach) is { } shape)
+        {
+            // A rectangle's or ellipse's point: it must become a path first; once it has, the point is picked.
+            e.Handled = true;
+            _ = ConvertThenPick(direct, convert, shape, ToCard(point.Position));
             return;
         }
 
@@ -562,6 +962,7 @@ public sealed class CardCanvas : Control
     {
         base.OnPointerMoved(e);
         var position = e.GetPosition(this);
+        _lastPointer = position;
         if (_panFrom is { } from)
         {
             _pan += position - from;
@@ -581,8 +982,26 @@ public sealed class CardCanvas : Control
         }
         else if (session.Tool == DesignTool.Pen)
         {
-            session.Hover(ToCard(position));
-            Cursor = CursorFor(Grip.None, session.Tool);
+            session.Hover(ToCard(position), Keys(e.KeyModifiers), Reach);
+            ShowPenCursor(e.KeyModifiers);
+        }
+        else if (OnRuler(position))
+        {
+            Cursor = Cursor.Default;
+        }
+        else if (session.Gradient is { } gradient && gradient.PartAt(ToCard(position), Reach * 1.5) is not null)
+        {
+            Cursor = new Cursor(StandardCursorType.Hand);
+        }
+        else if (SpreadCursor(session, position) is { } spreadCursor)
+        {
+            Cursor = spreadCursor;
+        }
+        else if (session.Tool is DesignTool.Select or DesignTool.DirectSelect && session.GripAt(ToCard(position), Reach) == Grip.None
+            && session.GuideAt(ToCard(position), Reach) is { } guide)
+        {
+            // Over a guide that a press would pick up.
+            Cursor = new Cursor(session.Template.Guides[guide].Axis == GuideAxis.Vertical ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth);
         }
         else
         {
@@ -600,7 +1019,7 @@ public sealed class CardCanvas : Control
         }
         else
         {
-            Session?.Release();
+            Session?.Release(overRuler: OnRuler(e.GetPosition(this)));
         }
 
         e.Pointer.Capture(null);
@@ -635,6 +1054,7 @@ public sealed class CardCanvas : Control
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        ShowPenCursor(e.KeyModifiers);
         if (e.Key == Key.Space)
         {
             _spaceHeld = true;
@@ -648,6 +1068,7 @@ public sealed class CardCanvas : Control
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
+        ShowPenCursor(e.KeyModifiers);
         if (e.Key == Key.Space)
         {
             _spaceHeld = false;
@@ -662,8 +1083,11 @@ public sealed class CardCanvas : Control
     // How far from a grip still grabs it: a few screen pixels, whatever the zoom.
     private double Reach => 5 / _zoom;
 
-    private static DragKeys Keys(KeyModifiers modifiers) =>
-        (modifiers.HasFlag(KeyModifiers.Shift) ? DragKeys.Shift : DragKeys.None) | (modifiers.HasFlag(KeyModifiers.Alt) ? DragKeys.Alt : DragKeys.None);
+    private DragKeys Keys(KeyModifiers modifiers) =>
+        (modifiers.HasFlag(KeyModifiers.Shift) ? DragKeys.Shift : DragKeys.None)
+        | (modifiers.HasFlag(KeyModifiers.Alt) ? DragKeys.Alt : DragKeys.None)
+        | (modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Meta) ? DragKeys.Ctrl : DragKeys.None)
+        | (_spaceHeld ? DragKeys.Space : DragKeys.None);
 
     private static Cursor CursorFor(Grip grip, DesignTool tool) => tool == DesignTool.Select && grip == Grip.Rotate ? RotateCursor.Value : new(tool != DesignTool.Select ? StandardCursorType.Cross : grip switch
     {
@@ -675,6 +1099,106 @@ public sealed class CardCanvas : Control
         Grip.Body => StandardCursorType.SizeAll,
         _ => StandardCursorType.Arrow,
     });
+
+    // With the pen, the pointer shows what a click would do where it is, as Illustrator's: Ctrl, Alt and Shift change
+    // that without the pointer moving.
+    private void ShowPenCursor(KeyModifiers modifiers)
+    {
+        if (Session is { Tool: DesignTool.Pen, IsDragging: false } session && _lastPointer is { } at && !_spaceHeld)
+        {
+            Cursor = PenCursors.Value[session.PenActionAt(ToCard(at), Keys(modifiers), Reach)];
+        }
+    }
+
+    private static readonly Lazy<IReadOnlyDictionary<PenAction, Cursor>> PenCursors = new(() =>
+        Enum.GetValues<PenAction>().ToDictionary(a => a, a => a == PenAction.DirectSelect || a == PenAction.End ? new Cursor(StandardCursorType.Arrow) : MakePenCursor(a)));
+
+    // A pen nib, its tip the pointer's hot spot, with a mark beside it: + adds a point, − deletes one, o closes the
+    // path, / carries an open path on, a link joins two, ^ converts a point, * starts a new path. Black edged with white.
+    private static Cursor MakePenCursor(PenAction action)
+    {
+        try
+        {
+            const int size = 32;
+            using var surface = SKSurface.Create(new SKImageInfo(size, size, SKColorType.Bgra8888, SKAlphaType.Premul));
+            var canvas = surface.Canvas;
+            canvas.Clear(SKColors.Transparent);
+            using var nib = new SKPath();
+            nib.MoveTo(2, 2);
+            nib.LineTo(13, 6);
+            nib.LineTo(17, 13);
+            nib.LineTo(13, 17);
+            nib.LineTo(6, 13);
+            nib.Close();
+            nib.MoveTo(14, 18);
+            nib.LineTo(18, 14);
+            nib.LineTo(21, 17);
+            nib.LineTo(17, 21);
+            nib.Close();
+            using var mark = new SKPath();
+            switch (action)
+            {
+                case PenAction.AddAnchor:
+                    mark.MoveTo(22, 26);
+                    mark.LineTo(30, 26);
+                    mark.MoveTo(26, 22);
+                    mark.LineTo(26, 30);
+                    break;
+                case PenAction.DeleteAnchor:
+                    mark.MoveTo(22, 26);
+                    mark.LineTo(30, 26);
+                    break;
+                case PenAction.Close:
+                    mark.AddCircle(26, 26, 3.5f);
+                    break;
+                case PenAction.Continue:
+                    mark.MoveTo(23, 29);
+                    mark.LineTo(29, 23);
+                    break;
+                case PenAction.Join:
+                    mark.MoveTo(22, 29);
+                    mark.LineTo(27, 24);
+                    mark.AddCircle(28, 23, 2.2f);
+                    break;
+                case PenAction.Convert or PenAction.DropHandle:
+                    mark.MoveTo(22, 29);
+                    mark.LineTo(26, 23);
+                    mark.LineTo(30, 29);
+                    break;
+                case PenAction.Start:
+                    mark.MoveTo(22, 26);
+                    mark.LineTo(30, 26);
+                    mark.MoveTo(24, 23);
+                    mark.LineTo(28, 29);
+                    mark.MoveTo(28, 23);
+                    mark.LineTo(24, 29);
+                    break;
+            }
+
+            foreach (var (colour, width) in new[] { (SKColors.White, 4f), (SKColors.Black, 1.6f) })
+            {
+                using var line = new SKPaint { Color = colour, StrokeWidth = width, Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeJoin = SKStrokeJoin.Round, StrokeCap = SKStrokeCap.Round };
+                canvas.DrawPath(nib, line);
+                canvas.DrawPath(mark, line);
+            }
+
+            using var fill = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill, IsAntialias = true };
+            canvas.DrawPath(nib, fill);
+            using var outline = new SKPaint { Color = SKColors.Black, StrokeWidth = 1.6f, Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeJoin = SKStrokeJoin.Round };
+            canvas.DrawPath(nib, outline);
+            canvas.DrawLine(2, 2, 9, 9, outline); // the nib's slit
+            canvas.DrawCircle(10.5f, 10.5f, 1.3f, outline);
+
+            using var image = surface.Snapshot();
+            using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+            using var stream = new MemoryStream(png.ToArray());
+            return new Cursor(new Avalonia.Media.Imaging.Bitmap(stream), new PixelPoint(2, 2));
+        }
+        catch (Exception e) when (e is InvalidOperationException or NotSupportedException or PlatformNotSupportedException)
+        {
+            return new Cursor(StandardCursorType.Cross);
+        }
+    }
 
     // Just outside a corner, the pointer is a curved double arrow, as in Illustrator: systems have no rotate pointer of
     // their own. Black edged with white, like the system's pointers, so it shows on any card.
@@ -731,8 +1255,34 @@ public sealed class CardCanvas : Control
         }
     }
 
-    /// <summary>Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one.</summary>
-    private sealed class DrawCard(Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation
+    // Whether a layer reaches out past the bleed (or nearly, so an outline on the edge counts), so there is something to
+    // show on the pasteboard. Most templates have nothing there, and are then drawn once, not twice.
+    private bool ReachesPastCard(DisplayList drawing)
+    {
+        if (Session is not { } session)
+        {
+            return false;
+        }
+
+        const double Near = 3;
+        var bleed = drawing.Bleed.Points;
+        var (right, bottom) = (drawing.Size.Width.Points + bleed, drawing.Size.Height.Points + bleed);
+        var template = session.Template;
+        return template.Layers.Any(layer =>
+        {
+            var box = LayerGeometry.CardBounds(template, layer.Id);
+            return box.X < -bleed + Near || box.Y < -bleed + Near || box.X + box.Width > right - Near || box.Y + box.Height > bottom - Near;
+        });
+    }
+
+    /// <summary>
+    /// Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one. With
+    /// <paramref name="pasteboard"/>, what lies outside the card shows faded around it, as on Illustrator's pasteboard:
+    /// still there to select and drag back, plainly not on the card (export and print stop at the bleed).
+    /// </summary>
+    private sealed class DrawCard(
+        Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper, bool pasteboard, DisplayList? isolated, SKColor? veil)
+        : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
 
@@ -757,16 +1307,51 @@ public sealed class CardCanvas : Control
             var saved = canvas.Save();
             canvas.Translate((float)pan.X, (float)pan.Y);
             canvas.Scale((float)zoom);
-            var bleed = (float)drawing.Bleed.Points;
-            var card = SKRect.Create(-bleed, -bleed, (float)drawing.Size.Width.Points + (2 * bleed), (float)drawing.Size.Height.Points + (2 * bleed));
-            canvas.ClipRect(card);
-            if (paper is { } colour)
+            Paint(canvas, drawing, sources, paper, pasteboard);
+            if (isolated is not null && veil is { } fade)
             {
-                canvas.Clear(colour);
+                // Everything else fades behind a veil of the canvas's own colour; what is isolated shows over it.
+                canvas.RestoreToCount(saved);
+                using var paint = new SKPaint { Color = fade };
+                canvas.DrawRect(SKRect.Create((float)bounds.X, (float)bounds.Y, (float)bounds.Width, (float)bounds.Height), paint);
+                saved = canvas.Save();
+                canvas.Translate((float)pan.X, (float)pan.Y);
+                canvas.Scale((float)zoom);
+                Paint(canvas, isolated, sources, paper: null, pasteboard);
             }
 
-            SkiaRenderer.Draw(canvas, drawing, sources);
             canvas.RestoreToCount(saved);
         }
+    }
+
+    /// <summary>
+    /// Paints the card in card points, as the canvas shows it: on <paramref name="paper"/> if there is one, cut at the
+    /// bleed, and with <paramref name="pasteboard"/> what lies outside faded around it.
+    /// </summary>
+    public static void Paint(SKCanvas canvas, DisplayList drawing, IRenderSources sources, SKColor? paper, bool pasteboard)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(drawing);
+        var saved = canvas.Save();
+        var bleed = (float)drawing.Bleed.Points;
+        var card = SKRect.Create(-bleed, -bleed, (float)drawing.Size.Width.Points + (2 * bleed), (float)drawing.Size.Height.Points + (2 * bleed));
+        if (pasteboard)
+        {
+            canvas.ClipRect(card, SKClipOperation.Difference);
+            using var fade = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * PasteboardOpacity)) };
+            canvas.SaveLayer(fade);
+            SkiaRenderer.Draw(canvas, drawing, sources);
+            canvas.RestoreToCount(saved);
+            saved = canvas.Save();
+        }
+
+        canvas.ClipRect(card);
+        if (paper is { } colour)
+        {
+            canvas.Clear(colour);
+        }
+
+        SkiaRenderer.Draw(canvas, drawing, sources);
+        canvas.RestoreToCount(saved);
     }
 }

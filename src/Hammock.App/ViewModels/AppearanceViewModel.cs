@@ -233,15 +233,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         }));
     }
 
-    /// <summary>
-    /// A new gradient runs from the shape's colour to black (to white when the shape is black), so it shows at once.
-    /// </summary>
-    private static ValueList<GradientStop> NewStops(Colour? from)
-    {
-        var black = new CmykColour(0, 0, 0, 100);
-        var start = from ?? new CmykColour(0, 0, 0, 0);
-        return [new GradientStop(0, start), new GradientStop(1, start.Equals(black) ? new CmykColour(0, 0, 0, 0) : black)];
-    }
+    private static ValueList<GradientStop> NewStops(Colour? from) => GradientHandles.NewStops(from);
 
     public void CommitFillColour()
     {
@@ -314,8 +306,10 @@ internal sealed partial class AppearanceViewModel : ObservableObject
     /// <summary>Applies the stops as typed. A position or colour that doesn't read is put back.</summary>
     public void CommitStops()
     {
+        // Each row edits its stop's place and colour; its opacity and midpoint stay as they were.
+        var current = Session?.SelectedShapes is [var first, ..] && first.Fill is { } fill ? StopsOf(fill) : default;
         var stops = new List<GradientStop>();
-        foreach (var row in Stops)
+        foreach (var (row, i) in Stops.Select((r, i) => (r, i)))
         {
             if (!double.TryParse(row.Position.TrimEnd('%'), NumberStyles.Float, Culture, out var percent) || !TryColour(row.Colour, RgbSpace.Srgb, out var colour))
             {
@@ -323,7 +317,8 @@ internal sealed partial class AppearanceViewModel : ObservableObject
                 return;
             }
 
-            stops.Add(new GradientStop(Math.Clamp(percent / 100, 0, 1), colour));
+            var offset = Math.Clamp(percent / 100, 0, 1);
+            stops.Add(i < current.Count ? current[i] with { Offset = offset, Colour = colour } : new GradientStop(offset, colour));
         }
 
         SetStops([.. stops.OrderBy(s => s.Offset)]);

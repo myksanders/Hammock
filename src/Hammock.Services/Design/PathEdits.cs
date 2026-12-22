@@ -38,6 +38,67 @@ public readonly record struct AnchorRef(LayerId Layer, int Figure, int Index);
 /// </summary>
 public static class PathEdits
 {
+    // How far along a quarter circle's tangent its Bézier handles reach, as a fraction of the radius.
+    private const double Kappa = 0.5522847498;
+
+    /// <summary>
+    /// A rectangle's or ellipse's outline as anchors in its own space, as Illustrator expands live shapes: a rectangle's
+    /// four corners, clockwise from the top left (with rounded corners, two anchors to a corner, either end of its curve);
+    /// an ellipse's top, right, bottom and left. Null for any other layer.
+    /// </summary>
+    public static AnchorFigure? ShapeAnchors(Layer layer) => layer switch
+    {
+        RectangleLayer r => RectangleAnchors(r.Width.Points, r.Height.Points, r.CornerRadius.Points),
+        EllipseLayer e => EllipseAnchors(e.Width.Points, e.Height.Points),
+        _ => null,
+    };
+
+    /// <summary>
+    /// A rectangle or ellipse as a path layer that looks the same: same id, name, place, fill and outline, so its
+    /// bindings, rules and show conditions carry on. Its points can then be moved, but its size and corners no longer
+    /// edit as numbers. Null for any other layer.
+    /// </summary>
+    public static PathLayer? ToPathLayer(Layer layer) =>
+        layer is ShapeLayer shape && ShapeAnchors(layer) is { } figure
+            ? new PathLayer(shape.Id, shape.Name, shape.Transform, shape.Opacity, shape.Visible, shape.Locked, shape.Fill, shape.Stroke, ToPath([figure]))
+            : null;
+
+    private static AnchorFigure RectangleAnchors(double w, double h, double radius)
+    {
+        var r = Math.Clamp(radius, 0, Math.Min(w, h) / 2);
+        if (r <= 0)
+        {
+            return new AnchorFigure([Anchor.Corner(new(0, 0)), Anchor.Corner(new(w, 0)), Anchor.Corner(new(w, h)), Anchor.Corner(new(0, h))], true);
+        }
+
+        var k = r * Kappa;
+
+        // Either end of each corner's curve, its handle pointing round the corner; the straight sides between have none.
+        return new AnchorFigure(
+        [
+            new(new(r, 0), new(r - k, 0), new(r, 0)),
+            new(new(w - r, 0), new(w - r, 0), new(w - r + k, 0)),
+            new(new(w, r), new(w, r - k), new(w, r)),
+            new(new(w, h - r), new(w, h - r), new(w, h - r + k)),
+            new(new(w - r, h), new(w - r + k, h), new(w - r, h)),
+            new(new(r, h), new(r, h), new(r - k, h)),
+            new(new(0, h - r), new(0, h - r + k), new(0, h - r)),
+            new(new(0, r), new(0, r), new(0, r - k)),
+        ], true);
+    }
+
+    private static AnchorFigure EllipseAnchors(double w, double h)
+    {
+        var (cx, cy, kx, ky) = (w / 2, h / 2, w / 2 * Kappa, h / 2 * Kappa);
+        return new AnchorFigure(
+        [
+            new(new(cx, 0), new(cx - kx, 0), new(cx + kx, 0)),
+            new(new(w, cy), new(w, cy - ky), new(w, cy + ky)),
+            new(new(cx, h), new(cx + kx, h), new(cx - kx, h)),
+            new(new(0, cy), new(0, cy + ky), new(0, cy - ky)),
+        ], true);
+    }
+
     /// <summary>The figures of a path as anchors.</summary>
     public static IReadOnlyList<AnchorFigure> Anchors(PathGeometry path)
     {
@@ -187,6 +248,79 @@ public static class PathEdits
             ? template.RemoveLayer(anchor.Layer)
             : template.UpdateLayer(anchor.Layer, _ => layer with { Path = ToPath(figures, layer.Path.FillRule) });
     }
+
+    /// <summary>
+    /// Deletes several anchors at once. A figure left with fewer than two anchors goes, and a path left with no figures
+    /// goes too.
+    /// </summary>
+    public static Template DeleteAnchors(Template template, IEnumerable<AnchorRef> anchors)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(anchors);
+        foreach (var byLayer in anchors.GroupBy(a => a.Layer))
+        {
+            var layer = Path(template, byLayer.Key);
+            var figures = Anchors(layer.Path)
+                .Select((figure, f) => figure with { Anchors = [.. figure.Anchors.Where((_, i) => !byLayer.Contains(new AnchorRef(byLayer.Key, f, i)))] })
+                .Where(figure => figure.Anchors.Count >= 2)
+                .ToList();
+            template = figures.Count == 0
+                ? template.RemoveLayer(layer.Id)
+                : template.UpdateLayer(layer.Id, _ => layer with { Path = ToPath(figures, layer.Path.FillRule) });
+        }
+
+        return template;
+    }
+
+    /// <summary>Moves anchors of one path, handles and all, through <paramref name="map"/> (in the layer's space).</summary>
+    public static Template MapAnchors(Template template, LayerId layer, IEnumerable<AnchorRef> anchors, Func<PointD, PointD> map)
+    {
+        var refs = anchors.Where(a => a.Layer == layer).ToHashSet();
+        return Edit(template, layer, figures =>
+        {
+            for (var f = 0; f < figures.Count; f++)
+            {
+                var index = f;
+                figures[f] = figures[f] with { Anchors = [.. figures[f].Anchors.Select((a, i) => refs.Contains(new AnchorRef(layer, index, i)) ? a.Map(map) : a)] };
+            }
+        });
+    }
+
+    /// <summary>A figure drawn the other way round: the same shape, its anchors in reverse with their handles swapped.</summary>
+    public static AnchorFigure Reverse(AnchorFigure figure)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+        return figure with { Anchors = [.. figure.Anchors.Reverse().Select(a => new Anchor(a.At, a.Out, a.In))] };
+    }
+
+    /// <summary>Puts <paramref name="figure"/> (in the layer's space) in place of figure <paramref name="index"/> of a path.</summary>
+    public static Template ReplaceFigure(Template template, LayerId layer, int index, AnchorFigure figure) =>
+        Edit(template, layer, figures => figures[index] = figure);
+
+    /// <summary>Takes figure <paramref name="index"/> out of a path; the path goes when it was its last.</summary>
+    public static Template RemoveFigure(Template template, LayerId layer, int index)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        var path = Path(template, layer);
+        var figures = Anchors(path.Path).ToList();
+        figures.RemoveAt(index);
+        return figures.Count == 0
+            ? template.RemoveLayer(layer)
+            : template.UpdateLayer(layer, _ => path with { Path = ToPath(figures, path.Path.FillRule) });
+    }
+
+    /// <summary>
+    /// Illustrator's Anchor Point tool: with no <paramref name="handle"/>, the anchor becomes a corner (its handles
+    /// go); with one (in the layer's space), it becomes smooth, the handle ahead there and the one behind opposite.
+    /// </summary>
+    public static Template Convert(Template template, AnchorRef anchor, PointD? handle) =>
+        Edit(template, anchor.Layer, figures =>
+        {
+            var list = figures[anchor.Figure].Anchors.ToList();
+            var at = list[anchor.Index].At;
+            list[anchor.Index] = handle is { } h ? new Anchor(at, new PointD((2 * at.X) - h.X, (2 * at.Y) - h.Y), h) : Anchor.Corner(at);
+            figures[anchor.Figure] = figures[anchor.Figure] with { Anchors = list };
+        });
 
     /// <summary>The anchor at <paramref name="point"/> (in the layer's space), if one is within <paramref name="reach"/>.</summary>
     public static (int Figure, int Index)? AnchorAt(PathGeometry path, PointD point, double reach)

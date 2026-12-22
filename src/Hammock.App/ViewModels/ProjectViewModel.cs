@@ -12,6 +12,7 @@ using Hammock.Model.Units;
 using Hammock.Imaging;
 using Hammock.Persistence;
 using Hammock.Services.Art;
+using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
 
 namespace Hammock.App.ViewModels;
@@ -26,9 +27,13 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     private readonly Action<string> _showError;
     private readonly Action _fadeMessage;
 
-    public ProjectViewModel(ProjectSession session, IDialogs dialogs, Action<string> showError, Action? fadeMessage = null)
+    /// <summary>The person's own settings, the same for every project.</summary>
+    public PreferencesStore Preferences { get; }
+
+    public ProjectViewModel(ProjectSession session, IDialogs dialogs, Action<string> showError, Action? fadeMessage = null, PreferencesStore? preferences = null)
     {
         Session = session;
+        Preferences = preferences ?? new PreferencesStore(null);
         _dialogs = dialogs;
         _showError = showError;
         _fadeMessage = fadeMessage ?? (() => { });

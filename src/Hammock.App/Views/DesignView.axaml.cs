@@ -10,8 +10,8 @@ namespace Hammock.App.Views;
 /// <summary>
 /// The Design mode's panels. The keys follow Illustrator (decision J): V, M, L, F and T choose tools, arrows nudge
 /// by a point (ten with Shift), Ctrl+G groups, Ctrl+] and Ctrl+[ arrange, Ctrl+7 makes a clipping mask,
-/// Ctrl+0 fits the card. P and A are the pen and direct selection; Enter or Esc ends a pen path. Ctrl+J duplicates
-/// (as Photoshop's Layer via Copy) and F2 renames the selected layer in the layers panel.
+/// Ctrl+0 fits the card. P and A are the pen and direct selection; Enter or Esc ends a pen path. Ctrl+J joins paths
+/// as Illustrator's (the lead, 2026-12-22), Ctrl+D duplicates and F2 renames the selected layer in the layers panel.
 /// </summary>
 internal sealed partial class DesignView : UserControl
 {
@@ -32,14 +32,26 @@ internal sealed partial class DesignView : UserControl
             }
         }
 
+        SpacingBox.LostFocus += (_, _) => Model?.CommitSpacing();
+        SpacingBox.Stepped += (_, _) => Model?.CommitSpacing();
+        SpacingBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                Model?.CommitSpacing();
+                e.Handled = true;
+            }
+        };
+
         // A drag on a number box is one undo step, however many values it passed through.
         AddHandler(NumberBox.ScrubStartedEvent, (_, _) => Model?.Owner.BeginMergedEdits());
         AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
-        Canvas.TextDoubleClicked += (_, point) =>
+        Canvas.ConvertShape = layer => Model?.ConvertShapeAsync(layer) ?? Task.FromResult(false);
+        Canvas.DoubleClicked += (_, point) =>
         {
-            if (Model?.EditTextAt(point) == true)
+            if (Model?.DoubleClickAt(point) == true)
             {
                 PlaceTextEditor();
                 Avalonia.Threading.Dispatcher.UIThread.Post(TextEditBox.FocusWords, Avalonia.Threading.DispatcherPriority.Input);
@@ -135,7 +147,7 @@ internal sealed partial class DesignView : UserControl
         base.OnDataContextChanged(e);
         if (Model is { } model)
         {
-            model.SelectedLayers.CollectionChanged += (_, _) => ShowSelection(model);
+            model.LayerSelectionChanged += (_, _) => ShowSelection(model);
             model.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(DesignViewModel.TextEditor))
@@ -269,10 +281,19 @@ internal sealed partial class DesignView : UserControl
         _showingSelection = true;
         try
         {
-            LayerList.Selection.Clear();
-            foreach (var row in model.SelectedLayers)
+            // One update for the whole selection, not one per row.
+            LayerList.Selection.BeginBatchUpdate();
+            try
             {
-                LayerList.Selection.Select(model.Layers.IndexOf(row));
+                LayerList.Selection.Clear();
+                foreach (var row in model.SelectedLayers)
+                {
+                    LayerList.Selection.Select(model.Layers.IndexOf(row));
+                }
+            }
+            finally
+            {
+                LayerList.Selection.EndBatchUpdate();
             }
 
             if (model.SelectedLayers.Count > 0)
@@ -318,6 +339,8 @@ internal sealed partial class DesignView : UserControl
             case Key.P when ctrl && shift: model.PlaceCommand.Execute(null); break;
             case Key.P when !ctrl: model.UseToolCommand.Execute(DesignTool.Pen); break;
             case Key.A when !ctrl: model.UseToolCommand.Execute(DesignTool.DirectSelect); break;
+            case Key.G when !ctrl: model.UseToolCommand.Execute(DesignTool.Gradient); break;
+            case Key.O when ctrl && shift: model.CreateOutlinesCommand.Execute(null); break;
             case Key.Enter or Key.Return: model.FinishPen(); break;
             case Key.D7 or Key.NumPad7 when ctrl && alt: model.ReleaseClippingMaskCommand.Execute(null); break;
             case Key.D7 or Key.NumPad7 when ctrl: model.MakeClippingMaskCommand.Execute(null); break;
@@ -326,7 +349,7 @@ internal sealed partial class DesignView : UserControl
             case Key.Right: model.Nudge(step, 0); break;
             case Key.Up: model.Nudge(0, -step); break;
             case Key.Down: model.Nudge(0, step); break;
-            case Key.Escape: model.CancelDrag(); break;
+            case Key.Escape: model.Escape(); break;
             case Key.G when ctrl && shift: model.UngroupCommand.Execute(null); break;
             case Key.G when ctrl: model.GroupCommand.Execute(null); break;
             case Key.OemCloseBrackets when ctrl && shift: model.BringToFrontCommand.Execute(null); break;
@@ -334,7 +357,8 @@ internal sealed partial class DesignView : UserControl
             case Key.OemOpenBrackets when ctrl && shift: model.SendToBackCommand.Execute(null); break;
             case Key.OemOpenBrackets when ctrl: model.SendBackwardCommand.Execute(null); break;
             case Key.A when ctrl: model.SelectAllCommand.Execute(null); break;
-            case Key.J when ctrl: model.DuplicateCommand.Execute(null); break;
+            case Key.J when ctrl: model.JoinCommand.Execute(null); break;
+            case Key.D when ctrl: model.DuplicateCommand.Execute(null); break;
             case Key.F2: model.RenameCommand.Execute(null); break;
             case Key.D0 or Key.NumPad0 when ctrl: Canvas.FitCard(); break;
             case Key.OemPlus or Key.Add when ctrl: Canvas.ZoomBy(1.25); break;
