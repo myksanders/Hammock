@@ -33,10 +33,15 @@ What "done" looks like to the lead, concretely:
 - **V. Home print-and-play on both US Letter and A4** from the start.
 - **W. The user chooses the CMYK profile file** (their print shop's, or one of ECI's free ones) and Hammock embeds
   it in the PDF. Hammock ships no CMYK profile: ECI's may be used and embedded but not redistributed (ADR 0040).
+- **X. Card backs are a template's back side**, designed on the canvas like the front, with fields and rules; each
+  card type can have its own. (2026-12-23)
+- **Y. Home sheets offer both layouts**: cards touching with shared cuts, or small gaps with each card's bleed. The
+  home setups start with cards touching (widest margins, safe on Letter); one choice switches. (2026-12-23)
+- **Z. The Print Setup window has the sheet preview on the left and the settings on the right.** (2026-12-23)
+- Overnight, the milestone pull request is merged once CI passes on every platform, as usual. (2026-12-23)
 
 ## Still to decide (the lead's, before or during the work)
 - Which **print shop** the exit test uses. Any will do: the setup is flexible (decision U).
-- How the **Print Setup window** looks: a sheet preview beside the settings is proposed.
 
 ## Out of scope for Phase 4
 - Special finishes and spot plates (foil, spot UV, white ink): Phase 7. The PDF writer leaves room for them.
@@ -77,6 +82,12 @@ of Print Setup (steps 3 and 5).*
   (CMYK profile or RGB), picture resolution, and which cards (all, a filter, copies per card from a field).
 - Starting setups: Home US Letter, Home A4, One card per page. Copies can be changed.
 - A file format change: new format number, migration and golden files (ADR 0012).
+
+### 3b. Card backs (decision X)
+- A template gains an optional back: its own layers, drawn with the card's fields and rules, edited on the canvas
+  with a Front / Back switch. Templates without one print no back.
+- A file format change (new format number, migration, golden files); an ADR records it.
+- Backs appear in PNG export as a second picture per card when asked.
 
 ### 4. Imposition
 - Cards laid out on sheets from a setup: rows, columns, gutters, centring, crop marks at every cut, backs
