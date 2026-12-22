@@ -141,8 +141,13 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
 
 ### 8. Phase 3 exit demo
 - An end-to-end test on invented cards: Markdown styling, styled paragraphs, symbols, keywords with reminders and
-  pattern rules, compared with golden images.
-- The lead renders their real set and judges it.
+  pattern rules, compared with golden images. ✅ `tests/Hammock.App.Tests/Phase3ExitDemoTests.cs`, on
+  `TestData/invented-rich-sheet.csv`: a rules box of rules text and a flavour paragraph style under a line, three
+  symbols, two keywords with reminders, the brackets and +N/−N text rules, Find and Replace with a pattern (one change
+  unticked), a card whose text doesn't fit found in the Problems list and fixed by typing on the card, saved, reopened
+  and exported; the six cards are compared with `tests/Hammock.App.Tests/Golden/phase-3-demo-*.png`.
+- The lead renders their real set and judges it (the roadmap's exit: every card renders its rules text correctly
+  with zero manual styling). Waiting for the lead.
 
 ## Decisions Claude will record as ADRs
 - 0028 Rich text runs and Markdown in card data (step 1) ✅.
