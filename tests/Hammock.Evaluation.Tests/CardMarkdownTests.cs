@@ -136,11 +136,13 @@ public sealed class CardMarkdownTests
         Assert.Equal(
             [new TextRun("Rules.", N), TextRun.Paragraph(ParagraphMark.Paragraph), TextRun.Paragraph(ParagraphMark.Paragraph), new TextRun("Flavour.", N), TextRun.Paragraph(ParagraphMark.Paragraph), new TextRun("More.", N)],
             CardMarkdown.Read("Rules.\n\nFlavour.\nMore."));
+        Assert.Equal(CardMarkdown.Read("Rules.\n\nFlavour.\nMore."), CardMarkdown.Read("Rules.\r\n\r\nFlavour.\r\nMore."));
     }
 
     [Theory]
     [InlineData("one\\\ntwo")]
     [InlineData("one  \ntwo")]
+    [InlineData("one\\\r\ntwo")] // as Shift+Enter types it on Windows
     public void A_backslash_or_two_spaces_at_a_line_end_break_the_line_inside_the_paragraph(string typed)
     {
         Assert.Equal([new TextRun("one\ntwo", N)], CardMarkdown.Read(typed));

@@ -117,14 +117,15 @@ public sealed class CardTextEditingTests : IDisposable
         window.KeyTextInput("- Or discard.");
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal("Draw a card.\\\nThen another.\n- Or discard.", design.TextEditor!.Text);
+        // Each with the line end the box types, as Enter does: on Windows, a return and a line feed.
+        Assert.Equal("Draw a card.\\\nThen another.\n- Or discard.", design.TextEditor!.Text.ReplaceLineEndings("\n"));
         var drawn = design.Drawing!.Ops.OfType<TextOp>().Single().Paragraphs;
         Assert.Equal(2, drawn.Count);
         Assert.EndsWith("Draw a card.\nThen another.", drawn[0].Content.Plain, StringComparison.Ordinal);
         Assert.Equal(("Or discard.", true, true), (drawn[1].Content.Plain, drawn[1].Continues, drawn[1].Bulleted));
 
         design.TextEditor.Finish();
-        Assert.Equal("Draw a card.\\\nThen another.\n- Or discard.", Text(project.Document.Current.Cards[card], rules));
+        Assert.Equal("Draw a card.\\\nThen another.\n- Or discard.", Text(project.Document.Current.Cards[card], rules)!.ReplaceLineEndings("\n"));
         await CloseAsync(window);
     }
 

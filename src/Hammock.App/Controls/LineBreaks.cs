@@ -11,8 +11,8 @@ namespace Hammock.App.Controls;
 /// </summary>
 public static class LineBreaks
 {
-    /// <summary>The backslash and line end that break a line without starting a paragraph.</summary>
-    public const string Typed = "\\\n";
+    /// <summary>The backslash that, before a line end, breaks a line without starting a paragraph.</summary>
+    public const string Backslash = "\\";
 
     public static readonly AttachedProperty<bool> InMarkdownProperty =
         AvaloniaProperty.RegisterAttached<TextBox, bool>("InMarkdown", typeof(LineBreaks));
@@ -40,8 +40,9 @@ public static class LineBreaks
             && e.Key is Key.Enter or Key.Return
             && e.KeyModifiers == KeyModifiers.Shift)
         {
-            // Typed as text input, so the box's own undo takes it back.
-            box.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = Typed });
+            // Typed as text input, so the box's own undo takes it back; with the box's own line end, as Enter types
+            // (on Windows, a return and a line feed).
+            box.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = Backslash + box.NewLine });
             e.Handled = true;
         }
     }
