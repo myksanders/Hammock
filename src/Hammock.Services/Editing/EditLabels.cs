@@ -71,6 +71,9 @@ public static class EditLabels
     public const string ParagraphDivider = nameof(ParagraphDivider);
     public const string ParagraphBullet = nameof(ParagraphBullet);
     public const string JoinPaths = nameof(JoinPaths);
+    public const string AddGuide = nameof(AddGuide);
+    public const string MoveGuide = nameof(MoveGuide);
+    public const string RemoveGuide = nameof(RemoveGuide);
     public const string ParagraphStyle = nameof(ParagraphStyle);
     public const string AddParagraph = nameof(AddParagraph);
     public const string RemoveParagraph = nameof(RemoveParagraph);

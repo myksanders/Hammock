@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v11");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v12");
+
+    public static string FolderV11 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v11");
 
     public static string FolderV10 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v10");
 
@@ -71,11 +73,20 @@ internal static class Golden
     public static readonly TextRuleId Brackets = new(Id(90));
     public static readonly TextRuleId Numbers = new(Id(91));
 
+    /// <summary>The current golden project: format 11's, with two ruler guides on the unit template (format 12).</summary>
+    public static Project Project()
+    {
+        var v11 = ProjectV11();
+        var unit = v11.Templates[new TemplateId(Id(30))];
+        unit = unit with { Guides = [new Guide(GuideAxis.Vertical, Length.Millimetre(5)), new Guide(GuideAxis.Horizontal, Length.Millimetre(12.5m))] };
+        return v11 with { Templates = v11.Templates.SetItem(unit.Id, unit) };
+    }
+
     /// <summary>
-    /// The current golden project: format 10's, with space between the paragraphs of the Body style's values, and the
+    /// The format 11 golden project: format 10's, with space between the paragraphs of the Body style's values, and the
     /// Flavour style's bullets a triangle hanging in a set indent (format 11).
     /// </summary>
-    public static Project Project()
+    public static Project ProjectV11()
     {
         var v10 = ProjectV10();
         TextStyle Spaced(ParagraphStyleId? id, TextStyle style) =>

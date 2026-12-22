@@ -86,6 +86,21 @@ internal static class TemplateJson
             w.WriteBoolean("reminders", false);
         }
 
+        // Left out when there are none, so a template without them reads as it did before format 12.
+        if (!template.Guides.IsEmpty)
+        {
+            w.WriteStartArray("guides");
+            foreach (var guide in template.Guides)
+            {
+                w.WriteStartObject();
+                w.WriteString("axis", guide.Axis == GuideAxis.Vertical ? "vertical" : "horizontal");
+                w.WriteString("at", LengthText.FormatExact(guide.At));
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+        }
+
         w.WriteStartArray("rules");
         foreach (var rule in template.Rules)
         {
@@ -747,6 +762,19 @@ internal static class TemplateJson
         return new Template(r.TemplateId("id"), r.String("name"), size, r.AnyLength("bleed"), r.AnyLength("safeMargin"), layers, [.. rules], bindings, showWhen)
         {
             Reminders = !r.Has("reminders") || r.Bool("reminders"),
+            Guides = r.Has("guides")
+                ? [.. r.Array("guides").Select((node, i) =>
+                {
+                    var g = r.Object(node, $"guides[{i}]");
+                    var axis = g.String("axis") switch
+                    {
+                        "vertical" => GuideAxis.Vertical,
+                        "horizontal" => GuideAxis.Horizontal,
+                        var other => throw g.Fail($"A guide runs \"{other}\"; it should be \"vertical\" or \"horizontal\"."),
+                    };
+                    return new Guide(axis, g.AnyLength("at"));
+                })]
+                : [],
         };
     }
 

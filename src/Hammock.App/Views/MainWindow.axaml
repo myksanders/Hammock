@@ -21,6 +21,9 @@
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding ShowPreferencesCommand}" />
     <KeyBinding Gesture="Ctrl+H" Command="{Binding FindReplaceCommand}" />
+    <KeyBinding Gesture="Ctrl+R" Command="{Binding ToggleRulersCommand}" />
+    <KeyBinding Gesture="Ctrl+OemSemicolon" Command="{Binding ToggleGuidesCommand}" />
+    <KeyBinding Gesture="Ctrl+Alt+OemSemicolon" Command="{Binding ToggleLockGuidesCommand}" />
   </Window.KeyBindings>
   <DockPanel>
     <!--
@@ -63,6 +66,11 @@
             <MenuItem x:Name="PreferencesMenu" Header="{x:Static res:Strings.Menu_Preferences}" Command="{Binding ShowPreferencesCommand}" InputGesture="Ctrl+K">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Settings}" /></MenuItem.Icon>
             </MenuItem>
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.Menu_View}">
+            <MenuItem x:Name="RulersMenu" Header="{x:Static res:Strings.Menu_Rulers}" ToggleType="CheckBox" IsChecked="{Binding ShowRulers}" InputGesture="Ctrl+R" />
+            <MenuItem Header="{x:Static res:Strings.Menu_Guides}" ToggleType="CheckBox" IsChecked="{Binding ShowGuides}" InputGesture="Ctrl+OemSemicolon" />
+            <MenuItem Header="{x:Static res:Strings.Menu_LockGuides}" ToggleType="CheckBox" IsChecked="{Binding LockGuides}" InputGesture="Ctrl+Alt+OemSemicolon" />
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.Menu_Project}" IsEnabled="{Binding HasProject}">
             <MenuItem Header="{x:Static res:Strings.Menu_EditFields}" Command="{Binding EditFieldsCommand}">

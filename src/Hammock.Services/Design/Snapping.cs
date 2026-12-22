@@ -9,9 +9,9 @@ public sealed record SnapLines(IReadOnlyList<double> X, IReadOnlyList<double> Y)
 {
     /// <summary>
     /// The card's trim, bleed and safe-area edges and its centre lines, plus the edges and centres of every
-    /// visible top-level layer not in <paramref name="moving"/>.
+    /// visible top-level layer not in <paramref name="moving"/>, and the template's ruler guides when they show.
     /// </summary>
-    public static SnapLines For(Template template, IReadOnlyCollection<LayerId> moving)
+    public static SnapLines For(Template template, IReadOnlyCollection<LayerId> moving, bool guides = true)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(moving);
@@ -24,6 +24,12 @@ public sealed record SnapLines(IReadOnlyList<double> X, IReadOnlyList<double> Y)
             var box = LayerGeometry.CardBounds(template, layer.Id);
             xs.AddRange([box.X, box.Centre.X, box.Right]);
             ys.AddRange([box.Y, box.Centre.Y, box.Bottom]);
+        }
+
+        if (guides)
+        {
+            xs.AddRange(template.Guides.Where(g => g.Axis == GuideAxis.Vertical).Select(g => g.At.Points));
+            ys.AddRange(template.Guides.Where(g => g.Axis == GuideAxis.Horizontal).Select(g => g.At.Points));
         }
 
         return new SnapLines(xs, ys);

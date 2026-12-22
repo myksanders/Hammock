@@ -312,6 +312,28 @@ public sealed class LayersPanelTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task The_view_menus_guide_settings_reach_the_canvas_and_are_kept_as_preferences()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        var canvas = window.GetVisualDescendants().OfType<Hammock.App.Controls.CardCanvas>().First(c => c.Name == "Canvas");
+        Assert.True(canvas.ShowsRulers);
+
+        vm.ToggleRulersCommand.Execute(null);
+        vm.ToggleLockGuidesCommand.Execute(null);
+        vm.ToggleGuidesCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(canvas.ShowsRulers);
+        Assert.True(design.Session!.GuidesLocked);
+        Assert.False(design.Session.GuidesShown);
+        Assert.Equal((false, false, true), (vm.Preferences.Current.ShowRulers, vm.Preferences.Current.ShowGuides, vm.Preferences.Current.LockGuides));
+        await CloseAsync(window);
+    }
+
     private static ListBoxItem RowItem(ListBox list, LayerRow row) => (ListBoxItem)list.ContainerFromItem(row)!;
 
     private static void Draw(DesignViewModel design, double x1, double y1, double x2, double y2)

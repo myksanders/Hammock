@@ -3220,4 +3220,32 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Join</value>
     <comment>Layers menu: close the selected open path, or join two open paths at their nearest ends (Ctrl+J), as in Illustrator.</comment>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>_View</value>
+    <comment>Top menu: View, with Rulers, Guides and Lock Guides for the design canvas.</comment>
+  </data>
+  <data name="Menu_Rulers" xml:space="preserve">
+    <value>_Rulers</value>
+    <comment>View menu: show or hide the rulers along the design canvas (Ctrl+R).</comment>
+  </data>
+  <data name="Menu_Guides" xml:space="preserve">
+    <value>_Guides</value>
+    <comment>View menu: show or hide templates' ruler guides; hidden guides don't snap (Ctrl+;).</comment>
+  </data>
+  <data name="Menu_LockGuides" xml:space="preserve">
+    <value>_Lock Guides</value>
+    <comment>View menu: keep ruler guides from being dragged, so clicks reach the layers under them (Ctrl+Alt+;).</comment>
+  </data>
+  <data name="Edit_AddGuide" xml:space="preserve">
+    <value>Add guide</value>
+    <comment>Undo label: a ruler guide dragged out of a ruler.</comment>
+  </data>
+  <data name="Edit_MoveGuide" xml:space="preserve">
+    <value>Move guide</value>
+    <comment>Undo label: a ruler guide dragged to a new place.</comment>
+  </data>
+  <data name="Edit_RemoveGuide" xml:space="preserve">
+    <value>Remove guide</value>
+    <comment>Undo label: a ruler guide dragged back into a ruler.</comment>
+  </data>
 </root>

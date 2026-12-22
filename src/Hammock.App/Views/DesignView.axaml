@@ -288,9 +288,13 @@
                       ProblemBrush="{StaticResource Hammock.Problem}" CautionBrush="{StaticResource Hammock.Caution}"
                       LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True"
                       ArtboardFilled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardFilled, FallbackValue=False}"
-                      ArtboardBrush="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardBrush, FallbackValue={x:Null}}" />
+                      ArtboardBrush="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardBrush, FallbackValue={x:Null}}"
+                      RulerBrush="{StaticResource Hammock.Surface}"
+                      ShowsRulers="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowRulers, FallbackValue=False}"
+                      ShowsGuides="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowGuides, FallbackValue=True}"
+                      GuidesLocked="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).LockGuides, FallbackValue=False}" />
         <!-- Isolation mode: where it is, from the template down; a click on a step goes there. -->
-        <Border x:Name="IsolationBar" IsVisible="{Binding IsIsolated}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,10,0,0"
+        <Border x:Name="IsolationBar" IsVisible="{Binding IsIsolated}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="30,30,0,0"
                 Background="{StaticResource Hammock.Raised}" BorderBrush="{StaticResource Hammock.Accent}" BorderThickness="1" CornerRadius="2" Padding="4,2"
                 ToolTip.Tip="{x:Static res:Strings.Isolation_Tip}">
           <ItemsControl ItemsSource="{Binding IsolationCrumbs}">

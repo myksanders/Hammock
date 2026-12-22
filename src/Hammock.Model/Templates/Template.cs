@@ -27,6 +27,12 @@ public sealed record Template(
     /// </summary>
     public bool Reminders { get; init; } = true;
 
+    /// <summary>
+    /// The template's ruler guides (canvas batch, ADR 0036): lines across the canvas that layers snap to. They help in
+    /// designing and never print.
+    /// </summary>
+    public ValueList<Guide> Guides { get; init; } = [];
+
     /// <summary>3 mm, the usual bleed print shops ask for.</summary>
     public static Length StandardBleed { get; } = Length.Millimetre(3);
 
@@ -227,3 +233,16 @@ public sealed record Template(
     private static ValueList<Layer> Insert(ValueList<Layer> layers, Layer layer, int? index) =>
         index is { } i ? layers.Insert(i, layer) : layers.Add(layer);
 }
+
+/// <summary>Which way a guide runs.</summary>
+public enum GuideAxis
+{
+    /// <summary>Up and down the card, at a distance from the trim's left edge.</summary>
+    Vertical,
+
+    /// <summary>Across the card, at a distance from the trim's top edge.</summary>
+    Horizontal,
+}
+
+/// <summary>A ruler guide: a line across the canvas at <paramref name="At"/> from the trim's left or top edge.</summary>
+public sealed record Guide(GuideAxis Axis, Length At);

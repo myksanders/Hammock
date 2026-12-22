@@ -474,6 +474,71 @@ public sealed class DesignSession
         return frame.Corners.Any(c => Distance(point, c) <= reach * 4) ? Grip.Rotate : Grip.None;
     }
 
+    /// <summary>Whether the template's ruler guides show: hidden ones can't be picked, and nothing snaps to them.</summary>
+    public bool GuidesShown { get; set; } = true;
+
+    /// <summary>Whether the guides are locked: they show, and layers snap to them, but they can't be dragged.</summary>
+    public bool GuidesLocked { get; set; }
+
+    /// <summary>The guide within <paramref name="reach"/> of a point that a press would pick up, if any.</summary>
+    public int? GuideAt(PointD point, double reach)
+    {
+        if (!GuidesShown || GuidesLocked)
+        {
+            return null;
+        }
+
+        var guides = Template.Guides;
+        for (var i = guides.Count - 1; i >= 0; i--)
+        {
+            var at = guides[i].Axis == GuideAxis.Vertical ? point.X : point.Y;
+            if (Math.Abs(at - guides[i].At.Points) <= reach)
+            {
+                return i;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Starts dragging a guide: a new one out of a ruler (<paramref name="index"/> null), or one already there. It follows
+    /// the pointer, snapping to the card's edges and layers; <see cref="Release(bool)"/> over a ruler takes it away.
+    /// </summary>
+    public void PressGuide(int? index, GuideAxis axis, PointD point)
+    {
+        Cancel();
+        FinishPen();
+        var template = Template;
+        var change = Begin(index is null ? EditLabels.AddGuide : EditLabels.MoveGuide);
+        var at = index is { } i ? template.Guides[i] : new Guide(axis, GuidePlace(axis == GuideAxis.Vertical ? point.X : point.Y));
+        _drag = new Drag(DragKind.Guide, point, template, change, Grip.None) { GuideIndex = index ?? template.Guides.Count, GuideAxis = at.Axis };
+        if (index is null)
+        {
+            change.Show(t => t with { Guides = t.Guides.Add(at) });
+        }
+
+        OnChanged();
+    }
+
+    // A guide following the pointer, snapping to the card's lines and layers (not to other guides) within reach.
+    private void DragGuide(Drag drag, PointD point, double reach)
+    {
+        drag.Lines ??= SnapLines.For(drag.Start, [], guides: false);
+        var vertical = drag.GuideAxis == GuideAxis.Vertical;
+        var at = vertical ? point.X : point.Y;
+        var nearest = (vertical ? drag.Lines.X : drag.Lines.Y).Select(l => (double?)l).MinBy(l => Math.Abs(l!.Value - at));
+        var snapped = nearest is { } n && Math.Abs(n - at) <= reach;
+        Guides = snapped ? new Snap(0, 0, vertical ? nearest : null, vertical ? null : nearest) : null;
+        var guide = new Guide(drag.GuideAxis, snapped ? Length.From(nearest!.Value, LengthUnit.Point) : GuidePlace(at));
+        drag.Change!.Show(t => t with { Guides = drag.GuideIndex < drag.Start.Guides.Count ? t.Guides.SetItem(drag.GuideIndex, guide) : drag.Start.Guides.Add(guide) });
+        OnChanged();
+    }
+
+    // Where a guide dragged freely lands: to the nearest tenth of a millimetre, so rulers and files read cleanly.
+    private static Length GuidePlace(double points) =>
+        Length.Millimetre(Math.Round((decimal)Length.From(points, LengthUnit.Point).Millimetres, 1));
+
     public void Press(PointD point, DragKeys keys, double reach)
     {
         Cancel();
@@ -496,6 +561,15 @@ public sealed class DesignSession
         }
 
         var grip = GripAt(point, reach);
+
+        // A guide is picked up before the layers under it, as Illustrator's (lock guides to stop it), but not from
+        // inside the selection: a layer snapped to a guide can still be dragged by its edge.
+        if (grip == Grip.None && GuideAt(point, reach) is { } guide)
+        {
+            PressGuide(guide, Template.Guides[guide].Axis, point);
+            return;
+        }
+
         if (grip is Grip.None or Grip.Body)
         {
             var hit = LayerGeometry.HitTest(Template, point, Isolated);
@@ -592,6 +666,9 @@ public sealed class DesignSession
                 break;
             case DragKind.Art:
                 MoveArt(drag, point);
+                break;
+            case DragKind.Guide:
+                DragGuide(drag, point, reach);
                 break;
             case DragKind.Convert:
                 var handle = (LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity).Apply(keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point);
@@ -828,6 +905,12 @@ public sealed class DesignSession
             }
         }
 
+        if (GuideAt(point, reach) is { } guide)
+        {
+            PressGuide(guide, template.Guides[guide].Axis, point);
+            return;
+        }
+
         if (!keys.HasFlag(DragKeys.Shift))
         {
             _anchors = [];
@@ -908,8 +991,37 @@ public sealed class DesignSession
     private IEnumerable<PathLayer> ReachablePaths(Template template) =>
         FlattenAll(LayerGeometry.Pickable(template, Isolated)).OfType<PathLayer>().Where(p => Reachable(p.Id));
 
-    public void Release()
+    public void Release() => Release(overRuler: false);
+
+    /// <summary>Ends a drag; a guide let go <paramref name="overRuler"/> goes back into it, as in Illustrator.</summary>
+    public void Release(bool overRuler)
     {
+        if (_drag is { Kind: DragKind.Guide } guideDrag)
+        {
+            _drag = null;
+            Guides = null;
+            if (overRuler && guideDrag.GuideIndex >= guideDrag.Start.Guides.Count)
+            {
+                guideDrag.Change!.Dispose(); // a new guide never placed
+            }
+            else
+            {
+                if (overRuler)
+                {
+                    guideDrag.Change!.Dispose();
+                    _commands.Apply(EditLabels.RemoveGuide, TemplateId, t => t with { Guides = t.Guides.RemoveAt(guideDrag.GuideIndex) });
+                }
+                else
+                {
+                    guideDrag.Change!.Finish();
+                    guideDrag.Change.Dispose();
+                }
+            }
+
+            OnChanged();
+            return;
+        }
+
         if (_penDragging is not null)
         {
             _penDragging = null;
@@ -1313,7 +1425,7 @@ public sealed class DesignSession
 
         var moving = drag.Before;
         var bounds = moving.Select(id => LayerGeometry.CardBounds(drag.Start, id)).Aggregate((a, b) => a.Union(b));
-        drag.Lines ??= SnapLines.For(drag.Start, moving);
+        drag.Lines ??= SnapLines.For(drag.Start, moving, GuidesShown);
         var snap = Snap.Find(bounds with { X = bounds.X + dx, Y = bounds.Y + dy }, drag.Lines, reach);
         if (keys.HasFlag(DragKeys.Shift))
         {
@@ -1565,6 +1677,7 @@ public sealed class DesignSession
         Anchor,
         Art,
         Convert,
+        Guide,
     }
 
     /// <summary>An end of an open figure of a path on the card: which, and its anchors on the card, starting from that end.</summary>
@@ -1596,6 +1709,11 @@ public sealed class DesignSession
 
         /// <summary>The anchors picked when the drag began: those a direct-selection drag moves, or a Shift box adds to.</summary>
         public IReadOnlyList<AnchorRef> BeforeAnchors { get; init; } = [];
+
+        /// <summary>For a guide: which, in the template's list (a new one is last), and which way it runs.</summary>
+        public int GuideIndex { get; init; }
+
+        public GuideAxis GuideAxis { get; init; }
 
         /// <summary>For moving art: the card's own edit, not the template's.</summary>
         public Document.Gesture? Gesture { get; init; }

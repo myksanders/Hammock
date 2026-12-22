@@ -1,0 +1,240 @@
+{
+  "format": 12,
+  "name": "Golden game",
+  "sets": [
+    {
+      "id": "01900000000070008000000000000010",
+      "name": "Core set",
+      "cardWidth": "63mm",
+      "cardHeight": "88mm",
+      "template": "01900000000070008000000000000030",
+      "templateRules": [
+        {
+          "when": [
+            {
+              "field": "01900000000070008000000000000003",
+              "test": "is",
+              "values": [
+                "Spell"
+              ]
+            },
+            {
+              "field": "01900000000070008000000000000004",
+              "test": "isEmpty"
+            }
+          ],
+          "template": "01900000000070008000000000000031"
+        }
+      ]
+    },
+    {
+      "id": "01900000000070008000000000000011",
+      "name": "Été — mini",
+      "cardWidth": "44mm",
+      "cardHeight": "67.5mm"
+    }
+  ],
+  "swatches": [
+    {
+      "id": "01900000000070008000000000000050",
+      "name": "Gold",
+      "colour": {
+        "cmyk": [
+          0,
+          20,
+          80,
+          10
+        ]
+      }
+    },
+    {
+      "id": "01900000000070008000000000000051",
+      "name": "Ink — dark",
+      "colour": {
+        "rgb": "#1A1A2E",
+        "space": "adobeRGB"
+      }
+    }
+  ],
+  "paragraphStyles": [
+    {
+      "id": "01900000000070008000000000000060",
+      "name": "Body",
+      "style": {
+        "font": "IBM Plex Mono",
+        "size": "2.645833mm",
+        "colour": {
+          "swatch": "01900000000070008000000000000051"
+        },
+        "align": "justify",
+        "leading": 1.25,
+        "spaceAfter": "1.058333mm",
+        "spaceBetween": "1mm",
+        "rulesText": true
+      }
+    },
+    {
+      "id": "01900000000070008000000000000061",
+      "name": "Flavour — italic",
+      "style": {
+        "font": "IBM Plex Mono",
+        "italic": true,
+        "size": "2.469444mm",
+        "colour": {
+          "cmyk": [
+            0,
+            0,
+            0,
+            80
+          ]
+        },
+        "align": "left",
+        "leading": 1.2,
+        "spaceBefore": "1.5875mm",
+        "divider": {
+          "colour": {
+            "swatch": "01900000000070008000000000000050"
+          },
+          "thickness": "0.176389mm",
+          "inset": "2mm"
+        },
+        "bullet": "▸",
+        "bulletIndent": "2.5mm"
+      }
+    }
+  ],
+  "symbols": [
+    {
+      "id": "01900000000070008000000000000070",
+      "name": "Mana",
+      "width": "4mm",
+      "height": "4mm",
+      "asset": "symbols/mana.png"
+    },
+    {
+      "id": "01900000000070008000000000000071",
+      "name": "Tap — turn",
+      "width": "3mm",
+      "height": "3mm",
+      "placement": "centred",
+      "scale": 1.25,
+      "tint": true,
+      "layers": [
+        {
+          "id": "01900000000070008000000000000072",
+          "type": "path",
+          "name": "Arrow",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M0 0 L3 1.5 L0 3 Z",
+          "fillRule": "nonZero",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#141414"
+            }
+          }
+        },
+        {
+          "id": "01900000000070008000000000000073",
+          "type": "image",
+          "name": "Shine",
+          "x": "1mm",
+          "y": "1mm",
+          "opacity": 0.5,
+          "visible": true,
+          "locked": false,
+          "asset": "symbols/shine.png",
+          "width": "1mm",
+          "height": "1mm",
+          "fit": "fit"
+        }
+      ]
+    }
+  ],
+  "keywords": [
+    {
+      "id": "01900000000070008000000000000080",
+      "name": "Flying",
+      "spellings": [
+        "flies"
+      ],
+      "style": {
+        "weight": 700,
+        "colour": {
+          "swatch": "01900000000070008000000000000050"
+        }
+      },
+      "reminder": "This can't be blocked except by *Flying* or {Mana}.",
+      "showReminder": "firstUse"
+    },
+    {
+      "id": "01900000000070008000000000000081",
+      "name": "First strike",
+      "style": {
+        "font": "IBM Plex Mono",
+        "weight": 900,
+        "italic": false,
+        "colour": {
+          "cmyk": [
+            0,
+            100,
+            100,
+            0
+          ]
+        }
+      },
+      "showReminder": "never"
+    }
+  ],
+  "reminderStyle": {
+    "italic": true,
+    "colour": {
+      "cmyk": [
+        0,
+        0,
+        0,
+        60
+      ]
+    }
+  },
+  "textRules": [
+    {
+      "id": "01900000000070008000000000000090",
+      "name": "Text in brackets",
+      "pattern": "\\([^)]*\\)",
+      "style": {
+        "italic": true
+      }
+    },
+    {
+      "id": "01900000000070008000000000000091",
+      "name": "Plus and minus numbers",
+      "pattern": "[+−-]\\d+",
+      "ignoreCase": true,
+      "enabled": false,
+      "templates": [
+        "01900000000070008000000000000030"
+      ],
+      "style": {
+        "weight": 900,
+        "colour": {
+          "swatch": "01900000000070008000000000000050"
+        }
+      }
+    }
+  ],
+  "art": {
+    "folder": "C:\\Users\\Lead\\Art\\Golden game",
+    "pattern": [
+      "cards/",
+      {
+        "field": "01900000000070008000000000000001"
+      },
+      ".png"
+    ]
+  }
+}

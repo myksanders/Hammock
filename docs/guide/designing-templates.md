@@ -35,6 +35,19 @@ can still find it, select it and drag it back. Only what lies inside the bleed i
 - Hold **Space** and drag, or drag with the middle mouse button, to pan.
 - **Ctrl+0**, or the last tool button, fits the card in the window.
 
+### Rulers and guides
+
+Rulers run along the top and left of the canvas, in millimetres from the card's top-left trim corner (the same
+place X and Y count from in the Properties panel).
+
+- Drag from the **top ruler** for a guide across the card, or from the **left ruler** for one up and down. While you
+  drag, it snaps to the card's edges and centre and to your layers; otherwise it lands on the nearest 0.1 mm.
+- Drag a guide to move it; drag it back onto a ruler to remove it. Undo works on guides too.
+- Layers you move snap to guides.
+- Guides are saved with the template and never print.
+- The **View** menu shows or hides the rulers (**Ctrl+R**) and the guides (**Ctrl+;**), and **locks** the guides
+  (**Ctrl+Alt+;**) so clicks reach the layers under them. These settings are yours, the same in every project.
+
 ## Tools
 
 The tool strip on the left of the canvas, top to bottom:

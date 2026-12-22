@@ -7,6 +7,8 @@ using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Hammock.App.Drawing;
 using Hammock.Evaluation;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Rendering;
 using Hammock.Services.Design;
 using SkiaSharp;
@@ -66,6 +68,28 @@ public sealed class CardCanvas : Control
     /// <summary>How much of the card shows through the veil over it in isolation mode.</summary>
     public const double IsolationVeil = 0.7;
 
+    /// <summary>Whether rulers run along the top and left, in millimetres from the trim's corner (View → Rulers).</summary>
+    public static readonly StyledProperty<bool> ShowsRulersProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsRulers));
+
+    /// <summary>Whether the template's ruler guides show, and snap (View → Guides).</summary>
+    public static readonly StyledProperty<bool> ShowsGuidesProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsGuides), defaultValue: true);
+
+    /// <summary>Whether ruler guides stay put (View → Lock Guides).</summary>
+    public static readonly StyledProperty<bool> GuidesLockedProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(GuidesLocked));
+
+    /// <summary>The rulers' background.</summary>
+    public static readonly StyledProperty<IBrush?> RulerBrushProperty =
+        AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(RulerBrush));
+
+    /// <summary>How wide the rulers are, in screen pixels.</summary>
+    public const double RulerWidth = 20;
+
+    // How strongly ruler guides show: plainly there, yet quieter than the snap line that lights up on one.
+    private const double GuideOpacity = 0.6;
+
     public static readonly StyledProperty<bool> ShowsPasteboardProperty =
         AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsPasteboard));
 
@@ -84,7 +108,7 @@ public sealed class CardCanvas : Control
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty, IsolatedDrawingProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty, IsolatedDrawingProperty, ShowsRulersProperty, ShowsGuidesProperty, RulerBrushProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -181,6 +205,30 @@ public sealed class CardCanvas : Control
 
     private IBrush Artboard => ArtboardBrush ?? AccentBrush ?? Brushes.Lime;
 
+    public bool ShowsRulers
+    {
+        get => GetValue(ShowsRulersProperty);
+        set => SetValue(ShowsRulersProperty, value);
+    }
+
+    public bool ShowsGuides
+    {
+        get => GetValue(ShowsGuidesProperty);
+        set => SetValue(ShowsGuidesProperty, value);
+    }
+
+    public bool GuidesLocked
+    {
+        get => GetValue(GuidesLockedProperty);
+        set => SetValue(GuidesLockedProperty, value);
+    }
+
+    public IBrush? RulerBrush
+    {
+        get => GetValue(RulerBrushProperty);
+        set => SetValue(RulerBrushProperty, value);
+    }
+
     public IBrush? GuideBrush
     {
         get => GetValue(GuideBrushProperty);
@@ -245,6 +293,16 @@ public sealed class CardCanvas : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == SessionProperty || change.Property == ShowsGuidesProperty || change.Property == GuidesLockedProperty)
+        {
+            // The session decides what a press picks and what snaps; it hears the view settings from here.
+            if (Session is { } shown)
+            {
+                shown.GuidesShown = ShowsGuides;
+                shown.GuidesLocked = GuidesLocked;
+            }
+        }
+
         if (change.Property == SessionProperty)
         {
             if (change.OldValue is DesignSession old)
@@ -288,6 +346,7 @@ public sealed class CardCanvas : Control
             ? new SKColor(ground.Color.R, ground.Color.G, ground.Color.B, (byte)Math.Round(255 * IsolationVeil))
             : null;
         context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing), IsolatedDrawing, veil));
+        DrawRulerGuides(context);
         DrawGuides(context, drawing);
         DrawMarkers(context);
         // In isolation mode the bar across the top names the template instead.
@@ -300,7 +359,108 @@ public sealed class CardCanvas : Control
 
         DrawSelection(context);
         DrawPaths(context);
+        DrawRulers(context, area);
     }
+
+    // The template's ruler guides, right across the canvas.
+    private void DrawRulerGuides(DrawingContext context)
+    {
+        if (!ShowsGuides || Session?.Template.Guides is not { Count: > 0 } guides)
+        {
+            return;
+        }
+
+        using var faded = context.PushOpacity(GuideOpacity);
+        var pen = new Pen(GuideBrush ?? Brushes.Cyan, 1);
+        foreach (var guide in guides)
+        {
+            if (guide.Axis == GuideAxis.Vertical)
+            {
+                var x = Snap(ToScreen(new PointD(guide.At.Points, 0)).X);
+                context.DrawLine(pen, new Point(x, 0), new Point(x, Bounds.Height));
+            }
+            else
+            {
+                var y = Snap(ToScreen(new PointD(0, guide.At.Points)).Y);
+                context.DrawLine(pen, new Point(0, y), new Point(Bounds.Width, y));
+            }
+        }
+    }
+
+    // Rulers along the top and left, in millimetres from the trim's top-left corner, as the panels measure. A label every
+    // step that leaves room for its number, with finer ticks between.
+    private void DrawRulers(DrawingContext context, Rect area)
+    {
+        if (!ShowsRulers || Drawing is null)
+        {
+            return;
+        }
+
+        var ground = RulerBrush ?? Brushes.Black;
+        var ink = LabelBrush ?? Brushes.Gray;
+        var tick = new Pen(ink, 1);
+        var edge = new Pen(DotBrush ?? Brushes.DimGray, 1);
+        context.FillRectangle(ground, new Rect(0, 0, area.Width, RulerWidth));
+        context.FillRectangle(ground, new Rect(0, 0, RulerWidth, area.Height));
+        context.DrawLine(edge, new Point(0, RulerWidth - 0.5), new Point(area.Width, RulerWidth - 0.5));
+        context.DrawLine(edge, new Point(RulerWidth - 0.5, 0), new Point(RulerWidth - 0.5, area.Height));
+
+        var pixelsPerMm = _zoom * Length.Millimetre(1).Points;
+        var (step, divisions) = new (double Step, int Divisions)[] { (1, 2), (2, 2), (5, 5), (10, 10), (20, 4), (50, 5), (100, 10), (200, 4), (500, 5) }
+            .FirstOrDefault(s => s.Step * pixelsPerMm >= 44, (1000, 10));
+        var origin = ToScreen(new PointD(0, 0));
+        foreach (var vertical in new[] { false, true })
+        {
+            var (from, length) = vertical ? (origin.Y, area.Height) : (origin.X, area.Width);
+            var first = Math.Floor((RulerWidth - from) / pixelsPerMm / step) * step;
+            for (var mm = first; (mm * pixelsPerMm) + from <= length; mm += step / divisions)
+            {
+                var at = Snap((mm * pixelsPerMm) + from);
+                if (at < RulerWidth)
+                {
+                    continue;
+                }
+
+                var major = Math.Abs(Math.IEEERemainder(mm, step)) < step / divisions / 2;
+                var half = !major && divisions % 2 == 0 && Math.Abs(Math.IEEERemainder(mm, step / 2)) < step / divisions / 2;
+                var size = major ? RulerWidth : half ? RulerWidth * 0.45 : RulerWidth * 0.25;
+                if (vertical)
+                {
+                    context.DrawLine(tick, new Point(RulerWidth - size, at), new Point(RulerWidth, at));
+                }
+                else
+                {
+                    context.DrawLine(tick, new Point(at, RulerWidth - size), new Point(at, RulerWidth));
+                }
+
+                if (!major)
+                {
+                    continue;
+                }
+
+                var label = new FormattedText(Math.Round(mm).ToString(System.Globalization.CultureInfo.CurrentCulture), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 9, ink);
+                if (vertical)
+                {
+                    // Read from below, as Illustrator's left ruler.
+                    using (context.PushTransform(Matrix.CreateRotation(-Math.PI / 2) * Matrix.CreateTranslation(2, at - 3)))
+                    {
+                        context.DrawText(label, new Point(0, 0));
+                    }
+                }
+                else
+                {
+                    context.DrawText(label, new Point(at + 3, 1));
+                }
+            }
+        }
+
+        context.FillRectangle(ground, new Rect(0, 0, RulerWidth, RulerWidth));
+        context.DrawLine(edge, new Point(RulerWidth - 0.5, 0), new Point(RulerWidth - 0.5, RulerWidth));
+        context.DrawLine(edge, new Point(0, RulerWidth - 0.5), new Point(RulerWidth, RulerWidth - 0.5));
+    }
+
+    // Whether a point on the control lies on a ruler (or the corner where they meet).
+    private bool OnRuler(Point point) => ShowsRulers && (point.X < RulerWidth || point.Y < RulerWidth);
 
     // The anchors of paths being drawn or edited, with the handles of the one in hand.
     private void DrawPaths(DrawingContext context)
@@ -576,6 +736,20 @@ public sealed class CardCanvas : Control
             return;
         }
 
+        // Out of a ruler drags a new guide: from the top one, a guide across; from the left one, a guide up and down.
+        if (point.Properties.IsLeftButtonPressed && OnRuler(point.Position))
+        {
+            var (x, y) = (point.Position.X, point.Position.Y);
+            if (Session is { } guiding && ShowsGuides && (x >= RulerWidth || y >= RulerWidth))
+            {
+                guiding.PressGuide(null, y < RulerWidth ? GuideAxis.Horizontal : GuideAxis.Vertical, ToCard(point.Position));
+                e.Pointer.Capture(this);
+            }
+
+            e.Handled = true;
+            return;
+        }
+
         if (point.Properties.IsLeftButtonPressed && e.ClickCount == 2 && DoubleClicked is { } edit
             && (Session is null || Session.Tool == DesignTool.Select))
         {
@@ -620,6 +794,16 @@ public sealed class CardCanvas : Control
             session.Hover(ToCard(position), Keys(e.KeyModifiers));
             ShowPenCursor(e.KeyModifiers);
         }
+        else if (OnRuler(position))
+        {
+            Cursor = Cursor.Default;
+        }
+        else if (session.Tool is DesignTool.Select or DesignTool.DirectSelect && session.GripAt(ToCard(position), Reach) == Grip.None
+            && session.GuideAt(ToCard(position), Reach) is { } guide)
+        {
+            // Over a guide that a press would pick up.
+            Cursor = new Cursor(session.Template.Guides[guide].Axis == GuideAxis.Vertical ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth);
+        }
         else
         {
             Cursor = CursorFor(session.Tool == DesignTool.Select ? session.GripAt(ToCard(position), Reach) : Grip.None, session.Tool);
@@ -636,7 +820,7 @@ public sealed class CardCanvas : Control
         }
         else
         {
-            Session?.Release();
+            Session?.Release(overRuler: OnRuler(e.GetPosition(this)));
         }
 
         e.Pointer.Capture(null);
