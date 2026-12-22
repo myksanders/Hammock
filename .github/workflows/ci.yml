@@ -32,6 +32,14 @@ jobs:
       - name: Build
         run: dotnet build Hammock.slnx --configuration Release
 
+      # Printed cards are compared with the screen by turning the PDF back into pixels (Phase 4): on Linux the
+      # rasterizer is installed and those tests must run; elsewhere they run if one happens to be there.
+      - name: Install a PDF rasterizer (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+          echo "HAMMOCK_REQUIRE_PDF_RASTERIZER=1" >> "$GITHUB_ENV"
+
       - name: Test
         run: dotnet test --solution Hammock.slnx --configuration Release --no-build
 

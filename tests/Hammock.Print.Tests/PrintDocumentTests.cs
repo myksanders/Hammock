@@ -1,0 +1,124 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Hammock.Evaluation;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
+using Hammock.Rendering.Tests;
+
+namespace Hammock.Print.Tests;
+
+public sealed class PrintDocumentTests : IDisposable
+{
+    private static readonly DateTimeOffset Made = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
+    private readonly ReferenceCards.Sources _sources = new();
+
+    public void Dispose() => _sources.Dispose();
+
+    private PdfReader Print(params Template[] templates)
+    {
+        var document = new PrintDocument("Reference cards", Made);
+        foreach (var template in templates)
+        {
+            document.AddCard(CardEvaluator.Evaluate(template, ReferenceCards.Card("Unit", 1)), _sources);
+        }
+
+        using var output = new MemoryStream();
+        document.Save(output);
+        return new PdfReader(output.ToArray());
+    }
+
+    [Fact]
+    public void Each_card_is_a_page_with_its_trim_and_bleed_boxes()
+    {
+        var pdf = Print(ReferenceCards.Shapes(), ReferenceCards.Pictures());
+
+        Assert.Equal(2, pdf.Pages.Count());
+        var page = pdf.Pages.First();
+        var trim = PdfReader.Numbers(Regex.Match(page, @"/TrimBox (\[[^\]]*\])").Groups[1].Value);
+        var bleed = PdfReader.Numbers(Regex.Match(page, @"/BleedBox (\[[^\]]*\])").Groups[1].Value);
+
+        // A 63 × 88 mm card with 3 mm of bleed.
+        var mm = 72 / 25.4;
+        Assert.Equal([0, 0, 69 * mm, 94 * mm], bleed, new Near(0.001));
+        Assert.Equal([3 * mm, 3 * mm, 66 * mm, 91 * mm], trim, new Near(0.001));
+        Assert.Contains("/MediaBox [0 0 ", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_file_is_well_formed_every_object_where_the_cross_reference_table_says()
+    {
+        var pdf = Print(ReferenceCards.Shapes());
+
+        Assert.StartsWith("%PDF-1.6\n", pdf.Text, StringComparison.Ordinal);
+        Assert.EndsWith("%%EOF\n", pdf.Text, StringComparison.Ordinal);
+        var startxref = int.Parse(Regex.Match(pdf.Text, @"startxref\n(\d+)\n%%EOF\n$").Groups[1].Value, CultureInfo.InvariantCulture);
+        Assert.StartsWith("xref\n", pdf.Text[startxref..], StringComparison.Ordinal);
+        var entries = Regex.Matches(pdf.Text[startxref..], @"(\d{10}) 00000 n ").Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToList();
+        Assert.Equal(pdf.Objects.Count, entries.Count);
+        Assert.Equal(pdf.Offsets.OrderBy(o => o.Key).Select(o => o.Value), entries);
+        Assert.Contains("/Title (Reference cards)", pdf.Text, StringComparison.Ordinal);
+        Assert.Contains("/CreationDate (D:20261222120000Z)", pdf.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cmyk_colours_print_with_exactly_their_inks()
+    {
+        var pdf = Print(ReferenceCards.Shapes());
+        var content = pdf.AllContent;
+
+        // The star: 0/70/90/0 inside, a 100% black outline (ADR 0007).
+        Assert.Contains("0 0.7 0.9 0 k", content, StringComparison.Ordinal);
+        Assert.Contains("0 0 0 1 K", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Shapes_stay_vectors_and_a_translucent_group_prints_as_a_transparency_group()
+    {
+        var pdf = Print(ReferenceCards.Shapes());
+
+        Assert.DoesNotContain(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Group << /S /Transparency >>", StringComparison.Ordinal));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/ca 0.5 /CA 0.5", StringComparison.Ordinal));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/ShadingType 3", StringComparison.Ordinal));
+        Assert.Contains("[5.6693 2.8346] 0 d", pdf.AllContent, StringComparison.Ordinal); // the 2 mm, 1 mm dashes
+    }
+
+    [Fact]
+    public void A_gradient_midpoint_off_halfway_is_drawn_exactly_as_a_curve()
+    {
+        var stops = new GradientStop[] { new(0, RgbColour.Black) { Midpoint = 0.25 }, new(1, RgbColour.White) };
+        var template = ReferenceCards.Card(
+            new RectangleLayer(new Model.LayerId(Guid.NewGuid()), "Blend", Transform.Identity, 1, true, false,
+                new LinearGradient(LengthPoint.Mm(0, 0), LengthPoint.Mm(63, 0), [.. stops]), null, Length.Millimetre(63), Length.Millimetre(88)));
+
+        var pdf = Print(template);
+
+        // Half and half at a quarter of the way: t^n = ½ at t = ¼, so n = ½.
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/FunctionType 2 /Domain [0 1] /C0 [0 0 0] /C1 [1 1 1] /N 0.5", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_picture_shown_on_several_cards_is_written_once_and_keeps_its_pixels()
+    {
+        var pdf = Print(ReferenceCards.Pictures(), ReferenceCards.Pictures());
+
+        var images = pdf.Objects.Values.Where(o => o.Contains("/Subtype /Image", StringComparison.Ordinal) && o.Contains("/DeviceRGB", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, images.Count); // the art and the gem, each once
+        Assert.Contains(images, i => i.Contains($"/Width {ReferenceCards.Art().Width} ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_document_with_no_cards_is_refused()
+    {
+        var document = new PrintDocument("Empty", Made);
+
+        Assert.Throws<InvalidOperationException>(() => document.Save(new MemoryStream()));
+    }
+
+    private sealed class Near(double tolerance) : IEqualityComparer<double>
+    {
+        public bool Equals(double x, double y) => Math.Abs(x - y) <= tolerance;
+
+        public int GetHashCode(double obj) => 0;
+    }
+}

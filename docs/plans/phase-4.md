@@ -45,12 +45,16 @@ What "done" looks like to the lead, concretely:
 Each step is tested on its own; anything drawn has golden images, and PDFs are checked by the plate checks of
 the spike, in CI. Pull requests at natural milestones.
 
-### 1. The print backend, from spike to product
+### 1. The print backend, from spike to product ✅
 - A `Hammock.Print` project (beside Rendering, per ADR 0010) turns the display list into PDF/X-4, growing the
   spike's writer: paths, gradients, pictures (with their resolution kept), opacity, clipping, outlined text.
 - LittleCMS through Hammock's thin binding; its native libraries packaged for Windows, macOS and Linux.
 - Colours keep their space: CMYK swatches pass through untouched; RGB goes through the output profile.
 - Golden PDFs: plates compared by the spike's checker; Acrobat Preflight before the release (ADR 0007).
+
+*Done (ADR 0039): `Hammock.Print`, on Rendering, prints a card per page with its trim and bleed boxes, everything a
+card can show in vectors, and is checked against the screen by turning the PDF back into pixels. LittleCMS, the
+output profile and the plate checks moved to step 2, where the colour work is: they belong with the profiles.*
 
 ### 2. Colour profiles
 - Which CMYK profiles Hammock may ship (ADR 0004: permissive only; the Linux GPL ones used in testing can't

@@ -6,7 +6,7 @@ namespace Hammock.Architecture.Tests;
 
 /// <summary>
 /// Dependencies point downward only: Model ← Persistence ← Services ← App, with Evaluation (on Model) and
-/// Rendering and Text (each on Evaluation) beside Persistence, and Imaging on Rendering. Checked twice: in what each
+/// Rendering and Text (each on Evaluation) beside Persistence, and Imaging and Print on Rendering. Checked twice: in what each
 /// project file declares, and in what each compiled assembly actually uses (which also catches a layer
 /// using one it only reaches indirectly, e.g. the app calling persistence through services' reference).
 /// </summary>
@@ -20,6 +20,7 @@ public sealed class LayeringTests
         ["Hammock.Rendering"] = typeof(Hammock.Rendering.RenderingLayer).Assembly,
         ["Hammock.Text"] = typeof(Hammock.Text.TextLayoutLayer).Assembly,
         ["Hammock.Imaging"] = typeof(Hammock.Imaging.ImagingLayer).Assembly,
+        ["Hammock.Print"] = typeof(Hammock.Print.PrintLayer).Assembly,
         ["Hammock.Services"] = typeof(Hammock.Services.ServicesLayer).Assembly,
         ["Hammock.App"] = typeof(Hammock.App.Views.MainWindow).Assembly,
     };
@@ -33,6 +34,7 @@ public sealed class LayeringTests
         ["Hammock.Rendering"] = ["Hammock.Model", "Hammock.Evaluation"],
         ["Hammock.Text"] = ["Hammock.Model", "Hammock.Evaluation"],
         ["Hammock.Imaging"] = ["Hammock.Model", "Hammock.Evaluation", "Hammock.Rendering"],
+        ["Hammock.Print"] = ["Hammock.Model", "Hammock.Evaluation", "Hammock.Rendering"],
         ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence", "Hammock.Evaluation"],
         ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.Text", "Hammock.Imaging"],
     };
@@ -49,6 +51,8 @@ public sealed class LayeringTests
         ["Hammock.Text"] = ["Avalonia", "SkiaSharp"],
         // SkiaSharp decodes PNG, JPEG and WebP; LibTiff.NET decodes TIFF (ADR 0022).
         ["Hammock.Imaging"] = ["SkiaSharp", "BitMiracle.LibTiff.NET"],
+        // Hammock writes its own PDF (ADR 0007); SkiaSharp only for the shapes and pictures it shares with Rendering.
+        ["Hammock.Print"] = ["SkiaSharp"],
         // Embedded git for snapshots (ADR 0015); Velopack for in-app updates (ADR 0024).
         ["Hammock.Services"] = ["LibGit2Sharp", "Velopack"],
         // Velopack only for the VelopackApp call that must be in Program.Main (ADR 0024).
@@ -106,7 +110,8 @@ public sealed class LayeringTests
     [InlineData("Hammock.Rendering")]
     [InlineData("Hammock.Text")]
     [InlineData("Hammock.Imaging")]
-    public void Rendering_text_and_imaging_use_no_ui_controls_or_file_format_libraries(string project)
+    [InlineData("Hammock.Print")]
+    public void Rendering_text_imaging_and_print_use_no_ui_controls_or_file_format_libraries(string project)
     {
         string[] forbidden = ["Avalonia.Controls", "Avalonia.Desktop", "Svg", "LibGit2Sharp", "System.Text.Json"];
         var used = Layers[project].GetReferencedAssemblies().Select(a => a.Name!).ToList();
@@ -114,10 +119,12 @@ public sealed class LayeringTests
         Assert.DoesNotContain(used, u => forbidden.Any(f => u.StartsWith(f, StringComparison.Ordinal)));
     }
 
-    [Fact]
-    public void Rendering_leaves_text_layout_to_the_text_layer()
+    [Theory]
+    [InlineData("Hammock.Rendering")]
+    [InlineData("Hammock.Print")]
+    public void Rendering_and_print_leave_text_layout_to_the_text_layer(string project)
     {
-        var used = Layers["Hammock.Rendering"].GetReferencedAssemblies().Select(a => a.Name!).ToList();
+        var used = Layers[project].GetReferencedAssemblies().Select(a => a.Name!).ToList();
 
         Assert.DoesNotContain(used, u => u.StartsWith("Avalonia", StringComparison.Ordinal) || u.StartsWith("HarfBuzzSharp", StringComparison.Ordinal));
     }
