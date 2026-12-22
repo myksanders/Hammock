@@ -43,7 +43,8 @@ copied; the frame is designed in Hammock; text frames are plain until Phase 3.
 - Production text engine from the spike: styles, Text Rules, symbol library, keyword glossary, fitting.
 - On-card text editing; overset indicators in grid and canvas.
 - Search and find/replace across the set.
-- **Exit**: every card in the set renders its rules text correctly with zero manual styling.
+- **Exit**: every card in the set renders its rules text correctly with zero manual styling. ✅ Met: the lead
+  judged their real set's rules text right (2026-12-22). **Phase 3 is complete.**
 
 **Plan:** `docs/plans/phase-3.md`. The lead's decisions: symbols are written `{Name}` in card data; styling in
 card data is real Markdown; reminder text is chosen per keyword; one frame can hold several fields as styled

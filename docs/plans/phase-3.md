@@ -146,8 +146,8 @@ Each step is tested on its own, with golden images for anything drawn. Pull requ
   symbols, two keywords with reminders, the brackets and +N/−N text rules, Find and Replace with a pattern (one change
   unticked), a card whose text doesn't fit found in the Problems list and fixed by typing on the card, saved, reopened
   and exported; the six cards are compared with `tests/Hammock.App.Tests/Golden/phase-3-demo-*.png`.
-- The lead renders their real set and judges it (the roadmap's exit: every card renders its rules text correctly
-  with zero manual styling). Waiting for the lead.
+- ✅ The lead renders their real set and judges it (the roadmap's exit: every card renders its rules text correctly
+  with zero manual styling). The lead, 2026-12-22: "I think the rules text looks right." **Phase 3 is complete.**
 
 ## Decisions Claude will record as ADRs
 - 0028 Rich text runs and Markdown in card data (step 1) ✅.
