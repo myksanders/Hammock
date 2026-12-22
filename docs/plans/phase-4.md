@@ -1,7 +1,7 @@
 # Phase 4 plan — Print
 
-> Status: **draft**, 2026-12-22. Decisions U and V below were made by the project lead; the questions under
-> "Still to decide" are not yet. Builds on ADR 0007 (Hammock's own PDF/X-4 writer, with LittleCMS) and its spike
+> Status: **agreed**, 2026-12-22; decisions U and V below were made by the project lead. The questions under
+> "Still to decide" come back to the lead when the work reaches them. Builds on ADR 0007 (Hammock's own PDF/X-4 writer, with LittleCMS) and its spike
 > (`spikes/PrintPdf`), and on the PNG export of Phase 2.
 
 ## Goal
