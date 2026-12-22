@@ -56,9 +56,12 @@
    *Done as Illustrator's: direct selection shows a selected live shape's points, and pressing one asks (with
    "Convert, and don't ask again", undone in Preferences). The menu item is in the layer menu, beside Join. The path
    keeps the layer's id, so bindings, rules and show conditions carry on.*
-9. **Type → Create Outlines.** A text frame of fixed words becomes paths (one per colour, grouped), for lettering
+9. ✅ **Type → Create Outlines.** A text frame of fixed words becomes paths (one per colour, grouped), for lettering
    such as a logo, which can then be a symbol. Frames that show card data can't be outlined (their words change
    per card) and say so. Phase 4's PDF needs the same glyph outlines.
+   *Done as Create Outlines in the layer menu (Ctrl+Shift+O). The group keeps the frame's id, so show conditions
+   and opacity links carry on. Also refused, with a message: a colour from card data, a missing font, words that
+   don't fit, and symbols in the text (symbols could follow later as copies of their art).*
 10. **Editing symbols in place** (decision Q). Double-click a drawn symbol in the Symbols panel: it opens alone on
    its own artboard in the Design canvas, in isolation mode, with every tool. Every card that shows it updates.
    A picture symbol (from a PNG or similar) can be replaced from a file, not drawn on.

@@ -3300,4 +3300,32 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Ask before turning a shape into a path</value>
     <comment>Preferences checkbox: whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.</comment>
   </data>
+  <data name="Edit_CreateOutlines" xml:space="preserve">
+    <value>Create outlines</value>
+    <comment>Undo label: text frames turned into groups of paths (Type → Create Outlines).</comment>
+  </data>
+  <data name="LayerMenu_CreateOutlines" xml:space="preserve">
+    <value>Create Outlines</value>
+    <comment>Layer menu: turns the selected text frames' words into paths, as Illustrator's Type → Create Outlines.</comment>
+  </data>
+  <data name="Outline_ShowsData" xml:space="preserve">
+    <value>"{0}" shows card data, so its words change from card to card and can't be made into outlines.</value>
+    <comment>Error when outlining a text frame that uses a field. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_ColourFromData" xml:space="preserve">
+    <value>"{0}" takes its colour from card data, so it can't be made into outlines.</value>
+    <comment>Error when outlining a text frame whose colour is linked to a field or set by a rule. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_FontMissing" xml:space="preserve">
+    <value>"{0}" uses a font Hammock can't find, so its outlines would be in the wrong font. Add the font first.</value>
+    <comment>Error when outlining a text frame whose font is missing. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_Overset" xml:space="preserve">
+    <value>Some of the words in "{0}" don't fit its frame. Make the frame bigger first, so none are lost.</value>
+    <comment>Error when outlining a text frame with overset text. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_Symbols" xml:space="preserve">
+    <value>"{0}" shows symbols, which can't be made into outlines yet.</value>
+    <comment>Error when outlining a text frame that shows inline symbols. {0}: the frame's name.</comment>
+  </data>
 </root>

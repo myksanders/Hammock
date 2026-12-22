@@ -58,6 +58,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+A | Select all layers |
 | Ctrl+D | Duplicate the selected layers |
 | Ctrl+J | Join: close the selected open path, or join the nearest ends of two |
+| Ctrl+Shift+O | Create Outlines: turn the selected text frames' words into shapes |
 | F2 | Rename the selected layer in the Layers panel |
 | Ctrl+G / Ctrl+Shift+G | Group / ungroup |
 | Ctrl+7 / Ctrl+Alt+7 | Make / release clipping mask |

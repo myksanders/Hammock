@@ -360,6 +360,49 @@ public sealed class LayersPanelTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Create_outlines_turns_a_frame_of_fixed_words_into_paths_and_refuses_one_showing_card_data()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        design.UseToolCommand.Execute(DesignTool.Text);
+        design.Session!.Press(new PointD(10, 10), DragKeys.None, 4);
+        design.Session.DragTo(new PointD(120, 40), DragKeys.None, 4);
+        design.Session.Release();
+        Dispatcher.UIThread.RunJobs();
+        var frame = design.Session.Selection.Single();
+        dialogs.FontFiles.Enqueue([Path.Combine(Repo.Root, "src", "Hammock.App", "Assets", "Fonts", "ChakraPetch-Bold.ttf")]);
+        await design.Text.AddFontCommand.ExecuteAsync(null);
+        design.Session.SetTextStyle(Hammock.Services.Editing.EditLabels.Font, s => s with { FontFamily = "Chakra Petch", Weight = 700 });
+        Dispatcher.UIThread.RunJobs();
+
+        using var before = Picture(vm.Project!, design);
+
+        design.CreateOutlinesCommand.Execute(null);
+
+        Assert.Null(vm.Message);
+        using var after = Picture(vm.Project!, design);
+        Assert.Equal(before.GetPixelSpan().ToArray(), after.GetPixelSpan().ToArray()); // the outlines look exactly as the words did
+        var group = Assert.IsType<GroupLayer>(design.Session.Template.FindLayer(frame));
+        var path = Assert.IsType<PathLayer>(Assert.Single(group.Layers)); // "Text", all in black
+        Assert.NotEmpty(path.Path.Figures);
+        Assert.Equal(new SolidPaint(new CmykColour(0, 0, 0, 100)), path.Fill);
+
+        design.UseToolCommand.Execute(DesignTool.Text);
+        design.Session.Press(new PointD(10, 50), DragKeys.None, 4);
+        design.Session.DragTo(new PointD(120, 80), DragKeys.None, 4);
+        design.Session.Release();
+        var data = design.Session.Selection.Single();
+        design.Session.SetTextContent([new FieldText(Field(vm, "Name"))]);
+        Dispatcher.UIThread.RunJobs();
+
+        design.CreateOutlinesCommand.Execute(null);
+
+        Assert.IsType<TextLayer>(design.Session.Template.FindLayer(data));
+        Assert.Equal(Wording.Format(Strings.Outline_ShowsData, "Text"), vm.Message);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task Changing_a_preference_in_the_window_keeps_the_view_menus_settings()
     {
         var (window, vm, _) = await OpenAsync();
@@ -373,6 +416,16 @@ public sealed class LayersPanelTests : IDisposable
         Assert.False(vm.Preferences.Current.AskBeforeConvertingShapes);
         await CloseAsync(window);
     }
+
+    private static SkiaSharp.SKBitmap Picture(ProjectViewModel project, DesignViewModel design)
+    {
+        Dispatcher.UIThread.RunJobs();
+        var drawing = design.Drawing!;
+        using var image = Hammock.Rendering.SkiaRenderer.Render(drawing, 300, true, project.Prepare(drawing));
+        return SkiaSharp.SKBitmap.FromImage(image);
+    }
+
+    private static Hammock.Model.FieldId Field(MainWindowViewModel vm, string name) => vm.Project!.Document.Current.Schema.FindByName(name)!.Id;
 
     private static ListBoxItem RowItem(ListBox list, LayerRow row) => (ListBoxItem)list.ContainerFromItem(row)!;
 

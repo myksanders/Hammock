@@ -331,6 +331,7 @@ internal sealed partial class DesignView : UserControl
             case Key.P when !ctrl: model.UseToolCommand.Execute(DesignTool.Pen); break;
             case Key.A when !ctrl: model.UseToolCommand.Execute(DesignTool.DirectSelect); break;
             case Key.G when !ctrl: model.UseToolCommand.Execute(DesignTool.Gradient); break;
+            case Key.O when ctrl && shift: model.CreateOutlinesCommand.Execute(null); break;
             case Key.Enter or Key.Return: model.FinishPen(); break;
             case Key.D7 or Key.NumPad7 when ctrl && alt: model.ReleaseClippingMaskCommand.Execute(null); break;
             case Key.D7 or Key.NumPad7 when ctrl: model.MakeClippingMaskCommand.Execute(null); break;

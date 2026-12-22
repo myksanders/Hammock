@@ -1182,6 +1182,63 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Refusable(s => Commands.MoveInPanel(s.TemplateId, layers, target, place), Strings.Layer_CannotMove);
     }
 
+    /// <summary>
+    /// Type → Create Outlines (Ctrl+Shift+O): the selected text frames of fixed words become groups of paths, one per
+    /// colour, as Illustrator's. A frame whose words or colour come from card data can't be, nor one whose font is
+    /// missing, whose words don't all fit, or that shows symbols; the first such reason is shown and nothing changes.
+    /// </summary>
+    [RelayCommand]
+    private void CreateOutlines()
+    {
+        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        {
+            return;
+        }
+
+        var frames = session.SelectedText;
+        if (frames.Count == 0)
+        {
+            return;
+        }
+
+        var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
+        var outlines = new Dictionary<LayerId, IReadOnlyList<InkedOutline>>();
+        foreach (var frame in frames)
+        {
+            if (DesignSession.CannotOutline(template, frame.Id) is { } refusal)
+            {
+                _project.ShowError(Wording.Format(refusal == OutlineRefusal.ColourFromData ? Strings.Outline_ColourFromData : Strings.Outline_ShowsData, frame.Name));
+                return;
+            }
+
+            // Laid out on its own, shown whatever its show condition, as the canvas sets it.
+            var alone = TemplateEdits.ShowingOnly(template.UpdateLayer(frame.Id, l => l with { Visible = true }), frame.Id) with
+            {
+                ShowConditions = [.. template.ShowConditions.Where(s => s.Layer != frame.Id)],
+            };
+            var placed = CardEvaluator.Evaluate(Current, alone, card, v => Wording.Of(v)).Texts().FirstOrDefault(t => t.Text.Layer == frame.Id);
+            if (placed is null)
+            {
+                continue;
+            }
+
+            var set = _project.Typesetter.Engine.Layout(placed.Text);
+            var problem = set.FontMissing ? Strings.Outline_FontMissing
+                : set.Overset ? Strings.Outline_Overset
+                : set.Symbols.Count > 0 || set.HasUnknownSymbols ? Strings.Outline_Symbols
+                : null;
+            if (problem is not null)
+            {
+                _project.ShowError(Wording.Format(problem, frame.Name));
+                return;
+            }
+
+            outlines[frame.Id] = [.. set.Pieces];
+        }
+
+        _project.Try(() => session.CreateOutlines(outlines));
+    }
+
     /// <summary>Object → Convert to Path: the selected rectangles and ellipses become paths that look the same.</summary>
     [RelayCommand]
     private void ConvertToPath() => Do(s => s.ConvertToPath());

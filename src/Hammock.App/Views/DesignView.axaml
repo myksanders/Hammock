@@ -95,6 +95,7 @@
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+D" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Join}" Command="{Binding JoinCommand}" InputGesture="Ctrl+J" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_ConvertToPath}" Command="{Binding ConvertToPathCommand}" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_CreateOutlines}" Command="{Binding CreateOutlinesCommand}" InputGesture="Ctrl+Shift+O" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Delete}" Command="{Binding DeleteSelectionCommand}" InputGesture="Delete">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
                 </MenuItem>

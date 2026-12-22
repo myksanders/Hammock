@@ -72,6 +72,19 @@ public enum PenAction
     AddAnchor,
 }
 
+/// <summary>Why a text frame can't be outlined.</summary>
+public enum OutlineRefusal
+{
+    /// <summary>It isn't a text frame.</summary>
+    NotText,
+
+    /// <summary>Its words include card data, so they change from card to card.</summary>
+    ShowsData,
+
+    /// <summary>Its colour comes from card data (a link or a rule).</summary>
+    ColourFromData,
+}
+
 /// <summary>Keys held during a drag. Shift constrains (straight lines, squares, 15° turns); Alt works from the centre.</summary>
 [Flags]
 public enum DragKeys
@@ -444,6 +457,54 @@ public sealed class DesignSession
         }
 
         Act(EditLabels.ConvertToPath, t => ids.Aggregate(t, (template, id) => template.UpdateLayer(id, l => PathEdits.ToPathLayer(l) ?? l)));
+    }
+
+    /// <summary>
+    /// Why a text frame can't be outlined from the template alone, or null when it can: its words or its colour come
+    /// from card data, so they change from card to card (Type → Create Outlines).
+    /// </summary>
+    public static OutlineRefusal? CannotOutline(Template template, LayerId layer)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        if (template.FindLayer(layer) is not TextLayer text)
+        {
+            return OutlineRefusal.NotText;
+        }
+
+        if (text.Parts.Any(p => p is FieldText))
+        {
+            return OutlineRefusal.ShowsData;
+        }
+
+        var colourFromData = template.Bindings.Any(b => b.Layer == layer && b.Property == BoundProperty.TextColour)
+            || template.Rules.Any(r => r.Changes.Any(c => c is SetTextColour s && s.Layer == layer));
+        return colourFromData ? OutlineRefusal.ColourFromData : null;
+    }
+
+    /// <summary>
+    /// Type → Create Outlines: each text frame in <paramref name="outlines"/> becomes a group of paths, one per colour,
+    /// filled as its words were (the glyph outlines the app laid them out into, in the frame's own space). The group
+    /// keeps the frame's id, name, place and opacity, so its show conditions and opacity links carry on. One undo step.
+    /// </summary>
+    public void CreateOutlines(IReadOnlyDictionary<LayerId, IReadOnlyList<InkedOutline>> outlines)
+    {
+        ArgumentNullException.ThrowIfNull(outlines);
+        if (outlines.Count == 0)
+        {
+            return;
+        }
+
+        Act(EditLabels.CreateOutlines, t => outlines.Aggregate(t, (template, frame) => template.UpdateLayer(frame.Key, l =>
+        {
+            var text = (TextLayer)l;
+            ValueList<Layer> paths =
+            [
+                .. frame.Value
+                    .GroupBy(p => (p.Colour, p.Outline.FillRule))
+                    .Select(g => (Layer)PathLayer.Create(_names.Path, new PathGeometry([.. g.SelectMany(p => p.Outline.Figures)], g.Key.FillRule), new SolidPaint(g.Key.Colour))),
+            ];
+            return new GroupLayer(text.Id, text.Name, text.Transform, text.Opacity, text.Visible, text.Locked, paths);
+        })));
     }
 
     private IEnumerable<LayerId> LiveShapeIds(IEnumerable<LayerId> layers)

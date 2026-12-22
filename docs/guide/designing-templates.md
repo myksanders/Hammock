@@ -263,6 +263,17 @@ Warnings appear in the panel when words don't fit the frame on the card you're p
 is misspelt, or when a brace is left open. On the canvas, a frame whose words don't all fit gets a small red
 plus at its bottom-right corner, as in Illustrator.
 
+### Lettering: Create Outlines
+
+For fixed lettering, such as a logo or a title that is the same on every card, select the text frame and choose
+**Create Outlines** in the layer menu (**Ctrl+Shift+O**), as in Illustrator. The words become shapes, one per
+colour, in a group with the frame's name: they look exactly the same, need no font any more, and their points can
+be edited with direct selection. Make the group a symbol to use it elsewhere.
+
+A frame can't be outlined when it shows card data (its words change from card to card), when its colour comes
+from card data, when its font is missing (the shapes would be in the wrong font), when some words don't fit the
+frame, or when it shows symbols. Hammock says which.
+
 ### Typing a card's words on the card
 
 With the selection tool, **double-click** a text frame on the canvas to change the words of the card you're
