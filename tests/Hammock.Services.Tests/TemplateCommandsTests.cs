@@ -19,6 +19,53 @@ public sealed class TemplateCommandsTests
     private static RectangleLayer Box() => RectangleLayer.Create("Box", Length.Zero, Length.Zero, Length.Point(10), Length.Point(10));
 
     [Fact]
+    public void A_new_back_has_its_fronts_size_and_margins_and_is_one_undo_step()
+    {
+        var front = _c.NewTemplate(_s.Set, "Frame");
+
+        var back = _c.NewBack(front, "Frame back");
+
+        Assert.Equal(back, P.Templates[front].Back);
+        Assert.Equal((P.Templates[front].Size, P.Templates[front].Bleed, P.Templates[front].SafeMargin), (P.Templates[back].Size, P.Templates[back].Bleed, P.Templates[back].SafeMargin));
+        Assert.Equal([back], _c.Backs().Select(b => b.Id));
+        Assert.Equal(EditLabels.NewBack, _s.Document.UndoLabel);
+
+        _s.Document.Undo();
+        Assert.Null(P.Templates[front].Back);
+        Assert.False(P.Templates.ContainsKey(back));
+    }
+
+    [Fact]
+    public void A_back_no_front_uses_any_more_is_deleted_and_a_shared_one_stays()
+    {
+        var unit = _c.NewTemplate(_s.Set, "Unit");
+        var spell = _c.NewTemplate(_s.Set, "Spell");
+        var shared = _c.NewBack(unit, "Back");
+        _c.UseBack(spell, shared);
+
+        _c.UseBack(unit, null);
+        Assert.True(P.Templates.ContainsKey(shared));
+
+        _c.NewBack(spell, "Spell back");
+        Assert.False(P.Templates.ContainsKey(shared));
+    }
+
+    [Fact]
+    public void Deleting_a_front_takes_its_back_with_it_unless_another_front_shares_it()
+    {
+        var unit = _c.NewTemplate(_s.Set, "Unit");
+        var spell = _c.NewTemplate(_s.Set, "Spell");
+        var shared = _c.NewBack(unit, "Back");
+        _c.UseBack(spell, shared);
+
+        _c.DeleteTemplate(unit);
+        Assert.True(P.Templates.ContainsKey(shared));
+
+        _c.DeleteTemplate(spell);
+        Assert.Empty(P.Templates);
+    }
+
+    [Fact]
     public void A_new_template_takes_the_sets_card_size_and_becomes_its_template_if_it_had_none()
     {
         var first = _c.NewTemplate(_s.Set, "Frame");

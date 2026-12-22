@@ -40,6 +40,22 @@ public sealed class CardEvaluatorTests
     }
 
     [Fact]
+    public void A_cards_back_is_drawn_with_its_fronts_back_and_the_same_cards_fields()
+    {
+        Assert.Null(CardEvaluator.EvaluateBack(P, Unit));
+        var back = _t.Template with { Id = TemplateId.New(), Name = "Back" };
+        _s.Document.Edit("Back", t =>
+        {
+            t.AddTemplate(back);
+            t.UpdateTemplate(_t.Template.Id, f => f with { Back = back.Id });
+        });
+
+        var list = CardEvaluator.EvaluateBack(P, Unit)!;
+
+        Assert.Equal(CardEvaluator.Evaluate(P, back, Unit).Ops, list.Ops);
+    }
+
+    [Fact]
     public void A_set_without_a_template_draws_nothing()
     {
         _s.Document.Edit("No template", t => t.UpdateSet(t.Project.Sets[0] with { Template = null }));

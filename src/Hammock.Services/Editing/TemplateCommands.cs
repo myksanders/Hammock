@@ -78,6 +78,12 @@ public sealed class TemplateCommands(Document document)
     /// <summary>Deletes a template. Sets that used it stop using it, and their rules that chose it go.</summary>
     public void DeleteTemplate(TemplateId id) => Document.Edit(EditLabels.DeleteTemplate, t =>
     {
+        // A back only its front used goes with it: on its own it would turn up among the fronts.
+        if (t.Project.FindTemplate(id)?.Back is { } back && !t.Project.Templates.Values.Any(x => x.Id != id && x.Back == back))
+        {
+            t.RemoveTemplate(back);
+        }
+
         foreach (var set in t.Project.Sets.Where(s => s.Templates.Contains(id)).ToList())
         {
             t.UpdateSet(set with
@@ -91,6 +97,53 @@ public sealed class TemplateCommands(Document document)
     });
 
     /// <summary>Makes <paramref name="template"/> the set's template (null: none).</summary>
+    /// <summary>
+    /// Gives <paramref name="front"/> a new, empty back of its size, named <paramref name="name"/> (made free), in one
+    /// undoable edit (decision X). A back it had stays for the fronts sharing it, or goes when it was its alone.
+    /// </summary>
+    public TemplateId NewBack(TemplateId front, string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var of = Current.FindTemplate(front) ?? throw new KeyNotFoundException($"Template {front} doesn't exist.");
+        var back = Template.Create(FreeName(name.Trim()), of.Size) with { Bleed = of.Bleed, SafeMargin = of.SafeMargin };
+        Document.Edit(EditLabels.NewBack, t =>
+        {
+            var old = of.Back;
+            t.AddTemplate(back);
+            t.UpdateTemplate(of with { Back = back.Id });
+            RemoveIfUnused(t, old);
+        });
+        return back.Id;
+    }
+
+    /// <summary>
+    /// Makes <paramref name="back"/>, another front's back, <paramref name="front"/>'s too, or takes its back away when
+    /// it is null. A back no front uses any more is deleted with the change, in the same undoable edit.
+    /// </summary>
+    public void UseBack(TemplateId front, TemplateId? back) => Document.Edit(EditLabels.UseBack, t =>
+    {
+        var of = t.GetTemplate(front);
+        if (of.Back == back)
+        {
+            return;
+        }
+
+        t.UpdateTemplate(of with { Back = back });
+        RemoveIfUnused(t, of.Back);
+    });
+
+    /// <summary>The backs the project's fronts use, in name order, for another front to share.</summary>
+    public IReadOnlyList<Template> Backs() =>
+        [.. Current.Templates.Values.Where(t => Current.IsBack(t.Id)).OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    private static void RemoveIfUnused(Transaction t, TemplateId? back)
+    {
+        if (back is { } id && !t.Project.IsBack(id))
+        {
+            t.RemoveTemplate(id);
+        }
+    }
+
     public void UseTemplate(SetId set, TemplateId? template) =>
         Document.Edit(EditLabels.UseTemplate, t => t.UpdateSet(t.Project.FindSet(set)! with { Template = template }));
 

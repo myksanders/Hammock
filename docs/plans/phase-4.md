@@ -87,11 +87,15 @@ of Print Setup (steps 3 and 5).*
 copied to be changed. Profiles are copied into the project's `profiles/` folder. Card backs' place in the file came in
 the same format: a template names the template that draws its back.*
 
-### 3b. Card backs (decision X)
+### 3b. Card backs (decision X) ✅
 - A template gains an optional back: its own layers, drawn with the card's fields and rules, edited on the canvas
   with a Front / Back switch. Templates without one print no back.
 - A file format change (new format number, migration, golden files); an ADR records it.
 - Backs appear in PNG export as a second picture per card when asked.
+
+*Done (ADR 0041): a back is a template the front names, reached in the Design tab by Front / Back under the
+templates list, and chosen in the Back list (none, new, or shared with another template). PNG export can write
+each card's back beside its front.*
 
 ### 4. Imposition
 - Cards laid out on sheets from a setup: rows, columns, gutters, centring, crop marks at every cut, backs

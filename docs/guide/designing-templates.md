@@ -21,6 +21,19 @@ The **Templates** panel (top left) lists the project's templates.
   choose one here and Cards selects it. A red ⚠ beside a card's name means some
   of its text doesn't fit.
 
+### Card backs
+
+A template can have a **back**: the other side of its cards, designed on the canvas like the front.
+
+- Under the templates list, the **Back** list chooses it: **No back** (fronts only), **New back** (an empty one
+  to design, the size of the front), or the back another template already uses, to share it. One back for the
+  whole game is the usual case; each card type can also have its own.
+- **Front** and **Back** beside it switch the canvas between the two sides of the selected template. A back is a
+  template like any other: layers, fields, rules and symbols all work on it, and **Preview with** shows it with
+  the same card. **Rename…** and **Delete…** act on the side that's showing.
+- Backs aren't listed among the templates themselves: you reach a back from its front. Deleting a front deletes
+  its back too, unless another template shares it.
+
 The canvas shows three edges: the **bleed** (the artboard's outer edge, which is trimmed off), the **trim**
 (the card's real edge) and the dashed **safe area** (keep text inside it). Edit → Preferences sets whether
 the artboard is drawn as an outline or filled, and in which colour.

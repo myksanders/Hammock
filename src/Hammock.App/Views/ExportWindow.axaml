@@ -9,7 +9,7 @@
         Width="560" SizeToContent="Height" WindowStartupLocation="CenterOwner" Classes="dialog">
   <StackPanel Margin="16" Spacing="12">
     <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Export_Intro}" />
-    <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto">
+    <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto,8,Auto">
       <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Folder}" />
       <DockPanel Grid.Row="0" Grid.Column="2">
         <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{x:Static res:Strings.Export_Choose}" Command="{Binding ChooseFolderCommand}" />
@@ -21,8 +21,9 @@
         <TextBlock Classes="dim" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding SizeText}" />
       </DockPanel>
       <CheckBox Grid.Row="4" Grid.Column="2" IsChecked="{Binding WithBleed}" Content="{x:Static res:Strings.Export_Bleed}" />
-      <TextBlock Grid.Row="6" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Names}" />
-      <TextBox Grid.Row="6" Grid.Column="2" x:Name="PatternBox" Text="{Binding Pattern}" PlaceholderText="{x:Static res:Strings.Export_NamesHint}" ToolTip.Tip="{x:Static res:Strings.Export_NamesHint}" />
+      <CheckBox Grid.Row="6" Grid.Column="2" x:Name="BacksBox" IsChecked="{Binding WithBacks}" IsVisible="{Binding HasBacks}" Content="{x:Static res:Strings.Export_Backs}" ToolTip.Tip="{x:Static res:Strings.Export_BacksTip}" />
+      <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Names}" />
+      <TextBox Grid.Row="8" Grid.Column="2" x:Name="PatternBox" Text="{Binding Pattern}" PlaceholderText="{x:Static res:Strings.Export_NamesHint}" ToolTip.Tip="{x:Static res:Strings.Export_NamesHint}" />
     </Grid>
 
     <DockPanel IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">

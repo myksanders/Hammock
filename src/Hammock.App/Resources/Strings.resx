@@ -3372,4 +3372,44 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>changed the print setups</value>
     <comment>Snapshot summary part: the project's print setups (paper, marks, backs, colour for printing) were added, changed or removed.</comment>
   </data>
+  <data name="Edit_NewBack" xml:space="preserve">
+    <value>New card back</value>
+    <comment>Undo label: a template was given a new, empty back side to design (Design tab, Back menu).</comment>
+  </data>
+  <data name="Edit_UseBack" xml:space="preserve">
+    <value>Change card back</value>
+    <comment>Undo label: a template now shares another template's back, or its back was removed (Design tab, Back menu).</comment>
+  </data>
+  <data name="Design_Front" xml:space="preserve">
+    <value>Front</value>
+    <comment>Design tab, under the templates list: shows the selected template's front on the canvas.</comment>
+  </data>
+  <data name="Design_Back" xml:space="preserve">
+    <value>Back</value>
+    <comment>Design tab, under the templates list: shows the selected template's back (the back side of its cards) on the canvas. Also the label of the list choosing that back.</comment>
+  </data>
+  <data name="Design_BackTip" xml:space="preserve">
+    <value>The back of this template's cards: none, a new one to design, or the back another template uses</value>
+    <comment>Tooltip of the Back list in the Design tab's templates panel.</comment>
+  </data>
+  <data name="Design_NoBack" xml:space="preserve">
+    <value>No back</value>
+    <comment>A choice of the Back list in the Design tab: the cards have no back side (fronts only).</comment>
+  </data>
+  <data name="Design_NewBack" xml:space="preserve">
+    <value>New back</value>
+    <comment>A choice of the Back list in the Design tab: gives the template a new, empty back side to design.</comment>
+  </data>
+  <data name="Design_BackName" xml:space="preserve">
+    <value>{0} back</value>
+    <comment>The name a new card back gets. {0} is the front template's name, e.g. "Unit frame back".</comment>
+  </data>
+  <data name="Export_Backs" xml:space="preserve">
+    <value>Card backs too</value>
+    <comment>Checkbox in Export PNG: also write a picture of each card's back (for cards whose template has a back).</comment>
+  </data>
+  <data name="Export_BacksTip" xml:space="preserve">
+    <value>Each card with a back gets a second picture, named after the front with " back"</value>
+    <comment>Tooltip of the "Card backs too" checkbox in Export PNG. Keep the quoted word as the file names use it.</comment>
+  </data>
 </root>
