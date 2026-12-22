@@ -35,11 +35,13 @@
    snap to them. View menu: show or hide rulers and guides, lock guides.
    Done as ADR 0036 (format 12). Rulers count millimetres, as every panel does: Hammock has no project units yet.
    Show, hide and lock are the person's preferences, not the template's.
-5. **Smart snapping.** While moving or resizing, Hammock shows the distance to nearby layers, and snaps to equal
+5. ✅ **Smart snapping.** While moving or resizing, Hammock shows the distance to nearby layers, and snaps to equal
    spacing between neighbours and to matching widths and heights, as Figma does, with the measurements drawn on
    the canvas. **Points snap to points:** a point being placed with the pen or dragged lines up vertically or
    horizontally with the other points of the path (and of other paths near it), with a guide line showing, so
    straight lines come easily (the lead, 2026-12-22).
+   Choices made: equal spacing wins over lining up with a layer further off; points snap to points and ruler guides
+   only (the card's own lines pulled points drawn near the trim); resizing snaps only layers square to the card.
 6. **Smart selection** (decision T). When the selected layers are evenly spaced in a row or column, handles
    appear in the gaps: drag one to change every gap at once, or type the spacing in Properties. Dragging a layer's
    centre dot swaps it with its neighbour, keeping the spacing.

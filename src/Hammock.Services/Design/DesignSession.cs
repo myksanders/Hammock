@@ -656,7 +656,7 @@ public sealed class DesignSession
                 MoveTo(drag, point, keys, reach);
                 break;
             case DragKind.Resize:
-                ResizeTo(drag, point, keys);
+                ResizeTo(drag, point, keys, reach);
                 break;
             case DragKind.Rotate:
                 RotateTo(drag, point, keys);
@@ -676,8 +676,19 @@ public sealed class DesignSession
                 OnChanged();
                 break;
             case DragKind.Anchor when drag.Part == AnchorPart.Point:
-                // Every picked anchor moves with the one in hand; Shift keeps the move to 45° steps.
+                // Every picked anchor moves with the one in hand; Shift keeps the move to 45° steps; otherwise the one in
+                // hand lines up with other points.
                 var to = keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point;
+                Guides = null;
+                if (!keys.HasFlag(DragKeys.Shift))
+                {
+                    var inHand = PathEdits.Anchors(((PathLayer)drag.Start.FindLayer(drag.Anchor.Layer)!).Path)[drag.Anchor.Figure].Anchors[drag.Anchor.Index].At;
+                    var startAt = LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Apply(inHand);
+                    var (snappedAt, shown) = SnapPoint(new PointD(startAt.X + to.X - drag.From.X, startAt.Y + to.Y - drag.From.Y), drag.BeforeAnchors, reach);
+                    to = new PointD(drag.From.X + snappedAt.X - startAt.X, drag.From.Y + snappedAt.Y - startAt.Y);
+                    Guides = shown;
+                }
+
                 drag.Change!.Show(t => MoveAnchors(drag.Start, t, drag.BeforeAnchors, to.X - drag.From.X, to.Y - drag.From.Y));
                 OnChanged();
                 break;
@@ -693,12 +704,24 @@ public sealed class DesignSession
     }
 
     /// <summary>Tells the session where the pointer is when no button is down, for the pen's preview line.</summary>
-    public void Hover(PointD point, DragKeys keys = DragKeys.None)
+    public void Hover(PointD point, DragKeys keys = DragKeys.None, double reach = 0)
     {
         if (_pen is { } pen)
         {
-            // With Shift, where the next point would go: on a 45° line from the last.
-            PenHover = keys.HasFlag(DragKeys.Shift) && pen.Count > 0 ? Constrain45(pen[^1].At, point) : point;
+            // Where the next point would go: with Shift, on a 45° line from the last; otherwise lined up with the
+            // points it would snap to, showing them.
+            if (keys.HasFlag(DragKeys.Shift) && pen.Count > 0)
+            {
+                PenHover = Constrain45(pen[^1].At, point);
+                Guides = null;
+            }
+            else
+            {
+                (var at, var shown) = reach > 0 ? SnapPoint(point, [], reach) : (point, null);
+                PenHover = at;
+                Guides = shown;
+            }
+
             OnChanged();
         }
     }
@@ -718,6 +741,7 @@ public sealed class DesignSession
 
         var continues = _penContinues;
         (_pen, _penDragging, _penClosing, PenHover, _penContinues) = (null, null, false, null, null);
+        Guides = null;
         if (continues is not null)
         {
             // Back into the path it came from, the same way round as before.
@@ -821,8 +845,9 @@ public sealed class DesignSession
                 return;
             case PenAction.AddPoint:
                 var drawing = _pen!;
-                drawing.Add(Anchor.Corner(keys.HasFlag(DragKeys.Shift) ? Constrain45(drawing[^1].At, point) : point));
+                drawing.Add(Anchor.Corner(keys.HasFlag(DragKeys.Shift) ? Constrain45(drawing[^1].At, point) : SnapPoint(point, [], reach).Point));
                 _penDragging = drawing.Count - 1;
+                Guides = null;
                 break;
             case PenAction.DirectSelect:
                 // Ctrl holds direct selection for this press, as in Illustrator; the pen comes back on release.
@@ -861,9 +886,10 @@ public sealed class DesignSession
                 _selection = [];
                 break;
             default:
-                _pen = [Anchor.Corner(point)];
+                _pen = [Anchor.Corner(SnapPoint(point, [], reach).Point)];
                 _penDragging = 0;
                 _selection = [];
+                Guides = null;
                 break;
         }
 
@@ -1426,18 +1452,15 @@ public sealed class DesignSession
         var moving = drag.Before;
         var bounds = moving.Select(id => LayerGeometry.CardBounds(drag.Start, id)).Aggregate((a, b) => a.Union(b));
         drag.Lines ??= SnapLines.For(drag.Start, moving, GuidesShown);
-        var snap = Snap.Find(bounds with { X = bounds.X + dx, Y = bounds.Y + dy }, drag.Lines, reach);
-        if (keys.HasFlag(DragKeys.Shift))
-        {
-            snap = dx == 0 ? snap with { Dx = 0, LineX = null } : snap with { Dy = 0, LineY = null };
-        }
+        var shifted = keys.HasFlag(DragKeys.Shift);
+        var snap = Snap.Moving(bounds with { X = bounds.X + dx, Y = bounds.Y + dy }, drag.Lines, reach, acrossOnly: shifted && dy == 0, downOnly: shifted && dx == 0);
 
         Guides = snap;
         drag.Change!.Show(t => TemplateEdits.Move(t, moving, dx + snap.Dx, dy + snap.Dy));
         OnChanged();
     }
 
-    private void ResizeTo(Drag drag, PointD point, DragKeys keys)
+    private void ResizeTo(Drag drag, PointD point, DragKeys keys, double reach)
     {
         var id = drag.Before[0];
         var layer = drag.Start.FindLayer(id)!;
@@ -1483,6 +1506,26 @@ public sealed class DesignSession
             var (w, h) = (box.Width * scale, box.Height * scale);
             if (g is Grip.TopLeft or Grip.BottomLeft) { left = right - w; } else { right = left + w; }
             if (g is Grip.TopLeft or Grip.TopRight) { top = bottom - h; } else { bottom = top + h; }
+        }
+
+        // Smart snapping, for a layer square to the card (not turned or skewed) and without Shift's proportions: the
+        // moving sides to lines and layers' edges, or the size to another layer's.
+        var toCard = LayerGeometry.ToCard(drag.Start, id);
+        Guides = null;
+        if (toCard is { M12: 0, M21: 0 } && toCard.M11 > 0 && toCard.M22 > 0 && !keys.HasFlag(DragKeys.Shift))
+        {
+            drag.Lines ??= SnapLines.For(drag.Start, drag.Before, GuidesShown);
+            var onCard = RectD.Around([toCard.Apply(new PointD(left, top)), toCard.Apply(new PointD(right, bottom))]);
+            var alt = keys.HasFlag(DragKeys.Alt);
+            var movesLeft = left != box.X || (alt && right != box.Right);
+            var movesRight = right != box.Right || (alt && left != box.X);
+            var movesTop = top != box.Y || (alt && bottom != box.Bottom);
+            var movesBottom = bottom != box.Bottom || (alt && top != box.Y);
+            var (snapped, shown) = Snap.Resizing(onCard, movesLeft, movesTop, movesRight, movesBottom, drag.Lines, reach);
+            var a = fromCard.Apply(new PointD(snapped.X, snapped.Y));
+            var b = fromCard.Apply(new PointD(snapped.Right, snapped.Bottom));
+            (left, top, right, bottom) = (a.X, a.Y, b.X, b.Y);
+            Guides = shown;
         }
 
         drag.Change!.Show(t => TemplateEdits.Resize(t, id, RectD.FromCorners(left, top, right, bottom)));
@@ -1547,6 +1590,7 @@ public sealed class DesignSession
         var pen = _pen!;
         var continues = _penContinues;
         (_pen, _penDragging, _penClosing, PenHover, _penContinues) = (null, null, false, null, null);
+        Guides = null;
         var joined = new AnchorFigure([.. pen, .. other.FromEnd], false);
         if (continues is not null)
         {
@@ -1563,6 +1607,32 @@ public sealed class DesignSession
         }
 
         OnChanged();
+    }
+
+    // Smart guides for points (the lead, 2026-12-22): a point being placed or dragged lines up across and down with the
+    // other points of the paths on the card (and of the path being drawn), or with the ruler guides.
+    private (PointD Point, Snap Shown) SnapPoint(PointD point, IReadOnlyCollection<AnchorRef> except, double reach)
+    {
+        var template = Template;
+        var points = ReachablePaths(template).SelectMany(path =>
+        {
+            var toCard = LayerGeometry.ToCard(template, path.Id);
+            return PathEdits.Anchors(path.Path).SelectMany((figure, f) => figure.Anchors
+                .Select((a, i) => (Ref: new AnchorRef(path.Id, f, i), At: a.At))
+                .Where(a => !except.Contains(a.Ref))
+                .Select(a => toCard.Apply(a.At)));
+        });
+        if (_pen is { } pen)
+        {
+            points = points.Concat(pen.Take(_penDragging is { } placing && !_penClosing ? placing : pen.Count).Select(a => a.At));
+        }
+
+        // Points and ruler guides only: the card's own lines would pull points drawn near the trim or safe area.
+        var guides = GuidesShown ? template.Guides : [];
+        var lines = new SnapLines(
+            [.. guides.Where(g => g.Axis == GuideAxis.Vertical).Select(g => g.At.Points)],
+            [.. guides.Where(g => g.Axis == GuideAxis.Horizontal).Select(g => g.At.Points)]);
+        return Snap.Point(point, points, lines, reach);
     }
 
     // A figure drawn on the card, in a path layer's own space.

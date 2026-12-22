@@ -660,6 +660,36 @@ public sealed class CardCanvas : Control
 
     private static double Snap(double v) => Math.Round(v) + 0.5;
 
+    private static void Cross(DrawingContext context, Pen pen, Point at)
+    {
+        const double Arm = 3;
+        context.DrawLine(pen, new Point(at.X - Arm, at.Y - Arm), new Point(at.X + Arm, at.Y + Arm));
+        context.DrawLine(pen, new Point(at.X - Arm, at.Y + Arm), new Point(at.X + Arm, at.Y - Arm));
+    }
+
+    // A distance, as Figma shows one: a line with a tick at each end, and its length in millimetres on a small tag.
+    private void DrawMeasure(DrawingContext context, Pen pen, IBrush accent, Measure measure)
+    {
+        const double Tick = 4;
+        var (a, b) = (ToScreen(measure.From), ToScreen(measure.To));
+        var level = Math.Abs(a.Y - b.Y) < Math.Abs(a.X - b.X);
+        (a, b) = level ? (new Point(a.X, Snap(a.Y)), new Point(b.X, Snap(a.Y))) : (new Point(Snap(a.X), a.Y), new Point(Snap(a.X), b.Y));
+        context.DrawLine(pen, a, b);
+        foreach (var end in new[] { a, b })
+        {
+            context.DrawLine(pen, level ? new Point(end.X, end.Y - Tick) : new Point(end.X - Tick, end.Y), level ? new Point(end.X, end.Y + Tick) : new Point(end.X + Tick, end.Y));
+        }
+
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var text = new FormattedText(LengthText.Format(Length.From(Math.Round(Length.From(measure.Length, LengthUnit.Point).Millimetres, 1), LengthUnit.Millimetre), LengthUnit.Millimetre, culture), culture, FlowDirection.LeftToRight, Typeface.Default, 10, Background ?? Brushes.Black);
+        var middle = new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+        var tag = level
+            ? new Rect(middle.X - (text.Width / 2) - 3, middle.Y + 5, text.Width + 6, text.Height + 2)
+            : new Rect(middle.X + 6, middle.Y - (text.Height / 2) - 1, text.Width + 6, text.Height + 2);
+        context.DrawRectangle(accent, null, tag, 2, 2);
+        context.DrawText(text, new Point(tag.X + 3, tag.Y + 1));
+    }
+
     private void DrawSelection(DrawingContext context)
     {
         if (Session is not { } session)
@@ -682,6 +712,20 @@ public sealed class CardCanvas : Control
             {
                 var sy = Snap(ToScreen(new PointD(0, y)).Y);
                 context.DrawLine(guidePen, new Point(0, sy), new Point(Bounds.Width, sy));
+            }
+
+            foreach (var link in snap.Links)
+            {
+                // A point lined up with another: a line between them, a small cross at each end.
+                var (a, b) = (ToScreen(link.From), ToScreen(link.To));
+                context.DrawLine(guidePen, a, b);
+                Cross(context, pen, a);
+                Cross(context, pen, b);
+            }
+
+            foreach (var measure in snap.Measures)
+            {
+                DrawMeasure(context, pen, accent, measure);
             }
         }
 
@@ -791,7 +835,7 @@ public sealed class CardCanvas : Control
         }
         else if (session.Tool == DesignTool.Pen)
         {
-            session.Hover(ToCard(position), Keys(e.KeyModifiers));
+            session.Hover(ToCard(position), Keys(e.KeyModifiers), Reach);
             ShowPenCursor(e.KeyModifiers);
         }
         else if (OnRuler(position))

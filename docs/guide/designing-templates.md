@@ -72,7 +72,15 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
 - Drag the square handles to resize. Just **outside a corner**, the pointer becomes a curved arrow: drag to turn
   the selection (Shift: in 15° steps).
 - Arrow keys nudge by 1 pt, Shift+arrow by 10 pt. Esc cancels a drag in progress.
-- Moving layers snaps to the card's edges, bleed, safe area and centre lines, and to other layers.
+- **Smart snapping**, as in Figma. Moving layers snaps to the card's edges, bleed, safe area and centre lines, to
+  guides and to other layers. Between two layers in a row or column, a layer settles where the gaps on both sides are
+  equal; after a row of evenly spaced layers, it settles the same gap along. The gaps show in millimetres as you
+  drag, along with the distance to the nearest layer on each side.
+- Resizing snaps the moving side to the same lines, or the layer to another layer's width or height (both sizes
+  show). It doesn't snap while **Shift** keeps proportions, or on a turned layer.
+- **Points line up with points:** a point you place with the pen, or drag with direct selection, lines up level
+  with or straight above other points (and guides), with a dotted line showing which, so straight lines come easily.
+  Shift's 45° turns this off.
 - Bring forward Ctrl+], send backward Ctrl+[, add Shift for all the way to the front or back.
 - **Group** Ctrl+G, **Ungroup** Ctrl+Shift+G.
 - **Make clipping mask** Ctrl+7: select a shape on top of what it should clip; the top shape becomes the mask.

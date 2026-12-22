@@ -1,4 +1,5 @@
 using Hammock.Evaluation;
+using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Tests.Editing;
 using Hammock.Model.Units;
@@ -85,5 +86,30 @@ public sealed class GuideTests
         Assert.Null(_d.GuideAt(new PointD(guide, 10), Reach));
         _d.GuidesShown = true;
         Assert.Equal(0, _d.GuideAt(new PointD(guide, 10), Reach));
+    }
+
+    private LayerId Rectangle(double x, double y, double w, double h)
+    {
+        _d.Tool = DesignTool.Rectangle;
+        _d.Press(new PointD(x, y), DragKeys.None, Reach);
+        _d.DragTo(new PointD(x + w, y + h), DragKeys.None, Reach);
+        _d.Release();
+        return _d.Selection.Single();
+    }
+
+    [Fact]
+    public void A_layer_moved_between_two_others_settles_in_the_middle_showing_equal_gaps()
+    {
+        Rectangle(20, 150, 16, 16);
+        Rectangle(100, 150, 16, 16);
+        var moving = Rectangle(60, 100, 16, 16);
+
+        _d.Press(new PointD(68, 108), DragKeys.None, Reach);
+        _d.DragTo(new PointD(69.5, 158), DragKeys.None, Reach);
+
+        var box = LayerGeometry.CardBounds(T, moving);
+        Assert.Equal(60, box.X, 3);
+        Assert.Equal([24.0, 24.0], _d.Guides!.Measures.Where(m => m.From.Y == m.To.Y).Select(m => Math.Round(m.Length, 3)));
+        _d.Release();
     }
 }
