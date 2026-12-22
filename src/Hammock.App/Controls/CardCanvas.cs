@@ -665,7 +665,7 @@ public sealed class CardCanvas : Control
     private static DragKeys Keys(KeyModifiers modifiers) =>
         (modifiers.HasFlag(KeyModifiers.Shift) ? DragKeys.Shift : DragKeys.None) | (modifiers.HasFlag(KeyModifiers.Alt) ? DragKeys.Alt : DragKeys.None);
 
-    private static Cursor CursorFor(Grip grip, DesignTool tool) => new(tool != DesignTool.Select ? StandardCursorType.Cross : grip switch
+    private static Cursor CursorFor(Grip grip, DesignTool tool) => tool == DesignTool.Select && grip == Grip.Rotate ? RotateCursor.Value : new(tool != DesignTool.Select ? StandardCursorType.Cross : grip switch
     {
         Grip.Top or Grip.Bottom => StandardCursorType.SizeNorthSouth,
         Grip.Left or Grip.Right => StandardCursorType.SizeWestEast,
@@ -675,6 +675,61 @@ public sealed class CardCanvas : Control
         Grip.Body => StandardCursorType.SizeAll,
         _ => StandardCursorType.Arrow,
     });
+
+    // Just outside a corner, the pointer is a curved double arrow, as in Illustrator: systems have no rotate pointer of
+    // their own. Black edged with white, like the system's pointers, so it shows on any card.
+    private static readonly Lazy<Cursor> RotateCursor = new(MakeRotateCursor);
+
+    private static Cursor MakeRotateCursor()
+    {
+        try
+        {
+            const int size = 32;
+            using var surface = SKSurface.Create(new SKImageInfo(size, size, SKColorType.Bgra8888, SKAlphaType.Premul));
+            var canvas = surface.Canvas;
+            canvas.Clear(SKColors.Transparent);
+            using var arc = new SKPath();
+            arc.AddArc(new SKRect(6, 6, 26, 26), 215, 200);
+            using var heads = new SKPath();
+            Head(heads, arc, atStart: true);
+            Head(heads, arc, atStart: false);
+            foreach (var (colour, width) in new[] { (SKColors.White, 5f), (SKColors.Black, 2f) })
+            {
+                using var line = new SKPaint { Color = colour, StrokeWidth = width, Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeCap = SKStrokeCap.Butt };
+                canvas.DrawPath(arc, line);
+                using var head = new SKPaint { Color = colour, StrokeWidth = width - 2, Style = SKPaintStyle.StrokeAndFill, IsAntialias = true, StrokeJoin = SKStrokeJoin.Miter };
+                canvas.DrawPath(heads, head);
+            }
+
+            using var image = surface.Snapshot();
+            using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+            using var stream = new MemoryStream(png.ToArray());
+            return new Cursor(new Avalonia.Media.Imaging.Bitmap(stream), new PixelPoint(size / 2, size / 2));
+        }
+        catch (Exception e) when (e is InvalidOperationException or NotSupportedException or PlatformNotSupportedException)
+        {
+            return new Cursor(StandardCursorType.Hand); // a platform that can't make pointers of its own
+        }
+
+        // A small arrowhead at one end of the arc, pointing along it.
+        static void Head(SKPath into, SKPath arc, bool atStart)
+        {
+            using var measure = new SKPathMeasure(arc);
+            var at = atStart ? 0 : measure.Length;
+            measure.GetPositionAndTangent(at, out var tip, out var along);
+            if (atStart)
+            {
+                along = new SKPoint(-along.X, -along.Y);
+            }
+
+            var back = new SKPoint(tip.X - (along.X * 2), tip.Y - (along.Y * 2));
+            var side = new SKPoint(-along.Y * 5, along.X * 5);
+            into.MoveTo(tip.X + (along.X * 5), tip.Y + (along.Y * 5));
+            into.LineTo(back.X + side.X, back.Y + side.Y);
+            into.LineTo(back.X - side.X, back.Y - side.Y);
+            into.Close();
+        }
+    }
 
     /// <summary>Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one.</summary>
     private sealed class DrawCard(Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation

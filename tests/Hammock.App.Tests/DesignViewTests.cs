@@ -479,6 +479,40 @@ public sealed class DesignViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Sizes_and_turns_typed_in_the_panel_keep_the_reference_point_still()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        DrawRectangle(design, Mm(10), Mm(20), Mm(30), Mm(30));
+        PointD Centre() => LayerGeometry.CardBounds(design.Session!.Template, design.Session.Selection[0]) is var b ? new(b.X + (b.Width / 2), b.Y + (b.Height / 2)) : default;
+
+        // The centre, by default, as in Illustrator: X and Y give it.
+        Assert.Equal(4, design.ReferenceIndex);
+        Assert.Equal(("20 mm", "25 mm"), (design.X, design.Y));
+
+        design.Rotation = "90";
+        design.CommitProperties();
+        Assert.Equal(Mm(20), Centre().X, 3);
+        Assert.Equal(Mm(25), Centre().Y, 3);
+        Assert.Equal(("20 mm", "25 mm", "90"), (design.X, design.Y, design.Rotation));
+
+        design.Rotation = "0";
+        design.Width = "40";
+        design.CommitProperties();
+        Assert.Equal(Mm(20), Centre().X, 3);
+
+        // The top left: X and Y give that corner, and a width typed grows the layer to the right.
+        design.ReferenceIndex = 0;
+        Assert.Equal(("0 mm", "20 mm"), (design.X, design.Y));
+        design.Width = "10";
+        design.CommitProperties();
+        var box = LayerGeometry.CardBounds(design.Session!.Template, design.Session.Selection[0]);
+        Assert.Equal(0, box.X, 3);
+        Assert.Equal(Mm(10), box.Width, 3);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_groups_position_is_where_its_contents_start()
     {
         var (window, vm, dialogs) = await OpenAsync();
@@ -488,6 +522,7 @@ public sealed class DesignViewTests : IDisposable
         design.Session!.SelectAll();
         design.Session.Group();
         Dispatcher.UIThread.RunJobs();
+        design.ReferenceIndex = 0; // the top left
         Assert.Equal("10 mm", design.X);
         Assert.Equal("20 mm", design.Y);
 

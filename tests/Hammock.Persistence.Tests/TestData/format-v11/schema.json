@@ -1,0 +1,44 @@
+{
+  "format": 11,
+  "fields": [
+    {
+      "id": "01900000000070008000000000000001",
+      "name": "Name",
+      "type": "text"
+    },
+    {
+      "id": "01900000000070008000000000000002",
+      "name": "Cost",
+      "type": "number"
+    },
+    {
+      "id": "01900000000070008000000000000003",
+      "name": "Type",
+      "type": "choice",
+      "choices": [
+        "Unit",
+        "Spell"
+      ]
+    },
+    {
+      "id": "01900000000070008000000000000004",
+      "name": "Keywords",
+      "type": "multiChoice",
+      "choices": [
+        "Fast",
+        "Flying",
+        "Guard"
+      ]
+    },
+    {
+      "id": "01900000000070008000000000000005",
+      "name": "Rules",
+      "type": "multilineText"
+    },
+    {
+      "id": "01900000000070008000000000000006",
+      "name": "Rare",
+      "type": "yesNo"
+    }
+  ]
+}

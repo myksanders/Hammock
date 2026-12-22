@@ -68,12 +68,20 @@
       </c:HammockPanel>
 
       <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Design_LayersTitle}" Padding="8">
-        <c:HammockPanel.Tools>
-          <Button x:Name="NewFolderButton" Classes="tool" Padding="5" Command="{Binding NewFolderCommand}" IsEnabled="{Binding HasTemplate}"
-                  ToolTip.Tip="{x:Static res:Strings.Layer_NewFolder}">
-            <c:Icon Data="{StaticResource Icon.NewFolder}" />
-          </Button>
-        </c:HammockPanel.Tools>
+        <DockPanel>
+        <!-- The panel's foot, as in Photoshop and Illustrator: new folder, and delete for whatever is selected. -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="0,1,0,0" Padding="0,4,0,0" Margin="0,4,0,0">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2" IsEnabled="{Binding HasTemplate}">
+            <Button x:Name="NewFolderButton" Classes="tool" Padding="5" Command="{Binding NewFolderCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.Layer_NewFolder}">
+              <c:Icon Data="{StaticResource Icon.NewFolder}" />
+            </Button>
+            <Button x:Name="DeleteLayersButton" Classes="tool" Padding="5" Command="{Binding DeleteSelectionCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.Layer_DeleteSelected}">
+              <c:Icon Data="{StaticResource Icon.Delete}" />
+            </Button>
+          </StackPanel>
+        </Border>
         <!-- Rows drag to reorder; the marks show where a drag would drop. -->
         <Panel>
           <ListBox x:Name="LayerList" ItemsSource="{Binding Layers}" SelectionMode="Multiple"
@@ -121,10 +129,6 @@
                       <c:Icon Data="{StaticResource Icon.Hidden}" IsVisible="{Binding !Visible}" Foreground="{StaticResource Hammock.TextFaint}" />
                     </Panel>
                   </Button>
-                  <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding DeleteCommand}"
-                          ToolTip.Tip="{x:Static res:Strings.Layer_Delete}">
-                    <c:Icon Data="{StaticResource Icon.Delete}" Foreground="{StaticResource Hammock.TextFaint}" />
-                  </Button>
                   <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding EditShowConditionCommand}" IsVisible="{Binding HasShowCondition}"
                           ToolTip.Tip="{Binding ShowCondition}">
                     <c:Icon Data="{StaticResource Icon.ShowWhen}" Foreground="{StaticResource Hammock.Info}" />
@@ -155,6 +159,7 @@
             <Border x:Name="DropBox" BorderThickness="1" BorderBrush="{StaticResource Hammock.Accent}" CornerRadius="3" IsVisible="False" />
           </Canvas>
         </Panel>
+        </DockPanel>
       </c:HammockPanel>
 
       <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel">
@@ -221,10 +226,14 @@
         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasTemplate}">
           <Button x:Name="RulesButton" Command="{Binding ShowRulesCommand}" Content="{x:Static res:Strings.Rules_Open}" ToolTip.Tip="{x:Static res:Strings.Rules_OpenTip}" />
           <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.Design_PreviewWith}" />
-          <ComboBox x:Name="PreviewPicker" ItemsSource="{Binding PreviewCards}" SelectedItem="{Binding PreviewCard}" MinWidth="180" MaxWidth="260">
+          <ComboBox x:Name="PreviewPicker" ItemsSource="{Binding PreviewCards}" SelectedItem="{Binding PreviewCard}" Width="220">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PreviewCard">
-                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                <DockPanel>
+                  <c:Icon DockPanel.Dock="Right" Margin="6,0,0,0" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}"
+                          IsVisible="{Binding Overset}" ToolTip.Tip="{x:Static res:Strings.Grid_OversetTip}" />
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
@@ -303,25 +312,29 @@
               </MultiBinding>
             </TextBlock.IsVisible>
           </TextBlock>
-          <Grid x:Name="Properties" ColumnDefinitions="Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
-            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
-            <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
+          <Grid x:Name="Properties" ColumnDefinitions="Auto,Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
+            <TextBlock Grid.Row="0" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
+            <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_X}" />
-            <c:NumberBox x:Name="XBox" Step="1" Grid.Row="2" Grid.Column="1" Text="{Binding X}" />
-            <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Y}" />
-            <c:NumberBox x:Name="YBox" Step="1" Grid.Row="2" Grid.Column="4" Text="{Binding Y}" />
+            <!-- The reference point, beside X, Y, W and H as in Illustrator's Transform panel. -->
+            <c:ReferencePoint x:Name="ReferencePicker" Grid.Row="2" Grid.RowSpan="3" Grid.Column="0" Width="40" Height="40" Margin="0,0,10,0"
+                              VerticalAlignment="Center" Index="{Binding ReferenceIndex}" Line="{StaticResource Hammock.TextDim}"
+                              Chosen="{StaticResource Hammock.Accent}" ToolTip.Tip="{x:Static res:Strings.Prop_ReferencePoint}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_X}" />
+            <c:NumberBox x:Name="XBox" Step="1" Grid.Row="2" Grid.Column="2" Text="{Binding X}" />
+            <TextBlock Grid.Row="2" Grid.Column="4" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Y}" />
+            <c:NumberBox x:Name="YBox" Step="1" Grid.Row="2" Grid.Column="5" Text="{Binding Y}" />
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Width}" />
-            <c:NumberBox x:Name="WidthBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="1" Text="{Binding Width}" />
-            <TextBlock Grid.Row="4" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Height}" />
-            <c:NumberBox x:Name="HeightBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="4" Text="{Binding Height}" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Width}" />
+            <c:NumberBox x:Name="WidthBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="2" Text="{Binding Width}" />
+            <TextBlock Grid.Row="4" Grid.Column="4" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Height}" />
+            <c:NumberBox x:Name="HeightBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="5" Text="{Binding Height}" />
 
-            <TextBlock Grid.Row="6" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Rotation}" />
-            <c:NumberBox x:Name="RotationBox" Step="1" Grid.Row="6" Grid.Column="1" Text="{Binding Rotation}" />
-            <TextBlock Grid.Row="6" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
-            <c:NumberBox x:Name="OpacityBox" Step="1" Minimum="0" Maximum="100" Grid.Row="6" Grid.Column="4" Text="{Binding Opacity}" />
-            <ContentControl Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,6,0,0" Content="{Binding Bindings.Opacity}" />
+            <TextBlock Grid.Row="6" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Rotation}" />
+            <c:NumberBox x:Name="RotationBox" Step="1" Grid.Row="6" Grid.Column="2" Text="{Binding Rotation}" />
+            <TextBlock Grid.Row="6" Grid.Column="4" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
+            <c:NumberBox x:Name="OpacityBox" Step="1" Minimum="0" Maximum="100" Grid.Row="6" Grid.Column="5" Text="{Binding Opacity}" />
+            <ContentControl Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="5" Margin="0,6,0,0" Content="{Binding Bindings.Opacity}" />
           </Grid>
         </Panel>
       </c:HammockPanel>
@@ -437,7 +450,7 @@
             </DockPanel>
             <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Text_StyledNote}" IsVisible="{Binding IsStyled}" />
 
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto">
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_Font}" />
               <ComboBox x:Name="FamilyBox" Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Families}" SelectedItem="{Binding Family}" HorizontalAlignment="Stretch" MaxDropDownHeight="360">
                 <ComboBox.ItemTemplate>
@@ -472,6 +485,8 @@
               <c:NumberBox x:Name="SpaceBeforeBox" Step="1" Minimum="0" Grid.Row="10" Grid.Column="1" Text="{Binding SpaceBefore}" />
               <TextBlock Grid.Row="12" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_SpaceAfter}" />
               <c:NumberBox x:Name="SpaceAfterBox" Step="1" Minimum="0" Grid.Row="12" Grid.Column="1" Text="{Binding SpaceAfter}" />
+              <TextBlock Grid.Row="14" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_SpaceBetween}" />
+              <c:NumberBox x:Name="SpaceBetweenBox" Step="1" Minimum="0" Grid.Row="14" Grid.Column="1" Text="{Binding SpaceBetween}" ToolTip.Tip="{x:Static res:Strings.Text_SpaceBetweenHint}" />
             </Grid>
 
             <StackPanel Orientation="Horizontal" Spacing="2">
@@ -486,6 +501,12 @@
             </StackPanel>
 
             <CheckBox x:Name="RulesTextBox" IsChecked="{Binding RulesText}" Content="{x:Static res:Strings.Text_RulesText}" ToolTip.Tip="{x:Static res:Strings.Text_RulesTextHint}" />
+            <Grid ColumnDefinitions="Auto,Auto,10,Auto,*" ToolTip.Tip="{x:Static res:Strings.Text_BulletHint}">
+              <TextBlock Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_Bullet}" />
+              <TextBox x:Name="BulletBox" Grid.Column="1" Width="44" HorizontalContentAlignment="Center" Text="{Binding Bullet}" />
+              <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" Text="{x:Static res:Strings.Text_BulletIndent}" />
+              <c:NumberBox x:Name="BulletIndentBox" Grid.Column="4" Step="1" Minimum="0" Text="{Binding BulletIndent}" PlaceholderText="{x:Static res:Strings.Text_BulletIndentAuto}" />
+            </Grid>
             <CheckBox x:Name="DividerBox" IsChecked="{Binding Divider}" Content="{x:Static res:Strings.Text_Divider}" />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto" IsVisible="{Binding Divider}">
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_DividerThickness}" />
@@ -522,22 +543,29 @@
         </c:HammockPanel.Tools>
         <StackPanel Spacing="8">
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Symbols_Empty}" IsVisible="{Binding IsEmpty}" />
-          <ListBox x:Name="SymbolList" ItemsSource="{Binding Symbols}" SelectedItem="{Binding Selected}" MaxHeight="200" IsVisible="{Binding !IsEmpty}">
+          <!-- A grid of pictures, each with the code to type under it (the lead's choice, 2026-12-22). -->
+          <ListBox x:Name="SymbolList" ItemsSource="{Binding Symbols}" SelectedItem="{Binding Selected}" MaxHeight="240" IsVisible="{Binding !IsEmpty}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:SymbolRow">
-                <DockPanel Background="Transparent">
-                  <DockPanel.ContextMenu>
+                <StackPanel Width="64" Spacing="4" Background="Transparent" ToolTip.Tip="{Binding Name}">
+                  <StackPanel.ContextMenu>
                     <ContextMenu>
                       <MenuItem Header="{x:Static res:Strings.Symbols_Rename}" Command="{Binding RenameCommand}" />
                       <MenuItem Header="{x:Static res:Strings.Symbols_Delete}" Command="{Binding DeleteCommand}" />
                     </ContextMenu>
-                  </DockPanel.ContextMenu>
-                  <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0">
+                  </StackPanel.ContextMenu>
+                  <Border Width="36" Height="36" HorizontalAlignment="Center">
                     <Image Source="{Binding Preview}" Stretch="Uniform" />
                   </Border>
-                  <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Code}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="120" />
-                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
+                  <TextBlock Classes="dim" Text="{Binding Code}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             FontSize="{StaticResource Hammock.SmallFontSize}" />
+                </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>

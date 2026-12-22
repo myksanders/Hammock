@@ -46,7 +46,7 @@ internal static class GoldenImage
         }
 
         using var approved = SKBitmap.Decode(approvedPath);
-        var (different, largest, diff) = Compare(approved, actualBitmap);
+        var (different, largest, diff, where) = Compare(approved, actualBitmap);
         using (diff)
         {
             var allowed = (int)(approved.Width * approved.Height * PixelTolerance);
@@ -61,22 +61,25 @@ internal static class GoldenImage
                 }
 
                 Assert.Fail($"\"{name}\" differs from its approved picture: {different} pixels (allowed {allowed}), " +
-                    $"by up to {largest}/255. See {output}.");
+                    $"by up to {largest}/255, {where}. See {output}.");
             }
         }
     }
 
     /// <summary>
     /// Counts pixels that differ by more than the tolerance in any channel, and draws them red over a faded
-    /// copy of the approved picture. Pictures of different sizes differ everywhere.
+    /// copy of the approved picture. Pictures of different sizes differ everywhere. <c>Where</c> says which bands of
+    /// rows the differences are in, so a failure on a build machine can be read from its log alone.
     /// </summary>
-    private static (int Different, int Largest, SKBitmap? Diff) Compare(SKBitmap approved, SKBitmap actual)
+    private static (int Different, int Largest, SKBitmap? Diff, string Where) Compare(SKBitmap approved, SKBitmap actual)
     {
         if (approved.Width != actual.Width || approved.Height != actual.Height)
         {
-            return (int.MaxValue, 255, null);
+            return (int.MaxValue, 255, null, $"the new picture is {actual.Width}×{actual.Height}, the approved {approved.Width}×{approved.Height}");
         }
 
+        const int Band = 20;
+        var bands = new (int Count, int Left, int Right)[(approved.Height + Band - 1) / Band];
         var diff = new SKBitmap(approved.Width, approved.Height);
         var (different, largest) = (0, 0);
         for (var y = 0; y < approved.Height; y++)
@@ -90,6 +93,8 @@ internal static class GoldenImage
                 {
                     different++;
                     diff.SetPixel(x, y, SKColors.Red);
+                    var band = bands[y / Band];
+                    bands[y / Band] = band.Count == 0 ? (1, x, x) : (band.Count + 1, Math.Min(band.Left, x), Math.Max(band.Right, x));
                 }
                 else
                 {
@@ -99,7 +104,13 @@ internal static class GoldenImage
             }
         }
 
-        return (different, largest, diff);
+        var where = string.Join("; ", bands
+            .Select((b, i) => (b, i))
+            .Where(x => x.b.Count > 0)
+            .OrderByDescending(x => x.b.Count)
+            .Take(6)
+            .Select(x => $"{x.b.Count} in rows {x.i * Band}–{(x.i * Band) + Band - 1}, columns {x.b.Left}–{x.b.Right}"));
+        return (different, largest, diff, where.Length > 0 ? "most " + where : "nowhere");
     }
 
     private static void Write(string path, SKImage image)

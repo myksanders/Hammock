@@ -48,6 +48,27 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
+    public async Task An_empty_card_grid_shows_how_to_start_until_it_has_fields_and_cards()
+    {
+        _dialogs.Folders.Enqueue(_temp.Sub("My game"));
+        _dialogs.Prompts.Enqueue("My game");
+        await _vm.NewProjectCommand.ExecuteAsync(null);
+
+        Assert.True(Project.Grid.NoFields);
+        Assert.True(Project.Grid.ShowStart);
+        Assert.True(_vm.EditFieldsCommand.CanExecute(null));
+        Assert.True(_vm.ImportCsvCommand.CanExecute(null));
+
+        Project.Session.Commands.AddField("Name", FieldType.Text);
+        Assert.False(Project.Grid.NoFields);
+        Assert.True(Project.Grid.NoCards);
+        Assert.True(Project.Grid.ShowStart);
+
+        Project.AddCardCommand.Execute(null);
+        Assert.False(Project.Grid.ShowStart);
+    }
+
+    [AvaloniaFact]
     public async Task Opening_a_folder_that_is_not_a_project_shows_a_message_and_keeps_the_start_page()
     {
         await _vm.OpenAsync(_temp.Path);
@@ -157,6 +178,23 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
 
         Assert.Single(Project.Document.Current.Sets);
         Assert.Equal(Strings.Error_LastSet, _vm.Message);
+    }
+
+    [AvaloniaFact]
+    public async Task A_message_fades_when_the_person_switches_tools_but_a_failure_stays_until_closed()
+    {
+        await _vm.OpenAsync(ProjectOnDisk.Sample(_temp));
+        Assert.Equal(TimeSpan.FromSeconds(6), MainWindowViewModel.FadeAfter);
+
+        _vm.ShowError("Why that didn't happen");
+        Project.FadeMessage();
+        Assert.Null(_vm.Message);
+
+        _vm.ShowFailure("The project couldn't be saved");
+        Project.FadeMessage();
+        Assert.Equal("The project couldn't be saved", _vm.Message);
+        _vm.DismissMessageCommand.Execute(null);
+        Assert.Null(_vm.Message);
     }
 
     [AvaloniaFact]

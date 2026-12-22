@@ -16,7 +16,10 @@ The **Templates** panel (top left) lists the project's templates.
 - **Use for this set** makes the selected template the one the current set's cards are drawn with. The
   set's template is marked with an icon. (Choose the set on the Cards tab first.)
 - **Preview with** (above the canvas) picks which card's data the canvas shows while you design. Switch it to
-  check a design against short and long names, different types, and so on.
+  check a design against short and long names, different types, and so on. It is always the card selected in
+  **Cards**: choose a card there (in the grid or the gallery, found with Find cards or not) and Design shows it;
+  choose one here and Cards selects it. A red ⚠ beside a card's name means some
+  of its text doesn't fit.
 
 The canvas shows three edges: the **bleed** (the artboard's outer edge, which is trimmed off), the **trim**
 (the card's real edge) and the dashed **safe area** (keep text inside it). Edit → Preferences sets whether
@@ -50,8 +53,8 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
 
 - Click a layer to select it; **Shift-click** adds or removes layers; drag on empty canvas to select with a
   box. Ctrl+A selects all.
-- Drag the square handles to resize. Just **outside a corner**, the pointer turns the selection (Shift: in
-  15° steps).
+- Drag the square handles to resize. Just **outside a corner**, the pointer becomes a curved arrow: drag to turn
+  the selection (Shift: in 15° steps).
 - Arrow keys nudge by 1 pt, Shift+arrow by 10 pt. Esc cancels a drag in progress.
 - Moving layers snaps to the card's edges, bleed, safe area and centre lines, and to other layers.
 - Bring forward Ctrl+], send backward Ctrl+[, add Shift for all the way to the front or back.
@@ -76,9 +79,9 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
 
 ![The layer menu](images/layer-menu.png)
 
-- On each row: the **eye** shows or hides the layer, the **lock** stops it being selected on the canvas, and the
-  **bin** deletes it (Undo brings it back). A row with an eye-and-tick mark shows only on some cards (see
-  [Show only when](card-data-and-rules.md#show-only-when)).
+- On each row: the **eye** shows or hides the layer, and the **lock** stops it being selected on the canvas. A row
+  with an eye-and-tick mark shows only on some cards (see [Show only when](card-data-and-rules.md#show-only-when)).
+- The **bin** at the foot of the panel (or the Delete key) deletes the selected layers. Undo brings them back.
 - **Double-click** a layer's name (or press **F2**) to rename it in place: Enter keeps the new name, Esc puts the
   old one back. Good layer names pay off later: variant rules refer to layers by name.
 - **Drag** rows to reorder them. Drop on the top or bottom half of a row to go above or below it, or on the
@@ -91,7 +94,7 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
 
 #### Folders
 
-The folder button at the top of the panel puts the selected layers into a new **folder** (with nothing selected,
+The folder button at the foot of the panel puts the selected layers into a new **folder** (with nothing selected,
 it adds an empty one; drag layers into it). The arrow beside a folder opens and closes it.
 
 - **Hiding** a folder hides everything in it; **locking** it locks everything in it. Its layers show faintly in
@@ -105,6 +108,11 @@ it adds an empty one; drag layers into it). The arrow beside a folder opens and 
 
 Name, position (X, Y), size (W, H), angle and opacity of the selected layer, in millimetres. You can type
 other units, such as `0.25in` or `12pt`, and Hammock converts them.
+
+The small square of nine points beside X, Y, W and H is the **reference point**, as in Illustrator's Transform
+panel. Click a point (or use the arrow keys on it): X and Y then give that point of the layer, a corner, the middle
+of a side or the centre, and a size or angle you type keeps it still. It starts at the centre, so typing an angle
+turns the layer in place.
 
 #### Number boxes
 
@@ -187,7 +195,8 @@ you type, so you see at once whether the words fit.
 
 ![Typing the rules text on the card](images/edit-on-card.png)
 
-- **Enter** starts a new line in a multi-line field. In a one-line field, such as a name, it finishes.
+- **Enter** starts a new paragraph in a multi-line field, and **Shift+Enter** a new line inside the paragraph. In a
+  one-line field, such as a name, Enter finishes.
 - **Ctrl+Enter**, or clicking anywhere else, finishes. The change is one step for **Undo**.
 - **Esc** cancels and leaves the card as it was.
 - When a frame shows several fields, the box opens on the field of the line you double-clicked. The list at
@@ -206,6 +215,11 @@ hold them all as **paragraphs**, stacked down the frame:
 - The list at the top of the Text panel shows the frame's paragraphs. Choose one to change its words and look;
   **+** adds a paragraph after it in the same look, **−** removes it, and the arrows move it up or down.
 - **Space before** and **Space after** set the gap between paragraphs. Where both meet, the larger one is used.
+- **Space between** sets the gap between the paragraphs of one field's value: each line typed in a cell is a
+  paragraph of its own (see [Paragraphs and bullets in your card data](#paragraphs-and-bullets-in-your-card-data)).
+  Space before and after go around the value as a whole.
+- **Bullet** is the mark shown before a bulleted line, and **Indent** how far in that line's words start, the
+  bullet hanging in the space. Leave the indent empty (**Auto**) to start the words just past the bullet.
 - **Line above** draws a thin rule between this paragraph and the one before, with its own **Thickness**,
   **Inset** (how far in from each side) and **Line colour**.
 - On a card where all of a paragraph's fields are empty, the paragraph disappears, with its space and its line:
@@ -260,10 +274,32 @@ Good to know:
   (`snake_case`) stay as typed.
 - Bold words in a bold frame are set in the family's black face when it has one; italic words in an italic frame
   stand upright, as typesetters do.
-- A line break typed in a cell stays a line break; a blank line between paragraphs stays an empty line.
-- Lines starting with `1.`, `-`, `#` or `>` are card text, not lists or headings: they show as typed.
+- Lines starting with `1.`, `+`, `*`, `#` or `>` are card text, not lists or headings: they show as typed. A line
+  starting `- ` is a bullet: see below.
 - Only text fields are read this way. The frame's own words in the Text panel, and numbers, choices and yes/no
   values, always show exactly as typed.
+
+### Paragraphs and bullets in your card data
+
+Each line of a card's text is a **paragraph**, as a return makes one in InDesign. So a card with three abilities,
+one per line, can have them spaced apart: set **Space between** in the Text panel (or in its paragraph style).
+
+- To break a line **inside** a paragraph, without starting a new one, press **Shift+Enter** in Hammock's text
+  boxes. In your spreadsheet, end the line with a backslash `\`, as Markdown writes it: that's what Shift+Enter
+  types.
+- A line that starts with a dash and a space, `- Draw a card`, is a **bullet**: the frame's bullet mark hangs
+  before it and its wrapped lines start in under the words, not under the bullet. To start a line with a plain dash,
+  type `\-`.
+- A blank line between two lines is an empty paragraph, as two returns are.
+
+| You type | The card shows |
+|---|---|
+| `Choose one:` ⏎ `- Draw a card` ⏎ `- Gain 2 gold` | "Choose one:", then two bullets |
+| `Flying` ⏎ `When this enters play, draw a card.` | two paragraphs, **Space between** apart |
+| `Fast\` ⏎ `and quiet` | one paragraph on two lines |
+
+Projects made before 0.10 look the same until you set a space between, except lines that start with `- `, which now
+show as bullets.
 
 ### Symbols: small pictures in the text
 
@@ -277,13 +313,14 @@ The **Symbols** panel in the Design view (on the right, under Text) keeps the li
   or SVG files (turned into shapes, as placing one does). Each is named after its file.
 - The second button makes a symbol of the **selected shapes**, as they look on the card. They stay in the template.
   Text frames and art frames can't become symbols.
-- Choose a symbol in the list to set how it sits in the text:
+- The panel shows the symbols as a grid of pictures, with what to type for each, like `{ATK}`, under it. Choose one
+  to set how it sits in the text:
   - **Sits**: **On the baseline**, standing on the line like a letter, or **Centred on the letters**, its middle at
     the middle of the lowercase letters, where icons among words usually look right.
   - **Size**: its height as a percentage of the text size. 100% is as tall as the type is big.
   - **Take the text's colour**: the symbol is drawn in the colour of the words around it, keeping only its shape.
     Handy for one-colour icons in text of different colours.
-- Right-click a symbol to rename or delete it. The list shows what to type for each, like `{ATK}`.
+- Right-click a symbol to rename or delete it.
 
 Good to know:
 

@@ -63,6 +63,9 @@ internal sealed partial class DesignView : UserControl
         CommitText(LeadingBox, t => t.CommitLeading());
         CommitText(SpaceBeforeBox, t => t.CommitSpaceBefore());
         CommitText(SpaceAfterBox, t => t.CommitSpaceAfter());
+        CommitText(SpaceBetweenBox, t => t.CommitSpaceBetween());
+        CommitText(BulletBox, t => t.CommitBullet());
+        CommitText(BulletIndentBox, t => t.CommitBulletIndent());
         CommitText(DividerThicknessBox, t => t.CommitDivider());
         CommitText(DividerInsetBox, t => t.CommitDivider());
         CommitText(DividerColourBox, t => t.CommitDivider());
@@ -270,6 +273,11 @@ internal sealed partial class DesignView : UserControl
             foreach (var row in model.SelectedLayers)
             {
                 LayerList.Selection.Select(model.Layers.IndexOf(row));
+            }
+
+            if (model.SelectedLayers.Count > 0)
+            {
+                LayerList.ScrollIntoView(model.SelectedLayers[0]);
             }
         }
         finally

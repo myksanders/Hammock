@@ -24,12 +24,14 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 {
     private readonly IDialogs _dialogs;
     private readonly Action<string> _showError;
+    private readonly Action _fadeMessage;
 
-    public ProjectViewModel(ProjectSession session, IDialogs dialogs, Action<string> showError)
+    public ProjectViewModel(ProjectSession session, IDialogs dialogs, Action<string> showError, Action? fadeMessage = null)
     {
         Session = session;
         _dialogs = dialogs;
         _showError = showError;
+        _fadeMessage = fadeMessage ?? (() => { });
         Typesetter = new Typesetter(session.Fonts);
         var ui = SynchronizationContext.Current
             ?? throw new InvalidOperationException("A project view model belongs to the UI thread.");
@@ -78,6 +80,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     {
         Grid.MarkOverset(card);
         Gallery.MarkOverset(card);
+        Design.MarkOverset(card);
         if (!_problemsQueued)
         {
             _problemsQueued = true;
@@ -344,6 +347,9 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     }
 
     public void ShowError(string message) => _showError(message);
+
+    /// <summary>The person moved on (switched tools): a message that fades goes now.</summary>
+    public void FadeMessage() => _fadeMessage();
 
     /// <summary>Export set as PNG: the selected set's cards as print-resolution files.</summary>
     [RelayCommand]

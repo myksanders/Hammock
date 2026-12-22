@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Hammock.Model;
 using Hammock.Model.Editing;
 
@@ -67,7 +68,11 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
     public event EventHandler? ColumnsChanged;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFiltered))]
     private string _filter = "";
+
+    /// <summary>Whether Find cards holds words, so its clear button shows.</summary>
+    public bool IsFiltered => Filter.Length > 0;
 
     [ObservableProperty]
     private FieldId? _sortField;
@@ -78,8 +83,22 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
     [ObservableProperty]
     private string _countText = "";
 
+    /// <summary>The project has no fields yet: the grid offers to add some, or to import a sheet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowStart))]
+    private bool _noFields;
+
+    /// <summary>The set has no cards yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowStart))]
+    private bool _noCards;
+
+    /// <summary>Whether the grid shows how to start: an empty set, or a project with no fields.</summary>
+    public bool ShowStart => NoFields || NoCards;
+
     partial void OnFilterChanged(string value) => Reload();
 
+    [RelayCommand]
     public void ClearFilter() => Filter = "";
 
     public void SetSelection(IReadOnlyList<CardId> cards)
@@ -87,6 +106,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
         Selection = cards;
         project.Detail.Refresh();
         project.Gallery?.SyncSelection();
+        project.Design?.Follow(cards); // one current card for the whole project (decision R)
     }
 
     public void Select(IReadOnlyList<CardId> cards)
@@ -137,6 +157,8 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
         }
 
         var total = p.Cards.Values.Count(c => c.Set == set);
+        NoFields = p.Schema.Fields.Count == 0;
+        NoCards = total == 0;
         CountText = Rows.Count == total ? Wording.Cards(total) : Wording.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
         Selection = [.. Selection.Where(_rows.ContainsKey)];
         SelectRequested?.Invoke(this, Selection);

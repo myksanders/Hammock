@@ -60,6 +60,34 @@ public sealed class GalleryTests : IDisposable
 
         project.Grid.Filter = "Card 1";
         Assert.Equal(["Card 1"], project.Gallery.Items.Select(i => i.Label));
+
+        // Find cards' clear button shows while it holds words, and empties it.
+        Assert.True(project.Grid.IsFiltered);
+        project.Grid.ClearFilterCommand.Execute(null);
+        Assert.False(project.Grid.IsFiltered);
+        Assert.True(project.Gallery.Items.Count > 1);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_card_chosen_in_Cards_is_the_one_Design_previews_and_the_other_way_round()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        var project = vm.Project!;
+        var design = project.Design;
+        var (first, third) = (project.Gallery.Items[0].Id, project.Gallery.Items[2].Id);
+
+        project.Gallery.Selected = project.Gallery.Items[2];
+        Assert.Equal(third, design.PreviewCard!.Id);
+
+        design.PreviewCard = design.PreviewCards.Single(p => p.Id == first);
+        Assert.Equal([first], project.Grid.Selection);
+        Assert.Equal(first, project.Gallery.Selected?.Id);
+
+        // Several cards chosen: a preview among them stays.
+        project.Grid.SetSelection([third, first]);
+        Assert.Equal(first, design.PreviewCard!.Id);
         await CloseAsync(window);
     }
 
@@ -96,6 +124,8 @@ public sealed class GalleryTests : IDisposable
         Assert.True(project.Grid.Rows.Single(r => r.Id == card).Overset);
         Assert.True(project.Gallery.Items[1].Overset);
         Assert.False(project.Gallery.Items[0].Overset);
+        Assert.True(project.Design.PreviewCards.Single(p => p.Id == card).Overset); // Design's "Preview with" too
+        Assert.All(project.Design.PreviewCards.Where(p => p.Id != card), p => Assert.False(p.Overset));
         var row = Assert.Single(project.Problems.Rows);
         Assert.Equal(card, row.Card);
         Assert.Equal(Hammock.App.Resources.Strings.Problems_OneCard, project.Problems.Summary);
@@ -111,6 +141,7 @@ public sealed class GalleryTests : IDisposable
         project.Session.Commands.SetValue(card, name, new TextValue("Short"));
         await Until(() => project.TextChecks.Idle.IsCompleted && !project.Problems.HasProblems);
         Assert.False(project.Gallery.Items[1].Overset);
+        Assert.False(project.Design.PreviewCards.Single(p => p.Id == card).Overset);
         await CloseAsync(window);
     }
 

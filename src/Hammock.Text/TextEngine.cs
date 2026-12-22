@@ -133,7 +133,7 @@ public sealed class TextEngine
             colours[ink] = colour;
         }
 
-        return new PreparedParagraph(pieces, typeface, style, XHeight(typeface), colours);
+        return new PreparedParagraph(pieces, typeface, style, XHeight(typeface), colours, paragraph.Continues, paragraph.Bulleted);
     }
 
     /// <summary>The height of the face's lowercase letters, as a fraction of its size: where centred symbols sit.</summary>
@@ -152,7 +152,25 @@ public sealed class TextEngine
     }
 
     private static SetParagraphs SetAll(IReadOnlyList<PreparedParagraph> paragraphs, double scale, double width) =>
-        new([.. paragraphs.Select(p => (p, Set(p, p.Style.Size.Points * scale, width)))], scale);
+        new([.. paragraphs.Select(p => SetOne(p, scale, width))], scale);
+
+    /// <summary>
+    /// A paragraph set at a scale. A bullet's lines start in by the indent, the bullet hanging before them on the first
+    /// line: the style's indent, or just past the bullet and a space (decision S, ADR 0035).
+    /// </summary>
+    private static SetParagraph SetOne(PreparedParagraph paragraph, double scale, double width)
+    {
+        var size = paragraph.Style.Size.Points * scale;
+        if (!paragraph.Bulleted)
+        {
+            return new SetParagraph(paragraph, Set(paragraph, size, width), null, 0);
+        }
+
+        var mark = paragraph with { Pieces = [new Piece(paragraph.Style.Bullet + " ", paragraph.Typeface, Struck: false, Flagged: false, Symbol: null)] };
+        var bullet = Set(mark, size, double.PositiveInfinity);
+        var indent = paragraph.Style.BulletIndent is { } set ? set.Points * scale : bullet.TextLines[0].WidthIncludingTrailingWhitespace;
+        return new SetParagraph(paragraph, Set(paragraph, size, Math.Max(width - indent, 1)), bullet, indent);
+    }
 
     private static int Steps(double points) => (int)Math.Round(points / SizeStep);
 
@@ -237,18 +255,20 @@ public sealed class TextEngine
     private LaidOutText Outlines(SetParagraphs set, TextFit fit, double scale, double width, double height, bool missing)
     {
         // Only whole lines that fit are drawn, top to bottom across the paragraphs; the rest is overset.
-        var placed = new List<(PreparedParagraph Paragraph, TextLine Line, double Top)>();
+        var placed = new List<(PreparedParagraph Paragraph, TextLine Line, double Top, double Indent)>();
         var dividers = new List<(ParagraphDivider Divider, double Middle)>();
         var starts = new List<double>();
         var used = 0.0;
         var overset = false;
+        var bullets = new List<(SetParagraph Paragraph, double Top)>();
         for (var i = 0; i < set.Layouts.Count && !overset; i++)
         {
-            var (paragraph, layout) = set.Layouts[i];
+            var current = set.Layouts[i];
+            var (paragraph, layout) = (current.Paragraph, current.Layout);
             if (i > 0)
             {
                 var gap = set.Gap(i);
-                if (paragraph.Style.Divider is { } divider)
+                if (paragraph.Style.Divider is { } divider && !paragraph.Continues)
                 {
                     dividers.Add((divider, used + (gap / 2)));
                 }
@@ -256,8 +276,13 @@ public sealed class TextEngine
                 used += gap;
             }
 
-            starts.Add(used);
+            // The tops of the frame's paragraphs, not of each paragraph of a field's value: a click finds the field.
+            if (!paragraph.Continues)
+            {
+                starts.Add(used);
+            }
 
+            var first = true;
             foreach (var line in layout.TextLines)
             {
                 if (used + line.Height > height + Tolerance)
@@ -266,12 +291,18 @@ public sealed class TextEngine
                     break;
                 }
 
-                placed.Add((paragraph, line, used));
+                if (first && current.Bullet is not null)
+                {
+                    bullets.Add((current, used));
+                }
+
+                placed.Add((paragraph, line, used, current.Indent));
                 used += line.Height;
+                first = false;
             }
         }
 
-        overset |= placed.Any(p => p.Line.Width > width + Tolerance);
+        overset |= placed.Any(p => p.Line.Width > width - p.Indent + Tolerance);
         var offset = fit.VerticalAlignment switch
         {
             VerticalAlignment.Middle => Math.Max(0, (height - used) / 2),
@@ -297,16 +328,16 @@ public sealed class TextEngine
             var figures = new List<PathFigure>();
             var flagged = new List<PathFigure>();
             var coloured = new Dictionary<Colour, List<PathFigure>>();
-            foreach (var (paragraph, line, lineTop) in group)
+            foreach (var (paragraph, line, lineTop, indent) in group)
             {
                 var baseline = offset + lineTop + line.Baseline;
 
                 // Aligned by the line's width without trailing spaces, as typesetters do: a space at the end of a
-                // line doesn't push a right-aligned line in from the edge.
-                var x = paragraph.Style.Alignment switch
+                // line doesn't push a right-aligned line in from the edge. A bullet's lines align in what the indent leaves.
+                var x = indent + paragraph.Style.Alignment switch
                 {
-                    TextAlignment.Right => width - line.Width,
-                    TextAlignment.Centre => (width - line.Width) / 2,
+                    TextAlignment.Right => width - indent - line.Width,
+                    TextAlignment.Centre => (width - indent - line.Width) / 2,
                     _ => line.Start,
                 };
                 foreach (var run in line.TextRuns)
@@ -353,6 +384,24 @@ public sealed class TextEngine
             {
                 unknown = true;
                 pieces.Add(new InkedOutline(new PathGeometry([.. flagged]), FlaggedColour));
+            }
+        }
+
+        // Each bullet on its paragraph's first line, at the frame's edge, in the paragraph's colour.
+        foreach (var (bulleted, top) in bullets)
+        {
+            var figures = new List<PathFigure>();
+            var line = bulleted.Bullet!.TextLines[0];
+            var first = bulleted.Layout.TextLines[0];
+            var x = 0.0;
+            foreach (var run in line.TextRuns.OfType<ShapedTextRun>())
+            {
+                x = Glyphs(figures, run.ShapedBuffer, x, offset + top + first.Baseline);
+            }
+
+            if (figures.Count > 0)
+            {
+                pieces.Add(new InkedOutline(new PathGeometry([.. figures]), bulleted.Paragraph.Style.Colour));
             }
         }
 
@@ -482,28 +531,37 @@ public sealed class TextEngine
 
     /// <summary>A paragraph ready to set: its words in one string, its emphasised runs and its face.</summary>
     /// <remarks><see cref="Colours"/> tells, from a piece's brush, the colour of words not in the paragraph's colour.</remarks>
-    private sealed record PreparedParagraph(IReadOnlyList<Piece> Pieces, Typeface Typeface, TextStyle Style, double XHeight, IReadOnlyDictionary<IBrush, Colour> Colours);
+    private sealed record PreparedParagraph(
+        IReadOnlyList<Piece> Pieces, Typeface Typeface, TextStyle Style, double XHeight, IReadOnlyDictionary<IBrush, Colour> Colours, bool Continues, bool Bulleted);
+
+    /// <summary>A paragraph set at one scale: its lines, and a bullet's mark and how far its lines start in.</summary>
+    private sealed record SetParagraph(PreparedParagraph Paragraph, AvaloniaLayout Layout, AvaloniaLayout? Bullet, double Indent);
 
     /// <summary>The paragraphs set at one scale, top to bottom.</summary>
-    private sealed class SetParagraphs(IReadOnlyList<(PreparedParagraph Paragraph, AvaloniaLayout Layout)> layouts, double scale) : IDisposable
+    private sealed class SetParagraphs(IReadOnlyList<SetParagraph> layouts, double scale) : IDisposable
     {
-        public IReadOnlyList<(PreparedParagraph Paragraph, AvaloniaLayout Layout)> Layouts => layouts;
+        public IReadOnlyList<SetParagraph> Layouts => layouts;
 
-        /// <summary>The space between paragraph <paramref name="index"/> and the one before: the larger of its space before and their space after.</summary>
-        public double Gap(int index) =>
-            Math.Max(layouts[index - 1].Paragraph.Style.SpaceAfter.Points, layouts[index].Paragraph.Style.SpaceBefore.Points) * scale;
+        /// <summary>
+        /// The space between paragraph <paramref name="index"/> and the one before: the style's space between paragraphs
+        /// when it carries on the same field's value, otherwise the larger of its space before and their space after.
+        /// </summary>
+        public double Gap(int index) => layouts[index].Paragraph is { Continues: true } next
+            ? next.Style.SpaceBetween.Points * scale
+            : Math.Max(layouts[index - 1].Paragraph.Style.SpaceAfter.Points, layouts[index].Paragraph.Style.SpaceBefore.Points) * scale;
 
         public bool Fits(double width, double height)
         {
             var total = layouts.Sum(l => l.Layout.Height) + Enumerable.Range(1, Math.Max(0, layouts.Count - 1)).Sum(Gap);
-            return total <= height + Tolerance && layouts.All(l => l.Layout.TextLines.All(line => line.Width <= width + Tolerance));
+            return total <= height + Tolerance && layouts.All(l => l.Layout.TextLines.All(line => line.Width <= width - l.Indent + Tolerance));
         }
 
         public void Dispose()
         {
-            foreach (var (_, layout) in layouts)
+            foreach (var layout in layouts)
             {
-                layout.Dispose();
+                layout.Layout.Dispose();
+                layout.Bullet?.Dispose();
             }
         }
     }

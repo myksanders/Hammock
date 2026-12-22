@@ -40,6 +40,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
             OnPropertyChanged(nameof(ArtboardBrush));
         };
         Updates = new UpdatesViewModel(new AppUpdates(updater ?? NoUpdater.Instance, _time), PrepareRestartAsync);
+        _fade.Tick += (_, _) => FadeMessage();
         RefreshRecent();
     }
 
@@ -70,6 +71,12 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     /// <summary>A message for the person: an error, or why something didn't happen. Null when there is none.</summary>
     [ObservableProperty]
     private string? _message;
+
+    /// <summary>How long a message that fades stays.</summary>
+    public static readonly TimeSpan FadeAfter = TimeSpan.FromSeconds(6);
+
+    private readonly Avalonia.Threading.DispatcherTimer _fade = new() { Interval = FadeAfter };
+    private bool _messageFades;
 
     [ObservableProperty]
     private string _saveStatus = "";
@@ -173,7 +180,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
             var changes = await p.Session.ChangesSinceSnapshotAsync();
             if (changes is { IsEmpty: true })
             {
-                Message = Strings.Snapshot_NothingNew;
+                ShowError(Strings.Snapshot_NothingNew);
                 return;
             }
 
@@ -189,7 +196,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
         catch (Exception e) when (e is SnapshotException or ProjectOpenException)
         {
-            ShowError(Wording.Format(Strings.Error_SnapshotFailed, e.Message));
+            ShowFailure(Wording.Format(Strings.Error_SnapshotFailed, e.Message));
         }
     }
 
@@ -232,7 +239,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or CsvSheetException or InvalidEditException)
         {
-            ShowError(Wording.Format(Strings.Error_ImportFailed, e.Message));
+            ShowFailure(Wording.Format(Strings.Error_ImportFailed, e.Message));
         }
     }
 
@@ -250,14 +257,45 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            ShowError(Wording.Format(Strings.Error_ExportFailed, e.Message));
+            ShowFailure(Wording.Format(Strings.Error_ExportFailed, e.Message));
         }
     }
 
     [RelayCommand]
-    private void DismissMessage() => Message = null;
+    private void DismissMessage()
+    {
+        _fade.Stop();
+        Message = null;
+    }
 
-    public void ShowError(string message) => Message = message;
+    /// <summary>
+    /// Says why something didn't happen. It fades after <see cref="FadeAfter"/>, or sooner when the person moves on
+    /// (switches tools): it explains the moment, and the moment passes (the lead's choice, 2026-12-22).
+    /// </summary>
+    public void ShowError(string message) => Show(message, fades: true);
+
+    /// <summary>Says that something failed that the person must know about, such as a save: it stays until closed.</summary>
+    public void ShowFailure(string message) => Show(message, fades: false);
+
+    /// <summary>Takes away a message that fades, now; one that stays is left alone.</summary>
+    public void FadeMessage()
+    {
+        if (_messageFades && Message is not null)
+        {
+            DismissMessage();
+        }
+    }
+
+    private void Show(string message, bool fades)
+    {
+        _fade.Stop();
+        Message = message;
+        _messageFades = fades;
+        if (fades)
+        {
+            _fade.Start();
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {
@@ -297,22 +335,22 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
         catch (ProjectOpenException e)
         {
-            ShowError(Wording.Format(Strings.Error_OpenFailed, Wording.Of(e.Problem), e.File ?? "", string.Join(" ", e.Details)));
+            ShowFailure(Wording.Format(Strings.Error_OpenFailed, Wording.Of(e.Problem), e.File ?? "", string.Join(" ", e.Details)));
             return;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            ShowError(Wording.Format(Strings.Error_CreateFailed, e.Message));
+            ShowFailure(Wording.Format(Strings.Error_CreateFailed, e.Message));
             return;
         }
 
         await CloseProjectAsync();
-        Message = null;
-        var project = new ProjectViewModel(session, _dialogs, ShowError);
+        DismissMessage();
+        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage);
         project.Document.HistoryChanged += (_, _) => RefreshMenus();
         project.Document.Changed += (_, _) => OnPropertyChanged(nameof(Title));
         session.Autosaver.StateChanged += (_, state) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowSaveState(state));
-        session.Autosaver.SaveFailed += (_, e) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowError(Wording.Format(Strings.Error_SaveFailed, e.Message)));
+        session.Autosaver.SaveFailed += (_, e) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowFailure(Wording.Format(Strings.Error_SaveFailed, e.Message)));
         Project = project;
         ShowSaveState(SaveState.Saved);
         _recent.Add(session.Path, session.Document.Current.Name, _time.GetUtcNow());

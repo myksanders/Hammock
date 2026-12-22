@@ -302,3 +302,17 @@ internal sealed class AddKeywords : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 10 to 11 (decision S, ADR 0035): a paragraph's look may set the space between the paragraphs of a field's value,
+/// and the bullet and indent of its bulleted ones. A format 10 file has none of these, which reads as no space, the round
+/// bullet and an indent just after it, so the files need nothing but their new format number.
+/// </summary>
+internal sealed class AddParagraphSpacing : Migration
+{
+    public override int FromVersion => 10;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

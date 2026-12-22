@@ -369,6 +369,7 @@ internal static class TemplateJson
         w.WriteNumber("leading", style.Leading);
         WriteLengthUnlessZero(w, "spaceBefore", style.SpaceBefore);
         WriteLengthUnlessZero(w, "spaceAfter", style.SpaceAfter);
+        WriteLengthUnlessZero(w, "spaceBetween", style.SpaceBetween);
         if (style.Divider is { } divider)
         {
             w.WriteStartObject("divider");
@@ -382,6 +383,16 @@ internal static class TemplateJson
         if (style.RulesText)
         {
             w.WriteBoolean("rulesText", true);
+        }
+
+        if (style.Bullet != TextStyle.DefaultBullet)
+        {
+            w.WriteString("bullet", style.Bullet);
+        }
+
+        if (style.BulletIndent is { } indent)
+        {
+            w.WriteString("bulletIndent", LengthText.FormatExact(indent));
         }
 
         w.WriteEndObject();
@@ -855,6 +866,9 @@ internal static class TemplateJson
         SpaceAfter = s.Has("spaceAfter") ? s.AnyLength("spaceAfter") : Length.Zero,
         Divider = s.Has("divider") ? ReadDivider(s.Object(s.Json["divider"], "divider")) : null,
         RulesText = s.Has("rulesText") && s.Bool("rulesText"),
+        SpaceBetween = s.Has("spaceBetween") ? s.AnyLength("spaceBetween") : Length.Zero,
+        Bullet = s.Has("bullet") ? s.String("bullet") : TextStyle.DefaultBullet,
+        BulletIndent = s.Has("bulletIndent") ? s.AnyLength("bulletIndent") : null,
     };
 
     private static ParagraphDivider ReadDivider(Reader d) => new(

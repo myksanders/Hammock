@@ -21,8 +21,19 @@ namespace Hammock.App.ViewModels;
 /// <summary>A template in the designer's list; <see cref="IsSetTemplate"/> marks the selected set's own.</summary>
 internal sealed record TemplateItem(TemplateId Id, string Name, bool IsSetTemplate);
 
-/// <summary>A card the designer can preview the template with.</summary>
-internal sealed record PreviewCard(CardId Id, string Label);
+/// <summary>A card the designer can preview the template with; <see cref="Overset"/> marks one whose text doesn't fit.</summary>
+internal sealed partial class PreviewCard(CardId id, string label) : ObservableObject
+{
+    public CardId Id { get; } = id;
+
+    public string Label { get; } = label;
+
+    [ObservableProperty]
+    private bool _overset;
+
+    /// <summary>Whether this item shows the same card under the same name, so the list can keep it.</summary>
+    public bool Same(PreviewCard other) => Id == other.Id && Label == other.Label;
+}
 
 /// <summary>How a row of the layers panel looks: what <see cref="LayerRow"/> shows, compared to keep the list's place.</summary>
 internal sealed record LayerLook(
@@ -87,9 +98,6 @@ internal sealed partial class LayerRow(DesignViewModel owner, LayerLook look) : 
     private void ToggleExpanded() => owner.SetExpanded(Id, !IsExpanded);
 
     [RelayCommand]
-    private void Delete() => owner.DeleteLayer(Id);
-
-    [RelayCommand]
     private void EditShowCondition() => owner.ShowOnlyWhenFor(Id);
 
     /// <summary>Starts typing a new name over the old one.</summary>
@@ -122,6 +130,7 @@ internal sealed partial class LayerRow(DesignViewModel owner, LayerLook look) : 
 internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 {
     private readonly ProjectViewModel _project;
+    private bool _following;
     private readonly IDialogs _dialogs;
     private readonly HashSet<LayerId> _collapsed = [];
     private bool _syncing;
@@ -348,8 +357,35 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshTemplate();
     }
 
+    /// <summary>
+    /// The cards selected in Cards: the canvas previews the first of them, so the card chosen there is the one designed
+    /// with (decision R). A preview that is one of them stays.
+    /// </summary>
+    public void Follow(IReadOnlyList<CardId> cards)
+    {
+        if (cards.Count > 0 && (PreviewCard is not { } shown || !cards.Contains(shown.Id))
+            && PreviewCards.FirstOrDefault(p => p.Id == cards[0]) is { } follow)
+        {
+            _following = true;
+            try
+            {
+                PreviewCard = follow;
+            }
+            finally
+            {
+                _following = false;
+            }
+        }
+    }
+
     partial void OnPreviewCardChanged(PreviewCard? value)
     {
+        // Chosen in "Preview with": Cards selects it too. Not when the list was rebuilt, or when following Cards.
+        if (value is not null && !_syncing && !_following && !_project.Grid.Selection.Contains(value.Id))
+        {
+            _project.Grid.Select([value.Id]);
+        }
+
         if (TextEditor is { } editor && editor.Card != value?.Id)
         {
             editor.Finish();
@@ -399,7 +435,15 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
                 }
             }
 
-            Replace(PreviewCards, previews);
+            if (previews.Count != PreviewCards.Count || !previews.Zip(PreviewCards).All(p => p.First.Same(p.Second)))
+            {
+                foreach (var preview in previews)
+                {
+                    preview.Overset = _project.TextChecks.Overset(preview.Id).Count > 0;
+                }
+
+                Replace(PreviewCards, previews);
+            }
 
             PreviewCard = PreviewCards.FirstOrDefault(p => p.Id == previewId) ?? PreviewCards.FirstOrDefault();
             _syncing = false;
@@ -483,6 +527,15 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Changes a list only if its items differ, so lists bound to it keep their place and selection.</summary>
+    /// <summary>A card's text came to fit or stopped fitting: its mark in "Preview with" follows.</summary>
+    public void MarkOverset(CardId card)
+    {
+        if (PreviewCards.FirstOrDefault(p => p.Id == card) is { } preview)
+        {
+            preview.Overset = _project.TextChecks.Overset(card).Count > 0;
+        }
+    }
+
     private static void Replace<T>(ObservableCollection<T> target, IReadOnlyList<T> items)
     {
         if (!items.SequenceEqual(target))
@@ -615,6 +668,14 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void SyncSelection()
     {
+        // A layer selected on the canvas inside a closed group or folder has no row: open what holds it, so its row
+        // shows selected (the lead's note, 2026-12-22). Opening rebuilds the rows, which comes back here.
+        if (OpenAroundSelection())
+        {
+            RefreshTemplate();
+            return;
+        }
+
         _syncing = true;
         try
         {
@@ -652,11 +713,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         var box = LayerGeometry.LocalBounds(layer);
-        var corner = Corner(layer);
+        var point = ReferencePointOf(layer);
         _shown = new Shown(
             layer.Name,
-            Mm(corner.X),
-            Mm(corner.Y),
+            Mm(point.X),
+            Mm(point.Y),
             Mm(box.Width * Math.Abs(layer.Transform.ScaleX)),
             Mm(box.Height * Math.Abs(layer.Transform.ScaleY)),
             layer.Transform.Rotation.ToString("0.##", Wording.Culture),
@@ -752,6 +813,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     {
         if (Session is { } session)
         {
+            if (session.Tool != tool)
+            {
+                _project.FadeMessage();
+            }
+
             session.Tool = tool;
             ToolChanged();
         }
@@ -931,6 +997,25 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     // --- The layers panel ---
 
+    private bool OpenAroundSelection()
+    {
+        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        {
+            return false;
+        }
+
+        var opened = false;
+        foreach (var id in session.Selection)
+        {
+            for (var parent = template.ParentOf(id); parent is not null; parent = template.ParentOf(parent.Id))
+            {
+                opened |= _collapsed.Remove(parent.Id);
+            }
+        }
+
+        return opened;
+    }
+
     /// <summary>Opens or closes a group or folder in the layers panel. Only the panel changes, so this isn't undoable.</summary>
     public void SetExpanded(LayerId layer, bool expanded)
     {
@@ -939,9 +1024,6 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             RefreshTemplate();
         }
     }
-
-    /// <summary>The delete button on a layer's row: deletes that layer, with whatever is inside it.</summary>
-    public void DeleteLayer(LayerId layer) => WithTemplate(id => Commands.DeleteLayers(id, [layer]));
 
     public void RenameLayer(LayerId layer, string name) => WithTemplate(id => Commands.RenameLayer(id, layer, name));
 
@@ -1048,9 +1130,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         var oldH = box.Height * Math.Abs(transform.ScaleY);
 
         // A box whose text is unchanged keeps the exact value; a changed one must read as a number.
-        var corner = Corner(layer);
-        var ok = Read(X, shown?.X, corner.X, TryMm, out var x)
-            & Read(Y, shown?.Y, corner.Y, TryMm, out var y)
+        var point = ReferencePointOf(layer);
+        var ok = Read(X, shown?.X, point.X, TryMm, out var x)
+            & Read(Y, shown?.Y, point.Y, TryMm, out var y)
             & Read(Width, shown?.Width, oldW, TryMm, out var w)
             & Read(Height, shown?.Height, oldH, TryMm, out var h)
             & Read(Rotation, shown?.Rotation, transform.Rotation, TryNumber, out var rotation)
@@ -1069,18 +1151,17 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
                 t = TemplateEdits.Resize(t, id, new RectD(box.X, box.Y, box.Width * w / oldW, box.Height * h / oldH));
             }
 
+            // Sized and turned about the reference point, which then sits at X and Y (as in Illustrator).
             return t.UpdateLayer(id, l =>
             {
-                var at = Corner(l);
-                return l with
+                var turned = l with { Name = name, Opacity = Math.Clamp(opacity / 100, 0, 1), Transform = l.Transform with { Rotation = rotation } };
+                var at = ReferencePointOf(turned);
+                return turned with
                 {
-                    Name = name,
-                    Opacity = Math.Clamp(opacity / 100, 0, 1),
-                    Transform = l.Transform with
+                    Transform = turned.Transform with
                     {
-                        X = x == corner.X ? l.Transform.X : Length.From(l.Transform.X.Points + x - at.X, LengthUnit.Point),
-                        Y = y == corner.Y ? l.Transform.Y : Length.From(l.Transform.Y.Points + y - at.Y, LengthUnit.Point),
-                        Rotation = rotation,
+                        X = Length.From(turned.Transform.X.Points + x - at.X, LengthUnit.Point),
+                        Y = Length.From(turned.Transform.Y.Points + y - at.Y, LengthUnit.Point),
                     },
                 };
             });
@@ -1089,14 +1170,26 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Where X and Y put a layer: the top-left of its own box as its parent sees it. A shape's box starts at its
-    /// origin; a group's starts where its contents do, which is what the eye goes by.
+    /// Where X and Y put a layer: the chosen reference point of its own box (a corner, the middle of a side, or the
+    /// centre), as its parent sees it, so it turns with the layer. A shape's box starts at its origin; a group's
+    /// starts where its contents do, which is what the eye goes by.
     /// </summary>
-    private static PointD Corner(Layer layer)
+    private PointD ReferencePointOf(Layer layer)
     {
         var box = LayerGeometry.LocalBounds(layer);
-        return Affine.Of(layer.Transform).Apply(new PointD(box.X, box.Y));
+        var (across, down) = (ReferenceIndex % 3 / 2.0, ReferenceIndex / 3 / 2.0);
+        return Affine.Of(layer.Transform).Apply(new PointD(box.X + (across * box.Width), box.Y + (down * box.Height)));
     }
+
+    /// <summary>
+    /// The reference point: which of the nine points of a layer's box X and Y give, and that sizes and turns typed in
+    /// the panel keep still. 0 is the top left, 4 the centre (the default, as in Illustrator), 8 the bottom right.
+    /// It belongs to the panel, not the project.
+    /// </summary>
+    [ObservableProperty]
+    private int _referenceIndex = 4;
+
+    partial void OnReferenceIndexChanged(int value) => RefreshProperties();
 
     private delegate bool Parser(string text, out double value);
 

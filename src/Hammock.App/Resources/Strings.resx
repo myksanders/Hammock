@@ -2291,9 +2291,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Layer_FolderNumbered" xml:space="preserve">
     <value>Folder {0}</value>
   </data>
-  <data name="Layer_Delete" xml:space="preserve">
-    <value>Delete layer</value>
-  </data>
   <data name="Layer_Expand" xml:space="preserve">
     <value>Open or close</value>
   </data>
@@ -2993,7 +2990,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Grid_OversetTip" xml:space="preserve">
     <value>Some of this card's text doesn't fit its frame</value>
-    <comment>Tooltip of the red mark in a card grid row or on a gallery thumbnail.</comment>
+    <comment>Tooltip of the red mark in a card grid row, on a gallery thumbnail and in Design's "Preview with" list.</comment>
   </data>
   <data name="CardText_NothingToType" xml:space="preserve">
     <value>This frame shows no text field to type in: its words are the template's own, or numbers and choices, which you change in the card grid.</value>
@@ -3154,5 +3151,61 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Find_ChangeCount" xml:space="preserve">
     <value>{0} changes</value>
     <comment>Count of changes in Find and Replace, for any other number; used in Find_Changes, Find_ChangesTicked and Find_Done.</comment>
+  </data>
+  <data name="Grid_ClearFilter" xml:space="preserve">
+    <value>Clear the search (Esc)</value>
+    <comment>Tooltip of the × in the Find cards box, which empties it and shows every card again.</comment>
+  </data>
+  <data name="Layer_DeleteSelected" xml:space="preserve">
+    <value>Delete the selected layers (Delete)</value>
+    <comment>Tooltip of the delete button at the foot of the Layers panel.</comment>
+  </data>
+  <data name="Grid_Import" xml:space="preserve">
+    <value>Import CSV…</value>
+    <comment>Button in the card grid's toolbar and in its empty state: imports cards from a CSV file (as File → Import CSV).</comment>
+  </data>
+  <data name="Grid_StartNoFields" xml:space="preserve">
+    <value>This project has no fields yet. Add the fields your cards need (name, cost, rules…), or import a sheet: its columns become fields.</value>
+    <comment>Shown in the middle of the card grid of a project with no fields.</comment>
+  </data>
+  <data name="Grid_StartNoCards" xml:space="preserve">
+    <value>This set has no cards yet. Add one, or import a sheet.</value>
+    <comment>Shown in the middle of the card grid of a set with no cards.</comment>
+  </data>
+  <data name="Grid_StartAddFields" xml:space="preserve">
+    <value>Add fields…</value>
+    <comment>Button in the empty card grid of a project with no fields: opens Project → Fields.</comment>
+  </data>
+  <data name="Prop_ReferencePoint" xml:space="preserve">
+    <value>Reference point: the point of the layer that X and Y give, and that sizes and turns typed here keep still</value>
+    <comment>Tooltip of the nine-point square beside X, Y, W and H in Properties (as in Illustrator).</comment>
+  </data>
+  <data name="Edit_ParagraphBullet" xml:space="preserve">
+    <value>Bullet</value>
+    <comment>Undo label: changing the bullet mark or its indent in the Text panel.</comment>
+  </data>
+  <data name="Text_SpaceBetween" xml:space="preserve">
+    <value>Space between</value>
+    <comment>Text panel: space between the paragraphs of one field's value (each line typed in a cell).</comment>
+  </data>
+  <data name="Text_SpaceBetweenHint" xml:space="preserve">
+    <value>Between the paragraphs of one field's value: each line typed in a cell is a paragraph. Space before and after go around them all.</value>
+    <comment>Tooltip for Space between in the Text panel.</comment>
+  </data>
+  <data name="Text_Bullet" xml:space="preserve">
+    <value>Bullet</value>
+    <comment>Text panel: the mark shown before a bulleted line ("- " in the cell).</comment>
+  </data>
+  <data name="Text_BulletIndent" xml:space="preserve">
+    <value>Indent</value>
+    <comment>Text panel: how far a bullet's lines start in from the frame.</comment>
+  </data>
+  <data name="Text_BulletIndentAuto" xml:space="preserve">
+    <value>Auto</value>
+    <comment>Placeholder in the bullet indent box: empty means just past the bullet.</comment>
+  </data>
+  <data name="Text_BulletHint" xml:space="preserve">
+    <value>A line typed starting "- " in a cell is a bullet: this mark hangs before it and its lines start in by the indent. Leave the indent empty to start them just past the bullet.</value>
+    <comment>Tooltip for the bullet settings in the Text panel.</comment>
   </data>
 </root>

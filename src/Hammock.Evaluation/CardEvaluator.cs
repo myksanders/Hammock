@@ -105,7 +105,7 @@ public static class CardEvaluator
                 .ThenBy(f => Math.Round(f.Bounds.X, 3))
                 .Select(f => f.Text))
             {
-                texts[frame.Id] = [.. Paragraphs(frame, context).Select(p => p with { Content = Styled(p.Content, p.Style.RulesText) })];
+                texts[frame.Id] = Split([.. Paragraphs(frame, context).Select(p => p with { Content = Styled(p.Content, p.Style.RulesText) })]);
             }
 
             context = context with { Texts = texts };
@@ -187,7 +187,7 @@ public static class CardEvaluator
         ShapeLayer s => Shape(s),
         ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit),
         ArtFrameLayer a => Art(a, context.Card),
-        TextLayer t => new TextOp(t.Transform, t.Opacity, context.Texts?.GetValueOrDefault(t.Id) ?? Paragraphs(t, context), t.Fit, t.Width, t.Height, t.Id),
+        TextLayer t => new TextOp(t.Transform, t.Opacity, context.Texts?.GetValueOrDefault(t.Id) ?? Split(Paragraphs(t, context)), t.Fit, t.Width, t.Height, t.Id),
         _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
     };
 
@@ -221,6 +221,47 @@ public static class CardEvaluator
     /// </summary>
     private static ValueList<ParagraphOp> Paragraphs(TextLayer text, Context context) =>
         [.. ShownParagraphs(text, context.Card).Select(i => new ParagraphOp(Text(text.Paragraphs[i].Content, context), text.Paragraphs[i].Style))];
+
+    /// <summary>
+    /// The frame's paragraphs split where a field's value starts a new paragraph or a bullet (decision S, ADR 0035), each
+    /// piece in its frame paragraph's style. Kept apart until now so keywords and text rules see a paragraph whole.
+    /// </summary>
+    private static ValueList<ParagraphOp> Split(ValueList<ParagraphOp> paragraphs)
+    {
+        if (!paragraphs.Any(p => p.Content.Runs.Any(r => r.Mark is not null)))
+        {
+            return paragraphs;
+        }
+
+        var split = new List<ParagraphOp>();
+        foreach (var paragraph in paragraphs)
+        {
+            var runs = new List<TextRun>();
+            var (bulleted, continues) = (false, false);
+            foreach (var run in paragraph.Content.Runs)
+            {
+                if (run.Mark is not { } mark)
+                {
+                    runs.Add(run);
+                    continue;
+                }
+
+                // A bullet first in the value leaves nothing before it.
+                if (runs.Count > 0 || continues || bulleted)
+                {
+                    split.Add(paragraph with { Content = new RichText([.. runs]), Continues = continues, Bulleted = bulleted });
+                    continues = true;
+                }
+
+                runs.Clear();
+                bulleted = mark == ParagraphMark.Bullet;
+            }
+
+            split.Add(paragraph with { Content = new RichText([.. runs]), Continues = continues, Bulleted = bulleted });
+        }
+
+        return [.. split];
+    }
 
     /// <summary>
     /// Which of the frame's paragraphs show on <paramref name="card"/>, by their place in the frame: those with no field,

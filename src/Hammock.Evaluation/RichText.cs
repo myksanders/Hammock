@@ -41,8 +41,17 @@ public sealed record TextRun(string Text, Emphasis Emphasis)
     /// <summary>Words from a Markdown code span: shown as typed, and never searched for keywords (ADR 0031).</summary>
     public bool Verbatim { get; init; }
 
-    /// <summary>Whether it is words (not a symbol, nor a flagged <c>{Name}</c>), which may join the words beside them.</summary>
-    public bool IsWords => Symbol is null && !Unknown;
+    /// <summary>
+    /// Where a new paragraph of a field's value starts (decision S, ADR 0035), and whether it is a bullet. Such a run holds
+    /// only a line end, so the text still reads line by line; the evaluator splits the paragraph there.
+    /// </summary>
+    public ParagraphMark? Mark { get; init; }
+
+    /// <summary>Whether it is words (not a symbol, a flagged <c>{Name}</c> or a paragraph mark), which may join the words beside them.</summary>
+    public bool IsWords => Symbol is null && !Unknown && Mark is null;
+
+    /// <summary>The start of a new paragraph, a plain one or a bullet.</summary>
+    public static TextRun Paragraph(ParagraphMark mark) => new("\n", Emphasis.None) { Mark = mark };
 
     /// <summary>
     /// Adds <paramref name="run"/> to <paramref name="runs"/>, joined to the last run when both are words that look alike,
@@ -94,4 +103,11 @@ public enum Emphasis
     Italic = 1,
     Strong = 2,
     Strikethrough = 4,
+}
+
+/// <summary>How a paragraph of a field's value starts: as a paragraph, or as a bullet (a Markdown list item).</summary>
+public enum ParagraphMark
+{
+    Paragraph,
+    Bullet,
 }

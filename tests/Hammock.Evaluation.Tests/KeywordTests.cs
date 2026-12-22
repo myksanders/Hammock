@@ -76,7 +76,7 @@ public sealed class KeywordTests
         var first = Keyword.Create("First") with { ShowReminder = ReminderUse.Never };
         var strike = Keyword.Create("First strike") with { ShowReminder = ReminderUse.Never, Style = CharacterStyle.ItalicText };
 
-        var text = Text(P with { Keywords = [first, strike] }, "First\nstrike, then First.");
+        var text = Text(P with { Keywords = [first, strike] }, "First\\\nstrike, then First.");
 
         Assert.Equal(
             new RichText([Styled("First\nstrike", CharacterStyle.ItalicText), Words(", then "), Styled("First", Bold), Words(".")]),
