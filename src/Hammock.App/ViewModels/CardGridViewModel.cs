@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Hammock.Model;
 using Hammock.Model.Editing;
 
@@ -67,7 +68,11 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
     public event EventHandler? ColumnsChanged;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFiltered))]
     private string _filter = "";
+
+    /// <summary>Whether Find cards holds words, so its clear button shows.</summary>
+    public bool IsFiltered => Filter.Length > 0;
 
     [ObservableProperty]
     private FieldId? _sortField;
@@ -80,6 +85,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
 
     partial void OnFilterChanged(string value) => Reload();
 
+    [RelayCommand]
     public void ClearFilter() => Filter = "";
 
     public void SetSelection(IReadOnlyList<CardId> cards)

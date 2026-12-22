@@ -21,8 +21,19 @@ namespace Hammock.App.ViewModels;
 /// <summary>A template in the designer's list; <see cref="IsSetTemplate"/> marks the selected set's own.</summary>
 internal sealed record TemplateItem(TemplateId Id, string Name, bool IsSetTemplate);
 
-/// <summary>A card the designer can preview the template with.</summary>
-internal sealed record PreviewCard(CardId Id, string Label);
+/// <summary>A card the designer can preview the template with; <see cref="Overset"/> marks one whose text doesn't fit.</summary>
+internal sealed partial class PreviewCard(CardId id, string label) : ObservableObject
+{
+    public CardId Id { get; } = id;
+
+    public string Label { get; } = label;
+
+    [ObservableProperty]
+    private bool _overset;
+
+    /// <summary>Whether this item shows the same card under the same name, so the list can keep it.</summary>
+    public bool Same(PreviewCard other) => Id == other.Id && Label == other.Label;
+}
 
 /// <summary>How a row of the layers panel looks: what <see cref="LayerRow"/> shows, compared to keep the list's place.</summary>
 internal sealed record LayerLook(
@@ -85,9 +96,6 @@ internal sealed partial class LayerRow(DesignViewModel owner, LayerLook look) : 
 
     [RelayCommand]
     private void ToggleExpanded() => owner.SetExpanded(Id, !IsExpanded);
-
-    [RelayCommand]
-    private void Delete() => owner.DeleteLayer(Id);
 
     [RelayCommand]
     private void EditShowCondition() => owner.ShowOnlyWhenFor(Id);
@@ -399,7 +407,15 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
                 }
             }
 
-            Replace(PreviewCards, previews);
+            if (previews.Count != PreviewCards.Count || !previews.Zip(PreviewCards).All(p => p.First.Same(p.Second)))
+            {
+                foreach (var preview in previews)
+                {
+                    preview.Overset = _project.TextChecks.Overset(preview.Id).Count > 0;
+                }
+
+                Replace(PreviewCards, previews);
+            }
 
             PreviewCard = PreviewCards.FirstOrDefault(p => p.Id == previewId) ?? PreviewCards.FirstOrDefault();
             _syncing = false;
@@ -483,6 +499,15 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Changes a list only if its items differ, so lists bound to it keep their place and selection.</summary>
+    /// <summary>A card's text came to fit or stopped fitting: its mark in "Preview with" follows.</summary>
+    public void MarkOverset(CardId card)
+    {
+        if (PreviewCards.FirstOrDefault(p => p.Id == card) is { } preview)
+        {
+            preview.Overset = _project.TextChecks.Overset(card).Count > 0;
+        }
+    }
+
     private static void Replace<T>(ObservableCollection<T> target, IReadOnlyList<T> items)
     {
         if (!items.SequenceEqual(target))
@@ -752,6 +777,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     {
         if (Session is { } session)
         {
+            if (session.Tool != tool)
+            {
+                _project.FadeMessage();
+            }
+
             session.Tool = tool;
             ToolChanged();
         }
@@ -939,9 +969,6 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             RefreshTemplate();
         }
     }
-
-    /// <summary>The delete button on a layer's row: deletes that layer, with whatever is inside it.</summary>
-    public void DeleteLayer(LayerId layer) => WithTemplate(id => Commands.DeleteLayers(id, [layer]));
 
     public void RenameLayer(LayerId layer, string name) => WithTemplate(id => Commands.RenameLayer(id, layer, name));
 

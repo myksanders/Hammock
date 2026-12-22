@@ -60,6 +60,12 @@ public sealed class GalleryTests : IDisposable
 
         project.Grid.Filter = "Card 1";
         Assert.Equal(["Card 1"], project.Gallery.Items.Select(i => i.Label));
+
+        // Find cards' clear button shows while it holds words, and empties it.
+        Assert.True(project.Grid.IsFiltered);
+        project.Grid.ClearFilterCommand.Execute(null);
+        Assert.False(project.Grid.IsFiltered);
+        Assert.True(project.Gallery.Items.Count > 1);
         await CloseAsync(window);
     }
 
@@ -96,6 +102,8 @@ public sealed class GalleryTests : IDisposable
         Assert.True(project.Grid.Rows.Single(r => r.Id == card).Overset);
         Assert.True(project.Gallery.Items[1].Overset);
         Assert.False(project.Gallery.Items[0].Overset);
+        Assert.True(project.Design.PreviewCards.Single(p => p.Id == card).Overset); // Design's "Preview with" too
+        Assert.All(project.Design.PreviewCards.Where(p => p.Id != card), p => Assert.False(p.Overset));
         var row = Assert.Single(project.Problems.Rows);
         Assert.Equal(card, row.Card);
         Assert.Equal(Hammock.App.Resources.Strings.Problems_OneCard, project.Problems.Summary);
@@ -111,6 +119,7 @@ public sealed class GalleryTests : IDisposable
         project.Session.Commands.SetValue(card, name, new TextValue("Short"));
         await Until(() => project.TextChecks.Idle.IsCompleted && !project.Problems.HasProblems);
         Assert.False(project.Gallery.Items[1].Overset);
+        Assert.False(project.Design.PreviewCards.Single(p => p.Id == card).Overset);
         await CloseAsync(window);
     }
 

@@ -77,7 +77,7 @@ public sealed class LayersPanelTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task The_delete_button_on_a_row_deletes_that_layer_and_undo_brings_it_back()
+    public async Task The_delete_button_at_the_foot_of_the_panel_deletes_the_selected_layers_and_undo_brings_them_back()
     {
         var (window, vm, dialogs) = await OpenAsync();
         var design = await WithTemplateAsync(vm, dialogs);
@@ -86,9 +86,12 @@ public sealed class LayersPanelTests : IDisposable
         Draw(design, 60, 60, 90, 90);
         Dispatcher.UIThread.RunJobs();
         var bottom = design.Layers[1];
+        design.SelectLayers([bottom.Id]);
+        Dispatcher.UIThread.RunJobs();
 
-        var button = window.GetVisualDescendants().OfType<Button>()
-            .Single(b => b.DataContext == bottom && Equals(ToolTip.GetTip(b), Strings.Layer_Delete));
+        // Rows have no delete button of their own: the panel has one, at its foot.
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.DataContext is LayerRow && b.Command == design.DeleteSelectionCommand);
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "DeleteLayersButton");
         var at = Centre(button, window);
         window.MouseDown(at, MouseButton.Left);
         window.MouseUp(at, MouseButton.Left);

@@ -116,6 +116,12 @@
             <TextBox.InnerLeftContent>
               <c:Icon Data="{StaticResource Icon.Search}" Margin="10,0,0,0" Foreground="{StaticResource Hammock.TextDim}" />
             </TextBox.InnerLeftContent>
+            <TextBox.InnerRightContent>
+              <Button x:Name="ClearFilterButton" Classes="tool" Padding="4" Margin="0,0,4,0" Command="{Binding Grid.ClearFilterCommand}"
+                      IsVisible="{Binding Grid.IsFiltered}" ToolTip.Tip="{x:Static res:Strings.Grid_ClearFilter}">
+                <c:Icon Data="{StaticResource Icon.Close}" />
+              </Button>
+            </TextBox.InnerRightContent>
           </TextBox>
         </DockPanel>
         <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Hammock.LineSoft}" />

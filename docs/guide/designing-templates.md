@@ -16,7 +16,8 @@ The **Templates** panel (top left) lists the project's templates.
 - **Use for this set** makes the selected template the one the current set's cards are drawn with. The
   set's template is marked with an icon. (Choose the set on the Cards tab first.)
 - **Preview with** (above the canvas) picks which card's data the canvas shows while you design. Switch it to
-  check a design against short and long names, different types, and so on.
+  check a design against short and long names, different types, and so on. A red ⚠ beside a card's name means some
+  of its text doesn't fit.
 
 The canvas shows three edges: the **bleed** (the artboard's outer edge, which is trimmed off), the **trim**
 (the card's real edge) and the dashed **safe area** (keep text inside it). Edit → Preferences sets whether
@@ -76,9 +77,9 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
 
 ![The layer menu](images/layer-menu.png)
 
-- On each row: the **eye** shows or hides the layer, the **lock** stops it being selected on the canvas, and the
-  **bin** deletes it (Undo brings it back). A row with an eye-and-tick mark shows only on some cards (see
-  [Show only when](card-data-and-rules.md#show-only-when)).
+- On each row: the **eye** shows or hides the layer, and the **lock** stops it being selected on the canvas. A row
+  with an eye-and-tick mark shows only on some cards (see [Show only when](card-data-and-rules.md#show-only-when)).
+- The **bin** at the foot of the panel (or the Delete key) deletes the selected layers. Undo brings them back.
 - **Double-click** a layer's name (or press **F2**) to rename it in place: Enter keeps the new name, Esc puts the
   old one back. Good layer names pay off later: variant rules refer to layers by name.
 - **Drag** rows to reorder them. Drop on the top or bottom half of a row to go above or below it, or on the
@@ -91,7 +92,7 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
 
 #### Folders
 
-The folder button at the top of the panel puts the selected layers into a new **folder** (with nothing selected,
+The folder button at the foot of the panel puts the selected layers into a new **folder** (with nothing selected,
 it adds an empty one; drag layers into it). The arrow beside a folder opens and closes it.
 
 - **Hiding** a folder hides everything in it; **locking** it locks everything in it. Its layers show faintly in
@@ -277,13 +278,14 @@ The **Symbols** panel in the Design view (on the right, under Text) keeps the li
   or SVG files (turned into shapes, as placing one does). Each is named after its file.
 - The second button makes a symbol of the **selected shapes**, as they look on the card. They stay in the template.
   Text frames and art frames can't become symbols.
-- Choose a symbol in the list to set how it sits in the text:
+- The panel shows the symbols as a grid of pictures, with what to type for each, like `{ATK}`, under it. Choose one
+  to set how it sits in the text:
   - **Sits**: **On the baseline**, standing on the line like a letter, or **Centred on the letters**, its middle at
     the middle of the lowercase letters, where icons among words usually look right.
   - **Size**: its height as a percentage of the text size. 100% is as tall as the type is big.
   - **Take the text's colour**: the symbol is drawn in the colour of the words around it, keeping only its shape.
     Handy for one-colour icons in text of different colours.
-- Right-click a symbol to rename or delete it. The list shows what to type for each, like `{ATK}`.
+- Right-click a symbol to rename or delete it.
 
 Good to know:
 

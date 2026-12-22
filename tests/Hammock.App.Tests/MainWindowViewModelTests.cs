@@ -160,6 +160,23 @@ public sealed class MainWindowViewModelTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
+    public async Task A_message_fades_when_the_person_switches_tools_but_a_failure_stays_until_closed()
+    {
+        await _vm.OpenAsync(ProjectOnDisk.Sample(_temp));
+        Assert.Equal(TimeSpan.FromSeconds(6), MainWindowViewModel.FadeAfter);
+
+        _vm.ShowError("Why that didn't happen");
+        Project.FadeMessage();
+        Assert.Null(_vm.Message);
+
+        _vm.ShowFailure("The project couldn't be saved");
+        Project.FadeMessage();
+        Assert.Equal("The project couldn't be saved", _vm.Message);
+        _vm.DismissMessageCommand.Execute(null);
+        Assert.Null(_vm.Message);
+    }
+
+    [AvaloniaFact]
     public async Task Deleting_a_set_with_cards_asks_first_and_can_move_its_cards_to_another_set()
     {
         await _vm.OpenAsync(ProjectOnDisk.Sample(_temp));

@@ -2291,9 +2291,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Layer_FolderNumbered" xml:space="preserve">
     <value>Folder {0}</value>
   </data>
-  <data name="Layer_Delete" xml:space="preserve">
-    <value>Delete layer</value>
-  </data>
   <data name="Layer_Expand" xml:space="preserve">
     <value>Open or close</value>
   </data>
@@ -2993,7 +2990,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Grid_OversetTip" xml:space="preserve">
     <value>Some of this card's text doesn't fit its frame</value>
-    <comment>Tooltip of the red mark in a card grid row or on a gallery thumbnail.</comment>
+    <comment>Tooltip of the red mark in a card grid row, on a gallery thumbnail and in Design's "Preview with" list.</comment>
   </data>
   <data name="CardText_NothingToType" xml:space="preserve">
     <value>This frame shows no text field to type in: its words are the template's own, or numbers and choices, which you change in the card grid.</value>
@@ -3154,5 +3151,13 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Find_ChangeCount" xml:space="preserve">
     <value>{0} changes</value>
     <comment>Count of changes in Find and Replace, for any other number; used in Find_Changes, Find_ChangesTicked and Find_Done.</comment>
+  </data>
+  <data name="Grid_ClearFilter" xml:space="preserve">
+    <value>Clear the search (Esc)</value>
+    <comment>Tooltip of the × in the Find cards box, which empties it and shows every card again.</comment>
+  </data>
+  <data name="Layer_DeleteSelected" xml:space="preserve">
+    <value>Delete the selected layers (Delete)</value>
+    <comment>Tooltip of the delete button at the foot of the Layers panel.</comment>
   </data>
 </root>

@@ -64,6 +64,11 @@ public sealed partial class ProjectView : UserControl
             FilterBox.SelectAll();
             e.Handled = true;
         }
+        else if (e.Key == Key.Escape && e.Source == FilterBox && _vm is { Grid.IsFiltered: true })
+        {
+            _vm.Grid.ClearFilter();
+            e.Handled = true;
+        }
 
         base.OnKeyDown(e);
     }

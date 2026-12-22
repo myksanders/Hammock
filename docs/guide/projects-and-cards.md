@@ -22,6 +22,10 @@ seconds while you keep going. The bottom-left corner says **All changes saved**,
 something went wrong (a full disk, a folder that disappeared), **Not saved** with a message. Nothing is lost
 in that case: your changes stay open and Hammock tries again at your next change.
 
+When Hammock can't do something you asked, a message under the top bar says why. It goes by itself after a few
+seconds or when you switch tools. A message about something that failed (a save, an import, opening a project)
+stays until you close it with its ×.
+
 ### Undo
 
 **Edit → Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) cover everything you do to a project: card
@@ -68,7 +72,7 @@ The middle of the Cards tab is a grid of the set's cards, one column per field.
 - Click a column heading to sort by it. Drag a column's edge to widen it.
 - Select several cards with Shift-click or Ctrl-click (Cmd on a Mac).
 - **Find cards** (Ctrl+F) shows only the cards with a value containing what you type, in any field. The
-  count reads "5 of 120 cards" while it's on.
+  count reads "5 of 120 cards" while it's on. The **×** in the box (or Esc) clears it.
 
 The **Card** panel on the right shows the selected card's fields as a form. With several cards selected,
 what you type applies to all of them, and fields where they differ say **Several values**. This is how to
