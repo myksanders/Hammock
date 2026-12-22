@@ -219,6 +219,42 @@ public sealed class DesignViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Moving_a_selection_leaves_the_layers_panels_selection_alone_and_shows_a_new_one_at_once()
+    {
+        // Showing the selection in the panel once per row and per pointer move made dragging many layers take
+        // seconds per step (the lead's report, 2026-12-22).
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        foreach (var i in Enumerable.Range(0, 6))
+        {
+            DrawRectangle(design, 5 + i * 12, 10, 12 + i * 12, 20);
+        }
+
+        var panelChanges = 0;
+        design.LayerSelectionChanged += (_, _) => panelChanges++;
+        design.SelectLayers(design.Layers.Select(r => r.Id));
+        Assert.Equal(1, panelChanges);
+
+        var rows = 0;
+        design.SelectedLayers.CollectionChanged += (_, _) => rows++;
+        var session = design.Session!;
+        session.Press(new PointD(8, 15), DragKeys.None, 1);
+        foreach (var step in Enumerable.Range(1, 10))
+        {
+            session.DragTo(new PointD(8 + step, 15 + step), DragKeys.None, 1);
+        }
+
+        session.Release();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal((1, 0), (panelChanges, rows));
+        Assert.Equal(6, design.SelectedLayers.Count);
+        Assert.Equal(6, window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "LayerList").Selection.SelectedIndexes.Count);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task Keys_choose_tools_and_group_like_illustrator()
     {
         var (window, vm, dialogs) = await OpenAsync();

@@ -147,7 +147,7 @@ internal sealed partial class DesignView : UserControl
         base.OnDataContextChanged(e);
         if (Model is { } model)
         {
-            model.SelectedLayers.CollectionChanged += (_, _) => ShowSelection(model);
+            model.LayerSelectionChanged += (_, _) => ShowSelection(model);
             model.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(DesignViewModel.TextEditor))
@@ -281,10 +281,19 @@ internal sealed partial class DesignView : UserControl
         _showingSelection = true;
         try
         {
-            LayerList.Selection.Clear();
-            foreach (var row in model.SelectedLayers)
+            // One update for the whole selection, not one per row.
+            LayerList.Selection.BeginBatchUpdate();
+            try
             {
-                LayerList.Selection.Select(model.Layers.IndexOf(row));
+                LayerList.Selection.Clear();
+                foreach (var row in model.SelectedLayers)
+                {
+                    LayerList.Selection.Select(model.Layers.IndexOf(row));
+                }
+            }
+            finally
+            {
+                LayerList.Selection.EndBatchUpdate();
             }
 
             if (model.SelectedLayers.Count > 0)

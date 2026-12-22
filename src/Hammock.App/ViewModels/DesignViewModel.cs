@@ -260,6 +260,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     /// <summary>The selected rows of the layers panel, kept in step with the canvas selection.</summary>
     public ObservableCollection<LayerRow> SelectedLayers { get; } = [];
 
+    /// <summary><see cref="SelectedLayers"/> changed, once for the whole change: the layers panel shows it.</summary>
+    public event EventHandler? LayerSelectionChanged;
+
     [ObservableProperty]
     private TemplateItem? _selectedTemplate;
 
@@ -906,9 +909,17 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _syncing = true;
         try
         {
-            var selected = Session?.Selection ?? [];
+            // Only when it changed: this runs on every change, every pointer move of a drag included, and showing a
+            // selection in the panel costs time with every row (the lead's report of slow drags, 2026-12-22).
+            var selected = (Session?.Selection ?? []).ToHashSet();
+            var rows = Layers.Where(r => selected.Contains(r.Id)).ToList();
+            if (rows.SequenceEqual(SelectedLayers))
+            {
+                return;
+            }
+
             SelectedLayers.Clear();
-            foreach (var row in Layers.Where(r => selected.Contains(r.Id)))
+            foreach (var row in rows)
             {
                 SelectedLayers.Add(row);
             }
@@ -917,6 +928,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         {
             _syncing = false;
         }
+
+        LayerSelectionChanged?.Invoke(this, EventArgs.Empty);
 
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasSingleSelection));
