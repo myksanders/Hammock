@@ -30,9 +30,11 @@ public enum DesignTool
 
     /// <summary>A: pick layers inside groups, and move a path's anchors and handles.</summary>
     DirectSelect,
+
+    /// <summary>G: on a layer filled with a gradient, drag its ends, colours and midpoints; drag across a shape for a new one.</summary>
+    Gradient,
 }
 
-/// <summary>Keys held during a drag. Shift constrains (straight lines, squares, 15° turns); Alt works from the centre.</summary>
 /// <summary>What a click of the pen would do where the pointer is: the pointer shows it, as Illustrator's.</summary>
 public enum PenAction
 {
@@ -70,6 +72,7 @@ public enum PenAction
     AddAnchor,
 }
 
+/// <summary>Keys held during a drag. Shift constrains (straight lines, squares, 15° turns); Alt works from the centre.</summary>
 [Flags]
 public enum DragKeys
 {
@@ -537,6 +540,99 @@ public sealed class DesignSession
         OnChanged();
     }
 
+    /// <summary>
+    /// With the Gradient tool, the handles of the selected shape's gradient fill: one shape, filled with a gradient. As in
+    /// Illustrator, they show only for one shape at a time.
+    /// </summary>
+    public GradientHandles? Gradient =>
+        Tool == DesignTool.Gradient && _selection.Count == 1
+            ? GradientHandles.Of(Template, _selection[0])
+            : null;
+
+    /// <summary>A colour as it shows, swatches looked up (the canvas paints the gradient's colours on its handles).</summary>
+    public Colour Resolve(Colour colour) => _commands.Document.Current.Resolve(colour);
+
+    // The Gradient tool: a press on a part of the selected shape's gradient takes it; anywhere else on a shape selects it
+    // and a drag from there draws its gradient anew, as Illustrator's.
+    private void PressGradient(PointD point, double reach)
+    {
+        if (Gradient is { } gradient && gradient.PartAt(point, reach * 1.5) is { } part)
+        {
+            _drag = new Drag(DragKind.GradientPart, point, Template, Begin(EditLabels.EditGradient), Grip.None)
+            {
+                Gradient = gradient,
+                GradientPart = part.Part,
+                GradientIndex = part.Index,
+            };
+            return;
+        }
+
+        if (LayerGeometry.HitTest(Template, point, Isolated) is not { } hit || Template.FindLayer(hit) is not ShapeLayer)
+        {
+            Select([]);
+            return;
+        }
+
+        Select([hit]);
+        _drag = new Drag(DragKind.GradientDraw, point, Template, Begin(EditLabels.EditGradient), Grip.None);
+    }
+
+    // Shift keeps the line to 45° steps, as Illustrator's; a colour dragged well off the line, with more than two, is
+    // taken off it, as in Illustrator's gradient slider.
+    private void DragGradient(Drag drag, PointD point, DragKeys keys, double reach)
+    {
+        var shift = keys.HasFlag(DragKeys.Shift);
+        if (drag.Kind == DragKind.GradientDraw)
+        {
+            if (!drag.Moved && Distance(drag.From, point) < reach / 2)
+            {
+                return;
+            }
+
+            drag.Moved = true;
+            var layer = _selection[0];
+            var end = shift ? Constrain45(drag.From, point) : point;
+            drag.Change!.Show(t => t.UpdateLayer(layer, l => ((ShapeLayer)l) with { Fill = GradientHandles.Drawn(drag.Start, layer, drag.From, end) }));
+            OnChanged();
+            return;
+        }
+
+        var gradient = drag.Gradient!;
+        var (part, index) = (drag.GradientPart, drag.GradientIndex);
+        var to = (part, shift) switch
+        {
+            (GradientPart.Start, true) => Constrain45(gradient.End, point),
+            (GradientPart.End, true) => Constrain45(gradient.Start, point),
+            _ => point,
+        };
+        drag.Moved = true;
+        if (part == GradientPart.Stop && gradient.Stops.Count > 2 && OffLine(gradient, point) > reach * 6)
+        {
+            drag.Change!.Show(t => t.UpdateLayer(gradient.Layer, l => ((ShapeLayer)l) with { Fill = WithoutStop(((ShapeLayer)l).Fill!, index) }));
+        }
+        else
+        {
+            drag.Change!.Show(t => t.UpdateLayer(gradient.Layer, l => ((ShapeLayer)l) with { Fill = gradient.Dragged(drag.Start, part, index, to) }));
+        }
+
+        OnChanged();
+    }
+
+    // How far a point is from a gradient's line, square across it.
+    private static double OffLine(GradientHandles gradient, PointD point)
+    {
+        var (dx, dy) = (gradient.End.X - gradient.Start.X, gradient.End.Y - gradient.Start.Y);
+        var length = Math.Sqrt((dx * dx) + (dy * dy));
+        return length == 0 ? Distance(gradient.Start, point) : Math.Abs(((point.X - gradient.Start.X) * dy) - ((point.Y - gradient.Start.Y) * dx)) / length;
+    }
+
+    private static Paint WithoutStop(Paint fill, int index) => fill switch
+    {
+        LinearGradient l => l with { Stops = l.Stops.RemoveAt(index) },
+        RadialGradient r => r with { Stops = r.Stops.RemoveAt(index) },
+        _ => fill,
+    };
+
     /// <summary>Whether the template's ruler guides show: hidden ones can't be picked, and nothing snaps to them.</summary>
     public bool GuidesShown { get; set; } = true;
 
@@ -614,6 +710,12 @@ public sealed class DesignSession
         if (Tool == DesignTool.DirectSelect)
         {
             PressDirect(point, keys, reach);
+            return;
+        }
+
+        if (Tool == DesignTool.Gradient)
+        {
+            PressGradient(point, reach);
             return;
         }
 
@@ -740,6 +842,9 @@ public sealed class DesignSession
                 break;
             case DragKind.Spacing or DragKind.Swap:
                 DragSpread(drag, point);
+                break;
+            case DragKind.GradientPart or DragKind.GradientDraw:
+                DragGradient(drag, point, keys, reach);
                 break;
             case DragKind.Convert:
                 var handle = (LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity).Apply(keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point);
@@ -1137,6 +1242,13 @@ public sealed class DesignSession
 
         _drag = null;
         EndMomentary();
+        if (drag.Kind == DragKind.GradientDraw && !drag.Moved)
+        {
+            drag.Change?.Dispose(); // a click with the Gradient tool only picks the shape
+            OnChanged();
+            return;
+        }
+
         if (drag.Kind == DragKind.Draw && drag.NewLayer is null)
         {
             // A click without a drag: a shape of a standard size, starting at the click.
@@ -1821,6 +1933,8 @@ public sealed class DesignSession
         Guide,
         Spacing,
         Swap,
+        GradientPart,
+        GradientDraw,
     }
 
     /// <summary>An end of an open figure of a path on the card: which, and its anchors on the card, starting from that end.</summary>
@@ -1857,6 +1971,15 @@ public sealed class DesignSession
         public Spread? Spread { get; init; }
 
         public int SwapFrom { get; init; }
+
+        /// <summary>For the Gradient tool: the gradient as the drag began, which part was taken, and whether it has moved.</summary>
+        public GradientHandles? Gradient { get; init; }
+
+        public GradientPart GradientPart { get; init; }
+
+        public int GradientIndex { get; init; }
+
+        public bool Moved { get; set; }
 
         /// <summary>For a guide: which, in the template's list (a new one is last), and which way it runs.</summary>
         public int GuideIndex { get; init; }

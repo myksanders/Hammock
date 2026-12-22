@@ -82,7 +82,7 @@ public static class ProjectFormat
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings(), new AddShowConditions(), new AddParagraphs(), new AddSymbols(), new AddKeywords(), new AddParagraphSpacing(), new AddGuides()];
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings(), new AddShowConditions(), new AddParagraphs(), new AddSymbols(), new AddKeywords(), new AddParagraphSpacing(), new AddGuidesAndMidpoints()];
 
     /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
     public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];

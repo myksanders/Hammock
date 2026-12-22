@@ -35,7 +35,8 @@
             "colour": {
               "rgb": "#1A2B3C"
             },
-            "opacity": 1
+            "opacity": 1,
+            "midpoint": 0.3
           },
           {
             "offset": 0.6,

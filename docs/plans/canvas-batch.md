@@ -45,9 +45,11 @@
 6. ✅ **Smart selection** (decision T). When the selected layers are evenly spaced in a row or column, handles
    appear in the gaps: drag one to change every gap at once, or type the spacing in Properties. Dragging a layer's
    centre dot swaps it with its neighbour, keeping the spacing.
-7. **Gradients on the canvas.** With a gradient-filled layer selected (and the gradient tool or the Fill panel's
+7. ✅ **Gradients on the canvas.** With a gradient-filled layer selected (and the gradient tool or the Fill panel's
    gradient open), drag its start and end, and its stops along the line; drag the small diamonds between stops to
    move where colours meet. Radial gradients show their centre and radius.
+   *Done as a Gradient tool (G), as Illustrator's; the handles show with that tool only. Midpoints are new, in
+   format 12 (ADR 0037).*
 8. **Live shapes to paths.** Direct Selection on a rectangle or ellipse asks once whether to turn it into a path,
    so its points can be moved. Live shapes stay live otherwise, since their size and corner radius can follow card
    data. Object menu: Convert to path.

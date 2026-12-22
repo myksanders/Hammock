@@ -255,6 +255,10 @@
                     ToolTip.Tip="{x:Static res:Strings.Tool_Pen}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Pen}" />
             </Button>
+            <Button Classes="tool" Classes.active="{Binding IsGradientTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Gradient}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_Gradient}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.Gradient}" />
+            </Button>
             <Button Classes="tool" Classes.active="{Binding IsRectangleTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Rectangle}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_Rectangle}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Rectangle}" />

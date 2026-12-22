@@ -15,7 +15,7 @@ are part of designing the template, so they are saved with it, undone like any o
 Remove guide) and travel with the project. They never print: rendering ignores them.
 
 The file holds them as `"guides": [{ "axis": "vertical", "at": "5mm" }]` on the template, left out when there are none.
-That is format 12, migrated from 11 with nothing to change (`AddGuides`).
+That is format 12, migrated from 11 with nothing to change (`AddGuidesAndMidpoints`; format 12 also carries gradient midpoints, ADR 0037).
 
 **Showing and locking are the person's view settings**, not the template's: View → Rulers, Guides and Lock Guides are
 kept in the preferences file (`UserPreferences`), as the artboard's look is, and are the same for every project.

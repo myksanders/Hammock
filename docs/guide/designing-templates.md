@@ -185,13 +185,29 @@ Edit → Preferences → Panels switches dragging to **left and right** if you p
 ### Fill and outline
 
 - **Fill**: none, a colour, a linear gradient or a radial gradient. Gradients have an angle and colour stops
-  you can add and remove.
+  you can add and remove; shape them on the card with the Gradient tool (below).
 - **Outline**: colour, width, dashes (for example `3 2`: 3 pt dash, 2 pt gap), corners (sharp, round,
   bevelled) and ends (flat, round, square).
 - **Corners** rounds a rectangle's corners.
 - Click any **colour chip** (fill, outline, text colour, a gradient stop) to open the colour picker. You can also
   type a colour in the box beside it: `#RRGGBB`, four CMYK ink percentages such as `0 20 80 10`, or a swatch's
   name.
+
+### The Gradient tool
+
+Press **G** (or pick the gradient button under the pen) and click a shape filled with a gradient. Its gradient shows
+on the card, as Illustrator's does:
+
+- **Drag the round start or the square end** to move them. Hold **Shift** for 45° steps. On a radial gradient the
+  round handle is the centre and the square sets the size, with its edge shown dashed.
+- **Drag a colour square** along the line to move that colour. Drag it well away from the line to take it off (a
+  gradient keeps at least two).
+- **Drag a diamond** to move the midpoint, where the two colours either side are half and half: towards a colour, and
+  the next one takes over sooner.
+- **Drag across a shape** to draw its gradient afresh from where you start to where you let go. A shape with a flat
+  colour gets a gradient from that colour to black.
+
+Add colours and type exact positions in the Fill panel.
 
 ### The colour picker
 

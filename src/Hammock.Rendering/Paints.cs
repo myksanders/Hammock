@@ -70,7 +70,41 @@ internal static class Paints
         }
     }
 
-    private static SKColorF[] Colours(ValueList<GradientStop> stops) => [.. stops.Select(s => ScreenColours.ToSrgb(s.Colour, s.Opacity))];
+    private static SKColorF[] Colours(ValueList<GradientStop> stops) => [.. Expanded(stops).Select(s => s.Colour)];
 
-    private static float[] Offsets(ValueList<GradientStop> stops) => [.. stops.Select(s => (float)s.Offset)];
+    private static float[] Offsets(ValueList<GradientStop> stops) => [.. Expanded(stops).Select(s => s.Offset)];
+
+    // How many straight steps stand in for the curve between two stops whose midpoint isn't halfway.
+    private const int MidpointSteps = 12;
+
+    // The stops as Skia blends them: straight between each pair, so a midpoint off halfway is drawn as Illustrator's
+    // curve (the blend b(t) = t^(log ½ / log m), half and half at m) by extra stops along it (ADR 0037). Halfway needs none.
+    private static List<(SKColorF Colour, float Offset)> Expanded(ValueList<GradientStop> stops)
+    {
+        var result = new List<(SKColorF, float)>();
+        for (var i = 0; i < stops.Count; i++)
+        {
+            var stop = stops[i];
+            var colour = ScreenColours.ToSrgb(stop.Colour, stop.Opacity);
+            result.Add((colour, (float)stop.Offset));
+            if (i == stops.Count - 1 || stop.Midpoint == GradientStop.EvenMidpoint)
+            {
+                continue;
+            }
+
+            var next = stops[i + 1];
+            var to = ScreenColours.ToSrgb(next.Colour, next.Opacity);
+            var power = Math.Log(0.5) / Math.Log(stop.Midpoint);
+            for (var step = 1; step < MidpointSteps; step++)
+            {
+                var t = step / (double)MidpointSteps;
+                var b = (float)Math.Pow(t, power);
+                result.Add((
+                    new SKColorF(colour.Red + ((to.Red - colour.Red) * b), colour.Green + ((to.Green - colour.Green) * b), colour.Blue + ((to.Blue - colour.Blue) * b), colour.Alpha + ((to.Alpha - colour.Alpha) * b)),
+                    (float)(stop.Offset + ((next.Offset - stop.Offset) * t))));
+            }
+        }
+
+        return result;
+    }
 }

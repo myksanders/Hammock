@@ -318,10 +318,10 @@ internal sealed class AddParagraphSpacing : Migration
 }
 
 /// <summary>
-/// Format 11 to 12 (ADR 0036): a template may hold ruler guides. A format 11 template has none, so the files need nothing
-/// but their new format number.
+/// Format 11 to 12: a template may hold ruler guides (ADR 0036), and a gradient's stops a midpoint (ADR 0037). A format 11
+/// template has no guides and every midpoint halfway, so the files need nothing but their new format number.
 /// </summary>
-internal sealed class AddGuides : Migration
+internal sealed class AddGuidesAndMidpoints : Migration
 {
     public override int FromVersion => 11;
 

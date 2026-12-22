@@ -74,6 +74,7 @@ public static class EditLabels
     public const string AddGuide = nameof(AddGuide);
     public const string Respace = nameof(Respace);
     public const string Reorder = nameof(Reorder);
+    public const string EditGradient = nameof(EditGradient);
     public const string MoveGuide = nameof(MoveGuide);
     public const string RemoveGuide = nameof(RemoveGuide);
     public const string ParagraphStyle = nameof(ParagraphStyle);

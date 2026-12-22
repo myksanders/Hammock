@@ -3264,4 +3264,12 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>The selected layers are evenly spaced. Type a gap, or drag a handle between two of them on the canvas; drag a layer's dot to move it along the row.</value>
     <comment>Tooltip on the Spacing box (smart selection).</comment>
   </data>
+  <data name="Edit_EditGradient" xml:space="preserve">
+    <value>Edit gradient</value>
+    <comment>Undo label: a gradient's ends, colours or midpoints dragged on the canvas, or a new one drawn across a shape (Gradient tool).</comment>
+  </data>
+  <data name="Tool_Gradient" xml:space="preserve">
+    <value>Gradient (G)</value>
+    <comment>Toolbar tooltip: the Gradient tool. On a shape filled with a gradient, drag its ends, colours and the diamonds between them; drag across a shape for a new gradient.</comment>
+  </data>
 </root>

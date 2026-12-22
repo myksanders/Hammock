@@ -569,6 +569,11 @@ internal static class TemplateValidator
                 return "a gradient's positions and opacities must be between 0 and 1.";
             }
 
+            if (!(stop.Midpoint > 0 && stop.Midpoint < 1))
+            {
+                return "a gradient's midpoints must lie between its colours.";
+            }
+
             if (i > 0 && stop.Offset < stops[i - 1].Offset)
             {
                 return "a gradient's colours must be in order along it.";

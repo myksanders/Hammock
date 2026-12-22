@@ -579,6 +579,13 @@ internal static class TemplateJson
             w.WritePropertyName("colour");
             WriteColour(w, stop.Colour);
             w.WriteNumber("opacity", stop.Opacity);
+
+            // Left out when halfway, as every stop was before format 12.
+            if (stop.Midpoint != GradientStop.EvenMidpoint)
+            {
+                w.WriteNumber("midpoint", stop.Midpoint);
+            }
+
             w.WriteEndObject();
         }
 
@@ -921,7 +928,10 @@ internal static class TemplateJson
         .. p.Array("stops").Select((node, i) =>
         {
             var stop = p.Object(node, $"stops[{i}]");
-            return new GradientStop(stop.Double("offset"), ReadColour(stop, stop.Json["colour"], "colour"), stop.Double("opacity"));
+            return new GradientStop(stop.Double("offset"), ReadColour(stop, stop.Json["colour"], "colour"), stop.Double("opacity"))
+            {
+                Midpoint = stop.Has("midpoint") ? stop.Double("midpoint") : GradientStop.EvenMidpoint,
+            };
         }),
     ];
 

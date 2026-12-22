@@ -333,6 +333,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     public bool IsDirectSelectTool => Tool == DesignTool.DirectSelect;
 
+    public bool IsGradientTool => Tool == DesignTool.Gradient;
+
     /// <summary>The selected set, which templates are made for; nothing can be designed without one.</summary>
     public bool HasSet => _project.SelectedSet is not null;
 
@@ -521,6 +523,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsTextTool));
         OnPropertyChanged(nameof(IsPenTool));
         OnPropertyChanged(nameof(IsDirectSelectTool));
+        OnPropertyChanged(nameof(IsGradientTool));
     }
 
     private void RefreshTemplate()

@@ -359,6 +359,7 @@ public sealed class CardCanvas : Control
 
         DrawSelection(context);
         DrawSpread(context);
+        DrawGradient(context);
         DrawPaths(context);
         DrawRulers(context, area);
     }
@@ -387,6 +388,71 @@ public sealed class CardCanvas : Control
         {
             context.DrawEllipse(ground, outline, ToScreen(box.Centre), 4, 4);
         }
+    }
+
+    // The Gradient tool's handles, as Illustrator's gradient annotator: the line from start to end, drawn light over dark
+    // so it shows on any colour; a round start (a radial gradient's centre, with its edge dashed round it), a square end;
+    // a square in each colour along the line, and a diamond at each midpoint.
+    private void DrawGradient(DrawingContext context)
+    {
+        if (Session is not { Gradient: { } gradient } session)
+        {
+            return;
+        }
+
+        var accent = AccentBrush ?? Brushes.Lime;
+        var ground = Background ?? Brushes.Black;
+        var dark = new Pen(ground, 3);
+        var light = new Pen(accent, 1.25);
+        var (start, end) = (ToScreen(gradient.Start), ToScreen(gradient.End));
+        if (gradient.Ring.Count > 1)
+        {
+            var ring = new StreamGeometry();
+            using (var g = ring.Open())
+            {
+                g.BeginFigure(ToScreen(gradient.Ring[0]), false);
+                foreach (var p in gradient.Ring.Skip(1))
+                {
+                    g.LineTo(ToScreen(p));
+                }
+
+                g.EndFigure(true);
+            }
+
+            context.DrawGeometry(null, dark, ring);
+            context.DrawGeometry(null, new Pen(accent, 1.25, new DashStyle([4, 3], 0)), ring);
+        }
+
+        context.DrawLine(dark, start, end);
+        context.DrawLine(light, start, end);
+
+        var outline = new Pen(ground, 1);
+        foreach (var (at, stop) in gradient.StopPoints.Zip(gradient.Stops))
+        {
+            var c = ScreenColours.ToSrgb(session.Resolve(stop.Colour), stop.Opacity);
+            var colour = new SolidColorBrush(Color.FromArgb((byte)Math.Round(c.Alpha * 255), (byte)Math.Round(c.Red * 255), (byte)Math.Round(c.Green * 255), (byte)Math.Round(c.Blue * 255)));
+            var box = new Rect(ToScreen(at) - new Point(5, 5), new Size(10, 10));
+            context.DrawRectangle(accent, outline, box.Inflate(1.5));
+            context.DrawRectangle(colour, outline, box);
+        }
+
+        foreach (var at in gradient.MidpointPoints.Select(ToScreen))
+        {
+            var diamond = new StreamGeometry();
+            using (var g = diamond.Open())
+            {
+                g.BeginFigure(at + new Point(0, -4.5), true);
+                g.LineTo(at + new Point(4.5, 0));
+                g.LineTo(at + new Point(0, 4.5));
+                g.LineTo(at + new Point(-4.5, 0));
+                g.EndFigure(true);
+            }
+
+            context.DrawGeometry(accent, outline, diamond);
+        }
+
+        context.DrawEllipse(ground, new Pen(accent, 1.5), start, 4, 4);
+        context.DrawRectangle(ground, new Pen(accent, 1.5), new Rect(end - new Point(3.5, 3.5), new Size(7, 7)));
     }
 
     // Over a part of a spread a press would take: a gap's handle, or a layer's dot.
@@ -803,7 +869,9 @@ public sealed class CardCanvas : Control
         }
 
         context.DrawGeometry(null, pen, outline);
-        if (!frame.CanResize)
+
+        // The Gradient tool doesn't resize; its own handles take their place, as in Illustrator.
+        if (!frame.CanResize || Session?.Tool == DesignTool.Gradient)
         {
             return;
         }
@@ -889,6 +957,10 @@ public sealed class CardCanvas : Control
         else if (OnRuler(position))
         {
             Cursor = Cursor.Default;
+        }
+        else if (session.Gradient is { } gradient && gradient.PartAt(ToCard(position), Reach * 1.5) is not null)
+        {
+            Cursor = new Cursor(StandardCursorType.Hand);
         }
         else if (SpreadCursor(session, position) is { } spreadCursor)
         {

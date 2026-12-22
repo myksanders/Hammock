@@ -40,6 +40,7 @@ On a Mac, use Cmd where this page says Ctrl.
 |---|---|
 | V | Selection tool |
 | A | Direct selection tool |
+| G | Gradient tool |
 | P | Pen |
 | M | Rectangle |
 | L | Ellipse |

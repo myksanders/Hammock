@@ -73,12 +73,21 @@ internal static class Golden
     public static readonly TextRuleId Brackets = new(Id(90));
     public static readonly TextRuleId Numbers = new(Id(91));
 
-    /// <summary>The current golden project: format 11's, with two ruler guides on the unit template (format 12).</summary>
+    /// <summary>
+    /// The current golden project: format 11's, with two ruler guides on the unit template, and the background's gradient
+    /// blending from its first colour to its second sooner than halfway (format 12).
+    /// </summary>
     public static Project Project()
     {
         var v11 = ProjectV11();
         var unit = v11.Templates[new TemplateId(Id(30))];
         unit = unit with { Guides = [new Guide(GuideAxis.Vertical, Length.Millimetre(5)), new Guide(GuideAxis.Horizontal, Length.Millimetre(12.5m))] };
+        unit = unit.UpdateLayer(Background, l =>
+        {
+            var background = (RectangleLayer)l;
+            var gradient = (LinearGradient)background.Fill!;
+            return background with { Fill = gradient with { Stops = gradient.Stops.SetItem(0, gradient.Stops[0] with { Midpoint = 0.3 }) } };
+        });
         return v11 with { Templates = v11.Templates.SetItem(unit.Id, unit) };
     }
 
