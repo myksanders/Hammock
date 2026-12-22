@@ -328,14 +328,20 @@
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
-          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_ManySelected}">
-            <TextBlock.IsVisible>
+          <StackPanel Spacing="10">
+            <StackPanel.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="HasSelection" />
                 <Binding Path="!HasSingleSelection" />
               </MultiBinding>
-            </TextBlock.IsVisible>
-          </TextBlock>
+            </StackPanel.IsVisible>
+            <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_ManySelected}" />
+            <!-- Smart selection: evenly spaced layers share one gap, typed here or dragged on the canvas. -->
+            <DockPanel IsVisible="{Binding HasSpread}" ToolTip.Tip="{x:Static res:Strings.Prop_SpacingTip}">
+              <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Spacing}" />
+              <c:NumberBox x:Name="SpacingBox" Step="1" Minimum="0" Text="{Binding Spacing}" />
+            </DockPanel>
+          </StackPanel>
           <Grid x:Name="Properties" ColumnDefinitions="Auto,Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
             <TextBlock Grid.Row="0" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
             <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="4" Text="{Binding LayerName}" />

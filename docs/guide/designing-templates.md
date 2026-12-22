@@ -78,6 +78,10 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
   drag, along with the distance to the nearest layer on each side.
 - Resizing snaps the moving side to the same lines, or the layer to another layer's width or height (both sizes
   show). It doesn't snap while **Shift** keeps proportions, or on a turned layer.
+- **Smart selection**, as in Figma. Select layers that are evenly spaced in a row or column and a **handle** appears
+  in each gap, with a **dot** on each layer. Drag a handle to change every gap at once, or type the gap in
+  **Spacing** in the Properties panel. Drag a layer's dot along the row to move it to another place; the others close
+  up and the spacing stays the same.
 - **Points line up with points:** a point you place with the pen, or drag with direct selection, lines up level
   with or straight above other points (and guides), with a dotted line showing which, so straight lines come easily.
   Shift's 45° turns this off.

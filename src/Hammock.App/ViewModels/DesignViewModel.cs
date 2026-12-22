@@ -285,6 +285,38 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     public bool HasSelection => Session?.Selection.Count > 0;
 
+    /// <summary>Whether the selected layers are evenly spaced in a row or column (smart selection, decision T).</summary>
+    public bool HasSpread => Spacing.Length > 0;
+
+    /// <summary>The gap between the evenly spaced selected layers, in millimetres; typing one sets every gap.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSpread))]
+    private string _spacing = "";
+
+    private string? _spacingShown;
+
+    /// <summary>The Spacing box lost focus or stepped: every gap takes its value.</summary>
+    public void CommitSpacing()
+    {
+        if (Session is not { Spread: not null } session || Spacing == _spacingShown)
+        {
+            return;
+        }
+
+        if (TryMm(Spacing, out var gap) && gap >= 0)
+        {
+            _project.Try(() => session.SetSpacing(gap));
+        }
+
+        RefreshSpacing();
+    }
+
+    private void RefreshSpacing()
+    {
+        _spacingShown = Session?.Spread is { } spread ? Mm(spread.Gap) : "";
+        Spacing = _spacingShown;
+    }
+
     public DesignTool Tool => Session?.Tool ?? DesignTool.Select;
 
     public bool IsSelectTool => Tool == DesignTool.Select;
@@ -471,6 +503,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
         SyncSelection();
         RefreshProperties();
+        RefreshSpacing();
         Appearance.Refresh();
         Text.Refresh();
         Art.Refresh();

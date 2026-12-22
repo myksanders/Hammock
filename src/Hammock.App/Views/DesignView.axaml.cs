@@ -32,6 +32,17 @@ internal sealed partial class DesignView : UserControl
             }
         }
 
+        SpacingBox.LostFocus += (_, _) => Model?.CommitSpacing();
+        SpacingBox.Stepped += (_, _) => Model?.CommitSpacing();
+        SpacingBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                Model?.CommitSpacing();
+                e.Handled = true;
+            }
+        };
+
         // A drag on a number box is one undo step, however many values it passed through.
         AddHandler(NumberBox.ScrubStartedEvent, (_, _) => Model?.Owner.BeginMergedEdits());
         AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());

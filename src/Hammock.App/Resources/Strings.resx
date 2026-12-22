@@ -3248,4 +3248,20 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Remove guide</value>
     <comment>Undo label: a ruler guide dragged back into a ruler.</comment>
   </data>
+  <data name="Edit_Respace" xml:space="preserve">
+    <value>Change spacing</value>
+    <comment>Undo label: every gap of an evenly spaced selection changed at once (smart selection).</comment>
+  </data>
+  <data name="Edit_Reorder" xml:space="preserve">
+    <value>Reorder</value>
+    <comment>Undo label: a layer of an evenly spaced selection moved to another place in the row (smart selection).</comment>
+  </data>
+  <data name="Prop_Spacing" xml:space="preserve">
+    <value>Spacing</value>
+    <comment>Properties panel, with several evenly spaced layers selected: the gap between each and the next.</comment>
+  </data>
+  <data name="Prop_SpacingTip" xml:space="preserve">
+    <value>The selected layers are evenly spaced. Type a gap, or drag a handle between two of them on the canvas; drag a layer's dot to move it along the row.</value>
+    <comment>Tooltip on the Spacing box (smart selection).</comment>
+  </data>
 </root>

@@ -358,8 +358,56 @@ public sealed class CardCanvas : Control
         }
 
         DrawSelection(context);
+        DrawSpread(context);
         DrawPaths(context);
         DrawRulers(context, area);
+    }
+
+    // Smart selection: a handle in each gap of evenly spaced selected layers, and a dot on each layer to move it along
+    // the row, as Figma's. Not while dragging: the gaps show as measurements then.
+    private void DrawSpread(DrawingContext context)
+    {
+        if (Session is not { IsDragging: false, Spread: { } spread })
+        {
+            return;
+        }
+
+        var accent = AccentBrush ?? Brushes.Lime;
+        var ground = Background ?? Brushes.Black;
+        var across = spread.Axis == SpreadAxis.Across;
+        foreach (var handle in spread.GapHandles)
+        {
+            var at = ToScreen(handle);
+            var pill = across ? new Rect(at.X - 2, at.Y - 8, 4, 16) : new Rect(at.X - 8, at.Y - 2, 16, 4);
+            context.DrawRectangle(accent, new Pen(ground, 1), pill, 2, 2);
+        }
+
+        var outline = new Pen(accent, 1.5);
+        foreach (var box in spread.Boxes)
+        {
+            context.DrawEllipse(ground, outline, ToScreen(box.Centre), 4, 4);
+        }
+    }
+
+    // Over a part of a spread a press would take: a gap's handle, or a layer's dot.
+    private Cursor? SpreadCursor(DesignSession session, Point position)
+    {
+        if (session.Spread is not { } spread)
+        {
+            return null;
+        }
+
+        var point = ToCard(position);
+        var near = Reach * 2;
+        static double Apart(PointD a, PointD b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
+        if (spread.GapHandles.Any(h => Apart(h, point) <= near))
+        {
+            return new Cursor(spread.Axis == SpreadAxis.Across ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth);
+        }
+
+        return spread.Boxes.Any(b => Apart(b.Centre, point) <= near)
+            ? new Cursor(StandardCursorType.Hand)
+            : null;
     }
 
     // The template's ruler guides, right across the canvas.
@@ -841,6 +889,10 @@ public sealed class CardCanvas : Control
         else if (OnRuler(position))
         {
             Cursor = Cursor.Default;
+        }
+        else if (SpreadCursor(session, position) is { } spreadCursor)
+        {
+            Cursor = spreadCursor;
         }
         else if (session.Tool is DesignTool.Select or DesignTool.DirectSelect && session.GripAt(ToCard(position), Reach) == Grip.None
             && session.GuideAt(ToCard(position), Reach) is { } guide)

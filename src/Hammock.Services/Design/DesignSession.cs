@@ -474,6 +474,69 @@ public sealed class DesignSession
         return frame.Corners.Any(c => Distance(point, c) <= reach * 4) ? Grip.Rotate : Grip.None;
     }
 
+    /// <summary>
+    /// Smart selection (decision T): the selected layers when they are evenly spaced in a row or column, with the selection
+    /// tool. The canvas puts a handle in each gap and a dot on each layer.
+    /// </summary>
+    public Spread? Spread => Tool == DesignTool.Select && _pen is null && (_drag is null || _drag.Kind is DragKind.Spacing or DragKind.Swap or DragKind.Move)
+        ? Spread.Find(Template, Selection)
+        : null;
+
+    /// <summary>Sets every gap of the evenly spaced selection at once (the Spacing box), the first layer staying put.</summary>
+    public void SetSpacing(double points)
+    {
+        if (Spread is { } spread)
+        {
+            _commands.Apply(EditLabels.Respace, TemplateId, t => spread.Respace(t, points));
+            OnChanged();
+        }
+    }
+
+    // A press on a spread's gap handle respaces it; on a layer's dot, takes the layer to another place in the order.
+    private bool PressSpread(PointD point, double reach)
+    {
+        if (Spread is not { } spread)
+        {
+            return false;
+        }
+
+        var near = reach * 2;
+        if (spread.GapHandles.Any(h => Distance(h, point) <= near))
+        {
+            _drag = new Drag(DragKind.Spacing, point, Template, Begin(EditLabels.Respace), Grip.None) { Spread = spread };
+            return true;
+        }
+
+        var dot = spread.Boxes.ToList().FindIndex(b => Distance(b.Centre, point) <= near);
+        if (dot >= 0)
+        {
+            _drag = new Drag(DragKind.Swap, point, Template, Begin(EditLabels.Reorder), Grip.None) { Spread = spread, SwapFrom = dot };
+            return true;
+        }
+
+        return false;
+    }
+
+    private void DragSpread(Drag drag, PointD point)
+    {
+        var spread = drag.Spread!;
+        if (drag.Kind == DragKind.Spacing)
+        {
+            // Every gap grows or shrinks with the drag, to the nearest tenth of a millimetre, as guides land.
+            var along = spread.Axis == SpreadAxis.Across ? point.X - drag.From.X : point.Y - drag.From.Y;
+            var gap = GuidePlace(Math.Max(0, spread.Gap + along)).Points;
+            drag.Change!.Show(t => spread.Respace(t, gap));
+        }
+        else
+        {
+            var to = spread.SlotAt(point, drag.SwapFrom);
+            drag.Change!.Show(t => spread.Reorder(t, drag.SwapFrom, to));
+        }
+
+        Guides = Spread is { } now ? new Snap(0, 0, null, null) { Measures = now.Gaps } : null;
+        OnChanged();
+    }
+
     /// <summary>Whether the template's ruler guides show: hidden ones can't be picked, and nothing snaps to them.</summary>
     public bool GuidesShown { get; set; } = true;
 
@@ -557,6 +620,11 @@ public sealed class DesignSession
         if (Tool != DesignTool.Select)
         {
             _drag = new Drag(DragKind.Draw, point, Template, Begin(EditLabels.AddLayer), Grip.None);
+            return;
+        }
+
+        if (!keys.HasFlag(DragKeys.Shift) && PressSpread(point, reach))
+        {
             return;
         }
 
@@ -669,6 +737,9 @@ public sealed class DesignSession
                 break;
             case DragKind.Guide:
                 DragGuide(drag, point, reach);
+                break;
+            case DragKind.Spacing or DragKind.Swap:
+                DragSpread(drag, point);
                 break;
             case DragKind.Convert:
                 var handle = (LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity).Apply(keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point);
@@ -1748,6 +1819,8 @@ public sealed class DesignSession
         Art,
         Convert,
         Guide,
+        Spacing,
+        Swap,
     }
 
     /// <summary>An end of an open figure of a path on the card: which, and its anchors on the card, starting from that end.</summary>
@@ -1779,6 +1852,11 @@ public sealed class DesignSession
 
         /// <summary>The anchors picked when the drag began: those a direct-selection drag moves, or a Shift box adds to.</summary>
         public IReadOnlyList<AnchorRef> BeforeAnchors { get; init; } = [];
+
+        /// <summary>For smart selection: the spread as the drag began, and which layer's dot was taken.</summary>
+        public Spread? Spread { get; init; }
+
+        public int SwapFrom { get; init; }
 
         /// <summary>For a guide: which, in the template's list (a new one is last), and which way it runs.</summary>
         public int GuideIndex { get; init; }

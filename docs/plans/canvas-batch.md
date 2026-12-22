@@ -42,7 +42,7 @@
    straight lines come easily (the lead, 2026-12-22).
    Choices made: equal spacing wins over lining up with a layer further off; points snap to points and ruler guides
    only (the card's own lines pulled points drawn near the trim); resizing snaps only layers square to the card.
-6. **Smart selection** (decision T). When the selected layers are evenly spaced in a row or column, handles
+6. ✅ **Smart selection** (decision T). When the selected layers are evenly spaced in a row or column, handles
    appear in the gaps: drag one to change every gap at once, or type the spacing in Properties. Dragging a layer's
    centre dot swaps it with its neighbour, keeping the spacing.
 7. **Gradients on the canvas.** With a gradient-filled layer selected (and the gradient tool or the Fill panel's
