@@ -51,8 +51,8 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
 
 - Click a layer to select it; **Shift-click** adds or removes layers; drag on empty canvas to select with a
   box. Ctrl+A selects all.
-- Drag the square handles to resize. Just **outside a corner**, the pointer turns the selection (Shift: in
-  15° steps).
+- Drag the square handles to resize. Just **outside a corner**, the pointer becomes a curved arrow: drag to turn
+  the selection (Shift: in 15° steps).
 - Arrow keys nudge by 1 pt, Shift+arrow by 10 pt. Esc cancels a drag in progress.
 - Moving layers snaps to the card's edges, bleed, safe area and centre lines, and to other layers.
 - Bring forward Ctrl+], send backward Ctrl+[, add Shift for all the way to the front or back.

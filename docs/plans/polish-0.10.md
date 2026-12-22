@@ -22,8 +22,9 @@ Small, daily-use changes, shipped together as 0.10.
    failures (a project that couldn't be saved) stay until closed; the Layers panel has one delete button at its
    foot instead of one per row; the Symbols panel is a grid of pictures with `{Name}` under each.
 2. ✅ **Selection shows in the Layers panel** for layers inside closed groups and folders too (they open and scroll).
-3. **Findability.** An empty card grid offers **Add a field** and **Import CSV…**; Cards gets an import button;
-   the pointer just outside a selection's corner shows a rotate arrow.
+3. ✅ **Findability.** An empty card grid offers **Add a field** and **Import CSV…**; Cards gets an import button;
+   the pointer just outside a selection's corner shows a rotate arrow; the card grid's toolbar wraps in a narrow
+   panel instead of the search box covering its buttons.
 4. **One current card** (decision R).
 5. **Transforms the Illustrator way:** a 9-point reference square beside X, Y, W and H, centre by default, so
    rotation and scaling typed in the panel turn about the chosen point instead of the top-left corner.
@@ -32,8 +33,8 @@ Small, daily-use changes, shipped together as 0.10.
    lists show as bulleted paragraphs with a hanging indent. A paragraph style gains space between paragraphs and
    the bullet's look. A project format change, with a migration; projects look the same until a space is set.
 
-## Later: the canvas batch
-Before or after Phase 4 (Print), the lead's choice.
+## Next: the canvas batch
+After 0.10 and before Phase 4 (Print): the lead's choice, 2026-12-22.
 - The pasteboard: objects outside the card stay visible (faded) and selectable; export and print still stop at
   the bleed.
 - Double-click a group to work inside it (isolation mode), with a path across the top.

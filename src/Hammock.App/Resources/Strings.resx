@@ -3160,4 +3160,20 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Delete the selected layers (Delete)</value>
     <comment>Tooltip of the delete button at the foot of the Layers panel.</comment>
   </data>
+  <data name="Grid_Import" xml:space="preserve">
+    <value>Import CSV…</value>
+    <comment>Button in the card grid's toolbar and in its empty state: imports cards from a CSV file (as File → Import CSV).</comment>
+  </data>
+  <data name="Grid_StartNoFields" xml:space="preserve">
+    <value>This project has no fields yet. Add the fields your cards need (name, cost, rules…), or import a sheet: its columns become fields.</value>
+    <comment>Shown in the middle of the card grid of a project with no fields.</comment>
+  </data>
+  <data name="Grid_StartNoCards" xml:space="preserve">
+    <value>This set has no cards yet. Add one, or import a sheet.</value>
+    <comment>Shown in the middle of the card grid of a set with no cards.</comment>
+  </data>
+  <data name="Grid_StartAddFields" xml:space="preserve">
+    <value>Add fields…</value>
+    <comment>Button in the empty card grid of a project with no fields: opens Project → Fields.</comment>
+  </data>
 </root>

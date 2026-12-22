@@ -84,35 +84,40 @@
         </StackPanel>
       </c:HammockPanel.Tools>
       <DockPanel>
-        <DockPanel DockPanel.Dock="Top" Margin="8,8,12,8">
-          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="2">
-            <Button Classes="tool primary" Command="{Binding AddCardCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <c:Icon Data="{StaticResource Icon.Add}" />
-                <TextBlock Text="{x:Static res:Strings.Grid_AddCard}" />
-              </StackPanel>
-            </Button>
-            <Button Classes="tool" Command="{Binding DuplicateCardsCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <c:Icon Data="{StaticResource Icon.Duplicate}" />
-                <TextBlock Text="{x:Static res:Strings.Grid_Duplicate}" />
-              </StackPanel>
-            </Button>
-            <Button Classes="tool" Command="{Binding MoveCardsCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <c:Icon Data="{StaticResource Icon.MoveTo}" />
-                <TextBlock Text="{x:Static res:Strings.Grid_MoveTo}" />
-              </StackPanel>
-            </Button>
-            <Button Classes="tool" Command="{Binding DeleteCardsCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <c:Icon Data="{StaticResource Icon.Delete}" />
-                <TextBlock Text="{x:Static res:Strings.Grid_Delete}" />
-              </StackPanel>
-            </Button>
-          </StackPanel>
+        <!-- The buttons, then the search box: in a narrow panel the search box goes onto a line of its own. -->
+        <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,8,12,8">
+          <Button Classes="tool primary" Command="{Binding AddCardCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Icon Data="{StaticResource Icon.Add}" />
+              <TextBlock Text="{x:Static res:Strings.Grid_AddCard}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tool" Command="{Binding DuplicateCardsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Icon Data="{StaticResource Icon.Duplicate}" />
+              <TextBlock Text="{x:Static res:Strings.Grid_Duplicate}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tool" Command="{Binding MoveCardsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Icon Data="{StaticResource Icon.MoveTo}" />
+              <TextBlock Text="{x:Static res:Strings.Grid_MoveTo}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tool" Command="{Binding DeleteCardsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Icon Data="{StaticResource Icon.Delete}" />
+              <TextBlock Text="{x:Static res:Strings.Grid_Delete}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="GridImportButton" Classes="tool" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ImportCsvCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Icon Data="{StaticResource Icon.Import}" />
+              <TextBlock Text="{x:Static res:Strings.Grid_Import}" />
+            </StackPanel>
+          </Button>
           <TextBox x:Name="FilterBox" Text="{Binding Grid.Filter}" PlaceholderText="{x:Static res:Strings.Grid_Filter}"
-                   HorizontalAlignment="Right" MinWidth="240" Margin="12,0,0,0">
+                   Width="240" Margin="10,2,0,2">
             <TextBox.InnerLeftContent>
               <c:Icon Data="{StaticResource Icon.Search}" Margin="10,0,0,0" Foreground="{StaticResource Hammock.TextDim}" />
             </TextBox.InnerLeftContent>
@@ -123,11 +128,41 @@
               </Button>
             </TextBox.InnerRightContent>
           </TextBox>
-        </DockPanel>
+        </WrapPanel>
         <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Hammock.LineSoft}" />
-        <DataGrid x:Name="CardGrid" ItemsSource="{Binding Grid.Rows}" SelectionMode="Extended"
-                  CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
-                  GridLinesVisibility="Horizontal" IsReadOnly="False" Margin="4,0,4,12" />
+        <Panel>
+          <DataGrid x:Name="CardGrid" ItemsSource="{Binding Grid.Rows}" SelectionMode="Extended"
+                    CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+                    GridLinesVisibility="Horizontal" IsReadOnly="False" Margin="4,0,4,12" />
+          <!-- How to start, while there is nothing to show: fields first, or a whole sheet at once. -->
+          <StackPanel x:Name="GridStart" IsVisible="{Binding Grid.ShowStart}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Spacing="12" MaxWidth="340" Margin="16">
+            <TextBlock Classes="dim" TextWrapping="Wrap" TextAlignment="Center" Text="{x:Static res:Strings.Grid_StartNoFields}" IsVisible="{Binding Grid.NoFields}" />
+            <TextBlock Classes="dim" TextWrapping="Wrap" TextAlignment="Center" Text="{x:Static res:Strings.Grid_StartNoCards}"
+                       IsVisible="{Binding !Grid.NoFields}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Button x:Name="StartFieldsButton" Classes="primary" IsVisible="{Binding Grid.NoFields}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditFieldsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Data="{StaticResource Icon.Fields}" />
+                  <TextBlock Text="{x:Static res:Strings.Grid_StartAddFields}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="StartCardButton" Classes="primary" IsVisible="{Binding !Grid.NoFields}" Command="{Binding AddCardCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Data="{StaticResource Icon.Add}" />
+                  <TextBlock Text="{x:Static res:Strings.Grid_AddCard}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="StartImportButton" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ImportCsvCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Data="{StaticResource Icon.Import}" />
+                  <TextBlock Text="{x:Static res:Strings.Grid_Import}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Panel>
       </DockPanel>
     </c:HammockPanel>
 

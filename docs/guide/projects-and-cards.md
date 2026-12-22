@@ -34,7 +34,8 @@ edits, fields, imports, design changes, even restoring a snapshot. The menu name
 
 ## Fields: your card data's columns
 
-**Project → Fields…** defines the columns every card has. Each field has a kind:
+**Project → Fields…** defines the columns every card has. (A new project has none: its empty card grid offers
+**Add fields…** and **Import CSV…**, which makes a field of each column.) Each field has a kind:
 
 | Kind | For | |
 |---|---|---|
@@ -101,7 +102,7 @@ To change words across many cards at once, such as renaming "Goblin" to "Orc" ev
 
 Hammock reads and writes CSV, the format Google Sheets and Excel export.
 
-**File → Import CSV…** opens a preview before anything changes:
+**File → Import CSV…** (or **Import CSV…** above the card grid) opens a preview before anything changes:
 
 - Each column of the file has a row: its examples, and what it **Becomes**: an existing field, a **New
   field** (you choose the name and kind), the **Hammock ID**, or **Don't import**.

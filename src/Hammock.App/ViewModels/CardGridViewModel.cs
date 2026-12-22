@@ -83,6 +83,19 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
     [ObservableProperty]
     private string _countText = "";
 
+    /// <summary>The project has no fields yet: the grid offers to add some, or to import a sheet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowStart))]
+    private bool _noFields;
+
+    /// <summary>The set has no cards yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowStart))]
+    private bool _noCards;
+
+    /// <summary>Whether the grid shows how to start: an empty set, or a project with no fields.</summary>
+    public bool ShowStart => NoFields || NoCards;
+
     partial void OnFilterChanged(string value) => Reload();
 
     [RelayCommand]
@@ -143,6 +156,8 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
         }
 
         var total = p.Cards.Values.Count(c => c.Set == set);
+        NoFields = p.Schema.Fields.Count == 0;
+        NoCards = total == 0;
         CountText = Rows.Count == total ? Wording.Cards(total) : Wording.Format(Resources.Strings.Grid_CountFiltered, Rows.Count, total);
         Selection = [.. Selection.Where(_rows.ContainsKey)];
         SelectRequested?.Invoke(this, Selection);
