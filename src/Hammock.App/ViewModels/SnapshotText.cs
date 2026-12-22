@@ -79,6 +79,11 @@ internal static class SnapshotText
             parts.Add(Strings.Sum_TextRulesChanged);
         }
 
+        if (changes.PrintSetupsChanged)
+        {
+            parts.Add(Strings.Sum_PrintSetupsChanged);
+        }
+
         if (changes.ProjectRenamed is { } p)
         {
             parts.Add(Wording.Format(Strings.Sum_ProjectRenamed, p.To));

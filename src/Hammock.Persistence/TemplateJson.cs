@@ -101,6 +101,12 @@ internal static class TemplateJson
             w.WriteEndArray();
         }
 
+        // Left out when it has none, as every template before format 13 (decision X).
+        if (template.Back is { } back)
+        {
+            w.WriteString("back", back.ToString());
+        }
+
         w.WriteStartArray("rules");
         foreach (var rule in template.Rules)
         {
@@ -655,7 +661,7 @@ internal static class TemplateJson
         w.WriteEndArray();
     }
 
-    private static void WriteCondition(Utf8JsonWriter w, Condition condition)
+    internal static void WriteCondition(Utf8JsonWriter w, Condition condition)
     {
         w.WriteStartArray("when");
         foreach (var clause in condition.AllOf)
@@ -782,6 +788,7 @@ internal static class TemplateJson
                     return new Guide(axis, g.AnyLength("at"));
                 })]
                 : [],
+            Back = r.Has("back") ? r.TemplateId("back") : null,
         };
     }
 
@@ -963,7 +970,7 @@ internal static class TemplateJson
             ? new LengthPoint(r.LengthValue(xy[0], where), r.LengthValue(xy[1], where))
             : throw r.Fail($"\"{where}\" should be a point like [\"3mm\", \"4mm\"].");
 
-    private static Condition ReadCondition(Reader rule, Schema schema) =>
+    internal static Condition ReadCondition(Reader rule, Schema schema) =>
         new([.. rule.Array("when").Select((node, i) =>
         {
             var clause = rule.Object(node, $"when[{i}]");

@@ -75,13 +75,17 @@ pure black as black ink alone printing over what's beneath, the profile embedded
 RGB PDF for home printers. Plate checks split the PDF into its inks with Ghostscript in CI. Choosing the file is part
 of Print Setup (steps 3 and 5).*
 
-### 3. Print Setup: the model
+### 3. Print Setup: the model ✅
 - A project holds named **print setups**: page size and orientation, margins, cards across and down (or "fit as
   many as possible"), gutters, bleed (the template's, or another), crop marks (length, offset, line weight),
   backs (none, following page, long or short edge flip, with an offset to correct a printer's drift), colour
   (CMYK profile or RGB), picture resolution, and which cards (all, a filter, copies per card from a field).
 - Starting setups: Home US Letter, Home A4, One card per page. Copies can be changed.
 - A file format change: new format number, migration and golden files (ADR 0012).
+
+*Done (ADR 0041): format 13 holds the project's own setups beside Hammock's three built-in starting ones, which are
+copied to be changed. Profiles are copied into the project's `profiles/` folder. Card backs' place in the file came in
+the same format: a template names the template that draws its back.*
 
 ### 3b. Card backs (decision X)
 - A template gains an optional back: its own layers, drawn with the card's fields and rules, edited on the canvas

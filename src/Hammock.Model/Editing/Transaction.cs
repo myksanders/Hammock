@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Hammock.Model.Printing;
 using Hammock.Model.Templates;
 
 namespace Hammock.Model.Editing;
@@ -103,6 +104,59 @@ public sealed class Transaction
 
         Project = Project with { Sets = Project.Sets.RemoveAt(index) };
         Touched.Sets.Add(id);
+        FitPrintSetups(s => s.Sets.Contains(id) ? s with { Sets = [.. s.Sets.Where(x => x != id)] } : s);
+    }
+
+    // --- Print setups (Phase 4, decision U) ---
+
+    public void AddPrintSetup(PrintSetup setup, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+        if (Project.FindPrintSetup(setup.Id) is not null)
+        {
+            throw new ArgumentException($"Print setup {setup.Id} already exists.", nameof(setup));
+        }
+
+        Project = Project with { PrintSetups = Project.PrintSetups.Insert(index ?? Project.PrintSetups.Count, setup) };
+        Touched.Structure = true;
+    }
+
+    /// <summary>Replaces the project's setup with the same ID. Hammock's starting setups can't be changed: copy one.</summary>
+    public void UpdatePrintSetup(PrintSetup setup)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+        Project = Project with { PrintSetups = Project.PrintSetups.SetItem(IndexOfPrintSetup(setup.Id), setup) };
+        Touched.Structure = true;
+    }
+
+    public void RemovePrintSetup(PrintSetupId id)
+    {
+        Project = Project with { PrintSetups = Project.PrintSetups.RemoveAt(IndexOfPrintSetup(id)) };
+        Touched.Structure = true;
+    }
+
+    public void MovePrintSetup(PrintSetupId id, int newIndex)
+    {
+        var setup = Project.PrintSetups[IndexOfPrintSetup(id)];
+        Project = Project with { PrintSetups = Project.PrintSetups.Remove(setup).Insert(newIndex, setup) };
+        Touched.Structure = true;
+    }
+
+    private int IndexOfPrintSetup(PrintSetupId id)
+    {
+        var index = Project.PrintSetups.FindIndex(s => s.Id == id);
+        return index >= 0 ? index : throw new KeyNotFoundException($"Print setup {id} isn't one of the project's own.");
+    }
+
+    // Replaces each setup with what fit makes of it, when that is a different one.
+    private void FitPrintSetups(Func<PrintSetup, PrintSetup> fit)
+    {
+        var fitted = Project.PrintSetups.Select(fit).ToImmutableList();
+        if (!fitted.SequenceEqual(Project.PrintSetups))
+        {
+            Project = Project with { PrintSetups = fitted };
+            Touched.Structure = true;
+        }
     }
 
     public void MoveSet(SetId id, int newIndex)
@@ -425,6 +479,13 @@ public sealed class Transaction
         _ = GetTemplate(id);
         Project = Project with { Templates = Project.Templates.Remove(id) };
         Touched.Templates.Add(id);
+
+        // Fronts that used it as their back have none now.
+        foreach (var front in Project.Templates.Values.Where(t => t.Back == id).ToList())
+        {
+            PutTemplate(front with { Back = null });
+        }
+
         if (Project.TextRules.Any(r => r.Templates?.Contains(id) == true))
         {
             Project = Project with
@@ -462,6 +523,8 @@ public sealed class Transaction
                 UpdateSet(set with { TemplateRules = [.. rules] });
             }
         }
+
+        FitPrintSetups(s => s.Only is { } only && Map(only) is var renamed && !renamed.Equals(only) ? s with { Only = renamed } : s);
     }
 
     /// <summary>
@@ -487,6 +550,8 @@ public sealed class Transaction
                 UpdateSet(repaired);
             }
         }
+
+        FitPrintSetups(s => FieldUses.Repair(s, schema));
     }
 
     public Template GetTemplate(TemplateId id) =>

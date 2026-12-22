@@ -92,9 +92,14 @@ internal sealed class Sample
         }
 
 
+        foreach (var s in project.PrintSetups)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"PS {s} sets=[{string.Join('|', s.Sets)}] only=[{string.Join('|', s.Only?.AllOf ?? [])}]\n");
+        }
+
         foreach (var t in project.Templates.Values)
         {
-            text.Append(CultureInfo.InvariantCulture, $"T {t} {t.Reminders} [{string.Join('|', t.Guides)}]\n");
+            text.Append(CultureInfo.InvariantCulture, $"T {t} {t.Reminders} [{string.Join('|', t.Guides)}] back={t.Back}\n");
         }
 
         foreach (var c in project.Cards.Values)

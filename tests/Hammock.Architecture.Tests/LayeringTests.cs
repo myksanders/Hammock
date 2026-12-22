@@ -38,7 +38,8 @@ public sealed class LayeringTests
         ["Hammock.Print"] = ["Hammock.Model", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.ColourManagement"],
         // Colours in, colours out: it knows nothing of cards (ADR 0040).
         ["Hammock.ColourManagement"] = [],
-        ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence", "Hammock.Evaluation"],
+        // ColourManagement to check the print profiles the lead adds (ADR 0040).
+        ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence", "Hammock.Evaluation", "Hammock.ColourManagement"],
         ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.Text", "Hammock.Imaging"],
     };
 

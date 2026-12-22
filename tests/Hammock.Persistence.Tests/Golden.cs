@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Hammock.Model;
+using Hammock.Model.Printing;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 
@@ -20,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v12");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v13");
+
+    public static string FolderV12 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v12");
 
     public static string FolderV11 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v11");
 
@@ -73,11 +76,53 @@ internal static class Golden
     public static readonly TextRuleId Brackets = new(Id(90));
     public static readonly TextRuleId Numbers = new(Id(91));
 
+    public static readonly TemplateId CardBack = new(Id(32));
+    public static readonly PrintSetupId ShopSheets = new(Id(100));
+    public static readonly PrintSetupId PerCard = new(Id(101));
+
     /// <summary>
-    /// The current golden project: format 11's, with two ruler guides on the unit template, and the background's gradient
-    /// blending from its first colour to its second sooner than halfway (format 12).
+    /// The current golden project: format 12's, with a back for the unit frame, and two print setups of its own, one
+    /// with every setting changed and one Hammock's "One card per page" copied (format 13).
     /// </summary>
     public static Project Project()
+    {
+        var v12 = ProjectV12();
+        var unit = v12.Templates[new TemplateId(Id(30))] with { Back = CardBack };
+        var back = Template.Create("Card back", unit.Size) with { Id = CardBack };
+        var shop = new PrintSetup(ShopSheets, "Shop sheets — SRA3")
+        {
+            Paper = PhysicalSize.Papers.Sra3,
+            Orientation = SheetOrientation.Landscape,
+            Margins = new PageMargins(Length.Millimetre(10), Length.Millimetre(12.5m), Length.Millimetre(10), Length.Inch(0.5m)),
+            Columns = 6,
+            Rows = null,
+            Spacing = CardSpacing.Gaps,
+            Gutter = Length.Millimetre(6),
+            Bleed = Length.Millimetre(2),
+            Marks = new CropMarks(true, Length.Millimetre(4), Length.Millimetre(2.5m), Length.Point(0.5m)),
+            Backs = BackPrinting.LongEdge,
+            BackOffsetX = Length.Millimetre(0.4m),
+            BackOffsetY = Length.Millimetre(-0.2m),
+            Profile = "PSO Coated v3.icc",
+            PictureResolution = 350,
+            Sets = [v12.Sets[0].Id],
+            Only = Condition.Where(Clause.Is(Type.Id, new ChoiceValue("Unit")), new Clause(Cost.Id, Test.LessThan, [new NumberValue(5)])),
+            Copies = Cost.Id,
+            Slug = true,
+        };
+        var perCard = PrintSetup.Starting[2] with { Id = PerCard, Name = "Per card (copy)" };
+        return v12 with
+        {
+            Templates = v12.Templates.SetItem(unit.Id, unit).Add(back.Id, back),
+            PrintSetups = [shop, perCard],
+        };
+    }
+
+    /// <summary>
+    /// The format 12 golden project: format 11's, with two ruler guides on the unit template, and the background's gradient
+    /// blending from its first colour to its second sooner than halfway (format 12).
+    /// </summary>
+    public static Project ProjectV12()
     {
         var v11 = ProjectV11();
         var unit = v11.Templates[new TemplateId(Id(30))];

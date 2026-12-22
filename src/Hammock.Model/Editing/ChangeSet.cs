@@ -59,17 +59,18 @@ public sealed record ChangeSet(
     bool ParagraphStylesChanged = false,
     bool SymbolsChanged = false,
     bool KeywordsChanged = false,
-    bool TextRulesChanged = false)
+    bool TextRulesChanged = false,
+    bool PrintSetupsChanged = false)
 {
     /// <summary>The document's revision after this change; 0 until the document publishes it.</summary>
     public long Revision { get; init; }
 
     public bool IsEmpty =>
-        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && Templates.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged && !SwatchesChanged && !ArtSourceChanged && !ParagraphStylesChanged && !SymbolsChanged && !KeywordsChanged && !TextRulesChanged;
+        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && Templates.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged && !SwatchesChanged && !ArtSourceChanged && !ParagraphStylesChanged && !SymbolsChanged && !KeywordsChanged && !TextRulesChanged && !PrintSetupsChanged;
 
     /// <summary>The change that takes <see cref="After"/> back to <see cref="Before"/>.</summary>
     public ChangeSet Inverse(ChangeKind kind) => new(
-        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), Templates.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged, SwatchesChanged, ArtSourceChanged, ParagraphStylesChanged, SymbolsChanged, KeywordsChanged, TextRulesChanged);
+        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), Templates.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged, SwatchesChanged, ArtSourceChanged, ParagraphStylesChanged, SymbolsChanged, KeywordsChanged, TextRulesChanged, PrintSetupsChanged);
 
     /// <summary>Compares <paramref name="before"/> and <paramref name="after"/> at the keys in <paramref name="touched"/>.</summary>
     public static ChangeSet Between(string label, ChangeKind kind, Project before, Project after, Touched touched)
@@ -89,7 +90,8 @@ public sealed record ChangeSet(
             !ReferenceEquals(before.ParagraphStyles, after.ParagraphStyles) && !before.ParagraphStyles.SequenceEqual(after.ParagraphStyles),
             !ReferenceEquals(before.Symbols, after.Symbols) && !before.Symbols.SequenceEqual(after.Symbols),
             (!ReferenceEquals(before.Keywords, after.Keywords) && !before.Keywords.SequenceEqual(after.Keywords)) || !before.ReminderStyle.Equals(after.ReminderStyle),
-            !ReferenceEquals(before.TextRules, after.TextRules) && !before.TextRules.SequenceEqual(after.TextRules));
+            !ReferenceEquals(before.TextRules, after.TextRules) && !before.TextRules.SequenceEqual(after.TextRules),
+            !ReferenceEquals(before.PrintSetups, after.PrintSetups) && !before.PrintSetups.SequenceEqual(after.PrintSetups));
     }
 
     /// <summary>Everything that differs between two whole projects (e.g. a snapshot and the current project).</summary>

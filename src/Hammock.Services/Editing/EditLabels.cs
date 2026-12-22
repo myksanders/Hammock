@@ -134,6 +134,11 @@ public static class EditLabels
     public const string TextRuleTemplates = nameof(TextRuleTemplates);
     public const string DeleteTextRule = nameof(DeleteTextRule);
     public const string MoveTextRule = nameof(MoveTextRule);
+    public const string CopyPrintSetup = nameof(CopyPrintSetup);
+    public const string ChangePrintSetup = nameof(ChangePrintSetup);
+    public const string RenamePrintSetup = nameof(RenamePrintSetup);
+    public const string DeletePrintSetup = nameof(DeletePrintSetup);
+    public const string MovePrintSetup = nameof(MovePrintSetup);
 
     public const string ArtFolder = nameof(ArtFolder);
     public const string ArtPattern = nameof(ArtPattern);

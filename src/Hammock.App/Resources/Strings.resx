@@ -3348,4 +3348,28 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Replace symbol picture</value>
     <comment>Undo label: a symbol's art replaced from a file.</comment>
   </data>
+  <data name="Edit_CopyPrintSetup" xml:space="preserve">
+    <value>Copy print setup</value>
+    <comment>Undo label: a print setup was copied in Print Setup.</comment>
+  </data>
+  <data name="Edit_ChangePrintSetup" xml:space="preserve">
+    <value>Change print setup</value>
+    <comment>Undo label: a setting of a print setup was changed (paper, margins, marks, backs, colour...).</comment>
+  </data>
+  <data name="Edit_RenamePrintSetup" xml:space="preserve">
+    <value>Rename print setup</value>
+    <comment>Undo label: a print setup was renamed.</comment>
+  </data>
+  <data name="Edit_DeletePrintSetup" xml:space="preserve">
+    <value>Delete print setup</value>
+    <comment>Undo label: a print setup was deleted.</comment>
+  </data>
+  <data name="Edit_MovePrintSetup" xml:space="preserve">
+    <value>Move print setup</value>
+    <comment>Undo label: a print setup was moved in the list.</comment>
+  </data>
+  <data name="Sum_PrintSetupsChanged" xml:space="preserve">
+    <value>changed the print setups</value>
+    <comment>Snapshot summary part: the project's print setups (paper, marks, backs, colour for printing) were added, changed or removed.</comment>
+  </data>
 </root>
