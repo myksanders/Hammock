@@ -1146,7 +1146,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Refusable(s => Commands.MoveInPanel(s.TemplateId, layers, target, place), Strings.Layer_CannotMove);
     }
 
-    /// <summary>Ctrl+J: copies the selected layers, each just above its original, and selects the copies.</summary>
+    /// <summary>Ctrl+J: closes the selected open path, or joins the nearest ends of two (Illustrator's Join).</summary>
+    [RelayCommand]
+    private void Join() => Do(s => s.Join());
+
+    /// <summary>Ctrl+D: copies the selected layers, each just above its original, and selects the copies.</summary>
     [RelayCommand]
     private void Duplicate() => Do(s =>
     {

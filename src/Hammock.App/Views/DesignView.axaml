@@ -92,7 +92,8 @@
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Rename}" Command="{Binding RenameCommand}" InputGesture="F2">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Rename}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.LayerMenu_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+J" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+D" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Join}" Command="{Binding JoinCommand}" InputGesture="Ctrl+J" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Delete}" Command="{Binding DeleteSelectionCommand}" InputGesture="Delete">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
                 </MenuItem>

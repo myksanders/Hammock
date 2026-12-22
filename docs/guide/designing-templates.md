@@ -82,9 +82,19 @@ across the top of the canvas shows where you are, such as *Unit frame › Border
 
 ### The pen and direct selection
 
-- With the **Pen**, click to add corner points; press and drag to add a smooth point with handles. Click the
-  first point to close the shape. **Enter** or **Esc** finishes an open path.
-- With a path selected, the pen clicks on a line to add a point, or on a point to delete it.
+The pen works as Illustrator's:
+
+- Click to add corner points; press and drag to add a smooth point with handles. Click the first point to close
+  the shape. **Enter** or **Esc** finishes an open path, and so does **Ctrl-click** away from it.
+- **Shift** keeps the next point (and a handle you're dragging) on a 45° line: flat, upright or diagonal.
+- While dragging out handles, press **Alt** to turn only the handle ahead, for a sharp turn, or hold **Space** to
+  move the point you're placing.
+- Click the point you just placed again to drop its handle ahead, so the next line starts straight.
+- Click an **end of an open path** to carry it on from there. While drawing, click an end of another open path to
+  join the two into one.
+- With a path selected, the pen clicks on a line to add a point, or on a point to delete it. **Alt-click** a point
+  to make it a sharp corner; **Alt-drag** one to pull out smooth handles.
+- **Join** (**Ctrl+J**) closes the selected open path, or joins two selected open paths at their nearest ends.
 - **Direct selection** drags single anchors and handles. Dragging one handle of a smooth point moves its
   partner too; hold **Alt** to move it on its own.
 
@@ -104,9 +114,9 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
 - **Drag** rows to reorder them. Drop on the top or bottom half of a row to go above or below it, or on the
   middle of a folder or group to go inside it; a line or a box shows where. Layers stay where they are on the
   card.
-- **Ctrl+J** duplicates the selected layers: each copy sits just above its original and looks the same on every
+- **Ctrl+D** duplicates the selected layers: each copy sits just above its original and looks the same on every
   card (it takes the original's colours from fields, Show only when and variant rules).
-- **Right-click** for the layer menu: Rename, Duplicate, Delete, Show only when…, Put in a new folder, Group,
+- **Right-click** for the layer menu: Rename, Duplicate, Join, Delete, Show only when…, Put in a new folder, Group,
   Ungroup, Bring to front, Send to back.
 
 #### Folders

@@ -52,7 +52,8 @@ On a Mac, use Cmd where this page says Ctrl.
 | Arrow keys | Nudge 1 pt (with Shift: 10 pt) |
 | Delete, Backspace | Delete the selected layers |
 | Ctrl+A | Select all layers |
-| Ctrl+J | Duplicate the selected layers |
+| Ctrl+D | Duplicate the selected layers |
+| Ctrl+J | Join: close the selected open path, or join the nearest ends of two |
 | F2 | Rename the selected layer in the Layers panel |
 | Ctrl+G / Ctrl+Shift+G | Group / ungroup |
 | Ctrl+7 / Ctrl+Alt+7 | Make / release clipping mask |

@@ -188,6 +188,42 @@ public static class PathEdits
             : template.UpdateLayer(anchor.Layer, _ => layer with { Path = ToPath(figures, layer.Path.FillRule) });
     }
 
+    /// <summary>A figure drawn the other way round: the same shape, its anchors in reverse with their handles swapped.</summary>
+    public static AnchorFigure Reverse(AnchorFigure figure)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+        return figure with { Anchors = [.. figure.Anchors.Reverse().Select(a => new Anchor(a.At, a.Out, a.In))] };
+    }
+
+    /// <summary>Puts <paramref name="figure"/> (in the layer's space) in place of figure <paramref name="index"/> of a path.</summary>
+    public static Template ReplaceFigure(Template template, LayerId layer, int index, AnchorFigure figure) =>
+        Edit(template, layer, figures => figures[index] = figure);
+
+    /// <summary>Takes figure <paramref name="index"/> out of a path; the path goes when it was its last.</summary>
+    public static Template RemoveFigure(Template template, LayerId layer, int index)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        var path = Path(template, layer);
+        var figures = Anchors(path.Path).ToList();
+        figures.RemoveAt(index);
+        return figures.Count == 0
+            ? template.RemoveLayer(layer)
+            : template.UpdateLayer(layer, _ => path with { Path = ToPath(figures, path.Path.FillRule) });
+    }
+
+    /// <summary>
+    /// Illustrator's Anchor Point tool: with no <paramref name="handle"/>, the anchor becomes a corner (its handles
+    /// go); with one (in the layer's space), it becomes smooth, the handle ahead there and the one behind opposite.
+    /// </summary>
+    public static Template Convert(Template template, AnchorRef anchor, PointD? handle) =>
+        Edit(template, anchor.Layer, figures =>
+        {
+            var list = figures[anchor.Figure].Anchors.ToList();
+            var at = list[anchor.Index].At;
+            list[anchor.Index] = handle is { } h ? new Anchor(at, new PointD((2 * at.X) - h.X, (2 * at.Y) - h.Y), h) : Anchor.Corner(at);
+            figures[anchor.Figure] = figures[anchor.Figure] with { Anchors = list };
+        });
+
     /// <summary>The anchor at <paramref name="point"/> (in the layer's space), if one is within <paramref name="reach"/>.</summary>
     public static (int Figure, int Index)? AnchorAt(PathGeometry path, PointD point, double reach)
     {

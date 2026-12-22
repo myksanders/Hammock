@@ -119,6 +119,10 @@ public sealed class DesignSession
     private PointD _penLast;
     private bool _penOutOnly;
 
+    // The open path the pen is carrying on, when it started from one of its ends: the pen's anchors began as that
+    // figure's, turned so the end clicked comes last.
+    private OpenEnd? _penContinues;
+
     public DesignSession(TemplateCommands commands, TemplateId template, LayerNames names)
     {
         _commands = commands ?? throw new ArgumentNullException(nameof(commands));
@@ -510,6 +514,11 @@ public sealed class DesignSession
             case DragKind.Art:
                 MoveArt(drag, point);
                 break;
+            case DragKind.Convert:
+                var handle = (LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity).Apply(keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point);
+                drag.Change!.Show(t => PathEdits.Convert(t, drag.Anchor, handle));
+                OnChanged();
+                break;
             case DragKind.Anchor:
                 var local = (LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity).Apply(point);
                 drag.Change!.Show(t => PathEdits.MoveAnchor(t, drag.Anchor, drag.Part, local, independent: keys.HasFlag(DragKeys.Alt)));
@@ -542,8 +551,16 @@ public sealed class DesignSession
             return;
         }
 
-        (_pen, _penDragging, _penClosing, PenHover) = (null, null, false, null);
-        if (pen.Count >= 2)
+        var continues = _penContinues;
+        (_pen, _penDragging, _penClosing, PenHover, _penContinues) = (null, null, false, null, null);
+        if (continues is not null)
+        {
+            // Back into the path it came from, the same way round as before.
+            var figure = new AnchorFigure(pen, closed);
+            _commands.Apply(EditLabels.EditPath, TemplateId, t => PathEdits.ReplaceFigure(t, continues.Layer, continues.Figure, InLayer(t, continues.Layer, continues.AtStart ? PathEdits.Reverse(figure) : figure)));
+            _selection = [continues.Layer];
+        }
+        else if (pen.Count >= 2)
         {
             var layer = PathEdits.NewPath(_names.Path, pen, closed, closed ? NewShapes.Fill : null, NewShapes.Stroke);
             _commands.Apply(EditLabels.DrawPath, TemplateId, t => TemplateEdits.AddInside(t, layer, InsertionParent));
@@ -572,6 +589,12 @@ public sealed class DesignSession
                 _penDragging = pen.Count - 1;
                 _penOutOnly = true;
             }
+            else if (OpenEndAt(point, reach) is { } other && other.Layer != _penContinues?.Layer | other.Figure != _penContinues?.Figure)
+            {
+                // The end of another open path: the two become one.
+                JoinPen(other);
+                return;
+            }
             else if (keys.HasFlag(DragKeys.Ctrl))
             {
                 // Ctrl+click away from the path ends it, open.
@@ -584,6 +607,31 @@ public sealed class DesignSession
                 _penDragging = pen.Count - 1;
             }
 
+            OnChanged();
+            return;
+        }
+
+        // Alt on a selected path's anchor converts it: a click makes it a corner, a drag pulls out handles.
+        if (keys.HasFlag(DragKeys.Alt) && Selection is [var converting] && Template.FindLayer(converting) is PathLayer convertingPath
+            && LayerGeometry.ToCard(Template, converting).Invert() is { } toLocal
+            && PathEdits.AnchorAt(convertingPath.Path, toLocal.Apply(point), reach * Math.Sqrt(Math.Abs(toLocal.Determinant))) is { } converted)
+        {
+            var target = new AnchorRef(converting, converted.Figure, converted.Index);
+            _drag = new Drag(DragKind.Convert, point, Template, Begin(EditLabels.EditPath), Grip.None) { Anchor = target };
+            _drag.Change!.Show(t => PathEdits.Convert(t, target, null));
+            SelectedAnchor = target;
+            OnChanged();
+            return;
+        }
+
+        // The end of an open path: the pen carries it on from there.
+        if (OpenEndAt(point, reach) is { } end)
+        {
+            _pen = [.. PathEdits.Reverse(new AnchorFigure(end.FromEnd, false)).Anchors]; // the end clicked comes last
+            _penContinues = end;
+            _penDragging = _pen.Count - 1;
+            _penOutOnly = true;
+            _selection = [];
             OnChanged();
             return;
         }
@@ -768,6 +816,90 @@ public sealed class DesignSession
 
     /// <summary>Moves the selection by a step, as the arrow keys do.</summary>
     public void Nudge(double dx, double dy) => Act(EditLabels.MoveLayers, t => TemplateEdits.Move(t, Selection, dx, dy));
+
+    /// <summary>
+    /// Join, as Illustrator's (Ctrl+J): with one open figure among the selected paths, closes it; with two or more,
+    /// joins the two whose ends are nearest into one, in the upper layer. False when there is nothing open to join.
+    /// </summary>
+    public bool Join()
+    {
+        var template = Template;
+        var open = Selection.Select(template.FindLayer).OfType<PathLayer>()
+            .SelectMany(layer => PathEdits.Anchors(layer.Path).Select((figure, index) => (layer, index, figure)))
+            .Where(f => !f.figure.Closed && f.figure.Anchors.Count >= 2)
+            .Select(f =>
+            {
+                var toCard = LayerGeometry.ToCard(template, f.layer.Id);
+                return (Layer: f.layer.Id, Figure: f.index, OnCard: f.figure with { Anchors = [.. f.figure.Anchors.Select(a => a.Map(toCard.Apply))] });
+            })
+            .ToList();
+        if (open.Count == 0)
+        {
+            return false;
+        }
+
+        if (open.Count == 1)
+        {
+            var (layer, figure, onCard) = open[0];
+            _commands.Apply(EditLabels.JoinPaths, TemplateId, t => PathEdits.ReplaceFigure(t, layer, figure, InLayer(t, layer, onCard with { Closed = true })));
+            OnChanged();
+            return true;
+        }
+
+        // The pair of figures, and which ends, that are nearest: each figure turned so the ends meet in the middle.
+        var best = (Distance: double.MaxValue, A: 0, B: 0, ReverseA: false, ReverseB: false);
+        for (var a = 0; a < open.Count; a++)
+        {
+            for (var b = a + 1; b < open.Count; b++)
+            {
+                foreach (var reverseA in new[] { false, true })
+                {
+                    foreach (var reverseB in new[] { false, true })
+                    {
+                        var end = reverseA ? open[a].OnCard.Anchors[0].At : open[a].OnCard.Anchors[^1].At;
+                        var start = reverseB ? open[b].OnCard.Anchors[^1].At : open[b].OnCard.Anchors[0].At;
+                        if (Distance(end, start) < best.Distance)
+                        {
+                            best = (Distance(end, start), a, b, reverseA, reverseB);
+                        }
+                    }
+                }
+            }
+        }
+
+        var first = open[best.A];
+        var second = open[best.B];
+        var tail = best.ReverseA ? PathEdits.Reverse(first.OnCard).Anchors : first.OnCard.Anchors;
+        var head = best.ReverseB ? PathEdits.Reverse(second.OnCard).Anchors : second.OnCard.Anchors;
+        var joined = new List<Anchor>(tail);
+        if (best.Distance < 0.01)
+        {
+            // Ends on the same spot become one anchor, its handles from both sides.
+            joined[^1] = joined[^1] with { Out = head[0].Out };
+            joined.AddRange(head.Skip(1));
+        }
+        else
+        {
+            joined.AddRange(head);
+        }
+
+        // Into the upper of the two layers; the other figure goes (and its layer, if that was its last).
+        var keep = Order(template, first.Layer) >= Order(template, second.Layer) ? first : second;
+        var drop = keep == first ? second : first;
+        _commands.Apply(EditLabels.JoinPaths, TemplateId, t => PathEdits.RemoveFigure(
+            PathEdits.ReplaceFigure(t, keep.Layer, keep.Figure, InLayer(t, keep.Layer, new AnchorFigure(joined, false))),
+            drop.Layer,
+            drop.Figure));
+        _selection = [keep.Layer];
+        OnChanged();
+        return true;
+    }
+
+    // Where a layer comes in the template's drawing order, counting into groups: higher is nearer the top.
+    private static int Order(Template template, LayerId id) => FlattenAll(template.Layers).TakeWhile(l => l.Id != id).Count();
+
+    private static IEnumerable<Layer> FlattenAll(IEnumerable<Layer> layers) =>
+        layers.SelectMany(l => l is GroupLayer g ? [l, .. FlattenAll(g.Layers)] : new[] { l });
 
     public void DeleteSelection()
     {
@@ -1105,6 +1237,70 @@ public sealed class DesignSession
 
     private static PointD[] Corners(RectD r) => [new(r.X, r.Y), new(r.Right, r.Y), new(r.Right, r.Bottom), new(r.X, r.Bottom)];
 
+    // The pen joining the path it is drawing to the end of another open one: one path, in the other's layer (or, when
+    // carrying a path on, in that one's), the other's figure taken in.
+    private void JoinPen(OpenEnd other)
+    {
+        var pen = _pen!;
+        var continues = _penContinues;
+        (_pen, _penDragging, _penClosing, PenHover, _penContinues) = (null, null, false, null, null);
+        var joined = new AnchorFigure([.. pen, .. other.FromEnd], false);
+        if (continues is not null)
+        {
+            _commands.Apply(EditLabels.JoinPaths, TemplateId, t => PathEdits.RemoveFigure(
+                PathEdits.ReplaceFigure(t, continues.Layer, continues.Figure, InLayer(t, continues.Layer, continues.AtStart ? PathEdits.Reverse(joined) : joined)),
+                other.Layer,
+                other.Figure));
+            _selection = [continues.Layer];
+        }
+        else
+        {
+            _commands.Apply(EditLabels.JoinPaths, TemplateId, t => PathEdits.ReplaceFigure(t, other.Layer, other.Figure, InLayer(t, other.Layer, joined)));
+            _selection = [other.Layer];
+        }
+
+        OnChanged();
+    }
+
+    // A figure drawn on the card, in a path layer's own space.
+    private static AnchorFigure InLayer(Template template, LayerId layer, AnchorFigure onCard)
+    {
+        var fromCard = LayerGeometry.ToCard(template, layer).Invert() ?? Affine.Identity;
+        return onCard with { Anchors = [.. onCard.Anchors.Select(a => a.Map(fromCard.Apply))] };
+    }
+
+    // The end of an open figure of a path a click could pick, within reach of the point: the pen carries it on, or
+    // joins onto it.
+    private OpenEnd? OpenEndAt(PointD point, double reach)
+    {
+        var template = Template;
+        foreach (var layer in LayerGeometry.Pickable(template, Isolated).Reverse().Concat(Selection.Select(template.FindLayer).OfType<Layer>()).OfType<PathLayer>().Distinct())
+        {
+            var toCard = LayerGeometry.ToCard(template, layer.Id);
+            var figures = PathEdits.Anchors(layer.Path);
+            for (var f = 0; f < figures.Count; f++)
+            {
+                if (figures[f].Closed || figures[f].Anchors.Count < 2)
+                {
+                    continue;
+                }
+
+                var onCard = figures[f].Anchors.Select(a => a.Map(toCard.Apply)).ToList();
+                if (Distance(onCard[^1].At, point) <= reach)
+                {
+                    return new OpenEnd(layer.Id, f, false, [.. PathEdits.Reverse(new AnchorFigure(onCard, false)).Anchors]);
+                }
+
+                if (Distance(onCard[0].At, point) <= reach)
+                {
+                    return new OpenEnd(layer.Id, f, true, onCard);
+                }
+            }
+        }
+
+        return null;
+    }
+
     // The pen dragging out the handles of the point it has just placed, as Illustrator's: the one ahead follows the
     // pointer and the one behind mirrors it; Shift keeps the handle to 45° steps; Alt (from then on) moves the one ahead
     // alone, for a sharp turn; Space moves the point itself, handles and all.
@@ -1177,7 +1373,11 @@ public sealed class DesignSession
         Draw,
         Anchor,
         Art,
+        Convert,
     }
+
+    /// <summary>An end of an open figure of a path on the card: which, and its anchors on the card, starting from that end.</summary>
+    private sealed record OpenEnd(LayerId Layer, int Figure, bool AtStart, IReadOnlyList<Anchor> FromEnd);
 
     private sealed class Drag(DragKind kind, PointD from, Template start, TemplateChange? change, Grip grip)
     {

@@ -165,7 +165,7 @@ public sealed class LayersPanelTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Ctrl_j_copies_the_selected_layer_above_itself()
+    public async Task Ctrl_d_copies_the_selected_layer_above_itself()
     {
         var (window, vm, dialogs) = await OpenAsync();
         var design = await WithTemplateAsync(vm, dialogs);
@@ -174,7 +174,7 @@ public sealed class LayersPanelTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         window.GetVisualDescendants().OfType<DesignView>().Single().Focus();
 
-        window.KeyPressQwerty(PhysicalKey.J, RawInputModifiers.Control);
+        window.KeyPressQwerty(PhysicalKey.D, RawInputModifiers.Control);
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(2, design.Layers.Count);

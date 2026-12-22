@@ -412,7 +412,7 @@ public sealed class DesignSessionTests
         _d.Release();
         Assert.Equal(4, Count());
 
-        _d.Press(new PointD(260, 160), DragKeys.None, Reach);
+        _d.Press(new PointD(260, 100), DragKeys.None, Reach); // a middle anchor: an end would carry the path on
         _d.Release();
         Assert.Equal(3, Count());
         Assert.Null(_d.PenAnchors);

@@ -3212,4 +3212,12 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Working inside a group or shape: only it can be picked, and new layers go into it. Esc steps out a level; double-click outside or click the template's name to leave.</value>
     <comment>Tooltip on the isolation bar across the top of the Design canvas.</comment>
   </data>
+  <data name="Edit_JoinPaths" xml:space="preserve">
+    <value>Join paths</value>
+    <comment>Undo label: joining two open paths into one, with the pen or Join.</comment>
+  </data>
+  <data name="LayerMenu_Join" xml:space="preserve">
+    <value>Join</value>
+    <comment>Layers menu: close the selected open path, or join two open paths at their nearest ends (Ctrl+J), as in Illustrator.</comment>
+  </data>
 </root>
