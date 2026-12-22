@@ -70,6 +70,28 @@ public sealed class GalleryTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_card_chosen_in_Cards_is_the_one_Design_previews_and_the_other_way_round()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        var project = vm.Project!;
+        var design = project.Design;
+        var (first, third) = (project.Gallery.Items[0].Id, project.Gallery.Items[2].Id);
+
+        project.Gallery.Selected = project.Gallery.Items[2];
+        Assert.Equal(third, design.PreviewCard!.Id);
+
+        design.PreviewCard = design.PreviewCards.Single(p => p.Id == first);
+        Assert.Equal([first], project.Grid.Selection);
+        Assert.Equal(first, project.Gallery.Selected?.Id);
+
+        // Several cards chosen: a preview among them stays.
+        project.Grid.SetSelection([third, first]);
+        Assert.Equal(first, design.PreviewCard!.Id);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_bigger_size_draws_the_cards_again_at_that_size()
     {
         var (window, vm, dialogs) = await OpenAsync();

@@ -16,7 +16,9 @@ The **Templates** panel (top left) lists the project's templates.
 - **Use for this set** makes the selected template the one the current set's cards are drawn with. The
   set's template is marked with an icon. (Choose the set on the Cards tab first.)
 - **Preview with** (above the canvas) picks which card's data the canvas shows while you design. Switch it to
-  check a design against short and long names, different types, and so on. A red ⚠ beside a card's name means some
+  check a design against short and long names, different types, and so on. It is always the card selected in
+  **Cards**: choose a card there (in the grid or the gallery, found with Find cards or not) and Design shows it;
+  choose one here and Cards selects it. A red ⚠ beside a card's name means some
   of its text doesn't fit.
 
 The canvas shows three edges: the **bleed** (the artboard's outer edge, which is trimmed off), the **trim**

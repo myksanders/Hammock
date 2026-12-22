@@ -106,6 +106,7 @@ internal sealed partial class CardGridViewModel(ProjectViewModel project) : Obse
         Selection = cards;
         project.Detail.Refresh();
         project.Gallery?.SyncSelection();
+        project.Design?.Follow(cards); // one current card for the whole project (decision R)
     }
 
     public void Select(IReadOnlyList<CardId> cards)

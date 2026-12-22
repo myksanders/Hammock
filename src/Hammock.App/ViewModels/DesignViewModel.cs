@@ -130,6 +130,7 @@ internal sealed partial class LayerRow(DesignViewModel owner, LayerLook look) : 
 internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 {
     private readonly ProjectViewModel _project;
+    private bool _following;
     private readonly IDialogs _dialogs;
     private readonly HashSet<LayerId> _collapsed = [];
     private bool _syncing;
@@ -356,8 +357,35 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshTemplate();
     }
 
+    /// <summary>
+    /// The cards selected in Cards: the canvas previews the first of them, so the card chosen there is the one designed
+    /// with (decision R). A preview that is one of them stays.
+    /// </summary>
+    public void Follow(IReadOnlyList<CardId> cards)
+    {
+        if (cards.Count > 0 && (PreviewCard is not { } shown || !cards.Contains(shown.Id))
+            && PreviewCards.FirstOrDefault(p => p.Id == cards[0]) is { } follow)
+        {
+            _following = true;
+            try
+            {
+                PreviewCard = follow;
+            }
+            finally
+            {
+                _following = false;
+            }
+        }
+    }
+
     partial void OnPreviewCardChanged(PreviewCard? value)
     {
+        // Chosen in "Preview with": Cards selects it too. Not when the list was rebuilt, or when following Cards.
+        if (value is not null && !_syncing && !_following && !_project.Grid.Selection.Contains(value.Id))
+        {
+            _project.Grid.Select([value.Id]);
+        }
+
         if (TextEditor is { } editor && editor.Card != value?.Id)
         {
             editor.Finish();
