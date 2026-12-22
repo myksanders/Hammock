@@ -39,6 +39,12 @@ public enum DragKeys
     None = 0,
     Shift = 1,
     Alt = 2,
+
+    /// <summary>Ctrl (Cmd on a Mac).</summary>
+    Ctrl = 4,
+
+    /// <summary>The space bar, held during a drag: the pen moves the point it is placing.</summary>
+    Space = 8,
 }
 
 /// <summary>A part of the selection frame the pointer can grab.</summary>
@@ -107,6 +113,11 @@ public sealed class DesignSession
     private LayerId? _isolated;
     private int? _penDragging;
     private bool _penClosing;
+
+    // While the pen drags out a point's handles: where the pointer was last, whether only the outgoing handle moves
+    // (after Alt, or when dragging again from the last point), as Illustrator's pen.
+    private PointD _penLast;
+    private bool _penOutOnly;
 
     public DesignSession(TemplateCommands commands, TemplateId template, LayerNames names)
     {
@@ -408,7 +419,7 @@ public sealed class DesignSession
         Cancel();
         if (Tool == DesignTool.Pen)
         {
-            PressPen(point, reach);
+            PressPen(point, keys, reach);
             return;
         }
 
@@ -468,9 +479,7 @@ public sealed class DesignSession
     {
         if (_penDragging is { } index && _pen is { } pen)
         {
-            // Dragging out handles: the one ahead follows the pointer, the one behind mirrors it.
-            var at = pen[index].At;
-            pen[index] = new Anchor(at, new PointD((2 * at.X) - point.X, (2 * at.Y) - point.Y), point);
+            DragPen(pen, index, point, keys);
             OnChanged();
             return;
         }
@@ -510,11 +519,12 @@ public sealed class DesignSession
     }
 
     /// <summary>Tells the session where the pointer is when no button is down, for the pen's preview line.</summary>
-    public void Hover(PointD point)
+    public void Hover(PointD point, DragKeys keys = DragKeys.None)
     {
-        if (_pen is not null)
+        if (_pen is { } pen)
         {
-            PenHover = point;
+            // With Shift, where the next point would go: on a 45° line from the last.
+            PenHover = keys.HasFlag(DragKeys.Shift) && pen.Count > 0 ? Constrain45(pen[^1].At, point) : point;
             OnChanged();
         }
     }
@@ -543,8 +553,10 @@ public sealed class DesignSession
         OnChanged();
     }
 
-    private void PressPen(PointD point, double reach)
+    private void PressPen(PointD point, DragKeys keys, double reach)
     {
+        _penLast = point;
+        _penOutOnly = false;
         if (_pen is { } pen)
         {
             if (pen.Count >= 2 && Distance(pen[0].At, point) <= reach)
@@ -552,9 +564,23 @@ public sealed class DesignSession
                 _penClosing = true;
                 _penDragging = 0;
             }
+            else if (Distance(pen[^1].At, point) <= reach)
+            {
+                // The last point again: its outgoing handle goes, so the next segment starts straight; a drag pulls
+                // out a new one on its own.
+                pen[^1] = pen[^1] with { Out = pen[^1].At };
+                _penDragging = pen.Count - 1;
+                _penOutOnly = true;
+            }
+            else if (keys.HasFlag(DragKeys.Ctrl))
+            {
+                // Ctrl+click away from the path ends it, open.
+                FinishPen();
+                return;
+            }
             else
             {
-                pen.Add(Anchor.Corner(point));
+                pen.Add(Anchor.Corner(keys.HasFlag(DragKeys.Shift) ? Constrain45(pen[^1].At, point) : point));
                 _penDragging = pen.Count - 1;
             }
 
@@ -1078,6 +1104,44 @@ public sealed class DesignSession
             : new SelectionFrame(Corners(layers.Select(id => LayerGeometry.CardBounds(template, id)).Aggregate((a, b) => a.Union(b))), false);
 
     private static PointD[] Corners(RectD r) => [new(r.X, r.Y), new(r.Right, r.Y), new(r.Right, r.Bottom), new(r.X, r.Bottom)];
+
+    // The pen dragging out the handles of the point it has just placed, as Illustrator's: the one ahead follows the
+    // pointer and the one behind mirrors it; Shift keeps the handle to 45° steps; Alt (from then on) moves the one ahead
+    // alone, for a sharp turn; Space moves the point itself, handles and all.
+    private void DragPen(List<Anchor> pen, int index, PointD point, DragKeys keys)
+    {
+        var anchor = pen[index];
+        if (keys.HasFlag(DragKeys.Space))
+        {
+            var (dx, dy) = (point.X - _penLast.X, point.Y - _penLast.Y);
+            pen[index] = anchor.Map(p => new PointD(p.X + dx, p.Y + dy));
+            _penLast = point;
+            return;
+        }
+
+        _penLast = point;
+        var at = anchor.At;
+        var handle = keys.HasFlag(DragKeys.Shift) ? Constrain45(at, point) : point;
+        _penOutOnly |= keys.HasFlag(DragKeys.Alt);
+        pen[index] = _penOutOnly && !_penClosing
+            ? anchor with { Out = handle }
+            : new Anchor(at, new PointD((2 * at.X) - handle.X, (2 * at.Y) - handle.Y), handle);
+    }
+
+    /// <summary><paramref name="to"/> moved onto the nearest line through <paramref name="from"/> at a multiple of 45°.</summary>
+    public static PointD Constrain45(PointD from, PointD to)
+    {
+        var (dx, dy) = (to.X - from.X, to.Y - from.Y);
+        if (dx == 0 && dy == 0)
+        {
+            return to;
+        }
+
+        var angle = Math.Round(Math.Atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        var (ux, uy) = (Math.Cos(angle), Math.Sin(angle));
+        var along = (dx * ux) + (dy * uy);
+        return new PointD(from.X + (ux * along), from.Y + (uy * along));
+    }
 
     private static double Distance(PointD a, PointD b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
 

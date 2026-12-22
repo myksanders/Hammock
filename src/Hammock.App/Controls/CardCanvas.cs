@@ -614,7 +614,7 @@ public sealed class CardCanvas : Control
         }
         else if (session.Tool == DesignTool.Pen)
         {
-            session.Hover(ToCard(position));
+            session.Hover(ToCard(position), Keys(e.KeyModifiers));
             Cursor = CursorFor(Grip.None, session.Tool);
         }
         else
@@ -695,8 +695,11 @@ public sealed class CardCanvas : Control
     // How far from a grip still grabs it: a few screen pixels, whatever the zoom.
     private double Reach => 5 / _zoom;
 
-    private static DragKeys Keys(KeyModifiers modifiers) =>
-        (modifiers.HasFlag(KeyModifiers.Shift) ? DragKeys.Shift : DragKeys.None) | (modifiers.HasFlag(KeyModifiers.Alt) ? DragKeys.Alt : DragKeys.None);
+    private DragKeys Keys(KeyModifiers modifiers) =>
+        (modifiers.HasFlag(KeyModifiers.Shift) ? DragKeys.Shift : DragKeys.None)
+        | (modifiers.HasFlag(KeyModifiers.Alt) ? DragKeys.Alt : DragKeys.None)
+        | (modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Meta) ? DragKeys.Ctrl : DragKeys.None)
+        | (_spaceHeld ? DragKeys.Space : DragKeys.None);
 
     private static Cursor CursorFor(Grip grip, DesignTool tool) => tool == DesignTool.Select && grip == Grip.Rotate ? RotateCursor.Value : new(tool != DesignTool.Select ? StandardCursorType.Cross : grip switch
     {
