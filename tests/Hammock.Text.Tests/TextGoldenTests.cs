@@ -83,8 +83,12 @@ public sealed class TextGoldenTests
         GoldenImage.Check("rich-text-reference", image);
     }
 
-    [AvaloniaFact]
-    public void The_bullet_reference_card_looks_as_approved()
+    // Two cards rather than one: a card full of small type differs across systems in enough smoothed pixels to pass
+    // the allowance, though nothing moved.
+    [AvaloniaTheory]
+    [InlineData("bullet-reference")]
+    [InlineData("bullet-indent-reference")]
+    public void The_bullet_reference_cards_look_as_approved(string name)
     {
         using var fonts = Library();
         var engine = new TextEngine(fonts);
@@ -101,36 +105,40 @@ public sealed class TextGoldenTests
         var body = new TextStyle(PlexMono, Pt(7.5), ink, Leading: 1.2) { SpaceBetween = Pt(2.5), SpaceAfter = Pt(6) };
         var tight = body with { SpaceBetween = Length.Zero };
         var hung = body with { Bullet = "▸", BulletIndent = Pt(14), Alignment = TextAlignment.Justify };
-        var ops = new List<DrawOp>
-        {
-            // Spaced paragraphs of one value, bullets with the automatic indent, then a plain paragraph after them.
-            outline(12, 12, 155, 100),
-            frame(12, 12, 155, 100,
+        DrawOp[] ops = name == "bullet-reference"
+            ?
             [
-                P("Choose one", heading),
-                P("When this enters play, choose one:", body),
-                P("Deal **2 damage** to a unit, even one that can't be attacked.", body, continues: true, bulleted: true),
-                P("Draw a card.", body, continues: true, bulleted: true),
-                P("Then discard a card.", body, continues: true),
-                P("Line one\\\nline two of the same paragraph.", body),
-            ]),
-
-            // No space between, and a set indent with another bullet, justified.
-            outline(12, 118, 155, 110),
-            frame(12, 118, 155, 110,
+                // Spaced paragraphs of one value, bullets with the automatic indent, a plain paragraph after them, and
+                // a line broken inside a paragraph.
+                outline(12, 12, 155, 100),
+                frame(12, 12, 155, 100,
+                [
+                    P("Choose one", heading),
+                    P("When this enters play, choose one:", body),
+                    P("Deal **2 damage** to a unit, even one that can't be attacked.", body, continues: true, bulleted: true),
+                    P("Draw a card.", body, continues: true, bulleted: true),
+                    P("Then discard a card.", body, continues: true),
+                    P("Line one\\\nline two of the same paragraph.", body),
+                ]),
+            ]
+            :
             [
-                P("Tight", heading),
-                P("One paragraph.", tight),
-                P("Another, straight after.", tight, continues: true),
-                P("A triangle hanging in a set indent, the words justified across the lines that wrap.", hung with { Colour = gold }, bulleted: true),
-                P("And another.", hung, continues: true, bulleted: true),
-            ]),
-        };
+                // No space between, and a set indent with another bullet, justified.
+                outline(12, 12, 155, 110),
+                frame(12, 12, 155, 110,
+                [
+                    P("Tight", heading),
+                    P("One paragraph.", tight),
+                    P("Another, straight after.", tight, continues: true),
+                    P("A triangle hanging in a set indent, the words justified across the lines that wrap.", hung with { Colour = gold }, bulleted: true),
+                    P("And another.", hung, continues: true, bulleted: true),
+                ]),
+            ];
         var list = new DisplayList(PhysicalSize.Cards.Poker, Length.Zero, [.. ops]);
 
         using var image = SkiaRenderer.Render(list, 200, withBleed: false, new EngineSources(engine));
 
-        GoldenImage.Check("bullet-reference", image);
+        GoldenImage.Check(name, image);
     }
 
     [AvaloniaFact]
