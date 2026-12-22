@@ -23,6 +23,55 @@ public enum AlignTo
 /// </summary>
 public static class TemplateEdits
 {
+    /// <summary>
+    /// The template with only <paramref name="layer"/> showing, inside the groups around it (which keep their
+    /// transforms, opacity and clipping): what isolation mode draws at full strength over the faded rest.
+    /// </summary>
+    public static Template ShowingOnly(Template template, LayerId layer)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        var around = new HashSet<LayerId>();
+        for (var parent = template.ParentOf(layer); parent is not null; parent = template.ParentOf(parent.Id))
+        {
+            around.Add(parent.Id);
+        }
+
+        return template with { Layers = Keep(template.Layers) };
+
+        ValueList<Layer> Keep(ValueList<Layer> layers) =>
+        [
+            .. layers.Select(l => l.Id == layer ? l
+                : l is GroupLayer g && around.Contains(g.Id) ? g with { Layers = Keep(g.Layers) }
+                : l with { Visible = false }),
+        ];
+    }
+
+    /// <summary>
+    /// Adds a layer drawn on the card inside <paramref name="parent"/> (the group being worked in, in isolation mode),
+    /// on top, keeping its place on the card whatever the group's own move, turn or scale; at the top level when
+    /// <paramref name="parent"/> is null. A group skewed so the layer couldn't keep its shape there gets it at the top
+    /// level instead.
+    /// </summary>
+    public static Template AddInside(Template template, Layer layer, LayerId? parent)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(layer);
+        var added = template.AddLayer(layer);
+        if (parent is not { } group)
+        {
+            return added;
+        }
+
+        try
+        {
+            return LayerPanelEdits.Move(added, [layer.Id], group, DropPlace.Into);
+        }
+        catch (InvalidOperationException)
+        {
+            return added;
+        }
+    }
+
     /// <summary>The smallest size a resize leaves: a hair, so a box never collapses to nothing.</summary>
     public const double MinimumSize = 0.5;
 

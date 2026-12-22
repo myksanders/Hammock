@@ -47,7 +47,8 @@ On a Mac, use Cmd where this page says Ctrl.
 | T | Text frame |
 | Ctrl+Shift+P | Place a picture or SVG |
 | Enter | Finish the path the pen is drawing |
-| Esc | Cancel a drag; finish the pen's path |
+| Esc | Cancel a drag; finish the pen's path; otherwise step out of a group you're working inside |
+| Double-click | Work inside a group or on one shape (isolation mode); type in a text frame |
 | Arrow keys | Nudge 1 pt (with Shift: 10 pt) |
 | Delete, Backspace | Delete the selected layers |
 | Ctrl+A | Select all layers |

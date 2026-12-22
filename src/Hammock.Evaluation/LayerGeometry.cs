@@ -66,11 +66,12 @@ public static class LayerGeometry
     /// <summary>
     /// The layer drawn topmost at <paramref name="point"/> on the card among those a click can pick
     /// (<see cref="Pickable"/>): what a click with the selection tool picks. A layer counts as hit anywhere inside its box.
+    /// <paramref name="within"/> is the group or layer being worked inside (isolation mode), if any.
     /// </summary>
-    public static LayerId? HitTest(Template template, PointD point)
+    public static LayerId? HitTest(Template template, PointD point, LayerId? within = null)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return Pickable(template).Reverse().FirstOrDefault(l => Hits(template, l, point))?.Id;
+        return Pickable(template, within).Reverse().FirstOrDefault(l => Hits(template, l, point))?.Id;
     }
 
     /// <summary>
@@ -78,10 +79,22 @@ public static class LayerGeometry
     /// level, and the layers inside folders, which only organise the layers panel (ADR 0027). Hidden and locked
     /// layers, and everything in a hidden or locked folder, are left out.
     /// </summary>
-    public static IEnumerable<Layer> Pickable(Template template)
+    public static IEnumerable<Layer> Pickable(Template template) => Pickable(template, within: null);
+
+    /// <summary>
+    /// The layers a click can pick inside <paramref name="within"/> (isolation mode): a group's layers, looking through
+    /// folders, or the one layer itself; with null, as <see cref="Pickable(Template)"/>.
+    /// </summary>
+    public static IEnumerable<Layer> Pickable(Template template, LayerId? within)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return Pickable(template.Layers);
+        return within is not { } id ? Pickable(template.Layers)
+            : template.FindLayer(id) switch
+            {
+                GroupLayer g => Pickable(g.Layers),
+                { } layer => Pickable([layer]),
+                null => [],
+            };
 
         static IEnumerable<Layer> Pickable(ValueList<Layer> layers) => layers
             .Where(l => l.Visible && !l.Locked)
@@ -92,10 +105,16 @@ public static class LayerGeometry
     /// The innermost layer drawn topmost at <paramref name="point"/>, looking inside groups: what a click with the
     /// direct selection tool picks. Hidden and locked layers, and everything in hidden or locked groups, are skipped.
     /// </summary>
-    public static LayerId? HitTestDeep(Template template, PointD point)
+    public static LayerId? HitTestDeep(Template template, PointD point, LayerId? within = null)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return Deep(template, template.Layers, point);
+        return within is not { } id ? Deep(template, template.Layers, point)
+            : template.FindLayer(id) switch
+            {
+                GroupLayer g => Deep(template, g.Layers, point),
+                { } layer => Deep(template, [layer], point),
+                null => null,
+            };
     }
 
     private static LayerId? Deep(Template template, ValueList<Layer> layers, PointD point)
@@ -125,10 +144,10 @@ public static class LayerGeometry
     }
 
     /// <summary>The layers a drag can pick (<see cref="Pickable"/>) whose boxes touch <paramref name="area"/> on the card.</summary>
-    public static IReadOnlyList<LayerId> InArea(Template template, RectD area)
+    public static IReadOnlyList<LayerId> InArea(Template template, RectD area, LayerId? within = null)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return [.. Pickable(template).Where(l => CardBounds(template, l.Id).Intersects(area)).Select(l => l.Id)];
+        return [.. Pickable(template, within).Where(l => CardBounds(template, l.Id).Intersects(area)).Select(l => l.Id)];
     }
 
     private static bool Hits(Template template, Layer layer, PointD point)

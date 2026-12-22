@@ -66,6 +66,20 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
   **Release clipping mask** Ctrl+Alt+7.
 - Delete or Backspace removes the selection.
 
+### Working inside a group: isolation mode
+
+As in Illustrator, **double-click** a group to work inside it. Everything else fades behind a veil, and a bar
+across the top of the canvas shows where you are, such as *Unit frame › Border*.
+
+- Clicks, box selection and Ctrl+A pick only what's inside. New shapes, frames and paths you draw go into the
+  group, where you draw them, even if the group has been moved or turned.
+- Double-click a group inside it to go deeper. Double-click a **shape**, path or picture to work on it alone.
+- **Esc** steps out one level. Click a name in the bar to go back to that level, or the template's name (or
+  double-click empty canvas) to leave.
+- Choosing a layer outside in the **Layers** panel also leaves.
+- A text frame isn't isolated: double-clicking one types in it. A text frame inside a group needs two
+  double-clicks: the first goes into the group.
+
 ### The pen and direct selection
 
 - With the **Pen**, click to add corner points; press and drag to add a smooth point with handles. Click the

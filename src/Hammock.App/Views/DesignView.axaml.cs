@@ -37,9 +37,9 @@ internal sealed partial class DesignView : UserControl
         AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
-        Canvas.TextDoubleClicked += (_, point) =>
+        Canvas.DoubleClicked += (_, point) =>
         {
-            if (Model?.EditTextAt(point) == true)
+            if (Model?.DoubleClickAt(point) == true)
             {
                 PlaceTextEditor();
                 Avalonia.Threading.Dispatcher.UIThread.Post(TextEditBox.FocusWords, Avalonia.Threading.DispatcherPriority.Input);
@@ -326,7 +326,7 @@ internal sealed partial class DesignView : UserControl
             case Key.Right: model.Nudge(step, 0); break;
             case Key.Up: model.Nudge(0, -step); break;
             case Key.Down: model.Nudge(0, step); break;
-            case Key.Escape: model.CancelDrag(); break;
+            case Key.Escape: model.Escape(); break;
             case Key.G when ctrl && shift: model.UngroupCommand.Execute(null); break;
             case Key.G when ctrl: model.GroupCommand.Execute(null); break;
             case Key.OemCloseBrackets when ctrl && shift: model.BringToFrontCommand.Execute(null); break;

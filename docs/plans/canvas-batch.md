@@ -9,11 +9,12 @@
 1. ✅ **The pasteboard.** Layers outside the card show faded around it on the Design canvas (35%) and can be
    selected and dragged back. Export, the gallery, the card window and print still stop at the bleed. A template
    with nothing outside is drawn once, as before.
-2. **Isolation mode.** Double-click a group or folder to work inside it: the rest of the template fades and can't
+2. ✅ **Isolation mode.** Double-click a group or folder to work inside it: the rest of the template fades and can't
    be selected, a path across the top of the canvas shows where you are (Template › Group › Inner group), and
    Esc or a double-click outside steps back out. New layers go into the group you're in. **Double-clicking a
-   shape or path enters isolation for that shape** with its points ready to edit, as in Illustrator (the lead,
-   2026-12-22).
+   shape or path enters isolation for that shape**, alone and selected, as in Illustrator (the lead, 2026-12-22);
+   the tool stays the same, and A edits its points. Choosing a layer outside in the Layers panel leaves. Text
+   frames aren't isolated: a double-click types in them, so text inside a group takes two double-clicks.
 3. **The pen and direct selection, the Illustrator way** (the lead, 2026-12-22: "our shape editing tools are
    analog to the pen tool in Illustrator"). What Hammock's pen already does stays; added:
    - **Shift** keeps a new point, and a handle being dragged, to 45° steps.
@@ -23,7 +24,8 @@
    - **Alt with the pen on a point** converts it: a click makes a smooth point a corner, a drag pulls handles out
      of a corner (Illustrator's Anchor Point tool).
    - **Clicking the end point of an open path** with the pen carries the path on from there; closing onto another
-     open path's end joins the two. **Join** (Ctrl+J) joins two selected end points or closes an open path.
+     open path's end joins the two. **Join** joins two selected end points or closes an open path. (Illustrator's
+     Ctrl+J is Join, but Hammock's Ctrl+J is Duplicate, as in Photoshop: the lead to choose.)
    - **Ctrl held** with the pen switches to direct selection for as long as it's held.
    - The pen's pointer shows what a click will do: start, add (+), delete (−), close (○), continue, convert.
    - **Direct selection** takes several points: Shift+click and marquee add points, from several paths too; the

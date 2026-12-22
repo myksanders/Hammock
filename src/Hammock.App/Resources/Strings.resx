@@ -3208,4 +3208,8 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>A line typed starting "- " in a cell is a bullet: this mark hangs before it and its lines start in by the indent. Leave the indent empty to start them just past the bullet.</value>
     <comment>Tooltip for the bullet settings in the Text panel.</comment>
   </data>
+  <data name="Isolation_Tip" xml:space="preserve">
+    <value>Working inside a group or shape: only it can be picked, and new layers go into it. Esc steps out a level; double-click outside or click the template's name to leave.</value>
+    <comment>Tooltip on the isolation bar across the top of the Design canvas.</comment>
+  </data>
 </root>

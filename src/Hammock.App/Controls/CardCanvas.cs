@@ -60,6 +60,12 @@ public sealed class CardCanvas : Control
     public static readonly StyledProperty<IBrush?> ArtboardBrushProperty =
         AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(ArtboardBrush));
 
+    public static readonly StyledProperty<DisplayList?> IsolatedDrawingProperty =
+        AvaloniaProperty.Register<CardCanvas, DisplayList?>(nameof(IsolatedDrawing));
+
+    /// <summary>How much of the card shows through the veil over it in isolation mode.</summary>
+    public const double IsolationVeil = 0.7;
+
     public static readonly StyledProperty<bool> ShowsPasteboardProperty =
         AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsPasteboard));
 
@@ -77,7 +83,7 @@ public sealed class CardCanvas : Control
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty, IsolatedDrawingProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -142,6 +148,16 @@ public sealed class CardCanvas : Control
     }
 
     /// <summary>Whether the artboard (the card's sheet, out to the bleed) is filled; otherwise only outlined.</summary>
+    /// <summary>
+    /// In isolation mode, what is being worked inside, drawn at full strength over a veil across the rest of the
+    /// card (as Illustrator fades everything else); null otherwise.
+    /// </summary>
+    public DisplayList? IsolatedDrawing
+    {
+        get => GetValue(IsolatedDrawingProperty);
+        set => SetValue(IsolatedDrawingProperty, value);
+    }
+
     /// <summary>Whether what lies outside the card shows faded around it (the Design canvas), or is cut off at the bleed.</summary>
     public bool ShowsPasteboard
     {
@@ -213,7 +229,7 @@ public sealed class CardCanvas : Control
     /// A double-click on the card with the selection tool (or with no design session, as in the card window), at this card
     /// point: a request to edit the text there in place.
     /// </summary>
-    public event EventHandler<PointD>? TextDoubleClicked;
+    public event EventHandler<PointD>? DoubleClicked;
 
     private void ViewMoved()
     {
@@ -267,10 +283,14 @@ public sealed class CardCanvas : Control
         SKColor? paper = ArtboardFilled && Artboard is ISolidColorBrush solid
             ? new SKColor(solid.Color.R, solid.Color.G, solid.Color.B, solid.Color.A)
             : null;
-        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing)));
+        SKColor? veil = IsolatedDrawing is not null && Background is ISolidColorBrush ground
+            ? new SKColor(ground.Color.R, ground.Color.G, ground.Color.B, (byte)Math.Round(255 * IsolationVeil))
+            : null;
+        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing), IsolatedDrawing, veil));
         DrawGuides(context, drawing);
         DrawMarkers(context);
-        if (Label is { } label)
+        // In isolation mode the bar across the top names the template instead.
+        if (Label is { } label && IsolatedDrawing is null)
         {
             var text = new FormattedText(label, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, LabelBrush ?? Brushes.Gray);
             var corner = ToScreen(new PointD(-drawing.Bleed.Points, -drawing.Bleed.Points));
@@ -554,7 +574,7 @@ public sealed class CardCanvas : Control
             return;
         }
 
-        if (point.Properties.IsLeftButtonPressed && e.ClickCount == 2 && TextDoubleClicked is { } edit
+        if (point.Properties.IsLeftButtonPressed && e.ClickCount == 2 && DoubleClicked is { } edit
             && (Session is null || Session.Tool == DesignTool.Select))
         {
             Session?.Cancel();
@@ -769,7 +789,9 @@ public sealed class CardCanvas : Control
     /// <paramref name="pasteboard"/>, what lies outside the card shows faded around it, as on Illustrator's pasteboard:
     /// still there to select and drag back, plainly not on the card (export and print stop at the bleed).
     /// </summary>
-    private sealed class DrawCard(Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper, bool pasteboard) : ICustomDrawOperation
+    private sealed class DrawCard(
+        Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper, bool pasteboard, DisplayList? isolated, SKColor? veil)
+        : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
 
@@ -795,6 +817,18 @@ public sealed class CardCanvas : Control
             canvas.Translate((float)pan.X, (float)pan.Y);
             canvas.Scale((float)zoom);
             Paint(canvas, drawing, sources, paper, pasteboard);
+            if (isolated is not null && veil is { } fade)
+            {
+                // Everything else fades behind a veil of the canvas's own colour; what is isolated shows over it.
+                canvas.RestoreToCount(saved);
+                using var paint = new SKPaint { Color = fade };
+                canvas.DrawRect(SKRect.Create((float)bounds.X, (float)bounds.Y, (float)bounds.Width, (float)bounds.Height), paint);
+                saved = canvas.Save();
+                canvas.Translate((float)pan.X, (float)pan.Y);
+                canvas.Scale((float)zoom);
+                Paint(canvas, isolated, sources, paper: null, pasteboard);
+            }
+
             canvas.RestoreToCount(saved);
         }
     }

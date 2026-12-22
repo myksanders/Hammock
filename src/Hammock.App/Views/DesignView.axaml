@@ -281,13 +281,32 @@
           </StackPanel>
         </Border>
         <Panel>
-        <c:CardCanvas x:Name="Canvas" ShowsPasteboard="True" Session="{Binding Session}" Drawing="{Binding Drawing}" Sources="{Binding Sources}" Label="{Binding TemplateLabel}"
+        <c:CardCanvas x:Name="Canvas" ShowsPasteboard="True" Session="{Binding Session}" Drawing="{Binding Drawing}" IsolatedDrawing="{Binding IsolatedDrawing}" Sources="{Binding Sources}" Label="{Binding TemplateLabel}"
                       Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
                       AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
                       ProblemBrush="{StaticResource Hammock.Problem}" CautionBrush="{StaticResource Hammock.Caution}"
                       LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True"
                       ArtboardFilled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardFilled, FallbackValue=False}"
                       ArtboardBrush="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardBrush, FallbackValue={x:Null}}" />
+        <!-- Isolation mode: where it is, from the template down; a click on a step goes there. -->
+        <Border x:Name="IsolationBar" IsVisible="{Binding IsIsolated}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,10,0,0"
+                Background="{StaticResource Hammock.Raised}" BorderBrush="{StaticResource Hammock.Accent}" BorderThickness="1" CornerRadius="2" Padding="4,2"
+                ToolTip.Tip="{x:Static res:Strings.Isolation_Tip}">
+          <ItemsControl ItemsSource="{Binding IsolationCrumbs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:IsolationCrumb">
+                <StackPanel Orientation="Horizontal">
+                  <c:Icon Data="{StaticResource Icon.Expand}" IsVisible="{Binding HasSeparator}" Width="12" Height="12" Margin="2,0" VerticalAlignment="Center" Foreground="{StaticResource Hammock.TextDim}" />
+                  <Button Classes="tool" Padding="6,3" Content="{Binding Name}" Classes.active="{Binding IsLast}"
+                          Command="{Binding $parent[ItemsControl].((vm:DesignViewModel)DataContext).IsolateAtCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
         <!-- The preview card's text, edited in place under the frame double-clicked. -->
         <Canvas x:Name="TextEditLayer" ClipToBounds="True" IsVisible="{Binding TextEditor, Converter={x:Static ObjectConverters.IsNotNull}}">
           <v:CardTextBox x:Name="TextEditBox" DataContext="{Binding TextEditor}" />

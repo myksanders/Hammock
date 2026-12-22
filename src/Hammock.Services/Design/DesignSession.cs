@@ -104,6 +104,7 @@ public sealed class DesignSession
     private Drag? _drag;
     private DesignTool _tool;
     private List<Anchor>? _pen;
+    private LayerId? _isolated;
     private int? _penDragging;
     private bool _penClosing;
 
@@ -176,6 +177,124 @@ public sealed class DesignSession
     public AnchorRef? SelectedAnchor { get; private set; }
 
     /// <summary>
+    /// The group or layer being worked inside (isolation mode), as Illustrator's double-click: clicks, marquees and
+    /// Select All pick only inside it, new layers go into it, and the canvas fades the rest. Null when not isolated, or
+    /// once it has been deleted, hidden or locked.
+    /// </summary>
+    public LayerId? Isolated => _isolated is { } id && Reachable(id) ? id : null;
+
+    /// <summary>Where isolation mode is, from the top: the layers around <see cref="Isolated"/>, then it. Empty when not isolated.</summary>
+    public IReadOnlyList<Layer> IsolationPath
+    {
+        get
+        {
+            if (Isolated is not { } id)
+            {
+                return [];
+            }
+
+            var template = Template;
+            var path = new List<Layer>();
+            for (var layer = template.FindLayer(id); layer is not null; layer = template.ParentOf(layer.Id))
+            {
+                path.Insert(0, layer);
+            }
+
+            return path;
+        }
+    }
+
+    /// <summary>The group new layers go into: the isolated group, or the group around an isolated layer.</summary>
+    private LayerId? InsertionParent => Isolated is not { } id ? null
+        : Template.FindLayer(id) is GroupLayer ? id
+        : Template.ParentOf(id)?.Id;
+
+    /// <summary>
+    /// Works inside <paramref name="layer"/>: a group or folder, or a single shape, path or picture, shown alone and
+    /// selected (Illustrator's isolation mode). Text frames aren't isolated: a double-click on one types in it. False
+    /// when it can't be (hidden, locked, or text).
+    /// </summary>
+    public bool Isolate(LayerId layer)
+    {
+        if (Template.FindLayer(layer) is not { } found || found is TextLayer || !Reachable(layer))
+        {
+            return false;
+        }
+
+        Cancel();
+        FinishPen();
+        _isolated = layer;
+        _selection = found is GroupLayer ? [] : [layer];
+        SelectedAnchor = null;
+        OnChanged();
+        return true;
+    }
+
+    /// <summary>Steps out of isolation by one level, to the group around, selecting what was isolated (Esc).</summary>
+    public void StepOut()
+    {
+        if (Isolated is not { } id)
+        {
+            return;
+        }
+
+        _isolated = Template.ParentOf(id)?.Id;
+        _selection = [id];
+        SelectedAnchor = null;
+        OnChanged();
+    }
+
+    /// <summary>Leaves isolation altogether, selecting the outermost group it was in, as a click would pick it.</summary>
+    public void LeaveIsolation()
+    {
+        if (_isolated is null)
+        {
+            return;
+        }
+
+        var outermost = IsolationPath.FirstOrDefault(l => l is not GroupLayer { IsFolder: true });
+        _isolated = null;
+        _selection = outermost is null ? [] : [outermost.Id];
+        SelectedAnchor = null;
+        OnChanged();
+    }
+
+    // Whether a layer and every group around it are shown and unlocked, so it can be worked in.
+    private bool Reachable(LayerId id)
+    {
+        var template = Template;
+        for (var layer = template.FindLayer(id); layer is not null; layer = template.ParentOf(layer.Id))
+        {
+            if (!layer.Visible || layer.Locked)
+            {
+                return false;
+            }
+        }
+
+        return template.FindLayer(id) is not null;
+    }
+
+    // Whether a layer lies inside what is isolated (or is it).
+    private bool InsideIsolation(LayerId id)
+    {
+        if (Isolated is not { } isolated)
+        {
+            return true;
+        }
+
+        var template = Template;
+        for (var layer = template.FindLayer(id); layer is not null; layer = template.ParentOf(layer.Id))
+        {
+            if (layer.Id == isolated)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// The anchors of the selected paths, on the card, while the pen or direct selection tool can edit them;
     /// the canvas shows them.
     /// </summary>
@@ -239,6 +358,13 @@ public sealed class DesignSession
     public void Select(IEnumerable<LayerId> layers)
     {
         _selection = [.. layers.Distinct()];
+
+        // Choosing a layer outside (in the layers panel) leaves isolation, as in Illustrator.
+        if (!_selection.All(InsideIsolation))
+        {
+            _isolated = null;
+        }
+
         if (SelectedAnchor is { } a && !_selection.Contains(a.Layer))
         {
             SelectedAnchor = null;
@@ -247,7 +373,7 @@ public sealed class DesignSession
         OnChanged();
     }
 
-    public void SelectAll() => Select(LayerGeometry.Pickable(Template).Select(l => l.Id));
+    public void SelectAll() => Select(LayerGeometry.Pickable(Template, Isolated).Select(l => l.Id));
 
     /// <summary>What the pointer would grab at <paramref name="point"/>: a grip, the selection's body, or nothing.</summary>
     public Grip GripAt(PointD point, double reach)
@@ -301,7 +427,7 @@ public sealed class DesignSession
         var grip = GripAt(point, reach);
         if (grip is Grip.None or Grip.Body)
         {
-            var hit = LayerGeometry.HitTest(Template, point);
+            var hit = LayerGeometry.HitTest(Template, point, Isolated);
             if (hit is { } id)
             {
                 if (keys.HasFlag(DragKeys.Shift))
@@ -358,7 +484,7 @@ public sealed class DesignSession
         {
             case DragKind.Marquee:
                 Marquee = RectD.Around([drag.From, point]);
-                Select(drag.Before.Concat(LayerGeometry.InArea(drag.Start, Marquee.Value)));
+                Select(drag.Before.Concat(LayerGeometry.InArea(drag.Start, Marquee.Value, Isolated)));
                 break;
             case DragKind.Move:
                 MoveTo(drag, point, keys, reach);
@@ -410,7 +536,7 @@ public sealed class DesignSession
         if (pen.Count >= 2)
         {
             var layer = PathEdits.NewPath(_names.Path, pen, closed, closed ? NewShapes.Fill : null, NewShapes.Stroke);
-            _commands.Apply(EditLabels.DrawPath, TemplateId, t => t.AddLayer(layer));
+            _commands.Apply(EditLabels.DrawPath, TemplateId, t => TemplateEdits.AddInside(t, layer, InsertionParent));
             _selection = [layer.Id];
         }
 
@@ -502,7 +628,7 @@ public sealed class DesignSession
         }
 
         SelectedAnchor = null;
-        if (LayerGeometry.HitTestDeep(template, point) is { } hit)
+        if (LayerGeometry.HitTestDeep(template, point, Isolated) is { } hit)
         {
             if (!keys.HasFlag(DragKeys.Shift) && Art is { } art && template.FindLayer(hit) is ArtFrameLayer frame && CurrentCrop(frame) is { } crop)
             {
@@ -799,7 +925,7 @@ public sealed class DesignSession
         var y = Math.Clamp(at.Y, 0, Math.Max(0, (Template.Size.Height - height).Points));
         var layer = new TextLayer(LayerId.New(), name, Transform.At(Length.From(x, LengthUnit.Point), Length.From(y, LengthUnit.Point)), 1, true, false, [new TextParagraph(content, NewShapes.Text)], TextFit.Default, width, height);
         Tool = DesignTool.Select;
-        _commands.Apply(EditLabels.AddLayer, TemplateId, t => t.AddLayer(layer));
+        _commands.Apply(EditLabels.AddLayer, TemplateId, t => TemplateEdits.AddInside(t, layer, InsertionParent));
         _selection = [layer.Id];
         OnChanged();
         return layer.Id;
@@ -812,7 +938,7 @@ public sealed class DesignSession
     {
         // Like drawing, placing leaves the selection tool in hand, with the new layer selected.
         Tool = DesignTool.Select;
-        _commands.Apply(EditLabels.PlaceGraphic, TemplateId, t => t.AddLayer(layer));
+        _commands.Apply(EditLabels.PlaceGraphic, TemplateId, t => TemplateEdits.AddInside(t, layer, InsertionParent));
         _selection = [layer.Id];
         OnChanged();
     }
@@ -929,7 +1055,7 @@ public sealed class DesignSession
             : RectD.Around([drag.From, new(drag.From.X + dx, drag.From.Y + dy)]);
         var layer = NewShape(box, drag.NewLayer ?? LayerId.New());
         drag.NewLayer = layer.Id;
-        drag.Change!.Show(t => t.AddLayer(layer));
+        drag.Change!.Show(t => TemplateEdits.AddInside(t, layer, InsertionParent));
         OnChanged();
     }
 

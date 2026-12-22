@@ -464,6 +464,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void OnSessionChanged(object? sender, EventArgs e)
     {
+        if (Session?.Isolated != _isolatedShown)
+        {
+            ShowIsolation();
+        }
+
         SyncSelection();
         RefreshProperties();
         Appearance.Refresh();
@@ -591,10 +596,14 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
         card = TextEditor?.Preview(card) ?? card;
         var drawing = CardEvaluator.Evaluate(Current, template, card, v => Wording.Of(v));
+        var isolated = session.Isolated is { } alone
+            ? CardEvaluator.Evaluate(Current, TemplateEdits.ShowingOnly(template, alone), card, v => Wording.Of(v))
+            : null;
 
         // Text and pictures first, so the canvas never draws the new card with the old card's.
-        Sources = _project.Prepare(drawing);
+        Sources = _project.Prepare(isolated is null ? drawing : new DisplayList(drawing.Size, drawing.Bleed, [.. drawing.Ops, .. isolated.Ops]));
         Drawing = drawing;
+        IsolatedDrawing = isolated;
         Art.Refresh();
         Bindings.Refresh();
         CardData.Refresh();
@@ -615,6 +624,102 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     /// <summary>The preview card's text being edited in place on the canvas, or null.</summary>
     [ObservableProperty]
     private CardTextEditor? _textEditor;
+
+    // --- Isolation mode ---
+
+    private LayerId? _isolatedShown;
+
+    /// <summary>What isolation mode works inside, drawn alone at full strength over the faded card; null when not isolated.</summary>
+    [ObservableProperty]
+    private DisplayList? _isolatedDrawing;
+
+    /// <summary>Where isolation mode is, for the bar across the canvas: the template, then each group down to what is isolated.</summary>
+    public ObservableCollection<IsolationCrumb> IsolationCrumbs { get; } = [];
+
+    /// <summary>Whether the canvas is in isolation mode.</summary>
+    public bool IsIsolated => IsolationCrumbs.Count > 0;
+
+    private void ShowIsolation()
+    {
+        _isolatedShown = Session?.Isolated;
+        IsolationCrumbs.Clear();
+        if (Session is { Isolated: not null } session)
+        {
+            IsolationCrumbs.Add(new IsolationCrumb(TemplateLabel ?? string.Empty, null, IsLast: false));
+            var path = session.IsolationPath;
+            for (var i = 0; i < path.Count; i++)
+            {
+                IsolationCrumbs.Add(new IsolationCrumb(path[i].Name, path[i].Id, IsLast: i == path.Count - 1));
+            }
+        }
+
+        OnPropertyChanged(nameof(IsIsolated));
+        RefreshDrawing();
+    }
+
+    /// <summary>
+    /// A double-click on the canvas with the selection tool (card points), as in Illustrator: on a group or a shape it
+    /// works inside it (isolation mode); on a text frame it types in it; on nothing, it leaves isolation. True when
+    /// typing started.
+    /// </summary>
+    public bool DoubleClickAt(PointD point)
+    {
+        if (Session is not { } session)
+        {
+            return false;
+        }
+
+        session.Cancel();
+        if (LayerGeometry.HitTest(session.Template, point, session.Isolated) is not { } hit)
+        {
+            session.LeaveIsolation();
+            return false;
+        }
+
+        if (session.Template.FindLayer(hit) is TextLayer)
+        {
+            return EditTextAt(point);
+        }
+
+        if (hit != session.Isolated)
+        {
+            session.Isolate(hit);
+        }
+
+        return false;
+    }
+
+    /// <summary>Esc: cancels a drag or ends the pen's path, or else steps out of isolation by one level.</summary>
+    public void Escape()
+    {
+        if (Session is not { } session)
+        {
+            return;
+        }
+
+        if (session.IsDragging || session.PenAnchors is not null)
+        {
+            CancelDrag();
+        }
+        else
+        {
+            session.StepOut();
+        }
+    }
+
+    /// <summary>A click on the isolation bar: works inside that crumb's group, or leaves isolation for the template's.</summary>
+    [RelayCommand]
+    private void IsolateAt(IsolationCrumb crumb)
+    {
+        if (crumb.Layer is { } layer)
+        {
+            Session?.Isolate(layer);
+        }
+        else
+        {
+            Session?.LeaveIsolation();
+        }
+    }
 
     /// <summary>
     /// Starts editing the preview card's text under <paramref name="point"/> (card points), after a double-click. False
@@ -1213,4 +1318,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private static bool TryNumber(string text, out double value) =>
         double.TryParse(text, System.Globalization.NumberStyles.Float, Wording.Culture, out value);
+}
+
+/// <summary>One step of the isolation bar: the template (no layer) or a group or layer inside it.</summary>
+public sealed record IsolationCrumb(string Name, LayerId? Layer, bool IsLast)
+{
+    /// <summary>Whether a separator comes before it: every step but the template's.</summary>
+    public bool HasSeparator => Layer is not null;
 }

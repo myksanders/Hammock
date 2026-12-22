@@ -269,6 +269,49 @@ public sealed class LayersPanelTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task Double_clicking_a_group_works_inside_it_with_the_rest_faded_and_Esc_steps_back_out()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        Draw(design, 60, 60, 90, 90);
+        design.SelectLayers(design.Layers.Select(r => r.Id));
+        design.GroupCommand.Execute(null);
+        Draw(design, 10, 150, 40, 180);
+        design.UseToolCommand.Execute(DesignTool.Select);
+        var group = ((GroupLayer)design.Session!.Template.Layers[0]).Id;
+        var inner = ((GroupLayer)design.Session.Template.Layers[0]).Layers[0].Id;
+        Assert.False(design.IsIsolated);
+        Assert.Null(design.IsolatedDrawing);
+
+        design.DoubleClickAt(new PointD(20, 20));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(group, design.Session.Isolated);
+        Assert.True(design.IsIsolated);
+        Assert.Equal([("Frame", false), ("Group", true)], design.IsolationCrumbs.Select(c => (c.Name, c.IsLast)));
+        Assert.Equal(2, design.IsolatedDrawing!.Ops.OfType<GroupOp>().Single().Children.Count(c => c is ShapeOp));
+        Assert.DoesNotContain(design.IsolatedDrawing.Ops, op => op is ShapeOp); // the rectangle outside isn't drawn over the veil
+
+        // A second double-click goes into the shape; Esc comes back a level, then out.
+        design.DoubleClickAt(new PointD(20, 20));
+        Assert.Equal(inner, design.Session.Isolated);
+        Assert.Equal(["Frame", "Group", "Rectangle"], design.IsolationCrumbs.Select(c => c.Name));
+        design.Escape();
+        Assert.Equal(group, design.Session.Isolated);
+        design.IsolateAtCommand.Execute(design.IsolationCrumbs[0]);
+        Assert.False(design.IsIsolated);
+        Assert.Null(design.IsolatedDrawing);
+        Assert.Equal([group], design.Session.Selection);
+
+        // Double-clicking nothing leaves isolation too.
+        design.DoubleClickAt(new PointD(20, 20));
+        design.DoubleClickAt(new PointD(150, 230));
+        Assert.Null(design.Session.Isolated);
+        await CloseAsync(window);
+    }
+
     private static ListBoxItem RowItem(ListBox list, LayerRow row) => (ListBoxItem)list.ContainerFromItem(row)!;
 
     private static void Draw(DesignViewModel design, double x1, double y1, double x2, double y2)
