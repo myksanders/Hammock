@@ -17,11 +17,11 @@
 
 ## The 0.10 release: fixes and findability
 Small, daily-use changes, shipped together as 0.10.
-1. **Small fixes.** "Preview with" keeps one width (long names end in "…") and marks cards whose text doesn't fit
+1. ✅ **Small fixes.** "Preview with" keeps one width (long names end in "…") and marks cards whose text doesn't fit
    with ⚠; Find cards gets a clear button (and Esc); ordinary messages fade after 6 s or on a tool switch, while
    failures (a project that couldn't be saved) stay until closed; the Layers panel has one delete button at its
    foot instead of one per row; the Symbols panel is a grid of pictures with `{Name}` under each.
-2. **Selection shows in the Layers panel** for layers inside closed groups and folders too (they open and scroll).
+2. ✅ **Selection shows in the Layers panel** for layers inside closed groups and folders too (they open and scroll).
 3. **Findability.** An empty card grid offers **Add a field** and **Import CSV…**; Cards gets an import button;
    the pointer just outside a selection's corner shows a rotate arrow.
 4. **One current card** (decision R).

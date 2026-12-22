@@ -640,6 +640,14 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void SyncSelection()
     {
+        // A layer selected on the canvas inside a closed group or folder has no row: open what holds it, so its row
+        // shows selected (the lead's note, 2026-12-22). Opening rebuilds the rows, which comes back here.
+        if (OpenAroundSelection())
+        {
+            RefreshTemplate();
+            return;
+        }
+
         _syncing = true;
         try
         {
@@ -960,6 +968,25 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     public void SetLocked(LayerId layer, bool locked) => WithTemplate(id => Commands.SetLocked(id, layer, locked));
 
     // --- The layers panel ---
+
+    private bool OpenAroundSelection()
+    {
+        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        {
+            return false;
+        }
+
+        var opened = false;
+        foreach (var id in session.Selection)
+        {
+            for (var parent = template.ParentOf(id); parent is not null; parent = template.ParentOf(parent.Id))
+            {
+                opened |= _collapsed.Remove(parent.Id);
+            }
+        }
+
+        return opened;
+    }
 
     /// <summary>Opens or closes a group or folder in the layers panel. Only the panel changes, so this isn't undoable.</summary>
     public void SetExpanded(LayerId layer, bool expanded)

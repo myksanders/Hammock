@@ -271,6 +271,11 @@ internal sealed partial class DesignView : UserControl
             {
                 LayerList.Selection.Select(model.Layers.IndexOf(row));
             }
+
+            if (model.SelectedLayers.Count > 0)
+            {
+                LayerList.ScrollIntoView(model.SelectedLayers[0]);
+            }
         }
         finally
         {

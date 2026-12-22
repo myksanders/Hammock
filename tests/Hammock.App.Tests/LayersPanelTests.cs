@@ -105,6 +105,36 @@ public sealed class LayersPanelTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_layer_selected_on_the_canvas_inside_a_closed_folder_opens_it_and_shows_its_row_selected()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        Draw(design, 10, 10, 40, 40);
+        Draw(design, 60, 60, 90, 90);
+        design.SelectLayers(design.Layers.Select(r => r.Id));
+        design.GroupCommand.Execute(null);
+        design.SelectLayers(design.Layers.Select(r => r.Id));
+        design.NewFolderCommand.Execute(null);
+        var folder = design.Layers[0];
+        var group = design.Layers[1];
+        group.ToggleExpandedCommand.Execute(null);
+        folder.ToggleExpandedCommand.Execute(null);
+        Assert.Single(design.Layers);
+        var inner = ((GroupLayer)((GroupLayer)design.Session!.Template.Layers.Single()).Layers.Single()).Layers[0].Id;
+
+        // As the Direct Selection tool picks a layer inside groups.
+        design.Session.Select([inner]);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(4, design.Layers.Count);
+        Assert.Equal([inner], design.SelectedLayers.Select(r => r.Id));
+        var list = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "LayerList");
+        Assert.Equal([inner], list.SelectedItems!.OfType<LayerRow>().Select(r => r.Id));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task Double_clicking_a_row_renames_the_layer_in_place()
     {
         var (window, vm, dialogs) = await OpenAsync();
