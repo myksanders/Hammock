@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Colour: colour management with LittleCMS (MIT, ADR 0007, ADR 0040), built from source by tools/build-lcms.sh. -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.ColourManagement</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.ColourManagement.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The native library for this system, beside the app (none on a machine that hasn't built it: Linux then uses the system's). -->
+    <None Include="native/*.so;native/*.dylib;native/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

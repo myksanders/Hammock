@@ -69,6 +69,11 @@ jobs:
         shell: bash
         run: spikes/assets/fonts/fetch-fonts.sh
 
+      # LittleCMS, the colour engine, from its pinned source (ADR 0040).
+      - name: Build LittleCMS
+        shell: bash
+        run: tools/build-lcms.sh
+
       - name: Build and test
         run: |
           dotnet build Hammock.slnx --configuration Release

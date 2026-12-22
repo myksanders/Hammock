@@ -11,12 +11,19 @@ namespace Hammock.Print;
 /// The objects a whole print file shares: each picture is written once however many cards show it, and each
 /// opacity's graphics state once.
 /// </summary>
-internal sealed class PrintObjects(PdfFile file)
+internal sealed class PrintObjects(PdfFile file, PrintColours colours)
 {
     private readonly Dictionary<SKImage, PdfRef> _images = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<double, PdfRef> _opacities = [];
 
     public PdfFile File { get; } = file;
+
+    public PrintColours Colours { get; } = colours;
+
+    /// <summary>A graphics state printing over what's beneath, as black ink does (ADR 0007): no white gap if plates shift.</summary>
+    public PdfRef Overprint => _overprint ??= File.Add("<< /Type /ExtGState /OP true /op true /OPM 1 >>");
+
+    private PdfRef? _overprint;
 
     /// <summary>A graphics state painting fills and strokes at <paramref name="opacity"/>.</summary>
     public PdfRef Opacity(double opacity)
@@ -32,8 +39,8 @@ internal sealed class PrintObjects(PdfFile file)
     }
 
     /// <summary>
-    /// The picture as an image XObject: its pixels in RGB, untouched in size (resolution is the picture's own), with
-    /// its transparency as a soft mask when it has any.
+    /// The picture as an image XObject: its pixels in RGB, or in CMYK through the print profile (perceptually, ADR
+    /// 0007), untouched in size (resolution is the picture's own), with its transparency as a soft mask when it has any.
     /// </summary>
     public PdfRef Image(SKImage image)
     {
@@ -66,7 +73,18 @@ internal sealed class PrintObjects(PdfFile file)
 
         var size = string.Create(CultureInfo.InvariantCulture, $"/Width {width} /Height {height} /BitsPerComponent 8");
         var mask = opaque ? "" : $" /SMask {File.AddStream(alpha, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceGray")}";
-        var r = File.AddStream(rgb, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceRGB /Interpolate true{mask}");
+        PdfRef r;
+        if (Colours.Profile is { } profile)
+        {
+            var cmyk = new byte[count * 4];
+            profile.PicturesToCmyk(rgb, cmyk);
+            r = File.AddStream(cmyk, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceCMYK /Interpolate true{mask}");
+        }
+        else
+        {
+            r = File.AddStream(rgb, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceRGB /Interpolate true{mask}");
+        }
+
         _images[image] = r;
         return r;
     }

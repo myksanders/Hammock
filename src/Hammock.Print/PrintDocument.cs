@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using Hammock.ColourManagement;
 using Hammock.Evaluation;
 using Hammock.Print.Pdf;
 using Hammock.Rendering;
@@ -9,9 +10,10 @@ using static Hammock.Print.Pdf.PdfFile;
 namespace Hammock.Print;
 
 /// <summary>
-/// A print PDF being made, a page at a time (Phase 4, step 1): each card on a page of its own, its bleed around it,
-/// with the trim and bleed boxes a print shop reads. Pictures are written once however many cards show them.
-/// Sheets of several cards come with imposition (step 4); PDF/X-4 with its output profile with step 2.
+/// A print PDF being made, a page at a time: each card on a page of its own, its bleed around it, with the trim and
+/// bleed boxes a print shop reads. Pictures are written once however many cards show them. With a print profile it is
+/// PDF/X-4 in CMYK, the profile embedded as its output intent (ADR 0040); without one, an RGB PDF for home printers.
+/// Sheets of several cards come with imposition (Phase 4, step 4).
 /// </summary>
 public sealed class PrintDocument
 {
@@ -21,17 +23,23 @@ public sealed class PrintDocument
     private readonly List<PdfRef> _kids = [];
     private readonly string _title;
     private readonly DateTimeOffset _created;
+    private readonly OutputProfile? _profile;
 
     /// <param name="title">The document's title, as PDF readers show it: the project's name.</param>
     /// <param name="created">When it was made, written into the file (a fixed time makes identical files).</param>
-    public PrintDocument(string title, DateTimeOffset created)
+    /// <param name="profile">The CMYK print profile to print with (decision W), or none for an RGB PDF.</param>
+    public PrintDocument(string title, DateTimeOffset created, OutputProfile? profile = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         _title = title;
         _created = created;
-        _objects = new PrintObjects(_file);
+        _profile = profile;
+        _objects = new PrintObjects(_file, new PrintColours(profile));
         _pages = _file.Reserve();
     }
+
+    /// <summary>Whether the file is PDF/X-4 in CMYK (with a print profile), rather than RGB.</summary>
+    public bool IsPdfX => _profile is not null;
 
     public int PageCount => _kids.Count;
 
@@ -51,8 +59,10 @@ public sealed class PrintDocument
 
         var content = _file.AddStream(painter.Content.ToBytes());
         string Box(double inset) => $"[{Num(inset)} {Num(inset)} {Num(width - inset)} {Num(height - inset)}]";
+        // In CMYK, transparency blends in CMYK, as the press prints (PDF/X-4 asks for the page's blending space).
+        var group = IsPdfX ? "/Group << /S /Transparency /CS /DeviceCMYK >> " : "";
         _kids.Add(_file.Add(
-            $"<< /Type /Page /Parent {_pages} /MediaBox {Box(0)} /BleedBox {Box(0)} /TrimBox {Box(bleed)} " +
+            $"<< /Type /Page /Parent {_pages} /MediaBox {Box(0)} /BleedBox {Box(0)} /TrimBox {Box(bleed)} {group}" +
             $"/Resources {painter.Resources.Dictionary()} /Contents {content} >>"));
     }
 
@@ -66,11 +76,62 @@ public sealed class PrintDocument
         }
 
         _file.Set(_pages, $"<< /Type /Pages /Kids [{string.Join(' ', _kids)}] /Count {_kids.Count} >>");
-        var catalog = _file.Add($"<< /Type /Catalog /Pages {_pages} >>");
         var date = Text(_created.ToUniversalTime().ToString("'D:'yyyyMMddHHmmss'Z'", CultureInfo.InvariantCulture));
-        var info = _file.Add($"<< /Title {Text(_title)} /Producer {Text(Producer)} /Creator {Text("Hammock")} /CreationDate {date} /ModDate {date} >>");
-        var id = SHA256.HashData(Encoding.UTF8.GetBytes($"{_title}|{date}|{_kids.Count}"))[..16];
+        var id = SHA256.HashData(Encoding.UTF8.GetBytes($"{_title}|{date}|{_kids.Count}|{_profile?.Description}"))[..16];
+        PdfRef catalog, info;
+        if (_profile is { } profile)
+        {
+            // PDF/X-4: the profile as the output intent, and the same facts in the Info dictionary and XMP metadata.
+            var icc = _file.AddStream(profile.Bytes, "/N 4");
+            var name = Text(profile.Description.Length > 0 ? profile.Description : "Custom");
+            var intent = _file.Add($"<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier {name} /Info {name} /DestOutputProfile {icc} >>");
+            var metadata = _file.AddStream(Encoding.UTF8.GetBytes(Xmp(new Guid(id))), "/Type /Metadata /Subtype /XML", compress: false);
+            catalog = _file.Add($"<< /Type /Catalog /Pages {_pages} /Metadata {metadata} /OutputIntents [{intent}] >>");
+            info = _file.Add($"<< /Title {Text(_title)} /Producer {Text(Producer)} /Creator {Text("Hammock")} /CreationDate {date} /ModDate {date} /Trapped /False /GTS_PDFXVersion (PDF/X-4) >>");
+        }
+        else
+        {
+            catalog = _file.Add($"<< /Type /Catalog /Pages {_pages} >>");
+            info = _file.Add($"<< /Title {Text(_title)} /Producer {Text(Producer)} /Creator {Text("Hammock")} /CreationDate {date} /ModDate {date} >>");
+        }
+
         _file.Save(output, catalog, info, id);
+    }
+
+    // The XMP metadata PDF/X-4 requires, matching the Info dictionary (from the print spike, which passes Acrobat's
+    // PDF/X-4 check).
+    private string Xmp(Guid id)
+    {
+        var date = _created.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+        var title = System.Security.SecurityElement.Escape(_title);
+        return $"""
+            <?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+            <x:xmpmeta xmlns:x="adobe:ns:meta/">
+             <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+              <rdf:Description rdf:about=""
+                xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/"
+                xmlns:pdf="http://ns.adobe.com/pdf/1.3/"
+                xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+                xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"
+                xmlns:dc="http://purl.org/dc/elements/1.1/">
+               <pdfxid:GTS_PDFXVersion>PDF/X-4</pdfxid:GTS_PDFXVersion>
+               <pdf:Producer>{Producer}</pdf:Producer>
+               <pdf:Trapped>False</pdf:Trapped>
+               <xmp:CreatorTool>Hammock</xmp:CreatorTool>
+               <xmp:CreateDate>{date}</xmp:CreateDate>
+               <xmp:ModifyDate>{date}</xmp:ModifyDate>
+               <xmp:MetadataDate>{date}</xmp:MetadataDate>
+               <dc:format>application/pdf</dc:format>
+               <dc:title><rdf:Alt><rdf:li xml:lang="x-default">{title}</rdf:li></rdf:Alt></dc:title>
+               <xmpMM:DocumentID>uuid:{id}</xmpMM:DocumentID>
+               <xmpMM:InstanceID>uuid:{id}</xmpMM:InstanceID>
+               <xmpMM:RenditionClass>default</xmpMM:RenditionClass>
+               <xmpMM:VersionID>1</xmpMM:VersionID>
+              </rdf:Description>
+             </rdf:RDF>
+            </x:xmpmeta>
+            <?xpacket end="w"?>
+            """;
     }
 
     private static string Producer =>

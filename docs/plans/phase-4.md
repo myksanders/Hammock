@@ -31,6 +31,8 @@ What "done" looks like to the lead, concretely:
 - **U. A full print setup, not shop presets.** The user sets page size, crop marks, bleed, gutters and the rest.
   Hammock ships a few starting setups; any of them can be copied and changed.
 - **V. Home print-and-play on both US Letter and A4** from the start.
+- **W. The user chooses the CMYK profile file** (their print shop's, or one of ECI's free ones) and Hammock embeds
+  it in the PDF. Hammock ships no CMYK profile: ECI's may be used and embedded but not redistributed (ADR 0040).
 
 ## Still to decide (the lead's, before or during the work)
 - Which **print shop** the exit test uses. Any will do: the setup is flexible (decision U).
@@ -56,10 +58,17 @@ the spike, in CI. Pull requests at natural milestones.
 card can show in vectors, and is checked against the screen by turning the PDF back into pixels. LittleCMS, the
 output profile and the plate checks moved to step 2, where the colour work is: they belong with the profiles.*
 
-### 2. Colour profiles
+### 2. Colour profiles ✅
 - Which CMYK profiles Hammock may ship (ADR 0004: permissive only; the Linux GPL ones used in testing can't
   ship). Researched first; an ADR records the answer. A user can always add a profile their printer gives them.
 - RGB output (sRGB) for home printing and shops that ask for it.
+
+*Done (ADR 0040, decision W): no CMYK profile can be shipped, so the user picks the file. `Hammock.ColourManagement`
+binds LittleCMS 2.20, built from its source on each system by `tools/build-lcms.sh`. With a profile, the PDF is
+PDF/X-4 in CMYK: typed CMYK untouched, RGB relative colorimetric with black point compensation, pictures perceptual,
+pure black as black ink alone printing over what's beneath, the profile embedded as the output intent. Without one, an
+RGB PDF for home printers. Plate checks split the PDF into its inks with Ghostscript in CI. Choosing the file is part
+of Print Setup (steps 3 and 5).*
 
 ### 3. Print Setup: the model
 - A project holds named **print setups**: page size and orientation, margins, cards across and down (or "fit as

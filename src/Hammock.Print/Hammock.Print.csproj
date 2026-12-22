@@ -13,5 +13,6 @@
     <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
     <ProjectReference Include="../Hammock.Evaluation/Hammock.Evaluation.csproj" />
     <ProjectReference Include="../Hammock.Rendering/Hammock.Rendering.csproj" />
+    <ProjectReference Include="../Hammock.ColourManagement/Hammock.ColourManagement.csproj" />
   </ItemGroup>
 </Project>

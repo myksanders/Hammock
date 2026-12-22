@@ -8,6 +8,10 @@
     <Compile Include="../Hammock.Rendering.Tests/ReferenceCards.cs" Link="Shared/ReferenceCards.cs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Hammock's own invented CMYK profile (the ECI ones users print with may not be shipped, decision W). -->
+    <None Include="../Hammock.ColourManagement.Tests/TestData/hammock-test-cmyk.icc" Link="TestData/hammock-test-cmyk.icc" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Hammock.Print/Hammock.Print.csproj" />
   </ItemGroup>
 </Project>

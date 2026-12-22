@@ -179,9 +179,21 @@ internal sealed class CardPainter
         switch (paint)
         {
             case SolidPaint solid:
-                var colour = PrintColours.Of(solid.Colour);
-                Content.Op(isStroke ? colour.StrokeOp : colour.FillOp);
-                draw(Content);
+                var colour = _objects.Colours.Of(solid.Colour);
+                if (_objects.Colours.IsPureBlack(colour))
+                {
+                    Content.Save();
+                    Content.State(Resources.State(_objects.Overprint));
+                    Content.Op(isStroke ? colour.StrokeOp : colour.FillOp);
+                    draw(Content);
+                    Content.Restore();
+                }
+                else
+                {
+                    Content.Op(isStroke ? colour.StrokeOp : colour.FillOp);
+                    draw(Content);
+                }
+
                 break;
             case LinearGradient or RadialGradient:
                 PaintGradient(paint, isStroke, draw);
@@ -199,7 +211,7 @@ internal sealed class CardPainter
             RadialGradient r => (true, r.Centre.X.Points, r.Centre.Y.Points, r.Radius.Points, 0.0, r.Stops),
             _ => throw new NotSupportedException(),
         };
-        var colours = PrintColours.OfStops(stops.Select(s => s.Colour));
+        var colours = _objects.Colours.OfStops(stops.Select(s => s.Colour));
         var shading = _objects.Shading(radial, x0, y0, x1, y1, stops, colours);
 
         // A pattern's space is this stream's own, so it carries where the shape is now.
@@ -235,10 +247,10 @@ internal sealed class CardPainter
         {
             // A grey box with a cross, as on screen: plainly not part of the design. Preflight names it (step 6).
             Content.Save();
-            Content.Op("0.894 0.894 0.906 rg");
+            Content.Op(_objects.Colours.Of(new RgbColour(0xE4, 0xE4, 0xE7)).FillOp);
             Content.Rect(0, 0, w, h);
             Content.Fill(false);
-            Content.Op("0.604 0.604 0.635 RG 0.75 w");
+            Content.Op($"{_objects.Colours.Of(new RgbColour(0x9A, 0x9A, 0xA2)).StrokeOp} 0.75 w");
             Content.Op($"0 0 m {Num(w)} {Num(h)} l {Num(w)} 0 m 0 {Num(h)} l");
             Content.Rect(0, 0, w, h);
             Content.Stroke();
@@ -272,7 +284,7 @@ internal sealed class CardPainter
                 var mask = Group(inner => inner.PaintPicture(_sources.Asset(asset), placed.Width, placed.Height, ImageFit.Fill, default, 1));
                 var state = _objects.File.Add($"<< /Type /ExtGState /SMask << /Type /Mask /S /Alpha /G {mask} >> >>");
                 Content.State(Resources.State(state));
-                Content.Op(PrintColours.Of(placed.Ink).FillOp);
+                Content.Op(_objects.Colours.Of(placed.Ink).FillOp);
                 Content.Rect(0, 0, placed.Width.Points, placed.Height.Points);
                 Content.Fill(false);
             }

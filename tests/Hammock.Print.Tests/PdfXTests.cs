@@ -1,0 +1,84 @@
+using System.Text.RegularExpressions;
+using Hammock.ColourManagement;
+using Hammock.Evaluation;
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
+using Hammock.Rendering.Tests;
+
+namespace Hammock.Print.Tests;
+
+/// <summary>With a print profile chosen (decision W), the PDF is PDF/X-4 in CMYK (ADR 0040).</summary>
+public sealed class PdfXTests : IDisposable
+{
+    private static readonly byte[] ProfileBytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "hammock-test-cmyk.icc"));
+    private readonly ReferenceCards.Sources _sources = new();
+    private readonly OutputProfile _profile = OutputProfile.Load(ProfileBytes);
+
+    public void Dispose()
+    {
+        _sources.Dispose();
+        _profile.Dispose();
+    }
+
+    private PdfReader Print(params Template[] templates)
+    {
+        var document = new PrintDocument("Reference cards", DateTimeOffset.UnixEpoch, _profile);
+        foreach (var template in templates)
+        {
+            document.AddCard(CardEvaluator.Evaluate(template, ReferenceCards.Card("Unit", 1)), _sources);
+        }
+
+        Assert.True(document.IsPdfX);
+        using var output = new MemoryStream();
+        document.Save(output);
+        return new PdfReader(output.ToArray());
+    }
+
+    [Fact]
+    public void It_says_it_is_pdf_x_4_and_embeds_the_print_profile_as_its_output_intent()
+    {
+        var pdf = Print(ReferenceCards.Shapes());
+
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/GTS_PDFXVersion (PDF/X-4)", StringComparison.Ordinal) && o.Contains("/Trapped /False", StringComparison.Ordinal));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier (Hammock test CMYK)", StringComparison.Ordinal));
+        var icc = Regex.Match(pdf.Text, @"/DestOutputProfile (\d+) 0 R").Groups[1].Value;
+        Assert.Equal(ProfileBytes, pdf.Streams[int.Parse(icc, System.Globalization.CultureInfo.InvariantCulture)]);
+        var xmp = pdf.Streams.Single(s => pdf.Objects[s.Key].Contains("/Subtype /XML", StringComparison.Ordinal)).Value;
+        Assert.Contains("<pdfxid:GTS_PDFXVersion>PDF/X-4</pdfxid:GTS_PDFXVersion>", System.Text.Encoding.UTF8.GetString(xmp), StringComparison.Ordinal);
+        Assert.All(pdf.Pages, p => Assert.Contains("/Group << /S /Transparency /CS /DeviceCMYK >>", p, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Everything_prints_in_cmyk_with_no_rgb_left_anywhere()
+    {
+        var pdf = Print(ReferenceCards.Shapes(), ReferenceCards.Pictures());
+
+        Assert.DoesNotContain("/DeviceRGB", pdf.Text, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"(^|\n)[-\d. ]+ (rg|RG)\n", pdf.AllContent);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal) && o.Contains("/DeviceCMYK", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Typed_cmyk_keeps_its_inks_and_rgb_goes_through_the_profile()
+    {
+        // The tilted bar's #C0392B.
+        var pdf = Print(ReferenceCards.Shapes());
+        var expected = _profile.FromSrgb(0xC0 / 255.0, 0x39 / 255.0, 0x2B / 255.0);
+
+        Assert.Contains("0 0.7 0.9 0 k", pdf.AllContent, StringComparison.Ordinal); // the star, as typed
+        Assert.Contains($"{Math.Round(expected.C, 3)} {Math.Round(expected.M, 3)} {Math.Round(expected.Y, 3)} {Math.Round(expected.K, 3)} k".Replace(',', '.'), pdf.AllContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Pure_black_prints_in_black_ink_alone_over_what_is_beneath()
+    {
+        var black = ReferenceCards.Card(new RectangleLayer(new LayerId(Guid.NewGuid()), "Bar", Transform.Identity, 1, true, false,
+            new SolidPaint(RgbColour.Black), null, Length.Millimetre(20), Length.Millimetre(5)));
+
+        var pdf = Print(black);
+
+        Assert.Contains("0 0 0 1 k", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/OP true /op true /OPM 1", StringComparison.Ordinal));
+    }
+}

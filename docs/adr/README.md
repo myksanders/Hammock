@@ -45,3 +45,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0037](0037-gradients-on-the-canvas.md) | Gradients on the canvas, and gradient midpoints (format 12) | Accepted |
 | [0038](0038-editing-symbols-in-place.md) | Editing symbols in place | Accepted |
 | [0039](0039-the-print-project.md) | The print backend is a project on Rendering | Accepted |
+| [0040](0040-print-profiles-and-littlecms.md) | Print profiles are the user's own file; LittleCMS is built from source | Accepted |

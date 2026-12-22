@@ -26,3 +26,6 @@ spikes/assets/fonts/NotoSerifJP-*.ttf
 
 # Golden-image differences from the rendering tests (uploaded by CI)
 artifacts/
+
+# LittleCMS built from source by tools/build-lcms.sh
+src/Hammock.ColourManagement/native/

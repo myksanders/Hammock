@@ -12,7 +12,7 @@ namespace Hammock.Print.Tests;
 /// <summary>
 /// A printed card looks as it does on screen: the PDF, turned back into pixels by a PDF rasterizer (Poppler's
 /// pdftoppm, or Ghostscript), is compared with the screen renderer's picture of the same card. Only edges, which each
-/// smooths its own way, and CMYK colours, which each shows its own way until colour management (step 2), may differ.
+/// smooths its own way, and CMYK colours, which each shows its own way, may differ.
 /// </summary>
 public sealed class PrintedLikeTheScreenTests : IDisposable
 {
