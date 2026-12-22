@@ -219,7 +219,7 @@
                 <StackPanel Margin="0,0,0,14" Spacing="5">
                   <TextBlock Text="{Binding Name}" Classes="dim" />
                   <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding MixedHint}"
-                           AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap" />
+                           AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap" c:LineBreaks.InMarkdown="True" />
                 </StackPanel>
               </DataTemplate>
               <DataTemplate x:DataType="vm:ChoiceEditor">

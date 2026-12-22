@@ -3180,4 +3180,32 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Reference point: the point of the layer that X and Y give, and that sizes and turns typed here keep still</value>
     <comment>Tooltip of the nine-point square beside X, Y, W and H in Properties (as in Illustrator).</comment>
   </data>
+  <data name="Edit_ParagraphBullet" xml:space="preserve">
+    <value>Bullet</value>
+    <comment>Undo label: changing the bullet mark or its indent in the Text panel.</comment>
+  </data>
+  <data name="Text_SpaceBetween" xml:space="preserve">
+    <value>Space between</value>
+    <comment>Text panel: space between the paragraphs of one field's value (each line typed in a cell).</comment>
+  </data>
+  <data name="Text_SpaceBetweenHint" xml:space="preserve">
+    <value>Between the paragraphs of one field's value: each line typed in a cell is a paragraph. Space before and after go around them all.</value>
+    <comment>Tooltip for Space between in the Text panel.</comment>
+  </data>
+  <data name="Text_Bullet" xml:space="preserve">
+    <value>Bullet</value>
+    <comment>Text panel: the mark shown before a bulleted line ("- " in the cell).</comment>
+  </data>
+  <data name="Text_BulletIndent" xml:space="preserve">
+    <value>Indent</value>
+    <comment>Text panel: how far a bullet's lines start in from the frame.</comment>
+  </data>
+  <data name="Text_BulletIndentAuto" xml:space="preserve">
+    <value>Auto</value>
+    <comment>Placeholder in the bullet indent box: empty means just past the bullet.</comment>
+  </data>
+  <data name="Text_BulletHint" xml:space="preserve">
+    <value>A line typed starting "- " in a cell is a bullet: this mark hangs before it and its lines start in by the indent. Leave the indent empty to start them just past the bullet.</value>
+    <comment>Tooltip for the bullet settings in the Text panel.</comment>
+  </data>
 </root>

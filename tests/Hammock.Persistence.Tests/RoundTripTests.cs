@@ -1,3 +1,4 @@
+using Hammock.Model.Units;
 using Hammock.Model.Templates;
 using Hammock.Model.Tests.Editing;
 using Hammock.Tests.Shared;
@@ -64,7 +65,7 @@ public sealed class RoundTripTests
         Assert.Equal(expected.Keys.Where(k => k != ".gitignore"), written.Keys);
         foreach (var (path, bytes) in written)
         {
-            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 10.");
+            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 11.");
         }
     }
 
@@ -77,6 +78,24 @@ public sealed class RoundTripTests
         var opened = ProjectFolder.Open(temp.Sub("game"));
 
         Assert.Equal(Sample.Fingerprint(Golden.Project()), Sample.Fingerprint(opened.Saved));
+    }
+
+    [Fact]
+    public void A_format_10_project_opens_with_no_space_between_paragraphs_and_its_first_save_upgrades_it()
+    {
+        using var temp = new TempFolder();
+        CopyFolder(Golden.FolderV10, temp.Sub("game"));
+
+        var opened = ProjectFolder.Open(temp.Sub("game"));
+        Assert.Equal(10, opened.OpenedVersion);
+        Assert.True(opened.NeedsUpgrade);
+        Assert.All(opened.Saved.ParagraphStyles, s => Assert.Equal((Length.Zero, TextStyle.DefaultBullet, (Length?)null), (s.Style.SpaceBetween, s.Style.Bullet, s.Style.BulletIndent)));
+        Assert.Equal(Sample.Fingerprint(Golden.ProjectV10()), Sample.Fingerprint(opened.Saved));
+
+        opened.Save(opened.Saved);
+
+        var files = Snapshot(temp.Sub("game"));
+        Assert.All(ProjectWriter.AllFiles(Golden.ProjectV10()), f => Assert.Equal(f.Value, files[f.Key]));
     }
 
     [Fact]

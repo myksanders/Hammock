@@ -159,7 +159,18 @@ public sealed record TextOp(
 }
 
 /// <summary>One paragraph of a text frame: its words, filled in for the card, and its look.</summary>
-public sealed record ParagraphOp(RichText Content, TextStyle Style);
+public sealed record ParagraphOp(RichText Content, TextStyle Style)
+{
+    /// <summary>
+    /// Whether it carries on the paragraph before, as the next line of the same field's value (decision S, ADR 0035): it
+    /// is parted from it by the style's space between paragraphs, takes no divider, and belongs to the same frame
+    /// paragraph when one is clicked.
+    /// </summary>
+    public bool Continues { get; init; }
+
+    /// <summary>Whether it is a bullet: its style's bullet hangs before it, and its lines start in by the bullet's indent.</summary>
+    public bool Bulleted { get; init; }
+}
 
 /// <summary>
 /// A text frame once laid out: its glyphs and dividers as outlines, in points from the frame's top-left, each piece to be

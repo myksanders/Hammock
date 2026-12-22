@@ -337,6 +337,56 @@ public sealed class TextEngineTests
     }
 
     [AvaloniaFact]
+    public void Paragraphs_of_one_value_are_parted_by_the_space_between_with_no_divider_and_count_as_one_when_clicked()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var rule = new RgbColour(0, 0, 255);
+        var style = Style() with { SpaceBefore = Pt(10), SpaceAfter = Pt(10), SpaceBetween = Pt(3), Divider = new ParagraphDivider(rule, Pt(1), Pt(0)) };
+        var plain = Style();
+        TextOp Op(params ParagraphOp[] paragraphs) => new(Transform.Identity, 1, [.. paragraphs], TextFit.Default, Pt(200), Pt(200));
+        ParagraphOp P(string words, TextStyle s, bool continues = false) => new(new RichText([new TextRun(words, Emphasis.None)]), s) { Continues = continues };
+
+        var tight = engine.Layout(Op(P("One", plain), P("Two", plain, continues: true)));
+        var spaced = engine.Layout(Op(P("One", style), P("Two", style, continues: true), P("Three", style)));
+
+        double Top(LaidOutText laid, int i) => Bounds(laid.Pieces.Where(p => p.Colour != rule).ElementAt(i).Outline).Top;
+        Assert.Equal(Top(tight, 1) + 3, Top(spaced, 1), 2);
+        Assert.Single(spaced.Pieces, p => p.Colour == rule); // above "Three" only
+        Assert.Equal(2, spaced.ParagraphTops.Count);
+        Assert.Equal(0, spaced.ParagraphAt(Pt(Top(spaced, 1) + 1)));
+        Assert.Equal(1, spaced.ParagraphAt(Pt(Top(spaced, 2) + 1)));
+    }
+
+    [AvaloniaFact]
+    public void A_bullet_hangs_at_the_edge_and_its_lines_start_in_by_the_indent()
+    {
+        using var fonts = Library();
+        var engine = new TextEngine(fonts);
+        var bulletInk = new RgbColour(0, 0, 255);
+        var words = string.Join(' ', Enumerable.Repeat("word", 12));
+        LaidOutText Bulleted(TextStyle style) => engine.Layout(new TextOp(
+            Transform.Identity, 1, [new ParagraphOp(new RichText([new TextRun(words, Emphasis.None)]), style) { Bulleted = true }], TextFit.Default, Pt(100), Pt(200)));
+
+        var automatic = Bulleted(Style() with { Colour = bulletInk, Bullet = "—" });
+        var set = Bulleted(Style() with { Colour = bulletInk, BulletIndent = Pt(30) });
+
+        // IBM Plex Mono at 12 pt: every character is 7.2 pt wide, so the automatic indent is the bullet and a space.
+        foreach (var (laid, indent) in new[] { (automatic, 14.4), (set, 30.0) })
+        {
+            Assert.False(laid.Overset);
+            var pieces = laid.Pieces.Select(p => Bounds(p.Outline)).ToList();
+            Assert.Equal(2, pieces.Count);
+            var (text, bullet) = (pieces[0], pieces[1]);
+            Assert.InRange(bullet.Left, 0, 3);
+            Assert.True(bullet.Right < indent, $"bullet ends at {bullet.Right}");
+            Assert.InRange(text.Left, indent, indent + 2);
+            Assert.InRange(text.Right, indent + 50, 100);
+            Assert.True(bullet.Bottom < text.Top + 20, "the bullet sits on the first line");
+        }
+    }
+
+    [AvaloniaFact]
     public void Space_before_the_first_paragraph_and_after_the_last_is_not_added()
     {
         using var fonts = Library();

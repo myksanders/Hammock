@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Hammock.App.Controls"
              xmlns:res="using:Hammock.App.Resources"
              xmlns:vm="using:Hammock.App.ViewModels"
              x:Class="Hammock.App.Views.CardTextBox"
@@ -10,7 +11,7 @@
     <StackPanel Spacing="6">
       <ComboBox x:Name="FieldBox" ItemsSource="{Binding Fields}" SelectedItem="{Binding Field}" IsVisible="{Binding HasChoice}"
                 HorizontalAlignment="Stretch" ToolTip.Tip="{x:Static res:Strings.CardText_Field}" />
-      <TextBox x:Name="WordsBox" Text="{Binding Text}" AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap"
+      <TextBox x:Name="WordsBox" Text="{Binding Text}" AcceptsReturn="{Binding IsMultiline}" c:LineBreaks.InMarkdown="True" TextWrapping="Wrap"
                MinHeight="36" MaxHeight="260" />
       <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.CardText_Hint}" IsVisible="{Binding IsMultiline}" />
       <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.CardText_HintOneLine}" IsVisible="{Binding !IsMultiline}" />

@@ -54,6 +54,24 @@ public sealed record TextStyle(
     public ParagraphDivider? Divider { get; init; }
 
     /// <summary>
+    /// The space between the paragraphs a field's value holds, one per line of the value (decision S, ADR 0035), as
+    /// InDesign's "space between paragraphs using the same style". <see cref="SpaceBefore"/> and <see cref="SpaceAfter"/>
+    /// keep to the outside of them all.
+    /// </summary>
+    public Length SpaceBetween { get; init; } = Length.Zero;
+
+    /// <summary>The mark before a bulleted paragraph (a Markdown list item, <c>- </c>), in the paragraph's own face.</summary>
+    public string Bullet { get; init; } = DefaultBullet;
+
+    /// <summary>
+    /// How far a bulleted paragraph's lines start in from the frame, the bullet hanging in that space. Null sets them
+    /// just after the bullet and a space, at whatever size the text is.
+    /// </summary>
+    public Length? BulletIndent { get; init; }
+
+    public const string DefaultBullet = "•";
+
+    /// <summary>
     /// Whether this paragraph is rules text: the glossary's keywords are looked for in its words and styled (ADR 0031), and
     /// the project's text rules apply to it (ADR 0032). Off by default, so a card called "Flying Fox" keeps a plain title.
     /// </summary>

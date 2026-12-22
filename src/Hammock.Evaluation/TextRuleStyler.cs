@@ -70,7 +70,8 @@ public sealed class TextRuleStyler
             }
             else
             {
-                seen.Append(Stand);
+                // A new paragraph reads as a line end, so a pattern for one line stops there.
+                seen.Append(run.Mark is null ? Stand : '\n');
             }
         }
 
@@ -131,8 +132,8 @@ public sealed class TextRuleStyler
         return new RichText([.. runs]);
     }
 
-    // Symbols and words may be styled; a flagged name or a code span never is.
-    private static bool Styleable(TextRun run) => !run.Unknown && !run.Verbatim;
+    // Symbols and words may be styled; a flagged name, a code span or a paragraph mark never is.
+    private static bool Styleable(TextRun run) => !run.Unknown && !run.Verbatim && run.Mark is null;
 
     // Where the pattern matches, empty matches left out; none when it takes too long.
     private static List<(int Index, int Length)>? Matches(Regex pattern, string text)

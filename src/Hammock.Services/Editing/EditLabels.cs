@@ -69,6 +69,7 @@ public static class EditLabels
     public const string AlignTextDown = nameof(AlignTextDown);
     public const string ParagraphSpacing = nameof(ParagraphSpacing);
     public const string ParagraphDivider = nameof(ParagraphDivider);
+    public const string ParagraphBullet = nameof(ParagraphBullet);
     public const string ParagraphStyle = nameof(ParagraphStyle);
     public const string AddParagraph = nameof(AddParagraph);
     public const string RemoveParagraph = nameof(RemoveParagraph);

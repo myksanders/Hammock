@@ -149,6 +149,18 @@ internal sealed partial class TextViewModel : ObservableObject
     [ObservableProperty]
     private string _spaceAfter = "";
 
+    /// <summary>The space between the paragraphs of a field's value, one per line of it, in points (decision S, ADR 0035).</summary>
+    [ObservableProperty]
+    private string _spaceBetween = "";
+
+    /// <summary>The mark before a bulleted paragraph (a line of a value starting <c>- </c>).</summary>
+    [ObservableProperty]
+    private string _bullet = "";
+
+    /// <summary>How far a bulleted paragraph's lines start in, in points; empty for just past the bullet.</summary>
+    [ObservableProperty]
+    private string _bulletIndent = "";
+
     /// <summary>Whether a line is drawn above the paragraph, between it and the one before.</summary>
     [ObservableProperty]
     private bool _divider;
@@ -226,6 +238,9 @@ internal sealed partial class TextViewModel : ObservableObject
             Leading = Percent(style.Leading);
             SpaceBefore = Points(style.SpaceBefore);
             SpaceAfter = Points(style.SpaceAfter);
+            SpaceBetween = Points(style.SpaceBetween);
+            Bullet = style.Bullet;
+            BulletIndent = style.BulletIndent is { } indent ? Points(indent) : string.Empty;
             Divider = style.Divider is not null;
             RulesText = style.RulesText;
             DividerThickness = Points(style.Divider?.Thickness ?? DefaultDivider);
@@ -670,6 +685,32 @@ internal sealed partial class TextViewModel : ObservableObject
     public void CommitSpaceBefore() => CommitSpace(SpaceBefore, (s, space) => s with { SpaceBefore = space });
 
     public void CommitSpaceAfter() => CommitSpace(SpaceAfter, (s, space) => s with { SpaceAfter = space });
+
+    public void CommitSpaceBetween() => CommitSpace(SpaceBetween, (s, space) => s with { SpaceBetween = space });
+
+    /// <summary>Sets the bullet's mark as typed; left empty, the round bullet comes back.</summary>
+    public void CommitBullet()
+    {
+        var mark = Bullet.Trim();
+        Change(EditLabels.ParagraphBullet, s => s with { Bullet = mark.Length > 0 ? mark : TextStyle.DefaultBullet });
+    }
+
+    /// <summary>Sets how far a bullet's lines start in; left empty, they start just past the bullet.</summary>
+    public void CommitBulletIndent()
+    {
+        if (string.IsNullOrWhiteSpace(BulletIndent))
+        {
+            Change(EditLabels.ParagraphBullet, s => s with { BulletIndent = null });
+        }
+        else if (LengthText.TryParse(BulletIndent, Culture, LengthUnit.Point, out var indent) && indent >= Length.Zero)
+        {
+            Change(EditLabels.ParagraphBullet, s => s with { BulletIndent = indent });
+        }
+        else
+        {
+            Refresh();
+        }
+    }
 
     private void CommitSpace(string text, Func<TextStyle, Length, TextStyle> change)
     {

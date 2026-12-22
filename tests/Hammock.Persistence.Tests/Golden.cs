@@ -20,7 +20,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v10");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v11");
+
+    public static string FolderV10 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v10");
 
     public static string FolderV9 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v9");
 
@@ -70,12 +72,31 @@ internal static class Golden
     public static readonly TextRuleId Numbers = new(Id(91));
 
     /// <summary>
-    /// The current golden project: format 9's, with a glossary of two keywords (one bold in a swatch with another spelling
+    /// The current golden project: format 10's, with space between the paragraphs of the Body style's values, and the
+    /// Flavour style's bullets a triangle hanging in a set indent (format 11).
+    /// </summary>
+    public static Project Project()
+    {
+        var v10 = ProjectV10();
+        TextStyle Spaced(ParagraphStyleId? id, TextStyle style) =>
+            id == Body ? style with { SpaceBetween = Length.Millimetre(1) }
+            : id == Flavour ? style with { Bullet = "▸", BulletIndent = Length.Millimetre(2.5m) }
+            : style;
+        var unit = v10.Templates[new TemplateId(Id(30))].MapParagraphs(p => p with { Style = Spaced(p.Linked, p.Style) });
+        return v10 with
+        {
+            Templates = v10.Templates.SetItem(unit.Id, unit),
+            ParagraphStyles = [.. v10.ParagraphStyles.Select(s => s with { Style = Spaced(s.Id, s.Style) })],
+        };
+    }
+
+    /// <summary>
+    /// The format 10 golden project: format 9's, with a glossary of two keywords (one bold in a swatch with another spelling
     /// and a reminder after its first use; one in its own face and colour, never reminded), a grey italic reminder style,
     /// the Body paragraph style as rules text, the unit template showing no reminders, and two text rules (one with its
     /// defaults; one switched off, ignoring capitals, for the unit template only, in a swatch) (format 10).
     /// </summary>
-    public static Project Project()
+    public static Project ProjectV10()
     {
         var v9 = ProjectV9();
         var unit = v9.Templates[new TemplateId(Id(30))];

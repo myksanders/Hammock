@@ -65,15 +65,16 @@ public sealed class CardMarkdownTests
 
     [Theory]
     [InlineData("1. Draw a card")]
-    [InlineData("- Discard your hand")]
     [InlineData("+ 2 Movement")]
+    [InlineData("* See the rules")]
+    [InlineData("\\- Discard your hand")]
     [InlineData("# 3 targets")]
     [InlineData("> Quoted")]
     [InlineData("<b>Bold?</b>")]
     [InlineData("---")]
     public void Block_syntax_and_html_show_as_typed(string typed)
     {
-        Assert.Equal(typed, Plain(typed));
+        Assert.Equal(typed.TrimStart('\\'), Plain(typed));
     }
 
     [Fact]
@@ -130,9 +131,47 @@ public sealed class CardMarkdownTests
     }
 
     [Fact]
-    public void Emphasis_carries_across_a_line_break()
+    public void Each_line_typed_is_a_paragraph_and_a_blank_line_an_empty_one()
     {
-        Assert.Equal([new TextRun("one\ntwo", I)], CardMarkdown.Read("*one\ntwo*"));
+        Assert.Equal(
+            [new TextRun("Rules.", N), TextRun.Paragraph(ParagraphMark.Paragraph), TextRun.Paragraph(ParagraphMark.Paragraph), new TextRun("Flavour.", N), TextRun.Paragraph(ParagraphMark.Paragraph), new TextRun("More.", N)],
+            CardMarkdown.Read("Rules.\n\nFlavour.\nMore."));
+    }
+
+    [Theory]
+    [InlineData("one\\\ntwo")]
+    [InlineData("one  \ntwo")]
+    public void A_backslash_or_two_spaces_at_a_line_end_break_the_line_inside_the_paragraph(string typed)
+    {
+        Assert.Equal([new TextRun("one\ntwo", N)], CardMarkdown.Read(typed));
+    }
+
+    [Fact]
+    public void Emphasis_carries_across_a_line_break_and_a_new_paragraph()
+    {
+        Assert.Equal([new TextRun("one\ntwo", I)], CardMarkdown.Read("*one\\\ntwo*"));
+        Assert.Equal([new TextRun("one", I), TextRun.Paragraph(ParagraphMark.Paragraph), new TextRun("two", I)], CardMarkdown.Read("*one\ntwo*"));
+    }
+
+    [Fact]
+    public void Dash_lines_are_bullets_and_a_line_after_one_a_plain_paragraph()
+    {
+        Assert.Equal(
+            [
+                new TextRun("Choose one:", N),
+                TextRun.Paragraph(ParagraphMark.Bullet), new TextRun("Draw a card", N),
+                TextRun.Paragraph(ParagraphMark.Bullet), new TextRun("Gain ", N), new TextRun("2", B),
+                TextRun.Paragraph(ParagraphMark.Paragraph), new TextRun("Then discard.", N),
+            ],
+            CardMarkdown.Read("Choose one:\n- Draw a card\n- Gain **2**\nThen discard."));
+    }
+
+    [Fact]
+    public void A_bullet_first_in_the_text_is_marked_and_an_empty_one_stays()
+    {
+        Assert.Equal(
+            [TextRun.Paragraph(ParagraphMark.Bullet), new TextRun("One", N), TextRun.Paragraph(ParagraphMark.Bullet)],
+            CardMarkdown.Read("- One\n-"));
     }
 
     private static string Plain(string markdown) => string.Concat(CardMarkdown.Read(markdown).Select(r => r.Text));

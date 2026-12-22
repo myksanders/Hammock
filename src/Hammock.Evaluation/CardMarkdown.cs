@@ -18,10 +18,13 @@ namespace Hammock.Evaluation;
 /// <remarks>
 /// Card text is a few lines in a frame, so only what styles words is read:
 /// <list type="bullet">
-/// <item>A line break typed in a cell stays a line break, as GitHub's comments keep it; a blank line starts a new
-/// paragraph, shown as an empty line until paragraph styles give it its own spacing.</item>
-/// <item>Block syntax (headings, lists, quotes, code blocks, rules, HTML) isn't read: "1. Draw" or "- Discard" at the
-/// start of a cell is card text, shown as typed.</item>
+/// <item>Each line typed in a cell is a paragraph (decision S, ADR 0035), as a return is in InDesign, so a paragraph style's
+/// space between paragraphs comes between them. A blank line between them is an empty paragraph, as two returns are. A
+/// line break inside a paragraph is Markdown's: a backslash at the end of the line (or two spaces).</item>
+/// <item>A bulleted list (lines starting <c>- </c>; <c>\-</c> types a plain dash there) is a paragraph per item, each marked as a
+/// bullet; a line straight after an item, not itself an item, is a plain paragraph.</item>
+/// <item>Other block syntax (headings, numbered lists, <c>*</c> and <c>+</c> lists, quotes, code blocks, rules, HTML)
+/// isn't read: "1. Draw", "+ 2 Movement" or "# 2" at the start of a line is card text, shown as typed.</item>
 /// <item>Code spans show their words without the backticks and without reading them, so <c>`*`</c> shows a star
 /// (and keywords aren't looked for in them, ADR 0031);
 /// links show their text; inline HTML shows as typed.</item>
@@ -52,27 +55,83 @@ public static partial class CardMarkdown
 
         var document = Markdown.Parse(text, Pipeline);
         var runs = new Runs(text, symbols);
-        var first = true;
-        foreach (var block in document)
-        {
-            if (!first)
-            {
-                runs.Add("\n\n", Emphasis.None);
-            }
+        var previous = (Block?)null;
+        Blocks(document, bullet: false);
+        return runs.Result;
 
-            first = false;
-            if (block is LeafBlock { Inline: { } inline })
+        // Each paragraph, in order, marked as a new paragraph or a bullet; an empty one where blank lines part them.
+        void Blocks(ContainerBlock container, bool bullet)
+        {
+            foreach (var block in container)
             {
-                runs.AddAll(inline, Emphasis.None);
-            }
-            else
-            {
-                // Only paragraphs are read, so this is never reached; if it were, the block's own words still show.
-                runs.Add(text[block.Span.Start..(block.Span.End + 1)], Emphasis.None);
+                switch (block)
+                {
+                    case ListBlock list:
+                        Blocks(list, bullet: true);
+                        break;
+                    case ListItemBlock item when item.Count == 0:
+                        Start(item, ParagraphMark.Bullet);
+                        break;
+                    case ListItemBlock item:
+                        Blocks(item, bullet: true);
+                        break;
+                    case ContainerBlock other:
+                        Blocks(other, bullet);
+                        break;
+                    case LeafBlock leaf:
+                        // An item's first paragraph is its bullet; a later one (after a blank line) is a plain paragraph.
+                        Start(leaf, bullet && container is ListItemBlock owner && owner[0] == leaf ? ParagraphMark.Bullet : ParagraphMark.Paragraph);
+                        if (leaf.Inline is { } inline)
+                        {
+                            runs.AddAll(inline, Emphasis.None);
+                        }
+                        else
+                        {
+                            // Only paragraphs are read, so this is never reached; if it were, the block's own words still show.
+                            runs.Add(text[leaf.Span.Start..(leaf.Span.End + 1)], Emphasis.None);
+                        }
+
+                        break;
+                }
             }
         }
 
-        return runs.Result;
+        void Start(Block block, ParagraphMark mark)
+        {
+            if (previous is not null && BlankLineBetween(text, previous.Span.End + 1, block.Span.Start))
+            {
+                runs.Mark(ParagraphMark.Paragraph); // the empty paragraph two returns make
+            }
+
+            if (previous is not null || mark == ParagraphMark.Bullet)
+            {
+                runs.Mark(mark);
+            }
+
+            previous = block;
+        }
+    }
+
+    // Whether a line with nothing on it lies between two places in the text.
+    private static bool BlankLineBetween(string text, int from, int to)
+    {
+        var lineEnds = 0;
+        for (var i = Math.Max(from, 0); i < Math.Min(to, text.Length); i++)
+        {
+            if (text[i] == '\n')
+            {
+                if (++lineEnds >= 2)
+                {
+                    return true;
+                }
+            }
+            else if (!char.IsWhiteSpace(text[i]) && text[i] != '-')
+            {
+                lineEnds = 0;
+            }
+        }
+
+        return false;
     }
 
     private static MarkdownPipeline Build()
@@ -81,11 +140,18 @@ public static partial class CardMarkdown
             .UseEmphasisExtras(EmphasisExtraOptions.Strikethrough)
             .UsePreciseSourceLocation();
 
-        // Block syntax would misread card text ("1. Draw a card" as a list), so only paragraphs are read.
+        // Other block syntax would misread card text ("1. Draw a card" as a numbered list, "# 2" as a heading), so only
+        // paragraphs and bulleted lists are read.
         builder.BlockParsers.TryRemove<ThematicBreakParser>();
         builder.BlockParsers.TryRemove<HeadingBlockParser>();
         builder.BlockParsers.TryRemove<QuoteBlockParser>();
-        builder.BlockParsers.TryRemove<ListBlockParser>();
+        if (builder.BlockParsers.Find<ListBlockParser>() is { } lists)
+        {
+            // Only "- " starts a bullet: "+ 2 Movement" or "* see rules" at the start of a line is card text.
+            lists.ItemParsers.Clear();
+            lists.ItemParsers.Add(new DashListItemParser());
+        }
+
         builder.BlockParsers.TryRemove<HtmlBlockParser>();
         builder.BlockParsers.TryRemove<FencedCodeBlockParser>();
         builder.BlockParsers.TryRemove<IndentedCodeBlockParser>();
@@ -116,6 +182,12 @@ public static partial class CardMarkdown
 
     [GeneratedRegex(@"\{([^{}\n]+)\}", RegexOptions.CultureInvariant)]
     private static partial Regex SymbolName();
+
+    /// <summary>Reads only a dash as a bullet.</summary>
+    private sealed class DashListItemParser : UnorderedListItemParser
+    {
+        public DashListItemParser() => OpeningCharacters = ['-'];
+    }
 
     /// <summary>Gathers runs, joining a run to the one before when their emphasis is the same.</summary>
 
@@ -150,6 +222,12 @@ public static partial class CardMarkdown
             _words.Append(words);
         }
 
+        public void Mark(ParagraphMark mark)
+        {
+            Flush();
+            _runs.Add(TextRun.Paragraph(mark));
+        }
+
         public void AddAll(ContainerInline container, Emphasis emphasis)
         {
             foreach (var inline in container)
@@ -168,8 +246,11 @@ public static partial class CardMarkdown
                 case EmphasisInline e:
                     AddAll(e, emphasis | Kind(e));
                     break;
+                case LineBreakInline { IsHard: true }:
+                    Add("\n", emphasis); // a line break typed as Markdown writes one: a backslash, or two spaces
+                    break;
                 case LineBreakInline:
-                    Add("\n", emphasis);
+                    Mark(ParagraphMark.Paragraph); // a return: a new paragraph
                     break;
                 case CodeInline code when code.Content.Length > 0:
                     // Its own run, so keywords are never looked for in it.

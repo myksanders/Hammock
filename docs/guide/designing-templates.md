@@ -195,7 +195,8 @@ you type, so you see at once whether the words fit.
 
 ![Typing the rules text on the card](images/edit-on-card.png)
 
-- **Enter** starts a new line in a multi-line field. In a one-line field, such as a name, it finishes.
+- **Enter** starts a new paragraph in a multi-line field, and **Shift+Enter** a new line inside the paragraph. In a
+  one-line field, such as a name, Enter finishes.
 - **Ctrl+Enter**, or clicking anywhere else, finishes. The change is one step for **Undo**.
 - **Esc** cancels and leaves the card as it was.
 - When a frame shows several fields, the box opens on the field of the line you double-clicked. The list at
@@ -214,6 +215,11 @@ hold them all as **paragraphs**, stacked down the frame:
 - The list at the top of the Text panel shows the frame's paragraphs. Choose one to change its words and look;
   **+** adds a paragraph after it in the same look, **−** removes it, and the arrows move it up or down.
 - **Space before** and **Space after** set the gap between paragraphs. Where both meet, the larger one is used.
+- **Space between** sets the gap between the paragraphs of one field's value: each line typed in a cell is a
+  paragraph of its own (see [Paragraphs and bullets in your card data](#paragraphs-and-bullets-in-your-card-data)).
+  Space before and after go around the value as a whole.
+- **Bullet** is the mark shown before a bulleted line, and **Indent** how far in that line's words start, the
+  bullet hanging in the space. Leave the indent empty (**Auto**) to start the words just past the bullet.
 - **Line above** draws a thin rule between this paragraph and the one before, with its own **Thickness**,
   **Inset** (how far in from each side) and **Line colour**.
 - On a card where all of a paragraph's fields are empty, the paragraph disappears, with its space and its line:
@@ -268,10 +274,32 @@ Good to know:
   (`snake_case`) stay as typed.
 - Bold words in a bold frame are set in the family's black face when it has one; italic words in an italic frame
   stand upright, as typesetters do.
-- A line break typed in a cell stays a line break; a blank line between paragraphs stays an empty line.
-- Lines starting with `1.`, `-`, `#` or `>` are card text, not lists or headings: they show as typed.
+- Lines starting with `1.`, `+`, `*`, `#` or `>` are card text, not lists or headings: they show as typed. A line
+  starting `- ` is a bullet: see below.
 - Only text fields are read this way. The frame's own words in the Text panel, and numbers, choices and yes/no
   values, always show exactly as typed.
+
+### Paragraphs and bullets in your card data
+
+Each line of a card's text is a **paragraph**, as a return makes one in InDesign. So a card with three abilities,
+one per line, can have them spaced apart: set **Space between** in the Text panel (or in its paragraph style).
+
+- To break a line **inside** a paragraph, without starting a new one, press **Shift+Enter** in Hammock's text
+  boxes. In your spreadsheet, end the line with a backslash `\`, as Markdown writes it: that's what Shift+Enter
+  types.
+- A line that starts with a dash and a space, `- Draw a card`, is a **bullet**: the frame's bullet mark hangs
+  before it and its wrapped lines start in under the words, not under the bullet. To start a line with a plain dash,
+  type `\-`.
+- A blank line between two lines is an empty paragraph, as two returns are.
+
+| You type | The card shows |
+|---|---|
+| `Choose one:` ⏎ `- Draw a card` ⏎ `- Gain 2 gold` | "Choose one:", then two bullets |
+| `Flying` ⏎ `When this enters play, draw a card.` | two paragraphs, **Space between** apart |
+| `Fast\` ⏎ `and quiet` | one paragraph on two lines |
+
+Projects made before 0.10 look the same until you set a space between, except lines that start with `- `, which now
+show as bullets.
 
 ### Symbols: small pictures in the text
 

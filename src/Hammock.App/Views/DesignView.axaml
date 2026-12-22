@@ -450,7 +450,7 @@
             </DockPanel>
             <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Text_StyledNote}" IsVisible="{Binding IsStyled}" />
 
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto">
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_Font}" />
               <ComboBox x:Name="FamilyBox" Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Families}" SelectedItem="{Binding Family}" HorizontalAlignment="Stretch" MaxDropDownHeight="360">
                 <ComboBox.ItemTemplate>
@@ -485,6 +485,8 @@
               <c:NumberBox x:Name="SpaceBeforeBox" Step="1" Minimum="0" Grid.Row="10" Grid.Column="1" Text="{Binding SpaceBefore}" />
               <TextBlock Grid.Row="12" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_SpaceAfter}" />
               <c:NumberBox x:Name="SpaceAfterBox" Step="1" Minimum="0" Grid.Row="12" Grid.Column="1" Text="{Binding SpaceAfter}" />
+              <TextBlock Grid.Row="14" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Text_SpaceBetween}" />
+              <c:NumberBox x:Name="SpaceBetweenBox" Step="1" Minimum="0" Grid.Row="14" Grid.Column="1" Text="{Binding SpaceBetween}" ToolTip.Tip="{x:Static res:Strings.Text_SpaceBetweenHint}" />
             </Grid>
 
             <StackPanel Orientation="Horizontal" Spacing="2">
@@ -499,6 +501,12 @@
             </StackPanel>
 
             <CheckBox x:Name="RulesTextBox" IsChecked="{Binding RulesText}" Content="{x:Static res:Strings.Text_RulesText}" ToolTip.Tip="{x:Static res:Strings.Text_RulesTextHint}" />
+            <Grid ColumnDefinitions="Auto,Auto,10,Auto,*" ToolTip.Tip="{x:Static res:Strings.Text_BulletHint}">
+              <TextBlock Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_Bullet}" />
+              <TextBox x:Name="BulletBox" Grid.Column="1" Width="44" HorizontalContentAlignment="Center" Text="{Binding Bullet}" />
+              <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" Text="{x:Static res:Strings.Text_BulletIndent}" />
+              <c:NumberBox x:Name="BulletIndentBox" Grid.Column="4" Step="1" Minimum="0" Text="{Binding BulletIndent}" PlaceholderText="{x:Static res:Strings.Text_BulletIndentAuto}" />
+            </Grid>
             <CheckBox x:Name="DividerBox" IsChecked="{Binding Divider}" Content="{x:Static res:Strings.Text_Divider}" />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,4,Auto,4,Auto" IsVisible="{Binding Divider}">
               <TextBlock Grid.Row="0" Classes="label" VerticalAlignment="Center" Width="96" Text="{x:Static res:Strings.Text_DividerThickness}" />

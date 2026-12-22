@@ -28,10 +28,10 @@ Small, daily-use changes, shipped together as 0.10.
 4. ✅ **One current card** (decision R).
 5. ✅ **Transforms the Illustrator way:** a 9-point reference square beside X, Y, W and H, centre by default, so
    rotation and scaling typed in the panel turn about the chosen point instead of the top-left corner.
-6. **Paragraphs and bullets in card text** (decision S): a return starts a paragraph; a line break inside one is
+6. ✅ **Paragraphs and bullets in card text** (decision S): a return starts a paragraph; a line break inside one is
    Shift+Enter in Hammock's editors (a backslash at the end of the line in a sheet, as Markdown writes it); `- `
    lists show as bulleted paragraphs with a hanging indent. A paragraph style gains space between paragraphs and
-   the bullet's look. A project format change, with a migration; projects look the same until a space is set.
+   the bullet's look. A project format change, with a migration; projects look the same until a space is set. Only `- ` makes a bullet (`+ 2` and `* x` stay card text); format 11, ADR 0035.
 
 ## Next: the canvas batch
 After 0.10 and before Phase 4 (Print): the lead's choice, 2026-12-22.

@@ -1,10 +1,15 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia.Threading;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
 using Hammock.Evaluation;
 using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
@@ -85,6 +90,76 @@ public sealed class CardTextEditingTests : IDisposable
         editor.Text = "Draw a card.\nThen another.";
         editor.Finish();
         Assert.Equal("Draw a card.\nThen another.", Text(project.Document.Current.Cards[card], rules));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Enter_starts_a_paragraph_and_Shift_Enter_breaks_the_line_inside_one()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        var project = vm.Project!;
+        var design = project.Design;
+        var card = design.PreviewCard!.Id;
+        var rules = Field(project, "Rules");
+
+        Assert.True(design.EditTextAt(InFrame));
+        design.TextEditor!.Field = design.TextEditor.Fields.Single(f => f.Id == rules);
+        design.TextEditor.Text = string.Empty;
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        var words = window.GetVisualDescendants().OfType<CardTextBox>().Single(b => b.IsEffectivelyVisible).WordsBox;
+        words.Focus();
+        window.KeyTextInput("Draw a card.");
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.Shift);
+        window.KeyTextInput("Then another.");
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.KeyTextInput("- Or discard.");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Draw a card.\\\nThen another.\n- Or discard.", design.TextEditor!.Text);
+        var drawn = design.Drawing!.Ops.OfType<TextOp>().Single().Paragraphs;
+        Assert.Equal(2, drawn.Count);
+        Assert.EndsWith("Draw a card.\nThen another.", drawn[0].Content.Plain, StringComparison.Ordinal);
+        Assert.Equal(("Or discard.", true, true), (drawn[1].Content.Plain, drawn[1].Continues, drawn[1].Bulleted));
+
+        design.TextEditor.Finish();
+        Assert.Equal("Draw a card.\\\nThen another.\n- Or discard.", Text(project.Document.Current.Cards[card], rules));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_Text_panel_sets_the_space_between_paragraphs_and_the_bullets_look_each_undoable()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        var design = vm.Project!.Design;
+        var text = design.Text;
+        TextStyle Style() => ((TextLayer)design.Session!.Template.Layers.OfType<TextLayer>().Single()).Paragraphs[0].Style;
+        Assert.Equal(("0 pt", "•", ""), (text.SpaceBetween, text.Bullet, text.BulletIndent));
+
+        text.SpaceBetween = "3";
+        text.CommitSpaceBetween();
+        text.Bullet = " ▸ ";
+        text.CommitBullet();
+        text.BulletIndent = "12";
+        text.CommitBulletIndent();
+        Assert.Equal((3.0, "▸", 12.0), (Style().SpaceBetween.Points, Style().Bullet, Style().BulletIndent!.Value.Points));
+        Assert.Equal("12 pt", text.BulletIndent);
+
+        // Left empty, the indent is automatic again and the round bullet comes back; a negative indent isn't taken.
+        text.BulletIndent = "-4";
+        text.CommitBulletIndent();
+        Assert.Equal("12 pt", text.BulletIndent);
+        text.BulletIndent = "";
+        text.CommitBulletIndent();
+        text.Bullet = "  ";
+        text.CommitBullet();
+        Assert.Equal((TextStyle.DefaultBullet, (Length?)null), (Style().Bullet, Style().BulletIndent));
+
+        vm.Project.Document.Undo();
+        vm.Project.Document.Undo();
+        Assert.Equal(("▸", 12.0), (Style().Bullet, Style().BulletIndent!.Value.Points));
         await CloseAsync(window);
     }
 
