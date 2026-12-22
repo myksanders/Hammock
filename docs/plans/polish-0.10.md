@@ -26,7 +26,7 @@ Small, daily-use changes, shipped together as 0.10.
    the pointer just outside a selection's corner shows a rotate arrow; the card grid's toolbar wraps in a narrow
    panel instead of the search box covering its buttons.
 4. ✅ **One current card** (decision R).
-5. **Transforms the Illustrator way:** a 9-point reference square beside X, Y, W and H, centre by default, so
+5. ✅ **Transforms the Illustrator way:** a 9-point reference square beside X, Y, W and H, centre by default, so
    rotation and scaling typed in the panel turn about the chosen point instead of the top-left corner.
 6. **Paragraphs and bullets in card text** (decision S): a return starts a paragraph; a line break inside one is
    Shift+Enter in Hammock's editors (a backslash at the end of the line in a sheet, as Markdown writes it); `- `

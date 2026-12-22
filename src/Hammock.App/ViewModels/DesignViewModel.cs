@@ -713,11 +713,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         var box = LayerGeometry.LocalBounds(layer);
-        var corner = Corner(layer);
+        var point = ReferencePointOf(layer);
         _shown = new Shown(
             layer.Name,
-            Mm(corner.X),
-            Mm(corner.Y),
+            Mm(point.X),
+            Mm(point.Y),
             Mm(box.Width * Math.Abs(layer.Transform.ScaleX)),
             Mm(box.Height * Math.Abs(layer.Transform.ScaleY)),
             layer.Transform.Rotation.ToString("0.##", Wording.Culture),
@@ -1130,9 +1130,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         var oldH = box.Height * Math.Abs(transform.ScaleY);
 
         // A box whose text is unchanged keeps the exact value; a changed one must read as a number.
-        var corner = Corner(layer);
-        var ok = Read(X, shown?.X, corner.X, TryMm, out var x)
-            & Read(Y, shown?.Y, corner.Y, TryMm, out var y)
+        var point = ReferencePointOf(layer);
+        var ok = Read(X, shown?.X, point.X, TryMm, out var x)
+            & Read(Y, shown?.Y, point.Y, TryMm, out var y)
             & Read(Width, shown?.Width, oldW, TryMm, out var w)
             & Read(Height, shown?.Height, oldH, TryMm, out var h)
             & Read(Rotation, shown?.Rotation, transform.Rotation, TryNumber, out var rotation)
@@ -1151,18 +1151,17 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
                 t = TemplateEdits.Resize(t, id, new RectD(box.X, box.Y, box.Width * w / oldW, box.Height * h / oldH));
             }
 
+            // Sized and turned about the reference point, which then sits at X and Y (as in Illustrator).
             return t.UpdateLayer(id, l =>
             {
-                var at = Corner(l);
-                return l with
+                var turned = l with { Name = name, Opacity = Math.Clamp(opacity / 100, 0, 1), Transform = l.Transform with { Rotation = rotation } };
+                var at = ReferencePointOf(turned);
+                return turned with
                 {
-                    Name = name,
-                    Opacity = Math.Clamp(opacity / 100, 0, 1),
-                    Transform = l.Transform with
+                    Transform = turned.Transform with
                     {
-                        X = x == corner.X ? l.Transform.X : Length.From(l.Transform.X.Points + x - at.X, LengthUnit.Point),
-                        Y = y == corner.Y ? l.Transform.Y : Length.From(l.Transform.Y.Points + y - at.Y, LengthUnit.Point),
-                        Rotation = rotation,
+                        X = Length.From(turned.Transform.X.Points + x - at.X, LengthUnit.Point),
+                        Y = Length.From(turned.Transform.Y.Points + y - at.Y, LengthUnit.Point),
                     },
                 };
             });
@@ -1171,14 +1170,26 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Where X and Y put a layer: the top-left of its own box as its parent sees it. A shape's box starts at its
-    /// origin; a group's starts where its contents do, which is what the eye goes by.
+    /// Where X and Y put a layer: the chosen reference point of its own box (a corner, the middle of a side, or the
+    /// centre), as its parent sees it, so it turns with the layer. A shape's box starts at its origin; a group's
+    /// starts where its contents do, which is what the eye goes by.
     /// </summary>
-    private static PointD Corner(Layer layer)
+    private PointD ReferencePointOf(Layer layer)
     {
         var box = LayerGeometry.LocalBounds(layer);
-        return Affine.Of(layer.Transform).Apply(new PointD(box.X, box.Y));
+        var (across, down) = (ReferenceIndex % 3 / 2.0, ReferenceIndex / 3 / 2.0);
+        return Affine.Of(layer.Transform).Apply(new PointD(box.X + (across * box.Width), box.Y + (down * box.Height)));
     }
+
+    /// <summary>
+    /// The reference point: which of the nine points of a layer's box X and Y give, and that sizes and turns typed in
+    /// the panel keep still. 0 is the top left, 4 the centre (the default, as in Illustrator), 8 the bottom right.
+    /// It belongs to the panel, not the project.
+    /// </summary>
+    [ObservableProperty]
+    private int _referenceIndex = 4;
+
+    partial void OnReferenceIndexChanged(int value) => RefreshProperties();
 
     private delegate bool Parser(string text, out double value);
 

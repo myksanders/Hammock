@@ -312,25 +312,29 @@
               </MultiBinding>
             </TextBlock.IsVisible>
           </TextBlock>
-          <Grid x:Name="Properties" ColumnDefinitions="Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
-            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
-            <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
+          <Grid x:Name="Properties" ColumnDefinitions="Auto,Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
+            <TextBlock Grid.Row="0" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
+            <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_X}" />
-            <c:NumberBox x:Name="XBox" Step="1" Grid.Row="2" Grid.Column="1" Text="{Binding X}" />
-            <TextBlock Grid.Row="2" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Y}" />
-            <c:NumberBox x:Name="YBox" Step="1" Grid.Row="2" Grid.Column="4" Text="{Binding Y}" />
+            <!-- The reference point, beside X, Y, W and H as in Illustrator's Transform panel. -->
+            <c:ReferencePoint x:Name="ReferencePicker" Grid.Row="2" Grid.RowSpan="3" Grid.Column="0" Width="40" Height="40" Margin="0,0,10,0"
+                              VerticalAlignment="Center" Index="{Binding ReferenceIndex}" Line="{StaticResource Hammock.TextDim}"
+                              Chosen="{StaticResource Hammock.Accent}" ToolTip.Tip="{x:Static res:Strings.Prop_ReferencePoint}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_X}" />
+            <c:NumberBox x:Name="XBox" Step="1" Grid.Row="2" Grid.Column="2" Text="{Binding X}" />
+            <TextBlock Grid.Row="2" Grid.Column="4" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Y}" />
+            <c:NumberBox x:Name="YBox" Step="1" Grid.Row="2" Grid.Column="5" Text="{Binding Y}" />
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Width}" />
-            <c:NumberBox x:Name="WidthBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="1" Text="{Binding Width}" />
-            <TextBlock Grid.Row="4" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Height}" />
-            <c:NumberBox x:Name="HeightBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="4" Text="{Binding Height}" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Width}" />
+            <c:NumberBox x:Name="WidthBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="2" Text="{Binding Width}" />
+            <TextBlock Grid.Row="4" Grid.Column="4" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Height}" />
+            <c:NumberBox x:Name="HeightBox" Step="1" Minimum="0.1" Grid.Row="4" Grid.Column="5" Text="{Binding Height}" />
 
-            <TextBlock Grid.Row="6" Grid.Column="0" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Rotation}" />
-            <c:NumberBox x:Name="RotationBox" Step="1" Grid.Row="6" Grid.Column="1" Text="{Binding Rotation}" />
-            <TextBlock Grid.Row="6" Grid.Column="3" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
-            <c:NumberBox x:Name="OpacityBox" Step="1" Minimum="0" Maximum="100" Grid.Row="6" Grid.Column="4" Text="{Binding Opacity}" />
-            <ContentControl Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,6,0,0" Content="{Binding Bindings.Opacity}" />
+            <TextBlock Grid.Row="6" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Rotation}" />
+            <c:NumberBox x:Name="RotationBox" Step="1" Grid.Row="6" Grid.Column="2" Text="{Binding Rotation}" />
+            <TextBlock Grid.Row="6" Grid.Column="4" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
+            <c:NumberBox x:Name="OpacityBox" Step="1" Minimum="0" Maximum="100" Grid.Row="6" Grid.Column="5" Text="{Binding Opacity}" />
+            <ContentControl Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="5" Margin="0,6,0,0" Content="{Binding Bindings.Opacity}" />
           </Grid>
         </Panel>
       </c:HammockPanel>

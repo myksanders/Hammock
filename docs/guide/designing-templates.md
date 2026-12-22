@@ -109,6 +109,11 @@ it adds an empty one; drag layers into it). The arrow beside a folder opens and 
 Name, position (X, Y), size (W, H), angle and opacity of the selected layer, in millimetres. You can type
 other units, such as `0.25in` or `12pt`, and Hammock converts them.
 
+The small square of nine points beside X, Y, W and H is the **reference point**, as in Illustrator's Transform
+panel. Click a point (or use the arrow keys on it): X and Y then give that point of the layer, a corner, the middle
+of a side or the centre, and a size or angle you type keeps it still. It starts at the centre, so typing an angle
+turns the layer in place.
+
 #### Number boxes
 
 Every number box in Hammock works the same way:

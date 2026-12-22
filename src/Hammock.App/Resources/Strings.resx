@@ -3176,4 +3176,8 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Add fields…</value>
     <comment>Button in the empty card grid of a project with no fields: opens Project → Fields.</comment>
   </data>
+  <data name="Prop_ReferencePoint" xml:space="preserve">
+    <value>Reference point: the point of the layer that X and Y give, and that sizes and turns typed here keep still</value>
+    <comment>Tooltip of the nine-point square beside X, Y, W and H in Properties (as in Illustrator).</comment>
+  </data>
 </root>
