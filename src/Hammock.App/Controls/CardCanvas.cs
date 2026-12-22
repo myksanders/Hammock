@@ -60,6 +60,12 @@ public sealed class CardCanvas : Control
     public static readonly StyledProperty<IBrush?> ArtboardBrushProperty =
         AvaloniaProperty.Register<CardCanvas, IBrush?>(nameof(ArtboardBrush));
 
+    public static readonly StyledProperty<bool> ShowsPasteboardProperty =
+        AvaloniaProperty.Register<CardCanvas, bool>(nameof(ShowsPasteboard));
+
+    /// <summary>How strongly what lies outside the card shows on the pasteboard: enough to find and grab, plainly not printed.</summary>
+    public const double PasteboardOpacity = 0.35;
+
     private const double GripSize = 7;
     private const double FitMargin = 48;
 
@@ -71,7 +77,7 @@ public sealed class CardCanvas : Control
 
     static CardCanvas()
     {
-        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty);
+        AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty);
         FocusableProperty.OverrideDefaultValue<CardCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardCanvas>(true);
     }
@@ -136,6 +142,13 @@ public sealed class CardCanvas : Control
     }
 
     /// <summary>Whether the artboard (the card's sheet, out to the bleed) is filled; otherwise only outlined.</summary>
+    /// <summary>Whether what lies outside the card shows faded around it (the Design canvas), or is cut off at the bleed.</summary>
+    public bool ShowsPasteboard
+    {
+        get => GetValue(ShowsPasteboardProperty);
+        set => SetValue(ShowsPasteboardProperty, value);
+    }
+
     public bool ArtboardFilled
     {
         get => GetValue(ArtboardFilledProperty);
@@ -254,7 +267,7 @@ public sealed class CardCanvas : Control
         SKColor? paper = ArtboardFilled && Artboard is ISolidColorBrush solid
             ? new SKColor(solid.Color.R, solid.Color.G, solid.Color.B, solid.Color.A)
             : null;
-        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper));
+        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing)));
         DrawGuides(context, drawing);
         DrawMarkers(context);
         if (Label is { } label)
@@ -731,8 +744,32 @@ public sealed class CardCanvas : Control
         }
     }
 
-    /// <summary>Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one.</summary>
-    private sealed class DrawCard(Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper) : ICustomDrawOperation
+    // Whether a layer reaches out past the bleed (or nearly, so an outline on the edge counts), so there is something to
+    // show on the pasteboard. Most templates have nothing there, and are then drawn once, not twice.
+    private bool ReachesPastCard(DisplayList drawing)
+    {
+        if (Session is not { } session)
+        {
+            return false;
+        }
+
+        const double Near = 3;
+        var bleed = drawing.Bleed.Points;
+        var (right, bottom) = (drawing.Size.Width.Points + bleed, drawing.Size.Height.Points + bleed);
+        var template = session.Template;
+        return template.Layers.Any(layer =>
+        {
+            var box = LayerGeometry.CardBounds(template, layer.Id);
+            return box.X < -bleed + Near || box.Y < -bleed + Near || box.X + box.Width > right - Near || box.Y + box.Height > bottom - Near;
+        });
+    }
+
+    /// <summary>
+    /// Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one. With
+    /// <paramref name="pasteboard"/>, what lies outside the card shows faded around it, as on Illustrator's pasteboard:
+    /// still there to select and drag back, plainly not on the card (export and print stop at the bleed).
+    /// </summary>
+    private sealed class DrawCard(Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper, bool pasteboard) : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
 
@@ -757,16 +794,39 @@ public sealed class CardCanvas : Control
             var saved = canvas.Save();
             canvas.Translate((float)pan.X, (float)pan.Y);
             canvas.Scale((float)zoom);
-            var bleed = (float)drawing.Bleed.Points;
-            var card = SKRect.Create(-bleed, -bleed, (float)drawing.Size.Width.Points + (2 * bleed), (float)drawing.Size.Height.Points + (2 * bleed));
-            canvas.ClipRect(card);
-            if (paper is { } colour)
-            {
-                canvas.Clear(colour);
-            }
-
-            SkiaRenderer.Draw(canvas, drawing, sources);
+            Paint(canvas, drawing, sources, paper, pasteboard);
             canvas.RestoreToCount(saved);
         }
+    }
+
+    /// <summary>
+    /// Paints the card in card points, as the canvas shows it: on <paramref name="paper"/> if there is one, cut at the
+    /// bleed, and with <paramref name="pasteboard"/> what lies outside faded around it.
+    /// </summary>
+    public static void Paint(SKCanvas canvas, DisplayList drawing, IRenderSources sources, SKColor? paper, bool pasteboard)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(drawing);
+        var saved = canvas.Save();
+        var bleed = (float)drawing.Bleed.Points;
+        var card = SKRect.Create(-bleed, -bleed, (float)drawing.Size.Width.Points + (2 * bleed), (float)drawing.Size.Height.Points + (2 * bleed));
+        if (pasteboard)
+        {
+            canvas.ClipRect(card, SKClipOperation.Difference);
+            using var fade = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(255 * PasteboardOpacity)) };
+            canvas.SaveLayer(fade);
+            SkiaRenderer.Draw(canvas, drawing, sources);
+            canvas.RestoreToCount(saved);
+            saved = canvas.Save();
+        }
+
+        canvas.ClipRect(card);
+        if (paper is { } colour)
+        {
+            canvas.Clear(colour);
+        }
+
+        SkiaRenderer.Draw(canvas, drawing, sources);
+        canvas.RestoreToCount(saved);
     }
 }

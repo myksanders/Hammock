@@ -34,14 +34,4 @@ Small, daily-use changes, shipped together as 0.10.
    the bullet's look. A project format change, with a migration; projects look the same until a space is set. Only `- ` makes a bullet (`+ 2` and `* x` stay card text); format 11, ADR 0035.
 
 ## Next: the canvas batch
-After 0.10 and before Phase 4 (Print): the lead's choice, 2026-12-22.
-- The pasteboard: objects outside the card stay visible (faded) and selectable; export and print still stop at
-  the bleed.
-- Double-click a group to work inside it (isolation mode), with a path across the top.
-- Guides dragged from rulers; smart snapping with distances and equal spacing; smart selection (decision T).
-- Gradients edited on the canvas: start and end, midpoints between stops, radial centre and radius.
-- Direct Selection on a rectangle or ellipse offers to turn it into a path; live shapes stay live otherwise,
-  since their corner radius and sizes can follow card data.
-- Editing symbols in place (decision Q).
-- **Type → Create Outlines:** text becomes paths (for fixed lettering such as a logo, which can then be a symbol).
-  Phase 4's PDF needs the same glyph outlines.
+After 0.10 and before Phase 4 (Print): the lead's choice, 2026-12-22. Planned in `docs/plans/canvas-batch.md`.

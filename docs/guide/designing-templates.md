@@ -25,6 +25,9 @@ The canvas shows three edges: the **bleed** (the artboard's outer edge, which is
 (the card's real edge) and the dashed **safe area** (keep text inside it). Edit → Preferences sets whether
 the artboard is drawn as an outline or filled, and in which colour.
 
+Around the card is the **pasteboard**, as in Illustrator. Anything dragged off the card stays there, faded, so you
+can still find it, select it and drag it back. Only what lies inside the bleed is exported and printed.
+
 ## Moving around
 
 - Scroll to move up and down; Shift+scroll moves sideways.
