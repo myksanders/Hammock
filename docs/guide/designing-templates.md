@@ -82,7 +82,9 @@ across the top of the canvas shows where you are, such as *Unit frame › Border
 
 ### The pen and direct selection
 
-The pen works as Illustrator's:
+The pen works as Illustrator's. Its pointer shows what a click will do: **\*** starts a new path, **o** closes
+the one you're drawing, **+** and **−** add or delete a point, **/** carries an open path on, a small link joins
+two, and **^** converts a point.
 
 - Click to add corner points; press and drag to add a smooth point with handles. Click the first point to close
   the shape. **Enter** or **Esc** finishes an open path, and so does **Ctrl-click** away from it.
@@ -94,9 +96,12 @@ The pen works as Illustrator's:
   join the two into one.
 - With a path selected, the pen clicks on a line to add a point, or on a point to delete it. **Alt-click** a point
   to make it a sharp corner; **Alt-drag** one to pull out smooth handles.
+- Hold **Ctrl** with the pen to use direct selection for a moment: drag a point, then carry on drawing.
 - **Join** (**Ctrl+J**) closes the selected open path, or joins two selected open paths at their nearest ends.
-- **Direct selection** drags single anchors and handles. Dragging one handle of a smooth point moves its
-  partner too; hold **Alt** to move it on its own.
+- **Direct selection** (A) drags points and handles. **Shift-click** points to pick several, or drag a box around
+  them (it reaches into any path, selected or not); dragging one picked point moves them all, the arrow keys nudge
+  them and **Delete** deletes them. **Shift** while dragging keeps the move to 45°.
+- Dragging one handle of a smooth point moves its partner too; hold **Alt** to move it on its own.
 
 ## The panels
 

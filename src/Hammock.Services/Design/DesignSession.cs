@@ -33,6 +33,43 @@ public enum DesignTool
 }
 
 /// <summary>Keys held during a drag. Shift constrains (straight lines, squares, 15° turns); Alt works from the centre.</summary>
+/// <summary>What a click of the pen would do where the pointer is: the pointer shows it, as Illustrator's.</summary>
+public enum PenAction
+{
+    /// <summary>Start a new path.</summary>
+    Start,
+
+    /// <summary>Add a point to the path being drawn.</summary>
+    AddPoint,
+
+    /// <summary>Close the path being drawn on its first point.</summary>
+    Close,
+
+    /// <summary>The last point again: drop its handle ahead.</summary>
+    DropHandle,
+
+    /// <summary>Join the path being drawn to another open path's end.</summary>
+    Join,
+
+    /// <summary>Carry an open path on from its end.</summary>
+    Continue,
+
+    /// <summary>Ctrl+click away: end the path being drawn, open.</summary>
+    End,
+
+    /// <summary>Ctrl held with no path being drawn: direct selection, for this press.</summary>
+    DirectSelect,
+
+    /// <summary>Alt on a point of the selected path: make it a corner, or pull out handles.</summary>
+    Convert,
+
+    /// <summary>A point of the selected path: delete it.</summary>
+    DeleteAnchor,
+
+    /// <summary>A line of the selected path: add a point on it.</summary>
+    AddAnchor,
+}
+
 [Flags]
 public enum DragKeys
 {
@@ -118,6 +155,10 @@ public sealed class DesignSession
     // (after Alt, or when dragging again from the last point), as Illustrator's pen.
     private PointD _penLast;
     private bool _penOutOnly;
+    private IReadOnlyList<AnchorRef> _anchors = [];
+
+    // The tool a Ctrl-press put aside for direct selection, until the pointer is let go.
+    private DesignTool? _momentaryFrom;
 
     // The open path the pen is carrying on, when it started from one of its ends: the pen's anchors began as that
     // figure's, turned so the end clicked comes last.
@@ -189,7 +230,25 @@ public sealed class DesignSession
     public PointD? PenHover { get; private set; }
 
     /// <summary>The anchor the direct selection tool last picked, while its path stays selected.</summary>
-    public AnchorRef? SelectedAnchor { get; private set; }
+    public AnchorRef? SelectedAnchor
+    {
+        get => SelectedAnchors is [.., var last] ? last : null;
+        private set => _anchors = value is { } anchor ? [anchor] : [];
+    }
+
+    /// <summary>
+    /// The anchors the direct selection tool has picked (Shift-click, or a box around them), last picked last; arrows
+    /// nudge them, Delete deletes them and a drag moves them together. Only those of selected paths that still exist.
+    /// </summary>
+    public IReadOnlyList<AnchorRef> SelectedAnchors
+    {
+        get
+        {
+            var template = Template;
+            return [.. _anchors.Where(a => _selection.Contains(a.Layer) && template.FindLayer(a.Layer) is PathLayer path
+                && PathEdits.Anchors(path.Path) is var figures && a.Figure < figures.Count && a.Index < figures[a.Figure].Anchors.Count)];
+        }
+    }
 
     /// <summary>
     /// The group or layer being worked inside (isolation mode), as Illustrator's double-click: clicks, marquees and
@@ -380,10 +439,7 @@ public sealed class DesignSession
             _isolated = null;
         }
 
-        if (SelectedAnchor is { } a && !_selection.Contains(a.Layer))
-        {
-            SelectedAnchor = null;
-        }
+        _anchors = [.. _anchors.Where(a => _selection.Contains(a.Layer))];
 
         OnChanged();
     }
@@ -497,7 +553,30 @@ public sealed class DesignSession
         {
             case DragKind.Marquee:
                 Marquee = RectD.Around([drag.From, point]);
-                Select(drag.Before.Concat(LayerGeometry.InArea(drag.Start, Marquee.Value, Isolated)));
+                if (Tool == DesignTool.DirectSelect)
+                {
+                    // Direct selection's box picks the anchors inside it, selecting their paths, as Illustrator's.
+                    var area = Marquee.Value;
+                    var inside = ReachablePaths(drag.Start)
+                        .SelectMany(path =>
+                        {
+                            var toCard = LayerGeometry.ToCard(drag.Start, path.Id);
+                            return PathEdits.Anchors(path.Path).SelectMany((figure, f) => figure.Anchors
+                                .Select((a, i) => (Ref: new AnchorRef(path.Id, f, i), At: toCard.Apply(a.At))))
+                                .Where(a => area.Contains(a.At))
+                                .Select(a => a.Ref);
+                        })
+                        .ToList();
+                    var layers = inside.Select(a => a.Layer).Distinct().ToList();
+                    Select(drag.Before.Concat(layers).Concat(LayerGeometry.InArea(drag.Start, area, Isolated).Where(id => drag.Start.FindLayer(id) is not PathLayer)));
+                    _anchors = [.. drag.BeforeAnchors.Except(inside), .. inside];
+                    OnChanged();
+                }
+                else
+                {
+                    Select(drag.Before.Concat(LayerGeometry.InArea(drag.Start, Marquee.Value, Isolated)));
+                }
+
                 break;
             case DragKind.Move:
                 MoveTo(drag, point, keys, reach);
@@ -519,8 +598,17 @@ public sealed class DesignSession
                 drag.Change!.Show(t => PathEdits.Convert(t, drag.Anchor, handle));
                 OnChanged();
                 break;
+            case DragKind.Anchor when drag.Part == AnchorPart.Point:
+                // Every picked anchor moves with the one in hand; Shift keeps the move to 45° steps.
+                var to = keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point;
+                drag.Change!.Show(t => MoveAnchors(drag.Start, t, drag.BeforeAnchors, to.X - drag.From.X, to.Y - drag.From.Y));
+                OnChanged();
+                break;
             case DragKind.Anchor:
-                var local = (LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity).Apply(point);
+                var anchorAt = PathEdits.Anchors(((PathLayer)drag.Start.FindLayer(drag.Anchor.Layer)!).Path)[drag.Anchor.Figure].Anchors[drag.Anchor.Index].At;
+                var toLayer = LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer);
+                var target = keys.HasFlag(DragKeys.Shift) ? Constrain45(toLayer.Apply(anchorAt), point) : point;
+                var local = (toLayer.Invert() ?? Affine.Identity).Apply(target);
                 drag.Change!.Show(t => PathEdits.MoveAnchor(t, drag.Anchor, drag.Part, local, independent: keys.HasFlag(DragKeys.Alt)));
                 OnChanged();
                 break;
@@ -570,116 +658,157 @@ public sealed class DesignSession
         OnChanged();
     }
 
-    private void PressPen(PointD point, DragKeys keys, double reach)
+    /// <summary>What a click of the pen at <paramref name="point"/> would do, for the pointer to show, as Illustrator's.</summary>
+    public PenAction PenActionAt(PointD point, DragKeys keys, double reach) => PenAt(point, keys, reach).Action;
+
+    // What a pen click does at a point, and on what: decided in one place for the press and the pointer.
+    private PenTarget PenAt(PointD point, DragKeys keys, double reach)
     {
-        _penLast = point;
-        _penOutOnly = false;
         if (_pen is { } pen)
         {
             if (pen.Count >= 2 && Distance(pen[0].At, point) <= reach)
             {
-                _penClosing = true;
-                _penDragging = 0;
-            }
-            else if (Distance(pen[^1].At, point) <= reach)
-            {
-                // The last point again: its outgoing handle goes, so the next segment starts straight; a drag pulls
-                // out a new one on its own.
-                pen[^1] = pen[^1] with { Out = pen[^1].At };
-                _penDragging = pen.Count - 1;
-                _penOutOnly = true;
-            }
-            else if (OpenEndAt(point, reach) is { } other && other.Layer != _penContinues?.Layer | other.Figure != _penContinues?.Figure)
-            {
-                // The end of another open path: the two become one.
-                JoinPen(other);
-                return;
-            }
-            else if (keys.HasFlag(DragKeys.Ctrl))
-            {
-                // Ctrl+click away from the path ends it, open.
-                FinishPen();
-                return;
-            }
-            else
-            {
-                pen.Add(Anchor.Corner(keys.HasFlag(DragKeys.Shift) ? Constrain45(pen[^1].At, point) : point));
-                _penDragging = pen.Count - 1;
+                return new(PenAction.Close);
             }
 
-            OnChanged();
-            return;
+            if (Distance(pen[^1].At, point) <= reach)
+            {
+                return new(PenAction.DropHandle);
+            }
+
+            if (OpenEndAt(point, reach) is { } other && (other.Layer != _penContinues?.Layer || other.Figure != _penContinues?.Figure))
+            {
+                return new(PenAction.Join, End: other);
+            }
+
+            return new(keys.HasFlag(DragKeys.Ctrl) ? PenAction.End : PenAction.AddPoint);
         }
 
-        // Alt on a selected path's anchor converts it: a click makes it a corner, a drag pulls out handles.
-        if (keys.HasFlag(DragKeys.Alt) && Selection is [var converting] && Template.FindLayer(converting) is PathLayer convertingPath
-            && LayerGeometry.ToCard(Template, converting).Invert() is { } toLocal
-            && PathEdits.AnchorAt(convertingPath.Path, toLocal.Apply(point), reach * Math.Sqrt(Math.Abs(toLocal.Determinant))) is { } converted)
+        if (keys.HasFlag(DragKeys.Ctrl))
         {
-            var target = new AnchorRef(converting, converted.Figure, converted.Index);
-            _drag = new Drag(DragKind.Convert, point, Template, Begin(EditLabels.EditPath), Grip.None) { Anchor = target };
-            _drag.Change!.Show(t => PathEdits.Convert(t, target, null));
-            SelectedAnchor = target;
-            OnChanged();
-            return;
+            return new(PenAction.DirectSelect);
         }
 
-        // The end of an open path: the pen carries it on from there.
-        if (OpenEndAt(point, reach) is { } end)
-        {
-            _pen = [.. PathEdits.Reverse(new AnchorFigure(end.FromEnd, false)).Anchors]; // the end clicked comes last
-            _penContinues = end;
-            _penDragging = _pen.Count - 1;
-            _penOutOnly = true;
-            _selection = [];
-            OnChanged();
-            return;
-        }
-
-        // On a selected path: an anchor is deleted, a segment gets a new anchor.
         if (Selection is [var id] && Template.FindLayer(id) is PathLayer path && LayerGeometry.ToCard(Template, id).Invert() is { } fromCard)
         {
             var local = fromCard.Apply(point);
             var localReach = reach * Math.Sqrt(Math.Abs(fromCard.Determinant));
             if (PathEdits.AnchorAt(path.Path, local, localReach) is { } anchor)
             {
-                _commands.Apply(EditLabels.DeleteAnchor, TemplateId, t => PathEdits.DeleteAnchor(t, new AnchorRef(id, anchor.Figure, anchor.Index)));
-                OnChanged();
-                return;
-            }
+                var target = new AnchorRef(id, anchor.Figure, anchor.Index);
+                if (keys.HasFlag(DragKeys.Alt))
+                {
+                    return new(PenAction.Convert, Anchor: target);
+                }
 
-            if (PathEdits.SegmentAt(path.Path, local, localReach) is { } segment)
+                if (OpenEndAt(point, reach) is not { } selectedEnd || selectedEnd.Layer != id)
+                {
+                    return new(PenAction.DeleteAnchor, Anchor: target);
+                }
+            }
+            else if (PathEdits.SegmentAt(path.Path, local, localReach) is { } segment)
             {
-                _commands.Apply(EditLabels.AddAnchor, TemplateId, t => PathEdits.AddAnchor(t, id, segment.Figure, segment.Segment, segment.T));
-                OnChanged();
-                return;
+                return new(PenAction.AddAnchor, Anchor: new AnchorRef(id, segment.Figure, segment.Segment), T: segment.T);
             }
         }
 
-        _pen = [Anchor.Corner(point)];
-        _penDragging = 0;
-        _selection = [];
+        return OpenEndAt(point, reach) is { } end ? new(PenAction.Continue, End: end) : new(PenAction.Start);
+    }
+
+    private void PressPen(PointD point, DragKeys keys, double reach)
+    {
+        _penLast = point;
+        _penOutOnly = false;
+        var target = PenAt(point, keys, reach);
+        switch (target.Action)
+        {
+            case PenAction.Close:
+                _penClosing = true;
+                _penDragging = 0;
+                break;
+            case PenAction.DropHandle:
+                // The last point again: its outgoing handle goes, so the next segment starts straight; a drag pulls
+                // out a new one on its own.
+                var pen = _pen!;
+                pen[^1] = pen[^1] with { Out = pen[^1].At };
+                _penDragging = pen.Count - 1;
+                _penOutOnly = true;
+                break;
+            case PenAction.Join:
+                // The end of another open path: the two become one.
+                JoinPen(target.End!);
+                return;
+            case PenAction.End:
+                // Ctrl+click away from the path ends it, open.
+                FinishPen();
+                return;
+            case PenAction.AddPoint:
+                var drawing = _pen!;
+                drawing.Add(Anchor.Corner(keys.HasFlag(DragKeys.Shift) ? Constrain45(drawing[^1].At, point) : point));
+                _penDragging = drawing.Count - 1;
+                break;
+            case PenAction.DirectSelect:
+                // Ctrl holds direct selection for this press, as in Illustrator; the pen comes back on release.
+                _momentaryFrom = _tool;
+                _tool = DesignTool.DirectSelect;
+                PressDirect(point, keys & ~DragKeys.Ctrl, reach);
+                if (_drag is null)
+                {
+                    _tool = _momentaryFrom.Value;
+                    _momentaryFrom = null;
+                }
+
+                return;
+            case PenAction.Convert:
+                // Alt on a selected path's anchor converts it: a click makes it a corner, a drag pulls out handles.
+                var converted = target.Anchor!.Value;
+                _drag = new Drag(DragKind.Convert, point, Template, Begin(EditLabels.EditPath), Grip.None) { Anchor = converted };
+                _drag.Change!.Show(t => PathEdits.Convert(t, converted, null));
+                SelectedAnchor = converted;
+                break;
+            case PenAction.DeleteAnchor:
+                var deleted = target.Anchor!.Value;
+                _commands.Apply(EditLabels.DeleteAnchor, TemplateId, t => PathEdits.DeleteAnchor(t, deleted));
+                break;
+            case PenAction.AddAnchor:
+                var on = target.Anchor!.Value;
+                _commands.Apply(EditLabels.AddAnchor, TemplateId, t => PathEdits.AddAnchor(t, on.Layer, on.Figure, on.Index, target.T));
+                break;
+            case PenAction.Continue:
+                // The end of an open path: the pen carries it on from there.
+                var end = target.End!;
+                _pen = [.. PathEdits.Reverse(new AnchorFigure(end.FromEnd, false)).Anchors]; // the end clicked comes last
+                _penContinues = end;
+                _penDragging = _pen.Count - 1;
+                _penOutOnly = true;
+                _selection = [];
+                break;
+            default:
+                _pen = [Anchor.Corner(point)];
+                _penDragging = 0;
+                _selection = [];
+                break;
+        }
+
         OnChanged();
     }
 
+    private sealed record PenTarget(PenAction Action, OpenEnd? End = null, AnchorRef? Anchor = null, double T = 0);
+
     private void PressDirect(PointD point, DragKeys keys, double reach)
     {
-        // A handle of the picked anchor, then any anchor of a selected path.
+        // A handle of a picked anchor, then any anchor of a selected path.
         var template = Template;
-        if (SelectedAnchor is { } picked && template.FindLayer(picked.Layer) is PathLayer pickedPath)
+        foreach (var picked in SelectedAnchors.Reverse())
         {
             var toCard = LayerGeometry.ToCard(template, picked.Layer);
-            var figures = PathEdits.Anchors(pickedPath.Path);
-            if (picked.Figure < figures.Count && picked.Index < figures[picked.Figure].Anchors.Count)
+            var a = PathEdits.Anchors(((PathLayer)template.FindLayer(picked.Layer)!).Path)[picked.Figure].Anchors[picked.Index];
+            foreach (var (part, at) in new[] { (AnchorPart.In, a.In), (AnchorPart.Out, a.Out) })
             {
-                var a = figures[picked.Figure].Anchors[picked.Index];
-                foreach (var (part, at) in new[] { (AnchorPart.In, a.In), (AnchorPart.Out, a.Out) })
+                if (at != a.At && Distance(toCard.Apply(at), point) <= reach)
                 {
-                    if (at != a.At && Distance(toCard.Apply(at), point) <= reach)
-                    {
-                        _drag = new Drag(DragKind.Anchor, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = picked, Part = part };
-                        return;
-                    }
+                    _drag = new Drag(DragKind.Anchor, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = picked, Part = part };
+                    return;
                 }
             }
         }
@@ -692,16 +821,17 @@ public sealed class DesignSession
                 {
                     if (Distance(figures[f].Anchors[i].At, point) <= reach)
                     {
-                        SelectedAnchor = new AnchorRef(layer, f, i);
-                        _drag = new Drag(DragKind.Anchor, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = SelectedAnchor.Value, Part = AnchorPart.Point };
-                        OnChanged();
+                        PressAnchor(new AnchorRef(layer, f, i), point, keys, template);
                         return;
                     }
                 }
             }
         }
 
-        SelectedAnchor = null;
+        if (!keys.HasFlag(DragKeys.Shift))
+        {
+            _anchors = [];
+        }
         if (LayerGeometry.HitTestDeep(template, point, Isolated) is { } hit)
         {
             if (!keys.HasFlag(DragKeys.Shift) && Art is { } art && template.FindLayer(hit) is ArtFrameLayer frame && CurrentCrop(frame) is { } crop)
@@ -737,8 +867,46 @@ public sealed class DesignSession
             Select([]);
         }
 
-        _drag = new Drag(DragKind.Marquee, point, template, null, Grip.None) { Before = Selection };
+        _drag = new Drag(DragKind.Marquee, point, template, null, Grip.None) { Before = Selection, BeforeAnchors = SelectedAnchors };
     }
+
+    // An anchor of a selected path pressed with direct selection: Shift adds it to the picked ones or takes it away;
+    // otherwise it is picked (alone, unless it already was), and a drag moves every picked anchor.
+    private void PressAnchor(AnchorRef anchor, PointD point, DragKeys keys, Template template)
+    {
+        var picked = SelectedAnchors;
+        if (keys.HasFlag(DragKeys.Shift) && picked.Contains(anchor))
+        {
+            _anchors = [.. picked.Where(a => a != anchor)];
+            OnChanged();
+            return;
+        }
+
+        _anchors = keys.HasFlag(DragKeys.Shift) || picked.Contains(anchor) ? [.. picked.Where(a => a != anchor), anchor] : [anchor];
+        _drag = new Drag(DragKind.Anchor, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = anchor, Part = AnchorPart.Point, BeforeAnchors = _anchors };
+        OnChanged();
+    }
+
+    // The picked anchors moved by (dx, dy) on the card, from how they were in `from`.
+    private static Template MoveAnchors(Template from, Template template, IReadOnlyList<AnchorRef> anchors, double dx, double dy)
+    {
+        foreach (var layer in anchors.Select(a => a.Layer).Distinct())
+        {
+            var toCard = LayerGeometry.ToCard(from, layer);
+            var fromCard = toCard.Invert() ?? Affine.Identity;
+            template = PathEdits.MapAnchors(template, layer, anchors, p =>
+            {
+                var onCard = toCard.Apply(p);
+                return fromCard.Apply(new PointD(onCard.X + dx, onCard.Y + dy));
+            });
+        }
+
+        return template;
+    }
+
+    // The path layers a direct-selection box can reach into, inside groups too: shown, unlocked, inside isolation.
+    private IEnumerable<PathLayer> ReachablePaths(Template template) =>
+        FlattenAll(LayerGeometry.Pickable(template, Isolated)).OfType<PathLayer>().Where(p => Reachable(p.Id));
 
     public void Release()
     {
@@ -759,6 +927,7 @@ public sealed class DesignSession
         }
 
         _drag = null;
+        EndMomentary();
         if (drag.Kind == DragKind.Draw && drag.NewLayer is null)
         {
             // A click without a drag: a shape of a standard size, starting at the click.
@@ -785,6 +954,16 @@ public sealed class DesignSession
         OnChanged();
     }
 
+    // Back to the tool a Ctrl-press put aside.
+    private void EndMomentary()
+    {
+        if (_momentaryFrom is { } tool)
+        {
+            _tool = tool;
+            _momentaryFrom = null;
+        }
+    }
+
     /// <summary>Abandons a drag in progress, putting everything back as it was.</summary>
     public void Cancel()
     {
@@ -794,6 +973,7 @@ public sealed class DesignSession
         }
 
         _drag = null;
+        EndMomentary();
         drag.Change?.Dispose();
         drag.Gesture?.Dispose();
         Marquee = null;
@@ -815,7 +995,18 @@ public sealed class DesignSession
     }
 
     /// <summary>Moves the selection by a step, as the arrow keys do.</summary>
-    public void Nudge(double dx, double dy) => Act(EditLabels.MoveLayers, t => TemplateEdits.Move(t, Selection, dx, dy));
+    public void Nudge(double dx, double dy)
+    {
+        // With direct selection, the arrows move the picked anchors.
+        if (Tool == DesignTool.DirectSelect && SelectedAnchors is { Count: > 0 } anchors)
+        {
+            _commands.Apply(EditLabels.EditPath, TemplateId, t => MoveAnchors(t, t, anchors, dx, dy));
+            OnChanged();
+            return;
+        }
+
+        Act(EditLabels.MoveLayers, t => TemplateEdits.Move(t, Selection, dx, dy));
+    }
 
     /// <summary>
     /// Join, as Illustrator's (Ctrl+J): with one open figure among the selected paths, closes it; with two or more,
@@ -903,10 +1094,10 @@ public sealed class DesignSession
 
     public void DeleteSelection()
     {
-        if (Tool == DesignTool.DirectSelect && SelectedAnchor is { } anchor && Template.FindLayer(anchor.Layer) is PathLayer)
+        if (Tool == DesignTool.DirectSelect && SelectedAnchors is { Count: > 0 } anchors)
         {
-            SelectedAnchor = null;
-            _commands.Apply(EditLabels.DeleteAnchor, TemplateId, t => PathEdits.DeleteAnchor(t, anchor));
+            _anchors = [];
+            _commands.Apply(EditLabels.DeleteAnchor, TemplateId, t => PathEdits.DeleteAnchors(t, anchors));
             OnChanged();
             return;
         }
@@ -1402,6 +1593,9 @@ public sealed class DesignSession
         public AnchorRef Anchor { get; init; }
 
         public AnchorPart Part { get; init; }
+
+        /// <summary>The anchors picked when the drag began: those a direct-selection drag moves, or a Shift box adds to.</summary>
+        public IReadOnlyList<AnchorRef> BeforeAnchors { get; init; } = [];
 
         /// <summary>For moving art: the card's own edit, not the template's.</summary>
         public Document.Gesture? Gesture { get; init; }

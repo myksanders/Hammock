@@ -80,6 +80,7 @@ public sealed class CardCanvas : Control
     private bool _fitted;
     private Point? _panFrom;
     private bool _spaceHeld;
+    private Point? _lastPointer;
 
     static CardCanvas()
     {
@@ -311,13 +312,14 @@ public sealed class CardCanvas : Control
 
         var accent = AccentBrush ?? Brushes.Lime;
         var line = new Pen(accent, 1);
+        var anchors = session.SelectedAnchors.ToHashSet();
         foreach (var (layer, figures) in session.EditablePaths)
         {
             for (var f = 0; f < figures.Count; f++)
             {
                 for (var i = 0; i < figures[f].Anchors.Count; i++)
                 {
-                    var picked = session.SelectedAnchor == new AnchorRef(layer, f, i);
+                    var picked = anchors.Contains(new AnchorRef(layer, f, i));
                     if (picked)
                     {
                         DrawHandles(context, figures[f].Anchors[i], line, accent);
@@ -595,6 +597,7 @@ public sealed class CardCanvas : Control
     {
         base.OnPointerMoved(e);
         var position = e.GetPosition(this);
+        _lastPointer = position;
         if (_panFrom is { } from)
         {
             _pan += position - from;
@@ -615,7 +618,7 @@ public sealed class CardCanvas : Control
         else if (session.Tool == DesignTool.Pen)
         {
             session.Hover(ToCard(position), Keys(e.KeyModifiers));
-            Cursor = CursorFor(Grip.None, session.Tool);
+            ShowPenCursor(e.KeyModifiers);
         }
         else
         {
@@ -668,6 +671,7 @@ public sealed class CardCanvas : Control
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        ShowPenCursor(e.KeyModifiers);
         if (e.Key == Key.Space)
         {
             _spaceHeld = true;
@@ -681,6 +685,7 @@ public sealed class CardCanvas : Control
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
+        ShowPenCursor(e.KeyModifiers);
         if (e.Key == Key.Space)
         {
             _spaceHeld = false;
@@ -711,6 +716,106 @@ public sealed class CardCanvas : Control
         Grip.Body => StandardCursorType.SizeAll,
         _ => StandardCursorType.Arrow,
     });
+
+    // With the pen, the pointer shows what a click would do where it is, as Illustrator's: Ctrl, Alt and Shift change
+    // that without the pointer moving.
+    private void ShowPenCursor(KeyModifiers modifiers)
+    {
+        if (Session is { Tool: DesignTool.Pen, IsDragging: false } session && _lastPointer is { } at && !_spaceHeld)
+        {
+            Cursor = PenCursors.Value[session.PenActionAt(ToCard(at), Keys(modifiers), Reach)];
+        }
+    }
+
+    private static readonly Lazy<IReadOnlyDictionary<PenAction, Cursor>> PenCursors = new(() =>
+        Enum.GetValues<PenAction>().ToDictionary(a => a, a => a == PenAction.DirectSelect || a == PenAction.End ? new Cursor(StandardCursorType.Arrow) : MakePenCursor(a)));
+
+    // A pen nib, its tip the pointer's hot spot, with a mark beside it: + adds a point, − deletes one, o closes the
+    // path, / carries an open path on, a link joins two, ^ converts a point, * starts a new path. Black edged with white.
+    private static Cursor MakePenCursor(PenAction action)
+    {
+        try
+        {
+            const int size = 32;
+            using var surface = SKSurface.Create(new SKImageInfo(size, size, SKColorType.Bgra8888, SKAlphaType.Premul));
+            var canvas = surface.Canvas;
+            canvas.Clear(SKColors.Transparent);
+            using var nib = new SKPath();
+            nib.MoveTo(2, 2);
+            nib.LineTo(13, 6);
+            nib.LineTo(17, 13);
+            nib.LineTo(13, 17);
+            nib.LineTo(6, 13);
+            nib.Close();
+            nib.MoveTo(14, 18);
+            nib.LineTo(18, 14);
+            nib.LineTo(21, 17);
+            nib.LineTo(17, 21);
+            nib.Close();
+            using var mark = new SKPath();
+            switch (action)
+            {
+                case PenAction.AddAnchor:
+                    mark.MoveTo(22, 26);
+                    mark.LineTo(30, 26);
+                    mark.MoveTo(26, 22);
+                    mark.LineTo(26, 30);
+                    break;
+                case PenAction.DeleteAnchor:
+                    mark.MoveTo(22, 26);
+                    mark.LineTo(30, 26);
+                    break;
+                case PenAction.Close:
+                    mark.AddCircle(26, 26, 3.5f);
+                    break;
+                case PenAction.Continue:
+                    mark.MoveTo(23, 29);
+                    mark.LineTo(29, 23);
+                    break;
+                case PenAction.Join:
+                    mark.MoveTo(22, 29);
+                    mark.LineTo(27, 24);
+                    mark.AddCircle(28, 23, 2.2f);
+                    break;
+                case PenAction.Convert or PenAction.DropHandle:
+                    mark.MoveTo(22, 29);
+                    mark.LineTo(26, 23);
+                    mark.LineTo(30, 29);
+                    break;
+                case PenAction.Start:
+                    mark.MoveTo(22, 26);
+                    mark.LineTo(30, 26);
+                    mark.MoveTo(24, 23);
+                    mark.LineTo(28, 29);
+                    mark.MoveTo(28, 23);
+                    mark.LineTo(24, 29);
+                    break;
+            }
+
+            foreach (var (colour, width) in new[] { (SKColors.White, 4f), (SKColors.Black, 1.6f) })
+            {
+                using var line = new SKPaint { Color = colour, StrokeWidth = width, Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeJoin = SKStrokeJoin.Round, StrokeCap = SKStrokeCap.Round };
+                canvas.DrawPath(nib, line);
+                canvas.DrawPath(mark, line);
+            }
+
+            using var fill = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill, IsAntialias = true };
+            canvas.DrawPath(nib, fill);
+            using var outline = new SKPaint { Color = SKColors.Black, StrokeWidth = 1.6f, Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeJoin = SKStrokeJoin.Round };
+            canvas.DrawPath(nib, outline);
+            canvas.DrawLine(2, 2, 9, 9, outline); // the nib's slit
+            canvas.DrawCircle(10.5f, 10.5f, 1.3f, outline);
+
+            using var image = surface.Snapshot();
+            using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+            using var stream = new MemoryStream(png.ToArray());
+            return new Cursor(new Avalonia.Media.Imaging.Bitmap(stream), new PixelPoint(2, 2));
+        }
+        catch (Exception e) when (e is InvalidOperationException or NotSupportedException or PlatformNotSupportedException)
+        {
+            return new Cursor(StandardCursorType.Cross);
+        }
+    }
 
     // Just outside a corner, the pointer is a curved double arrow, as in Illustrator: systems have no rotate pointer of
     // their own. Black edged with white, like the system's pointers, so it shows on any card.

@@ -188,6 +188,43 @@ public static class PathEdits
             : template.UpdateLayer(anchor.Layer, _ => layer with { Path = ToPath(figures, layer.Path.FillRule) });
     }
 
+    /// <summary>
+    /// Deletes several anchors at once. A figure left with fewer than two anchors goes, and a path left with no figures
+    /// goes too.
+    /// </summary>
+    public static Template DeleteAnchors(Template template, IEnumerable<AnchorRef> anchors)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(anchors);
+        foreach (var byLayer in anchors.GroupBy(a => a.Layer))
+        {
+            var layer = Path(template, byLayer.Key);
+            var figures = Anchors(layer.Path)
+                .Select((figure, f) => figure with { Anchors = [.. figure.Anchors.Where((_, i) => !byLayer.Contains(new AnchorRef(byLayer.Key, f, i)))] })
+                .Where(figure => figure.Anchors.Count >= 2)
+                .ToList();
+            template = figures.Count == 0
+                ? template.RemoveLayer(layer.Id)
+                : template.UpdateLayer(layer.Id, _ => layer with { Path = ToPath(figures, layer.Path.FillRule) });
+        }
+
+        return template;
+    }
+
+    /// <summary>Moves anchors of one path, handles and all, through <paramref name="map"/> (in the layer's space).</summary>
+    public static Template MapAnchors(Template template, LayerId layer, IEnumerable<AnchorRef> anchors, Func<PointD, PointD> map)
+    {
+        var refs = anchors.Where(a => a.Layer == layer).ToHashSet();
+        return Edit(template, layer, figures =>
+        {
+            for (var f = 0; f < figures.Count; f++)
+            {
+                var index = f;
+                figures[f] = figures[f] with { Anchors = [.. figures[f].Anchors.Select((a, i) => refs.Contains(new AnchorRef(layer, index, i)) ? a.Map(map) : a)] };
+            }
+        });
+    }
+
     /// <summary>A figure drawn the other way round: the same shape, its anchors in reverse with their handles swapped.</summary>
     public static AnchorFigure Reverse(AnchorFigure figure)
     {

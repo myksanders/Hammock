@@ -15,7 +15,7 @@
    shape or path enters isolation for that shape**, alone and selected, as in Illustrator (the lead, 2026-12-22);
    the tool stays the same, and A edits its points. Choosing a layer outside in the Layers panel leaves. Text
    frames aren't isolated: a double-click types in them, so text inside a group takes two double-clicks.
-3. **The pen and direct selection, the Illustrator way** (the lead, 2026-12-22: "our shape editing tools are
+3. ✅ **The pen and direct selection, the Illustrator way** (the lead, 2026-12-22: "our shape editing tools are
    analog to the pen tool in Illustrator"). What Hammock's pen already does stays; added:
    - **Shift** keeps a new point, and a handle being dragged, to 45° steps.
    - **Alt while dragging out a new point's handles** breaks them, so the next curve turns sharply (a cusp).
