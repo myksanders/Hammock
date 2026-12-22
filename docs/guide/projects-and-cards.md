@@ -139,4 +139,5 @@ If a restored snapshot links art that can't be found, Hammock lists the cards.
 
 **Edit → Preferences…** (Ctrl+K) holds the settings that belong to you rather than to a project: how the
 design canvas's artboard looks (outline or filled, and its colour), which way number boxes drag (up and down,
-or left and right), and whether to check for updates when Hammock starts. Artboard settings change only what you see while working, never how cards print.
+or left and right), whether direct selection asks before turning a rectangle or ellipse into a path, and whether to
+check for updates when Hammock starts. Artboard settings change only what you see while working, never how cards print.

@@ -1182,6 +1182,41 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Refusable(s => Commands.MoveInPanel(s.TemplateId, layers, target, place), Strings.Layer_CannotMove);
     }
 
+    /// <summary>Object → Convert to Path: the selected rectangles and ellipses become paths that look the same.</summary>
+    [RelayCommand]
+    private void ConvertToPath() => Do(s => s.ConvertToPath());
+
+    /// <summary>
+    /// A point of a rectangle or ellipse pressed with direct selection: asks once whether to turn it into a path, as
+    /// Illustrator does (unless told not to ask again), and does so. True when it is now a path.
+    /// </summary>
+    public async Task<bool> ConvertShapeAsync(LayerId layer)
+    {
+        var preferences = _project.Preferences;
+        if (preferences.Current.AskBeforeConvertingShapes)
+        {
+            var answer = await _dialogs.ChooseAsync(Strings.Convert_Title, Strings.Convert_Message,
+                [new DialogOption(Strings.Convert_Convert, IsDefault: true), new DialogOption(Strings.Convert_Always), new DialogOption(Strings.Button_Cancel)]);
+            if (answer is not (0 or 1))
+            {
+                return false;
+            }
+
+            if (answer == 1)
+            {
+                preferences.Set(preferences.Current with { AskBeforeConvertingShapes = false });
+            }
+        }
+
+        if (Session is not { } session)
+        {
+            return false;
+        }
+
+        _project.Try(() => session.ConvertToPath([layer]));
+        return session.Template.FindLayer(layer) is PathLayer;
+    }
+
     /// <summary>Ctrl+J: closes the selected open path, or joins the nearest ends of two (Illustrator's Join).</summary>
     [RelayCommand]
     private void Join() => Do(s => s.Join());

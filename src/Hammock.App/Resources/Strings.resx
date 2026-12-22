@@ -3272,4 +3272,32 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Gradient (G)</value>
     <comment>Toolbar tooltip: the Gradient tool. On a shape filled with a gradient, drag its ends, colours and the diamonds between them; drag across a shape for a new gradient.</comment>
   </data>
+  <data name="Edit_ConvertToPath" xml:space="preserve">
+    <value>Convert to path</value>
+    <comment>Undo label: rectangles or ellipses turned into paths whose points can be moved.</comment>
+  </data>
+  <data name="LayerMenu_ConvertToPath" xml:space="preserve">
+    <value>Convert to Path</value>
+    <comment>Layer menu: turns the selected rectangles and ellipses (and those in selected groups) into paths that look the same, so their points can be moved.</comment>
+  </data>
+  <data name="Convert_Title" xml:space="preserve">
+    <value>Convert to path?</value>
+    <comment>Title of the question asked when a rectangle's or ellipse's point is pressed with direct selection.</comment>
+  </data>
+  <data name="Convert_Message" xml:space="preserve">
+    <value>Moving this point turns the shape into a path. It will look the same, and keep its colours and data links, but its size and corners will no longer be set by numbers in Properties.</value>
+    <comment>Body of the Convert to path question (direct selection on a rectangle or ellipse).</comment>
+  </data>
+  <data name="Convert_Convert" xml:space="preserve">
+    <value>Convert</value>
+    <comment>Button: turn this one shape into a path.</comment>
+  </data>
+  <data name="Convert_Always" xml:space="preserve">
+    <value>Convert, and don't ask again</value>
+    <comment>Button: turn the shape into a path and stop asking (it can be turned back on in Preferences).</comment>
+  </data>
+  <data name="Prefs_AskBeforeConverting" xml:space="preserve">
+    <value>Ask before turning a shape into a path</value>
+    <comment>Preferences checkbox: whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.</comment>
+  </data>
 </root>

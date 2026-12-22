@@ -50,9 +50,12 @@
    move where colours meet. Radial gradients show their centre and radius.
    *Done as a Gradient tool (G), as Illustrator's; the handles show with that tool only. Midpoints are new, in
    format 12 (ADR 0037).*
-8. **Live shapes to paths.** Direct Selection on a rectangle or ellipse asks once whether to turn it into a path,
+8. ✅ **Live shapes to paths.** Direct Selection on a rectangle or ellipse asks once whether to turn it into a path,
    so its points can be moved. Live shapes stay live otherwise, since their size and corner radius can follow card
    data. Object menu: Convert to path.
+   *Done as Illustrator's: direct selection shows a selected live shape's points, and pressing one asks (with
+   "Convert, and don't ask again", undone in Preferences). The menu item is in the layer menu, beside Join. The path
+   keeps the layer's id, so bindings, rules and show conditions carry on.*
 9. **Type → Create Outlines.** A text frame of fixed words becomes paths (one per colour, grouped), for lettering
    such as a logo, which can then be a symbol. Frames that show card data can't be outlined (their words change
    per card) and say so. Phase 4's PDF needs the same glyph outlines.

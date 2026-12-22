@@ -38,6 +38,67 @@ public readonly record struct AnchorRef(LayerId Layer, int Figure, int Index);
 /// </summary>
 public static class PathEdits
 {
+    // How far along a quarter circle's tangent its Bézier handles reach, as a fraction of the radius.
+    private const double Kappa = 0.5522847498;
+
+    /// <summary>
+    /// A rectangle's or ellipse's outline as anchors in its own space, as Illustrator expands live shapes: a rectangle's
+    /// four corners, clockwise from the top left (with rounded corners, two anchors to a corner, either end of its curve);
+    /// an ellipse's top, right, bottom and left. Null for any other layer.
+    /// </summary>
+    public static AnchorFigure? ShapeAnchors(Layer layer) => layer switch
+    {
+        RectangleLayer r => RectangleAnchors(r.Width.Points, r.Height.Points, r.CornerRadius.Points),
+        EllipseLayer e => EllipseAnchors(e.Width.Points, e.Height.Points),
+        _ => null,
+    };
+
+    /// <summary>
+    /// A rectangle or ellipse as a path layer that looks the same: same id, name, place, fill and outline, so its
+    /// bindings, rules and show conditions carry on. Its points can then be moved, but its size and corners no longer
+    /// edit as numbers. Null for any other layer.
+    /// </summary>
+    public static PathLayer? ToPathLayer(Layer layer) =>
+        layer is ShapeLayer shape && ShapeAnchors(layer) is { } figure
+            ? new PathLayer(shape.Id, shape.Name, shape.Transform, shape.Opacity, shape.Visible, shape.Locked, shape.Fill, shape.Stroke, ToPath([figure]))
+            : null;
+
+    private static AnchorFigure RectangleAnchors(double w, double h, double radius)
+    {
+        var r = Math.Clamp(radius, 0, Math.Min(w, h) / 2);
+        if (r <= 0)
+        {
+            return new AnchorFigure([Anchor.Corner(new(0, 0)), Anchor.Corner(new(w, 0)), Anchor.Corner(new(w, h)), Anchor.Corner(new(0, h))], true);
+        }
+
+        var k = r * Kappa;
+
+        // Either end of each corner's curve, its handle pointing round the corner; the straight sides between have none.
+        return new AnchorFigure(
+        [
+            new(new(r, 0), new(r - k, 0), new(r, 0)),
+            new(new(w - r, 0), new(w - r, 0), new(w - r + k, 0)),
+            new(new(w, r), new(w, r - k), new(w, r)),
+            new(new(w, h - r), new(w, h - r), new(w, h - r + k)),
+            new(new(w - r, h), new(w - r + k, h), new(w - r, h)),
+            new(new(r, h), new(r, h), new(r - k, h)),
+            new(new(0, h - r), new(0, h - r + k), new(0, h - r)),
+            new(new(0, r), new(0, r), new(0, r - k)),
+        ], true);
+    }
+
+    private static AnchorFigure EllipseAnchors(double w, double h)
+    {
+        var (cx, cy, kx, ky) = (w / 2, h / 2, w / 2 * Kappa, h / 2 * Kappa);
+        return new AnchorFigure(
+        [
+            new(new(cx, 0), new(cx - kx, 0), new(cx + kx, 0)),
+            new(new(w, cy), new(w, cy - ky), new(w, cy + ky)),
+            new(new(cx, h), new(cx + kx, h), new(cx - kx, h)),
+            new(new(0, cy), new(0, cy + ky), new(0, cy - ky)),
+        ], true);
+    }
+
     /// <summary>The figures of a path as anchors.</summary>
     public static IReadOnlyList<AnchorFigure> Anchors(PathGeometry path)
     {

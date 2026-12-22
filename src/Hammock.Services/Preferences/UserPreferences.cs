@@ -37,6 +37,9 @@ public enum NumberDrag
 /// <param name="ShowRulers">Whether the design canvas has rulers along its top and left (View menu).</param>
 /// <param name="ShowGuides">Whether templates' ruler guides show, and snap (View menu).</param>
 /// <param name="LockGuides">Whether ruler guides stay put, so clicks go to the layers under them (View menu).</param>
+/// <param name="AskBeforeConvertingShapes">
+/// Whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.
+/// </param>
 public sealed record UserPreferences(
     ArtboardStyle Artboard = ArtboardStyle.Outline,
     string? ArtboardColour = null,
@@ -44,7 +47,8 @@ public sealed record UserPreferences(
     NumberDrag NumberDrag = NumberDrag.UpDown,
     bool ShowRulers = true,
     bool ShowGuides = true,
-    bool LockGuides = false)
+    bool LockGuides = false,
+    bool AskBeforeConvertingShapes = true)
 {
     public static UserPreferences Default { get; } = new();
 

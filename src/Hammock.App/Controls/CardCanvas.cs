@@ -7,6 +7,7 @@ using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Hammock.App.Drawing;
 using Hammock.Evaluation;
+using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 using Hammock.Rendering;
@@ -279,6 +280,21 @@ public sealed class CardCanvas : Control
     /// point: a request to edit the text there in place.
     /// </summary>
     public event EventHandler<PointD>? DoubleClicked;
+
+    /// <summary>
+    /// Asked when direct selection presses a point of a rectangle or ellipse: turns it into a path (asking first, as
+    /// the view model decides) and says whether it did.
+    /// </summary>
+    public Func<LayerId, Task<bool>>? ConvertShape { get; set; }
+
+    private async Task ConvertThenPick(DesignSession session, Func<LayerId, Task<bool>> convert, LayerId shape, PointD at)
+    {
+        if (await convert(shape) && ReferenceEquals(Session, session))
+        {
+            session.Press(at, DragKeys.None, Reach);
+            session.Release();
+        }
+    }
 
     private void ViewMoved()
     {
@@ -587,6 +603,12 @@ public sealed class CardCanvas : Control
         var accent = AccentBrush ?? Brushes.Lime;
         var line = new Pen(accent, 1);
         var anchors = session.SelectedAnchors.ToHashSet();
+        // A selected rectangle's or ellipse's points, as Illustrator shows a live shape's: pressing one makes it a path.
+        foreach (var at in session.LiveShapes.SelectMany(s => s.Anchors))
+        {
+            DrawAnchor(context, at, line, Background ?? Brushes.Black);
+        }
+
         foreach (var (layer, figures) in session.EditablePaths)
         {
             for (var f = 0; f < figures.Count; f++)
@@ -916,6 +938,15 @@ public sealed class CardCanvas : Control
             Session?.Cancel();
             edit(this, ToCard(point.Position));
             e.Handled = true;
+            return;
+        }
+
+        if (point.Properties.IsLeftButtonPressed && Session is { Tool: DesignTool.DirectSelect } direct && ConvertShape is { } convert
+            && direct.LiveShapeAt(ToCard(point.Position), Reach) is { } shape)
+        {
+            // A rectangle's or ellipse's point: it must become a path first; once it has, the point is picked.
+            e.Handled = true;
+            _ = ConvertThenPick(direct, convert, shape, ToCard(point.Position));
             return;
         }
 

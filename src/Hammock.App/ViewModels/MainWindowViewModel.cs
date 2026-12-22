@@ -379,7 +379,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
         await CloseProjectAsync();
         DismissMessage();
-        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage);
+        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences);
         project.Document.HistoryChanged += (_, _) => RefreshMenus();
         project.Document.Changed += (_, _) => OnPropertyChanged(nameof(Title));
         session.Autosaver.StateChanged += (_, state) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowSaveState(state));

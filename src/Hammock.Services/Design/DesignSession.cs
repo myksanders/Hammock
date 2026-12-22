@@ -396,6 +396,62 @@ public sealed class DesignSession
         }
     }
 
+    /// <summary>
+    /// With direct selection, the selected rectangles and ellipses and where their points would be on the card, as
+    /// Illustrator shows a live shape's: pressing one asks to turn the shape into a path (<see cref="LiveShapeAt"/>).
+    /// </summary>
+    public IReadOnlyList<(LayerId Layer, IReadOnlyList<PointD> Anchors)> LiveShapes
+    {
+        get
+        {
+            if (Tool != DesignTool.DirectSelect)
+            {
+                return [];
+            }
+
+            var template = Template;
+            return [.. Selection
+                .Select(id => (Id: id, Figure: template.FindLayer(id) is { Locked: false } layer ? PathEdits.ShapeAnchors(layer) : null))
+                .Where(s => s.Figure is not null)
+                .Select(s =>
+                {
+                    var toCard = LayerGeometry.ToCard(template, s.Id);
+                    return (s.Id, (IReadOnlyList<PointD>)[.. s.Figure!.Anchors.Select(a => toCard.Apply(a.At))]);
+                })];
+        }
+    }
+
+    /// <summary>The selected rectangle or ellipse with a point within <paramref name="reach"/>, if any (direct selection).</summary>
+    public LayerId? LiveShapeAt(PointD point, double reach) =>
+        LiveShapes.FirstOrDefault(s => s.Anchors.Any(a => Distance(a, point) <= reach)) is { Anchors: not null } hit ? hit.Layer : null;
+
+    /// <summary>Whether a selected layer, or one in a selected group, is a rectangle or ellipse that could become a path.</summary>
+    public bool CanConvertToPath => LiveShapeIds(Selection).Any();
+
+    /// <summary>
+    /// Turns the selected rectangles and ellipses, and those in selected groups, into paths that look the same, as one
+    /// undo step (Object → Convert to Path). Their points can then be moved; their size and corners no longer edit as numbers.
+    /// </summary>
+    public void ConvertToPath() => ConvertToPath(Selection);
+
+    /// <summary>Turns the rectangles and ellipses among <paramref name="layers"/> (and inside them) into paths.</summary>
+    public void ConvertToPath(IEnumerable<LayerId> layers)
+    {
+        var ids = LiveShapeIds(layers).ToList();
+        if (ids.Count == 0)
+        {
+            return;
+        }
+
+        Act(EditLabels.ConvertToPath, t => ids.Aggregate(t, (template, id) => template.UpdateLayer(id, l => PathEdits.ToPathLayer(l) ?? l)));
+    }
+
+    private IEnumerable<LayerId> LiveShapeIds(IEnumerable<LayerId> layers)
+    {
+        var template = Template;
+        return TemplateEdits.Shapes(template, [.. layers]).Where(id => template.FindLayer(id) is (RectangleLayer or EllipseLayer) and { Locked: false });
+    }
+
     /// <summary>The selected layers that still exist, in the order they were selected.</summary>
     public IReadOnlyList<LayerId> Selection => [.. _selection.Where(id => Template.FindLayer(id) is not null)];
 

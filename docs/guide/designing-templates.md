@@ -127,6 +127,10 @@ two, and **^** converts a point.
   them (it reaches into any path, selected or not); dragging one picked point moves them all, the arrow keys nudge
   them and **Delete** deletes them. **Shift** while dragging keeps the move to 45°.
 - Dragging one handle of a smooth point moves its partner too; hold **Alt** to move it on its own.
+- **Rectangles and ellipses** show their points too, but they stay "live" shapes, with their size and corners set
+  in Properties. Pressing one of their points asks whether to turn the shape into a path; it looks the same and
+  keeps its colours and data links. Choose **Convert, and don't ask again** to stop the question (turn it back on in
+  Preferences). **Convert to Path** in the layer menu does the same for every selected rectangle and ellipse.
 
 ## The panels
 

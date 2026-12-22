@@ -48,6 +48,7 @@ internal sealed partial class DesignView : UserControl
         AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
+        Canvas.ConvertShape = layer => Model?.ConvertShapeAsync(layer) ?? Task.FromResult(false);
         Canvas.DoubleClicked += (_, point) =>
         {
             if (Model?.DoubleClickAt(point) == true)
