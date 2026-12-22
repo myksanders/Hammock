@@ -57,6 +57,23 @@ public sealed class DesignSessionTests
     }
 
     [Fact]
+    public void A_layer_off_the_card_on_the_pasteboard_can_be_selected_and_dragged_back()
+    {
+        // The card is 63 mm (about 179 pt) wide: this lies wholly to its right.
+        DragFrom(new PointD(105, 105), new PointD(305, 105));
+        _d.Press(new PointD(700, 5), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Empty(_d.Selection);
+
+        _d.Press(new PointD(305, 105), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal([_b.Id], _d.Selection);
+
+        DragFrom(new PointD(305, 105), new PointD(105, 105));
+        Assert.Equal(100, Box(_b.Id).X, 3);
+    }
+
+    [Fact]
     public void Dragging_a_layer_moves_it_as_one_undo_step()
     {
         var undo = _s.Document.UndoCount;
@@ -395,7 +412,7 @@ public sealed class DesignSessionTests
         _d.Release();
         Assert.Equal(4, Count());
 
-        _d.Press(new PointD(260, 160), DragKeys.None, Reach);
+        _d.Press(new PointD(260, 100), DragKeys.None, Reach); // a middle anchor: an end would carry the path on
         _d.Release();
         Assert.Equal(3, Count());
         Assert.Null(_d.PenAnchors);

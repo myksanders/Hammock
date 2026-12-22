@@ -260,6 +260,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     /// <summary>The selected rows of the layers panel, kept in step with the canvas selection.</summary>
     public ObservableCollection<LayerRow> SelectedLayers { get; } = [];
 
+    /// <summary><see cref="SelectedLayers"/> changed, once for the whole change: the layers panel shows it.</summary>
+    public event EventHandler? LayerSelectionChanged;
+
     [ObservableProperty]
     private TemplateItem? _selectedTemplate;
 
@@ -285,6 +288,38 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     public bool HasSelection => Session?.Selection.Count > 0;
 
+    /// <summary>Whether the selected layers are evenly spaced in a row or column (smart selection, decision T).</summary>
+    public bool HasSpread => Spacing.Length > 0;
+
+    /// <summary>The gap between the evenly spaced selected layers, in millimetres; typing one sets every gap.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSpread))]
+    private string _spacing = "";
+
+    private string? _spacingShown;
+
+    /// <summary>The Spacing box lost focus or stepped: every gap takes its value.</summary>
+    public void CommitSpacing()
+    {
+        if (Session is not { Spread: not null } session || Spacing == _spacingShown)
+        {
+            return;
+        }
+
+        if (TryMm(Spacing, out var gap) && gap >= 0)
+        {
+            _project.Try(() => session.SetSpacing(gap));
+        }
+
+        RefreshSpacing();
+    }
+
+    private void RefreshSpacing()
+    {
+        _spacingShown = Session?.Spread is { } spread ? Mm(spread.Gap) : "";
+        Spacing = _spacingShown;
+    }
+
     public DesignTool Tool => Session?.Tool ?? DesignTool.Select;
 
     public bool IsSelectTool => Tool == DesignTool.Select;
@@ -300,6 +335,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     public bool IsPenTool => Tool == DesignTool.Pen;
 
     public bool IsDirectSelectTool => Tool == DesignTool.DirectSelect;
+
+    public bool IsGradientTool => Tool == DesignTool.Gradient;
 
     /// <summary>The selected set, which templates are made for; nothing can be designed without one.</summary>
     public bool HasSet => _project.SelectedSet is not null;
@@ -337,6 +374,13 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             return;
         }
 
+        _editingSymbol = null;
+        OpenSession(value?.Id);
+    }
+
+    // The design canvas works on one template, or on the view of a drawn symbol (decision Q): a new session for it.
+    private void OpenSession(TemplateId? id)
+    {
         TextEditor?.Finish();
         if (Session is { } old)
         {
@@ -345,7 +389,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             old.Changed -= OnSessionChanged;
         }
 
-        Session = value is null ? null : new DesignSession(Commands, value.Id, Names);
+        Session = id is { } open ? new DesignSession(Commands, open, Names) : null;
         if (Session is not null)
         {
             Session.Changed += OnSessionChanged;
@@ -353,9 +397,53 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(HasTemplate));
         OnPropertyChanged(nameof(ShowNoTemplate));
+        OnPropertyChanged(nameof(IsEditingSymbol));
+        OnPropertyChanged(nameof(CanUseCardTools));
         ToolChanged();
         RefreshTemplate();
+        ShowIsolation();
     }
+
+    // --- Editing a symbol in place (decision Q, ADR 0038) ---
+
+    private SymbolId? _editingSymbol;
+
+    /// <summary>Whether the canvas shows a drawn symbol, alone on its own artboard, rather than the template.</summary>
+    public bool IsEditingSymbol => _editingSymbol is not null && Session is not null;
+
+    /// <summary>Whether the text and art frame tools can be used: not in a symbol, which holds only shapes and pictures.</summary>
+    public bool CanUseCardTools => !IsEditingSymbol;
+
+    /// <summary>
+    /// Opens a drawn symbol on the canvas, alone on its own artboard and in isolation mode, with every drawing tool;
+    /// every card that shows it updates as it is edited. Esc, or the template's step on the isolation bar, goes back.
+    /// </summary>
+    public void EditSymbol(SymbolId symbol)
+    {
+        if (SymbolDrawings.View(Current, SymbolDrawings.ViewOf(symbol)) is null)
+        {
+            return;
+        }
+
+        _editingSymbol = symbol;
+        OpenSession(SymbolDrawings.ViewOf(symbol));
+    }
+
+    /// <summary>Back from a symbol to the template it was opened from.</summary>
+    public void LeaveSymbol()
+    {
+        if (_editingSymbol is null)
+        {
+            return;
+        }
+
+        _editingSymbol = null;
+        OpenSession(SelectedTemplate?.Id);
+    }
+
+    // The template the session works on: one of the project's, or a symbol's view; null once it is gone.
+    private Template? SessionTemplate(DesignSession session) =>
+        Current.FindTemplate(session.TemplateId) ?? SymbolDrawings.View(Current, session.TemplateId);
 
     /// <summary>
     /// The cards selected in Cards: the canvas previews the first of them, so the card chosen there is the one designed
@@ -420,7 +508,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
             var keep = SelectedTemplate?.Id;
             var chosen = Templates.FirstOrDefault(t => t.Id == keep) ?? Templates.FirstOrDefault(t => t.IsSetTemplate) ?? Templates.FirstOrDefault();
-            var changed = chosen?.Id != Session?.TemplateId;
+            // While a symbol is open the session is on its view, not a template: it stays, unless the template it came from went.
+            var changed = _editingSymbol is not null ? chosen?.Id != keep : chosen?.Id != Session?.TemplateId;
             SelectedTemplate = chosen;
 
             var previewId = PreviewCard?.Id;
@@ -464,8 +553,14 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void OnSessionChanged(object? sender, EventArgs e)
     {
+        if (Session?.Isolated != _isolatedShown)
+        {
+            ShowIsolation();
+        }
+
         SyncSelection();
         RefreshProperties();
+        RefreshSpacing();
         Appearance.Refresh();
         Text.Refresh();
         Art.Refresh();
@@ -483,12 +578,20 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsTextTool));
         OnPropertyChanged(nameof(IsPenTool));
         OnPropertyChanged(nameof(IsDirectSelectTool));
+        OnPropertyChanged(nameof(IsGradientTool));
     }
 
     private void RefreshTemplate()
     {
+        // The symbol being edited is gone (deleted, or its making undone): back to the template.
+        if (_editingSymbol is { } symbol && SymbolDrawings.View(Current, SymbolDrawings.ViewOf(symbol)) is null)
+        {
+            LeaveSymbol();
+            return;
+        }
+
         var rows = new List<LayerRow>();
-        if (Session is { } session && Current.FindTemplate(session.TemplateId) is { } template)
+        if (Session is { } session && SessionTemplate(session) is { } template)
         {
             AddRows(rows, template, template.Layers, 0, hidden: false, locked: false);
             TemplateLabel = template.Name;
@@ -578,7 +681,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void RefreshDrawing()
     {
-        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        if (Session is not { } session || SessionTemplate(session) is not { } template)
         {
             Drawing = null;
             Sources = CardSources.None;
@@ -591,10 +694,14 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
         card = TextEditor?.Preview(card) ?? card;
         var drawing = CardEvaluator.Evaluate(Current, template, card, v => Wording.Of(v));
+        var isolated = session.Isolated is { } alone
+            ? CardEvaluator.Evaluate(Current, TemplateEdits.ShowingOnly(template, alone), card, v => Wording.Of(v))
+            : null;
 
         // Text and pictures first, so the canvas never draws the new card with the old card's.
-        Sources = _project.Prepare(drawing);
+        Sources = _project.Prepare(isolated is null ? drawing : new DisplayList(drawing.Size, drawing.Bleed, [.. drawing.Ops, .. isolated.Ops]));
         Drawing = drawing;
+        IsolatedDrawing = isolated;
         Art.Refresh();
         Bindings.Refresh();
         CardData.Refresh();
@@ -616,6 +723,129 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private CardTextEditor? _textEditor;
 
+    // --- Isolation mode ---
+
+    private LayerId? _isolatedShown;
+
+    /// <summary>What isolation mode works inside, drawn alone at full strength over the faded card; null when not isolated.</summary>
+    [ObservableProperty]
+    private DisplayList? _isolatedDrawing;
+
+    /// <summary>Where isolation mode is, for the bar across the canvas: the template, then each group down to what is isolated.</summary>
+    public ObservableCollection<IsolationCrumb> IsolationCrumbs { get; } = [];
+
+    /// <summary>Whether the canvas is in isolation mode.</summary>
+    public bool IsIsolated => IsolationCrumbs.Count > 0;
+
+    private void ShowIsolation()
+    {
+        _isolatedShown = Session?.Isolated;
+        IsolationCrumbs.Clear();
+        if (IsEditingSymbol && Session is { } inSymbol)
+        {
+            // A symbol opens in isolation mode: the template it came from, then the symbol, then any group inside it.
+            IsolationCrumbs.Add(new IsolationCrumb(SelectedTemplate?.Name ?? string.Empty, null, IsLast: false) { IsTemplate = true });
+            IsolationCrumbs.Add(new IsolationCrumb(Wording.Format(Strings.Isolation_Symbol, inSymbol.Template.Name), null, IsLast: inSymbol.Isolated is null) { IsSymbol = true });
+        }
+        else if (Session is { Isolated: not null })
+        {
+            IsolationCrumbs.Add(new IsolationCrumb(TemplateLabel ?? string.Empty, null, IsLast: false) { IsTemplate = true });
+        }
+
+        if (Session is { Isolated: not null } session)
+        {
+            var path = session.IsolationPath;
+            for (var i = 0; i < path.Count; i++)
+            {
+                IsolationCrumbs.Add(new IsolationCrumb(path[i].Name, path[i].Id, IsLast: i == path.Count - 1));
+            }
+        }
+
+        OnPropertyChanged(nameof(IsIsolated));
+        RefreshDrawing();
+    }
+
+    /// <summary>
+    /// A double-click on the canvas with the selection tool (card points), as in Illustrator: on a group or a shape it
+    /// works inside it (isolation mode); on a text frame it types in it; on nothing, it leaves isolation. True when
+    /// typing started.
+    /// </summary>
+    public bool DoubleClickAt(PointD point)
+    {
+        if (Session is not { } session)
+        {
+            return false;
+        }
+
+        session.Cancel();
+        if (LayerGeometry.HitTest(session.Template, point, session.Isolated) is not { } hit)
+        {
+            // Outside everything: out of isolation, and out of a symbol to its template, as Illustrator's.
+            if (session.Isolated is null)
+            {
+                LeaveSymbol();
+            }
+            else
+            {
+                session.LeaveIsolation();
+            }
+
+            return false;
+        }
+
+        if (session.Template.FindLayer(hit) is TextLayer)
+        {
+            return EditTextAt(point);
+        }
+
+        if (hit != session.Isolated)
+        {
+            session.Isolate(hit);
+        }
+
+        return false;
+    }
+
+    /// <summary>Esc: cancels a drag or ends the pen's path, or else steps out of isolation by one level.</summary>
+    public void Escape()
+    {
+        if (Session is not { } session)
+        {
+            return;
+        }
+
+        if (session.IsDragging || session.PenAnchors is not null)
+        {
+            CancelDrag();
+        }
+        else if (session.Isolated is null)
+        {
+            LeaveSymbol();
+        }
+        else
+        {
+            session.StepOut();
+        }
+    }
+
+    /// <summary>A click on the isolation bar: works inside that crumb's group, or leaves isolation for the template's.</summary>
+    [RelayCommand]
+    private void IsolateAt(IsolationCrumb crumb)
+    {
+        if (crumb.Layer is { } layer)
+        {
+            Session?.Isolate(layer);
+        }
+        else if (crumb.IsTemplate && IsEditingSymbol)
+        {
+            LeaveSymbol();
+        }
+        else
+        {
+            Session?.LeaveIsolation();
+        }
+    }
+
     /// <summary>
     /// Starts editing the preview card's text under <paramref name="point"/> (card points), after a double-click. False
     /// when there is nothing there to type in (the reason is shown) or no card to edit.
@@ -623,7 +853,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     public bool EditTextAt(PointD point)
     {
         TextEditor?.Finish();
-        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template
+        if (Session is not { } session || SessionTemplate(session) is not { } template
             || PreviewCard is not { } preview || !Current.Cards.TryGetValue(preview.Id, out var card))
         {
             return false;
@@ -679,9 +909,17 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _syncing = true;
         try
         {
-            var selected = Session?.Selection ?? [];
+            // Only when it changed: this runs on every change, every pointer move of a drag included, and showing a
+            // selection in the panel costs time with every row (the lead's report of slow drags, 2026-12-22).
+            var selected = (Session?.Selection ?? []).ToHashSet();
+            var rows = Layers.Where(r => selected.Contains(r.Id)).ToList();
+            if (rows.SequenceEqual(SelectedLayers))
+            {
+                return;
+            }
+
             SelectedLayers.Clear();
-            foreach (var row in Layers.Where(r => selected.Contains(r.Id)))
+            foreach (var row in rows)
             {
                 SelectedLayers.Add(row);
             }
@@ -690,6 +928,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         {
             _syncing = false;
         }
+
+        LayerSelectionChanged?.Invoke(this, EventArgs.Empty);
 
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasSingleSelection));
@@ -811,7 +1051,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void UseTool(DesignTool tool)
     {
-        if (Session is { } session)
+        if (Session is { } session && (CanUseCardTools || tool is not (DesignTool.Text or DesignTool.ArtFrame)))
         {
             if (session.Tool != tool)
             {
@@ -999,7 +1239,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private bool OpenAroundSelection()
     {
-        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        if (Session is not { } session || SessionTemplate(session) is not { } template)
         {
             return false;
         }
@@ -1041,7 +1281,103 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Refusable(s => Commands.MoveInPanel(s.TemplateId, layers, target, place), Strings.Layer_CannotMove);
     }
 
-    /// <summary>Ctrl+J: copies the selected layers, each just above its original, and selects the copies.</summary>
+    /// <summary>
+    /// Type → Create Outlines (Ctrl+Shift+O): the selected text frames of fixed words become groups of paths, one per
+    /// colour, as Illustrator's. A frame whose words or colour come from card data can't be, nor one whose font is
+    /// missing, whose words don't all fit, or that shows symbols; the first such reason is shown and nothing changes.
+    /// </summary>
+    [RelayCommand]
+    private void CreateOutlines()
+    {
+        if (Session is not { } session || SessionTemplate(session) is not { } template)
+        {
+            return;
+        }
+
+        var frames = session.SelectedText;
+        if (frames.Count == 0)
+        {
+            return;
+        }
+
+        var card = PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : Card.Create(default);
+        var outlines = new Dictionary<LayerId, IReadOnlyList<InkedOutline>>();
+        foreach (var frame in frames)
+        {
+            if (DesignSession.CannotOutline(template, frame.Id) is { } refusal)
+            {
+                _project.ShowError(Wording.Format(refusal == OutlineRefusal.ColourFromData ? Strings.Outline_ColourFromData : Strings.Outline_ShowsData, frame.Name));
+                return;
+            }
+
+            // Laid out on its own, shown whatever its show condition, as the canvas sets it.
+            var alone = TemplateEdits.ShowingOnly(template.UpdateLayer(frame.Id, l => l with { Visible = true }), frame.Id) with
+            {
+                ShowConditions = [.. template.ShowConditions.Where(s => s.Layer != frame.Id)],
+            };
+            var placed = CardEvaluator.Evaluate(Current, alone, card, v => Wording.Of(v)).Texts().FirstOrDefault(t => t.Text.Layer == frame.Id);
+            if (placed is null)
+            {
+                continue;
+            }
+
+            var set = _project.Typesetter.Engine.Layout(placed.Text);
+            var problem = set.FontMissing ? Strings.Outline_FontMissing
+                : set.Overset ? Strings.Outline_Overset
+                : set.Symbols.Count > 0 || set.HasUnknownSymbols ? Strings.Outline_Symbols
+                : null;
+            if (problem is not null)
+            {
+                _project.ShowError(Wording.Format(problem, frame.Name));
+                return;
+            }
+
+            outlines[frame.Id] = [.. set.Pieces];
+        }
+
+        _project.Try(() => session.CreateOutlines(outlines));
+    }
+
+    /// <summary>Object → Convert to Path: the selected rectangles and ellipses become paths that look the same.</summary>
+    [RelayCommand]
+    private void ConvertToPath() => Do(s => s.ConvertToPath());
+
+    /// <summary>
+    /// A point of a rectangle or ellipse pressed with direct selection: asks once whether to turn it into a path, as
+    /// Illustrator does (unless told not to ask again), and does so. True when it is now a path.
+    /// </summary>
+    public async Task<bool> ConvertShapeAsync(LayerId layer)
+    {
+        var preferences = _project.Preferences;
+        if (preferences.Current.AskBeforeConvertingShapes)
+        {
+            var answer = await _dialogs.ChooseAsync(Strings.Convert_Title, Strings.Convert_Message,
+                [new DialogOption(Strings.Convert_Convert, IsDefault: true), new DialogOption(Strings.Convert_Always), new DialogOption(Strings.Button_Cancel)]);
+            if (answer is not (0 or 1))
+            {
+                return false;
+            }
+
+            if (answer == 1)
+            {
+                preferences.Set(preferences.Current with { AskBeforeConvertingShapes = false });
+            }
+        }
+
+        if (Session is not { } session)
+        {
+            return false;
+        }
+
+        _project.Try(() => session.ConvertToPath([layer]));
+        return session.Template.FindLayer(layer) is PathLayer;
+    }
+
+    /// <summary>Ctrl+J: closes the selected open path, or joins the nearest ends of two (Illustrator's Join).</summary>
+    [RelayCommand]
+    private void Join() => Do(s => s.Join());
+
+    /// <summary>Ctrl+D: copies the selected layers, each just above its original, and selects the copies.</summary>
     [RelayCommand]
     private void Duplicate() => Do(s =>
     {
@@ -1213,4 +1549,17 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private static bool TryNumber(string text, out double value) =>
         double.TryParse(text, System.Globalization.NumberStyles.Float, Wording.Culture, out value);
+}
+
+/// <summary>One step of the isolation bar: the template (no layer) or a group or layer inside it.</summary>
+public sealed record IsolationCrumb(string Name, LayerId? Layer, bool IsLast)
+{
+    /// <summary>The template's step, first: in a symbol, it goes back to the template.</summary>
+    public bool IsTemplate { get; init; }
+
+    /// <summary>A symbol's step, when one is open: it leaves isolation inside the symbol.</summary>
+    public bool IsSymbol { get; init; }
+
+    /// <summary>Whether a separator comes before it: every step but the template's.</summary>
+    public bool HasSeparator => !IsTemplate;
 }

@@ -70,6 +70,16 @@ public static class EditLabels
     public const string ParagraphSpacing = nameof(ParagraphSpacing);
     public const string ParagraphDivider = nameof(ParagraphDivider);
     public const string ParagraphBullet = nameof(ParagraphBullet);
+    public const string JoinPaths = nameof(JoinPaths);
+    public const string AddGuide = nameof(AddGuide);
+    public const string Respace = nameof(Respace);
+    public const string Reorder = nameof(Reorder);
+    public const string EditGradient = nameof(EditGradient);
+    public const string ConvertToPath = nameof(ConvertToPath);
+    public const string CreateOutlines = nameof(CreateOutlines);
+    public const string ReplaceSymbolArt = nameof(ReplaceSymbolArt);
+    public const string MoveGuide = nameof(MoveGuide);
+    public const string RemoveGuide = nameof(RemoveGuide);
     public const string ParagraphStyle = nameof(ParagraphStyle);
     public const string AddParagraph = nameof(AddParagraph);
     public const string RemoveParagraph = nameof(RemoveParagraph);

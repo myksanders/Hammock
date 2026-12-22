@@ -3208,4 +3208,144 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>A line typed starting "- " in a cell is a bullet: this mark hangs before it and its lines start in by the indent. Leave the indent empty to start them just past the bullet.</value>
     <comment>Tooltip for the bullet settings in the Text panel.</comment>
   </data>
+  <data name="Isolation_Tip" xml:space="preserve">
+    <value>Working inside a group or shape: only it can be picked, and new layers go into it. Esc steps out a level; double-click outside or click the template's name to leave.</value>
+    <comment>Tooltip on the isolation bar across the top of the Design canvas.</comment>
+  </data>
+  <data name="Edit_JoinPaths" xml:space="preserve">
+    <value>Join paths</value>
+    <comment>Undo label: joining two open paths into one, with the pen or Join.</comment>
+  </data>
+  <data name="LayerMenu_Join" xml:space="preserve">
+    <value>Join</value>
+    <comment>Layers menu: close the selected open path, or join two open paths at their nearest ends (Ctrl+J), as in Illustrator.</comment>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>_View</value>
+    <comment>Top menu: View, with Rulers, Guides and Lock Guides for the design canvas.</comment>
+  </data>
+  <data name="Menu_Rulers" xml:space="preserve">
+    <value>_Rulers</value>
+    <comment>View menu: show or hide the rulers along the design canvas (Ctrl+R).</comment>
+  </data>
+  <data name="Menu_Guides" xml:space="preserve">
+    <value>_Guides</value>
+    <comment>View menu: show or hide templates' ruler guides; hidden guides don't snap (Ctrl+;).</comment>
+  </data>
+  <data name="Menu_LockGuides" xml:space="preserve">
+    <value>_Lock Guides</value>
+    <comment>View menu: keep ruler guides from being dragged, so clicks reach the layers under them (Ctrl+Alt+;).</comment>
+  </data>
+  <data name="Edit_AddGuide" xml:space="preserve">
+    <value>Add guide</value>
+    <comment>Undo label: a ruler guide dragged out of a ruler.</comment>
+  </data>
+  <data name="Edit_MoveGuide" xml:space="preserve">
+    <value>Move guide</value>
+    <comment>Undo label: a ruler guide dragged to a new place.</comment>
+  </data>
+  <data name="Edit_RemoveGuide" xml:space="preserve">
+    <value>Remove guide</value>
+    <comment>Undo label: a ruler guide dragged back into a ruler.</comment>
+  </data>
+  <data name="Edit_Respace" xml:space="preserve">
+    <value>Change spacing</value>
+    <comment>Undo label: every gap of an evenly spaced selection changed at once (smart selection).</comment>
+  </data>
+  <data name="Edit_Reorder" xml:space="preserve">
+    <value>Reorder</value>
+    <comment>Undo label: a layer of an evenly spaced selection moved to another place in the row (smart selection).</comment>
+  </data>
+  <data name="Prop_Spacing" xml:space="preserve">
+    <value>Spacing</value>
+    <comment>Properties panel, with several evenly spaced layers selected: the gap between each and the next.</comment>
+  </data>
+  <data name="Prop_SpacingTip" xml:space="preserve">
+    <value>The selected layers are evenly spaced. Type a gap, or drag a handle between two of them on the canvas; drag a layer's dot to move it along the row.</value>
+    <comment>Tooltip on the Spacing box (smart selection).</comment>
+  </data>
+  <data name="Edit_EditGradient" xml:space="preserve">
+    <value>Edit gradient</value>
+    <comment>Undo label: a gradient's ends, colours or midpoints dragged on the canvas, or a new one drawn across a shape (Gradient tool).</comment>
+  </data>
+  <data name="Tool_Gradient" xml:space="preserve">
+    <value>Gradient (G)</value>
+    <comment>Toolbar tooltip: the Gradient tool. On a shape filled with a gradient, drag its ends, colours and the diamonds between them; drag across a shape for a new gradient.</comment>
+  </data>
+  <data name="Edit_ConvertToPath" xml:space="preserve">
+    <value>Convert to path</value>
+    <comment>Undo label: rectangles or ellipses turned into paths whose points can be moved.</comment>
+  </data>
+  <data name="LayerMenu_ConvertToPath" xml:space="preserve">
+    <value>Convert to Path</value>
+    <comment>Layer menu: turns the selected rectangles and ellipses (and those in selected groups) into paths that look the same, so their points can be moved.</comment>
+  </data>
+  <data name="Convert_Title" xml:space="preserve">
+    <value>Convert to path?</value>
+    <comment>Title of the question asked when a rectangle's or ellipse's point is pressed with direct selection.</comment>
+  </data>
+  <data name="Convert_Message" xml:space="preserve">
+    <value>Moving this point turns the shape into a path. It will look the same, and keep its colours and data links, but its size and corners will no longer be set by numbers in Properties.</value>
+    <comment>Body of the Convert to path question (direct selection on a rectangle or ellipse).</comment>
+  </data>
+  <data name="Convert_Convert" xml:space="preserve">
+    <value>Convert</value>
+    <comment>Button: turn this one shape into a path.</comment>
+  </data>
+  <data name="Convert_Always" xml:space="preserve">
+    <value>Convert, and don't ask again</value>
+    <comment>Button: turn the shape into a path and stop asking (it can be turned back on in Preferences).</comment>
+  </data>
+  <data name="Prefs_AskBeforeConverting" xml:space="preserve">
+    <value>Ask before turning a shape into a path</value>
+    <comment>Preferences checkbox: whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.</comment>
+  </data>
+  <data name="Edit_CreateOutlines" xml:space="preserve">
+    <value>Create outlines</value>
+    <comment>Undo label: text frames turned into groups of paths (Type → Create Outlines).</comment>
+  </data>
+  <data name="LayerMenu_CreateOutlines" xml:space="preserve">
+    <value>Create Outlines</value>
+    <comment>Layer menu: turns the selected text frames' words into paths, as Illustrator's Type → Create Outlines.</comment>
+  </data>
+  <data name="Outline_ShowsData" xml:space="preserve">
+    <value>"{0}" shows card data, so its words change from card to card and can't be made into outlines.</value>
+    <comment>Error when outlining a text frame that uses a field. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_ColourFromData" xml:space="preserve">
+    <value>"{0}" takes its colour from card data, so it can't be made into outlines.</value>
+    <comment>Error when outlining a text frame whose colour is linked to a field or set by a rule. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_FontMissing" xml:space="preserve">
+    <value>"{0}" uses a font Hammock can't find, so its outlines would be in the wrong font. Add the font first.</value>
+    <comment>Error when outlining a text frame whose font is missing. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_Overset" xml:space="preserve">
+    <value>Some of the words in "{0}" don't fit its frame. Make the frame bigger first, so none are lost.</value>
+    <comment>Error when outlining a text frame with overset text. {0}: the frame's name.</comment>
+  </data>
+  <data name="Outline_Symbols" xml:space="preserve">
+    <value>"{0}" shows symbols, which can't be made into outlines yet.</value>
+    <comment>Error when outlining a text frame that shows inline symbols. {0}: the frame's name.</comment>
+  </data>
+  <data name="Isolation_Symbol" xml:space="preserve">
+    <value>Symbol: {0}</value>
+    <comment>Isolation bar step for a symbol open on the canvas for editing. {0}: the symbol's name.</comment>
+  </data>
+  <data name="Symbols_Edit" xml:space="preserve">
+    <value>Edit Drawing</value>
+    <comment>Symbol's right-click menu (drawn symbols): opens it alone on the design canvas to edit with every tool. Double-click does the same.</comment>
+  </data>
+  <data name="Symbols_Replace" xml:space="preserve">
+    <value>Replace Picture…</value>
+    <comment>Symbol's right-click menu (picture symbols): asks for a picture or SVG file to put in its place. Double-click does the same.</comment>
+  </data>
+  <data name="Symbols_ReplaceTitle" xml:space="preserve">
+    <value>Replace "{0}" with</value>
+    <comment>Title of the file picker when replacing a picture symbol's art. {0}: the symbol's name.</comment>
+  </data>
+  <data name="Edit_ReplaceSymbolArt" xml:space="preserve">
+    <value>Replace symbol picture</value>
+    <comment>Undo label: a symbol's art replaced from a file.</comment>
+  </data>
 </root>

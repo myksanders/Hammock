@@ -122,6 +122,17 @@ public sealed class SymbolCommands(Document document)
     /// <summary>Whether the symbol takes the colour of the text around it.</summary>
     public void SetTint(SymbolId id, bool tint) => Change(EditLabels.SymbolTint, id, s => s with { Tint = tint });
 
+    /// <summary>
+    /// Gives a symbol new art from a file (a picture symbol is replaced, not drawn on, decision Q): its name, placement,
+    /// size in text and tint stay; its natural size, and so its proportions, are the new art's. One undo step.
+    /// </summary>
+    public void ReplaceArt(SymbolId id, SymbolArt art, Length width, Length height)
+    {
+        ArgumentNullException.ThrowIfNull(art);
+        var layers = art is DrawnArt drawn ? new DrawnArt([.. Plain(drawn.Layers)]) : art;
+        Change(EditLabels.ReplaceSymbolArt, id, s => s with { Art = layers, Width = width, Height = height });
+    }
+
     /// <summary>Deletes the symbol. Text that names it shows the name, flagged, until a symbol has it again.</summary>
     public void Delete(SymbolId id) => Document.Edit(EditLabels.DeleteSymbol, t => t.RemoveSymbol(id));
 

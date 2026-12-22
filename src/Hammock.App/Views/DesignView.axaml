@@ -92,7 +92,10 @@
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Rename}" Command="{Binding RenameCommand}" InputGesture="F2">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Rename}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.LayerMenu_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+J" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+D" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Join}" Command="{Binding JoinCommand}" InputGesture="Ctrl+J" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_ConvertToPath}" Command="{Binding ConvertToPathCommand}" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_CreateOutlines}" Command="{Binding CreateOutlinesCommand}" InputGesture="Ctrl+Shift+O" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Delete}" Command="{Binding DeleteSelectionCommand}" InputGesture="Delete">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
                 </MenuItem>
@@ -162,7 +165,9 @@
         </DockPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel">
+      <!-- Hidden in a symbol, which looks the same on every card. -->
+      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel"
+                      IsVisible="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).CanUseCardTools, FallbackValue=True}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Margin="0,0,0,6"
                      Text="{x:Static res:Strings.CardData_ShortHint}" IsVisible="{Binding HasFields}" />
@@ -223,7 +228,14 @@
     <!-- The canvas, with the tools down its left side -->
     <c:HammockPanel Grid.Column="2" Header="{Binding TemplateLabel}" Padding="0">
       <c:HammockPanel.Tools>
-        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasTemplate}">
+        <!-- Not in a symbol: it looks the same on every card. -->
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <StackPanel.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="HasTemplate" />
+              <Binding Path="CanUseCardTools" />
+            </MultiBinding>
+          </StackPanel.IsVisible>
           <Button x:Name="RulesButton" Command="{Binding ShowRulesCommand}" Content="{x:Static res:Strings.Rules_Open}" ToolTip.Tip="{x:Static res:Strings.Rules_OpenTip}" />
           <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.Design_PreviewWith}" />
           <ComboBox x:Name="PreviewPicker" ItemsSource="{Binding PreviewCards}" SelectedItem="{Binding PreviewCard}" Width="220">
@@ -254,6 +266,10 @@
                     ToolTip.Tip="{x:Static res:Strings.Tool_Pen}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Pen}" />
             </Button>
+            <Button Classes="tool" Classes.active="{Binding IsGradientTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Gradient}"
+                    ToolTip.Tip="{x:Static res:Strings.Tool_Gradient}" ToolTip.Placement="Right">
+              <c:Icon Data="{StaticResource Icon.Gradient}" />
+            </Button>
             <Button Classes="tool" Classes.active="{Binding IsRectangleTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Rectangle}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_Rectangle}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Rectangle}" />
@@ -262,11 +278,11 @@
                     ToolTip.Tip="{x:Static res:Strings.Tool_Ellipse}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Ellipse}" />
             </Button>
-            <Button Classes="tool" Classes.active="{Binding IsArtFrameTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.ArtFrame}"
+            <Button Classes="tool" Classes.active="{Binding IsArtFrameTool}" IsVisible="{Binding CanUseCardTools}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.ArtFrame}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_ArtFrame}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.ArtFrame}" />
             </Button>
-            <Button Classes="tool" Classes.active="{Binding IsTextTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Text}"
+            <Button Classes="tool" Classes.active="{Binding IsTextTool}" IsVisible="{Binding CanUseCardTools}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Text}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_Text}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Text}" />
             </Button>
@@ -281,13 +297,36 @@
           </StackPanel>
         </Border>
         <Panel>
-        <c:CardCanvas x:Name="Canvas" Session="{Binding Session}" Drawing="{Binding Drawing}" Sources="{Binding Sources}" Label="{Binding TemplateLabel}"
+        <c:CardCanvas x:Name="Canvas" ShowsPasteboard="True" Session="{Binding Session}" Drawing="{Binding Drawing}" IsolatedDrawing="{Binding IsolatedDrawing}" Sources="{Binding Sources}" Label="{Binding TemplateLabel}"
                       Background="{StaticResource Hammock.Canvas}" DotBrush="{StaticResource Hammock.Line}"
                       AccentBrush="{StaticResource Hammock.Accent}" GuideBrush="{StaticResource Hammock.Info}"
                       ProblemBrush="{StaticResource Hammock.Problem}" CautionBrush="{StaticResource Hammock.Caution}"
                       LabelBrush="{StaticResource Hammock.TextDim}" ClipToBounds="True"
                       ArtboardFilled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardFilled, FallbackValue=False}"
-                      ArtboardBrush="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardBrush, FallbackValue={x:Null}}" />
+                      ArtboardBrush="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ArtboardBrush, FallbackValue={x:Null}}"
+                      RulerBrush="{StaticResource Hammock.Surface}"
+                      ShowsRulers="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowRulers, FallbackValue=False}"
+                      ShowsGuides="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowGuides, FallbackValue=True}"
+                      GuidesLocked="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).LockGuides, FallbackValue=False}" />
+        <!-- Isolation mode: where it is, from the template down; a click on a step goes there. -->
+        <Border x:Name="IsolationBar" IsVisible="{Binding IsIsolated}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="30,30,0,0"
+                Background="{StaticResource Hammock.Raised}" BorderBrush="{StaticResource Hammock.Accent}" BorderThickness="1" CornerRadius="2" Padding="4,2"
+                ToolTip.Tip="{x:Static res:Strings.Isolation_Tip}">
+          <ItemsControl ItemsSource="{Binding IsolationCrumbs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:IsolationCrumb">
+                <StackPanel Orientation="Horizontal">
+                  <c:Icon Data="{StaticResource Icon.Expand}" IsVisible="{Binding HasSeparator}" Width="12" Height="12" Margin="2,0" VerticalAlignment="Center" Foreground="{StaticResource Hammock.TextDim}" />
+                  <Button Classes="tool" Padding="6,3" Content="{Binding Name}" Classes.active="{Binding IsLast}"
+                          Command="{Binding $parent[ItemsControl].((vm:DesignViewModel)DataContext).IsolateAtCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
         <!-- The preview card's text, edited in place under the frame double-clicked. -->
         <Canvas x:Name="TextEditLayer" ClipToBounds="True" IsVisible="{Binding TextEditor, Converter={x:Static ObjectConverters.IsNotNull}}">
           <v:CardTextBox x:Name="TextEditBox" DataContext="{Binding TextEditor}" />
@@ -304,14 +343,20 @@
       <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
-          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_ManySelected}">
-            <TextBlock.IsVisible>
+          <StackPanel Spacing="10">
+            <StackPanel.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="HasSelection" />
                 <Binding Path="!HasSingleSelection" />
               </MultiBinding>
-            </TextBlock.IsVisible>
-          </TextBlock>
+            </StackPanel.IsVisible>
+            <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_ManySelected}" />
+            <!-- Smart selection: evenly spaced layers share one gap, typed here or dragged on the canvas. -->
+            <DockPanel IsVisible="{Binding HasSpread}" ToolTip.Tip="{x:Static res:Strings.Prop_SpacingTip}">
+              <TextBlock DockPanel.Dock="Left" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Spacing}" />
+              <c:NumberBox x:Name="SpacingBox" Step="1" Minimum="0" Text="{Binding Spacing}" />
+            </DockPanel>
+          </StackPanel>
           <Grid x:Name="Properties" ColumnDefinitions="Auto,Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
             <TextBlock Grid.Row="0" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
             <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
@@ -556,6 +601,8 @@
                 <StackPanel Width="64" Spacing="4" Background="Transparent" ToolTip.Tip="{Binding Name}">
                   <StackPanel.ContextMenu>
                     <ContextMenu>
+                      <MenuItem Header="{x:Static res:Strings.Symbols_Edit}" Command="{Binding OpenCommand}" IsVisible="{Binding IsDrawn}" />
+                      <MenuItem Header="{x:Static res:Strings.Symbols_Replace}" Command="{Binding OpenCommand}" IsVisible="{Binding IsPicture}" />
                       <MenuItem Header="{x:Static res:Strings.Symbols_Rename}" Command="{Binding RenameCommand}" />
                       <MenuItem Header="{x:Static res:Strings.Symbols_Delete}" Command="{Binding DeleteCommand}" />
                     </ContextMenu>

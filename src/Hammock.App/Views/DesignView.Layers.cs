@@ -40,6 +40,16 @@ internal sealed partial class DesignView
             }
         };
 
+        // A symbol double-clicked: drawn ones open on the canvas, pictures ask for a file to replace them.
+        SymbolList.DoubleTapped += (_, e) =>
+        {
+            if ((e.Source as Control)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is SymbolRow symbol)
+            {
+                symbol.OpenCommand.Execute(null);
+                e.Handled = true;
+            }
+        };
+
         // The name box in a row: Enter keeps the name, Esc puts the old one back, leaving it keeps it.
         LayerList.AddHandler(KeyDownEvent, (_, e) =>
         {

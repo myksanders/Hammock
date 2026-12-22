@@ -12,7 +12,7 @@ internal sealed partial class CardWindow : Window
     {
         InitializeComponent();
         CloseButton.Click += (_, _) => Close();
-        Canvas.TextDoubleClicked += (_, point) =>
+        Canvas.DoubleClicked += (_, point) =>
         {
             if (Model?.EditTextAt(point) == true)
             {

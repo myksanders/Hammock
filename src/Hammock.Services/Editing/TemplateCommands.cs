@@ -16,7 +16,24 @@ public sealed class TemplateCommands(Document document)
 
     private Project Current => Document.Current;
 
-    public Template Get(TemplateId id) => Current.FindTemplate(id) ?? throw new KeyNotFoundException($"Template {id} doesn't exist.");
+    public Template Get(TemplateId id) =>
+        Current.FindTemplate(id) ?? SymbolDrawings.View(Current, id) ?? throw new KeyNotFoundException($"Template {id} doesn't exist.");
+
+    /// <summary>
+    /// Puts <paramref name="template"/> back where it came from: the project's template with its ID, or, for the view of
+    /// a drawn symbol (<see cref="SymbolDrawings"/>), that symbol's drawing.
+    /// </summary>
+    internal static void Put(Transaction t, Template template)
+    {
+        if (t.Project.FindTemplate(template.Id) is null && t.Project.FindSymbol(SymbolDrawings.SymbolOf(template.Id)) is not null)
+        {
+            t.UpdateSymbol(SymbolDrawings.Write(t.Project, template));
+        }
+        else
+        {
+            t.UpdateTemplate(template);
+        }
+    }
 
     /// <summary>A free template name: <paramref name="wanted"/>, or with a number after it.</summary>
     public string FreeName(string wanted)
@@ -161,7 +178,23 @@ public sealed class TemplateCommands(Document document)
     public TemplateChange BeginChange(string label, TemplateId id) => new(Document.BeginGesture(label), Get(id));
 
     private void Change(string label, TemplateId id, Func<Template, Template> change) =>
-        Document.Edit(label, t => t.UpdateTemplate(id, change));
+        Document.Edit(label, t =>
+        {
+            if (t.Project.FindTemplate(id) is not null)
+            {
+                t.UpdateTemplate(id, change);
+                return;
+            }
+
+            var view = SymbolDrawings.View(t.Project, id) ?? throw new KeyNotFoundException($"Template {id} doesn't exist.");
+            var changed = change(view);
+            if (changed.Id != id)
+            {
+                throw new InvalidOperationException("A template's ID can't change.");
+            }
+
+            Put(t, changed);
+        });
 }
 
 /// <summary>A drag in progress on one template; see <see cref="TemplateCommands.BeginChange"/>.</summary>
@@ -185,7 +218,7 @@ public sealed class TemplateChange : IDisposable
         var next = fromStart(Start);
         try
         {
-            _gesture.Update(t => t.UpdateTemplate(next));
+            _gesture.Update(t => TemplateCommands.Put(t, next));
         }
         catch (InvalidEditException)
         {

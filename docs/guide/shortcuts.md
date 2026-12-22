@@ -40,6 +40,7 @@ On a Mac, use Cmd where this page says Ctrl.
 |---|---|
 | V | Selection tool |
 | A | Direct selection tool |
+| G | Gradient tool |
 | P | Pen |
 | M | Rectangle |
 | L | Ellipse |
@@ -47,11 +48,17 @@ On a Mac, use Cmd where this page says Ctrl.
 | T | Text frame |
 | Ctrl+Shift+P | Place a picture or SVG |
 | Enter | Finish the path the pen is drawing |
-| Esc | Cancel a drag; finish the pen's path |
+| Ctrl+R | Show or hide the rulers |
+| Ctrl+; / Ctrl+Alt+; | Show or hide guides / lock guides |
+| Ctrl (held, with the pen) | Direct selection for a moment |
+| Esc | Cancel a drag; finish the pen's path; otherwise step out of a group you're working inside |
+| Double-click | Work inside a group or on one shape (isolation mode); type in a text frame |
 | Arrow keys | Nudge 1 pt (with Shift: 10 pt) |
 | Delete, Backspace | Delete the selected layers |
 | Ctrl+A | Select all layers |
-| Ctrl+J | Duplicate the selected layers |
+| Ctrl+D | Duplicate the selected layers |
+| Ctrl+J | Join: close the selected open path, or join the nearest ends of two |
+| Ctrl+Shift+O | Create Outlines: turn the selected text frames' words into shapes |
 | F2 | Rename the selected layer in the Layers panel |
 | Ctrl+G / Ctrl+Shift+G | Group / ungroup |
 | Ctrl+7 / Ctrl+Alt+7 | Make / release clipping mask |

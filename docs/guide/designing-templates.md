@@ -25,12 +25,28 @@ The canvas shows three edges: the **bleed** (the artboard's outer edge, which is
 (the card's real edge) and the dashed **safe area** (keep text inside it). Edit → Preferences sets whether
 the artboard is drawn as an outline or filled, and in which colour.
 
+Around the card is the **pasteboard**, as in Illustrator. Anything dragged off the card stays there, faded, so you
+can still find it, select it and drag it back. Only what lies inside the bleed is exported and printed.
+
 ## Moving around
 
 - Scroll to move up and down; Shift+scroll moves sideways.
 - Ctrl+scroll (or Alt+scroll) zooms where the pointer is; Ctrl++ and Ctrl+- zoom in steps.
 - Hold **Space** and drag, or drag with the middle mouse button, to pan.
 - **Ctrl+0**, or the last tool button, fits the card in the window.
+
+### Rulers and guides
+
+Rulers run along the top and left of the canvas, in millimetres from the card's top-left trim corner (the same
+place X and Y count from in the Properties panel).
+
+- Drag from the **top ruler** for a guide across the card, or from the **left ruler** for one up and down. While you
+  drag, it snaps to the card's edges and centre and to your layers; otherwise it lands on the nearest 0.1 mm.
+- Drag a guide to move it; drag it back onto a ruler to remove it. Undo works on guides too.
+- Layers you move snap to guides.
+- Guides are saved with the template and never print.
+- The **View** menu shows or hides the rulers (**Ctrl+R**) and the guides (**Ctrl+;**), and **locks** the guides
+  (**Ctrl+Alt+;**) so clicks reach the layers under them. These settings are yours, the same in every project.
 
 ## Tools
 
@@ -56,20 +72,65 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
 - Drag the square handles to resize. Just **outside a corner**, the pointer becomes a curved arrow: drag to turn
   the selection (Shift: in 15° steps).
 - Arrow keys nudge by 1 pt, Shift+arrow by 10 pt. Esc cancels a drag in progress.
-- Moving layers snaps to the card's edges, bleed, safe area and centre lines, and to other layers.
+- **Smart snapping**, as in Figma. Moving layers snaps to the card's edges, bleed, safe area and centre lines, to
+  guides and to other layers. Between two layers in a row or column, a layer settles where the gaps on both sides are
+  equal; after a row of evenly spaced layers, it settles the same gap along. The gaps show in millimetres as you
+  drag, along with the distance to the nearest layer on each side.
+- Resizing snaps the moving side to the same lines, or the layer to another layer's width or height (both sizes
+  show). It doesn't snap while **Shift** keeps proportions, or on a turned layer.
+- **Smart selection**, as in Figma. Select layers that are evenly spaced in a row or column and a **handle** appears
+  in each gap, with a **dot** on each layer. Drag a handle to change every gap at once, or type the gap in
+  **Spacing** in the Properties panel. Drag a layer's dot along the row to move it to another place; the others close
+  up and the spacing stays the same.
+- **Points line up with points:** a point you place with the pen, or drag with direct selection, lines up level
+  with or straight above other points (and guides), with a dotted line showing which, so straight lines come easily.
+  Shift's 45° turns this off.
 - Bring forward Ctrl+], send backward Ctrl+[, add Shift for all the way to the front or back.
 - **Group** Ctrl+G, **Ungroup** Ctrl+Shift+G.
 - **Make clipping mask** Ctrl+7: select a shape on top of what it should clip; the top shape becomes the mask.
   **Release clipping mask** Ctrl+Alt+7.
 - Delete or Backspace removes the selection.
 
+### Working inside a group: isolation mode
+
+As in Illustrator, **double-click** a group to work inside it. Everything else fades behind a veil, and a bar
+across the top of the canvas shows where you are, such as *Unit frame › Border*.
+
+- Clicks, box selection and Ctrl+A pick only what's inside. New shapes, frames and paths you draw go into the
+  group, where you draw them, even if the group has been moved or turned.
+- Double-click a group inside it to go deeper. Double-click a **shape**, path or picture to work on it alone.
+- **Esc** steps out one level. Click a name in the bar to go back to that level, or the template's name (or
+  double-click empty canvas) to leave.
+- Choosing a layer outside in the **Layers** panel also leaves.
+- A text frame isn't isolated: double-clicking one types in it. A text frame inside a group needs two
+  double-clicks: the first goes into the group.
+
 ### The pen and direct selection
 
-- With the **Pen**, click to add corner points; press and drag to add a smooth point with handles. Click the
-  first point to close the shape. **Enter** or **Esc** finishes an open path.
-- With a path selected, the pen clicks on a line to add a point, or on a point to delete it.
-- **Direct selection** drags single anchors and handles. Dragging one handle of a smooth point moves its
-  partner too; hold **Alt** to move it on its own.
+The pen works as Illustrator's. Its pointer shows what a click will do: **\*** starts a new path, **o** closes
+the one you're drawing, **+** and **−** add or delete a point, **/** carries an open path on, a small link joins
+two, and **^** converts a point.
+
+- Click to add corner points; press and drag to add a smooth point with handles. Click the first point to close
+  the shape. **Enter** or **Esc** finishes an open path, and so does **Ctrl-click** away from it.
+- **Shift** keeps the next point (and a handle you're dragging) on a 45° line: flat, upright or diagonal.
+- While dragging out handles, press **Alt** to turn only the handle ahead, for a sharp turn, or hold **Space** to
+  move the point you're placing.
+- Click the point you just placed again to drop its handle ahead, so the next line starts straight.
+- Click an **end of an open path** to carry it on from there. While drawing, click an end of another open path to
+  join the two into one.
+- With a path selected, the pen clicks on a line to add a point, or on a point to delete it. **Alt-click** a point
+  to make it a sharp corner; **Alt-drag** one to pull out smooth handles.
+- Hold **Ctrl** with the pen to use direct selection for a moment: drag a point, then carry on drawing.
+- **Join** (**Ctrl+J**) closes the selected open path, or joins two selected open paths at their nearest ends.
+- **Direct selection** (A) drags points and handles. **Shift-click** points to pick several, or drag a box around
+  them (it reaches into any path, selected or not); dragging one picked point moves them all, the arrow keys nudge
+  them and **Delete** deletes them. **Shift** while dragging keeps the move to 45°.
+- Dragging one handle of a smooth point moves its partner too; hold **Alt** to move it on its own.
+- **Rectangles and ellipses** show their points too, but they stay "live" shapes, with their size and corners set
+  in Properties. Pressing one of their points asks whether to turn the shape into a path; it looks the same and
+  keeps its colours and data links. Choose **Convert, and don't ask again** to stop the question (turn it back on in
+  Preferences). **Convert to Path** in the layer menu does the same for every selected rectangle and ellipse.
 
 ## The panels
 
@@ -87,9 +148,9 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
 - **Drag** rows to reorder them. Drop on the top or bottom half of a row to go above or below it, or on the
   middle of a folder or group to go inside it; a line or a box shows where. Layers stay where they are on the
   card.
-- **Ctrl+J** duplicates the selected layers: each copy sits just above its original and looks the same on every
+- **Ctrl+D** duplicates the selected layers: each copy sits just above its original and looks the same on every
   card (it takes the original's colours from fields, Show only when and variant rules).
-- **Right-click** for the layer menu: Rename, Duplicate, Delete, Show only when…, Put in a new folder, Group,
+- **Right-click** for the layer menu: Rename, Duplicate, Join, Delete, Show only when…, Put in a new folder, Group,
   Ungroup, Bring to front, Send to back.
 
 #### Folders
@@ -128,13 +189,29 @@ Edit → Preferences → Panels switches dragging to **left and right** if you p
 ### Fill and outline
 
 - **Fill**: none, a colour, a linear gradient or a radial gradient. Gradients have an angle and colour stops
-  you can add and remove.
+  you can add and remove; shape them on the card with the Gradient tool (below).
 - **Outline**: colour, width, dashes (for example `3 2`: 3 pt dash, 2 pt gap), corners (sharp, round,
   bevelled) and ends (flat, round, square).
 - **Corners** rounds a rectangle's corners.
 - Click any **colour chip** (fill, outline, text colour, a gradient stop) to open the colour picker. You can also
   type a colour in the box beside it: `#RRGGBB`, four CMYK ink percentages such as `0 20 80 10`, or a swatch's
   name.
+
+### The Gradient tool
+
+Press **G** (or pick the gradient button under the pen) and click a shape filled with a gradient. Its gradient shows
+on the card, as Illustrator's does:
+
+- **Drag the round start or the square end** to move them. Hold **Shift** for 45° steps. On a radial gradient the
+  round handle is the centre and the square sets the size, with its edge shown dashed.
+- **Drag a colour square** along the line to move that colour. Drag it well away from the line to take it off (a
+  gradient keeps at least two).
+- **Drag a diamond** to move the midpoint, where the two colours either side are half and half: towards a colour, and
+  the next one takes over sooner.
+- **Drag across a shape** to draw its gradient afresh from where you start to where you let go. A shape with a flat
+  colour gets a gradient from that colour to black.
+
+Add colours and type exact positions in the Fill panel.
 
 ### The colour picker
 
@@ -185,6 +262,17 @@ Draw a text frame with **T**, then fill in the **Text** panel:
 Warnings appear in the panel when words don't fit the frame on the card you're previewing, when a field name
 is misspelt, or when a brace is left open. On the canvas, a frame whose words don't all fit gets a small red
 plus at its bottom-right corner, as in Illustrator.
+
+### Lettering: Create Outlines
+
+For fixed lettering, such as a logo or a title that is the same on every card, select the text frame and choose
+**Create Outlines** in the layer menu (**Ctrl+Shift+O**), as in Illustrator. The words become shapes, one per
+colour, in a group with the frame's name: they look exactly the same, need no font any more, and their points can
+be edited with direct selection. Make the group a symbol to use it elsewhere.
+
+A frame can't be outlined when it shows card data (its words change from card to card), when its colour comes
+from card data, when its font is missing (the shapes would be in the wrong font), when some words don't fit the
+frame, or when it shows symbols. Hammock says which.
 
 ### Typing a card's words on the card
 
@@ -321,6 +409,14 @@ The **Symbols** panel in the Design view (on the right, under Text) keeps the li
   - **Take the text's colour**: the symbol is drawn in the colour of the words around it, keeping only its shape.
     Handy for one-colour icons in text of different colours.
 - Right-click a symbol to rename or delete it.
+- **Double-click a drawn symbol** (one made from shapes or an SVG) to edit it, as Illustrator's symbol editing: it
+  opens alone on its own artboard, in isolation mode, with every drawing tool, and every card that shows it updates
+  as you work. The bar across the top says **Symbol:** and its name; press **Esc**, double-click an empty spot, or
+  click the template's name on that bar to go back. A symbol looks the same on every card, so while it is open the
+  text and art frame tools, Card data, Variant rules and Preview with are put away, and any swatch you use becomes a
+  plain colour in it.
+- **Double-click a picture symbol** (one from a PNG or similar) to **replace** it from a file: it can't be drawn on.
+  Its name, how it sits, its size and its colour setting stay; its proportions become the new picture's.
 
 Good to know:
 

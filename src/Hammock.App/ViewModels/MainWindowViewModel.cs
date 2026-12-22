@@ -38,6 +38,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
             OnPropertyChanged(nameof(ArtboardFilled));
             OnPropertyChanged(nameof(DragNumbersAcross));
             OnPropertyChanged(nameof(ArtboardBrush));
+            OnPropertyChanged(nameof(ShowRulers));
+            OnPropertyChanged(nameof(ShowGuides));
+            OnPropertyChanged(nameof(LockGuides));
         };
         Updates = new UpdatesViewModel(new AppUpdates(updater ?? NoUpdater.Instance, _time), PrepareRestartAsync);
         _fade.Tick += (_, _) => FadeMessage();
@@ -61,6 +64,36 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
     /// <summary>The artboard's colour; null for the theme's accent, which only the view knows.</summary>
     public IBrush? ArtboardBrush => Preferences.Current.ArtboardColour is { } hex ? new SolidColorBrush(Color.Parse(hex)) : null;
+
+    /// <summary>View → Rulers (Ctrl+R): rulers along the design canvas, for dragging out guides. Kept as a preference.</summary>
+    public bool ShowRulers
+    {
+        get => Preferences.Current.ShowRulers;
+        set => Preferences.Set(Preferences.Current with { ShowRulers = value });
+    }
+
+    /// <summary>View → Guides (Ctrl+;): whether templates' ruler guides show and snap.</summary>
+    public bool ShowGuides
+    {
+        get => Preferences.Current.ShowGuides;
+        set => Preferences.Set(Preferences.Current with { ShowGuides = value });
+    }
+
+    /// <summary>View → Lock Guides (Ctrl+Alt+;): guides stay put, and clicks go to the layers under them.</summary>
+    public bool LockGuides
+    {
+        get => Preferences.Current.LockGuides;
+        set => Preferences.Set(Preferences.Current with { LockGuides = value });
+    }
+
+    [RelayCommand]
+    private void ToggleRulers() => ShowRulers = !ShowRulers;
+
+    [RelayCommand]
+    private void ToggleGuides() => ShowGuides = !ShowGuides;
+
+    [RelayCommand]
+    private void ToggleLockGuides() => LockGuides = !LockGuides;
 
     public ObservableCollection<RecentProject> Recent { get; } = [];
 
@@ -346,7 +379,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
         await CloseProjectAsync();
         DismissMessage();
-        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage);
+        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences);
         project.Document.HistoryChanged += (_, _) => RefreshMenus();
         project.Document.Changed += (_, _) => OnPropertyChanged(nameof(Title));
         session.Autosaver.StateChanged += (_, state) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowSaveState(state));

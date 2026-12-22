@@ -31,6 +31,24 @@ public sealed class RendererTests
         Assert.Equal(SKColors.White, bitmap.GetPixel(25, 35));
     }
 
+    [Theory]
+    [InlineData(0.5, 25, 64)] // halfway: a straight blend, a quarter of the way along is a quarter of the way
+    [InlineData(0.25, 25, 128)] // a midpoint at a quarter: half and half there
+    [InlineData(0.75, 75, 128)]
+    public void A_gradients_midpoint_is_where_its_two_colours_are_half_and_half(double midpoint, int x, int red)
+    {
+        var pt = (double v) => Length.From(v, LengthUnit.Point);
+        var gradient = new LinearGradient(new LengthPoint(pt(0), pt(0)), new LengthPoint(pt(100), pt(0)),
+            [new GradientStop(0, new RgbColour(0, 0, 0)) { Midpoint = midpoint }, new GradientStop(1, new RgbColour(255, 0, 0))]);
+        var shape = new ShapeOp(Transform.Identity, 1, new RectangleOutline(pt(100), pt(10), Length.Zero), gradient, null);
+        var list = new DisplayList(new PhysicalSize(pt(100), pt(10)), Length.Zero, [shape]);
+
+        using var image = SkiaRenderer.Render(list, 72, withBleed: false, NoSources.Instance);
+        using var bitmap = SKBitmap.FromImage(image);
+
+        Assert.InRange(bitmap.GetPixel(x, 5).Red, red - 6, red + 6);
+    }
+
     [Fact]
     public void Srgb_passes_through_and_opacity_becomes_alpha()
     {

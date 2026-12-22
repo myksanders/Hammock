@@ -94,7 +94,7 @@ internal sealed class Sample
 
         foreach (var t in project.Templates.Values)
         {
-            text.Append(CultureInfo.InvariantCulture, $"T {t} {t.Reminders}\n");
+            text.Append(CultureInfo.InvariantCulture, $"T {t} {t.Reminders} [{string.Join('|', t.Guides)}]\n");
         }
 
         foreach (var c in project.Cards.Values)
