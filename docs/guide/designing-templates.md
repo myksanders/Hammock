@@ -409,6 +409,14 @@ The **Symbols** panel in the Design view (on the right, under Text) keeps the li
   - **Take the text's colour**: the symbol is drawn in the colour of the words around it, keeping only its shape.
     Handy for one-colour icons in text of different colours.
 - Right-click a symbol to rename or delete it.
+- **Double-click a drawn symbol** (one made from shapes or an SVG) to edit it, as Illustrator's symbol editing: it
+  opens alone on its own artboard, in isolation mode, with every drawing tool, and every card that shows it updates
+  as you work. The bar across the top says **Symbol:** and its name; press **Esc**, double-click an empty spot, or
+  click the template's name on that bar to go back. A symbol looks the same on every card, so while it is open the
+  text and art frame tools, Card data, Variant rules and Preview with are put away, and any swatch you use becomes a
+  plain colour in it.
+- **Double-click a picture symbol** (one from a PNG or similar) to **replace** it from a file: it can't be drawn on.
+  Its name, how it sits, its size and its colour setting stay; its proportions become the new picture's.
 
 Good to know:
 

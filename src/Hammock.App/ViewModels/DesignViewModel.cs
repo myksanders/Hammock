@@ -371,6 +371,13 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             return;
         }
 
+        _editingSymbol = null;
+        OpenSession(value?.Id);
+    }
+
+    // The design canvas works on one template, or on the view of a drawn symbol (decision Q): a new session for it.
+    private void OpenSession(TemplateId? id)
+    {
         TextEditor?.Finish();
         if (Session is { } old)
         {
@@ -379,7 +386,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             old.Changed -= OnSessionChanged;
         }
 
-        Session = value is null ? null : new DesignSession(Commands, value.Id, Names);
+        Session = id is { } open ? new DesignSession(Commands, open, Names) : null;
         if (Session is not null)
         {
             Session.Changed += OnSessionChanged;
@@ -387,9 +394,53 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(HasTemplate));
         OnPropertyChanged(nameof(ShowNoTemplate));
+        OnPropertyChanged(nameof(IsEditingSymbol));
+        OnPropertyChanged(nameof(CanUseCardTools));
         ToolChanged();
         RefreshTemplate();
+        ShowIsolation();
     }
+
+    // --- Editing a symbol in place (decision Q, ADR 0038) ---
+
+    private SymbolId? _editingSymbol;
+
+    /// <summary>Whether the canvas shows a drawn symbol, alone on its own artboard, rather than the template.</summary>
+    public bool IsEditingSymbol => _editingSymbol is not null && Session is not null;
+
+    /// <summary>Whether the text and art frame tools can be used: not in a symbol, which holds only shapes and pictures.</summary>
+    public bool CanUseCardTools => !IsEditingSymbol;
+
+    /// <summary>
+    /// Opens a drawn symbol on the canvas, alone on its own artboard and in isolation mode, with every drawing tool;
+    /// every card that shows it updates as it is edited. Esc, or the template's step on the isolation bar, goes back.
+    /// </summary>
+    public void EditSymbol(SymbolId symbol)
+    {
+        if (SymbolDrawings.View(Current, SymbolDrawings.ViewOf(symbol)) is null)
+        {
+            return;
+        }
+
+        _editingSymbol = symbol;
+        OpenSession(SymbolDrawings.ViewOf(symbol));
+    }
+
+    /// <summary>Back from a symbol to the template it was opened from.</summary>
+    public void LeaveSymbol()
+    {
+        if (_editingSymbol is null)
+        {
+            return;
+        }
+
+        _editingSymbol = null;
+        OpenSession(SelectedTemplate?.Id);
+    }
+
+    // The template the session works on: one of the project's, or a symbol's view; null once it is gone.
+    private Template? SessionTemplate(DesignSession session) =>
+        Current.FindTemplate(session.TemplateId) ?? SymbolDrawings.View(Current, session.TemplateId);
 
     /// <summary>
     /// The cards selected in Cards: the canvas previews the first of them, so the card chosen there is the one designed
@@ -454,7 +505,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
             var keep = SelectedTemplate?.Id;
             var chosen = Templates.FirstOrDefault(t => t.Id == keep) ?? Templates.FirstOrDefault(t => t.IsSetTemplate) ?? Templates.FirstOrDefault();
-            var changed = chosen?.Id != Session?.TemplateId;
+            // While a symbol is open the session is on its view, not a template: it stays, unless the template it came from went.
+            var changed = _editingSymbol is not null ? chosen?.Id != keep : chosen?.Id != Session?.TemplateId;
             SelectedTemplate = chosen;
 
             var previewId = PreviewCard?.Id;
@@ -528,8 +580,15 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void RefreshTemplate()
     {
+        // The symbol being edited is gone (deleted, or its making undone): back to the template.
+        if (_editingSymbol is { } symbol && SymbolDrawings.View(Current, SymbolDrawings.ViewOf(symbol)) is null)
+        {
+            LeaveSymbol();
+            return;
+        }
+
         var rows = new List<LayerRow>();
-        if (Session is { } session && Current.FindTemplate(session.TemplateId) is { } template)
+        if (Session is { } session && SessionTemplate(session) is { } template)
         {
             AddRows(rows, template, template.Layers, 0, hidden: false, locked: false);
             TemplateLabel = template.Name;
@@ -619,7 +678,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void RefreshDrawing()
     {
-        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        if (Session is not { } session || SessionTemplate(session) is not { } template)
         {
             Drawing = null;
             Sources = CardSources.None;
@@ -679,9 +738,19 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     {
         _isolatedShown = Session?.Isolated;
         IsolationCrumbs.Clear();
+        if (IsEditingSymbol && Session is { } inSymbol)
+        {
+            // A symbol opens in isolation mode: the template it came from, then the symbol, then any group inside it.
+            IsolationCrumbs.Add(new IsolationCrumb(SelectedTemplate?.Name ?? string.Empty, null, IsLast: false) { IsTemplate = true });
+            IsolationCrumbs.Add(new IsolationCrumb(Wording.Format(Strings.Isolation_Symbol, inSymbol.Template.Name), null, IsLast: inSymbol.Isolated is null) { IsSymbol = true });
+        }
+        else if (Session is { Isolated: not null })
+        {
+            IsolationCrumbs.Add(new IsolationCrumb(TemplateLabel ?? string.Empty, null, IsLast: false) { IsTemplate = true });
+        }
+
         if (Session is { Isolated: not null } session)
         {
-            IsolationCrumbs.Add(new IsolationCrumb(TemplateLabel ?? string.Empty, null, IsLast: false));
             var path = session.IsolationPath;
             for (var i = 0; i < path.Count; i++)
             {
@@ -708,7 +777,16 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         session.Cancel();
         if (LayerGeometry.HitTest(session.Template, point, session.Isolated) is not { } hit)
         {
-            session.LeaveIsolation();
+            // Outside everything: out of isolation, and out of a symbol to its template, as Illustrator's.
+            if (session.Isolated is null)
+            {
+                LeaveSymbol();
+            }
+            else
+            {
+                session.LeaveIsolation();
+            }
+
             return false;
         }
 
@@ -737,6 +815,10 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         {
             CancelDrag();
         }
+        else if (session.Isolated is null)
+        {
+            LeaveSymbol();
+        }
         else
         {
             session.StepOut();
@@ -751,6 +833,10 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         {
             Session?.Isolate(layer);
         }
+        else if (crumb.IsTemplate && IsEditingSymbol)
+        {
+            LeaveSymbol();
+        }
         else
         {
             Session?.LeaveIsolation();
@@ -764,7 +850,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     public bool EditTextAt(PointD point)
     {
         TextEditor?.Finish();
-        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template
+        if (Session is not { } session || SessionTemplate(session) is not { } template
             || PreviewCard is not { } preview || !Current.Cards.TryGetValue(preview.Id, out var card))
         {
             return false;
@@ -952,7 +1038,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void UseTool(DesignTool tool)
     {
-        if (Session is { } session)
+        if (Session is { } session && (CanUseCardTools || tool is not (DesignTool.Text or DesignTool.ArtFrame)))
         {
             if (session.Tool != tool)
             {
@@ -1140,7 +1226,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private bool OpenAroundSelection()
     {
-        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        if (Session is not { } session || SessionTemplate(session) is not { } template)
         {
             return false;
         }
@@ -1190,7 +1276,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void CreateOutlines()
     {
-        if (Session is not { } session || Current.FindTemplate(session.TemplateId) is not { } template)
+        if (Session is not { } session || SessionTemplate(session) is not { } template)
         {
             return;
         }
@@ -1455,6 +1541,12 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 /// <summary>One step of the isolation bar: the template (no layer) or a group or layer inside it.</summary>
 public sealed record IsolationCrumb(string Name, LayerId? Layer, bool IsLast)
 {
+    /// <summary>The template's step, first: in a symbol, it goes back to the template.</summary>
+    public bool IsTemplate { get; init; }
+
+    /// <summary>A symbol's step, when one is open: it leaves isolation inside the symbol.</summary>
+    public bool IsSymbol { get; init; }
+
     /// <summary>Whether a separator comes before it: every step but the template's.</summary>
-    public bool HasSeparator => Layer is not null;
+    public bool HasSeparator => !IsTemplate;
 }

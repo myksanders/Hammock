@@ -36,6 +36,14 @@ internal sealed class SymbolRow(SymbolsViewModel owner, Symbol symbol, Bitmap? p
     public IAsyncRelayCommand RenameCommand => field ??= owner.RenameCommand.Bind(this);
 
     public IRelayCommand DeleteCommand => field ??= owner.DeleteCommand.Bind(this);
+
+    /// <summary>Whether it is drawn (shapes, which can be edited on the canvas) rather than a picture from a file.</summary>
+    public bool IsDrawn => Symbol.Art is DrawnArt;
+
+    public bool IsPicture => !IsDrawn;
+
+    /// <summary>Double-click: a drawn symbol opens on the canvas; a picture symbol asks for a file to replace it with.</summary>
+    public IAsyncRelayCommand OpenCommand => field ??= owner.OpenCommand.Bind(this);
 }
 
 /// <summary>
@@ -197,6 +205,32 @@ internal sealed partial class SymbolsViewModel(DesignViewModel design, IDialogs 
     [RelayCommand]
     private void Delete(SymbolRow row) => design.Owner.Try(() => Commands.Delete(row.Id));
 
+    /// <summary>
+    /// A drawn symbol opens on the design canvas, alone, to be edited with every drawing tool (decision Q). A picture
+    /// symbol can't be drawn on: it asks for a picture or SVG file to replace its art, keeping its name and settings.
+    /// </summary>
+    [RelayCommand]
+    private async Task OpenAsync(SymbolRow row)
+    {
+        if (row.IsDrawn)
+        {
+            design.EditSymbol(row.Id);
+            return;
+        }
+
+        if ((await dialogs.PickGraphicFilesAsync(Wording.Format(Strings.Symbols_ReplaceTitle, row.Name))) is not [var file, ..])
+        {
+            return;
+        }
+
+        _ = string.Equals(Path.GetExtension(file), ".svg", StringComparison.OrdinalIgnoreCase)
+            ? await AddDrawingAsync(file, row.Name, replace: row.Id)
+            : ProjectAssets.IsAssetFile(file)
+                ? await AddPictureAsync(file, row.Name, replace: row.Id)
+                : Fail(Wording.Format(Strings.Design_NotAGraphic, Path.GetFileName(file)));
+        Select(row.Id);
+    }
+
     private void Select(SymbolId id)
     {
         Refresh();
@@ -209,7 +243,8 @@ internal sealed partial class SymbolsViewModel(DesignViewModel design, IDialogs 
         return null;
     }
 
-    private async Task<SymbolId?> AddPictureAsync(string file, string name)
+    // Adds the file as a new symbol, or, given <paramref name="replace"/>, puts it in place of that symbol's art.
+    private async Task<SymbolId?> AddPictureAsync(string file, string name, SymbolId? replace = null)
     {
         var assets = design.Owner.Session.Assets;
         (string Asset, PictureInfo Info) added;
@@ -228,11 +263,13 @@ internal sealed partial class SymbolsViewModel(DesignViewModel design, IDialogs 
         }
 
         SymbolId? id = null;
-        design.Owner.Try(() => id = Commands.AddPicture(added.Asset, name, added.Info.Width, added.Info.Height));
+        design.Owner.Try(() => id = replace is { } r
+            ? Replaced(r, new PictureArt(added.Asset), added.Info.Width, added.Info.Height)
+            : Commands.AddPicture(added.Asset, name, added.Info.Width, added.Info.Height));
         return id;
     }
 
-    private async Task<SymbolId?> AddDrawingAsync(string file, string name)
+    private async Task<SymbolId?> AddDrawingAsync(string file, string name, SymbolId? replace = null)
     {
         SvgImportResult drawing;
         try
@@ -254,13 +291,21 @@ internal sealed partial class SymbolsViewModel(DesignViewModel design, IDialogs 
         }
 
         SymbolId? id = null;
-        design.Owner.Try(() => id = Commands.AddDrawing(drawing.Group, name, drawing.Width, drawing.Height));
+        design.Owner.Try(() => id = replace is { } r
+            ? Replaced(r, new DrawnArt([.. drawing.Group.Layers]), drawing.Width, drawing.Height)
+            : Commands.AddDrawing(drawing.Group, name, drawing.Width, drawing.Height));
         if (drawing.LeftOut.Count > 0)
         {
             var parts = drawing.LeftOut.Keys.Order().Select(DesignViewModel.LeftOutText);
             design.Owner.ShowError(Wording.Format(Strings.Design_LeftOut, Path.GetFileName(file), string.Join(Strings.List_Separator, parts)));
         }
 
+        return id;
+    }
+
+    private SymbolId Replaced(SymbolId id, SymbolArt art, Length width, Length height)
+    {
+        Commands.ReplaceArt(id, art, width, height);
         return id;
     }
 

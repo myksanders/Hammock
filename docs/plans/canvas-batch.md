@@ -62,9 +62,12 @@
    *Done as Create Outlines in the layer menu (Ctrl+Shift+O). The group keeps the frame's id, so show conditions
    and opacity links carry on. Also refused, with a message: a colour from card data, a missing font, words that
    don't fit, and symbols in the text (symbols could follow later as copies of their art).*
-10. **Editing symbols in place** (decision Q). Double-click a drawn symbol in the Symbols panel: it opens alone on
+10. ✅ **Editing symbols in place** (decision Q). Double-click a drawn symbol in the Symbols panel: it opens alone on
    its own artboard in the Design canvas, in isolation mode, with every tool. Every card that shows it updates.
    A picture symbol (from a PNG or similar) can be replaced from a file, not drawn on.
+   *Done (ADR 0038): the canvas edits a symbol through a template-shaped view of it, so every tool and panel works
+   unchanged. Esc, a double-click on nothing or the template's step on the isolation bar goes back. Replacing a
+   picture symbol also takes an SVG, which makes it a drawn symbol.*
 
 ## Choices made along the way
 - The pasteboard fades to 35%, enough to find and grab, plainly not printed. Illustrator shows it at full

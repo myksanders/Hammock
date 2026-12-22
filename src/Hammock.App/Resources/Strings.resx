@@ -3328,4 +3328,24 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>"{0}" shows symbols, which can't be made into outlines yet.</value>
     <comment>Error when outlining a text frame that shows inline symbols. {0}: the frame's name.</comment>
   </data>
+  <data name="Isolation_Symbol" xml:space="preserve">
+    <value>Symbol: {0}</value>
+    <comment>Isolation bar step for a symbol open on the canvas for editing. {0}: the symbol's name.</comment>
+  </data>
+  <data name="Symbols_Edit" xml:space="preserve">
+    <value>Edit Drawing</value>
+    <comment>Symbol's right-click menu (drawn symbols): opens it alone on the design canvas to edit with every tool. Double-click does the same.</comment>
+  </data>
+  <data name="Symbols_Replace" xml:space="preserve">
+    <value>Replace Picture…</value>
+    <comment>Symbol's right-click menu (picture symbols): asks for a picture or SVG file to put in its place. Double-click does the same.</comment>
+  </data>
+  <data name="Symbols_ReplaceTitle" xml:space="preserve">
+    <value>Replace "{0}" with</value>
+    <comment>Title of the file picker when replacing a picture symbol's art. {0}: the symbol's name.</comment>
+  </data>
+  <data name="Edit_ReplaceSymbolArt" xml:space="preserve">
+    <value>Replace symbol picture</value>
+    <comment>Undo label: a symbol's art replaced from a file.</comment>
+  </data>
 </root>

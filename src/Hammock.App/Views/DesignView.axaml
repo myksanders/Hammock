@@ -165,7 +165,9 @@
         </DockPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel">
+      <!-- Hidden in a symbol, which looks the same on every card. -->
+      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel"
+                      IsVisible="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).CanUseCardTools, FallbackValue=True}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Margin="0,0,0,6"
                      Text="{x:Static res:Strings.CardData_ShortHint}" IsVisible="{Binding HasFields}" />
@@ -226,7 +228,14 @@
     <!-- The canvas, with the tools down its left side -->
     <c:HammockPanel Grid.Column="2" Header="{Binding TemplateLabel}" Padding="0">
       <c:HammockPanel.Tools>
-        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasTemplate}">
+        <!-- Not in a symbol: it looks the same on every card. -->
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <StackPanel.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="HasTemplate" />
+              <Binding Path="CanUseCardTools" />
+            </MultiBinding>
+          </StackPanel.IsVisible>
           <Button x:Name="RulesButton" Command="{Binding ShowRulesCommand}" Content="{x:Static res:Strings.Rules_Open}" ToolTip.Tip="{x:Static res:Strings.Rules_OpenTip}" />
           <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.Design_PreviewWith}" />
           <ComboBox x:Name="PreviewPicker" ItemsSource="{Binding PreviewCards}" SelectedItem="{Binding PreviewCard}" Width="220">
@@ -269,11 +278,11 @@
                     ToolTip.Tip="{x:Static res:Strings.Tool_Ellipse}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Ellipse}" />
             </Button>
-            <Button Classes="tool" Classes.active="{Binding IsArtFrameTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.ArtFrame}"
+            <Button Classes="tool" Classes.active="{Binding IsArtFrameTool}" IsVisible="{Binding CanUseCardTools}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.ArtFrame}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_ArtFrame}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.ArtFrame}" />
             </Button>
-            <Button Classes="tool" Classes.active="{Binding IsTextTool}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Text}"
+            <Button Classes="tool" Classes.active="{Binding IsTextTool}" IsVisible="{Binding CanUseCardTools}" Padding="7" Command="{Binding UseToolCommand}" CommandParameter="{x:Static d:DesignTool.Text}"
                     ToolTip.Tip="{x:Static res:Strings.Tool_Text}" ToolTip.Placement="Right">
               <c:Icon Data="{StaticResource Icon.Text}" />
             </Button>
@@ -592,6 +601,8 @@
                 <StackPanel Width="64" Spacing="4" Background="Transparent" ToolTip.Tip="{Binding Name}">
                   <StackPanel.ContextMenu>
                     <ContextMenu>
+                      <MenuItem Header="{x:Static res:Strings.Symbols_Edit}" Command="{Binding OpenCommand}" IsVisible="{Binding IsDrawn}" />
+                      <MenuItem Header="{x:Static res:Strings.Symbols_Replace}" Command="{Binding OpenCommand}" IsVisible="{Binding IsPicture}" />
                       <MenuItem Header="{x:Static res:Strings.Symbols_Rename}" Command="{Binding RenameCommand}" />
                       <MenuItem Header="{x:Static res:Strings.Symbols_Delete}" Command="{Binding DeleteCommand}" />
                     </ContextMenu>

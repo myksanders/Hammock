@@ -43,3 +43,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0035](0035-paragraphs-and-bullets-in-card-text.md) | Paragraphs and bullets in card text (format 11) | Accepted |
 | [0036](0036-ruler-guides.md) | Ruler guides (format 12) | Accepted |
 | [0037](0037-gradients-on-the-canvas.md) | Gradients on the canvas, and gradient midpoints (format 12) | Accepted |
+| [0038](0038-editing-symbols-in-place.md) | Editing symbols in place | Accepted |

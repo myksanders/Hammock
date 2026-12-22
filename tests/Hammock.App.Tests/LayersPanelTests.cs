@@ -10,6 +10,7 @@ using Hammock.App.ViewModels;
 using Hammock.App.Views;
 using Hammock.Evaluation;
 using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
@@ -400,6 +401,72 @@ public sealed class LayersPanelTests : IDisposable
         Assert.IsType<TextLayer>(design.Session.Template.FindLayer(data));
         Assert.Equal(Wording.Format(Strings.Outline_ShowsData, "Text"), vm.Message);
         await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_drawn_symbol_opens_alone_on_the_canvas_edits_the_symbol_and_Esc_goes_back_to_the_template()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        Draw(design, 10, 10, 30, 30);
+        dialogs.Prompts.Enqueue("Gem");
+        await design.Symbols.FromSelectionCommand.ExecuteAsync(null);
+        var template = design.Session!.TemplateId;
+        var row = design.Symbols.Symbols.Single();
+        Assert.True(row.IsDrawn);
+
+        await row.OpenCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(design.IsEditingSymbol);
+        Assert.False(design.CanUseCardTools);
+        Assert.Equal([design.SelectedTemplate!.Name, Wording.Format(Strings.Isolation_Symbol, "Gem")], design.IsolationCrumbs.Select(c => c.Name));
+        Assert.Equal(Length.Millimetre(0), design.Drawing!.Bleed);
+        Assert.Single(design.Layers);
+
+        Draw(design, 1, 1, 4, 4); // a second shape, in the symbol
+        var symbol = vm.Project!.Document.Current.Symbols.Single();
+        Assert.Equal(2, ((DrawnArt)symbol.Art).Layers.Count);
+        design.UseToolCommand.Execute(DesignTool.Text);
+        Assert.NotEqual(DesignTool.Text, design.Session!.Tool);
+
+        design.Escape();
+
+        Assert.False(design.IsEditingSymbol);
+        Assert.Equal(template, design.Session!.TemplateId);
+        Assert.Empty(design.IsolationCrumbs);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_picture_symbol_is_replaced_from_a_file_keeping_its_name_and_settings()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        dialogs.GraphicFiles.Enqueue([Png("gem.png", 40, 40)]);
+        await design.Symbols.AddFromFilesCommand.ExecuteAsync(null);
+        var row = design.Symbols.Symbols.Single();
+        vm.Project!.Session.Symbols.SetTint(row.Id, true);
+        Assert.True(row.IsPicture);
+
+        dialogs.GraphicFiles.Enqueue([Png("wide gem.png", 80, 40)]);
+        await design.Symbols.Symbols.Single().OpenCommand.ExecuteAsync(null);
+
+        var symbol = vm.Project.Document.Current.Symbols.Single();
+        Assert.Equal(("gem", true), (symbol.Name, symbol.Tint));
+        Assert.Equal(2, symbol.Width / symbol.Height, 6);
+        Assert.False(design.IsEditingSymbol);
+        await CloseAsync(window);
+    }
+
+    private string Png(string name, int width, int height)
+    {
+        var path = _temp.Sub(name);
+        using var bitmap = new SkiaSharp.SKBitmap(width, height);
+        bitmap.Erase(SkiaSharp.SKColors.Teal);
+        using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        File.WriteAllBytes(path, data.ToArray());
+        return path;
     }
 
     [AvaloniaFact]
