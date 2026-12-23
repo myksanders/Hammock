@@ -22,7 +22,9 @@ shapes to stay vectors in print.
 - **Drawn looks are kept** (`LookPictures`): a cache of up to 256 MB, keyed by the effect, the layer's drawing, the
   area, the scale, the proof and the sources used, so redrawing the canvas draws an unchanged look once. On screen
   the area is snapped to whole device pixels and the picture drawn without resampling, so a look that changes nothing
-  draws exactly as the layer alone. Very large looks are cut to what shows.
+  draws exactly as the layer alone. Very large looks are cut to what shows. A kept picture is lent to each drawing
+  and freed as soon as it is dropped and no drawing holds it, never left to the garbage collector: Skia doesn't hold
+  a picture it is drawing, so a finalizer freeing one on another thread could crash the app mid-drawing.
 - **Shapes are a second kind of flow.** The layer in node gives the layer's outline as a shape (a shape's path, a
   text's letters, a picture's frame); shape nodes (offset, round corners, combine, outline) describe new outlines from
   it, and *Fill shape* turns one into a picture. Outlines are built with Skia's path operations, the same paths on

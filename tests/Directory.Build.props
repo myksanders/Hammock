@@ -9,5 +9,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <PackageReference Include="xunit.v3" />
+    <!-- Logs each test as it starts and ends when HAMMOCK_TEST_PROGRESS is set, so a crashed run names its test. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/TestProgress.cs" Link="Shared/TestProgress.cs" />
   </ItemGroup>
 </Project>

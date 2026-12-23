@@ -144,6 +144,9 @@ internal sealed partial class GalleryViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Stops drawing thumbnails; ends once the one being drawn is finished (<see cref="SetThumbnails.StopAsync"/>).</summary>
+    public Task StopAsync() => Thumbnails.StopAsync();
+
     public void Dispose()
     {
         Thumbnails.Ready -= OnReady;

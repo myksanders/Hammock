@@ -71,6 +71,72 @@ public sealed class LookDrawingTests
         Assert.NotEqual(0, Differing(first, other));
     }
 
+    private static readonly RectD Area = new(0, 0, 200, 120);
+
+    private static BlurEffect Blurred(decimal mm) => new BlurEffect(LayerPicture.Instance, Mm(mm));
+
+    [Fact]
+    public void A_kept_look_dropped_while_it_is_drawn_stays_whole_until_the_drawing_lets_it_go()
+    {
+        // Room for one picture: each new one drops the one before.
+        using var kept = new LookPictures(maxBytes: 1);
+        var sources = new KeptLooks(kept);
+        var drawing = kept.Get(Blurred(1), [Panel], Area, 1, sources);
+        using (kept.Get(Blurred(2), [Panel], Area, 1, sources))
+        {
+            Assert.Equal(1, kept.Count);
+        }
+
+        // Dropped, but still being drawn: whole, and its pixels readable.
+        Assert.NotEqual(IntPtr.Zero, drawing.Image.Handle);
+        using (var pixels = SKBitmap.FromImage(drawing.Image))
+        {
+            Assert.Equal(200, pixels.Width);
+        }
+
+        // Freed as the drawing lets go, not left to the garbage collector.
+        drawing.Dispose();
+        Assert.Equal(IntPtr.Zero, drawing.Image.Handle);
+    }
+
+    [Fact]
+    public void A_kept_look_nobody_is_drawing_is_freed_as_soon_as_it_is_dropped()
+    {
+        using var kept = new LookPictures(maxBytes: 1);
+        var sources = new KeptLooks(kept);
+        var first = kept.Get(Blurred(1), [Panel], Area, 1, sources);
+        first.Dispose();
+        Assert.NotEqual(IntPtr.Zero, first.Image.Handle);
+
+        using (kept.Get(Blurred(2), [Panel], Area, 1, sources))
+        {
+            Assert.Equal(IntPtr.Zero, first.Image.Handle);
+        }
+    }
+
+    [Fact]
+    public void Closing_the_kept_looks_frees_them_and_keeps_no_more_while_drawings_finish()
+    {
+        var kept = new LookPictures();
+        var sources = new KeptLooks(kept);
+        var idle = kept.Get(Blurred(1), [Panel], Area, 1, sources);
+        idle.Dispose();
+        var drawing = kept.Get(Blurred(2), [Panel], Area, 1, sources);
+
+        kept.Dispose();
+        Assert.Equal(0, kept.Count);
+        Assert.Equal(IntPtr.Zero, idle.Image.Handle);
+        Assert.NotEqual(IntPtr.Zero, drawing.Image.Handle);
+        drawing.Dispose();
+        Assert.Equal(IntPtr.Zero, drawing.Image.Handle);
+
+        // A drawing after closing still gets its picture, which isn't kept.
+        var late = kept.Get(Blurred(3), [Panel], Area, 1, sources);
+        Assert.Equal(0, kept.Count);
+        late.Dispose();
+        Assert.Equal(IntPtr.Zero, late.Image.Handle);
+    }
+
     private sealed class KeptLooks(LookPictures kept) : IRenderSources
     {
         public LookPictures Looks => kept;

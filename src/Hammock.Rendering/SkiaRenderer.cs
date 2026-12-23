@@ -81,7 +81,8 @@ public static class SkiaRenderer
         var options = aligned ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKFilterMode.Linear);
         if (sources.Looks is { } kept)
         {
-            canvas.DrawImage(kept.Get(effect, ops, area, scale, sources), destination, options, sampling);
+            using var picture = kept.Get(effect, ops, area, scale, sources);
+            canvas.DrawImage(picture.Image, destination, options, sampling);
         }
         else
         {

@@ -105,6 +105,22 @@ public sealed class GalleryTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Closing_the_project_waits_for_the_card_being_drawn_before_freeing_what_it_is_drawn_with()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs);
+        var project = vm.Project!;
+        project.Gallery.Size = 400;
+        Assert.True(project.Gallery.Thumbnails.Pending > 0);
+
+        await CloseAsync(window);
+
+        // Nothing is still drawing with the pictures, kept looks or proof profile the project has freed.
+        Assert.True(project.Gallery.StopAsync().IsCompleted);
+        Assert.Equal(0, project.Looks.Count);
+    }
+
+    [AvaloniaFact]
     public async Task Text_that_doesnt_fit_is_marked_in_the_grid_and_gallery_and_listed_until_it_fits()
     {
         var (window, vm, dialogs) = await OpenAsync();

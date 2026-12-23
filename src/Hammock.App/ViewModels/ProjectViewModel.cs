@@ -346,7 +346,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Design?.Refresh();
     }
 
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         TextChecks.Stop();
         TextChecks.Changed -= OnTextChecked;
@@ -356,6 +356,10 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         ArtPictures.Changed -= OnSourcesChanged;
         Typesetter.Changed -= OnSourcesChanged;
         ArtFilesChanged -= OnSourcesChanged;
+
+        // The gallery's worker may be drawing a card with the proof's profile and the kept looks: they are freed only
+        // once it has finished, never under it.
+        await Gallery.StopAsync();
         Gallery.Dispose();
         _watcher.Dispose();
         _artWatcher?.Dispose();
@@ -366,7 +370,8 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             proof.Dispose();
         }
 
-        return Session.DisposeAsync();
+        Looks.Dispose();
+        await Session.DisposeAsync();
     }
 
     public void ShowError(string message) => _showError(message);
