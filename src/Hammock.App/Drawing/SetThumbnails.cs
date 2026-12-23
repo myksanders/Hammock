@@ -116,6 +116,20 @@ internal sealed class SetThumbnails : IDisposable
 
     private bool _disposed;
 
+    /// <summary>
+    /// Stops drawing. The task ends once the card being drawn, if any, is finished: after that nothing the worker draws
+    /// with (pictures, the soft proof's profile, kept looks) is touched again, so the project can free them.
+    /// </summary>
+    public Task StopAsync()
+    {
+        if (!_disposed)
+        {
+            _stop.Cancel();
+        }
+
+        return _worker;
+    }
+
     public void Dispose()
     {
         if (_disposed)

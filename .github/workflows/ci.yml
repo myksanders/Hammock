@@ -45,8 +45,37 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q poppler-utils ghostscript
           echo "HAMMOCK_REQUIRE_PDF_RASTERIZER=1" >> "$GITHUB_ENV"
 
+      # If a test process crashes (a native fault, with no failing test), the run must still say where: each test is
+      # logged as it starts and ends (tests/Shared/TestProgress.cs), and on Linux and macOS the runtime writes a dump
+      # and a crash report with every thread's stack. Windows keeps the progress log only.
+      - name: Prepare crash reporting
+        shell: bash
+        run: mkdir -p artifacts/test-progress artifacts/crash
+
       - name: Test
+        env:
+          HAMMOCK_TEST_PROGRESS: ${{ github.workspace }}/artifacts/test-progress
+          DOTNET_DbgEnableMiniDump: "1"
+          DOTNET_DbgMiniDumpType: "2"
+          DOTNET_EnableCrashReport: "1"
+          DOTNET_DbgMiniDumpName: ${{ github.workspace }}/artifacts/crash/%e.%p.dmp
         run: dotnet test --solution Hammock.slnx --configuration Release --no-build
+
+      - name: Name the test that was running when a test process stopped
+        if: failure()
+        shell: bash
+        run: $(command -v python3 || command -v python) tools/report-test-crash.py artifacts/test-progress artifacts/crash
+
+      - name: Upload test progress and crash dumps
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-crash-${{ matrix.os }}
+          path: |
+            artifacts/test-progress/
+            artifacts/crash/
+          if-no-files-found: ignore
+          retention-days: 14
 
       # When a rendered card no longer matches its approved picture, keep the new picture, the approved one
       # and a highlighted difference, to be judged (ADR 0018).

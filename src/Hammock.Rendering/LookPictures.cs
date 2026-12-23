@@ -10,12 +10,18 @@ namespace Hammock.Rendering;
 /// slider redraws that layer alone and every other layer comes from here. Safe to share between threads; the least
 /// recently used pictures go once the kept pictures pass <see cref="MaxBytes"/>.
 /// </summary>
-public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
+/// <remarks>
+/// A picture is lent out (<see cref="Get"/>) and freed as soon as it has been dropped and nobody is drawing with it, never
+/// left to the garbage collector: Skia doesn't hold on to a picture it is drawing, so one freed by a finalizer on
+/// another thread mid-drawing would crash the app.
+/// </remarks>
+public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposable
 {
     private readonly Lock _lock = new();
-    private readonly Dictionary<LookKey, LinkedListNode<(LookKey Key, SKImage Image)>> _byKey = [];
-    private readonly LinkedList<(LookKey Key, SKImage Image)> _recent = new();
+    private readonly Dictionary<LookKey, LinkedListNode<Entry>> _byKey = [];
+    private readonly LinkedList<Entry> _recent = new();
     private long _bytes;
+    private bool _disposed;
 
     public long MaxBytes { get; } = maxBytes;
 
@@ -35,10 +41,10 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
     public int Drawn { get; private set; }
 
     /// <summary>
-    /// The picture of <paramref name="layer"/> through <paramref name="effect"/>, drawn now if it isn't kept. Kept
-    /// pictures are never disposed here, as another thread may be drawing one: they go with the garbage collector.
+    /// The picture of <paramref name="layer"/> through <paramref name="effect"/>, drawn now if it isn't kept, lent until
+    /// the lease is disposed: it stays whole while it is drawn, even if it is dropped from here meanwhile.
     /// </summary>
-    public SKImage Get(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources)
+    public Lease Get(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources)
     {
         ArgumentNullException.ThrowIfNull(effect);
         ArgumentNullException.ThrowIfNull(layer);
@@ -50,7 +56,7 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
             {
                 _recent.Remove(found);
                 _recent.AddFirst(found);
-                return found.Value.Image;
+                return Lend(found.Value);
             }
         }
 
@@ -59,30 +65,116 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
         lock (_lock)
         {
             Drawn++;
-            if (!_byKey.ContainsKey(key))
+            var entry = new Entry(key, image);
+            if (_disposed || _byKey.ContainsKey(key))
             {
-                _byKey[key] = _recent.AddFirst((key, image));
-                _bytes += Bytes(image);
-                while (_bytes > MaxBytes && _recent.Last is { } last && last != _recent.First)
-                {
-                    _recent.RemoveLast();
-                    _byKey.Remove(last.Value.Key);
-                    _bytes -= Bytes(last.Value.Image);
-                }
+                // Not kept: freed once this drawing is done with it.
+                entry.Dropped = true;
+                return Lend(entry);
             }
-        }
 
-        return image;
+            _byKey[key] = _recent.AddFirst(entry);
+            _bytes += Bytes(image);
+            while (_bytes > MaxBytes && _recent.Last is { } last && last != _recent.First)
+            {
+                Drop(last);
+            }
+
+            return Lend(entry);
+        }
     }
 
+    /// <summary>Drops every kept picture; those being drawn are freed when their drawing is done.</summary>
     public void Clear()
     {
         lock (_lock)
         {
-            _byKey.Clear();
-            _recent.Clear();
-            _bytes = 0;
+            while (_recent.Last is { } last)
+            {
+                Drop(last);
+            }
         }
+    }
+
+    /// <summary>Frees every kept picture (the project closing); pictures drawn from now on aren't kept.</summary>
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            _disposed = true;
+        }
+
+        Clear();
+    }
+
+    // Under the lock.
+    private Lease Lend(Entry entry)
+    {
+        entry.Users++;
+        return new Lease(this, entry);
+    }
+
+    // Under the lock.
+    private void Drop(LinkedListNode<Entry> node)
+    {
+        var entry = node.Value;
+        _recent.Remove(node);
+        _byKey.Remove(entry.Key);
+        _bytes -= Bytes(entry.Image);
+        entry.Dropped = true;
+        if (entry.Users == 0)
+        {
+            entry.Image.Dispose();
+        }
+    }
+
+    private void Return(Entry entry)
+    {
+        lock (_lock)
+        {
+            entry.Users--;
+            if (entry.Dropped && entry.Users == 0)
+            {
+                entry.Image.Dispose();
+            }
+        }
+    }
+
+    /// <summary>A kept picture lent for drawing; dispose it once drawn.</summary>
+    public sealed class Lease : IDisposable
+    {
+        private readonly LookPictures _owner;
+        private Entry? _entry;
+
+        internal Lease(LookPictures owner, Entry entry)
+        {
+            _owner = owner;
+            _entry = entry;
+            Image = entry.Image;
+        }
+
+        public SKImage Image { get; }
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _entry, null) is { } entry)
+            {
+                _owner.Return(entry);
+            }
+        }
+    }
+
+    internal sealed class Entry(LookKey key, SKImage image)
+    {
+        public LookKey Key { get; } = key;
+
+        public SKImage Image { get; } = image;
+
+        /// <summary>Leases not yet disposed.</summary>
+        public int Users { get; set; }
+
+        /// <summary>No longer kept: freed when the last lease goes.</summary>
+        public bool Dropped { get; set; }
     }
 
     private static long Bytes(SKImage image) => 4L * image.Width * image.Height;
@@ -155,4 +247,3 @@ public sealed record LookKey
         }
     }
 }
-
