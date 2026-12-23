@@ -174,4 +174,33 @@ public sealed class EffectTests
         Assert.Equal(Of(a, false), Of(b, false));
         Assert.Equal(new NoiseEffect(LookNoise.Value, Length.Millimetre(2), 1, Seeds.Of("", 0)), Of(a, false));
     }
+
+    [Fact]
+    public void Shape_nodes_build_an_outline_from_the_layers_own_and_a_fill_makes_it_a_picture()
+    {
+        var input = new LookNode(NodeId.New(), NodeCatalogue.LayerIn, default);
+        var offset = new LookNode(NodeId.New(), "shape.offset", default);
+        var round = new LookNode(NodeId.New(), "shape.round-corners", default, [new NodeSetting("Radius", new LengthSetting(-Length.Millimetre(1)))]);
+        var combine = new LookNode(NodeId.New(), "shape.combine", default, [new NodeSetting("Mode", new ChoiceSetting("intersect"))]);
+        var outline = new LookNode(NodeId.New(), "shape.outline", default);
+        var fill = new LookNode(NodeId.New(), "shape.fill", default, [new NodeSetting("Opacity", new NumberSetting(40))]);
+        var output = new LookNode(NodeId.New(), NodeCatalogue.LookOut, default);
+        var look = new LookGraph([input, offset, round, combine, outline, fill, output],
+        [
+            new LookLink(input.Id, "Shape", offset.Id, "Shape"),
+            new LookLink(offset.Id, "Shape", round.Id, "Shape"),
+            new LookLink(round.Id, "Shape", combine.Id, "First"),
+            new LookLink(input.Id, "Shape", combine.Id, "Second"),
+            new LookLink(combine.Id, "Shape", outline.Id, "Shape"),
+            new LookLink(outline.Id, "Shape", fill.Id, "Shape"),
+            new LookLink(fill.Id, "Picture", output.Id, "Look"),
+        ]);
+
+        var result = LookEngine.Evaluate(look, new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!));
+
+        Assert.Empty(result.Problems);
+        var shape = new CombineShape(new RoundShape(new OffsetShape(LayerShape.Instance, Length.Millimetre(1)), Length.Zero), LayerShape.Instance, LookCombine.Intersect);
+        Assert.Equal(new ShapeFillEffect(new OutlineShape(shape, Length.Millimetre(0.5m)), RgbColour.Black, 0.4), result.Effect);
+        Assert.False(NodeCatalogue.CanConnect(look, new LookLink(input.Id, "Shape", output.Id, "Look")));
+    }
 }

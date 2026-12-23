@@ -45,6 +45,9 @@ public sealed class EffectRaster : IDisposable
 
     public IRenderSources Sources => _sources;
 
+    /// <summary>What the layer draws, for nodes that need its outline.</summary>
+    public IReadOnlyList<DrawOp> LayerOps => _layer;
+
     /// <summary>The area the pictures cover, in the layer's points.</summary>
     public RectD Area => _area;
 

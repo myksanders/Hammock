@@ -38,6 +38,7 @@ internal static class EffectNodes
         HeightNormalEffect n => HeightToNormal(r, n),
         LightEffect l => Filtered(r, l.Normals, ColourShaders.Light(l.Angle, l.Altitude, Colour(r, l.Colour, 1))),
         NoiseEffect n => Noise.Draw(r, n),
+        ShapeFillEffect s => FillShape(r, s),
         _ => throw new NotSupportedException($"No way to draw a {effect.GetType().Name}."),
     };
 
@@ -260,6 +261,17 @@ internal static class EffectNodes
         return Write(result, width, height);
 
         static byte Encode(double v) => (byte)Math.Round(Math.Clamp((v + 1) / 2, 0, 1) * 255);
+    }
+
+    private static SKImage FillShape(EffectRaster r, ShapeFillEffect s)
+    {
+        using var path = LookShapes.Path(s.Shape, r.LayerOps, r.Sources);
+        return r.Paint(c =>
+        {
+            r.ToPoints(c);
+            using var paint = new SKPaint { Color = Colour(r, s.Colour, s.Opacity), IsAntialias = true };
+            c.DrawPath(path, paint);
+        });
     }
 
     public static SKBlendMode Mode(LookBlend mode) => mode switch

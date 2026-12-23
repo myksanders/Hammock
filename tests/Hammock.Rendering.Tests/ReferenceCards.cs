@@ -74,6 +74,60 @@ internal static class ReferenceCards
             .SetLook(star.Id, soft);
     }
 
+    /// <summary>
+    /// Shape looks (Phase 5, step 4): a panel with a rounded, outset yellow mat behind it; a star with a band along its
+    /// outline under it; and a disc made a ring, its middle cut out. Every one stays a vector in print.
+    /// </summary>
+    public static Template ShapeLooks()
+    {
+        var background = Rect(1, -3, -3, 69, 94, new SolidPaint(Hex("#E9E4D8")));
+        var panel = Rect(2, 8, 10, 47, 20, new SolidPaint(Hex("#1B2A49")));
+        var star = new PathLayer(Id(3), "Star", At(14, 44), 1, true, false, new SolidPaint(Hex("#1F6F78")), null, Star(12, FillRule.NonZero));
+        var disc = Ellipse(4, 34, 46, 24, 24, new SolidPaint(new CmykColour(0, 70, 90, 0)));
+
+        LookGraph Under(params LookNode[] chain)
+        {
+            var (input, blend, output) = (Node("layer.in"), Node("picture.blend"), Node("look.out"));
+            var links = new List<LookLink> { new(input.Id, "Shape", chain[0].Id, "Shape") };
+            for (var i = 1; i < chain.Length; i++)
+            {
+                links.Add(new(chain[i - 1].Id, "Shape", chain[i].Id, "Shape"));
+            }
+
+            links.AddRange([
+                new(chain[^1].Id, "Picture", blend.Id, "Below"),
+                new(input.Id, "Picture", blend.Id, "Above"),
+                new(blend.Id, "Picture", output.Id, "Look"),
+            ]);
+            return new LookGraph([input, .. chain, blend, output], [.. links]);
+        }
+
+        var mat = Under(
+            Node("shape.offset", ("Amount", new LengthSetting(Mm(2.5m)))),
+            Node("shape.round-corners", ("Radius", new LengthSetting(Mm(2)))),
+            Node("shape.fill", ("Colour", new ColourSetting(new CmykColour(0, 0, 100, 0))), ("Opacity", new NumberSetting(50))));
+        var band = Under(
+            Node("shape.outline", ("Width", new LengthSetting(Mm(1.5m)))),
+            Node("shape.fill", ("Colour", new ColourSetting(Hex("#F2C94C")))));
+
+        // The disc becomes a ring: its own shape less itself shrunk by 4 mm, filled in place of the disc.
+        var (input, shrink, combine, fill, output) = (Node("layer.in"), Node("shape.offset", ("Amount", new LengthSetting(Mm(-4)))),
+            Node("shape.combine", ("Mode", new ChoiceSetting("subtract"))), Node("shape.fill", ("Colour", new ColourSetting(new CmykColour(0, 70, 90, 0)))), Node("look.out"));
+        var ring = new LookGraph([input, shrink, combine, fill, output],
+        [
+            new LookLink(input.Id, "Shape", shrink.Id, "Shape"),
+            new LookLink(input.Id, "Shape", combine.Id, "First"),
+            new LookLink(shrink.Id, "Shape", combine.Id, "Second"),
+            new LookLink(combine.Id, "Shape", fill.Id, "Shape"),
+            new LookLink(fill.Id, "Picture", output.Id, "Look"),
+        ]);
+
+        return Card(background, panel, star, disc)
+            .SetLook(panel.Id, mat)
+            .SetLook(star.Id, band)
+            .SetLook(disc.Id, ring);
+    }
+
     // Layer in → one node → look out.
     private static LookGraph Through(LookNode node, string input, string output)
     {

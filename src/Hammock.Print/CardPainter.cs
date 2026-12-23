@@ -157,11 +157,40 @@ internal sealed class CardPainter
         }
     }
 
+    // A filled shape stays a vector: its outline in the colour's own ink, as a shape layer prints (decision D).
+    private void PaintFilledShape(ShapeFillEffect fill, IReadOnlyList<DrawOp> layer)
+    {
+        using var path = LookShapes.Path(fill.Shape, layer, _sources);
+        if (path.IsEmpty || fill.Opacity <= 0)
+        {
+            return;
+        }
+
+        Content.Save();
+        if (fill.Opacity < 1)
+        {
+            Content.State(Resources.State(_objects.Opacity(fill.Opacity)));
+        }
+
+        Painted(new SolidPaint(fill.Colour), isStroke: false, content =>
+        {
+            content.Path(path);
+            content.Fill(path.FillType == SKPathFillType.EvenOdd);
+        });
+        Content.Restore();
+    }
+
     // A soft part as a picture of just the area it can reach, cut to what shows. One filled with a single colour prints
     // in that exact ink through a grey mask of its coverage, as the shape's own colour would; anything else is drawn in
     // full and converted like any picture.
     private void PaintSoft(Effect effect, IReadOnlyList<DrawOp> layer)
     {
+        if (effect is ShapeFillEffect shape)
+        {
+            PaintFilledShape(shape, layer);
+            return;
+        }
+
         var current = Content.Current;
         var visible = Transformed(_bounds, current.Invert() ?? Affine.Identity);
         if (EffectPictures.Area(effect, layer, _sources) is not { } wanted || Intersect(wanted, visible) is not { } area)

@@ -136,6 +136,49 @@ public enum LookNoise
     Cellular,
 }
 
+/// <summary>
+/// Fills a shape with a colour: a picture that is still a vector outline, so it prints as one, in the colour's own ink
+/// (Phase 5, decision D).
+/// </summary>
+public sealed record ShapeFillEffect(LookShape Shape, Colour Colour, double Opacity) : Effect;
+
+/// <summary>
+/// A shape flowing through a look (ADR 0047): an outline in the layer's points, kept as a description of how it is
+/// made from the layer's own outline, so it stays a vector all the way to the PDF.
+/// </summary>
+public abstract record LookShape;
+
+/// <summary>The layer's own outline: what a shape fills, a text's letters, a picture's frame.</summary>
+public sealed record LayerShape : LookShape
+{
+    public static LayerShape Instance { get; } = new();
+}
+
+/// <summary>No shape at all.</summary>
+public sealed record EmptyShape : LookShape
+{
+    public static EmptyShape Instance { get; } = new();
+}
+
+/// <summary>The outline moved out evenly by <see cref="Amount"/> (in when negative), its corners rounded as it grows.</summary>
+public sealed record OffsetShape(LookShape Shape, Length Amount) : LookShape;
+
+/// <summary>The outline with its sharp corners rounded off to <see cref="Radius"/>.</summary>
+public sealed record RoundShape(LookShape Shape, Length Radius) : LookShape;
+
+/// <summary>Two shapes made one: everywhere either covers, the first less the second, or where both cover.</summary>
+public sealed record CombineShape(LookShape First, LookShape Second, LookCombine Mode) : LookShape;
+
+/// <summary>The band along the outline, <see cref="Width"/> wide and centred on it, as a shape of its own.</summary>
+public sealed record OutlineShape(LookShape Shape, Length Width) : LookShape;
+
+public enum LookCombine
+{
+    Union,
+    Subtract,
+    Intersect,
+}
+
 public enum LookComposite
 {
     /// <summary>The picture over the other.</summary>
@@ -182,7 +225,23 @@ public static class EffectMeasure
             MaskEffect m => Reach(m.Picture),
             HeightNormalEffect n => Reach(n.Picture),
             LightEffect l => Reach(l.Normals),
+            ShapeFillEffect s => ShapeReach(s.Shape),
             CompositeEffect c => c.Mode is LookComposite.InFront or LookComposite.Behind ? Widest(Reach(c.Picture), Reach(c.Other)) : Reach(c.Picture),
+            _ => default,
+        };
+    }
+
+    /// <summary>How far a shape can reach past the layer's own outline, in points.</summary>
+    public static (double Left, double Top, double Right, double Bottom) ShapeReach(LookShape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return shape switch
+        {
+            OffsetShape o => o.Amount.Points > 0 ? Grow(ShapeReach(o.Shape), o.Amount.Points) : ShapeReach(o.Shape),
+            RoundShape r => ShapeReach(r.Shape),
+            CombineShape { Mode: LookCombine.Union } c => Widest(ShapeReach(c.First), ShapeReach(c.Second)),
+            CombineShape c => ShapeReach(c.First),
+            OutlineShape o => Grow(ShapeReach(o.Shape), o.Width.Points / 2),
             _ => default,
         };
     }

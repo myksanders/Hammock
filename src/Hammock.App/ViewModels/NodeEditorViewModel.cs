@@ -771,8 +771,8 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         // Pictures with swatches worked out, as the card draws them.
         var resolved = look.MapSettings(v => v is ColourSetting c ? new ColourSetting(Current.Resolve(c.Colour)) : v);
         var effects = LookEngine.WireValues(resolved, _path, context).Values
-            .Where(v => v.Value is PictureFlow)
-            .ToDictionary(v => v.Key, v => ((PictureFlow)v.Value).Picture);
+            .Where(v => v.Value is PictureFlow or ShapeFlow)
+            .ToDictionary(v => v.Key, v => v.Value is ShapeFlow s ? new ShapeFillEffect(s.Shape, RgbColour.Black, 1) : ((PictureFlow)v.Value).Picture);
         if (effects.Count == 0)
         {
             WirePictures = new Dictionary<LookLink, Bitmap>();

@@ -17,6 +17,11 @@ public sealed record PictureFlow(Effect Picture) : Flow
     public override PortType Type => PortType.Picture;
 }
 
+public sealed record ShapeFlow(LookShape Shape) : Flow
+{
+    public override PortType Type => PortType.Shape;
+}
+
 public sealed record NumberFlow(double Number) : Flow
 {
     public override PortType Type => PortType.Number;
@@ -111,6 +116,8 @@ public interface INodeInputs
 
     Effect Picture(string name) => ((PictureFlow)Input(name)).Picture;
 
+    LookShape Shape(string name) => ((ShapeFlow)Input(name)).Shape;
+
     double Number(string name) => ((NumberFlow)Input(name)).Number;
 
     Length Length(string name) => ((LengthFlow)Input(name)).Length;
@@ -184,7 +191,12 @@ public static class NodeCatalogue
     public static IReadOnlyList<NodeKind> All { get; } =
     [
         // Ends: where the layer comes in and where its look goes out.
-        Kind(LayerIn, [], [Picture("Picture")], [], _ => Out("Picture", new PictureFlow(LayerPicture.Instance))),
+        Kind(
+            LayerIn,
+            [],
+            [Picture("Picture"), new PortInfo("Shape", PortType.Shape)],
+            [],
+            _ => new Dictionary<string, Flow> { ["Picture"] = new PictureFlow(LayerPicture.Instance), ["Shape"] = new ShapeFlow(LayerShape.Instance) }),
         Kind(LookOut, [Picture("Look")], [], [], _ => new Dictionary<string, Flow>()),
 
         // Pictures.
@@ -288,6 +300,47 @@ public static class NodeCatalogue
             [Picture("Picture")],
             [],
             i => Pic(new GradientMapEffect(i.Picture("Picture"), i.Colour("Shadows"), i.Colour("Midtones"), i.Colour("Highlights")))),
+
+        // Shapes: outlines that stay vectors to the PDF.
+        Kind(
+            "shape.offset",
+            [ShapePort("Shape"), new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [ShapePort("Shape")],
+            [],
+            i => Shaped(new OffsetShape(i.Shape("Shape"), i.Length("Amount")))),
+        Kind(
+            "shape.round-corners",
+            [ShapePort("Shape"), new PortInfo("Radius", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [ShapePort("Shape")],
+            [],
+            i => Shaped(new RoundShape(i.Shape("Shape"), Length.Max(Length.Zero, i.Length("Radius"))))),
+        Kind(
+            "shape.combine",
+            [ShapePort("First"), ShapePort("Second")],
+            [ShapePort("Shape")],
+            [new OptionInfo("Mode", OptionType.Choice, ["union", "subtract", "intersect"])],
+            i => Shaped(new CombineShape(i.Shape("First"), i.Shape("Second"), i.Choice("Mode") switch
+            {
+                "subtract" => LookCombine.Subtract,
+                "intersect" => LookCombine.Intersect,
+                _ => LookCombine.Union,
+            }))),
+        Kind(
+            "shape.outline",
+            [ShapePort("Shape"), new PortInfo("Width", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [ShapePort("Shape")],
+            [],
+            i => Shaped(new OutlineShape(i.Shape("Shape"), Length.Max(Length.Point(0.01m), i.Length("Width"))))),
+        Kind(
+            "shape.fill",
+            [
+                ShapePort("Shape"),
+                new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.Black)),
+                new PortInfo("Opacity", PortType.Number, new NumberSetting(100)),
+            ],
+            [Picture("Picture")],
+            [],
+            i => Pic(new ShapeFillEffect(i.Shape("Shape"), i.Colour("Colour"), Math.Clamp(i.Number("Opacity") / 100, 0, 1)))),
 
         // Light and texture.
         Kind(
@@ -411,7 +464,8 @@ public static class NodeCatalogue
     /// <summary>The empty value of a type, for an input that has nothing: no picture, zero, black, no, empty text.</summary>
     public static Flow EmptyOf(PortType type) => type switch
     {
-        PortType.Picture or PortType.Shape => new PictureFlow(EmptyPicture.Instance),
+        PortType.Picture => new PictureFlow(EmptyPicture.Instance),
+        PortType.Shape => new ShapeFlow(EmptyShape.Instance),
         PortType.Number => new NumberFlow(0),
         PortType.Length => new LengthFlow(Length.Zero),
         PortType.Colour => new ColourFlow(RgbColour.Black),
@@ -423,6 +477,10 @@ public static class NodeCatalogue
         new(kind, inputs, outputs, options, work);
 
     private static PortInfo Picture(string name) => new(name, PortType.Picture);
+
+    private static PortInfo ShapePort(string name) => new(name, PortType.Shape);
+
+    private static Dictionary<string, Flow> Shaped(LookShape shape) => Out("Shape", new ShapeFlow(shape));
 
     private static Dictionary<string, Flow> Out(string name, Flow value) => new() { [name] = value };
 

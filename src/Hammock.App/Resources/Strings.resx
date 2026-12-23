@@ -4214,7 +4214,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="NodeChoice_subtract" xml:space="preserve">
     <value>Subtract</value>
-    <comment>Maths operation</comment>
+    <comment>Maths operation (a minus b), or combine mode (the first shape with the second cut away)</comment>
   </data>
   <data name="NodeChoice_divide" xml:space="preserve">
     <value>Divide</value>
@@ -4558,7 +4558,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="NodePort_Amount" xml:space="preserve">
     <value>Amount</value>
-    <comment>Node port: how far a picture grows or shrinks</comment>
+    <comment>Node port: how far a picture grows or shrinks, or a shape's outline moves</comment>
   </data>
   <data name="NodePort_Range" xml:space="preserve">
     <value>Range</value>
@@ -4735,5 +4735,53 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Sum_LightChanged" xml:space="preserve">
     <value>moved the project light</value>
     <comment>Snapshot summary part: the project-wide light that light nodes use was moved.</comment>
+  </data>
+  <data name="Node_shape_offset" xml:space="preserve">
+    <value>Offset outline</value>
+    <comment>Node kind: moves a shape's outline out evenly (or in, for a negative amount)</comment>
+  </data>
+  <data name="Node_shape_round_corners" xml:space="preserve">
+    <value>Round corners</value>
+    <comment>Node kind: rounds off a shape's sharp corners</comment>
+  </data>
+  <data name="Node_shape_combine" xml:space="preserve">
+    <value>Combine shapes</value>
+    <comment>Node kind: makes two shapes one: union, subtract or intersect</comment>
+  </data>
+  <data name="Node_shape_outline" xml:space="preserve">
+    <value>Outline to shape</value>
+    <comment>Node kind: turns the band along a shape's outline into a shape of its own, as a stroke would draw it</comment>
+  </data>
+  <data name="Node_shape_fill" xml:space="preserve">
+    <value>Fill shape</value>
+    <comment>Node kind: fills a shape with a colour, giving a picture that prints as a sharp vector</comment>
+  </data>
+  <data name="NodeFamily_shape" xml:space="preserve">
+    <value>Shape</value>
+    <comment>Add node menu family: nodes that work on outlines, which stay sharp vectors in print</comment>
+  </data>
+  <data name="NodePort_Shape" xml:space="preserve">
+    <value>Shape</value>
+    <comment>Node port: an outline (the layer's own, or one made from it)</comment>
+  </data>
+  <data name="NodePort_First" xml:space="preserve">
+    <value>First</value>
+    <comment>Node port: the first shape to combine (the one kept when subtracting)</comment>
+  </data>
+  <data name="NodePort_Second" xml:space="preserve">
+    <value>Second</value>
+    <comment>Node port: the second shape to combine (the one cut away when subtracting)</comment>
+  </data>
+  <data name="NodePort_Width" xml:space="preserve">
+    <value>Width</value>
+    <comment>Node port: how wide the band along the outline is</comment>
+  </data>
+  <data name="NodeChoice_union" xml:space="preserve">
+    <value>Union</value>
+    <comment>Combine mode: everywhere either shape covers</comment>
+  </data>
+  <data name="NodeChoice_intersect" xml:space="preserve">
+    <value>Intersect</value>
+    <comment>Combine mode: only where both shapes cover</comment>
   </data>
 </root>

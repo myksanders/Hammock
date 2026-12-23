@@ -401,6 +401,7 @@ internal sealed class NodeGraph : Control
         {
             "picture" => Brush("Hammock.Port.Picture"),
             "colour" => Brush("Hammock.Port.Colour"),
+            "shape" => Brush("Hammock.Port.Shape"),
             "value" => Brush("Hammock.Port.Number"),
             "card" => Brush("Hammock.Port.Text"),
             "layer" or "look" => Brush("Hammock.TextSoft"),
