@@ -132,4 +132,39 @@ internal static class DistanceField
             from[q] = p;
         }
     }
+
+    /// <summary>
+    /// How far a pixel's centre is from the edge that crosses it, in pixels, positive when the centre lies outside:
+    /// from its <paramref name="coverage"/> (0 to 1) and the way coverage rises across it (<paramref name="gx"/>,
+    /// <paramref name="gy"/>), as an edge's coverage of a pixel depends on both where it lies and which way it faces
+    /// (Gustavson and Strand, "Anti-aliased Euclidean distance transform", 2011). With no slope, coverage alone.
+    /// </summary>
+    public static double EdgeOffset(double coverage, double gx, double gy)
+    {
+        var length = Math.Sqrt((gx * gx) + (gy * gy));
+        if (coverage <= 0 || coverage >= 1 || length < 1e-9)
+        {
+            return 0.5 - coverage;
+        }
+
+        // Fold the direction into the first eighth: the larger part first, both positive.
+        var (a, b) = (Math.Abs(gx) / length, Math.Abs(gy) / length);
+        if (a < b)
+        {
+            (a, b) = (b, a);
+        }
+
+        var corner = 0.5 * b / a;
+        if (coverage < corner)
+        {
+            return (0.5 * (a + b)) - Math.Sqrt(2 * a * b * coverage);
+        }
+
+        if (coverage < 1 - corner)
+        {
+            return (0.5 - coverage) * a;
+        }
+
+        return (-0.5 * (a + b)) + Math.Sqrt(2 * a * b * (1 - coverage));
+    }
 }

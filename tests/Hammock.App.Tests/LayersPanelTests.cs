@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hammock.App.Resources;
@@ -332,6 +333,32 @@ public sealed class LayersPanelTests : IDisposable
         Assert.True(design.Session!.GuidesLocked);
         Assert.False(design.Session.GuidesShown);
         Assert.Equal((false, false, true), (vm.Preferences.Current.ShowRulers, vm.Preferences.Current.ShowGuides, vm.Preferences.Current.LockGuides));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Each_view_menu_toggle_changes_its_setting_when_clicked_and_ticks_to_match()
+    {
+        var (window, vm, _) = await OpenAsync();
+        Dispatcher.UIThread.RunJobs();
+        var view = window.GetLogicalDescendants().OfType<MenuItem>().Single(m => Equals(m.Header, Strings.Menu_View));
+        var toggles = view.Items.OfType<MenuItem>().Where(m => m.ToggleType == MenuItemToggleType.CheckBox).ToList();
+        Assert.Equal(4, toggles.Count);
+        bool[] Settings() => [vm.ShowRulers, vm.ShowGuides, vm.LockGuides, vm.ShowNodeEditor];
+
+        foreach (var (item, k) in toggles.Select((m, k) => (m, k)))
+        {
+            var before = Settings();
+            Assert.Equal(before[k], item.IsChecked);
+            item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            var after = Settings();
+            Assert.Equal(!before[k], after[k]);
+            Assert.Equal(after[k], item.IsChecked);
+            Assert.Equal(before.Where((_, j) => j != k), after.Where((_, j) => j != k));
+        }
+
         await CloseAsync(window);
     }
 

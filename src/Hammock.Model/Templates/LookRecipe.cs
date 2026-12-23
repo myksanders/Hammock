@@ -17,6 +17,12 @@ public sealed record LookRecipe(string Name, LookGraph Graph)
 
     public ValueList<RecipeField> Fields { get; init; } = [];
 
+    /// <summary>
+    /// The values the group gives its own inputs when nothing is wired to them: a drop shadow's size, colour and
+    /// angle, shown on the group as one panel. Named after the graph's input ports.
+    /// </summary>
+    public ValueList<NodeSetting> Settings { get; init; } = [];
+
     /// <summary>What's wrong with the recipe as a stand-alone piece; empty when nothing is.</summary>
     public IReadOnlyList<string> Problems()
     {
@@ -26,5 +32,22 @@ public sealed record LookRecipe(string Name, LookGraph Graph)
     }
 
     /// <summary>The recipe as a group node, named after it, with a new ID.</summary>
-    public LookNode AsGroup(PanelPoint at) => new(NodeId.New(), LookGraph.GroupKind, at, []) { Label = Name, Inner = Graph };
+    public LookNode AsGroup(PanelPoint at) => new(NodeId.New(), LookGraph.GroupKind, at, Settings) { Label = Name, Inner = Graph };
+
+    /// <summary>The recipe with each value, its group's own and its nodes', put through <paramref name="map"/>.</summary>
+    public LookRecipe MapSettings(Func<LookValue, LookValue> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return this with { Graph = Graph.MapSettings(map), Settings = [.. Settings.Select(s => s with { Value = map(s.Value) })] };
+    }
+
+    /// <summary>The recipe with only the settings <paramref name="keep"/> accepts, its group's own and its nodes'.</summary>
+    public LookRecipe KeepSettings(Func<NodeSetting, bool> keep)
+    {
+        ArgumentNullException.ThrowIfNull(keep);
+        return this with { Graph = Graph.KeepSettings(keep), Settings = [.. Settings.Where(keep)] };
+    }
+
+    /// <summary>Every value the recipe holds: its group's own and its nodes'.</summary>
+    public IEnumerable<LookValue> Values() => Settings.Select(s => s.Value).Concat(Graph.AllNodes().SelectMany(n => n.Settings).Select(s => s.Value));
 }

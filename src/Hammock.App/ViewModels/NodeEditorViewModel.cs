@@ -920,13 +920,12 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
         return rows;
     }
 
-    // A light node using the project's light shows that light's angle and altitude, and changing them moves it for
-    // every light node that uses it, as Photoshop's "Use global light" does.
+    // A light or direction node using the project's light shows that light's angle (and a light, its altitude), and
+    // changing them moves it for every node that uses it, as Photoshop's "Use global light" does. So does a group whose
+    // own "Project light" is on and whose angle goes straight to such a node inside, as the built-in effects do.
     private static NumberSettingRow? ProjectLightRow(NodeEditorViewModel owner, LookGraph graph, LookNode node, string name)
     {
-        if (node.Kind != NodeCatalogue.Light || name is not ("Angle" or "Altitude")
-            || graph.LinkInto(node.Id, "Project light") is not null
-            || (node.SettingOf("Project light") ?? NodeCatalogue.Find(node.Kind)?.Input("Project light")?.Default) is not YesNoSetting { Value: true })
+        if (!UsesProjectLight(graph, node, name))
         {
             return null;
         }
@@ -936,6 +935,28 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
             ? new NumberSettingRow(owner, node, name, light.Angle, v => owner.SetProjectLight(light with { Angle = v }), Strings.Nodes_ProjectLightAngle)
             : new NumberSettingRow(owner, node, name, light.Altitude, v => owner.SetProjectLight(light with { Altitude = v }), Strings.Nodes_ProjectLightAltitude);
     }
+
+    private static bool UsesProjectLight(LookGraph graph, LookNode node, string name)
+    {
+        if (graph.LinkInto(node.Id, "Project light") is not null
+            || (node.SettingOf("Project light") ?? NodeCatalogue.Find(node.Kind)?.Input("Project light")?.Default) is not YesNoSetting { Value: true })
+        {
+            return false;
+        }
+
+        if (node.Inner is not { } inner)
+        {
+            return Follows(node.Kind, name);
+        }
+
+        var inputs = inner.Nodes.Where(n => n.Kind == LookGraph.GroupInputKind).Select(n => n.Id).ToHashSet();
+        return inner.Links.Any(l => inputs.Contains(l.From) && l.Output == name && l.Input == name
+            && inner.Find(l.To) is { } to && Follows(to.Kind, name)
+            && inner.LinkInto(to.Id, "Project light") is { Output: "Project light" } on && inputs.Contains(on.From));
+    }
+
+    private static bool Follows(string kind, string name) =>
+        (kind == NodeCatalogue.Light && name is "Angle" or "Altitude") || (kind == NodeCatalogue.Direction && name == "Angle");
 }
 
 /// <summary>An input with a wire into it: where its value comes from.</summary>

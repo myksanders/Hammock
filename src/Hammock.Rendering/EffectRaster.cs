@@ -61,9 +61,15 @@ public sealed class EffectRaster : IDisposable
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(sources);
         using var raster = new EffectRaster(layer, area, pixelsPerPoint, sources);
+
+        // Pictures between nodes are half floats, so slopes, blurs and levels don't band; the result is bytes again,
+        // as every other picture drawn is.
         var image = raster.Image(effect);
-        raster._done.Remove(effect); // the caller owns it now
-        return image;
+        var info = new SKImageInfo(raster.Width, raster.Height, SKColorType.Rgba8888, SKAlphaType.Premul, Srgb);
+        using var surface = SKSurface.Create(info) ?? throw new InvalidOperationException($"Can't make a {raster.Width}×{raster.Height} picture.");
+        surface.Canvas.Clear(SKColors.Transparent);
+        surface.Canvas.DrawImage(image, 0, 0);
+        return surface.Snapshot();
     }
 
     public void Dispose()
@@ -92,7 +98,7 @@ public sealed class EffectRaster : IDisposable
     public SKImage Paint(Action<SKCanvas> draw)
     {
         ArgumentNullException.ThrowIfNull(draw);
-        var info = new SKImageInfo(Width, Height, SKColorType.Rgba8888, SKAlphaType.Premul, Srgb);
+        var info = new SKImageInfo(Width, Height, SKColorType.RgbaF16, SKAlphaType.Premul, Srgb);
         using var surface = SKSurface.Create(info) ?? throw new InvalidOperationException($"Can't make a {Width}×{Height} picture.");
         surface.Canvas.Clear(SKColors.Transparent);
         draw(surface.Canvas);

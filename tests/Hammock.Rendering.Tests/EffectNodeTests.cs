@@ -75,7 +75,7 @@ public sealed class EffectNodeTests
     [Fact]
     public void Distance_inside_is_black_at_the_edge_and_white_at_its_range()
     {
-        var distance = new DistanceEffect(Layer, Pt(5), Outside: false);
+        var distance = new DistanceEffect(Layer, Pt(5), LookSide.Inside);
 
         Assert.InRange(At(distance, 10.2, 20).Red, 0, 20);
         Assert.InRange(At(distance, 12.5, 20).Red, 110, 145);
@@ -86,7 +86,7 @@ public sealed class EffectNodeTests
     [Fact]
     public void Distance_outside_fades_from_the_edge_to_clear_at_its_range()
     {
-        var distance = new DistanceEffect(Layer, Pt(5), Outside: true);
+        var distance = new DistanceEffect(Layer, Pt(5), LookSide.Outside);
 
         Assert.Equal(255, At(distance, 20, 20).Alpha);
         Assert.InRange(At(distance, 7.5, 20).Alpha, 110, 145);
@@ -183,7 +183,7 @@ public sealed class EffectNodeTests
         Near(new SKColor(128, 128, 255), At(new HeightNormalEffect(Layer, Pt(1)), 20, 20, RgbColour.White), within: 1);
 
         // Distance inside rises from the left edge towards the middle: the normal leans left there.
-        var slope = new HeightNormalEffect(new DistanceEffect(Layer, Pt(8), false), Pt(4));
+        var slope = new HeightNormalEffect(new DistanceEffect(Layer, Pt(8), LookSide.Inside), Pt(4));
         Assert.True(At(slope, 13, 20).Red < 100);
         Assert.True(At(slope, 20, 13).Green > 156); // and up near the top edge: an edge faces outwards
     }
@@ -201,8 +201,57 @@ public sealed class EffectNodeTests
     [Fact]
     public void Light_from_the_left_brightens_slopes_that_face_left_and_darkens_those_facing_right()
     {
-        var lit = new LightEffect(new HeightNormalEffect(new DistanceEffect(Layer, Pt(8), false), Pt(4)), RgbColour.White, 180, 30);
+        var lit = new LightEffect(new HeightNormalEffect(new DistanceEffect(Layer, Pt(8), LookSide.Inside), Pt(4)), RgbColour.White, 180, 30);
         Assert.True(At(lit, 13, 20).Red > At(lit, 27, 20).Red + 60);
+    }
+
+    [Fact]
+    public void A_lights_highlights_and_shadows_are_only_where_it_is_lit_more_or_less_than_flat()
+    {
+        var normals = new HeightNormalEffect(new DistanceEffect(Layer, Pt(8), LookSide.Inside), Pt(4));
+        var highlights = new LightEffect(normals, RgbColour.White, 180, 30, LightPart.Highlights);
+        var shadows = new LightEffect(normals, RgbColour.Black, 180, 30, LightPart.Shadows);
+
+        Assert.True(At(highlights, 13, 20).Alpha > 100); // The slope facing the light, on the left.
+        Assert.True(At(highlights, 27, 20).Alpha < 10);
+        Assert.True(At(shadows, 27, 20).Alpha > 100);
+        Assert.True(At(shadows, 13, 20).Alpha < 10);
+        Assert.True(At(highlights, 20, 20).Alpha < 10 && At(shadows, 20, 20).Alpha < 10); // The flat middle is neither.
+    }
+
+    [Fact]
+    public void Distance_across_the_edge_rises_from_black_outside_through_grey_to_white_inside()
+    {
+        var across = new DistanceEffect(Layer, Pt(4), LookSide.Across);
+
+        Assert.InRange(At(across, 3, 20).Red, 0, 3); // 7 pt outside: past the range.
+        Assert.InRange(At(across, 9.9, 20).Red, 115, 135);
+        Assert.InRange(At(across, 10.1, 20).Red, 120, 140);
+        Assert.InRange(At(across, 20, 20).Red, 252, 255); // 10 pt inside.
+        Assert.Equal(255, At(across, 3, 20).Alpha);
+    }
+
+    [Fact]
+    public void A_solid_colour_covers_the_whole_area()
+    {
+        Near(new SKColor(0, 0, 255, 255), At(new SolidEffect(new RgbColour(0, 0, 255)), 1, 1));
+        Near(new SKColor(0, 0, 255, 255), At(new SolidEffect(new RgbColour(0, 0, 255)), 39, 39));
+    }
+
+    [Fact]
+    public void A_gradient_runs_across_the_layers_own_box_at_its_angle()
+    {
+        var across = new GradientEffect(RgbColour.Black, RgbColour.White, 0, false);
+        Assert.InRange(At(across, 10.2, 20).Red, 0, 6); // The square's left edge: the start.
+        Assert.InRange(At(across, 20, 20).Red, 120, 136);
+        Assert.InRange(At(across, 29.8, 20).Red, 249, 255); // Its right edge: the end.
+        Assert.InRange(At(across, 2, 20).Red, 0, 1); // Before the box, the start colour carries on.
+
+        var up = new GradientEffect(RgbColour.Black, RgbColour.White, 90, false);
+        Assert.True(At(up, 20, 11).Red > 235 && At(up, 20, 29).Red < 20); // 90°: from the bottom up.
+
+        var round = new GradientEffect(RgbColour.Black, RgbColour.White, 0, true);
+        Assert.True(At(round, 20, 20).Red < 5 && At(round, 10.5, 10.5).Red > 230); // From the middle out to the corners.
     }
 
     [Fact]

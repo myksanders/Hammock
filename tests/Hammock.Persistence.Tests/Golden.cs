@@ -514,5 +514,32 @@ internal static class Golden
         return new LookRecipe("Golden glow", graph) { Note = "A warm glow, brighter with more power.", Swatches = [glow], Fields = [power] };
     }
 
+    /// <summary>
+    /// The reference recipe of format 2: <see cref="Recipe"/> with settings on the group itself, one of them a swatch,
+    /// for ports wired inside.
+    /// </summary>
+    public static LookRecipe RecipeV2()
+    {
+        var recipe = Recipe();
+        var inside = recipe.Graph.Nodes.Single(n => n.Kind == LookGraph.GroupInputKind).Id;
+        var (blur, fill) = (recipe.Graph.Nodes.Single(n => n.Kind == "picture.blur").Id, recipe.Graph.Nodes.Single(n => n.Kind == "picture.fill").Id);
+        var graph = recipe.Graph with
+        {
+            Links = [.. recipe.Graph.Links, new LookLink(inside, "Softness", blur, "Radius"), new LookLink(inside, "Tint", fill, "Colour")],
+            Ports =
+            [
+                .. recipe.Graph.Ports.Take(1),
+                new GroupPort("Softness", PortType.Length, PortDirection.Input),
+                new GroupPort("Tint", PortType.Colour, PortDirection.Input),
+                .. recipe.Graph.Ports.Skip(1),
+            ],
+        };
+        return recipe with
+        {
+            Graph = graph,
+            Settings = [new NodeSetting("Softness", new LengthSetting(Length.Millimetre(2))), new NodeSetting("Tint", new ColourSetting(new SwatchColour(recipe.Swatches[0].Id)))],
+        };
+    }
+
     private static Guid Id(int n) => Guid.Parse($"01900000-0000-7000-8000-{n:000000000000}");
 }

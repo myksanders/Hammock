@@ -1,7 +1,9 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hammock.App.Controls;
@@ -26,7 +28,7 @@ public sealed class NodeEditorTests : IDisposable
     public void Dispose() => _temp.Dispose();
 
     [Fact]
-    public void Every_node_kind_port_choice_family_and_problem_has_its_own_words()
+    public void Every_node_kind_port_choice_family_problem_and_built_in_effect_has_its_own_words()
     {
         var missing = new List<string>();
         void Check(string key)
@@ -66,7 +68,16 @@ public sealed class NodeEditorTests : IDisposable
             Check("NodeType_" + type);
         }
 
-        Assert.Empty(missing);
+        foreach (var recipe in BuiltInRecipes.All)
+        {
+            Check("Recipe_" + NodeText.Key(recipe.Key));
+            foreach (var port in recipe.Recipe.Graph.Ports)
+            {
+                Check("NodePort_" + NodeText.Key(port.Name));
+            }
+        }
+
+        Assert.Equal("", string.Join(", ", missing.Distinct()));
     }
 
     [AvaloniaFact]
@@ -157,6 +168,28 @@ public sealed class NodeEditorTests : IDisposable
         vm.UndoCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(GlobalLight.Default, vm.Project!.Document.Current.Light);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_built_in_effect_shows_its_settings_on_the_group_and_its_angle_moves_the_project_light()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+
+        nodes.Add(nodes.Choices.Single(c => c.BuiltIn?.Graph == BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.DropShadow).Recipe.Graph), new Point(0, 200));
+        Assert.Equal(["Picture", "Colour", "Opacity", "Angle", "Project light", "Distance", "Spread", "Size"], nodes.Settings.Select(r => r.Name));
+        Assert.Equal("75", Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Opacity")).Text);
+        var angle = Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Angle"));
+        Assert.Equal(Strings.Nodes_ProjectLightTip, angle.Tip);
+
+        angle.Text = "90";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(new GlobalLight(90, 30), vm.Project!.Document.Current.Light);
+
+        Assert.IsType<YesNoSettingRow>(nodes.Settings.Single(r => r.Name == "Project light")).IsOn = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Angle")).Tip);
         await CloseAsync(window);
     }
 
@@ -267,13 +300,55 @@ public sealed class NodeEditorTests : IDisposable
         vm.Mode = 1;
         Dispatcher.UIThread.RunJobs();
         var panel = window.GetVisualDescendants().OfType<NodeEditorView>().Single();
+        var menu = window.FindControl<MenuItem>("NodeEditorMenu")!;
         Assert.False(panel.IsVisible);
+        Assert.False(menu.IsChecked);
 
-        vm.ToggleNodeEditorCommand.Execute(null);
+        menu.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(panel.IsVisible);
+        Assert.True(menu.IsChecked);
         Assert.True(vm.Preferences.Current.ShowNodeEditor);
+
+        menu.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(panel.IsVisible);
+        Assert.False(menu.IsChecked);
+        Assert.False(vm.Preferences.Current.ShowNodeEditor);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_node_panel_fills_the_room_its_splitter_gives_it_and_gives_it_back_when_hidden()
+    {
+        var (window, vm, _) = await OpenAsync();
+        vm.Mode = 1;
+        vm.ShowNodeEditor = true;
+        Dispatcher.UIThread.RunJobs();
+        var panel = window.GetVisualDescendants().OfType<NodeEditorView>().Single();
+        var column = window.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "CanvasColumn");
+        var canvas = column.Children.Single(c => Grid.GetRow(c) == 0);
+        var row = column.RowDefinitions[2];
+        Assert.Equal(300, panel.Bounds.Height, 0.5);
+
+        // What the splitter does: it sets the row's height.
+        row.Height = new GridLength(420);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Assert.Equal(420, panel.Bounds.Height, 0.5);
+        Assert.Equal(column.Bounds.Height, canvas.Bounds.Height + 6 + panel.Bounds.Height, 0.5);
+
+        vm.ShowNodeEditor = false;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Assert.Equal(column.Bounds.Height, canvas.Bounds.Height, 0.5);
+
+        vm.ShowNodeEditor = true;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Assert.Equal(420, panel.Bounds.Height, 0.5);
         await CloseAsync(window);
     }
 

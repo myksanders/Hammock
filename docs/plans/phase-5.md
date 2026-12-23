@@ -149,6 +149,12 @@ picture or a shape has a golden picture; values are checked by tests. Mixing an 
   as easy as a panel.
 - Golden pictures of every recipe, shown to the lead.
 
+*Done (ADR 0048): all nine effects of decision B (bevel and emboss as two), each a group with its settings on it; a
+recipe now keeps the values set on its group (recipe format 2). New primitives: solid colour, gradient, direction,
+scale length, a light's highlights or shadows, distance across an edge. Pictures between nodes are half floats and
+distances follow the drawn edge, so bevels don't band or stripe. Shadows and glows blend normally so they keep
+printing in their own inks.*
+
 ### 6. Print, preflight and speed
 - Preflight notes soft results that print at a low resolution, and graphs that take long to draw.
 - Gallery and export stay responsive with heavy graphs: per-card caching keyed by the graph and the card's values.

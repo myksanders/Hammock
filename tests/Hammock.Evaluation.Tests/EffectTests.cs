@@ -87,24 +87,82 @@ public sealed class EffectTests
         Assert.False(parts.Layer);
     }
 
-    [Fact]
-    public void The_built_in_drop_shadow_is_a_sound_recipe_that_puts_a_shadow_behind_the_layer()
+    private static Effect ThroughRecipe(string key, GlobalLight? light = null, params (string Name, LookValue Value)[] settings)
     {
-        var recipe = BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.DropShadow).Recipe;
-        Assert.Empty(recipe.Problems());
-
-        var look = new LookGraph(
-            [new LookNode(NodeId.New(), NodeCatalogue.LayerIn, default), recipe.AsGroup(default), new LookNode(NodeId.New(), NodeCatalogue.LookOut, default)],
-            []);
-        var (input, group, output) = (look.Nodes[0], look.Nodes[1], look.Nodes[2]);
-        look = look with { Links = [new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look")] };
-        var result = LookEngine.Evaluate(look, new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!));
-
+        var recipe = BuiltInRecipes.All.Single(r => r.Key == key).Recipe;
+        var group = recipe.AsGroup(default);
+        group = group with { Settings = [.. group.Settings.Where(s => settings.All(o => o.Name != s.Name)), .. settings.Select(s => new NodeSetting(s.Name, s.Value))] };
+        var (input, output) = (new LookNode(NodeId.New(), NodeCatalogue.LayerIn, default), new LookNode(NodeId.New(), NodeCatalogue.LookOut, default));
+        var look = new LookGraph([input, group, output], [new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look")]);
+        var context = new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!) { Light = light ?? GlobalLight.Default };
+        var result = LookEngine.Evaluate(look, context);
         Assert.Empty(result.Problems);
-        var parts = EffectParts.Of(result.Effect!);
+        return result.Effect!;
+    }
+
+    [Fact]
+    public void Every_built_in_effect_is_a_sound_recipe_that_changes_the_layer_with_its_own_settings()
+    {
+        foreach (var (key, recipe) in BuiltInRecipes.All)
+        {
+            Assert.Empty(recipe.Problems());
+            Assert.Equal(
+                recipe.Graph.Ports.Where(p => p.Direction == PortDirection.Input && p.Type != PortType.Picture).Select(p => p.Name),
+                recipe.Settings.Select(s => s.Name));
+            Assert.IsNotType<LayerPicture>(ThroughRecipe(key));
+        }
+    }
+
+    [Fact]
+    public void The_built_in_drop_shadow_falls_away_from_the_project_light_and_prints_under_the_layer()
+    {
+        var parts = EffectParts.Of(ThroughRecipe(BuiltInRecipes.DropShadow, new GlobalLight(90, 30)));
+
         Assert.True(parts.Layer);
         var fill = Assert.IsType<FillEffect>(Assert.Single(parts.Under));
-        Assert.Equal(0.6, fill.Opacity, 6);
+        Assert.Equal(0.75, fill.Opacity, 6);
+        var moved = Assert.IsType<OffsetEffect>(fill.Picture);
+        Assert.Equal(0, moved.X.Points, 3);
+        Assert.Equal(Length.Millimetre(0.7m).Points, moved.Y.Points, 3); // A light straight above casts the shadow straight down.
+        var blur = Assert.IsType<BlurEffect>(moved.Picture);
+        Assert.Equal(Length.Millimetre(0.8m).Points, blur.Radius.Points, 3);
+        Assert.Equal(Length.Zero, Assert.IsType<GrowEffect>(blur.Picture).Amount);
+    }
+
+    [Fact]
+    public void A_shadows_spread_grows_its_edge_by_that_share_of_the_size_and_blurs_by_the_rest()
+    {
+        var fill = (FillEffect)EffectParts.Of(ThroughRecipe(BuiltInRecipes.OuterGlow, null, ("Spread", new NumberSetting(25)), ("Size", new LengthSetting(Length.Point(8))))).Under[0];
+
+        var blur = Assert.IsType<BlurEffect>(fill.Picture);
+        Assert.Equal(6, blur.Radius.Points, 3);
+        Assert.Equal(2, Assert.IsType<GrowEffect>(blur.Picture).Amount.Points, 3);
+        Assert.Equal(new RgbColour(0xFF, 0xFF, 0xBE), fill.Colour);
+    }
+
+    [Fact]
+    public void The_built_in_bevel_lights_its_highlights_and_shadows_from_the_project_light()
+    {
+        var bevel = Assert.IsType<BlendEffect>(ThroughRecipe(BuiltInRecipes.Bevel, new GlobalLight(45, 60)));
+
+        Assert.Equal(LookBlend.Multiply, bevel.Mode);
+        var shadows = Assert.IsType<LightEffect>(Assert.IsType<OpacityEffect>(bevel.Above).Picture);
+        Assert.Equal((45.0, 60.0, LightPart.Shadows), (shadows.Angle, shadows.Altitude, shadows.Part));
+        var lit = Assert.IsType<BlendEffect>(bevel.Below);
+        Assert.Equal(LookBlend.Screen, lit.Mode);
+        Assert.Equal(LightPart.Highlights, Assert.IsType<LightEffect>(Assert.IsType<OpacityEffect>(lit.Above).Picture).Part);
+        var normals = Assert.IsType<HeightNormalEffect>(shadows.Normals);
+        Assert.Equal(Length.Millimetre(1).Points, normals.Depth.Points, 3); // Depth 100 % of the 1 mm size.
+    }
+
+    [Fact]
+    public void A_built_in_effect_with_its_own_light_uses_its_own_angle()
+    {
+        var parts = EffectParts.Of(ThroughRecipe(BuiltInRecipes.DropShadow, null, ("Project light", new YesNoSetting(false)), ("Angle", new NumberSetting(0))));
+
+        var moved = Assert.IsType<OffsetEffect>(((FillEffect)parts.Under[0]).Picture);
+        Assert.Equal(-Length.Millimetre(0.7m).Points, moved.X.Points, 3); // A light on the right casts the shadow left.
+        Assert.Equal(0, moved.Y.Points, 3);
     }
 
     private static Effect Through(string kind, params (string Name, LookValue Value)[] settings)
@@ -122,14 +180,47 @@ public sealed class EffectTests
     {
         Assert.Equal(new GrowEffect(Layer, Length.Millimetre(0.5m)), Through("picture.grow"));
         Assert.Equal(new GrowEffect(Layer, -Length.Millimetre(0.5m)), Through("picture.shrink"));
-        Assert.Equal(new DistanceEffect(Layer, Length.Millimetre(1), false), Through("picture.distance"));
-        Assert.Equal(new DistanceEffect(Layer, Length.Millimetre(1), true), Through("picture.distance", ("Side", new ChoiceSetting("outside"))));
+        Assert.Equal(new DistanceEffect(Layer, Length.Millimetre(1), LookSide.Inside), Through("picture.distance"));
+        Assert.Equal(new DistanceEffect(Layer, Length.Millimetre(1), LookSide.Outside), Through("picture.distance", ("Side", new ChoiceSetting("outside"))));
         Assert.Equal(new InvertEffect(Layer), Through("colour.invert"));
         Assert.Equal(new ThresholdEffect(Layer, 0.5), Through("colour.threshold"));
         Assert.Equal(new LevelsEffect(Layer, 0, 1, 1), Through("colour.levels"));
         Assert.Equal(new CurvesEffect(Layer, 0, 0.25, 0), Through("colour.curves", ("Midtones", new NumberSetting(25))));
         Assert.Equal(new HueSaturationEffect(Layer, 90, -1, 0), Through("colour.hue-saturation", ("Hue", new NumberSetting(450)), ("Saturation", new NumberSetting(-300))));
         Assert.Equal(new GradientMapEffect(Layer, RgbColour.Black, new RgbColour(0x80, 0x80, 0x80), RgbColour.White), Through("colour.gradient-map"));
+        Assert.Equal(new DistanceEffect(Layer, Length.Millimetre(1), LookSide.Across), Through("picture.distance", ("Side", new ChoiceSetting("across"))));
+    }
+
+    [Fact]
+    public void Solid_colour_and_gradient_make_pictures_of_their_own()
+    {
+        var card = Card.Create(SetId.New());
+
+        Assert.Equal(new SolidEffect(RgbColour.White), Generated("picture.solid", card, null, ("Colour", new ColourSetting(RgbColour.White))));
+        Assert.Equal(new GradientEffect(RgbColour.Black, RgbColour.White, 90, false), Generated("picture.gradient", card));
+        Assert.Equal(new GradientEffect(RgbColour.Black, RgbColour.White, 10, true), Generated("picture.gradient", card, null, ("Angle", new NumberSetting(370)), ("Style", new ChoiceSetting("radial"))));
+        Assert.Equal(new LightEffect(EmptyPicture.Instance, RgbColour.White, 120, 30, LightPart.Highlights), Generated("picture.light", card, null, ("Part", new ChoiceSetting("highlights"))));
+    }
+
+    [Fact]
+    public void Direction_moves_away_from_the_project_light_unless_told_its_own_angle()
+    {
+        double Of(string output, params (string Name, LookValue Value)[] settings) => ((LengthFlow)Value(NodeCatalogue.Direction, output, settings)).Length.Points;
+        var mm = Length.Millimetre(1).Points;
+
+        Assert.Equal(mm / 2, Of("X"), 3); // The usual light, 120°: up and to the left, so down and to the right.
+        Assert.Equal(mm * Math.Sqrt(3) / 2, Of("Y"), 3);
+        Assert.Equal(-2 * mm, Of("X", ("Project light", new YesNoSetting(false)), ("Angle", new NumberSetting(0)), ("Distance", new LengthSetting(Length.Millimetre(2)))), 3);
+        Assert.Equal(0, Of("Y", ("Project light", new YesNoSetting(false)), ("Angle", new NumberSetting(0))), 3);
+    }
+
+    [Fact]
+    public void Scale_length_gives_a_share_of_a_length()
+    {
+        Assert.Equal(
+            Length.Millimetre(0.5m).Points,
+            ((LengthFlow)Value("value.scale-length", "Length", ("Length", new LengthSetting(Length.Millimetre(2))), ("Percent", new NumberSetting(25)))).Length.Points,
+            3);
     }
 
     [Fact]
@@ -137,7 +228,7 @@ public sealed class EffectTests
     {
         Assert.Equal((2.0, 2.0, 2.0, 2.0), EffectMeasure.Reach(new GrowEffect(Layer, Pt(2))));
         Assert.Equal(default, EffectMeasure.Reach(new GrowEffect(Layer, Pt(-2))));
-        Assert.Equal((3.0, 3.0, 3.0, 3.0), EffectMeasure.Reach(new DistanceEffect(Layer, Pt(3), true)));
+        Assert.Equal((3.0, 3.0, 3.0, 3.0), EffectMeasure.Reach(new DistanceEffect(Layer, Pt(3), LookSide.Outside)));
     }
 
     private static Effect Generated(string kind, Card card, GlobalLight? light = null, params (string Name, LookValue Value)[] settings)
