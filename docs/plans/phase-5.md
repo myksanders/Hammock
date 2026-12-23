@@ -61,12 +61,33 @@ What "done" looks like to the lead, concretely:
 
 ## Steps
 
-### 0. Experiment: can it keep up? (a spike, kept out of production code)
-- A per-card filter graph (shadow, bevel-like lighting, noise mask) built on Skia's image filters and runtime
-  shaders, drawn for a gallery of 300 cards and for the canvas while dragging a slider, and drawn at 300 ppi for
-  print.
-- Measures: canvas frame time, gallery fill time, memory, and whether screen and print match.
-- Outcome decides how nodes are drawn (Skia filter chains, shaders, or our own pixel code) and goes into the ADR.
+### 0. Experiment: can it keep up? (a spike, kept out of production code) ✅
+Skia gives us two kinds of building block, and the spike tries both:
+- **Built-in image filters**, which chain as a graph already: blur, offset, grow and shrink, colour matrix, blend,
+  lighting (distant, point and spot; diffuse and specular, from alpha as height: a bevel's core), displacement,
+  convolution, and seedable Perlin noise.
+- **Runtime effects in SkSL**, Skia's GLSL-like shading language: shaders, colour filters and blenders written as a
+  few lines of maths, for anything Skia lacks (gradient maps, cellular noise, our own light models). SkiaSharp doesn't
+  expose a runtime shader as an image filter, so an SkSL node receives its layer drawn to an offscreen image.
+
+The spike builds one per-card look from them: a drop shadow on the name (alpha → offset → blur → colour → behind), a
+lit bevel on the frame, wear from Perlin noise seeded per card, and an SkSL gradient-map node fed by an offscreen
+image, all sized in mm. It measures, on the CPU as thumbnails and print draw today:
+- **canvas:** one card at canvas size redrawn as a slider moves (frame time, median and slowest);
+- **gallery:** 300 cards at thumbnail size, one thread and all cores;
+- **print:** cards at 300 ppi (time and memory);
+- **resolution independence:** the 300 ppi picture scaled down matches the screen-size one;
+- **repeatability:** the same card draws identically twice; different cards' seeds differ.
+
+The outcome decides how nodes are drawn (filter chains, SkSL, or both) and goes into the ADR. Drawing on the
+graphics card (the canvas through Avalonia) is not measured here; the CPU numbers are the floor.
+
+*Done (`spikes/LookGraph`, findings in `spikes/README.md`): it keeps up, with three conditions. Skia's lighting and
+Perlin noise are too slow on the CPU (a bevel: 650 ms at canvas size), so heavy nodes are SkSL (the same bevel: 86
+ms) and noise comes from baked seamless tiles shifted by each card's seed. Blur, offset, colour and blend stay
+built-in filters (a drop shadow: 2 ms). And the canvas keeps each layer's look, redrawing only what changed: moving a
+slider then takes 8 ms a frame. 300 thumbnails take 4.3 s on 4 cores; a card at 300 ppi, 0.3 s. Every operation
+gives the same look at every resolution, and the same card draws identically every time.*
 
 ### 1. The graph model and engine (format 14)
 - `LookGraph` per layer: nodes (kind, settings, position on the panel) and typed links. Node groups (a recipe is a

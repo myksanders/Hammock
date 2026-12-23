@@ -221,6 +221,30 @@ jobs:
           name: document-model-spike
           path: spikes/out/document-model/
 
+  look-graph-spike:
+    name: Look graph spike (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Time per-card effect graphs (300 cards)
+        run: dotnet run --project spikes/LookGraph --configuration Release
+
+      - name: Upload report and pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look-graph-spike-${{ matrix.os }}
+          path: spikes/out/look-graph/
+
   canvas-spike:
     name: Canvas benchmark (Windows, no graphics card) and download package
     runs-on: windows-latest
