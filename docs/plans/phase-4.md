@@ -97,10 +97,14 @@ the same format: a template names the template that draws its back.*
 templates list, and chosen in the Back list (none, new, or shared with another template). PNG export can write
 each card's back beside its front.*
 
-### 4. Imposition
+### 4. Imposition ✅
 - Cards laid out on sheets from a setup: rows, columns, gutters, centring, crop marks at every cut, backs
   mirrored for duplex. Bleed between cards when gutters allow it, cut lines when not.
 - Golden images of sheets; the PDF and a PNG preview come from the same layout.
+
+*Done (ADR 0042): `Imposer` lays out sheets; the PDF and the preview both draw them, and a test compares the two.
+Crop marks never fall on the bleed; backs follow each sheet, mirrored for the way the paper turns; a slug line goes
+under the cards where there's room.*
 
 ### 5. The Print Setup window and export
 - **File > Print Setup**: settings beside a live preview of the sheets, paging through them.

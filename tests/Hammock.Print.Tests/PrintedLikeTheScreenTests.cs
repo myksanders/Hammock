@@ -2,7 +2,9 @@ using System.Diagnostics;
 using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Templates;
+using Hammock.Model.Printing;
 using Hammock.Model.Units;
+using Hammock.Print.Imposition;
 using Hammock.Rendering;
 using Hammock.Rendering.Tests;
 using SkiaSharp;
@@ -75,8 +77,39 @@ public sealed class PrintedLikeTheScreenTests : IDisposable
             document.Save(file);
         }
 
-        using var printed = Rasterize(pdf);
         using var screen = SkiaRenderer.Render(list, Dpi, withBleed: true, sources);
+        Compare(pdf, screen);
+    }
+
+    [Fact]
+    public void A_sheet_of_cards_with_their_marks_prints_as_the_preview_shows_it()
+    {
+        // Cards apart, so each shows some bleed, and backs, so the mirrored sheet is checked as well.
+        var setup = PrintSetup.Starting[1] with { Spacing = CardSpacing.Gaps, Backs = BackPrinting.LongEdge };
+        var (front, back) = (CardEvaluator.Evaluate(ReferenceCards.Shapes(), ReferenceCards.Card("Unit", 1)),
+            CardEvaluator.Evaluate(ReferenceCards.Variants(), ReferenceCards.Card("Spell", 1)));
+        var imposed = Imposer.Impose(setup, [.. Enumerable.Repeat(new ImposedCard(front.Size, front.Bleed, true), 4)]);
+        DisplayList Side(Sheet sheet) => sheet.Side == SheetSide.Front ? front : back;
+
+        foreach (var sheet in imposed.Sheets)
+        {
+            var pdf = Path.Combine(_folder, $"sheet-{sheet.Side}.pdf");
+            var document = new PrintDocument("Check", DateTimeOffset.UnixEpoch);
+            document.AddSheet(sheet, _ => Side(sheet), _sources);
+            using (var file = File.Create(pdf))
+            {
+                document.Save(file);
+            }
+
+            using var screen = SheetRenderer.Render(sheet, _ => Side(sheet), _sources, Dpi);
+            Compare(pdf, screen);
+        }
+    }
+
+    // The PDF turned into pixels, against the screen's picture of the same thing.
+    private void Compare(string pdf, SKImage screen)
+    {
+        using var printed = Rasterize(pdf);
         using var shown = SKBitmap.FromImage(screen);
         Assert.Equal((shown.Width, shown.Height), (printed.Width, printed.Height));
 

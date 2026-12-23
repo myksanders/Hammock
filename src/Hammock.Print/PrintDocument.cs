@@ -66,6 +66,67 @@ public sealed class PrintDocument
             $"/Resources {painter.Resources.Dictionary()} /Contents {content} >>"));
     }
 
+    /// <summary>
+    /// Adds a sheet of cards laid out by the imposer (step 4): each card drawn by <paramref name="drawing"/> (its index in
+    /// the job, to its front or back display list as the sheet's side asks; null leaves its place empty), clipped to its
+    /// trim and the bleed that shows, then the crop marks, then <paramref name="slug"/> (from
+    /// <see cref="Imposition.Imposer.SlugDrawing"/>) in the sheet's slug area. The trim and bleed boxes go around the cards.
+    /// </summary>
+    public void AddSheet(Imposition.Sheet sheet, Func<int, DisplayList?> drawing, IRenderSources sources, DisplayList? slug = null)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(sources);
+        var (width, height) = (sheet.Size.Width.Points, sheet.Size.Height.Points);
+        var painter = new CardPainter(_objects, sources, new RectD(0, 0, width, height));
+        painter.Content.Concat(new Affine(1, 0, 0, -1, 0, height));
+        foreach (var slot in sheet.Slots)
+        {
+            if (drawing(slot.Card) is not { } card)
+            {
+                continue;
+            }
+
+            var shown = slot.Printed;
+            painter.Content.Save();
+            painter.Content.Rect(shown.X.Points, shown.Y.Points, shown.Width.Points, shown.Height.Points);
+            painter.Content.Clip(false);
+            painter.Content.Concat(Affine.Translation(slot.Trim.X.Points, slot.Trim.Y.Points));
+            painter.Paint(card.Ops);
+            painter.Content.Restore();
+        }
+
+        if (sheet.Marks.Count > 0)
+        {
+            // Registration: on every plate in CMYK, so each plate can be lined up and cut; black in RGB.
+            painter.Content.Save();
+            painter.Content.Op(IsPdfX ? "1 1 1 1 K" : "0 G");
+            painter.Content.Op($"{Num(sheet.MarkWeight.Points)} w 0 J");
+            foreach (var mark in sheet.Marks)
+            {
+                painter.Content.Op($"{Num(mark.X1.Points)} {Num(mark.Y1.Points)} m {Num(mark.X2.Points)} {Num(mark.Y2.Points)} l");
+            }
+
+            painter.Content.Stroke();
+            painter.Content.Restore();
+        }
+
+        if (slug is not null && sheet.SlugArea is { } area)
+        {
+            painter.Content.Save();
+            painter.Content.Concat(Affine.Translation(area.X.Points, area.Y.Points));
+            painter.Paint(slug.Ops);
+            painter.Content.Restore();
+        }
+
+        var content = _file.AddStream(painter.Content.ToBytes());
+        string Box(Imposition.SheetRect r) => $"[{Num(r.X.Points)} {Num(height - r.Bottom.Points)} {Num(r.Right.Points)} {Num(height - r.Y.Points)}]";
+        var group = IsPdfX ? "/Group << /S /Transparency /CS /DeviceCMYK >> " : "";
+        _kids.Add(_file.Add(
+            $"<< /Type /Page /Parent {_pages} /MediaBox [0 0 {Num(width)} {Num(height)}] /BleedBox {Box(sheet.BleedBox)} /TrimBox {Box(sheet.TrimBox)} {group}" +
+            $"/Resources {painter.Resources.Dictionary()} /Contents {content} >>"));
+    }
+
     /// <summary>Writes the finished PDF to <paramref name="output"/>.</summary>
     public void Save(Stream output)
     {
