@@ -1,0 +1,227 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:p="using:Hammock.Model.Printing"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.PrintSetupWindow"
+        x:DataType="vm:PrintSetupViewModel"
+        Title="{x:Static res:Strings.PrintSetup_Title}"
+        Width="1120" Height="780" MinWidth="820" MinHeight="560" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <Window.Styles>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="TextBox.length">
+      <Setter Property="Width" Value="84" />
+    </Style>
+  </Window.Styles>
+  <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+    <!-- The preview: the sheet as it prints, paging through fronts and backs. -->
+    <DockPanel Grid.Row="0" Grid.Column="0" Background="{StaticResource Hammock.Canvas}">
+      <StackPanel DockPanel.Dock="Bottom" Margin="16,8,16,12" Spacing="6">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+          <Button x:Name="PreviousSheetButton" Classes="tool" Command="{Binding PreviousSheetCommand}" ToolTip.Tip="{x:Static res:Strings.PrintSetup_Previous}">
+            <c:Icon Data="{StaticResource Icon.PreviousPage}" />
+          </Button>
+          <TextBlock x:Name="SheetLabel" VerticalAlignment="Center" MinWidth="160" TextAlignment="Center" Text="{Binding SheetLabel}" />
+          <Button x:Name="NextSheetButton" Classes="tool" Command="{Binding NextSheetCommand}" ToolTip.Tip="{x:Static res:Strings.PrintSetup_Next}">
+            <c:Icon Data="{StaticResource Icon.NextPage}" />
+          </Button>
+        </StackPanel>
+        <TextBlock x:Name="SummaryText" Classes="dim" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Summary}" />
+        <Border Margin="0,6,0,0" Padding="10,8" Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}">
+          <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock FontWeight="SemiBold" Text="{x:Static res:Strings.Preflight_Heading}" />
+              <TextBlock x:Name="CheckSummaryText" Classes="dim" Text="{Binding CheckSummary}" />
+            </StackPanel>
+            <ScrollViewer MaxHeight="132" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasChecks}">
+              <ItemsControl x:Name="CheckList" ItemsSource="{Binding Checks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PreflightRow">
+                    <DockPanel Margin="0,2">
+                      <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,2" VerticalAlignment="Top" Content="{x:Static res:Strings.Preflight_Show}" IsVisible="{Binding CanShow}"
+                              Command="{Binding $parent[Window].((vm:PrintSetupViewModel)DataContext).ShowCommand}" CommandParameter="{Binding}" />
+                      <Panel DockPanel.Dock="Left" Margin="0,1,8,0" VerticalAlignment="Top">
+                        <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Caution}" IsVisible="{Binding !IsNote}" />
+                        <c:Icon Data="{StaticResource Icon.Info}" Foreground="{StaticResource Hammock.Info}" IsVisible="{Binding IsNote}" />
+                      </Panel>
+                      <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <Image x:Name="PreviewImage" Margin="24" Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+    </DockPanel>
+
+    <!-- The settings. -->
+    <Border Grid.Row="0" Grid.Column="1" Width="400" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1,0,0,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="16,16,16,8" Spacing="8">
+          <TextBlock Classes="label" Text="{x:Static res:Strings.PrintSetup_Setup}" />
+          <ComboBox x:Name="SetupList" HorizontalAlignment="Stretch" ItemsSource="{Binding Setups}" SelectedItem="{Binding SelectedSetup}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="p:PrintSetup">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="CopyButton" Command="{Binding CopyCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Data="{StaticResource Icon.Duplicate}" />
+                <TextBlock Text="{x:Static res:Strings.PrintSetup_Copy}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="RenameButton" Content="{x:Static res:Strings.PrintSetup_Rename}" Command="{Binding RenameCommand}" />
+            <Button x:Name="DeleteButton" Content="{x:Static res:Strings.PrintSetup_Delete}" Command="{Binding DeleteCommand}" />
+          </StackPanel>
+          <DockPanel IsVisible="{Binding IsStarting}">
+            <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Info}" Foreground="{StaticResource Hammock.Info}" Margin="0,0,6,0" VerticalAlignment="Top" />
+            <TextBlock x:Name="StartingNote" Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.PrintSetup_StartingNote}" />
+          </DockPanel>
+        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="Settings" Margin="16,0,16,16" Spacing="8" IsEnabled="{Binding CanEdit}">
+            <TextBlock Classes="heading" Text="{x:Static res:Strings.PrintSetup_Paper}" />
+            <Grid ColumnDefinitions="*,8,Auto">
+              <ComboBox x:Name="PaperList" HorizontalAlignment="Stretch" ItemsSource="{Binding Papers}" SelectedItem="{Binding Paper}" />
+              <ComboBox x:Name="OrientationList" Grid.Column="2" Width="120" ItemsSource="{Binding Orientations}" SelectedItem="{Binding Orientation}" IsEnabled="{Binding HasPaper}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsCustomPaper}">
+              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Width}" />
+              <TextBox x:Name="PaperWidthBox" Classes="length" Text="{Binding PaperWidth, UpdateSourceTrigger=LostFocus}" />
+              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Height}" />
+              <TextBox x:Name="PaperHeightBox" Classes="length" Text="{Binding PaperHeight, UpdateSourceTrigger=LostFocus}" />
+            </StackPanel>
+            <StackPanel Spacing="8" IsVisible="{Binding HasPaper}">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.PrintSetup_Margins}" />
+              <Grid ColumnDefinitions="Auto,6,Auto,16,Auto,6,Auto" RowDefinitions="Auto,6,Auto">
+                <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Top}" />
+                <TextBox x:Name="MarginTopBox" Grid.Column="2" Classes="length" Text="{Binding MarginTop, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Grid.Column="4" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Bottom}" />
+                <TextBox x:Name="MarginBottomBox" Grid.Column="6" Classes="length" Text="{Binding MarginBottom, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Grid.Row="2" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Left}" />
+                <TextBox x:Name="MarginLeftBox" Grid.Row="2" Grid.Column="2" Classes="length" Text="{Binding MarginLeft, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Grid.Row="2" Grid.Column="4" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Right}" />
+                <TextBox x:Name="MarginRightBox" Grid.Row="2" Grid.Column="6" Classes="length" Text="{Binding MarginRight, UpdateSourceTrigger=LostFocus}" />
+              </Grid>
+
+              <TextBlock Classes="heading" Text="{x:Static res:Strings.PrintSetup_Cards}" />
+              <Grid ColumnDefinitions="Auto,8,170" RowDefinitions="Auto,6,Auto">
+                <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Columns}" />
+                <TextBox x:Name="ColumnsBox" Grid.Column="2" Text="{Binding Columns, UpdateSourceTrigger=LostFocus}" PlaceholderText="{x:Static res:Strings.PrintSetup_AsManyAsFit}" />
+                <TextBlock Grid.Row="2" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Rows}" />
+                <TextBox x:Name="RowsBox" Grid.Row="2" Grid.Column="2" Text="{Binding Rows, UpdateSourceTrigger=LostFocus}" PlaceholderText="{x:Static res:Strings.PrintSetup_AsManyAsFit}" />
+              </Grid>
+              <ComboBox x:Name="SpacingList" HorizontalAlignment="Stretch" ItemsSource="{Binding Spacings}" SelectedItem="{Binding Spacing}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasGaps}">
+                <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Gutter}" />
+                <TextBox x:Name="GutterBox" Classes="length" Text="{Binding Gutter, UpdateSourceTrigger=LostFocus}" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Bleed}" />
+              <TextBox x:Name="BleedBox" Width="130" Text="{Binding Bleed, UpdateSourceTrigger=LostFocus}" PlaceholderText="{x:Static res:Strings.PrintSetup_BleedHint}" />
+            </StackPanel>
+
+            <StackPanel Spacing="8" IsVisible="{Binding HasPaper}">
+              <CheckBox x:Name="MarksBox" Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding ShowMarks}" Content="{x:Static res:Strings.PrintSetup_Marks}" />
+              <Grid ColumnDefinitions="Auto,8,Auto" RowDefinitions="Auto,6,Auto,6,Auto" IsVisible="{Binding ShowMarks}">
+                <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_MarkLength}" />
+                <TextBox x:Name="MarkLengthBox" Grid.Column="2" Classes="length" Text="{Binding MarkLength, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Grid.Row="2" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_MarkOffset}" />
+                <TextBox x:Name="MarkOffsetBox" Grid.Row="2" Grid.Column="2" Classes="length" Text="{Binding MarkOffset, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Grid.Row="4" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_MarkWeight}" />
+                <TextBox x:Name="MarkWeightBox" Grid.Row="4" Grid.Column="2" Classes="length" Text="{Binding MarkWeight, UpdateSourceTrigger=LostFocus}" />
+              </Grid>
+            </StackPanel>
+
+            <TextBlock Classes="heading" Text="{x:Static res:Strings.PrintSetup_Backs}" />
+            <ComboBox x:Name="BacksList" HorizontalAlignment="Stretch" ItemsSource="{Binding BackChoices}" SelectedItem="{Binding Backs}" />
+            <Grid ColumnDefinitions="Auto,8,Auto" RowDefinitions="Auto,6,Auto" IsVisible="{Binding PrintsBacks}">
+              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_BackOffsetX}" />
+              <TextBox x:Name="BackOffsetXBox" Grid.Column="2" Classes="length" Text="{Binding BackOffsetX, UpdateSourceTrigger=LostFocus}" />
+              <TextBlock Grid.Row="2" Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_BackOffsetY}" />
+              <TextBox x:Name="BackOffsetYBox" Grid.Row="2" Grid.Column="2" Classes="length" Text="{Binding BackOffsetY, UpdateSourceTrigger=LostFocus}" />
+            </Grid>
+
+            <TextBlock Classes="heading" Text="{x:Static res:Strings.PrintSetup_Colour}" />
+            <Grid ColumnDefinitions="*,8,Auto">
+              <ComboBox x:Name="ProfileList" HorizontalAlignment="Stretch" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Profile}" />
+              <Button x:Name="AddProfileButton" Grid.Column="2" Content="{x:Static res:Strings.PrintSetup_AddProfile}" Command="{Binding AddProfileCommand}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Resolution}" />
+              <TextBox x:Name="ResolutionBox" Width="84" Text="{Binding Resolution, UpdateSourceTrigger=LostFocus}" />
+            </StackPanel>
+
+            <TextBlock Classes="heading" Text="{x:Static res:Strings.PrintSetup_Which}" />
+            <ItemsControl x:Name="SetList" ItemsSource="{Binding Sets}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PrintSetChoice">
+                  <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding Name}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.PrintSetup_SetsHint}" />
+            <DockPanel>
+              <Button x:Name="OnlyButton" DockPanel.Dock="Left" Margin="0,0,8,0" Command="{Binding ChooseOnlyCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Data="{StaticResource Icon.ShowWhen}" />
+                  <TextBlock Text="{x:Static res:Strings.PrintSetup_Only}" />
+                </StackPanel>
+              </Button>
+              <TextBlock x:Name="OnlyText" Classes="dim" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding OnlyText}" />
+            </DockPanel>
+            <Grid ColumnDefinitions="Auto,8,*">
+              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Copies}" />
+              <ComboBox x:Name="CopiesList" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding CopiesFields}" SelectedItem="{Binding Copies}" />
+            </Grid>
+            <CheckBox x:Name="SlugBox" IsChecked="{Binding Slug}" Content="{x:Static res:Strings.PrintSetup_Slug}" />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- What happened, and the buttons. -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="0,1,0,0" Padding="16,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="StopButton" Content="{x:Static res:Strings.PrintSetup_Stop}" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
+          <Button x:Name="ExportButton" Classes="accent" Command="{Binding ExportCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Data="{StaticResource Icon.Pdf}" />
+              <TextBlock Text="{x:Static res:Strings.PrintSetup_Export}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" />
+        </StackPanel>
+        <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,0,16,0">
+          <DockPanel IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" Margin="0,0,6,0" VerticalAlignment="Top" />
+            <TextBlock x:Name="ProblemText" Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" Text="{Binding Problem}" />
+          </DockPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRunning}">
+            <ProgressBar Width="240" Minimum="0" Maximum="{Binding Total}" Value="{Binding Done}" />
+            <TextBlock Classes="dim" VerticalAlignment="Center">
+              <TextBlock.Text>
+                <MultiBinding StringFormat="{x:Static res:Strings.PrintSetup_Exporting}">
+                  <Binding Path="Done" />
+                  <Binding Path="Total" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
+          </StackPanel>
+          <TextBlock x:Name="ResultText" TextWrapping="Wrap" Text="{Binding Result}" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

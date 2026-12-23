@@ -19,8 +19,25 @@ env:
   VPK_VERSION: "1.2.161"
 
 jobs:
+  # The installers need a three-part version (v0.11 failed after a long build; v0.11.0 works), so a wrong tag stops
+  # here, in seconds, with a message saying what to do.
+  check-tag:
+    name: Check the release tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: The tag looks like v0.12.0
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error title=Wrong release tag::The tag is '$TAG'. It must look like v0.12.0 (three numbers). Delete this release and publish it again with a tag like that."
+            exit 1
+          fi
+
   package:
     name: ${{ matrix.name }} package for ${{ github.event.release.tag_name }}
+    needs: check-tag
     strategy:
       fail-fast: false
       matrix:
@@ -51,6 +68,11 @@ jobs:
       - name: Fetch large fonts
         shell: bash
         run: spikes/assets/fonts/fetch-fonts.sh
+
+      # LittleCMS, the colour engine, from its pinned source (ADR 0040).
+      - name: Build LittleCMS
+        shell: bash
+        run: tools/build-lcms.sh
 
       - name: Build and test
         run: |

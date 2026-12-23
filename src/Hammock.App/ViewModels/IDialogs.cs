@@ -44,6 +44,15 @@ internal interface IDialogs
     /// <summary>Shows the Export set as PNG window until it is closed.</summary>
     Task ShowExportAsync(ExportViewModel export);
 
+    /// <summary>Shows the Print Setup window until it is closed.</summary>
+    Task ShowPrintSetupAsync(PrintSetupViewModel setup);
+
+    /// <summary>Asks where a print PDF goes; null when cancelled.</summary>
+    Task<string?> PickPdfToSaveAsync(string title, string suggestedName);
+
+    /// <summary>Asks for a colour profile file (.icc, .icm) to add; null when cancelled.</summary>
+    Task<string?> PickProfileAsync(string title);
+
     /// <summary>Shows a template's variant rules editor until it is closed.</summary>
     Task ShowRulesEditorAsync(RulesEditorViewModel rules);
 

@@ -329,3 +329,16 @@ internal sealed class AddGuidesAndMidpoints : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 12 to 13 (ADR 0041): a project may hold print setups, and a template may name its back. A format 12 project has
+/// neither, so the files need nothing but their new format number.
+/// </summary>
+internal sealed class AddPrintSetupsAndBacks : Migration
+{
+    public override int FromVersion => 12;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

@@ -133,6 +133,28 @@ public static class FieldUses
         return rules.SequenceEqual(set.TemplateRules) ? set : set with { TemplateRules = [.. rules] };
     }
 
+    /// <summary>
+    /// The print setup without what no longer fits <paramref name="schema"/>: a copies field that is gone or no longer a
+    /// number, and a filter naming a field that is gone. The same instance when nothing changes.
+    /// </summary>
+    public static Printing.PrintSetup Repair(Printing.PrintSetup setup, Schema schema)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+        ArgumentNullException.ThrowIfNull(schema);
+        var repaired = setup;
+        if (setup.Copies is { } copies && schema.Find(copies) is not { Type: FieldType.Number })
+        {
+            repaired = repaired with { Copies = null };
+        }
+
+        if (setup.Only is { } only && Fit(only, schema) is var fitted && !ReferenceEquals(fitted, only))
+        {
+            repaired = repaired with { Only = fitted };
+        }
+
+        return repaired;
+    }
+
     private static bool Fits(Binding binding, Schema schema) =>
         schema.Find(binding.Field) is { } field && Binding.Accepts(binding.Property, field.Type);
 

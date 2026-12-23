@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Print: writes display lists as print PDF (PDF/X-4), with Hammock's own PDF writer (ADR 0007, ADR 0039). -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Print</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.Print.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+    <ProjectReference Include="../Hammock.Evaluation/Hammock.Evaluation.csproj" />
+    <ProjectReference Include="../Hammock.Rendering/Hammock.Rendering.csproj" />
+    <ProjectReference Include="../Hammock.ColourManagement/Hammock.ColourManagement.csproj" />
+  </ItemGroup>
+</Project>

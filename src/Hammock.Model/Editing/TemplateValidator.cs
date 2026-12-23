@@ -258,6 +258,7 @@ internal static class TemplateValidator
 
         foreach (var template in project.Templates.Values)
         {
+            CheckBack(project, template, problems);
             foreach (var missing in template.Paragraphs().Select(p => p.Linked).OfType<ParagraphStyleId>().Distinct())
             {
                 if (project.FindParagraphStyle(missing) is null)
@@ -265,6 +266,36 @@ internal static class TemplateValidator
                     problems.Add($"Template \"{template.Name}\" uses paragraph style {missing}, which doesn't exist.");
                 }
             }
+        }
+    }
+
+    // A back (decision X) is another template of the front's size, which has no back of its own.
+    private static void CheckBack(Project project, Template front, List<string> problems)
+    {
+        if (front.Back is not { } id)
+        {
+            return;
+        }
+
+        if (id == front.Id)
+        {
+            problems.Add($"Template \"{front.Name}\" is its own back.");
+        }
+        else if (project.FindTemplate(id) is not { } back)
+        {
+            problems.Add($"Template \"{front.Name}\" has back {id}, which doesn't exist.");
+        }
+        else if (back.Back is not null)
+        {
+            problems.Add($"Template \"{front.Name}\"'s back, \"{back.Name}\", has a back of its own.");
+        }
+        else if (back.Size != front.Size)
+        {
+            problems.Add($"Template \"{front.Name}\" is {front.Size}, but its back \"{back.Name}\" is {back.Size}.");
+        }
+        else if (project.Sets.Any(s => s.Template == id || s.TemplateRules.Any(r => r.Template == id)))
+        {
+            problems.Add($"Template \"{back.Name}\" is a back, so a set can't draw its cards' fronts with it.");
         }
     }
 

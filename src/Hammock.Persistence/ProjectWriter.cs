@@ -176,6 +176,16 @@ public static class ProjectWriter
         }
 
         ArtJson.WriteSource(w, project.Art);
+        if (!project.PrintSetups.IsEmpty)
+        {
+            w.WriteStartArray("printSetups");
+            foreach (var setup in project.PrintSetups)
+            {
+                PrintSetupJson.Write(w, setup);
+            }
+
+            w.WriteEndArray();
+        }
     });
 
     public static byte[] SchemaFile(Schema schema) => Write(w =>

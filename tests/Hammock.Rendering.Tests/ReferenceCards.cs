@@ -25,7 +25,7 @@ internal static class ReferenceCards
 
     private static RgbColour Hex(string hex) => RgbColour.FromHex(hex);
 
-    private static Template Card(params Layer[] layers) =>
+    public static Template Card(params Layer[] layers) =>
         new(new TemplateId(Guid.Parse("01900000-0000-7000-8000-000000000300")), "Reference", PhysicalSize.Cards.Poker,
             Template.StandardBleed, Template.StandardSafeMargin, [.. layers], []);
 
@@ -102,7 +102,7 @@ internal static class ReferenceCards
         };
     }
 
-    private static PathGeometry Star(decimal radius, FillRule rule)
+    public static PathGeometry Star(decimal radius, FillRule rule)
     {
         // A five-pointed star drawn in one stroke: with even-odd filling its centre is a hole.
         var points = Enumerable.Range(0, 5)

@@ -21,6 +21,22 @@ namespace Hammock.App.ViewModels;
 /// <summary>A template in the designer's list; <see cref="IsSetTemplate"/> marks the selected set's own.</summary>
 internal sealed record TemplateItem(TemplateId Id, string Name, bool IsSetTemplate);
 
+/// <summary>What the Back list can choose for the selected template (decision X).</summary>
+internal enum BackChoiceKind
+{
+    /// <summary>No back: the cards print fronts only.</summary>
+    None,
+
+    /// <summary>A new, empty back to design.</summary>
+    New,
+
+    /// <summary>A back another template already uses, shared.</summary>
+    Shared,
+}
+
+/// <summary>One choice in the Back list: no back, a new one, or a back to share (<see cref="Id"/>).</summary>
+internal sealed record BackChoice(BackChoiceKind Kind, TemplateId? Id, string Label);
+
 /// <summary>A card the designer can preview the template with; <see cref="Overset"/> marks one whose text doesn't fit.</summary>
 internal sealed partial class PreviewCard(CardId id, string label) : ObservableObject
 {
@@ -266,6 +282,100 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private TemplateItem? _selectedTemplate;
 
+    /// <summary>0 while the canvas shows the selected template's front, 1 while it shows its back (decision X).</summary>
+    [ObservableProperty]
+    private int _side;
+
+    /// <summary>The Back list: no back, a new one, and the backs other templates use.</summary>
+    public ObservableCollection<BackChoice> BackChoices { get; } = [];
+
+    [ObservableProperty]
+    private BackChoice? _selectedBack;
+
+    /// <summary>The selected template's back, when it has one.</summary>
+    private TemplateId? BackOfSelected => SelectedTemplate is { } t ? Current.FindTemplate(t.Id)?.Back : null;
+
+    /// <summary>Whether the selected template has a back, so the Back side can be shown.</summary>
+    public bool HasBack => BackOfSelected is not null;
+
+    /// <summary>Whether the canvas shows the selected template's back.</summary>
+    public bool IsShowingBack => Side == 1 && HasBack;
+
+    // The template the canvas works on: the selected one, or its back.
+    private TemplateId? ShownTemplateId => IsShowingBack ? BackOfSelected : SelectedTemplate?.Id;
+
+    [RelayCommand]
+    private void ShowFront() => Side = 0;
+
+    [RelayCommand]
+    private void ShowBack() => Side = HasBack ? 1 : 0;
+
+    partial void OnSideChanged(int value)
+    {
+        if (_syncing)
+        {
+            return;
+        }
+
+        if (value == 1 && !HasBack)
+        {
+            Side = 0;
+            return;
+        }
+
+        _editingSymbol = null;
+        OnPropertyChanged(nameof(IsShowingBack));
+        OpenSession(ShownTemplateId);
+    }
+
+    partial void OnSelectedBackChanged(BackChoice? value)
+    {
+        if (_syncing || value is null || SelectedTemplate is not { } front)
+        {
+            return;
+        }
+
+        switch (value.Kind)
+        {
+            case BackChoiceKind.New:
+                if (_project.Try(() => Commands.NewBack(front.Id, Wording.Format(Strings.Design_BackName, front.Name))))
+                {
+                    Side = 1;
+                }
+
+                break;
+            case BackChoiceKind.Shared when value.Id is { } shared:
+                _project.Try(() => Commands.UseBack(front.Id, shared));
+                break;
+            case BackChoiceKind.None:
+                _project.Try(() => Commands.UseBack(front.Id, null));
+                break;
+        }
+
+        Refresh();
+    }
+
+    // The Back list for the selected template, with its back chosen.
+    private void RefreshBacks()
+    {
+        List<BackChoice> choices = [new(BackChoiceKind.None, null, Strings.Design_NoBack), new(BackChoiceKind.New, null, Strings.Design_NewBack)];
+        choices.AddRange(Commands.Backs().Select(b => new BackChoice(BackChoiceKind.Shared, b.Id, b.Name)));
+        if (!choices.SequenceEqual(BackChoices))
+        {
+            Replace(BackChoices, choices);
+        }
+
+        var back = BackOfSelected;
+        SelectedBack = back is { } id ? BackChoices.FirstOrDefault(c => c.Id == id) : BackChoices[0];
+        if (back is null)
+        {
+            Side = 0;
+        }
+
+        OnPropertyChanged(nameof(HasBack));
+        OnPropertyChanged(nameof(IsShowingBack));
+    }
+
     [ObservableProperty]
     private PreviewCard? _previewCard;
 
@@ -375,7 +485,17 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         _editingSymbol = null;
-        OpenSession(value?.Id);
+        _syncing = true;
+        try
+        {
+            RefreshBacks();
+        }
+        finally
+        {
+            _syncing = false;
+        }
+
+        OpenSession(ShownTemplateId);
     }
 
     // The design canvas works on one template, or on the view of a drawn symbol (decision Q): a new session for it.
@@ -438,7 +558,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         _editingSymbol = null;
-        OpenSession(SelectedTemplate?.Id);
+        OpenSession(ShownTemplateId);
     }
 
     // The template the session works on: one of the project's, or a symbol's view; null once it is gone.
@@ -502,15 +622,18 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         try
         {
             var set = _project.SelectedSet is { } s ? Current.FindSet(s.Id) : null;
+            // Backs (decision X) are reached from their fronts, by the Back side, never chosen on their own.
             Replace(Templates, [.. Current.Templates.Values
+                .Where(t => !Current.IsBack(t.Id))
                 .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
                 .Select(t => new TemplateItem(t.Id, t.Name, set?.Template == t.Id))]);
 
             var keep = SelectedTemplate?.Id;
             var chosen = Templates.FirstOrDefault(t => t.Id == keep) ?? Templates.FirstOrDefault(t => t.IsSetTemplate) ?? Templates.FirstOrDefault();
             // While a symbol is open the session is on its view, not a template: it stays, unless the template it came from went.
-            var changed = _editingSymbol is not null ? chosen?.Id != keep : chosen?.Id != Session?.TemplateId;
             SelectedTemplate = chosen;
+            RefreshBacks();
+            var changed = _editingSymbol is not null ? chosen?.Id != keep : ShownTemplateId != Session?.TemplateId;
 
             var previewId = PreviewCard?.Id;
             var previews = new List<PreviewCard>();
@@ -936,6 +1059,24 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The layers panel's selection changed: select the same layers on the canvas.</summary>
+    /// <summary>
+    /// Shows <paramref name="front"/>'s template, or its back, on the canvas with <paramref name="layer"/> selected:
+    /// where preflight's Show goes.
+    /// </summary>
+    public void Show(TemplateId front, bool back, LayerId? layer)
+    {
+        if (Templates.FirstOrDefault(t => t.Id == front) is { } item)
+        {
+            SelectedTemplate = item;
+        }
+
+        Side = back && HasBack ? 1 : 0;
+        if (layer is { } l)
+        {
+            SelectLayers([l]);
+        }
+    }
+
     public void SelectLayers(IEnumerable<LayerId> layers)
     {
         if (!_syncing)
@@ -1004,7 +1145,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task RenameTemplateAsync()
     {
-        if (SelectedTemplate is not { } t)
+        if (ShownTemplateItem is not { } t)
         {
             return;
         }
@@ -1019,7 +1160,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task DeleteTemplateAsync()
     {
-        if (SelectedTemplate is not { } t)
+        if (ShownTemplateItem is not { } t)
         {
             return;
         }
@@ -1032,10 +1173,14 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
     }
 
+    // The template on the canvas, front or back: what Rename and Delete act on.
+    private TemplateItem? ShownTemplateItem =>
+        IsShowingBack && BackOfSelected is { } back && Current.FindTemplate(back) is { } b ? new TemplateItem(b.Id, b.Name, false) : SelectedTemplate;
+
     [RelayCommand]
     private void UseForSet()
     {
-        if (SelectedTemplate is { } t && _project.SelectedSet is { } set)
+        if (!IsShowingBack && SelectedTemplate is { } t && _project.SelectedSet is { } set)
         {
             _project.Try(() => Commands.UseTemplate(set.Id, t.Id));
         }

@@ -1,5 +1,7 @@
 using System.Globalization;
+using Hammock.Model.Printing;
 using Hammock.Model.Templates;
+using Hammock.Model.Units;
 
 namespace Hammock.Model.Editing;
 
@@ -15,6 +17,7 @@ public static class ProjectValidator
         var problems = new List<string>();
         CheckStructure(project, problems);
         CheckArtSource(project, problems);
+        CheckPrintSetups(project, problems);
         TemplateValidator.Check(project, problems);
         foreach (var card in project.Cards.Values)
         {
@@ -32,7 +35,7 @@ public static class ProjectValidator
     public static List<string> Validate(Project project, ChangeSet changes)
     {
         ArgumentNullException.ThrowIfNull(changes);
-        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.KeywordsChanged || changes.TextRulesChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
+        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.KeywordsChanged || changes.TextRulesChanged || changes.PrintSetupsChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
         {
             return Validate(project);
         }
@@ -204,6 +207,98 @@ public static class ProjectValidator
 
         var unknown = value.Choices.FirstOrDefault(c => !field.Choices.Contains(c, StringComparer.Ordinal));
         return unknown is null ? null : $"\"{unknown}\" is not one of the field's choices.";
+    }
+
+    private static void CheckPrintSetups(Project project, List<string> problems)
+    {
+        var ids = new HashSet<PrintSetupId>(PrintSetup.Starting.Select(s => s.Id));
+        var names = new HashSet<string>(PrintSetup.Starting.Select(s => s.Name), StringComparer.OrdinalIgnoreCase);
+        foreach (var setup in project.PrintSetups)
+        {
+            var where = $"Print setup \"{setup.Name}\"";
+            if (!ids.Add(setup.Id))
+            {
+                problems.Add($"Print setup ID {setup.Id} is used twice, or is one of Hammock's own.");
+            }
+
+            CheckName($"Print setup {setup.Id}", setup.Name, problems);
+            if (!string.IsNullOrWhiteSpace(setup.Name) && !names.Add(setup.Name.Trim()))
+            {
+                problems.Add($"Two print setups are called \"{setup.Name}\".");
+            }
+
+            foreach (var problem in PrintSetupProblems(project, setup))
+            {
+                problems.Add($"{where}: {problem}");
+            }
+        }
+    }
+
+    /// <summary>What's wrong with a print setup in this project; nothing for a good one.</summary>
+    public static IEnumerable<string> PrintSetupProblems(Project project, PrintSetup setup)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(setup);
+        var m = setup.Margins;
+        if (m.Top < Length.Zero || m.Right < Length.Zero || m.Bottom < Length.Zero || m.Left < Length.Zero)
+        {
+            yield return "its margins can't be negative.";
+        }
+
+        if (setup.Sheet is { } sheet && (m.Left + m.Right >= sheet.Width || m.Top + m.Bottom >= sheet.Height))
+        {
+            yield return "its margins leave no room on the paper.";
+        }
+
+        if (setup.Columns is < 1 || setup.Rows is < 1)
+        {
+            yield return "it needs at least one card across and down.";
+        }
+
+        if (setup.Gutter < Length.Zero || setup.Bleed < Length.Zero || setup.BackOffsetX.Abs() > Length.Millimetre(50) || setup.BackOffsetY.Abs() > Length.Millimetre(50))
+        {
+            yield return "its gutter and bleed can't be negative, and backs move by 50 mm at most.";
+        }
+
+        if (setup.Marks.Size < Length.Zero || setup.Marks.Offset < Length.Zero || setup.Marks.Weight <= Length.Zero)
+        {
+            yield return "its crop marks need a length and offset of zero or more, and a thickness.";
+        }
+
+        if (!Enum.IsDefined(setup.Orientation) || !Enum.IsDefined(setup.Spacing) || !Enum.IsDefined(setup.Backs))
+        {
+            yield return "it has an unknown choice.";
+        }
+
+        if (setup.PictureResolution is < PrintSetup.MinPictureResolution or > PrintSetup.MaxPictureResolution)
+        {
+            yield return $"its picture resolution must be {PrintSetup.MinPictureResolution}–{PrintSetup.MaxPictureResolution} ppi.";
+        }
+
+        if (setup.Profile is { } profile && (profile.Length == 0 || profile.IndexOfAny(['/', '\\', '\0']) >= 0 || profile != profile.Trim() || profile.StartsWith('.')))
+        {
+            yield return $"its profile \"{profile}\" should be a file name in the project's profiles folder.";
+        }
+
+        foreach (var set in setup.Sets.Where(s => project.FindSet(s) is null).Distinct())
+        {
+            yield return $"it prints set {set}, which doesn't exist.";
+        }
+
+        if (setup.Copies is { } copies && project.Schema.Find(copies) is not { Type: FieldType.Number })
+        {
+            yield return $"its copies come from field {copies}, which isn't a number field.";
+        }
+
+        if (setup.Only is { } only)
+        {
+            var found = new List<string>();
+            TemplateValidator.CheckCondition(project.Schema, only, "its card filter", found);
+            foreach (var problem in found)
+            {
+                yield return problem;
+            }
+        }
     }
 
     internal static void CheckName(string what, string name, List<string> problems)

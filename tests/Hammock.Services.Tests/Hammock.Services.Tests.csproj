@@ -12,4 +12,8 @@
     <Compile Include="../Shared/UiThread.cs" Link="Shared/UiThread.cs" />
     <Compile Include="../Shared/FakeUpdater.cs" Link="Shared/FakeUpdater.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Hammock's own invented profiles (decision W: ECI's may not be shipped). -->
+    <None Include="../Hammock.ColourManagement.Tests/TestData/*.icc" Link="TestData/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

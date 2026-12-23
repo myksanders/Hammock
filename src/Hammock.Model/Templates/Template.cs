@@ -33,6 +33,12 @@ public sealed record Template(
     /// </summary>
     public ValueList<Guide> Guides { get; init; } = [];
 
+    /// <summary>
+    /// The template that draws this card's back (decision X), or null for none. A back is a template like any other,
+    /// drawn with the same card's fields; it has the front's size, and several fronts may share one back.
+    /// </summary>
+    public TemplateId? Back { get; init; }
+
     /// <summary>3 mm, the usual bleed print shops ask for.</summary>
     public static Length StandardBleed { get; } = Length.Millimetre(3);
 

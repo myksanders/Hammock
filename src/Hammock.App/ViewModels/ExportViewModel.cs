@@ -50,6 +50,20 @@ internal sealed partial class ExportViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _withBleed = true;
 
+    /// <summary>Whether cards with a back (decision X) get a second picture of it, named after the front with " back".</summary>
+    [ObservableProperty]
+    private bool _withBacks;
+
+    /// <summary>Whether any of the set's cards has a back to export.</summary>
+    public bool HasBacks
+    {
+        get
+        {
+            var project = _project.Document.Current;
+            return Cards.Any(c => project.FindSet(c.Set)?.TemplateFor(c) is { } id && project.FindTemplate(id)?.Back is not null);
+        }
+    }
+
     /// <summary>File names, typed like a text frame's words: <c>{Name}</c>, <c>{Set} – {Name}</c>.</summary>
     [ObservableProperty]
     private string _pattern;
@@ -131,7 +145,7 @@ internal sealed partial class ExportViewModel : ObservableObject, IDisposable
         _cancel = new CancellationTokenSource();
         try
         {
-            var result = await SetExporter.ExportAsync(_project, cards, names, new ExportOptions(Folder!, dpi, WithBleed), new Progress<int>(n => Done = n), _cancel.Token);
+            var result = await SetExporter.ExportAsync(_project, cards, names, new ExportOptions(Folder!, dpi, WithBleed, WithBacks && HasBacks), new Progress<int>(n => Done = n), _cancel.Token);
             Result = Describe(result);
         }
         catch (OperationCanceledException)

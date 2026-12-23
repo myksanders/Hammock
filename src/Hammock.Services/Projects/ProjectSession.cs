@@ -30,6 +30,8 @@ public sealed class ProjectSession : IAsyncDisposable
         Assets = new ProjectAssets(folder.Path);
         Art = new ArtCommands(Document);
         ArtSeen = new ArtSeen(folder.Path);
+        PrintSetups = new PrintSetupCommands(Document);
+        Profiles = new ProjectProfiles(folder.Path);
     }
 
     internal ProjectFolder Folder { get; }
@@ -71,6 +73,12 @@ public sealed class ProjectSession : IAsyncDisposable
 
     /// <summary>How each card art file looked when last seen, to tell which changed.</summary>
     public ArtSeen ArtSeen { get; }
+
+    /// <summary>The project's own print setups (ADR 0041); the starting ones are fixed.</summary>
+    public PrintSetupCommands PrintSetups { get; }
+
+    /// <summary>The project's print profiles, copied in when added.</summary>
+    public ProjectProfiles Profiles { get; }
 
     /// <summary>Opens a project folder. Throws <see cref="ProjectOpenException"/> with the reason if it can't.</summary>
     public static ProjectSession Open(string path, TimeProvider? time = null)

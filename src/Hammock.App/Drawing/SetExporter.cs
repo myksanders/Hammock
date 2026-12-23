@@ -8,7 +8,7 @@ using Hammock.Rendering;
 namespace Hammock.App.Drawing;
 
 /// <summary>How a set is exported: where, at what resolution, with or without bleed, and each card's file name.</summary>
-internal sealed record ExportOptions(string Folder, double Dpi, bool WithBleed);
+internal sealed record ExportOptions(string Folder, double Dpi, bool WithBleed, bool Backs = false);
 
 /// <summary>
 /// What an export did: how many files it wrote, the cards it couldn't draw (their set has no template), and the cards
@@ -56,29 +56,42 @@ internal static class SetExporter
                     continue;
                 }
 
-                var frames = project.Typesetter.Layout(drawing);
-                if (frames.Any(f => f.Set.FontMissing))
+                // The front, then the back when asked for and the card has one (decision X), beside it as "<name> back".
+                var back = options.Backs ? CardEvaluator.EvaluateBack(project.Document.Current, card, ProjectViewModel.ArtNames) : null;
+                var sides = back is null
+                    ? [(drawing, names[i])]
+                    : new[] { (drawing, names[i]), (back, BackName(names[i])) };
+                var (fontMissing, unknownSymbols, incomplete) = (false, false, false);
+                foreach (var (side, name) in sides)
+                {
+                    var frames = project.Typesetter.Layout(side);
+                    fontMissing |= frames.Any(f => f.Set.FontMissing);
+                    unknownSymbols |= frames.Any(f => f.Set.HasUnknownSymbols);
+                    var pictures = side.Pictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), false))
+                        .Concat(side.SymbolPictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), true))).ToList();
+                    var location = project.LocateArt(card);
+                    var art = side.Arts().Select(a => (a, location.Path, location.HasLink)).ToList();
+                    var path = Path.Combine(options.Folder, name);
+                    incomplete |= await Task.Run(() => Write(side, frames, pictures, art, assets, options, path), cancel);
+                }
+
+                written++;
+
+                if (fontMissing)
                 {
                     fonts.Add(card);
                 }
 
-                if (frames.Any(f => f.Set.HasUnknownSymbols))
+                if (unknownSymbols)
                 {
                     unknown.Add(card);
                 }
 
-                var pictures = drawing.Pictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), false))
-                    .Concat(drawing.SymbolPictures().Select(p => (p, project.Session.Assets.PathOf(p.Picture.Asset), true))).ToList();
-                var location = project.LocateArt(card);
-                var art = drawing.Arts().Select(a => (a, location.Path, location.HasLink)).ToList();
-                var path = Path.Combine(options.Folder, names[i]);
-                var incomplete = await Task.Run(() => Write(drawing, frames, pictures, art, assets, options, path), cancel);
                 if (incomplete)
                 {
                     missing.Add(card);
                 }
 
-                written++;
                 progress?.Report(i + 1);
             }
         }
@@ -92,6 +105,10 @@ internal static class SetExporter
 
         return new ExportResult(written, noTemplate, missing, fonts, unknown);
     }
+
+    /// <summary>A card back's file name: the front's, with " back" before the extension ("Goblin.png", "Goblin back.png").</summary>
+    public static string BackName(string front) =>
+        Path.GetFileNameWithoutExtension(front) + " back" + Path.GetExtension(front);
 
     // Draws one card and writes it; true when a picture or the art couldn't be read and shows as a placeholder.
     private static bool Write(
@@ -180,7 +197,7 @@ internal static class SetExporter
         return incomplete;
     }
 
-    private static SourceImage? Read(string? file, int side)
+    internal static SourceImage? Read(string? file, int side)
     {
         if (file is null || !File.Exists(file))
         {
@@ -198,7 +215,7 @@ internal static class SetExporter
     }
 
     // The pixels a box needs on its longer side at the export's resolution.
-    private static int Pixels(Affine placement, Length width, Length height, double dpi)
+    internal static int Pixels(Affine placement, Length width, Length height, double dpi)
     {
         var scale = Math.Sqrt(Math.Abs(placement.Determinant));
         var longer = Math.Max(width.Inches, height.Inches) * scale;

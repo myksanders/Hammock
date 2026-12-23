@@ -61,6 +61,34 @@ public sealed class ExportTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Card_backs_are_written_beside_the_fronts_when_asked_for()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs, DesignTool.Text);
+        var front = vm.Project!.Document.Current.Templates.Values.Single();
+        vm.Project.Session.Templates.NewBack(front.Id, "Back");
+        dialogs.Folders.Enqueue(Out);
+        string? result = null;
+        dialogs.Export = async export =>
+        {
+            Assert.True(export.HasBacks);
+            Assert.False(export.WithBacks);
+            await export.ChooseFolderCommand.ExecuteAsync(null);
+            export.Dpi = "50";
+            export.WithBacks = true;
+            await export.ExportCommand.ExecuteAsync(null);
+            result = export.Result;
+        };
+
+        await vm.Project.ShowExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Card 0 back.png", "Card 0.png", "Card 1 back.png", "Card 1.png", "Card 2 back.png", "Card 2.png"],
+            Directory.GetFiles(Out).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.StartsWith(Wording.Format(Strings.Export_Done, Wording.Cards(3), Out), result, StringComparison.Ordinal);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task Bleed_makes_the_picture_bigger_by_the_bleed_on_every_side()
     {
         var (window, vm, dialogs) = await OpenAsync();

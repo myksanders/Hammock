@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="TestData/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Hammock.ColourManagement.Tests/TestData/*.icc" Link="TestData/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- Open fonts (SIL OFL, licences in licenses/) that ship with the app: the exit demo adds them to its project. -->
     <None Include="../../src/Hammock.App/Assets/Fonts/*.ttf" LinkBase="Fonts" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

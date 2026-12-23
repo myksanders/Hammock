@@ -1209,6 +1209,48 @@ public sealed class DesignViewTests : IDisposable
         return control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
     }
 
+    [AvaloniaFact]
+    public async Task A_template_gets_a_back_to_design_which_another_template_can_share_and_the_list_never_shows_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        var front = design.SelectedTemplate!;
+        Assert.False(design.HasBack);
+        Assert.Equal(BackChoiceKind.None, design.SelectedBack!.Kind);
+
+        // New back: the canvas turns to it, empty, and the templates list still shows only the fronts.
+        design.SelectedBack = design.BackChoices.Single(c => c.Kind == BackChoiceKind.New);
+        Dispatcher.UIThread.RunJobs();
+        var back = vm.Project!.Document.Current.FindTemplate(front.Id)!.Back!.Value;
+        Assert.True(design.IsShowingBack);
+        Assert.Equal(back, design.Session!.TemplateId);
+        Assert.Equal(Wording.Format(Strings.Design_BackName, "Frame"), design.SelectedBack!.Label);
+        Assert.Equal([front.Id], design.Templates.Select(t => t.Id));
+        DrawRectangle(design, 10, 10, 60, 60);
+        Assert.Single(vm.Project.Document.Current.FindTemplate(back)!.Layers);
+        Assert.Empty(vm.Project.Document.Current.FindTemplate(front.Id)!.Layers);
+
+        // Front again; a second template, with no back, shares the first one's.
+        design.ShowFrontCommand.Execute(null);
+        Assert.Equal(front.Id, design.Session!.TemplateId);
+        dialogs.Prompts.Enqueue("Spell frame");
+        await design.NewTemplateCommand.ExecuteAsync(null);
+        Assert.False(design.HasBack);
+        Assert.Equal(BackChoiceKind.None, design.SelectedBack!.Kind);
+        design.SelectedBack = design.BackChoices.Single(c => c.Id == back);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(back, vm.Project.Document.Current.FindTemplate(design.SelectedTemplate!.Id)!.Back);
+
+        // No back for the first: the shared back stays for the second.
+        design.SelectedTemplate = design.Templates.Single(t => t.Id == front.Id);
+        design.SelectedBack = design.BackChoices.Single(c => c.Kind == BackChoiceKind.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(vm.Project.Document.Current.FindTemplate(back));
+        Assert.Null(vm.Project.Document.Current.FindTemplate(front.Id)!.Back);
+        Assert.Equal(2, design.Templates.Count);
+        await CloseAsync(window);
+    }
+
     private static async Task<DesignViewModel> WithTemplateAsync(MainWindowViewModel vm, FakeDialogs dialogs)
     {
         dialogs.Prompts.Enqueue("Frame");

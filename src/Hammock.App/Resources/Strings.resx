@@ -3348,4 +3348,560 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Replace symbol picture</value>
     <comment>Undo label: a symbol's art replaced from a file.</comment>
   </data>
+  <data name="Edit_CopyPrintSetup" xml:space="preserve">
+    <value>Copy print setup</value>
+    <comment>Undo label: a print setup was copied in Print Setup.</comment>
+  </data>
+  <data name="Edit_ChangePrintSetup" xml:space="preserve">
+    <value>Change print setup</value>
+    <comment>Undo label: a setting of a print setup was changed (paper, margins, marks, backs, colour...).</comment>
+  </data>
+  <data name="Edit_RenamePrintSetup" xml:space="preserve">
+    <value>Rename print setup</value>
+    <comment>Undo label: a print setup was renamed.</comment>
+  </data>
+  <data name="Edit_DeletePrintSetup" xml:space="preserve">
+    <value>Delete print setup</value>
+    <comment>Undo label: a print setup was deleted.</comment>
+  </data>
+  <data name="Edit_MovePrintSetup" xml:space="preserve">
+    <value>Move print setup</value>
+    <comment>Undo label: a print setup was moved in the list.</comment>
+  </data>
+  <data name="Sum_PrintSetupsChanged" xml:space="preserve">
+    <value>changed the print setups</value>
+    <comment>Snapshot summary part: the project's print setups (paper, marks, backs, colour for printing) were added, changed or removed.</comment>
+  </data>
+  <data name="Edit_NewBack" xml:space="preserve">
+    <value>New card back</value>
+    <comment>Undo label: a template was given a new, empty back side to design (Design tab, Back menu).</comment>
+  </data>
+  <data name="Edit_UseBack" xml:space="preserve">
+    <value>Change card back</value>
+    <comment>Undo label: a template now shares another template's back, or its back was removed (Design tab, Back menu).</comment>
+  </data>
+  <data name="Design_Front" xml:space="preserve">
+    <value>Front</value>
+    <comment>Design tab, under the templates list: shows the selected template's front on the canvas.</comment>
+  </data>
+  <data name="Design_Back" xml:space="preserve">
+    <value>Back</value>
+    <comment>Design tab, under the templates list: shows the selected template's back (the back side of its cards) on the canvas. Also the label of the list choosing that back.</comment>
+  </data>
+  <data name="Design_BackTip" xml:space="preserve">
+    <value>The back of this template's cards: none, a new one to design, or the back another template uses</value>
+    <comment>Tooltip of the Back list in the Design tab's templates panel.</comment>
+  </data>
+  <data name="Design_NoBack" xml:space="preserve">
+    <value>No back</value>
+    <comment>A choice of the Back list in the Design tab: the cards have no back side (fronts only).</comment>
+  </data>
+  <data name="Design_NewBack" xml:space="preserve">
+    <value>New back</value>
+    <comment>A choice of the Back list in the Design tab: gives the template a new, empty back side to design.</comment>
+  </data>
+  <data name="Design_BackName" xml:space="preserve">
+    <value>{0} back</value>
+    <comment>The name a new card back gets. {0} is the front template's name, e.g. "Unit frame back".</comment>
+  </data>
+  <data name="Export_Backs" xml:space="preserve">
+    <value>Card backs too</value>
+    <comment>Checkbox in Export PNG: also write a picture of each card's back (for cards whose template has a back).</comment>
+  </data>
+  <data name="Export_BacksTip" xml:space="preserve">
+    <value>Each card with a back gets a second picture, named after the front with " back"</value>
+    <comment>Tooltip of the "Card backs too" checkbox in Export PNG. Keep the quoted word as the file names use it.</comment>
+  </data>
+  <data name="Menu_PrintSetup" xml:space="preserve">
+    <value>Print Setup…</value>
+    <comment>File menu: opens the Print Setup window, where cards are laid out on paper and exported as a PDF.</comment>
+  </data>
+  <data name="Menu_ExportPdf" xml:space="preserve">
+    <value>Export PDF…</value>
+    <comment>File menu: opens Print Setup to export the cards as a print PDF.</comment>
+  </data>
+  <data name="PrintSetup_Title" xml:space="preserve">
+    <value>Print Setup</value>
+    <comment>Title of the Print Setup window.</comment>
+  </data>
+  <data name="PrintSetup_Setup" xml:space="preserve">
+    <value>Setup</value>
+    <comment>Label of the list of print setups.</comment>
+  </data>
+  <data name="PrintSetup_Copy" xml:space="preserve">
+    <value>Copy</value>
+    <comment>Button: copies the chosen print setup to make one that can be changed.</comment>
+  </data>
+  <data name="PrintSetup_CopyWord" xml:space="preserve">
+    <value>copy</value>
+    <comment>Added to a copied print setup's name: "Home A4 copy".</comment>
+  </data>
+  <data name="PrintSetup_Rename" xml:space="preserve">
+    <value>Rename…</value>
+    <comment>Button: renames the chosen print setup.</comment>
+  </data>
+  <data name="PrintSetup_Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Button: deletes the chosen print setup.</comment>
+  </data>
+  <data name="PrintSetup_RenameTitle" xml:space="preserve">
+    <value>Rename print setup</value>
+    <comment>Title of the prompt renaming a print setup.</comment>
+  </data>
+  <data name="PrintSetup_Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label in the prompt renaming a print setup.</comment>
+  </data>
+  <data name="PrintSetup_NameEmpty" xml:space="preserve">
+    <value>Type a name.</value>
+    <comment>Shown when a print setup's new name is empty.</comment>
+  </data>
+  <data name="PrintSetup_NameTaken" xml:space="preserve">
+    <value>Another setup has that name.</value>
+    <comment>Shown when a print setup's new name is already used.</comment>
+  </data>
+  <data name="PrintSetup_StartingNote" xml:space="preserve">
+    <value>Starting setups can't be changed. Copy one to make your own.</value>
+    <comment>Shown above the settings while a starting (built-in) print setup is chosen.</comment>
+  </data>
+  <data name="PrintSetup_Paper" xml:space="preserve">
+    <value>Paper</value>
+    <comment>Section and label: the paper size cards are printed on.</comment>
+  </data>
+  <data name="PrintSetup_CustomPaper" xml:space="preserve">
+    <value>Custom size</value>
+    <comment>Paper list choice: a paper size typed by hand.</comment>
+  </data>
+  <data name="PrintSetup_PerCard" xml:space="preserve">
+    <value>One card per page</value>
+    <comment>Paper list choice: each card on its own page the size of the card and its bleed.</comment>
+  </data>
+  <data name="PrintSetup_Width" xml:space="preserve">
+    <value>Width</value>
+    <comment>Label: custom paper width.</comment>
+  </data>
+  <data name="PrintSetup_Height" xml:space="preserve">
+    <value>Height</value>
+    <comment>Label: custom paper height.</comment>
+  </data>
+  <data name="PrintSetup_Orientation" xml:space="preserve">
+    <value>Orientation</value>
+    <comment>Label: portrait or landscape paper.</comment>
+  </data>
+  <data name="PrintSetup_Portrait" xml:space="preserve">
+    <value>Portrait</value>
+    <comment>Paper orientation choice: taller than wide.</comment>
+  </data>
+  <data name="PrintSetup_Landscape" xml:space="preserve">
+    <value>Landscape</value>
+    <comment>Paper orientation choice: wider than tall.</comment>
+  </data>
+  <data name="PrintSetup_Margins" xml:space="preserve">
+    <value>Margins</value>
+    <comment>Label: space at the paper's edges where no cards go.</comment>
+  </data>
+  <data name="PrintSetup_Top" xml:space="preserve">
+    <value>Top</value>
+    <comment>Label: top margin.</comment>
+  </data>
+  <data name="PrintSetup_Right" xml:space="preserve">
+    <value>Right</value>
+    <comment>Label: right margin.</comment>
+  </data>
+  <data name="PrintSetup_Bottom" xml:space="preserve">
+    <value>Bottom</value>
+    <comment>Label: bottom margin.</comment>
+  </data>
+  <data name="PrintSetup_Left" xml:space="preserve">
+    <value>Left</value>
+    <comment>Label: left margin.</comment>
+  </data>
+  <data name="PrintSetup_Cards" xml:space="preserve">
+    <value>Cards on the sheet</value>
+    <comment>Section heading: how cards are arranged on the paper.</comment>
+  </data>
+  <data name="PrintSetup_Columns" xml:space="preserve">
+    <value>Across</value>
+    <comment>Label: how many cards across the sheet.</comment>
+  </data>
+  <data name="PrintSetup_Rows" xml:space="preserve">
+    <value>Down</value>
+    <comment>Label: how many cards down the sheet.</comment>
+  </data>
+  <data name="PrintSetup_AsManyAsFit" xml:space="preserve">
+    <value>As many as fit</value>
+    <comment>Placeholder in the Across and Down boxes when they are empty.</comment>
+  </data>
+  <data name="PrintSetup_Touching" xml:space="preserve">
+    <value>Touching, sharing cuts</value>
+    <comment>Card spacing choice: cards side by side with no gap, cut along shared lines.</comment>
+  </data>
+  <data name="PrintSetup_Gaps" xml:space="preserve">
+    <value>Apart, with a gap</value>
+    <comment>Card spacing choice: a gap between cards, each with its own bleed.</comment>
+  </data>
+  <data name="PrintSetup_Gutter" xml:space="preserve">
+    <value>Gap</value>
+    <comment>Label: the gap between cards when they are apart.</comment>
+  </data>
+  <data name="PrintSetup_Bleed" xml:space="preserve">
+    <value>Bleed</value>
+    <comment>Label: how much of each card's bleed is printed around it.</comment>
+  </data>
+  <data name="PrintSetup_BleedHint" xml:space="preserve">
+    <value>The template's</value>
+    <comment>Placeholder in the Bleed box when empty: each template's own bleed is used.</comment>
+  </data>
+  <data name="PrintSetup_Marks" xml:space="preserve">
+    <value>Crop marks</value>
+    <comment>Checkbox and section: lines at the paper's edges showing where to cut.</comment>
+  </data>
+  <data name="PrintSetup_MarkLength" xml:space="preserve">
+    <value>Length</value>
+    <comment>Label: crop mark length.</comment>
+  </data>
+  <data name="PrintSetup_MarkOffset" xml:space="preserve">
+    <value>Distance from the cut</value>
+    <comment>Label: crop mark gap from the card's edge (they always stay clear of the bleed).</comment>
+  </data>
+  <data name="PrintSetup_MarkWeight" xml:space="preserve">
+    <value>Line weight</value>
+    <comment>Label: crop mark thickness, in points.</comment>
+  </data>
+  <data name="PrintSetup_Backs" xml:space="preserve">
+    <value>Backs</value>
+    <comment>Section and label: whether and how card backs print.</comment>
+  </data>
+  <data name="PrintSetup_BacksNone" xml:space="preserve">
+    <value>Don't print backs</value>
+    <comment>Backs choice: fronts only.</comment>
+  </data>
+  <data name="PrintSetup_BacksFollowing" xml:space="preserve">
+    <value>On the next page</value>
+    <comment>Backs choice: each sheet of backs on the page after its fronts, not mirrored.</comment>
+  </data>
+  <data name="PrintSetup_BacksLong" xml:space="preserve">
+    <value>Both sides, flip on long edge</value>
+    <comment>Backs choice: duplex printing turning the paper over its long edge.</comment>
+  </data>
+  <data name="PrintSetup_BacksShort" xml:space="preserve">
+    <value>Both sides, flip on short edge</value>
+    <comment>Backs choice: duplex printing turning the paper over its short edge.</comment>
+  </data>
+  <data name="PrintSetup_BackOffsetX" xml:space="preserve">
+    <value>Nudge backs right</value>
+    <comment>Label: moves backs sideways to correct a printer (negative moves left).</comment>
+  </data>
+  <data name="PrintSetup_BackOffsetY" xml:space="preserve">
+    <value>Nudge backs down</value>
+    <comment>Label: moves backs up or down to correct a printer (negative moves up).</comment>
+  </data>
+  <data name="PrintSetup_Colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Section and label: the print profile, or RGB.</comment>
+  </data>
+  <data name="PrintSetup_NoProfile" xml:space="preserve">
+    <value>RGB (no profile)</value>
+    <comment>Colour list choice: an RGB PDF, for home printers.</comment>
+  </data>
+  <data name="PrintSetup_AddProfile" xml:space="preserve">
+    <value>Add profile…</value>
+    <comment>Button: adds a CMYK print profile (.icc) from a print shop to the project.</comment>
+  </data>
+  <data name="PrintSetup_AddProfileTitle" xml:space="preserve">
+    <value>Add a print profile</value>
+    <comment>Title of the file picker for a print profile.</comment>
+  </data>
+  <data name="PrintSetup_ProfileFailed" xml:space="preserve">
+    <value>The profile couldn't be added: {0}</value>
+    <comment>Shown when copying a profile failed. {0} is the system's reason.</comment>
+  </data>
+  <data name="PrintSetup_NotAProfile" xml:space="preserve">
+    <value>That file isn't a colour profile.</value>
+    <comment>Shown when the file chosen as a print profile isn't one.</comment>
+  </data>
+  <data name="PrintSetup_NotCmyk" xml:space="preserve">
+    <value>That profile isn't for CMYK printing. Ask the print shop for their CMYK profile.</value>
+    <comment>Shown when a chosen profile is RGB or another colour space.</comment>
+  </data>
+  <data name="PrintSetup_NotForPrinting" xml:space="preserve">
+    <value>That profile is for a screen or a camera, not for printing.</value>
+    <comment>Shown when a chosen profile isn't an output (printer) profile.</comment>
+  </data>
+  <data name="PrintSetup_ProfileMissing" xml:space="preserve">
+    <value>The profile {0} isn't in the project's profiles folder any more.</value>
+    <comment>Shown when a setup's profile file is gone. {0} is its file name.</comment>
+  </data>
+  <data name="PrintSetup_Resolution" xml:space="preserve">
+    <value>Pictures at (ppi)</value>
+    <comment>Label: the resolution pictures are embedded at in the PDF.</comment>
+  </data>
+  <data name="PrintSetup_BadResolution" xml:space="preserve">
+    <value>Pictures need a resolution from {0} to {1} ppi.</value>
+    <comment>Shown when the picture resolution is out of range.</comment>
+  </data>
+  <data name="PrintSetup_Which" xml:space="preserve">
+    <value>Which cards</value>
+    <comment>Section heading: which sets and how many copies print.</comment>
+  </data>
+  <data name="PrintSetup_SetsHint" xml:space="preserve">
+    <value>None ticked prints every set.</value>
+    <comment>Hint under the list of sets to print.</comment>
+  </data>
+  <data name="PrintSetup_Copies" xml:space="preserve">
+    <value>Copies from</value>
+    <comment>Label: a number field giving each card's number of copies.</comment>
+  </data>
+  <data name="PrintSetup_OneEach" xml:space="preserve">
+    <value>One of each</value>
+    <comment>Copies list choice: every card prints once.</comment>
+  </data>
+  <data name="PrintSetup_Slug" xml:space="preserve">
+    <value>Slug line (project, setup, sheet, date)</value>
+    <comment>Checkbox: a small line of text under the cards naming the project, setup, sheet and date.</comment>
+  </data>
+  <data name="PrintSetup_SlugText" xml:space="preserve">
+    <value>{0} · {1} · sheet {2} of {3} · {4}</value>
+    <comment>The slug line printed under the cards. {0} project, {1} setup, {2} sheet number, {3} sheets, {4} date.</comment>
+  </data>
+  <data name="PrintSetup_BadValue" xml:space="preserve">
+    <value>{0} needs a length such as 5 mm or 0.25 in, or a number of cards from 1 to 99.</value>
+    <comment>Shown when a setting can't be read. {0} is the setting's label.</comment>
+  </data>
+  <data name="PrintSetup_Invalid" xml:space="preserve">
+    <value>These settings don't work together: check that the margins leave room on the paper.</value>
+    <comment>Shown when a setup's settings are each fine but not together.</comment>
+  </data>
+  <data name="PrintSetup_SheetFront" xml:space="preserve">
+    <value>Sheet {0} of {1}</value>
+    <comment>Preview: which sheet of fronts is shown.</comment>
+  </data>
+  <data name="PrintSetup_SheetBack" xml:space="preserve">
+    <value>Back of sheet {0} of {1}</value>
+    <comment>Preview: which sheet of backs is shown.</comment>
+  </data>
+  <data name="PrintSetup_PerSheet" xml:space="preserve">
+    <value>{0} a sheet</value>
+    <comment>Summary part: how many cards fit on one sheet. {0} is "9 cards".</comment>
+  </data>
+  <data name="PrintSetup_OnePerPage" xml:space="preserve">
+    <value>One card per page</value>
+    <comment>Summary part when each card prints on its own page.</comment>
+  </data>
+  <data name="PrintSetup_Summary" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+    <comment>Summary under the preview: per sheet · cards in all · sheets.</comment>
+  </data>
+  <data name="PrintSetup_OneSheet" xml:space="preserve">
+    <value>1 sheet</value>
+    <comment>Summary: one sheet of paper.</comment>
+  </data>
+  <data name="PrintSetup_Sheets" xml:space="preserve">
+    <value>{0} sheets</value>
+    <comment>Summary: sheets of paper. {0} is the number.</comment>
+  </data>
+  <data name="PrintSetup_NoCards" xml:space="preserve">
+    <value>No cards to print: check which sets are ticked.</value>
+    <comment>Summary when the setup prints no cards.</comment>
+  </data>
+  <data name="PrintSetup_TooBig" xml:space="preserve">
+    <value>The cards don't fit inside this paper's margins.</value>
+    <comment>Summary when a card is bigger than the printable area.</comment>
+  </data>
+  <data name="PrintSetup_FewerThanAsked" xml:space="preserve">
+    <value>Fewer cards fit across or down than asked for, so fewer are placed.</value>
+    <comment>Summary when the typed columns or rows don't fit.</comment>
+  </data>
+  <data name="PrintSetup_Previous" xml:space="preserve">
+    <value>Previous sheet</value>
+    <comment>Tooltip: shows the previous sheet in the preview.</comment>
+  </data>
+  <data name="PrintSetup_Next" xml:space="preserve">
+    <value>Next sheet</value>
+    <comment>Tooltip: shows the next sheet in the preview.</comment>
+  </data>
+  <data name="PrintSetup_Export" xml:space="preserve">
+    <value>Export PDF…</value>
+    <comment>Button: saves the setup's sheets as a print PDF.</comment>
+  </data>
+  <data name="PrintSetup_SaveTitle" xml:space="preserve">
+    <value>Export PDF</value>
+    <comment>Title of the save dialog for the print PDF.</comment>
+  </data>
+  <data name="PrintSetup_Exporting" xml:space="preserve">
+    <value>Sheet {0} of {1}</value>
+    <comment>Progress while exporting a PDF.</comment>
+  </data>
+  <data name="PrintSetup_Stop" xml:space="preserve">
+    <value>Stop</value>
+    <comment>Button: stops exporting the PDF.</comment>
+  </data>
+  <data name="PrintSetup_Done" xml:space="preserve">
+    <value>Saved {0}: {1} on {2}.</value>
+    <comment>After exporting a PDF. {0} file name, {1} "23 cards", {2} "3 sheets".</comment>
+  </data>
+  <data name="PrintSetup_NothingToPrint" xml:space="preserve">
+    <value>Nothing to print with this setup.</value>
+    <comment>Shown when an export has no sheets to write.</comment>
+  </data>
+  <data name="Paper_A4" xml:space="preserve">
+    <value>A4 (210 × 297 mm)</value>
+    <comment>Paper size name.</comment>
+  </data>
+  <data name="Paper_Letter" xml:space="preserve">
+    <value>US Letter (8.5 × 11 in)</value>
+    <comment>Paper size name.</comment>
+  </data>
+  <data name="Paper_A3" xml:space="preserve">
+    <value>A3 (297 × 420 mm)</value>
+    <comment>Paper size name.</comment>
+  </data>
+  <data name="Paper_Sra3" xml:space="preserve">
+    <value>SRA3 (320 × 450 mm)</value>
+    <comment>Paper size name: the sheet many print shops run cards on.</comment>
+  </data>
+  <data name="Paper_Legal" xml:space="preserve">
+    <value>US Legal (8.5 × 14 in)</value>
+    <comment>Paper size name.</comment>
+  </data>
+  <data name="Paper_Tabloid" xml:space="preserve">
+    <value>Tabloid (11 × 17 in)</value>
+    <comment>Paper size name.</comment>
+  </data>
+  <data name="Paper_Arch" xml:space="preserve">
+    <value>Arch B (12 × 18 in)</value>
+    <comment>Paper size name.</comment>
+  </data>
+  <data name="FileType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+    <comment>File type name in the save dialog for print PDFs.</comment>
+  </data>
+  <data name="FileType_Profiles" xml:space="preserve">
+    <value>Colour profiles</value>
+    <comment>File type name in the picker for print profiles (.icc, .icm).</comment>
+  </data>
+  <data name="PrintSetup_NoTemplate" xml:space="preserve">
+    <value>Not printed (their set has no template): {0}.</value>
+    <comment>Print Setup summary and export result. {0} is "3 cards".</comment>
+  </data>
+  <data name="Preflight_Heading" xml:space="preserve">
+    <value>Preflight</value>
+    <comment>Heading of the list of print problems in Print Setup.</comment>
+  </data>
+  <data name="Preflight_Checking" xml:space="preserve">
+    <value>Checking…</value>
+    <comment>Preflight summary while the cards are being checked.</comment>
+  </data>
+  <data name="Preflight_None" xml:space="preserve">
+    <value>No problems found.</value>
+    <comment>Preflight summary when nothing is wrong.</comment>
+  </data>
+  <data name="Preflight_OneProblem" xml:space="preserve">
+    <value>1 problem</value>
+    <comment>Preflight summary: one problem found.</comment>
+  </data>
+  <data name="Preflight_Problems" xml:space="preserve">
+    <value>{0} problems</value>
+    <comment>Preflight summary. {0} is the number of problems.</comment>
+  </data>
+  <data name="Preflight_Show" xml:space="preserve">
+    <value>Show</value>
+    <comment>Button on a preflight line: shows the card and layer in the Design tab.</comment>
+  </data>
+  <data name="Preflight_Where" xml:space="preserve">
+    <value>{0} › {1}</value>
+    <comment>Where a problem is: {0} template name, {1} layer name or picture file.</comment>
+  </data>
+  <data name="Preflight_WhereBack" xml:space="preserve">
+    <value>{0} (back) › {1}</value>
+    <comment>Where a problem on a card back is: {0} template name, {1} layer name or picture file.</comment>
+  </data>
+  <data name="Preflight_FontMissing" xml:space="preserve">
+    <value>Font not available, a stand-in prints: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_Overset" xml:space="preserve">
+    <value>Text doesn't fit: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name.</comment>
+  </data>
+  <data name="Preflight_UnknownSymbol" xml:space="preserve">
+    <value>Unknown symbol in the text: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name.</comment>
+  </data>
+  <data name="Preflight_PictureMissing" xml:space="preserve">
+    <value>Picture file missing, a placeholder prints: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where (template › file), {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_ArtMissing" xml:space="preserve">
+    <value>Card art missing, a placeholder prints: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name.</comment>
+  </data>
+  <data name="Preflight_PictureLowResolution" xml:space="preserve">
+    <value>Picture at {2} ppi, under the setup's {3}: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards", {2} the picture's resolution, {3} the setup's.</comment>
+  </data>
+  <data name="Preflight_ArtLowResolution" xml:space="preserve">
+    <value>Card art at {2} ppi, under the setup's {3}: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name, {2} the art's resolution, {3} the setup's.</comment>
+  </data>
+  <data name="Preflight_TextOutsideSafeArea" xml:space="preserve">
+    <value>Text reaches outside the safe area: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_ArtEndsNearTrim" xml:space="preserve">
+    <value>Art frame ends between the safe area and the trim, so a stray cut shows its edge: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_PicturesConverted" xml:space="preserve">
+    <value>Pictures are RGB, and are converted to CMYK with {0}.</value>
+    <comment>Preflight note (not a problem) for CMYK setups. {0} is the profile's file name.</comment>
+  </data>
+  <data name="Preflight_ExportTitle" xml:space="preserve">
+    <value>Export with problems?</value>
+    <comment>Title of the question before exporting a PDF preflight found problems in.</comment>
+  </data>
+  <data name="Preflight_ExportMessage" xml:space="preserve">
+    <value>Preflight found {0}. Export the PDF anyway?</value>
+    <comment>Question before exporting. {0} is "3 problems".</comment>
+  </data>
+  <data name="Preflight_ExportAnyway" xml:space="preserve">
+    <value>Export anyway</value>
+    <comment>Button: exports the PDF despite preflight's problems.</comment>
+  </data>
+  <data name="PrintSetup_Only" xml:space="preserve">
+    <value>Only cards where…</value>
+    <comment>Button in Print Setup's Which cards: opens the conditions a card must meet to print.</comment>
+  </data>
+  <data name="PrintSetup_OnlyNone" xml:space="preserve">
+    <value>Every card in the ticked sets prints.</value>
+    <comment>Under the Only cards where button when the setup has no conditions.</comment>
+  </data>
+  <data name="PrintSetup_OnlySome" xml:space="preserve">
+    <value>Only cards meeting {0} print.</value>
+    <comment>Under the Only cards where button. {0} is "2 conditions" or "1 condition".</comment>
+  </data>
+  <data name="PrintSetup_OneCondition" xml:space="preserve">
+    <value>1 condition</value>
+    <comment>Count of a print setup's card conditions.</comment>
+  </data>
+  <data name="PrintSetup_Conditions" xml:space="preserve">
+    <value>{0} conditions</value>
+    <comment>Count of a print setup's card conditions. {0} is the number.</comment>
+  </data>
+  <data name="PrintSetup_OnlyTitle" xml:space="preserve">
+    <value>Print only cards where…</value>
+    <comment>Title of the window choosing which cards a print setup prints.</comment>
+  </data>
+  <data name="PrintSetup_OnlyIntro" xml:space="preserve">
+    <value>Only cards meeting every condition below print. With no conditions, every card in the setup's sets prints.</value>
+    <comment>Introduction in the window choosing which cards a print setup prints.</comment>
+  </data>
+  <data name="PrintSetup_OnlyAlways" xml:space="preserve">
+    <value>Print every card</value>
+    <comment>Button: takes every condition away so all cards print.</comment>
+  </data>
+  <data name="PrintSetup_OnlyMatches" xml:space="preserve">
+    <value>{0} of {1} cards print.</value>
+    <comment>In the window choosing which cards print: how many match. {0} matching, {1} in the setup's sets.</comment>
+  </data>
 </root>

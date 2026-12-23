@@ -57,10 +57,25 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          <!-- The selected template's front or back (decision X), and which back it has. -->
+          <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding SelectedTemplate, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+              <Button x:Name="FrontButton" Classes="tool" Classes.active="{Binding !IsShowingBack}" Padding="6,3" Command="{Binding ShowFrontCommand}" Content="{x:Static res:Strings.Design_Front}" />
+              <Button x:Name="BackButton" Classes="tool" Classes.active="{Binding IsShowingBack}" Padding="6,3" Command="{Binding ShowBackCommand}" IsEnabled="{Binding HasBack}" Content="{x:Static res:Strings.Design_Back}" />
+            </StackPanel>
+            <ComboBox x:Name="BackList" Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                      ItemsSource="{Binding BackChoices}" SelectedItem="{Binding SelectedBack}" ToolTip.Tip="{x:Static res:Strings.Design_BackTip}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:BackChoice">
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSet}" IsVisible="{Binding !HasSet}" />
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoTemplate}" IsVisible="{Binding ShowNoTemplate}" />
           <WrapPanel IsVisible="{Binding HasTemplate}">
-            <Button Classes="tool" Command="{Binding UseForSetCommand}" Content="{x:Static res:Strings.Design_UseForSet}" />
+            <Button Classes="tool" Command="{Binding UseForSetCommand}" Content="{x:Static res:Strings.Design_UseForSet}" IsVisible="{Binding !IsShowingBack}" />
             <Button Classes="tool" Command="{Binding RenameTemplateCommand}" Content="{x:Static res:Strings.Design_RenameTemplate}" />
             <Button Classes="tool" Command="{Binding DeleteTemplateCommand}" Content="{x:Static res:Strings.Design_DeleteTemplate}" />
           </WrapPanel>

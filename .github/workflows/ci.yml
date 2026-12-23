@@ -29,8 +29,21 @@ jobs:
         shell: bash
         run: spikes/assets/fonts/fetch-fonts.sh
 
+      # LittleCMS, the colour engine, from its pinned source (ADR 0040).
+      - name: Build LittleCMS
+        shell: bash
+        run: tools/build-lcms.sh
+
       - name: Build
         run: dotnet build Hammock.slnx --configuration Release
+
+      # Printed cards are compared with the screen by turning the PDF back into pixels (Phase 4): on Linux the
+      # rasterizer is installed and those tests must run; elsewhere they run if one happens to be there.
+      - name: Install a PDF rasterizer and Ghostscript, for the plate checks (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q poppler-utils ghostscript
+          echo "HAMMOCK_REQUIRE_PDF_RASTERIZER=1" >> "$GITHUB_ENV"
 
       - name: Test
         run: dotnet test --solution Hammock.slnx --configuration Release --no-build
@@ -64,6 +77,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+
+      # LittleCMS, the colour engine, from its pinned source (ADR 0040).
+      - name: Build LittleCMS
+        shell: bash
+        run: tools/build-lcms.sh
 
       - name: Build the ready-to-run package
         run: dotnet publish src/Hammock.App --configuration Release --runtime win-x64 --self-contained --output publish/Hammock
@@ -126,6 +144,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+
+      # LittleCMS, the colour engine, from its pinned source (ADR 0040).
+      - name: Build LittleCMS
+        shell: bash
+        run: tools/build-lcms.sh
 
       - name: Build the ready-to-run app
         shell: bash

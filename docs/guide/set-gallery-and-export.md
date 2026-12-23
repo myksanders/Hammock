@@ -55,6 +55,8 @@ printer, a playtest tool or Photoshop.
   folder if you want to keep an earlier export.
 - **Resolution (ppi)**: 300 to start; anything from 36 to 2,400. The window shows each card's size in pixels.
 - **Include the bleed**: on by default, since printers want it. Off gives the card at its trimmed size.
+- **Card backs too**: shown when the set's templates have a back (see Designing templates). Each card gets a
+  second picture of its back, named after the front with " back": `Goblin.png` and `Goblin back.png`.
 - **File names**: a pattern with fields in braces, such as `{Name}` or `{Set} – {Name}`. `.png` is added.
   Characters a file name can't hold become `_`; two cards with the same name become `Name` and `Name (2)`; a
   card with an empty name is named by its place in the set (`001`, `002`…).

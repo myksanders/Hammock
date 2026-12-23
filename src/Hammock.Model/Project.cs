@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Hammock.Model.Printing;
 using Hammock.Model.Templates;
 
 namespace Hammock.Model;
@@ -38,6 +39,12 @@ public sealed record Project(
     /// <summary>Where the cards' own art is found: the art folder and the file name pattern (decision E).</summary>
     public ArtSource Art { get; init; } = ArtSource.None;
 
+    /// <summary>The project's own print setups, in the order Print Setup lists them after Hammock's starting ones.</summary>
+    public ImmutableList<PrintSetup> PrintSetups { get; init; } = [];
+
+    /// <summary>Every setup the project can print with: Hammock's starting setups, then its own.</summary>
+    public IEnumerable<PrintSetup> AllPrintSetups => PrintSetup.Starting.Concat(PrintSetups);
+
     /// <summary>A new, empty project with one set.</summary>
     public static Project Create(string name, string firstSetName) =>
         new(name, Schema.Empty, [CardSet.Create(firstSetName)], ImmutableSortedDictionary<CardId, Card>.Empty);
@@ -47,6 +54,15 @@ public sealed record Project(
     public Template? FindTemplate(TemplateId id) => Templates.GetValueOrDefault(id);
 
     public Swatch? FindSwatch(SwatchId id) => Swatches.Find(s => s.Id == id);
+
+    /// <summary>A setup of the project's own or one of Hammock's starting setups.</summary>
+    public PrintSetup? FindPrintSetup(PrintSetupId id) => AllPrintSetups.FirstOrDefault(s => s.Id == id);
+
+    /// <summary>The template used as <paramref name="front"/>'s back (decision X), or null when it has none.</summary>
+    public Template? BackOf(Template front) => front?.Back is { } back ? FindTemplate(back) : null;
+
+    /// <summary>Whether a template is some other template's back, and so isn't offered as a card's front.</summary>
+    public bool IsBack(TemplateId id) => Templates.Values.Any(t => t.Back == id);
 
     public ParagraphStyle? FindParagraphStyle(ParagraphStyleId id) => ParagraphStyles.Find(s => s.Id == id);
 

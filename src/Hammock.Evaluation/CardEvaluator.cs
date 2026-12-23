@@ -22,6 +22,20 @@ public static class CardEvaluator
     }
 
     /// <summary>
+    /// The display list for <paramref name="card"/>'s back (decision X): drawn with the back of the template its set
+    /// chooses for its front, with the same card's fields. Null when the front has no back, or the set no template.
+    /// </summary>
+    public static DisplayList? EvaluateBack(Project project, Card card, ValueFormatter? formatter = null)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(card);
+        var set = project.FindSet(card.Set) ?? throw new ArgumentException($"Set {card.Set} doesn't exist.", nameof(card));
+        return set.TemplateFor(card) is { } id && project.FindTemplate(id) is { } front && project.BackOf(front) is { } back
+            ? Evaluate(project, back, card, formatter)
+            : null;
+    }
+
+    /// <summary>
     /// The display list for <paramref name="card"/> drawn with <paramref name="template"/>, its swatches
     /// taken from <paramref name="project"/>.
     /// </summary>

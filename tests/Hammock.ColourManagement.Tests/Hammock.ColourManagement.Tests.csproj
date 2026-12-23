@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Colour tests, with Hammock's own invented test profiles (TestData/make-test-profile.c makes them). -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.ColourManagement/Hammock.ColourManagement.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="TestData/*.icc" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

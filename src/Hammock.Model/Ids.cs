@@ -235,3 +235,23 @@ public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
 
     public override string ToString() => Value.ToString("N");
 }
+
+/// <summary>The identity of a print setup (Phase 4, decision U).</summary>
+public readonly record struct PrintSetupId(Guid Value) : IComparable<PrintSetupId>
+{
+    public static PrintSetupId New() => new(Uuid7.Next());
+
+    public static PrintSetupId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(PrintSetupId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(PrintSetupId left, PrintSetupId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(PrintSetupId left, PrintSetupId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(PrintSetupId left, PrintSetupId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(PrintSetupId left, PrintSetupId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}

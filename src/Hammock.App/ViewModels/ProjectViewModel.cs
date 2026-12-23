@@ -366,6 +366,31 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         }
     }
 
+    /// <summary>Asks the main window to show the Design tab, after <see cref="ShowInDesign"/> has set it up.</summary>
+    public event EventHandler? DesignRequested;
+
+    /// <summary>
+    /// Shows a card in the Design tab: its set and the card chosen (so the canvas previews it), its template's front or
+    /// back, and <paramref name="layer"/> selected. Preflight's lines go here.
+    /// </summary>
+    public void ShowInDesign(Card card, TemplateId front, bool back, LayerId? layer)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        if (SelectedSet?.Id != card.Set)
+        {
+            SelectedSet = Sets.FirstOrDefault(s => s.Id == card.Set);
+        }
+
+        Grid.ClearFilter();
+        Grid.Select([card.Id]);
+        Design.Show(front, back, layer);
+        DesignRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Print Setup: laying the cards out on paper, previewing the sheets, and Export PDF.</summary>
+    [RelayCommand]
+    private async Task ShowPrintSetupAsync() => await _dialogs.ShowPrintSetupAsync(new PrintSetupViewModel(this, _dialogs));
+
     /// <summary>The Card art window: every card's art, the art folder and the file name pattern.</summary>
     [RelayCommand]
     private async Task ShowArtLinksAsync()

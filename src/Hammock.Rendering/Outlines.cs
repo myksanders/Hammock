@@ -4,8 +4,8 @@ using SkiaSharp;
 
 namespace Hammock.Rendering;
 
-/// <summary>Outlines as Skia paths, in points.</summary>
-internal static class Outlines
+/// <summary>Outlines as Skia paths, in points: the screen and print draw the same shapes.</summary>
+public static class Outlines
 {
     public static SKPath ToPath(Outline outline)
     {

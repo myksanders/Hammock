@@ -83,6 +83,22 @@ internal sealed class FakeDialogs : IDialogs
         }
     }
 
+    /// <summary>What to do in the Print Setup window before it closes.</summary>
+    public Func<PrintSetupViewModel, Task> PrintSetup { get; set; } = _ => Task.CompletedTask;
+
+    public async Task ShowPrintSetupAsync(PrintSetupViewModel setup)
+    {
+        Asked.Add(nameof(ShowPrintSetupAsync));
+        using (setup)
+        {
+            await PrintSetup(setup);
+        }
+    }
+
+    public Task<string?> PickPdfToSaveAsync(string title, string suggestedName) => Answer(title, Files);
+
+    public Task<string?> PickProfileAsync(string title) => Answer(title, Files);
+
     /// <summary>What to do in the rules editor before it closes.</summary>
     public Func<RulesEditorViewModel, Task> RulesEditor { get; set; } = _ => Task.CompletedTask;
 
