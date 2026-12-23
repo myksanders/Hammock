@@ -23,6 +23,10 @@ internal static class Pictures
         var saved = canvas.Save();
         canvas.ClipRect(box, antialias: true);
         canvas.DrawImage(image, Place(image, source.PixelsPerInch, box, fit, offset, scale), Sampling);
+
+        // Skia doesn't hold on to a picture while it draws it: the picture is held here until it is drawn, so a finalizer
+        // can't free it mid-drawing whatever happens to the cache it came from.
+        GC.KeepAlive(source);
         canvas.RestoreToCount(saved);
     }
 
