@@ -53,3 +53,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0045](0045-look-recipes.md) | Look recipes: keeping and sharing node groups | Accepted |
 | [0046](0046-drawing-and-printing-looks.md) | Drawing and printing looks | Accepted |
 | [0047](0047-the-look-pipeline-and-catalogue.md) | The look pipeline and the node catalogue (format 15) | Accepted |
+| [0048](0048-ready-made-effects.md) | Ready-made effects, group settings and precise pictures between nodes | Accepted |

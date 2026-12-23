@@ -163,6 +163,9 @@ public static class NodeCatalogue
     public const string Light = "picture.light";
     public const string LookOut = "look.out";
 
+    /// <summary>The direction node: an angle and a distance as a move across and down, following the project light.</summary>
+    public const string Direction = "value.direction";
+
     private static readonly NumberSetting Hundred = new(100);
 
     private static readonly FrozenDictionary<string, LookBlend> Blends = new Dictionary<string, LookBlend>
@@ -184,6 +187,20 @@ public static class NodeCatalogue
         ["behind"] = LookComposite.Behind,
         ["inside"] = LookComposite.Inside,
         ["outside"] = LookComposite.Outside,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookSide> Sides = new Dictionary<string, LookSide>
+    {
+        ["inside"] = LookSide.Inside,
+        ["outside"] = LookSide.Outside,
+        ["across"] = LookSide.Across,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LightPart> LightParts = new Dictionary<string, LightPart>
+    {
+        ["all"] = LightPart.All,
+        ["highlights"] = LightPart.Highlights,
+        ["shadows"] = LightPart.Shadows,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LengthUnit> Units = new Dictionary<string, LengthUnit>
@@ -253,8 +270,8 @@ public static class NodeCatalogue
             "picture.distance",
             [Picture("Picture"), new PortInfo("Range", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
             [Picture("Picture")],
-            [new OptionInfo("Side", OptionType.Choice, ["inside", "outside"])],
-            i => Pic(new DistanceEffect(i.Picture("Picture"), Length.Max(Length.Point(0.01m), i.Length("Range")), i.Choice("Side") == "outside"))),
+            [new OptionInfo("Side", OptionType.Choice, ["inside", "outside", "across"])],
+            i => Pic(new DistanceEffect(i.Picture("Picture"), Length.Max(Length.Point(0.01m), i.Length("Range")), Sides[i.Choice("Side")]))),
         Kind(
             "picture.mask",
             [Picture("Picture"), Picture("Mask"), new PortInfo("Invert", PortType.YesNo, new YesNoSetting(false))],
@@ -364,14 +381,25 @@ public static class NodeCatalogue
                 new PortInfo("Altitude", PortType.Number, new NumberSetting(30)),
             ],
             [Picture("Picture")],
-            [],
+            [new OptionInfo("Part", OptionType.Choice, ["all", "highlights", "shadows"])],
             i =>
             {
                 var (angle, altitude) = i.YesNo("Project light")
                     ? ((double)i.Light.Angle, (double)i.Light.Altitude)
                     : (i.Number("Angle"), Math.Clamp(i.Number("Altitude"), 0, 90));
-                return Pic(new LightEffect(i.Picture("Normals"), i.Colour("Colour"), angle, altitude));
+                return Pic(new LightEffect(i.Picture("Normals"), i.Colour("Colour"), angle, altitude, LightParts[i.Choice("Part")]));
             }),
+        Kind("picture.solid", [new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.Black))], [Picture("Picture")], [], i => Pic(new SolidEffect(i.Colour("Colour")))),
+        Kind(
+            "picture.gradient",
+            [
+                new PortInfo("Start", PortType.Colour, new ColourSetting(RgbColour.Black)),
+                new PortInfo("End", PortType.Colour, new ColourSetting(RgbColour.White)),
+                new PortInfo("Angle", PortType.Number, new NumberSetting(90)),
+            ],
+            [Picture("Picture")],
+            [new OptionInfo("Style", OptionType.Choice, ["linear", "radial"])],
+            i => Pic(new GradientEffect(i.Colour("Start"), i.Colour("End"), Finite(i.Number("Angle")) % 360, i.Choice("Style") == "radial"))),
         Kind(
             "picture.noise",
             [
@@ -422,6 +450,32 @@ public static class NodeCatalogue
                 var unit = Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", i.Number("Seed")) / (double)uint.MaxValue;
                 return Out("Number", new NumberFlow(Finite(low + ((high - low) * unit))));
             }),
+        Kind(
+            Direction,
+            [
+                new PortInfo("Angle", PortType.Number, new NumberSetting(120)),
+                new PortInfo("Distance", PortType.Length, new LengthSetting(Length.Millimetre(1))),
+                new PortInfo("Project light", PortType.YesNo, new YesNoSetting(true)),
+            ],
+            [new PortInfo("X", PortType.Length), new PortInfo("Y", PortType.Length)],
+            [],
+            i =>
+            {
+                // Away from a light at the angle, as a shadow falls: a light up and to the left moves things down and right.
+                var angle = (i.YesNo("Project light") ? (double)i.Light.Angle : Finite(i.Number("Angle"))) * Math.PI / 180;
+                var distance = i.Length("Distance").Points;
+                return new Dictionary<string, Flow>
+                {
+                    ["X"] = new LengthFlow(ToLength(-Math.Cos(angle) * distance, LengthUnit.Point)),
+                    ["Y"] = new LengthFlow(ToLength(Math.Sin(angle) * distance, LengthUnit.Point)),
+                };
+            }),
+        Kind(
+            "value.scale-length",
+            [new PortInfo("Length", PortType.Length, new LengthSetting(Length.Millimetre(1))), new PortInfo("Percent", PortType.Number, Hundred)],
+            [new PortInfo("Length", PortType.Length)],
+            [],
+            i => Out("Length", new LengthFlow(ToLength(i.Length("Length").Points * i.Number("Percent") / 100, LengthUnit.Point)))),
         Kind(
             "value.mix-colours",
             [

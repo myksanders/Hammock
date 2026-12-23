@@ -31,10 +31,12 @@ public static class LookRecipes
 
         LookGraph inside;
         string named;
+        ValueList<NodeSetting> own = [];
         if (chosen is [{ Inner: { } inner } group])
         {
             inside = inner;
             named = name ?? group.Label ?? "";
+            own = [.. group.Settings.Where(s => inner.Ports.Any(p => p.Direction == PortDirection.Input && p.Name == s.Name))];
         }
         else
         {
@@ -51,14 +53,15 @@ public static class LookRecipes
         }
 
         // What the nodes point at travels with them; anything already gone is left behind.
-        inside = inside.KeepSettings(s => s.Value is not FieldSetting f || project.Schema.Find(f.Field) is not null);
-        inside = inside.MapSettings(v => v is ColourSetting { Colour: SwatchColour s } && project.FindSwatch(s.Swatch) is null ? new ColourSetting(RgbColour.Black) : v);
-        var values = inside.AllNodes().SelectMany(n => n.Settings).Select(s => s.Value).ToList();
+        var kept = new LookRecipe(named.Trim(), inside) { Settings = own }
+            .KeepSettings(s => s.Value is not FieldSetting f || project.Schema.Find(f.Field) is not null)
+            .MapSettings(v => v is ColourSetting { Colour: SwatchColour s } && project.FindSwatch(s.Swatch) is null ? new ColourSetting(RgbColour.Black) : v);
+        var values = kept.Values().ToList();
         var swatches = values.OfType<ColourSetting>().Select(c => c.Colour).OfType<SwatchColour>()
             .Select(s => s.Swatch).Distinct().Select(id => project.FindSwatch(id)!);
         var fields = values.OfType<FieldSetting>().Select(f => f.Field).Distinct()
             .Select(id => project.Schema.Find(id)!).Select(f => new RecipeField(f.Id, f.Name, f.Type));
-        var recipe = new LookRecipe(named.Trim(), inside) { Swatches = [.. swatches], Fields = [.. fields] };
+        var recipe = kept with { Swatches = [.. swatches], Fields = [.. fields] };
         var problems = recipe.Problems();
         return problems.Count > 0 ? throw new InvalidEditException(problems) : recipe;
     }
@@ -77,14 +80,14 @@ public static class LookRecipes
                 ? (Colour)new SwatchColour(match.Id)
                 : s.Colour);
         var fields = recipe.Fields.ToDictionary(f => f.Id, f => project.Schema.FindByName(f.Name)?.Id);
-        var inside = recipe.Graph
+        return recipe
             .KeepSettings(s => s.Value is not FieldSetting f || fields.GetValueOrDefault(f.Field) is not null)
             .MapSettings(v => v switch
             {
                 ColourSetting { Colour: SwatchColour s } => new ColourSetting(swatches.GetValueOrDefault(s.Swatch, RgbColour.Black)),
                 FieldSetting f => new FieldSetting(fields[f.Field]!.Value),
                 _ => v,
-            });
-        return (recipe with { Graph = inside }).AsGroup(at);
+            })
+            .AsGroup(at);
     }
 }

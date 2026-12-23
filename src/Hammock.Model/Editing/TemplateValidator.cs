@@ -694,7 +694,20 @@ internal static class TemplateValidator
             problems.Add("The recipe lists a field twice.");
         }
 
-        var values = recipe.Graph.AllNodes().SelectMany(n => n.Settings).Select(s => s.Value).ToList();
+        if (recipe.Settings.GroupBy(s => s.Name).Any(g => g.Count() > 1))
+        {
+            problems.Add("The recipe gives its group the same setting twice.");
+        }
+
+        foreach (var setting in recipe.Settings)
+        {
+            if (!recipe.Graph.Ports.Any(p => p.Direction == PortDirection.Input && p.Name == setting.Name))
+            {
+                problems.Add($"The recipe gives its group a setting \"{setting.Name}\", but the group has no such input.");
+            }
+        }
+
+        var values = recipe.Values().ToList();
         foreach (var swatch in values.OfType<ColourSetting>().Select(c => c.Colour).OfType<SwatchColour>().Select(s => s.Swatch).Distinct())
         {
             if (!recipe.Swatches.Any(s => s.Id == swatch))

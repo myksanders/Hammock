@@ -42,6 +42,13 @@ public sealed class GoldenImageTests : IDisposable
     public void Each_node_draws_as_approved(string kind) =>
         Check($"node-{kind.Replace('.', '-')}", ReferenceCards.OneNode(kind), withBleed: false);
 
+    public static TheoryData<string> Effects => [.. Evaluation.Looks.BuiltInRecipes.All.Select(r => r.Key)];
+
+    [Theory]
+    [MemberData(nameof(Effects))]
+    public void Each_built_in_effect_draws_as_approved(string key) =>
+        Check($"effect-{key}", ReferenceCards.OneEffect(key), withBleed: false);
+
     [Fact]
     public void Shape_looks_mats_bands_and_rings() => Check("shape-looks", ReferenceCards.ShapeLooks());
 

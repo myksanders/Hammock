@@ -1,3 +1,4 @@
+using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Editing;
 using Hammock.Model.Templates;
@@ -89,6 +90,27 @@ public sealed class LookRecipesTests : IDisposable
     }
 
     [Fact]
+    public void A_group_kept_as_a_recipe_keeps_the_settings_it_gives_itself_and_brings_them_back_fitted()
+    {
+        var recipe = BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.DropShadow).Recipe;
+        var group = recipe.AsGroup(default);
+        group = group with { Settings = [.. group.Settings.Where(s => s.Name != "Colour"), new NodeSetting("Colour", new ColourSetting(new SwatchColour(_ink.Id))), new NodeSetting("Gone", new NumberSetting(1))] };
+        var graph = new LookGraph([group], []);
+
+        var kept = LookRecipes.Make(Mine, graph, [group.Id], "Ink shadow");
+
+        Assert.Empty(kept.Problems());
+        Assert.Equal(_ink, Assert.Single(kept.Swatches));
+        Assert.Contains(new NodeSetting("Colour", new ColourSetting(new SwatchColour(_ink.Id))), kept.Settings);
+        Assert.DoesNotContain(kept.Settings, s => s.Name == "Gone"); // Not an input of the group: nothing to keep.
+
+        var theirInk = Swatch.Create("Ink", RgbColour.White);
+        var fitted = LookRecipes.Fit(Project.Create("Theirs", "Core") with { Swatches = [theirInk] }, kept, default);
+        Assert.Equal(new ColourSetting(new SwatchColour(theirInk.Id)), fitted.SettingOf("Colour"));
+        Assert.Equal(new NumberSetting(75), fitted.SettingOf("Opacity"));
+    }
+
+    [Fact]
     public void A_recipe_file_reads_back_as_it_was_written()
     {
         var (graph, fill, field) = Graph();
@@ -137,7 +159,7 @@ public sealed class LookRecipesTests : IDisposable
     }
 
     [Theory]
-    [InlineData("{\"hammockRecipe\": 2, \"name\": \"From the future\", \"group\": {\"nodes\": [], \"links\": []}}", LoadProblem.NewerFormat)]
+    [InlineData("{\"hammockRecipe\": 3, \"name\": \"From the future\", \"group\": {\"nodes\": [], \"links\": []}}", LoadProblem.NewerFormat)]
     [InlineData("{\"name\": \"No version\", \"group\": {\"nodes\": [], \"links\": []}}", LoadProblem.NotAProject)]
     [InlineData("[1, 2, 3]", LoadProblem.Corrupt)]
     [InlineData("{\"hammockRecipe\": 1, \"name\": \"No group\"}", LoadProblem.Corrupt)]

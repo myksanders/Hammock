@@ -1,3 +1,4 @@
+using Hammock.Evaluation.Looks;
 using SkiaSharp;
 
 namespace Hammock.Rendering;
@@ -109,12 +110,20 @@ internal static class ColourShaders
     private static readonly Lazy<SKRuntimeEffect> LightEffect = new(() => Compile("""
         uniform half3 light;
         uniform half4 colour;
+        uniform half part;
         half4 main(half4 c) {
             half4 u = unpremul(c);
             half3 n = u.rgb * 2 - 1;
             half lit = length(n) > 0.001 ? saturate(dot(normalize(n), light)) : 0;
-            half a = u.a * colour.a;
-            return half4(colour.rgb * lit * a, a);
+            if (part < 0.5) {
+                half a = u.a * colour.a;
+                return half4(colour.rgb * lit * a, a);
+            }
+            // A flat point is lit by the light's height alone; highlights are what is lit more, shadows less.
+            half level = light.z;
+            half amount = part < 1.5 ? saturate((lit - level) / max(1 - level, 0.001)) : saturate((level - lit) / max(level, 0.001));
+            half a = u.a * colour.a * amount;
+            return half4(colour.rgb * a, a);
         }
         """));
 
@@ -165,13 +174,14 @@ internal static class ColourShaders
     /// A normal map lit from <paramref name="angle"/> degrees round from the right, anticlockwise, and
     /// <paramref name="altitude"/> degrees above, in <paramref name="colour"/> (unpremultiplied).
     /// </summary>
-    public static SKColorFilter Light(double angle, double altitude, SKColor colour)
+    public static SKColorFilter Light(double angle, double altitude, SKColor colour, LightPart part = LightPart.All)
     {
         var (a, h) = (angle * Math.PI / 180, altitude * Math.PI / 180);
         return Make(LightEffect.Value, u =>
         {
             u["light"] = new[] { (float)(Math.Cos(a) * Math.Cos(h)), (float)(Math.Sin(a) * Math.Cos(h)), (float)Math.Sin(h) };
             u["colour"] = Floats(colour);
+            u["part"] = (float)(int)part;
         });
     }
 

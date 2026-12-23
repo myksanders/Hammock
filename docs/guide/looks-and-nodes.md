@@ -2,8 +2,8 @@
 
 [← User guide](README.md)
 
-> **Work in progress.** This page describes looks as they stand in Phase 5: every kind of node is in, and the first
-> built-in effect is **Drop shadow**. Ready-made bevels, glows and strokes come in the next step.
+> **Work in progress.** This page describes looks as they stand in Phase 5: every kind of node and the classic
+> ready-made effects are in. Warnings for slow or low-resolution looks come in the next step.
 
 A layer's **look** is how its picture is changed before it lands on the card: a shadow behind it, a glow, a bevel,
 its colours adjusted. Hammock builds a look from small steps called **nodes**, wired together in the **node panel**
@@ -61,7 +61,8 @@ to an input. The colour of a port says what it carries:
 ## Groups
 
 A **group** packs several nodes into one, with a ▸ after its name. Hammock's ready-made effects, such as
-**Drop shadow**, are groups you can open and change.
+**Drop shadow**, are groups you can open and change. A group's own inputs can hold values, shown on the group and in
+the side panel, so a whole effect is set from one place.
 
 - **Ctrl+G** groups the chosen nodes; **Ctrl+Shift+G** ungroups.
 - **Tab** or a double-click opens a group to work inside it; **Tab** again steps back out. The bar at the top of
@@ -87,8 +88,10 @@ them (a bigger glow for a higher cost, say).
 | Mask | Keeps a picture only where another covers it (or is bright, or *doesn't* cover it, with **Invert**). |
 | Composite | Puts two pictures together: in front, behind, only inside the other, or only outside it. |
 | Height to normal | Reads brightness as height (white high, **Depth** above black): the first half of a bevel. |
-| Light | Lights a height-to-normal picture from a direction, in a colour. |
+| Light | Lights a height-to-normal picture from a direction, in a colour; or, with **Part**, only its highlights or only its shadows. |
 | Noise | Grey texture, soft blobs or cells, laid out differently on each card. |
+| Solid colour | One colour over the whole area. |
+| Gradient | From one colour to another across the layer's box, in a line at an angle or in circles. |
 
 **Colour** nodes change a picture's colours: **Invert**, **Threshold** (black or white), **Levels** (black point,
 white point, gamma), **Curves** (lift or lower shadows, midtones, highlights), **Hue / saturation** and **Gradient
@@ -100,7 +103,8 @@ path, a text's letters, a picture's frame. **Offset outline** moves it out (or i
 shape of its own. **Fill shape** turns a shape into a picture in a colour: a mat behind a panel, a ring, an outer
 stroke. Filled shapes stay sharp vectors in print.
 
-**Value** nodes give numbers, lengths, colours, text and yes/no: constants, **Maths**, **Number to length**, **Mix
+**Value** nodes give numbers, lengths, colours, text and yes/no: constants, **Maths**, **Number to length**, **Scale
+length** (a percentage of a length), **Direction** (an angle and a distance as a move away from the light), **Mix
 colours** (two RGB or two CMYK colours; RGB with CMYK can't be mixed without the print profile, and the node says
 so), and **Random**, a number between two others that differs from card to card but is the same every time a card
 is drawn. **Card field** reads a field of the card.
@@ -113,16 +117,44 @@ is drawn. **Card field** reads a field of the card.
   wire the Faction field into Key, type *Fire* and *Water* into When 1 and When 2, and set their colours. For more
   than four cases, wire another Choose into Otherwise.
 
+## Ready-made effects
+
+Under **Effects** in Add node (Shift+A) are the classic effects, each a group with its settings on the group, as a
+picture editor's layer style panel has them:
+
+| Effect | Settings |
+|---|---|
+| Drop shadow | Colour, Opacity, Angle, Project light, Distance, Spread, Size |
+| Inner shadow | Colour, Opacity, Angle, Project light, Distance, Choke, Size |
+| Outer glow | Colour, Opacity, Spread, Size |
+| Inner glow | Colour, Opacity, Choke, Size |
+| Bevel | Depth, Size, Soften, Angle, Altitude, Project light, Highlight colour and opacity, Shadow colour and opacity |
+| Emboss | The same as Bevel; the edge rises across the outline, so it shows outside the layer too |
+| Colour adjust | Hue, Saturation, Brightness |
+| Colour overlay | Colour, Opacity |
+| Gradient overlay | Start, End, Angle, Opacity |
+
+To use one, wire **Layer → Picture** into its **Picture**, and its **Picture** into **Look** (or into the next
+effect, to stack them). Choose the group to change its settings in the side panel.
+
+- **Spread** (or **Choke**) is the share of the **Size** that grows the edge before the rest softens it: 0 % is all
+  soft, 100 % a hard edge.
+- **Depth** is how steep a bevel is, in percent of its size.
+- Anything that isn't on the group is a node inside it: open the group (double-click or Tab) to change a blend
+  mode, a gradient's style, or to take it apart and build your own.
+- Shadows and glows are blended normally, not multiplied or screened as a picture editor does by default, so they
+  print in their colour's own inks (see *How looks print*). Open the group to change that if you prefer.
+
 ## Light, bevels and the project light
 
-A bevel is a few nodes: **Distance from edge** (how wide the bevel is) → **Height to normal** (how deep) → **Light**,
-blended over the layer with **Overlay**. The edge comes out hard, like Photoshop's *chisel*; put a **Blur** before
-Height to normal to round it off.
+The **Bevel** and **Emboss** effects are a few nodes you can also wire yourself: **Distance from edge** (how wide)
+→ **Blur** (to soften it) → **Height to normal** (how deep) → **Light**, with its highlights screened over the layer
+and its shadows multiplied.
 
 The project has **one light**, as Photoshop's global light: at first 120° (up and to the left) and 30° above the card.
-A Light node uses it while **Project light** is ticked, and its **Angle** and **Altitude** then change the project's
-light: every light node using it, on every card, moves together, as one step you can undo. Untick **Project light** to
-give a node a light of its own.
+A Light or Direction node uses it while **Project light** is ticked, and so do the ready-made effects; their **Angle**
+(and **Altitude**) then change the project's light: every shadow and bevel using it, on every card, moves together, as
+one step you can undo. Untick **Project light** to give a node or an effect a light of its own.
 
 ## Noise and random, card by card
 
@@ -136,8 +168,9 @@ same, on screen and in print. Change **Seed** for another layout. Untick **Per c
 3. Press Shift+A, type *shadow*, and choose **Drop shadow** (under *Effects*).
 4. Wire **Layer → Picture** into the Drop shadow's **Picture**, and its **Picture** out into **Look**.
 
-The shadow shows on the card at once. Double-click the Drop shadow to open it and change how far it falls
-(**Offset**), how soft it is (**Blur**), and its colour and strength (**Fill**). A colour can be one of your swatches.
+The shadow shows on the card at once. Choose the Drop shadow to set its colour, opacity, distance, spread and size
+in the side panel; the colour can be one of your swatches. Its angle is the project's light unless you untick
+**Project light**.
 
 ## How looks print
 
@@ -161,7 +194,9 @@ menu at the top of the node panel has three commands:
 
 - **Save Selection as Recipe…** keeps the chosen nodes (or the chosen group) in **your recipes**, under a name you
   give. Your recipes appear in **Add node** (Shift+A) under **My recipes**, in every project. A recipe is added as a
-  group, so you can open it and change it; changing it never changes the saved recipe.
+  group, so you can open it and change it; changing it never changes the saved recipe. A group keeps the values set
+  on it: save a Drop shadow you've set to your liking, and it comes back the same. (A recipe that holds such values
+  needs Hammock 0.15 or later to open.)
 - **Share Selection as File…** writes the chosen nodes to a `.hammock-recipe` file you can send to anyone.
 - **Bring In Recipe File…** opens a recipe someone sent you. Hammock keeps it with your recipes and adds it to the
   look you're working on.

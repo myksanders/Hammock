@@ -29,6 +29,16 @@ public sealed class GoldenWriter
         File.WriteAllBytes(target, RecipeFile.Write(Golden.Recipe()));
     }
 
+    /// <summary>Writes TestData/recipe-v2 from <see cref="Golden.RecipeV2"/>: by hand, once; afterwards it is the reference.</summary>
+    [Fact(Explicit = true)]
+    public void Write_the_golden_recipe_v2_file()
+    {
+        var target = Path.Combine(Repo.Root, "tests", "Hammock.Persistence.Tests", "TestData", "recipe-v2" + RecipeFile.Extension);
+        Assert.False(File.Exists(target), "The golden recipe already exists; it must not be regenerated.");
+
+        File.WriteAllBytes(target, RecipeFile.Write(Golden.RecipeV2()));
+    }
+
     private static class Repo
     {
         public static string Root

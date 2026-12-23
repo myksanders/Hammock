@@ -36,7 +36,9 @@ internal static class EffectNodes
         MaskEffect m => Mask(r, m),
         CompositeEffect c => Composite(r, c),
         HeightNormalEffect n => HeightToNormal(r, n),
-        LightEffect l => Filtered(r, l.Normals, ColourShaders.Light(l.Angle, l.Altitude, Colour(r, l.Colour, 1))),
+        LightEffect l => Filtered(r, l.Normals, ColourShaders.Light(l.Angle, l.Altitude, Colour(r, l.Colour, 1), l.Part)),
+        SolidEffect s => Solid(r, s),
+        GradientEffect g => Gradient(r, g),
         NoiseEffect n => Noise.Draw(r, n),
         ShapeFillEffect s => FillShape(r, s),
         _ => throw new NotSupportedException($"No way to draw a {effect.GetType().Name}."),
@@ -124,11 +126,12 @@ internal static class EffectNodes
         });
     }
 
-    // Coverage read and written as bytes, colours unpremultiplied, so the distance field can work on them.
-    private static (byte[] Pixels, int Width, int Height) Read(SKImage image)
+    // Pixels read and written as floats from 0 to 1, colours unpremultiplied, so the arithmetic nodes keep the
+    // precision the pictures between nodes have (ADR 0048).
+    private static (float[] Pixels, int Width, int Height) Read(SKImage image)
     {
-        var info = new SKImageInfo(image.Width, image.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        var pixels = new byte[info.BytesSize];
+        var info = new SKImageInfo(image.Width, image.Height, SKColorType.RgbaF32, SKAlphaType.Unpremul, SKColorSpace.CreateSrgb());
+        var pixels = new float[image.Width * image.Height * 4];
         var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
         try
         {
@@ -145,10 +148,20 @@ internal static class EffectNodes
         return (pixels, image.Width, image.Height);
     }
 
-    private static SKImage Write(byte[] pixels, int width, int height)
+    internal static SKImage Write(EffectRaster r, float[] pixels, int width, int height)
     {
-        var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul, SKColorSpace.CreateSrgb());
-        return SKImage.FromPixelCopy(info, pixels) ?? throw new InvalidOperationException("Can't make a look's picture.");
+        var info = new SKImageInfo(width, height, SKColorType.RgbaF32, SKAlphaType.Unpremul, SKColorSpace.CreateSrgb());
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            using var floats = SKImage.FromPixelCopy(info, handle.AddrOfPinnedObject(), info.RowBytes)
+                ?? throw new InvalidOperationException("Can't make a look's picture.");
+            return r.Paint(c => c.DrawImage(floats, 0, 0));
+        }
+        finally
+        {
+            handle.Free();
+        }
     }
 
     // Grow: each pixel takes the colour of the nearest covered pixel, and is covered as far as the amount reaches past
@@ -168,63 +181,174 @@ internal static class EffectNodes
         var covered = new bool[size];
         for (var i = 0; i < size; i++)
         {
-            covered[i] = (pixels[(i * 4) + 3] >= 128) == (amount > 0);
+            covered[i] = (pixels[(i * 4) + 3] >= 0.5f) == (amount > 0);
         }
 
         var (distance, nearest) = DistanceField.Of(covered, width, height);
-        var result = new byte[pixels.Length];
+        var result = new float[pixels.Length];
         for (var i = 0; i < size; i++)
         {
-            var alpha = pixels[(i * 4) + 3] / 255.0;
+            var alpha = pixels[(i * 4) + 3];
             if (amount > 0)
             {
                 var reach = Math.Clamp(amount - distance[i] + 1, 0, 1);
                 var from = alpha >= 0.5 || nearest[i] < 0 ? i : nearest[i];
                 Array.Copy(pixels, from * 4, result, i * 4, 3);
-                result[(i * 4) + 3] = (byte)Math.Round(255 * Math.Max(alpha, reach));
+                result[(i * 4) + 3] = (float)Math.Max(alpha, reach);
             }
             else
             {
                 var keep = Math.Clamp(distance[i] + amount, 0, 1);
                 Array.Copy(pixels, i * 4, result, i * 4, 3);
-                result[(i * 4) + 3] = (byte)Math.Round(255 * Math.Min(alpha, keep));
+                result[(i * 4) + 3] = (float)Math.Min(alpha, keep);
             }
         }
 
-        return Write(result, width, height);
+        return Write(r, result, width, height);
     }
 
+    // Distances are measured from pixel centres, then moved by where the edge crosses the nearest pixel across it,
+    // found from that pixel's coverage and the way its edge faces (Gustavson and Strand's anti-aliased distance
+    // transform), so a slanted edge is a smooth slope, not a staircase that a light would pick out in stripes.
     private static SKImage Distance(EffectRaster r, DistanceEffect d)
     {
         var (pixels, width, height) = Read(r.Image(d.Picture));
         var size = width * height;
         var range = Math.Max(d.Range.Points * r.Scale, 1e-3);
-        var from = new bool[size];
+        var covered = new bool[size];
         for (var i = 0; i < size; i++)
         {
-            // Inside, the distance to the nearest uncovered pixel; outside, to the nearest covered one.
-            from[i] = (pixels[(i * 4) + 3] >= 128) == d.Outside;
+            covered[i] = pixels[(i * 4) + 3] >= 0.5f;
         }
 
-        var (distance, _) = DistanceField.Of(from, width, height);
-        var result = new byte[pixels.Length];
+        double Coverage(int i) => pixels[(i * 4) + 3];
+
+        // How far the edge is from pixel i's centre, towards the inside: positive when the centre is outside it.
+        double EdgeOffset(int i)
+        {
+            var (x, y) = (i % width, i / width);
+            double A(int dx, int dy) => Coverage((Math.Clamp(y + dy, 0, height - 1) * width) + Math.Clamp(x + dx, 0, width - 1));
+            var gx = A(1, -1) + (2 * A(1, 0)) + A(1, 1) - A(-1, -1) - (2 * A(-1, 0)) - A(-1, 1);
+            var gy = A(-1, 1) + (2 * A(0, 1)) + A(1, 1) - A(-1, -1) - (2 * A(0, -1)) - A(1, -1);
+            return DistanceField.EdgeOffset(Coverage(i), gx, gy);
+        }
+
+        // Seeds are the pixels just across the edge: uncovered ones beside a covered pixel (for distances inside), or
+        // covered ones beside an uncovered pixel (outside). The nearest seed by centre is a first guess; its neighbours
+        // are tried too, keeping whichever gives the shortest way to the edge itself, so the distance doesn't jump as
+        // the nearest pixel changes along a slanted edge.
+        bool Beside(int i, bool want)
+        {
+            var (x, y) = (i % width, i / width);
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    var (nx, ny) = (x + dx, y + dy);
+                    if ((dx != 0 || dy != 0) && nx >= 0 && ny >= 0 && nx < width && ny < height && covered[(ny * width) + nx] == want)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        (float[] Distance, int[] Nearest, bool[] Seeds)? Seeds(bool side)
+        {
+            var seeds = new bool[size];
+            for (var i = 0; i < size; i++)
+            {
+                seeds[i] = covered[i] == side && Beside(i, !side);
+            }
+
+            var (distance, nearest) = DistanceField.Of(seeds, width, height);
+            return (distance, nearest, seeds);
+        }
+
+        var toOutside = d.Side == LookSide.Outside ? null : Seeds(false);
+        var toInside = d.Side == LookSide.Inside ? null : Seeds(true);
+        var offsets = new Dictionary<int, double>();
+        double Offset(int i)
+        {
+            if (!offsets.TryGetValue(i, out var offset))
+            {
+                offsets[i] = offset = EdgeOffset(i);
+            }
+
+            return offset;
+        }
+
+        // The shortest way from pixel i to the edge past a seed near its nearest one: sign -1 inside, +1 outside.
+        double ToEdge(int i, (float[] Distance, int[] Nearest, bool[] Seeds) field, int sign)
+        {
+            var nearest = field.Nearest[i];
+            if (nearest < 0)
+            {
+                return double.PositiveInfinity;
+            }
+
+            var (x, y, sx, sy) = (i % width, i / width, nearest % width, nearest / width);
+            var best = double.PositiveInfinity;
+            for (var dy = -2; dy <= 2; dy++)
+            {
+                for (var dx = -2; dx <= 2; dx++)
+                {
+                    var (qx, qy) = (sx + dx, sy + dy);
+                    if (qx < 0 || qy < 0 || qx >= width || qy >= height)
+                    {
+                        continue;
+                    }
+
+                    var q = (qy * width) + qx;
+                    if (!field.Seeds[q])
+                    {
+                        continue;
+                    }
+
+                    var centre = Math.Sqrt(((qx - x) * (qx - x)) + ((qy - y) * (qy - y)));
+                    best = Math.Min(best, centre + (sign * Offset(q)));
+                }
+            }
+
+            return Math.Max(0, best);
+        }
+
+        double Inside(int i) => Math.Clamp(ToEdge(i, toOutside!.Value, -1) / range, 0, 1);
+        double Outside(int i) => Math.Clamp(ToEdge(i, toInside!.Value, 1) / range, 0, 1);
+
+        var result = new float[pixels.Length];
         for (var i = 0; i < size; i++)
         {
             var alpha = pixels[(i * 4) + 3];
-            var far = Math.Clamp((distance[i] - 0.5) / range, 0, 1);
-            if (!d.Outside)
+            switch (d.Side)
             {
-                var grey = (byte)Math.Round(255 * far);
-                (result[i * 4], result[(i * 4) + 1], result[(i * 4) + 2], result[(i * 4) + 3]) = (grey, grey, grey, alpha);
-            }
-            else
-            {
-                var fade = alpha >= 128 ? 255 : (byte)Math.Round(255 * (1 - far));
-                (result[i * 4], result[(i * 4) + 1], result[(i * 4) + 2], result[(i * 4) + 3]) = (255, 255, 255, (byte)Math.Max(alpha, fade));
+                case LookSide.Inside:
+                {
+                    var grey = covered[i] ? (float)Inside(i) : 0;
+                    (result[i * 4], result[(i * 4) + 1], result[(i * 4) + 2], result[(i * 4) + 3]) = (grey, grey, grey, alpha);
+                    break;
+                }
+
+                case LookSide.Across:
+                {
+                    // Rising through middle grey at the edge: down to black at the range outside, up to white inside.
+                    var grey = (float)(covered[i] ? 0.5 + (0.5 * Inside(i)) : 0.5 * (1 - Outside(i)));
+                    (result[i * 4], result[(i * 4) + 1], result[(i * 4) + 2], result[(i * 4) + 3]) = (grey, grey, grey, 1);
+                    break;
+                }
+
+                default:
+                {
+                    var fade = covered[i] ? 1 : (float)(1 - Outside(i));
+                    (result[i * 4], result[(i * 4) + 1], result[(i * 4) + 2], result[(i * 4) + 3]) = (1, 1, 1, Math.Max(alpha, fade));
+                    break;
+                }
             }
         }
 
-        return Write(result, width, height);
+        return Write(r, result, width, height);
     }
 
     // Brightness times coverage is height, Depth high at white; its slope across and up, in pixels, tilts the normal.
@@ -236,12 +360,12 @@ internal static class EffectNodes
         for (var i = 0; i < heights.Length; i++)
         {
             var p = i * 4;
-            var luma = ((0.2126 * pixels[p]) + (0.7152 * pixels[p + 1]) + (0.0722 * pixels[p + 2])) / 255;
-            heights[i] = luma * (pixels[p + 3] / 255.0) * depth;
+            var luma = (0.2126 * pixels[p]) + (0.7152 * pixels[p + 1]) + (0.0722 * pixels[p + 2]);
+            heights[i] = luma * pixels[p + 3] * depth;
         }
 
         double H(int x, int y) => heights[(Math.Clamp(y, 0, height - 1) * width) + Math.Clamp(x, 0, width - 1)];
-        var result = new byte[pixels.Length];
+        var result = new float[pixels.Length];
         for (var y = 0; y < height; y++)
         {
             for (var x = 0; x < width; x++)
@@ -258,9 +382,46 @@ internal static class EffectNodes
             }
         }
 
-        return Write(result, width, height);
+        return Write(r, result, width, height);
 
-        static byte Encode(double v) => (byte)Math.Round(Math.Clamp((v + 1) / 2, 0, 1) * 255);
+        static float Encode(double v) => (float)Math.Clamp((v + 1) / 2, 0, 1);
+    }
+
+    private static SKImage Solid(EffectRaster r, SolidEffect s) => r.Paint(c => c.Clear(Colour(r, s.Colour, 1)));
+
+    // Across the box of the layer's own outline (a text's letters, a shape's path), as a picture editor's gradient
+    // overlay is laid across the layer: the line through the box's middle at the angle, from where it leaves the box
+    // behind to where it leaves it ahead; or circles from the middle out to the corners.
+    private static SKImage Gradient(EffectRaster r, GradientEffect g)
+    {
+        using var outline = LookShapes.Path(LayerShape.Instance, r.LayerOps, r.Sources);
+        var box = outline.IsEmpty ? new SKRect((float)r.Area.X, (float)r.Area.Y, (float)r.Area.Right, (float)r.Area.Bottom) : outline.Bounds;
+        var (start, end) = (Colour(r, g.Start, 1), Colour(r, g.End, 1));
+        var middle = new SKPoint(box.MidX, box.MidY);
+        SKShader shader;
+        if (g.Radial)
+        {
+            var radius = Math.Max(0.01f, (float)Math.Sqrt((box.Width * box.Width) + (box.Height * box.Height)) / 2);
+            shader = SKShader.CreateRadialGradient(middle, radius, [start, end], SKShaderTileMode.Clamp);
+        }
+        else
+        {
+            var a = g.Angle * Math.PI / 180;
+            var (dx, dy) = (Math.Cos(a), -Math.Sin(a));
+            var half = (float)(((Math.Abs(dx) * box.Width) + (Math.Abs(dy) * box.Height)) / 2);
+            var along = new SKPoint((float)dx * half, (float)dy * half);
+            shader = SKShader.CreateLinearGradient(middle - along, middle + along, [start, end], SKShaderTileMode.Clamp);
+        }
+
+        using (shader)
+        {
+            return r.Paint(c =>
+            {
+                r.ToPoints(c);
+                using var paint = new SKPaint { Shader = shader };
+                c.DrawRect(new SKRect((float)r.Area.X, (float)r.Area.Y, (float)r.Area.Right, (float)r.Area.Bottom), paint);
+            });
+        }
     }
 
     private static SKImage FillShape(EffectRaster r, ShapeFillEffect s)

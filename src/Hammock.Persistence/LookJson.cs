@@ -113,20 +113,7 @@ internal static class LookJson
             w.WriteBoolean("muted", true);
         }
 
-        if (!node.Settings.IsEmpty)
-        {
-            w.WriteStartArray("settings");
-            foreach (var setting in node.Settings)
-            {
-                w.WriteStartObject();
-                w.WriteString("name", setting.Name);
-                WriteValue(w, setting.Value);
-                w.WriteEndObject();
-            }
-
-            w.WriteEndArray();
-        }
-
+        WriteSettings(w, node.Settings);
         if (node.Inner is { } inner)
         {
             w.WriteStartObject("group");
@@ -136,6 +123,36 @@ internal static class LookJson
 
         w.WriteEndObject();
     }
+
+    /// <summary>Writes <c>"settings": [...]</c>, or nothing when there are none.</summary>
+    internal static void WriteSettings(Utf8JsonWriter w, ValueList<NodeSetting> settings)
+    {
+        if (settings.IsEmpty)
+        {
+            return;
+        }
+
+        w.WriteStartArray("settings");
+        foreach (var setting in settings)
+        {
+            w.WriteStartObject();
+            w.WriteString("name", setting.Name);
+            WriteValue(w, setting.Value);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+    }
+
+    /// <summary>Reads <c>"settings"</c>, or none when it isn't there.</summary>
+    internal static ValueList<NodeSetting> ReadSettings(Reader r) =>
+        r.Has("settings")
+            ? [.. r.Array("settings").Select((n, i) =>
+            {
+                var s = r.Object(n, $"settings[{i}]");
+                return new NodeSetting(s.String("name"), ReadValue(s));
+            })]
+            : [];
 
     private static void WriteValue(Utf8JsonWriter w, LookValue value)
     {
@@ -194,14 +211,7 @@ internal static class LookJson
             throw r.Fail("A node's \"at\" should be [x, y].");
         }
 
-        var settings = r.Has("settings")
-            ? r.Array("settings").Select((n, i) =>
-            {
-                var s = r.Object(n, $"settings[{i}]");
-                return new NodeSetting(s.String("name"), ReadValue(s));
-            })
-            : [];
-        return new LookNode(r.NodeId("id"), r.String("kind"), new PanelPoint(r.DecimalValue(at[0], "at"), r.DecimalValue(at[1], "at")), [.. settings])
+        return new LookNode(r.NodeId("id"), r.String("kind"), new PanelPoint(r.DecimalValue(at[0], "at"), r.DecimalValue(at[1], "at")), ReadSettings(r))
         {
             Label = r.Has("label") ? r.String("label") : null,
             Muted = r.Has("muted") && r.Bool("muted"),

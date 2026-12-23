@@ -13,7 +13,7 @@ internal static class Noise
     public static SKImage Draw(EffectRaster r, NoiseEffect noise)
     {
         var (width, height) = (r.Width, r.Height);
-        var pixels = new byte[width * height * 4];
+        var pixels = new float[width * height * 4];
         var size = noise.Size.Points;
         Parallel.For(0, height, y =>
         {
@@ -21,14 +21,13 @@ internal static class Noise
             for (var x = 0; x < width; x++)
             {
                 var u = (r.Area.X + ((x + 0.5) / r.ScaleX)) / size;
-                var grey = (byte)Math.Round(255 * Math.Clamp(At(noise, u, v), 0, 1));
+                var grey = (float)Math.Clamp(At(noise, u, v), 0, 1);
                 var p = ((y * width) + x) * 4;
-                (pixels[p], pixels[p + 1], pixels[p + 2], pixels[p + 3]) = (grey, grey, grey, 255);
+                (pixels[p], pixels[p + 1], pixels[p + 2], pixels[p + 3]) = (grey, grey, grey, 1);
             }
         });
 
-        var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
-        return SKImage.FromPixelCopy(info, pixels) ?? throw new InvalidOperationException("Can't make a noise picture.");
+        return EffectNodes.Write(r, pixels, width, height);
     }
 
     /// <summary>The noise at (<paramref name="u"/>, <paramref name="v"/>) in cells: 0 to 1, layers of detail added in halves.</summary>

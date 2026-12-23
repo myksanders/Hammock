@@ -4964,4 +4964,128 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Can’t mix an RGB colour with a CMYK one (pick two of the same kind): it passes its input through</value>
     <comment>Why a node passes its input through: mix colours was given colours of different kinds</comment>
   </data>
+  <data name="NodeChoice_across" xml:space="preserve">
+    <value>Across</value>
+    <comment>Distance side: a slope across the edge, low outside and high inside (for an emboss)</comment>
+  </data>
+  <data name="NodePort_Part" xml:space="preserve">
+    <value>Part</value>
+    <comment>Light node option: the whole lighting, or only the highlights or only the shadows</comment>
+  </data>
+  <data name="NodeChoice_all" xml:space="preserve">
+    <value>All</value>
+    <comment>Light node part: the whole lighting</comment>
+  </data>
+  <data name="NodeChoice_highlights" xml:space="preserve">
+    <value>Highlights</value>
+    <comment>Light node part: only where the surface is lit more than a flat one</comment>
+  </data>
+  <data name="NodeChoice_shadows" xml:space="preserve">
+    <value>Shadows</value>
+    <comment>Light node part: only where the surface is lit less than a flat one</comment>
+  </data>
+  <data name="Node_picture_solid" xml:space="preserve">
+    <value>Solid colour</value>
+    <comment>Node that fills the look's whole area with one colour</comment>
+  </data>
+  <data name="Node_picture_gradient" xml:space="preserve">
+    <value>Gradient</value>
+    <comment>Node that blends from one colour to another across the layer's box</comment>
+  </data>
+  <data name="NodePort_Start" xml:space="preserve">
+    <value>Start</value>
+    <comment>Gradient port: the colour the gradient starts with</comment>
+  </data>
+  <data name="NodePort_End" xml:space="preserve">
+    <value>End</value>
+    <comment>Gradient port: the colour the gradient ends with</comment>
+  </data>
+  <data name="NodePort_Style" xml:space="preserve">
+    <value>Style</value>
+    <comment>Gradient option: in a line or in circles</comment>
+  </data>
+  <data name="NodeChoice_linear" xml:space="preserve">
+    <value>Linear</value>
+    <comment>Gradient style: in a straight line</comment>
+  </data>
+  <data name="NodeChoice_radial" xml:space="preserve">
+    <value>Radial</value>
+    <comment>Gradient style: in circles from the middle</comment>
+  </data>
+  <data name="Node_value_direction" xml:space="preserve">
+    <value>Direction</value>
+    <comment>Node that turns an angle and a distance into a move across and down, away from the light</comment>
+  </data>
+  <data name="NodePort_Distance" xml:space="preserve">
+    <value>Distance</value>
+    <comment>Port: how far something is moved (a shadow from its layer)</comment>
+  </data>
+  <data name="Node_value_scale_length" xml:space="preserve">
+    <value>Scale length</value>
+    <comment>Node that gives a length times a percentage</comment>
+  </data>
+  <data name="NodePort_Percent" xml:space="preserve">
+    <value>Percent</value>
+    <comment>Port: a percentage to scale a length by</comment>
+  </data>
+  <data name="NodePort_Spread" xml:space="preserve">
+    <value>Spread</value>
+    <comment>Shadow and glow setting: the share of the size that grows the edge before it softens (as in a picture editor)</comment>
+  </data>
+  <data name="NodePort_Choke" xml:space="preserve">
+    <value>Choke</value>
+    <comment>Inner shadow and glow setting: the share of the size that grows the edge inwards before it softens</comment>
+  </data>
+  <data name="NodePort_Soften" xml:space="preserve">
+    <value>Soften</value>
+    <comment>Bevel setting: how much the bevel's edge is softened</comment>
+  </data>
+  <data name="NodePort_Highlightcolour" xml:space="preserve">
+    <value>Highlight colour</value>
+    <comment>Bevel setting: the colour of the lit side</comment>
+  </data>
+  <data name="NodePort_Highlightopacity" xml:space="preserve">
+    <value>Highlight opacity</value>
+    <comment>Bevel setting: how strong the lit side is, in percent</comment>
+  </data>
+  <data name="NodePort_Shadowcolour" xml:space="preserve">
+    <value>Shadow colour</value>
+    <comment>Bevel setting: the colour of the shaded side</comment>
+  </data>
+  <data name="NodePort_Shadowopacity" xml:space="preserve">
+    <value>Shadow opacity</value>
+    <comment>Bevel setting: how strong the shaded side is, in percent</comment>
+  </data>
+  <data name="Recipe_inner_shadow" xml:space="preserve">
+    <value>Inner shadow</value>
+    <comment>Name of the built-in inner shadow effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Recipe_outer_glow" xml:space="preserve">
+    <value>Outer glow</value>
+    <comment>Name of the built-in outer glow effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Recipe_inner_glow" xml:space="preserve">
+    <value>Inner glow</value>
+    <comment>Name of the built-in inner glow effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Recipe_bevel" xml:space="preserve">
+    <value>Bevel</value>
+    <comment>Name of the built-in bevel effect (a raised edge inside the layer), in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Recipe_emboss" xml:space="preserve">
+    <value>Emboss</value>
+    <comment>Name of the built-in emboss effect (a raised edge across the layer's outline), in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Recipe_colour_adjust" xml:space="preserve">
+    <value>Colour adjust</value>
+    <comment>Name of the built-in hue, saturation and brightness effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Recipe_colour_overlay" xml:space="preserve">
+    <value>Colour overlay</value>
+    <comment>Name of the built-in colour overlay effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Recipe_gradient_overlay" xml:space="preserve">
+    <value>Gradient overlay</value>
+    <comment>Name of the built-in gradient overlay effect, in Add node and on the group it adds.</comment>
+  </data>
 </root>

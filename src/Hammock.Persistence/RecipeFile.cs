@@ -9,12 +9,13 @@ namespace Hammock.Persistence;
 /// <summary>
 /// A look recipe as a file of its own, to keep or to share (ADR 0045). The file is JSON:
 /// <code>
-/// { "hammockRecipe": 1, "name", "note"?,
+/// { "hammockRecipe": 2, "name", "note"?,
 ///   "swatches"?: [{ "id", "name", "colour" }],
 ///   "fields"?: [{ "id", "name", "type" }],
-///   "group": { "ports"?, "nodes", "links" } }
+///   "group": { "settings"?, "ports"?, "nodes", "links" } }
 /// </code>
-/// "group" is written as in a template's looks (ADR 0044). A recipe may come from anyone, so reading it checks it as
+/// "group" is written as in a template's looks (ADR 0044); its "settings" are the values the group itself gives its
+/// inputs (format 2, ADR 0048). A recipe without them is written as format 1, which every Hammock with recipes reads. A recipe may come from anyone, so reading it checks it as
 /// strictly as a project: its size, its layout and the rules a group must keep. Node kinds it doesn't know are kept;
 /// they pass their picture through, as in a project.
 /// </summary>
@@ -24,7 +25,7 @@ public static class RecipeFile
     public const string Extension = ".hammock-recipe";
 
     /// <summary>The recipe format this Hammock writes and the newest it reads.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     /// <summary>The largest file read: far more than any recipe needs, and far less than would trouble the app.</summary>
     public const int MaxBytes = 4 * 1024 * 1024;
@@ -44,7 +45,7 @@ public static class RecipeFile
         using (var w = new Utf8JsonWriter(buffer, ProjectFormat.WriterOptions))
         {
             w.WriteStartObject();
-            w.WriteNumber(VersionKey, CurrentVersion);
+            w.WriteNumber(VersionKey, recipe.Settings.IsEmpty ? 1 : CurrentVersion);
             w.WriteString("name", recipe.Name);
             if (recipe.Note is { } note)
             {
@@ -83,6 +84,7 @@ public static class RecipeFile
             }
 
             w.WriteStartObject("group");
+            LookJson.WriteSettings(w, recipe.Settings);
             LookJson.WriteGraphBody(w, recipe.Graph);
             w.WriteEndObject();
             w.WriteEndObject();
@@ -143,8 +145,10 @@ public static class RecipeFile
                 return new RecipeField(f.FieldId("id"), f.String("name"), f.FieldType("type"));
             }).ToList()
             : [];
-        var recipe = new LookRecipe(r.String("name"), LookJson.ReadGraph(r.Object(json["group"], "group")))
+        var group = r.Object(json["group"], "group");
+        var recipe = new LookRecipe(r.String("name"), LookJson.ReadGraph(group))
         {
+            Settings = LookJson.ReadSettings(group),
             Note = r.Has("note") ? r.String("note") : null,
             Swatches = [.. swatches],
             Fields = [.. fields],

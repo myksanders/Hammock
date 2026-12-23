@@ -71,10 +71,27 @@ public sealed record GrowEffect(Effect Picture, Length Amount) : Effect;
 
 /// <summary>
 /// How far each point of the picture's shape is from its edge, as grey: black at the edge, white at
-/// <paramref name="Range"/> or more. Inside the shape, or outside it with <paramref name="Outside"/>, where it is
-/// white at the edge and fades to clear at the range.
+/// <paramref name="Range"/> or more, inside the shape. Outside it, white at the edge fading to clear at the range.
+/// Across the edge, a slope: black at the range outside, middle grey at the edge, white at the range inside.
 /// </summary>
-public sealed record DistanceEffect(Effect Picture, Length Range, bool Outside) : Effect;
+public sealed record DistanceEffect(Effect Picture, Length Range, LookSide Side) : Effect;
+
+public enum LookSide
+{
+    Inside,
+    Outside,
+    Across,
+}
+
+/// <summary>One colour over the whole area the look is drawn in.</summary>
+public sealed record SolidEffect(Colour Colour) : Effect;
+
+/// <summary>
+/// A blend from <see cref="Start"/> to <see cref="End"/> across the layer's own box: in a line towards
+/// <see cref="Angle"/> degrees (anticlockwise from the right; 90 runs from bottom to top), or in circles from the
+/// box's middle out to its corners when <see cref="Radial"/>.
+/// </summary>
+public sealed record GradientEffect(Colour Start, Colour End, double Angle, bool Radial) : Effect;
 
 /// <summary>The picture's colours turned over: black to white, red to cyan.</summary>
 public sealed record InvertEffect(Effect Picture) : Effect;
@@ -120,9 +137,18 @@ public sealed record HeightNormalEffect(Effect Picture, Length Depth) : Effect;
 
 /// <summary>
 /// A normal map lit from a direction: <see cref="Angle"/> degrees round from the right, anticlockwise, and
-/// <see cref="Altitude"/> degrees above the card. Each point is <see cref="Colour"/> as bright as it faces the light.
+/// <see cref="Altitude"/> degrees above the card. Each point is <see cref="Colour"/> as bright as it faces the light;
+/// or, for <see cref="Part"/> highlights or shadows, <see cref="Colour"/> as strongly as the point is lit more (or
+/// less) than a flat one, so a bevel's light and dark sides can each be coloured and blended in their own way.
 /// </summary>
-public sealed record LightEffect(Effect Normals, Colour Colour, double Angle, double Altitude) : Effect;
+public sealed record LightEffect(Effect Normals, Colour Colour, double Angle, double Altitude, LightPart Part = LightPart.All) : Effect;
+
+public enum LightPart
+{
+    All,
+    Highlights,
+    Shadows,
+}
 
 /// <summary>
 /// Grey noise over the whole area, in card coordinates so screen and print agree: soft blobs (value) or cells
@@ -215,7 +241,7 @@ public static class EffectMeasure
             OpacityEffect o => Reach(o.Picture),
             BlendEffect b => Widest(Reach(b.Below), Reach(b.Above)),
             GrowEffect g => g.Amount.Points > 0 ? Grow(Reach(g.Picture), g.Amount.Points) : Reach(g.Picture),
-            DistanceEffect d => d.Outside ? Grow(Reach(d.Picture), d.Range.Points) : Reach(d.Picture),
+            DistanceEffect d => d.Side != LookSide.Inside ? Grow(Reach(d.Picture), d.Range.Points) : Reach(d.Picture),
             InvertEffect i => Reach(i.Picture),
             ThresholdEffect th => Reach(th.Picture),
             LevelsEffect l => Reach(l.Picture),

@@ -1,0 +1,182 @@
+{
+  "hammockRecipe": 2,
+  "name": "Golden glow",
+  "note": "A warm glow, brighter with more power.",
+  "swatches": [
+    {
+      "id": "01900000000070008000000000000130",
+      "name": "Glow",
+      "colour": {
+        "cmyk": [
+          0,
+          20,
+          90,
+          0
+        ]
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "01900000000070008000000000000131",
+      "name": "Power",
+      "type": "number"
+    }
+  ],
+  "group": {
+    "settings": [
+      {
+        "name": "Softness",
+        "length": "2mm"
+      },
+      {
+        "name": "Tint",
+        "colour": {
+          "swatch": "01900000000070008000000000000130"
+        }
+      }
+    ],
+    "ports": [
+      {
+        "name": "Picture",
+        "type": "picture",
+        "direction": "input"
+      },
+      {
+        "name": "Softness",
+        "type": "length",
+        "direction": "input"
+      },
+      {
+        "name": "Tint",
+        "type": "colour",
+        "direction": "input"
+      },
+      {
+        "name": "Glow",
+        "type": "picture",
+        "direction": "output"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "01900000000070008000000000000120",
+        "kind": "group.input",
+        "at": [
+          -200,
+          0
+        ]
+      },
+      {
+        "id": "01900000000070008000000000000121",
+        "kind": "picture.blur",
+        "at": [
+          0,
+          0
+        ],
+        "settings": [
+          {
+            "name": "Radius",
+            "length": "1.5mm"
+          }
+        ]
+      },
+      {
+        "id": "01900000000070008000000000000122",
+        "kind": "picture.fill",
+        "at": [
+          200,
+          0
+        ],
+        "settings": [
+          {
+            "name": "Colour",
+            "colour": {
+              "swatch": "01900000000070008000000000000130"
+            }
+          },
+          {
+            "name": "Opacity",
+            "number": 80
+          }
+        ]
+      },
+      {
+        "id": "01900000000070008000000000000123",
+        "kind": "card.field",
+        "at": [
+          0,
+          160
+        ],
+        "label": "Power — brighter",
+        "settings": [
+          {
+            "name": "Field",
+            "field": "01900000000070008000000000000131"
+          }
+        ]
+      },
+      {
+        "id": "01900000000070008000000000000124",
+        "kind": "picture.shimmer",
+        "at": [
+          400,
+          160
+        ],
+        "muted": true,
+        "settings": [
+          {
+            "name": "Speed",
+            "text": "fast"
+          }
+        ]
+      },
+      {
+        "id": "01900000000070008000000000000125",
+        "kind": "group.output",
+        "at": [
+          600,
+          0
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "01900000000070008000000000000120",
+        "output": "Picture",
+        "to": "01900000000070008000000000000121",
+        "input": "Picture"
+      },
+      {
+        "from": "01900000000070008000000000000121",
+        "output": "Picture",
+        "to": "01900000000070008000000000000122",
+        "input": "Picture"
+      },
+      {
+        "from": "01900000000070008000000000000123",
+        "output": "Number",
+        "to": "01900000000070008000000000000122",
+        "input": "Opacity"
+      },
+      {
+        "from": "01900000000070008000000000000122",
+        "output": "Picture",
+        "to": "01900000000070008000000000000125",
+        "input": "Glow"
+      },
+      {
+        "from": "01900000000070008000000000000120",
+        "output": "Softness",
+        "to": "01900000000070008000000000000121",
+        "input": "Radius"
+      },
+      {
+        "from": "01900000000070008000000000000120",
+        "output": "Tint",
+        "to": "01900000000070008000000000000122",
+        "input": "Colour"
+      }
+    ]
+  }
+}
