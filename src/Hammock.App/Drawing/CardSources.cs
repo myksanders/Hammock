@@ -44,6 +44,24 @@ public sealed class CardSources : IRenderSources
         MissingPictures = missing;
     }
 
+    /// <summary>These sources, showing colours and pictures as <paramref name="proof"/>'s profile prints them.</summary>
+    public CardSources(CardSources plain, ScreenProof proof)
+    {
+        ArgumentNullException.ThrowIfNull(plain);
+        ArgumentNullException.ThrowIfNull(proof);
+        _byFrame = plain._byFrame;
+        _pictures = plain._pictures;
+        _art = plain._art;
+        Frames = plain.Frames;
+        MissingPictures = plain.MissingPictures;
+        MissingArt = plain.MissingArt;
+        _proof = proof;
+    }
+
+    private readonly ScreenProof? _proof;
+
+    public IColourProof? Proof => _proof;
+
     public static CardSources None { get; } = new([], new Dictionary<string, SourceImage>(), []);
 
     public IReadOnlyList<SetFrame> Frames { get; }
@@ -57,7 +75,10 @@ public sealed class CardSources : IRenderSources
     // By content, not identity: a frame equal to one laid out here looks the same, whichever list it came from.
     public LaidOutText? Text(TextOp text) => _byFrame.GetValueOrDefault(text);
 
-    public SourceImage? Asset(string asset) => _pictures.GetValueOrDefault(asset);
+    public SourceImage? Asset(string asset) => Shown(_pictures.GetValueOrDefault(asset));
 
-    public SourceImage? Art(CardId card) => _art.GetValueOrDefault(card);
+    public SourceImage? Art(CardId card) => Shown(_art.GetValueOrDefault(card));
+
+    // Proofed the first time it's drawn, not when the sources are made: on the thread that draws.
+    private SourceImage? Shown(SourceImage? picture) => picture is not null && _proof is { } proof ? proof.Picture(picture) : picture;
 }

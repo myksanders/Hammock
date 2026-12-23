@@ -1,5 +1,6 @@
 using Hammock.Evaluation;
 using Hammock.Model;
+using Hammock.Model.Templates;
 using SkiaSharp;
 
 namespace Hammock.Rendering;
@@ -25,6 +26,19 @@ public interface IRenderSources
 
     /// <summary>The art linked to <paramref name="card"/>, or null when it has none or it can't be found.</summary>
     SourceImage? Art(CardId card);
+
+    /// <summary>
+    /// How colours look on screen while soft-proofing (View > Proof Colours), or null for the plain screen colours of
+    /// <see cref="ScreenColours"/>. Sources that proof give their pictures proofed too.
+    /// </summary>
+    IColourProof? Proof => null;
+}
+
+/// <summary>Colours as they will print, shown on screen: soft-proofing through a print profile (Phase 4, step 7).</summary>
+public interface IColourProof
+{
+    /// <summary><paramref name="colour"/> as it will print, in sRGB, with <paramref name="opacity"/> as alpha.</summary>
+    SKColorF Show(Colour colour, double opacity = 1);
 }
 
 /// <summary>Sources with no pictures at all: every picture draws as a placeholder.</summary>

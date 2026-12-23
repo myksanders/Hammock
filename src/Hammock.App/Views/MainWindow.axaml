@@ -79,6 +79,18 @@
             <MenuItem x:Name="RulersMenu" Header="{x:Static res:Strings.Menu_Rulers}" ToggleType="CheckBox" IsChecked="{Binding ShowRulers}" InputGesture="Ctrl+R" />
             <MenuItem Header="{x:Static res:Strings.Menu_Guides}" ToggleType="CheckBox" IsChecked="{Binding ShowGuides}" InputGesture="Ctrl+OemSemicolon" />
             <MenuItem Header="{x:Static res:Strings.Menu_LockGuides}" ToggleType="CheckBox" IsChecked="{Binding LockGuides}" InputGesture="Ctrl+Alt+OemSemicolon" />
+            <Separator />
+            <MenuItem x:Name="ProofMenu" Header="{x:Static res:Strings.Menu_ProofColours}" IsEnabled="{Binding HasProject}" ItemsSource="{Binding Project.ProofChoices, FallbackValue={x:Null}}">
+              <MenuItem.ItemContainerTheme>
+                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:ProofChoice">
+                  <Setter Property="Header" Value="{Binding Label}" />
+                  <Setter Property="Command" Value="{Binding Choose}" />
+                  <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                  <Setter Property="ToggleType" Value="Radio" />
+                  <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
+                </ControlTheme>
+              </MenuItem.ItemContainerTheme>
+            </MenuItem>
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.Menu_Project}" IsEnabled="{Binding HasProject}">
             <MenuItem Header="{x:Static res:Strings.Menu_EditFields}" Command="{Binding EditFieldsCommand}">
@@ -123,8 +135,15 @@
         </StackPanel>
 
         <!-- The open project's name, like a document title. -->
-        <TextBlock x:Name="ProjectName" Text="{Binding Project.Name, FallbackValue={x:Null}}" Margin="20,0" VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource Hammock.Text}" FontSize="14" />
+        <StackPanel Orientation="Horizontal" Margin="20,0" VerticalAlignment="Center" Spacing="12">
+          <TextBlock x:Name="ProjectName" Text="{Binding Project.Name, FallbackValue={x:Null}}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" Foreground="{StaticResource Hammock.Text}" FontSize="14" />
+          <!-- While soft-proofing: the colours on screen are the profile's, not the design's. -->
+          <Border x:Name="ProofLabel" Padding="8,2" VerticalAlignment="Center" BorderBrush="{StaticResource Hammock.Accent}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}"
+                  IsVisible="{Binding Project.ProofLabel, FallbackValue={x:Null}, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Foreground="{StaticResource Hammock.Accent}" Text="{Binding Project.ProofLabel, FallbackValue={x:Null}}" />
+          </Border>
+        </StackPanel>
       </DockPanel>
     </Panel>
 

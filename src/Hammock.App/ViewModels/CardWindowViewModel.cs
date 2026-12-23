@@ -28,6 +28,7 @@ internal sealed partial class CardWindowViewModel : ObservableObject, IDisposabl
         _project.Pictures.Changed += OnSourcesChanged;
         _project.ArtPictures.Changed += OnSourcesChanged;
         _project.ArtFilesChanged += OnSourcesChanged;
+        _project.ProofChanged += OnSourcesChanged;
         Refresh();
     }
 
@@ -100,6 +101,7 @@ internal sealed partial class CardWindowViewModel : ObservableObject, IDisposabl
         _project.Pictures.Changed -= OnSourcesChanged;
         _project.ArtPictures.Changed -= OnSourcesChanged;
         _project.ArtFilesChanged -= OnSourcesChanged;
+        _project.ProofChanged -= OnSourcesChanged;
     }
 
     private void Go(int step)

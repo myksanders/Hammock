@@ -12,6 +12,7 @@ using Hammock.Model.Units;
 using Hammock.Print.Imposition;
 using Hammock.Services.Export;
 using Hammock.Services.Projects;
+using Hammock.Services.Snapshots;
 
 namespace Hammock.App.ViewModels;
 
@@ -848,30 +849,82 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
     [RelayCommand(CanExecute = nameof(CanExport))]
     private async Task ExportAsync()
     {
-        if (SelectedSetup is not { } setup)
+        if (SelectedSetup is not { } setup || !await GoOnDespiteProblemsAsync())
         {
             return;
         }
 
-        // Preflight's problems first: export goes on only if the person says so.
+        var suggested = ExportNames.Safe($"{Current.Name} – {setup.Name}") + ".pdf";
+        if (await _dialogs.PickPdfToSaveAsync(Strings.PrintSetup_SaveTitle, suggested) is { } path)
+        {
+            await WriteAsync(setup, path, SlugText, null);
+        }
+    }
+
+    /// <summary>
+    /// Playtest build (step 8): a snapshot named for the build, so History keeps exactly what was printed, and the PDF
+    /// with the build's name in the slug line.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private async Task PlaytestBuildAsync()
+    {
+        if (SelectedSetup is not { } setup || !await GoOnDespiteProblemsAsync())
+        {
+            return;
+        }
+
+        var snapshots = _project.Session.Snapshots;
+        var prefix = Strings.Playtest_Suggested.Split("{0}")[0];
+        var earlier = await Task.Run(() => snapshots.List().Count(s => s.Message.StartsWith(prefix, StringComparison.CurrentCulture)));
+        var name = await _dialogs.PromptAsync(Strings.Playtest_Title, Strings.Playtest_Label, Wording.Format(Strings.Playtest_Suggested, earlier + 1),
+            n => string.IsNullOrWhiteSpace(n) ? Strings.Name_Empty : null);
+        if (name is null)
+        {
+            return;
+        }
+
+        name = name.Trim();
+        string snapshot;
+        try
+        {
+            snapshot = await _project.Session.TakeSnapshotAsync(name) == SnapshotResult.Taken
+                ? Wording.Format(Strings.Playtest_SnapshotTaken, name)
+                : Strings.Playtest_NothingNew;
+        }
+        catch (Exception e) when (e is SnapshotException or IOException or UnauthorizedAccessException)
+        {
+            Problem = Wording.Format(Strings.Error_SnapshotFailed, e.Message);
+            return;
+        }
+
+        var suggested = ExportNames.Safe($"{Current.Name} – {name}") + ".pdf";
+        if (await _dialogs.PickPdfToSaveAsync(Strings.PrintSetup_SaveTitle, suggested) is { } path)
+        {
+            await WriteAsync(setup, path, (sheet, sheets) => Wording.Format(
+                Strings.Playtest_SlugText, Current.Name, name, sheet.Number, sheets, DateTime.Now.ToString("d", Culture)), snapshot);
+        }
+        else
+        {
+            Result = snapshot;
+        }
+    }
+
+    // Preflight's problems first: export goes on only if the person says so.
+    private async Task<bool> GoOnDespiteProblemsAsync()
+    {
         await Checking;
         if (Problems is > 0 and var problems)
         {
             var answer = await _dialogs.ChooseAsync(Strings.Preflight_ExportTitle, Wording.Format(Strings.Preflight_ExportMessage, ProblemCount(problems)),
                 [new DialogOption(Strings.Preflight_ExportAnyway), new DialogOption(Strings.Button_Cancel, IsDefault: true)]);
-            if (answer != 0)
-            {
-                return;
-            }
+            return answer == 0;
         }
 
-        var suggested = ExportNames.Safe($"{Current.Name} – {setup.Name}") + ".pdf";
-        var path = await _dialogs.PickPdfToSaveAsync(Strings.PrintSetup_SaveTitle, suggested);
-        if (path is null)
-        {
-            return;
-        }
+        return true;
+    }
 
+    private async Task WriteAsync(PrintSetup setup, string path, Func<Sheet, int, string> slugText, string? firstLine)
+    {
         Result = null;
         Problem = null;
         Done = 0;
@@ -880,7 +933,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
         _cancel = new CancellationTokenSource();
         try
         {
-            var result = await PdfExporter.ExportAsync(_project, setup, path, SlugText, new Progress<int>(n => Done = n), _cancel.Token);
+            var result = await PdfExporter.ExportAsync(_project, setup, path, slugText, new Progress<int>(n => Done = n), _cancel.Token);
             if (result.ProfileMissing)
             {
                 Problem = Wording.Format(Strings.PrintSetup_ProfileMissing, setup.Profile);
@@ -891,7 +944,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             }
             else
             {
-                Result = DescribeExport(result, path);
+                Result = firstLine is null ? DescribeExport(result, path) : firstLine + "\n" + DescribeExport(result, path);
             }
         }
         catch (OperationCanceledException)
@@ -945,6 +998,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
     {
         _checking?.Cancel();
         _checking?.Dispose();
+        _checking = null;
         _cancel?.Cancel();
         _project.Document.Changed -= OnDocumentChanged;
         _pages?.Dispose();

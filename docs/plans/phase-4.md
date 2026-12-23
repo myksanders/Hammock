@@ -123,13 +123,21 @@ count, a card's own problems per card. "Art crossing the safe area" became "an a
 area and the trim": full-bleed art crosses the safe area on purpose. A setup's card filter is now editable there too
 (Only cards where…, in the Show only when window).*
 
-### 7. Soft-proofing
+### 7. Soft-proofing ✅
 - **View > Soft Proof**: the canvas and thumbnails drawn through the setup's profile, as Illustrator's Proof
   Colors does. Out-of-gamut warning as a later option.
 
-### 8. Playtest builds
+*Done (ADR 0043): View > Proof Colours lists Off and the project's profiles (profiles belong to the project, not to
+one setup, so any can be chosen); colours and pictures are proofed by the PDF's own rules; a label by the project's
+name shows while proofing. The out-of-gamut warning stays a later option.*
+
+### 8. Playtest builds ✅
 - **Make playtest build**: a named snapshot of the set (snapshots exist since Phase 1) plus an export with a
   chosen setup, the build's name and date printed in the slug area if wanted.
+
+*Done: Playtest build… in Print Setup, beside Export PDF, with the setup chosen there. The snapshot is of the whole
+project (snapshots always are), named for the build; the slug line shows the build's name in place of the setup's,
+when the setup prints a slug. With nothing changed since the last snapshot, the build matches that one.*
 
 ### 9. The exit test
 - A full set printed by a real shop from a Hammock PDF, and printed at home on Letter or A4.

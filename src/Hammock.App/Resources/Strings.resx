@@ -3904,4 +3904,52 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>{0} of {1} cards print.</value>
     <comment>In the window choosing which cards print: how many match. {0} matching, {1} in the setup's sets.</comment>
   </data>
+  <data name="Menu_ProofColours" xml:space="preserve">
+    <value>_Proof Colours</value>
+    <comment>View menu: a submenu choosing a print profile to show the canvas and thumbnails as they will print (soft proof), or Off.</comment>
+  </data>
+  <data name="Proof_Off" xml:space="preserve">
+    <value>Off (screen colours)</value>
+    <comment>View &gt; Proof Colours: stop soft-proofing.</comment>
+  </data>
+  <data name="Proof_Label" xml:space="preserve">
+    <value>Proof: {0}</value>
+    <comment>Beside the project's name while soft-proofing. {0} is the print profile's file name.</comment>
+  </data>
+  <data name="Proof_None" xml:space="preserve">
+    <value>Add a print profile in Print Setup to proof with it.</value>
+    <comment>View &gt; Proof Colours, shown when the project has no print profiles yet.</comment>
+  </data>
+  <data name="PrintSetup_PlaytestBuild" xml:space="preserve">
+    <value>Playtest build…</value>
+    <comment>Print Setup button: takes a snapshot named for the build and exports its PDF, with the build's name on the sheets.</comment>
+  </data>
+  <data name="PrintSetup_PlaytestBuildTip" xml:space="preserve">
+    <value>Takes a snapshot named for this build, so History keeps what was printed, then exports the PDF with the build's name in the slug line.</value>
+    <comment>Tooltip of the Playtest build button.</comment>
+  </data>
+  <data name="Playtest_Title" xml:space="preserve">
+    <value>Playtest build</value>
+    <comment>Title of the question naming a playtest build.</comment>
+  </data>
+  <data name="Playtest_Label" xml:space="preserve">
+    <value>Name this build. A snapshot gets this name, and the sheets show it in the slug line.</value>
+    <comment>Label of the question naming a playtest build.</comment>
+  </data>
+  <data name="Playtest_Suggested" xml:space="preserve">
+    <value>Playtest {0}</value>
+    <comment>Suggested name of a playtest build. {0} counts the builds so far, from 1.</comment>
+  </data>
+  <data name="Playtest_SnapshotTaken" xml:space="preserve">
+    <value>Snapshot “{0}” taken.</value>
+    <comment>After a playtest build. {0} is the build's name.</comment>
+  </data>
+  <data name="Playtest_NothingNew" xml:space="preserve">
+    <value>Nothing changed since the last snapshot, so this build matches it.</value>
+    <comment>After a playtest build made with no changes since the previous snapshot.</comment>
+  </data>
+  <data name="Playtest_SlugText" xml:space="preserve">
+    <value>{0} · {1} · sheet {2} of {3} · {4}</value>
+    <comment>Slug line of a playtest build's sheets: {0} project, {1} build name, {2} sheet number, {3} sheets, {4} date.</comment>
+  </data>
 </root>

@@ -195,6 +195,12 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button x:Name="StopButton" Content="{x:Static res:Strings.PrintSetup_Stop}" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
+          <Button x:Name="PlaytestButton" Command="{Binding PlaytestBuildCommand}" ToolTip.Tip="{x:Static res:Strings.PrintSetup_PlaytestBuildTip}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Data="{StaticResource Icon.Snapshot}" />
+              <TextBlock Text="{x:Static res:Strings.PrintSetup_PlaytestBuild}" />
+            </StackPanel>
+          </Button>
           <Button x:Name="ExportButton" Classes="accent" Command="{Binding ExportCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Data="{StaticResource Icon.Pdf}" />

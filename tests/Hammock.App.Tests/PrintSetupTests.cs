@@ -151,6 +151,57 @@ public sealed class PrintSetupTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_playtest_build_takes_a_snapshot_named_for_it_and_exports_its_pdf()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var project = vm.Project!;
+        var folder = Directory.CreateDirectory(_temp.Sub("Builds")).FullName;
+        dialogs.PrintSetup = async setup =>
+        {
+            dialogs.Prompts.Enqueue("  Playtest 1  ");
+            dialogs.Files.Enqueue(Path.Combine(folder, "one.pdf"));
+            await PlaytestAsync(setup, dialogs);
+
+            Assert.Equal(Wording.Format(Strings.Playtest_Suggested, 1), dialogs.Suggested[^1]);
+            Assert.Equal("Playtest 1", project.Session.Snapshots.List()[0].Message);
+            Assert.True(File.Exists(Path.Combine(folder, "one.pdf")));
+            Assert.StartsWith(Wording.Format(Strings.Playtest_SnapshotTaken, "Playtest 1") + "\n", setup.Result, StringComparison.Ordinal);
+
+            // Again with nothing changed: no second snapshot, and the build says it matches the last one.
+            dialogs.Prompts.Enqueue("Playtest 2");
+            dialogs.Files.Enqueue(Path.Combine(folder, "two.pdf"));
+            await PlaytestAsync(setup, dialogs);
+
+            Assert.Equal(Wording.Format(Strings.Playtest_Suggested, 2), dialogs.Suggested[^1]);
+            Assert.Single(project.Session.Snapshots.List(), s => s.Message.StartsWith("Playtest", StringComparison.Ordinal));
+            Assert.StartsWith(Strings.Playtest_NothingNew, setup.Result, StringComparison.Ordinal);
+            Assert.True(File.Exists(Path.Combine(folder, "two.pdf")));
+
+            // Naming it, then not saving: the snapshot stays, and says so.
+            project.Session.Commands.SetValue(project.Document.Current.Cards.Keys.First(), project.Document.Current.Schema.FindByName("Name")!.Id, new Model.TextValue("Renamed"));
+            dialogs.Prompts.Enqueue("Playtest 3");
+            dialogs.Files.Enqueue(null);
+            await PlaytestAsync(setup, dialogs);
+            Assert.Equal(Wording.Format(Strings.Playtest_SnapshotTaken, "Playtest 3"), setup.Result);
+        };
+
+        await project.ShowPrintSetupCommand.ExecuteAsync(null);
+        await CloseAsync(window);
+    }
+
+    // A playtest build, saying "Export anyway" when preflight found something.
+    private static async Task PlaytestAsync(PrintSetupViewModel setup, FakeDialogs dialogs)
+    {
+        await setup.Checking;
+        if (setup.Checks.Any(c => !c.IsNote))
+        {
+            dialogs.Choices.Enqueue(0);
+        }
+
+        await setup.PlaytestBuildCommand.ExecuteAsync(null);
+    }
+
+    [AvaloniaFact]
     public async Task Export_PDF_writes_every_sheet_in_CMYK_with_the_profile_added_to_the_project()
     {
         var (window, vm, dialogs) = await OpenAsync();

@@ -67,7 +67,7 @@ public static class SkiaRenderer
                 DrawGroup(canvas, g, sources);
                 break;
             case ShapeOp s:
-                DrawShape(canvas, s);
+                DrawShape(canvas, s, sources.Proof);
                 break;
             case ImageOp i:
                 Pictures.Draw(canvas, sources.Asset(i.Asset), i.Width, i.Height, i.Fit, default, 1);
@@ -80,7 +80,7 @@ public static class SkiaRenderer
                 {
                     foreach (var piece in laid.Pieces)
                     {
-                        DrawShape(canvas, new ShapeOp(Transform.Identity, 1, new PathOutline(piece.Outline), new SolidPaint(piece.Colour), null));
+                        DrawShape(canvas, new ShapeOp(Transform.Identity, 1, new PathOutline(piece.Outline), new SolidPaint(piece.Colour), null), sources.Proof);
                     }
 
                     foreach (var symbol in laid.Symbols)
@@ -108,7 +108,7 @@ public static class SkiaRenderer
         canvas.Translate((float)placed.X.Points, (float)placed.Y.Points);
         if (symbol.Tint)
         {
-            using var tint = new SKPaint { ColorFilter = SKColorFilter.CreateBlendMode((SKColor)ScreenColours.ToSrgb(placed.Ink), SKBlendMode.SrcIn) };
+            using var tint = new SKPaint { ColorFilter = SKColorFilter.CreateBlendMode((SKColor)Paints.Screen(placed.Ink, 1, sources.Proof), SKBlendMode.SrcIn) };
             canvas.SaveLayer(tint);
         }
 
@@ -160,18 +160,18 @@ public static class SkiaRenderer
         }
     }
 
-    private static void DrawShape(SKCanvas canvas, ShapeOp shape)
+    private static void DrawShape(SKCanvas canvas, ShapeOp shape, IColourProof? proof)
     {
         using var path = Outlines.ToPath(shape.Outline);
         if (shape.Fill is { } fill)
         {
-            using var paint = Paints.Fill(fill);
+            using var paint = Paints.Fill(fill, proof);
             canvas.DrawPath(path, paint);
         }
 
         if (shape.Stroke is { } stroke && stroke.Width > Length.Zero)
         {
-            using var paint = Paints.Stroke(stroke);
+            using var paint = Paints.Stroke(stroke, proof);
             canvas.DrawPath(path, paint);
         }
     }
