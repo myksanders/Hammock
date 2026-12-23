@@ -41,6 +41,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
             OnPropertyChanged(nameof(ShowRulers));
             OnPropertyChanged(nameof(ShowGuides));
             OnPropertyChanged(nameof(LockGuides));
+            OnPropertyChanged(nameof(ShowNodeEditor));
         };
         Updates = new UpdatesViewModel(new AppUpdates(updater ?? NoUpdater.Instance, _time), PrepareRestartAsync);
         _fade.Tick += (_, _) => FadeMessage();
@@ -85,6 +86,16 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         get => Preferences.Current.LockGuides;
         set => Preferences.Set(Preferences.Current with { LockGuides = value });
     }
+
+    /// <summary>View → Node Editor (Ctrl+Alt+N): the node panel under the design canvas, for layers' looks. Kept as a preference.</summary>
+    public bool ShowNodeEditor
+    {
+        get => Preferences.Current.ShowNodeEditor;
+        set => Preferences.Set(Preferences.Current with { ShowNodeEditor = value });
+    }
+
+    [RelayCommand]
+    private void ToggleNodeEditor() => ShowNodeEditor = !ShowNodeEditor;
 
     [RelayCommand]
     private void ToggleRulers() => ShowRulers = !ShowRulers;

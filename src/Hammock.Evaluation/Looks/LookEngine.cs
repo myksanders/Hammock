@@ -38,6 +38,35 @@ public static class LookEngine
         return new LookResult(picture is LayerPicture ? null : picture, [.. run.Problems]);
     }
 
+    /// <summary>
+    /// The value on each wire of the graph at <paramref name="path"/> (through groups), for the node panel's previews,
+    /// with the problems met working them out. A wire that carries nothing is left out.
+    /// </summary>
+    public static (IReadOnlyDictionary<LookLink, Flow> Values, ValueList<LookProblem> Problems) WireValues(LookGraph graph, IReadOnlyList<NodeId> path, LookContext context)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(context);
+        var run = new Run(context);
+        var frame = new Frame(graph, [], null, null);
+        foreach (var id in path)
+        {
+            var group = frame.Graph.Find(id) is { Inner: not null } g ? g : throw new KeyNotFoundException($"Node {id} isn't a group in this graph.");
+            frame = Run.Enter(frame, group);
+        }
+
+        var values = new Dictionary<LookLink, Flow>();
+        foreach (var link in frame.Graph.Links)
+        {
+            if (frame.Graph.Find(link.From) is { } from && run.Probe(frame, from, link.Output) is { } flow)
+            {
+                values[link] = flow;
+            }
+        }
+
+        return (values, [.. run.Problems]);
+    }
+
     // One graph being worked out: the top graph, or a group's inner graph inside the frame that holds the group.
     private sealed class Frame(LookGraph graph, ValueList<NodeId> path, Frame? parent, LookNode? group)
     {
@@ -165,14 +194,33 @@ public static class LookEngine
             return outputs;
         }
 
+        // The value an output gives as its own type, for a preview: the type the catalogue or the group's ports say.
+        public Flow? Probe(Frame frame, LookNode node, string output)
+        {
+            var type = node.Kind switch
+            {
+                LookGraph.GroupKind => GroupPortType(node.Inner!, PortDirection.Output, output),
+                LookGraph.GroupInputKind => GroupPortType(frame.Graph, PortDirection.Input, output),
+                _ => NodeCatalogue.Find(node.Kind)?.Output(output)?.Type,
+            };
+            return type is { } t ? Output(frame, node, output, t) : Output(frame, node, output, PortType.Picture);
+        }
+
+        public static Frame Enter(Frame frame, LookNode group)
+        {
+            if (!frame.Groups.TryGetValue(group.Id, out var inner))
+            {
+                inner = new Frame(group.Inner!, frame.Path.Add(group.Id), frame, group);
+                frame.Groups[group.Id] = inner;
+            }
+
+            return inner;
+        }
+
         private Flow? GroupOutput(Frame frame, LookNode group, string output, PortType wanted)
         {
             var inner = group.Inner!;
-            if (!frame.Groups.TryGetValue(group.Id, out var innerFrame))
-            {
-                innerFrame = new Frame(inner, frame.Path.Add(group.Id), frame, group);
-                frame.Groups[group.Id] = innerFrame;
-            }
+            var innerFrame = Enter(frame, group);
 
             if (GroupPortType(inner, PortDirection.Output, output) is not { } type
                 || inner.Nodes.FirstOrDefault(n => n.Kind == LookGraph.GroupOutputKind) is not { } end

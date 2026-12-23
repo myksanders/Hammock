@@ -1,0 +1,86 @@
+# Looks and the node panel
+
+[← User guide](README.md)
+
+> **Work in progress.** This page describes the node panel as it stands in Phase 5: you can build and edit a
+> layer's look, but the look isn't drawn on the card yet. Drawing it (starting with drop shadows) is the next step.
+
+A layer's **look** is how its picture is changed before it lands on the card: a shadow behind it, a glow, a bevel,
+its colours adjusted. Hammock builds a look from small steps called **nodes**, wired together in the **node panel**
+under the canvas, as in Blender or Houdini.
+
+![The node panel under the canvas, showing a drop shadow](images/node-panel.png)
+
+## Opening the node panel
+
+- **View > Node Editor** (Ctrl+Alt+N) shows or hides the panel under the canvas. Hammock remembers your choice.
+- Or right-click a layer in the Layers panel and choose **Edit look…**.
+- Drag the bar between the canvas and the panel to make it taller or shorter.
+
+The panel shows the look of the **one layer** selected on the canvas. With no layer, or several, it says so. A layer
+without a look offers **Add look**, which starts one: the layer comes in on the left (**Layer**) and goes out on the
+right (**Look**), wired straight through, so nothing changes until you add nodes between them.
+
+## Nodes and wires
+
+Each node has a title, **inputs** on its left and **outputs** on its right. A wire carries a value from an output
+to an input. The colour of a port says what it carries:
+
+| Colour | Carries |
+|---|---|
+| Yellow | A picture |
+| Grey | A number |
+| Blue | A length (mm, pt or in) |
+| Pink | A colour |
+| Orange | Yes or no |
+| Purple | Text |
+
+- **Drag from a port** to another to wire them. Only ports that fit join; the wire snaps to them.
+- **Drag from an input that has a wire** to pick the wire up: drop it on another input, or let go in empty space to
+  remove it. An input can have one wire; wiring it again replaces the old one.
+- A wire carrying a value shows it at its middle, worked out for the card chosen in **Preview with**. (Pictures on
+  picture wires come with the next step.)
+- An input with no wire uses the node's own value, shown on the node. Change it in the side panel.
+
+## Adding, choosing and changing nodes
+
+- **Shift+A**, a right-click in the panel, or the **+** button opens **Add node** at the pointer. Type to search,
+  use the arrow keys, and press Enter (or double-click) to add.
+- **Click** a node to choose it; **Shift+click** adds to the choice, **Ctrl+click** adds or takes away. Drag across
+  empty space to choose all the nodes in a box.
+- **Drag** chosen nodes to move them; Esc while dragging puts them back.
+- The **side panel** on the right shows the chosen node: its name (type to rename it), **Muted**, and its settings.
+  A setting with a wire shows where its value comes from.
+- A **muted** node is faded and passes its picture straight through, so you can compare the look with and without
+  it.
+- A node with a problem (a card field that's gone, a wire of the wrong kind) is outlined in red with a **!**; the
+  side panel says what's wrong. It passes its picture through until it's fixed, so the card is never blank.
+
+## Groups
+
+A **group** packs several nodes into one, with a ▸ after its name. Hammock's ready-made effects, such as
+**Drop shadow**, are groups you can open and change.
+
+- **Ctrl+G** groups the chosen nodes; **Ctrl+Shift+G** ungroups.
+- **Tab** or a double-click opens a group to work inside it; **Tab** again steps back out. The bar at the top of
+  the panel shows where you are (the layer, then each group); click a name to go back to it.
+
+## Keys in the node panel
+
+When the node panel has the focus (click in it), keys act on nodes, not on the canvas:
+
+| Keys | Does |
+|---|---|
+| Shift+A | Add node |
+| Delete, Backspace or X | Delete the chosen nodes |
+| Shift+D | Duplicate the chosen nodes |
+| Ctrl+G / Ctrl+Shift+G | Group / ungroup |
+| Tab | Open the chosen group, or step back out |
+| M | Mute or unmute the chosen nodes |
+| Ctrl+A | Choose every node |
+| Home | Show every node |
+| Esc | Choose nothing |
+| Scroll | Zoom at the pointer |
+| Middle-drag, Space+drag or Alt+drag | Pan |
+
+Every change in the node panel can be undone with Ctrl+Z, like any other.

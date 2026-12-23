@@ -74,6 +74,37 @@ public sealed class LookCommands(TemplateCommands templates)
         return node.Id;
     }
 
+    /// <summary>
+    /// Copies nodes a little below and to the right, with the wires between them (not those from outside, as Blender's
+    /// Shift+D), and returns the copies' IDs in the same order.
+    /// </summary>
+    public IReadOnlyList<NodeId> Duplicate(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, IReadOnlyCollection<NodeId> nodes)
+    {
+        var graph = Graph(template, layer, path);
+        var copies = graph.Nodes.Where(n => nodes.Contains(n.Id)).ToDictionary(n => n.Id, _ => NodeId.New());
+        if (copies.Count == 0)
+        {
+            return [];
+        }
+
+        Change(EditLabels.DuplicateNodes, template, layer, path, g =>
+        {
+            foreach (var node in g.Nodes.Where(n => copies.ContainsKey(n.Id)).ToList())
+            {
+                g = g.AddNode(node with { Id = copies[node.Id], Position = new PanelPoint(node.Position.X + DuplicateOffset, node.Position.Y + DuplicateOffset) });
+            }
+
+            return g with
+            {
+                Links = [.. g.Links, .. g.Links.Where(l => copies.ContainsKey(l.From) && copies.ContainsKey(l.To)).Select(l => l with { From = copies[l.From], To = copies[l.To] })],
+            };
+        });
+        return [.. copies.Values];
+    }
+
+    /// <summary>How far a copy sits from its original, right and down, in panel units.</summary>
+    public const decimal DuplicateOffset = 40;
+
     public void RemoveNodes(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, IReadOnlyCollection<NodeId> nodes) =>
         Change(EditLabels.DeleteNodes, template, layer, path, g => g.RemoveNodes(nodes));
 

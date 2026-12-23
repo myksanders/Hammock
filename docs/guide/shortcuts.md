@@ -15,6 +15,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+K | Preferences |
 | Ctrl+H | Find and Replace |
 | Ctrl+P | Print Setup |
+| Ctrl+Alt+N | Show or hide the node panel |
 
 ## Cards tab
 
@@ -70,6 +71,20 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+scroll, Alt+scroll | Zoom at the pointer |
 | Scroll / Shift+scroll | Move up and down / sideways |
 | Space+drag, middle-drag | Pan |
+
+## Node panel
+
+With the focus in the node panel, these keys act on nodes. See [Looks and the node panel](looks-and-nodes.md#keys-in-the-node-panel).
+
+| Keys | Does |
+|---|---|
+| Shift+A | Add node |
+| Delete, Backspace or X | Delete nodes |
+| Shift+D | Duplicate nodes |
+| Ctrl+G / Ctrl+Shift+G | Group / ungroup |
+| Tab | Open a group, or step back out |
+| M | Mute or unmute |
+| Home | Show every node |
 
 ## Number boxes
 

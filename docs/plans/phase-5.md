@@ -100,13 +100,18 @@ gives the same look at every resolution, and the same card draws identically eve
 catalogue and engine in Evaluation (drop shadow's parts and value nodes so far); every graph edit undoable through
 `LookCommands`. Nothing shows yet: the panel is step 2 and drawing is step 3.*
 
-### 2. The node panel
+### 2. The node panel ✅
 - Under the canvas (decision C), resizable, opened with **View > Node Editor** or from the layer; shows the selected
   layer's graph.
 - Custom-drawn: pan and zoom, nodes with typed, coloured ports, curved wires, drag to connect, box select, move,
   duplicate, delete, frame all; **Add node** with search at the pointer (Shift+A, as in Blender; also right-click).
 - **Live previews:** small pictures on image wires and values on value wires, for the card in "Preview with".
 - Open a group to edit inside it, with a bar to step back out (as isolation mode does on the canvas).
+
+*Done: the panel under the canvas (View > Node Editor, Ctrl+Alt+N, or Edit look… on a layer), custom-drawn with
+typed port colours, wiring, box select, moving, groups opened in place with crumbs, Add node search, and a side panel
+for the chosen node's name, mute and settings. Every edit is undoable. Value wires show their value for the preview
+card; pictures on picture wires wait for step 3, which draws looks.*
 
 ### 3. The first slice: drop shadow, end to end
 - Nodes: **Layer in**, **Alpha**, **Offset**, **Blur**, **Fill with colour**, **Behind** (composite), **Out**.

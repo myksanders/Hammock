@@ -153,6 +153,7 @@ public static class EditLabels
     public const string RemoveLook = nameof(RemoveLook);
     public const string AddNode = nameof(AddNode);
     public const string DeleteNodes = nameof(DeleteNodes);
+    public const string DuplicateNodes = nameof(DuplicateNodes);
     public const string MoveNodes = nameof(MoveNodes);
     public const string ChangeNodeSetting = nameof(ChangeNodeSetting);
     public const string ConnectNodes = nameof(ConnectNodes);

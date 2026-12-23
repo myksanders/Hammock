@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Hammock.App.Controls;
 using Hammock.App.ViewModels;
 using Hammock.Services.Design;
@@ -320,6 +321,12 @@ internal sealed partial class DesignView : UserControl
     {
         // Typing in a box is typing, not shortcuts.
         if (Model is not { } model || e.Source is TextBox || TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox)
+        {
+            return;
+        }
+
+        // In the node panel, keys are the panel's own (Shift+A, Delete, Ctrl+G… act on nodes, not layers).
+        if (e.Source is Avalonia.Visual source && (source is NodeGraph || source.FindAncestorOfType<NodeEditorView>() is not null))
         {
             return;
         }

@@ -4008,4 +4008,396 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Unmute nodes</value>
     <comment>Undo label: Muted nodes work again</comment>
   </data>
+  <data name="Edit_DuplicateNodes" xml:space="preserve">
+    <value>Duplicate nodes</value>
+    <comment>Undo label: nodes in a layer's look are copied</comment>
+  </data>
+  <data name="Node_layer_in" xml:space="preserve">
+    <value>Layer</value>
+    <comment>Node kind: where the layer itself comes into its look</comment>
+  </data>
+  <data name="Node_look_out" xml:space="preserve">
+    <value>Look</value>
+    <comment>Node kind: the layer's finished look, as drawn on the card</comment>
+  </data>
+  <data name="Node_picture_alpha" xml:space="preserve">
+    <value>Alpha</value>
+    <comment>Node kind: keeps only how much a picture covers each point (its transparency), in black</comment>
+  </data>
+  <data name="Node_picture_blur" xml:space="preserve">
+    <value>Blur</value>
+    <comment>Node kind: softens a picture</comment>
+  </data>
+  <data name="Node_picture_offset" xml:space="preserve">
+    <value>Offset</value>
+    <comment>Node kind: moves a picture</comment>
+  </data>
+  <data name="Node_picture_fill" xml:space="preserve">
+    <value>Fill</value>
+    <comment>Node kind: fills what a picture covers with one colour</comment>
+  </data>
+  <data name="Node_picture_opacity" xml:space="preserve">
+    <value>Opacity</value>
+    <comment>Node kind: makes a picture more transparent</comment>
+  </data>
+  <data name="Node_picture_blend" xml:space="preserve">
+    <value>Blend</value>
+    <comment>Node kind: puts one picture over another with a blend mode</comment>
+  </data>
+  <data name="Node_value_number" xml:space="preserve">
+    <value>Number</value>
+    <comment>Node kind: a number you type</comment>
+  </data>
+  <data name="Node_value_length" xml:space="preserve">
+    <value>Length</value>
+    <comment>Node kind: a length you type (mm, pt…)</comment>
+  </data>
+  <data name="Node_value_colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Node kind: a colour you pick</comment>
+  </data>
+  <data name="Node_value_math" xml:space="preserve">
+    <value>Maths</value>
+    <comment>Node kind: adds, subtracts, multiplies… two numbers</comment>
+  </data>
+  <data name="Node_value_number_to_length" xml:space="preserve">
+    <value>Number to length</value>
+    <comment>Node kind: turns a number into a length in a unit</comment>
+  </data>
+  <data name="Node_card_field" xml:space="preserve">
+    <value>Card field</value>
+    <comment>Node kind: reads a field of each card</comment>
+  </data>
+  <data name="Node_group" xml:space="preserve">
+    <value>Group</value>
+    <comment>Node kind: a group of nodes, such as a recipe</comment>
+  </data>
+  <data name="Node_group_input" xml:space="preserve">
+    <value>Group input</value>
+    <comment>Node inside a group: brings the group's inputs in</comment>
+  </data>
+  <data name="Node_group_output" xml:space="preserve">
+    <value>Group output</value>
+    <comment>Node inside a group: takes the group's outputs out</comment>
+  </data>
+  <data name="Node_Unknown" xml:space="preserve">
+    <value>{0} (not known)</value>
+    <comment>A node of a kind this Hammock doesn't know, perhaps from a newer one. {0} the kind's name</comment>
+  </data>
+  <data name="NodeFamily_layer" xml:space="preserve">
+    <value>Layer and look</value>
+    <comment>Add node menu family: where the layer comes in and its look goes out</comment>
+  </data>
+  <data name="NodeFamily_look" xml:space="preserve">
+    <value>Layer and look</value>
+    <comment>Add node menu family: where the layer comes in and its look goes out</comment>
+  </data>
+  <data name="NodeFamily_picture" xml:space="preserve">
+    <value>Picture</value>
+    <comment>Add node menu family: nodes that work on pictures</comment>
+  </data>
+  <data name="NodeFamily_value" xml:space="preserve">
+    <value>Value</value>
+    <comment>Add node menu family: numbers, lengths, colours</comment>
+  </data>
+  <data name="NodeFamily_card" xml:space="preserve">
+    <value>Card</value>
+    <comment>Add node menu family: nodes that read card data</comment>
+  </data>
+  <data name="NodePort_Picture" xml:space="preserve">
+    <value>Picture</value>
+    <comment>Node input or output: a picture</comment>
+  </data>
+  <data name="NodePort_Look" xml:space="preserve">
+    <value>Look</value>
+    <comment>Node input: the finished look</comment>
+  </data>
+  <data name="NodePort_Radius" xml:space="preserve">
+    <value>Radius</value>
+    <comment>Node input: how far a blur spreads</comment>
+  </data>
+  <data name="NodePort_X" xml:space="preserve">
+    <value>X</value>
+    <comment>Node input: how far right</comment>
+  </data>
+  <data name="NodePort_Y" xml:space="preserve">
+    <value>Y</value>
+    <comment>Node input: how far down</comment>
+  </data>
+  <data name="NodePort_Colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Node input or output: a colour</comment>
+  </data>
+  <data name="NodePort_Opacity" xml:space="preserve">
+    <value>Opacity</value>
+    <comment>Node input: opacity in %</comment>
+  </data>
+  <data name="NodePort_Below" xml:space="preserve">
+    <value>Below</value>
+    <comment>Node input: the picture underneath</comment>
+  </data>
+  <data name="NodePort_Above" xml:space="preserve">
+    <value>Above</value>
+    <comment>Node input: the picture on top</comment>
+  </data>
+  <data name="NodePort_Mode" xml:space="preserve">
+    <value>Mode</value>
+    <comment>Node option: blend mode</comment>
+  </data>
+  <data name="NodePort_Number" xml:space="preserve">
+    <value>Number</value>
+    <comment>Node input or output: a number</comment>
+  </data>
+  <data name="NodePort_Length" xml:space="preserve">
+    <value>Length</value>
+    <comment>Node input or output: a length</comment>
+  </data>
+  <data name="NodePort_A" xml:space="preserve">
+    <value>A</value>
+    <comment>Node input: the first number of a sum</comment>
+  </data>
+  <data name="NodePort_B" xml:space="preserve">
+    <value>B</value>
+    <comment>Node input: the second number of a sum</comment>
+  </data>
+  <data name="NodePort_Result" xml:space="preserve">
+    <value>Result</value>
+    <comment>Node output: a sum's answer</comment>
+  </data>
+  <data name="NodePort_Operation" xml:space="preserve">
+    <value>Operation</value>
+    <comment>Node option: which sum</comment>
+  </data>
+  <data name="NodePort_Unit" xml:space="preserve">
+    <value>Unit</value>
+    <comment>Node option: the unit a number is in</comment>
+  </data>
+  <data name="NodePort_Text" xml:space="preserve">
+    <value>Text</value>
+    <comment>Node output: a field's value as text</comment>
+  </data>
+  <data name="NodePort_YesNo" xml:space="preserve">
+    <value>Yes/No</value>
+    <comment>Node output: whether a field has a value (or is Yes)</comment>
+  </data>
+  <data name="NodePort_Field" xml:space="preserve">
+    <value>Field</value>
+    <comment>Node option: which card field to read</comment>
+  </data>
+  <data name="NodeChoice_normal" xml:space="preserve">
+    <value>Normal</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_multiply" xml:space="preserve">
+    <value>Multiply</value>
+    <comment>Blend mode, and a maths operation</comment>
+  </data>
+  <data name="NodeChoice_screen" xml:space="preserve">
+    <value>Screen</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_overlay" xml:space="preserve">
+    <value>Overlay</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_darken" xml:space="preserve">
+    <value>Darken</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_lighten" xml:space="preserve">
+    <value>Lighten</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_add" xml:space="preserve">
+    <value>Add</value>
+    <comment>Maths operation</comment>
+  </data>
+  <data name="NodeChoice_subtract" xml:space="preserve">
+    <value>Subtract</value>
+    <comment>Maths operation</comment>
+  </data>
+  <data name="NodeChoice_divide" xml:space="preserve">
+    <value>Divide</value>
+    <comment>Maths operation</comment>
+  </data>
+  <data name="NodeChoice_minimum" xml:space="preserve">
+    <value>Minimum</value>
+    <comment>Maths operation: the smaller of two numbers</comment>
+  </data>
+  <data name="NodeChoice_maximum" xml:space="preserve">
+    <value>Maximum</value>
+    <comment>Maths operation: the larger of two numbers</comment>
+  </data>
+  <data name="NodeChoice_mm" xml:space="preserve">
+    <value>Millimetres</value>
+    <comment>Unit</comment>
+  </data>
+  <data name="NodeChoice_pt" xml:space="preserve">
+    <value>Points</value>
+    <comment>Unit</comment>
+  </data>
+  <data name="NodeChoice_in" xml:space="preserve">
+    <value>Inches</value>
+    <comment>Unit</comment>
+  </data>
+  <data name="NodeProblem_UnknownKind" xml:space="preserve">
+    <value>Hammock doesn't know this kind of node: it passes its input through</value>
+    <comment>Why a node passes its input through</comment>
+  </data>
+  <data name="NodeProblem_NoField" xml:space="preserve">
+    <value>No card field chosen, or the field is gone: it passes its input through</value>
+    <comment>Why a node passes its input through</comment>
+  </data>
+  <data name="NodeProblem_NoValue" xml:space="preserve">
+    <value>This card's field gives no value here (words, not a number): what reads it uses its own value</value>
+    <comment>Why a node passes its input through</comment>
+  </data>
+  <data name="NodeProblem_NoAnswer" xml:space="preserve">
+    <value>This sum has no answer for this card (dividing by zero): it passes its input through</value>
+    <comment>Why a node passes its input through</comment>
+  </data>
+  <data name="NodeProblem_UnknownChoice" xml:space="preserve">
+    <value>An option names a choice this Hammock doesn't have: it passes its input through</value>
+    <comment>Why a node passes its input through</comment>
+  </data>
+  <data name="NodeProblem_WrongType" xml:space="preserve">
+    <value>A wire brings the wrong kind of value: the input uses its own value</value>
+    <comment>Why a node's input ignores its wire</comment>
+  </data>
+  <data name="NodeProblem_GroupOutputMissing" xml:space="preserve">
+    <value>Nothing inside the group gives one of its outputs: it passes its input through</value>
+    <comment>Why a group passes its input through</comment>
+  </data>
+  <data name="NodeProblem_Inside" xml:space="preserve">
+    <value>A node inside this group passes its input through for this card</value>
+    <comment>A group holds a node with a problem</comment>
+  </data>
+  <data name="NodeType_Picture" xml:space="preserve">
+    <value>Picture</value>
+    <comment>Type of value on a wire</comment>
+  </data>
+  <data name="NodeType_Shape" xml:space="preserve">
+    <value>Shape</value>
+    <comment>Type of value on a wire</comment>
+  </data>
+  <data name="NodeType_Number" xml:space="preserve">
+    <value>Number</value>
+    <comment>Type of value on a wire</comment>
+  </data>
+  <data name="NodeType_Length" xml:space="preserve">
+    <value>Length</value>
+    <comment>Type of value on a wire</comment>
+  </data>
+  <data name="NodeType_Colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Type of value on a wire</comment>
+  </data>
+  <data name="NodeType_YesNo" xml:space="preserve">
+    <value>Yes/No</value>
+    <comment>Type of value on a wire</comment>
+  </data>
+  <data name="NodeType_Text" xml:space="preserve">
+    <value>Text</value>
+    <comment>Type of value on a wire</comment>
+  </data>
+  <data name="Nodes_Title" xml:space="preserve">
+    <value>Nodes</value>
+    <comment>Title of the node panel under the design canvas</comment>
+  </data>
+  <data name="Nodes_SelectALayer" xml:space="preserve">
+    <value>Select a layer to see its look.</value>
+    <comment>Node panel, when no layer is selected</comment>
+  </data>
+  <data name="Nodes_OneLayerOnly" xml:space="preserve">
+    <value>Select one layer to see its look.</value>
+    <comment>Node panel, when several layers are selected</comment>
+  </data>
+  <data name="Nodes_NotInSymbols" xml:space="preserve">
+    <value>A symbol looks the same on every card: it has no looks.</value>
+    <comment>Node panel, while a symbol's drawing is open</comment>
+  </data>
+  <data name="Nodes_NoLook" xml:space="preserve">
+    <value>“{0}” has no look yet: it draws as it is.</value>
+    <comment>Node panel, when the selected layer has no node graph. {0} layer name</comment>
+  </data>
+  <data name="Nodes_AddLook" xml:space="preserve">
+    <value>Add look</value>
+    <comment>Button: give the selected layer a node graph</comment>
+  </data>
+  <data name="Nodes_AddLookTip" xml:space="preserve">
+    <value>Start a look for this layer: its picture wired straight to its look, ready for nodes in between</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Nodes_RemoveLook" xml:space="preserve">
+    <value>Remove look</value>
+    <comment>Button: take the layer's node graph away</comment>
+  </data>
+  <data name="Nodes_RemoveLookTip" xml:space="preserve">
+    <value>Take this layer's look away: it draws as it is again</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Nodes_AddNode" xml:space="preserve">
+    <value>Add node</value>
+    <comment>Button and menu title: add a node</comment>
+  </data>
+  <data name="Nodes_AddNodeTip" xml:space="preserve">
+    <value>Add a node (Shift+A, or right-click the panel)</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Nodes_Search" xml:space="preserve">
+    <value>Search</value>
+    <comment>Watermark of the Add node search box</comment>
+  </data>
+  <data name="Nodes_FrameAll" xml:space="preserve">
+    <value>Frame all (Home)</value>
+    <comment>Tooltip: zoom the node panel to show every node</comment>
+  </data>
+  <data name="Nodes_NewGroupName" xml:space="preserve">
+    <value>Group</value>
+    <comment>Name of a new group of nodes</comment>
+  </data>
+  <data name="Nodes_Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label: a node's own name</comment>
+  </data>
+  <data name="Nodes_Muted" xml:space="preserve">
+    <value>Muted</value>
+    <comment>Check box: the node passes its input through</comment>
+  </data>
+  <data name="Nodes_MutedTip" xml:space="preserve">
+    <value>A muted node passes its input through unchanged (M), to compare with and without it</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Nodes_NoSelection" xml:space="preserve">
+    <value>Select a node to change its settings.</value>
+    <comment>Node panel side, when no single node is selected</comment>
+  </data>
+  <data name="Nodes_NotWired" xml:space="preserve">
+    <value>Not wired</value>
+    <comment>A node input with nothing wired to it and no value of its own</comment>
+  </data>
+  <data name="Nodes_Yes" xml:space="preserve">
+    <value>Yes</value>
+    <comment>A yes/no value on a wire</comment>
+  </data>
+  <data name="Nodes_No" xml:space="preserve">
+    <value>No</value>
+    <comment>A yes/no value on a wire</comment>
+  </data>
+  <data name="Nodes_Tip" xml:space="preserve">
+    <value>Drag from a port to wire it · Shift+A add · Shift+D duplicate · Ctrl+G group · Tab open or leave a group · M mute · Delete · Home frame all</value>
+    <comment>The node panel's tooltip: how it is used</comment>
+  </data>
+  <data name="Menu_NodeEditor" xml:space="preserve">
+    <value>Node Editor</value>
+    <comment>View menu: show the node panel under the design canvas</comment>
+  </data>
+  <data name="LayerMenu_EditLook" xml:space="preserve">
+    <value>Edit look…</value>
+    <comment>Layer context menu: show this layer's look in the node panel</comment>
+  </data>
+  <data name="Nodes_NothingMatches" xml:space="preserve">
+    <value>No node by that name.</value>
+    <comment>Add node's search found nothing.</comment>
+  </data>
 </root>

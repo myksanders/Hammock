@@ -1,0 +1,100 @@
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Hammock.App.Controls;
+using Hammock.App.ViewModels;
+
+namespace Hammock.App.Views;
+
+/// <summary>
+/// The node panel under the design canvas: the graph, the Add node search, and the selected node's settings. Typed
+/// values take effect on Enter, on leaving the box, or as a number box steps or is dragged.
+/// </summary>
+internal sealed partial class NodeEditorView : UserControl
+{
+    private Avalonia.Point _addAt;
+
+    public NodeEditorView()
+    {
+        InitializeComponent();
+        Graph.AddNodeRequested += (_, e) => OpenAddNode(e.Panel);
+        AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
+        AddHandler(NumberBox.SteppedEvent, (_, e) => Push(e.Source));
+        ChoiceList.DoubleTapped += (_, _) => AddChosen();
+    }
+
+    private NodeEditorViewModel? Model => DataContext as NodeEditorViewModel;
+
+    private void OpenAddNode(Avalonia.Point panel)
+    {
+        if (Model is not { HasGraph: true } model)
+        {
+            return;
+        }
+
+        _addAt = panel;
+        model.StartAdding();
+        AddNodePopup.IsOpen = true;
+        SearchBox.Focus();
+    }
+
+    private void OnAddNodeClick(object? sender, RoutedEventArgs e) =>
+        OpenAddNode(Graph.ToPanel(new Avalonia.Point(Graph.Bounds.Width / 3, Graph.Bounds.Height / 3)));
+
+    private void OnFrameAllClick(object? sender, RoutedEventArgs e) => Graph.FrameAll();
+
+    private void AddChosen()
+    {
+        if (Model is { Chosen: { } choice } model)
+        {
+            AddNodePopup.IsOpen = false;
+            model.AddNode(choice.Kind, _addAt);
+            Graph.Focus();
+        }
+    }
+
+    private void OnKey(object? sender, KeyEventArgs e)
+    {
+        if (AddNodePopup.IsOpen && Model is { } model)
+        {
+            // In the search: arrows walk the list, Enter adds, Escape closes.
+            var index = model.Chosen is { } c ? model.ShownChoices.IndexOf(c) : -1;
+            switch (e.Key)
+            {
+                case Key.Down when model.ShownChoices.Count > 0:
+                    model.Chosen = model.ShownChoices[Math.Min(index + 1, model.ShownChoices.Count - 1)];
+                    e.Handled = true;
+                    return;
+                case Key.Up when model.ShownChoices.Count > 0:
+                    model.Chosen = model.ShownChoices[Math.Max(index - 1, 0)];
+                    e.Handled = true;
+                    return;
+                case Key.Enter or Key.Return:
+                    AddChosen();
+                    e.Handled = true;
+                    return;
+                case Key.Escape:
+                    AddNodePopup.IsOpen = false;
+                    Graph.Focus();
+                    e.Handled = true;
+                    return;
+            }
+        }
+
+        if (e.Key is Key.Enter or Key.Return && e.Source is TextBox box)
+        {
+            Push(box);
+            e.Handled = true;
+        }
+    }
+
+    // A typed value takes effect now, not only when the box loses focus.
+    private static void Push(object? source)
+    {
+        if (source is TextBox box)
+        {
+            BindingOperations.GetBindingExpressionBase(box, TextBox.TextProperty)?.UpdateSource();
+        }
+    }
+}
