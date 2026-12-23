@@ -379,6 +379,16 @@ public sealed record LookGraph(ValueList<LookNode> Nodes, ValueList<LookLink> Li
         return changed ? this with { Nodes = [.. nodes] } : this;
     }
 
+    /// <summary>The graph with only the settings <paramref name="keep"/> accepts, inside groups too; a dropped setting goes back to its default.</summary>
+    public LookGraph KeepSettings(Func<NodeSetting, bool> keep)
+    {
+        ArgumentNullException.ThrowIfNull(keep);
+        return this with
+        {
+            Nodes = [.. Nodes.Select(n => n with { Settings = [.. n.Settings.Where(keep)], Inner = n.Inner?.KeepSettings(keep) })],
+        };
+    }
+
     private static decimal Middle(IReadOnlyCollection<LookNode> nodes) => Centre(nodes, n => n.Position.Y);
 
     private static decimal Centre(IReadOnlyCollection<LookNode> nodes, Func<LookNode, decimal> along) =>

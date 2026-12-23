@@ -670,6 +670,48 @@ internal static class TemplateValidator
         && path.IndexOfAny(['\\', ':']) < 0
         && path.Split('/').All(part => part.Length > 0 && part != "." && part != "..");
 
+    // A recipe stands alone: it is a group's inside, and everything its settings point at travels with it (ADR 0045).
+    public static void CheckRecipe(LookRecipe recipe, List<string> problems)
+    {
+        if (string.IsNullOrWhiteSpace(recipe.Name))
+        {
+            problems.Add("A recipe needs a name.");
+        }
+
+        CheckGraph(recipe.Graph, "The recipe", inGroup: true, problems);
+        if (recipe.Swatches.GroupBy(s => s.Id).Any(g => g.Count() > 1))
+        {
+            problems.Add("The recipe lists a swatch twice.");
+        }
+
+        if (recipe.Swatches.Any(s => s.Colour is SwatchColour))
+        {
+            problems.Add("A recipe's swatch must hold a colour, not another swatch.");
+        }
+
+        if (recipe.Fields.GroupBy(f => f.Id).Any(g => g.Count() > 1))
+        {
+            problems.Add("The recipe lists a field twice.");
+        }
+
+        var values = recipe.Graph.AllNodes().SelectMany(n => n.Settings).Select(s => s.Value).ToList();
+        foreach (var swatch in values.OfType<ColourSetting>().Select(c => c.Colour).OfType<SwatchColour>().Select(s => s.Swatch).Distinct())
+        {
+            if (!recipe.Swatches.Any(s => s.Id == swatch))
+            {
+                problems.Add($"The recipe uses swatch {swatch}, but doesn't carry it.");
+            }
+        }
+
+        foreach (var field in values.OfType<FieldSetting>().Select(f => f.Field).Distinct())
+        {
+            if (!recipe.Fields.Any(f => f.Id == field))
+            {
+                problems.Add($"The recipe reads field {field}, but doesn't carry it.");
+            }
+        }
+    }
+
     // A graph's structure: what the nodes do is the catalogue's business, and a node it doesn't know passes its input
     // through (ADR 0044). A card field that's gone is not a structural problem either: the node passes through.
     private static void CheckGraph(LookGraph graph, string where, bool inGroup, List<string> problems)

@@ -4400,4 +4400,104 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>No node by that name.</value>
     <comment>Add node's search found nothing.</comment>
   </data>
+  <data name="Edit_AddRecipe" xml:space="preserve">
+    <value>Add Recipe</value>
+    <comment>Undo label: a saved look recipe was added to the node panel.</comment>
+  </data>
+  <data name="FileType_Recipe" xml:space="preserve">
+    <value>Hammock look recipes</value>
+    <comment>File type name in the open and save dialogs for recipe files.</comment>
+  </data>
+  <data name="NodeFamily_Recipes" xml:space="preserve">
+    <value>My recipes</value>
+    <comment>Add node: the family of the person's own saved recipes.</comment>
+  </data>
+  <data name="Recipes_Menu" xml:space="preserve">
+    <value>Recipes</value>
+    <comment>Node panel bar: the menu for saving, sharing and bringing in recipes.</comment>
+  </data>
+  <data name="Recipes_MenuTip" xml:space="preserve">
+    <value>Keep nodes as a recipe to use in any project, or share one as a file</value>
+    <comment>Tooltip of the Recipes menu.</comment>
+  </data>
+  <data name="Recipes_Save" xml:space="preserve">
+    <value>Save Selection as Recipe…</value>
+    <comment>Recipes menu: keep the selected nodes in the person's own recipes.</comment>
+  </data>
+  <data name="Recipes_Export" xml:space="preserve">
+    <value>Share Selection as File…</value>
+    <comment>Recipes menu: write the selected nodes to a recipe file to send to someone.</comment>
+  </data>
+  <data name="Recipes_Import" xml:space="preserve">
+    <value>Bring In Recipe File…</value>
+    <comment>Recipes menu: open a recipe file someone shared.</comment>
+  </data>
+  <data name="Recipes_SaveTitle" xml:space="preserve">
+    <value>Save as Recipe</value>
+    <comment>Title of the dialogs that save a recipe.</comment>
+  </data>
+  <data name="Recipes_ExportTitle" xml:space="preserve">
+    <value>Share Recipe as File</value>
+    <comment>Title of the dialogs that write a recipe file.</comment>
+  </data>
+  <data name="Recipes_ImportTitle" xml:space="preserve">
+    <value>Bring In Recipe</value>
+    <comment>Title of the dialogs that open a recipe file.</comment>
+  </data>
+  <data name="Recipes_Name" xml:space="preserve">
+    <value>Recipe name</value>
+    <comment>Label of the box where a recipe is named.</comment>
+  </data>
+  <data name="Recipes_NeedsName" xml:space="preserve">
+    <value>A recipe needs a name.</value>
+    <comment>Shown when the recipe name is left empty.</comment>
+  </data>
+  <data name="Recipes_ChooseNodes" xml:space="preserve">
+    <value>Choose the nodes to keep as a recipe first.</value>
+    <comment>Shown when Save or Share is used with nothing selected.</comment>
+  </data>
+  <data name="Recipes_ReplaceQuestion" xml:space="preserve">
+    <value>You already have a recipe called “{0}”. Replace it?</value>
+    <comment>Asked before a recipe overwrites one of the same name. {0} is the name.</comment>
+  </data>
+  <data name="Recipes_Replace" xml:space="preserve">
+    <value>Replace</value>
+    <comment>Button: overwrite the recipe of the same name.</comment>
+  </data>
+  <data name="Recipes_KeepBoth" xml:space="preserve">
+    <value>Keep Both</value>
+    <comment>Button: keep the new recipe under a numbered name.</comment>
+  </data>
+  <data name="Recipes_Saved" xml:space="preserve">
+    <value>Saved “{0}” to your recipes. Find it in Add node (Shift+A).</value>
+    <comment>Shown after a recipe is saved. {0} is its name.</comment>
+  </data>
+  <data name="Recipes_CantRead" xml:space="preserve">
+    <value>“{0}” isn't a recipe Hammock can read.</value>
+    <comment>Shown when a recipe file is damaged or not a recipe. {0} is the file name.</comment>
+  </data>
+  <data name="Recipes_Newer" xml:space="preserve">
+    <value>“{0}” was made by a newer Hammock. Update Hammock to use it.</value>
+    <comment>Shown when a recipe file comes from a newer version. {0} is the file name.</comment>
+  </data>
+  <data name="Recipes_CantWrite" xml:space="preserve">
+    <value>The recipe couldn't be saved: {0}</value>
+    <comment>Shown when writing a recipe file fails. {0} is the system's reason.</comment>
+  </data>
+  <data name="Recipes_RemoveTitle" xml:space="preserve">
+    <value>Remove Recipe</value>
+    <comment>Title of the dialog that removes a saved recipe.</comment>
+  </data>
+  <data name="Recipes_RemoveQuestion" xml:space="preserve">
+    <value>Remove “{0}” from your recipes? Looks that already use it keep their copy.</value>
+    <comment>Asked before a saved recipe is removed. {0} is its name.</comment>
+  </data>
+  <data name="Recipes_Remove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Button: remove the saved recipe.</comment>
+  </data>
+  <data name="Recipes_RemoveTip" xml:space="preserve">
+    <value>Remove this recipe from your recipes</value>
+    <comment>Tooltip of the ✕ beside a recipe in Add node.</comment>
+  </data>
 </root>

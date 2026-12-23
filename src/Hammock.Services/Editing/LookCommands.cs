@@ -74,6 +74,14 @@ public sealed class LookCommands(TemplateCommands templates)
         return node.Id;
     }
 
+    /// <summary>Adds <paramref name="recipe"/> as a group at <paramref name="at"/>, fitted to this project (ADR 0045), and returns its ID.</summary>
+    public NodeId AddRecipe(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, LookRecipe recipe, PanelPoint at)
+    {
+        var node = Looks.LookRecipes.Fit(_templates.Document.Current, recipe, at);
+        Change(EditLabels.AddRecipe, template, layer, path, g => g.AddNode(node));
+        return node.Id;
+    }
+
     /// <summary>
     /// Copies nodes a little below and to the right, with the wires between them (not those from outside, as Blender's
     /// Shift+D), and returns the copies' IDs in the same order.

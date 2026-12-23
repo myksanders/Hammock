@@ -148,6 +148,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     private readonly ProjectViewModel _project;
     private bool _following;
     private readonly IDialogs _dialogs;
+
+    /// <summary>The dialogs this tab asks with, for the panels inside it.</summary>
+    internal IDialogs Dialogs => _dialogs;
     private readonly HashSet<LayerId> _collapsed = [];
     private bool _syncing;
 

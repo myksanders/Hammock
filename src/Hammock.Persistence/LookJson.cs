@@ -56,7 +56,7 @@ internal static class LookJson
             return new LayerLook(look.LayerId("layer"), ReadGraph(look));
         })];
 
-    private static void WriteGraphBody(Utf8JsonWriter w, LookGraph graph)
+    internal static void WriteGraphBody(Utf8JsonWriter w, LookGraph graph)
     {
         if (!graph.Ports.IsEmpty)
         {
@@ -168,7 +168,7 @@ internal static class LookJson
         }
     }
 
-    private static LookGraph ReadGraph(Reader r)
+    internal static LookGraph ReadGraph(Reader r)
     {
         var nodes = r.Array("nodes").Select((n, i) => ReadNode(r.Object(n, $"nodes[{i}]"))).ToList();
         var links = r.Array("links").Select((n, i) =>

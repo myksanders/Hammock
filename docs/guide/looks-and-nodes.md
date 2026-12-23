@@ -65,6 +65,29 @@ A **group** packs several nodes into one, with a ▸ after its name. Hammock's r
 - **Tab** or a double-click opens a group to work inside it; **Tab** again steps back out. The bar at the top of
   the panel shows where you are (the layer, then each group); click a name to go back to it.
 
+## Recipes: keeping and sharing looks
+
+A **recipe** is a set of nodes you keep, to use again in any project or to give to someone else. The **Recipes**
+menu at the top of the node panel has three commands:
+
+- **Save Selection as Recipe…** keeps the chosen nodes (or the chosen group) in **your recipes**, under a name you
+  give. Your recipes appear in **Add node** (Shift+A) under **My recipes**, in every project. A recipe is added as a
+  group, so you can open it and change it; changing it never changes the saved recipe.
+- **Share Selection as File…** writes the chosen nodes to a `.hammock-recipe` file you can send to anyone.
+- **Bring In Recipe File…** opens a recipe someone sent you. Hammock keeps it with your recipes and adds it to the
+  look you're working on.
+
+A recipe's colours and card fields find their way in a new project **by name**: a recipe that used your swatch
+**Ink** uses the other project's swatch called Ink, or, if there is none, the same colour as a plain colour. A node
+that read a card field called **Power** reads the field called Power, or, if there is none, asks you to choose one.
+
+To remove a recipe, click the **✕** beside it in Add node. Looks that already use it keep their copy. Your
+recipes are files in a **recipes** folder in Hammock's settings folder (on Windows, `%APPDATA%\Hammock\recipes`), so
+you can back them up or copy them to another computer.
+
+A recipe file from a newer Hammock asks you to update; a damaged file, or one that isn't a recipe, is refused with a
+message, and nothing is changed.
+
 ## Keys in the node panel
 
 When the node panel has the focus (click in it), keys act on nodes, not on the canvas:

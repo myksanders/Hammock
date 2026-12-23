@@ -258,6 +258,79 @@ public sealed class NodeEditorTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task A_saved_recipe_shows_in_add_node_and_adds_as_a_group()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("picture.blur", new Point(0, 200));
+        nodes.AddNode("picture.offset", new Point(200, 200));
+        nodes.Select(nodes.Graph!.Nodes.Where(n => n.Kind is "picture.blur" or "picture.offset").Select(n => n.Id));
+
+        dialogs.Prompts.Enqueue("Soft drop");
+        await nodes.SaveRecipeCommand.ExecuteAsync(null);
+
+        Assert.Equal("Soft drop", Assert.Single(vm.Recipes.List()).Recipe.Name);
+        nodes.StartAdding();
+        nodes.Search = "soft";
+        var choice = Assert.Single(nodes.ShownChoices);
+        Assert.True(choice.IsRecipe);
+        Assert.Equal(Strings.NodeFamily_Recipes, choice.Family);
+
+        nodes.Add(choice, new Point(0, 400));
+
+        var group = nodes.Graph!.Find(Assert.Single(nodes.Selected))!;
+        Assert.Equal("Soft drop", group.Label);
+        Assert.Equal(2, group.Inner!.Nodes.Count(n => n.Kind is "picture.blur" or "picture.offset"));
+        vm.UndoCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(nodes.Graph!.Find(group.Id));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_recipe_shared_as_a_file_is_brought_in_and_added_to_the_look()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("picture.blur", new Point(0, 200));
+        var file = _temp.Sub("shared" + Services.Looks.RecipeLibrary.Extension);
+
+        dialogs.Prompts.Enqueue("Haze");
+        dialogs.Files.Enqueue(file);
+        await nodes.ExportRecipeCommand.ExecuteAsync(null);
+        Assert.True(File.Exists(file));
+        Assert.Empty(vm.Recipes.List());
+
+        dialogs.Files.Enqueue(file);
+        await nodes.ImportRecipeCommand.ExecuteAsync(null);
+        Assert.Equal("Haze", Assert.Single(vm.Recipes.List()).Recipe.Name);
+        Assert.Equal("Haze", nodes.Graph!.Find(Assert.Single(nodes.Selected))!.Label);
+
+        // The same again: kept beside the first under a numbered name.
+        dialogs.Files.Enqueue(file);
+        dialogs.Choices.Enqueue(1);
+        await nodes.ImportRecipeCommand.ExecuteAsync(null);
+        Assert.Equal(["Haze", "Haze 2"], vm.Recipes.List().Select(r => r.Recipe.Name));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_file_that_is_not_a_recipe_is_refused_with_a_message()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        var file = _temp.Sub("notes" + Services.Looks.RecipeLibrary.Extension);
+        await File.WriteAllTextAsync(file, "shopping list");
+
+        dialogs.Files.Enqueue(file);
+        await nodes.ImportRecipeCommand.ExecuteAsync(null);
+
+        Assert.Empty(vm.Recipes.List());
+        Assert.Equal(Wording.Format(Strings.Recipes_CantRead, Path.GetFileName(file)), vm.Message);
+        await CloseAsync(window);
+    }
+
     private static void DrawRectangle(DesignViewModel design, double x1, double y1, double x2, double y2)
     {
         design.UseToolCommand.Execute(DesignTool.Rectangle);

@@ -479,5 +479,35 @@ internal static class Golden
             new[] { goblin, fireball, empty }.ToImmutableSortedDictionary(c => c.Id, c => c));
     }
 
+    /// <summary>
+    /// The reference look recipe (ADR 0045): a glow made of a blur and a fill with a carried swatch, a card field read by
+    /// name, a note, ports both ways, and a node of a kind this Hammock doesn't know. TestData/recipe-v1 holds it.
+    /// </summary>
+    public static LookRecipe Recipe()
+    {
+        var glow = Swatch.Create("Glow", new CmykColour(0, 20, 90, 0)) with { Id = new SwatchId(Id(130)) };
+        var power = new RecipeField(new FieldId(Id(131)), "Power", FieldType.Number);
+        NodeId inside = new(Id(120)), blur = new(Id(121)), fill = new(Id(122)), field = new(Id(123)), future = new(Id(124)), outside = new(Id(125));
+        var graph = new LookGraph(
+            [
+                new LookNode(inside, LookGraph.GroupInputKind, new PanelPoint(-200, 0)),
+                new LookNode(blur, "picture.blur", new PanelPoint(0, 0), [new NodeSetting("Radius", new LengthSetting(Length.Millimetre(1.5m)))]),
+                new LookNode(fill, "picture.fill", new PanelPoint(200, 0), [new NodeSetting("Colour", new ColourSetting(new SwatchColour(glow.Id))), new NodeSetting("Opacity", new NumberSetting(80))]),
+                new LookNode(field, "card.field", new PanelPoint(0, 160), [new NodeSetting("Field", new FieldSetting(power.Id))]) { Label = "Power — brighter" },
+                new LookNode(future, "picture.shimmer", new PanelPoint(400, 160), [new NodeSetting("Speed", new TextSetting("fast"))]) { Muted = true },
+                new LookNode(outside, LookGraph.GroupOutputKind, new PanelPoint(600, 0)),
+            ],
+            [
+                new LookLink(inside, "Picture", blur, "Picture"),
+                new LookLink(blur, "Picture", fill, "Picture"),
+                new LookLink(field, "Number", fill, "Opacity"),
+                new LookLink(fill, "Picture", outside, "Glow"),
+            ])
+        {
+            Ports = [new GroupPort("Picture", PortType.Picture, PortDirection.Input), new GroupPort("Glow", PortType.Picture, PortDirection.Output)],
+        };
+        return new LookRecipe("Golden glow", graph) { Note = "A warm glow, brighter with more power.", Swatches = [glow], Fields = [power] };
+    }
+
     private static Guid Id(int n) => Guid.Parse($"01900000-0000-7000-8000-{n:000000000000}");
 }

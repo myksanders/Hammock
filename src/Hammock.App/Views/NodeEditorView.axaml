@@ -88,6 +88,16 @@
         <Button x:Name="AddNodeButton" Classes="tool" Padding="5" IsVisible="{Binding HasGraph}" Click="OnAddNodeClick" ToolTip.Tip="{x:Static res:Strings.Nodes_AddNodeTip}">
           <c:Icon Data="{StaticResource Icon.Add}" />
         </Button>
+        <Button x:Name="RecipesButton" Classes="tool" Padding="6,3" Content="{x:Static res:Strings.Recipes_Menu}" ToolTip.Tip="{x:Static res:Strings.Recipes_MenuTip}">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="{x:Static res:Strings.Recipes_Save}" Command="{Binding SaveRecipeCommand}" IsEnabled="{Binding HasSelection}" />
+              <MenuItem Header="{x:Static res:Strings.Recipes_Export}" Command="{Binding ExportRecipeCommand}" IsEnabled="{Binding HasSelection}" />
+              <Separator />
+              <MenuItem Header="{x:Static res:Strings.Recipes_Import}" Command="{Binding ImportRecipeCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
         <Button Classes="tool" Padding="5" IsVisible="{Binding HasGraph}" Click="OnFrameAllClick" ToolTip.Tip="{x:Static res:Strings.Nodes_FrameAll}">
           <c:Icon Data="{StaticResource Icon.ZoomFit}" />
         </Button>
@@ -118,6 +128,11 @@
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:NodeChoice">
                     <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="tool" Padding="2" Margin="4,0,0,0" IsVisible="{Binding IsRecipe}"
+                              Command="{Binding $parent[ListBox].((vm:NodeEditorViewModel)DataContext).RemoveRecipeCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{x:Static res:Strings.Recipes_RemoveTip}">
+                        <c:Icon Data="{StaticResource Icon.Close}" Width="10" Height="10" />
+                      </Button>
                       <TextBlock DockPanel.Dock="Right" Classes="dim" Margin="8,0,0,0" Text="{Binding Family}" />
                       <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                     </DockPanel>

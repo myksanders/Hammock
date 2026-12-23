@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
+using Hammock.Services.Looks;
 using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
 using Hammock.Services.Updates;
@@ -22,7 +23,8 @@ public sealed class App : Application
                 new Dialogs(window),
                 new RecentProjects(SettingsFile("recent-projects.json")),
                 preferences: new PreferencesStore(SettingsFile("preferences.json")),
-                updater: new VelopackUpdater());
+                updater: new VelopackUpdater(),
+                recipes: new RecipeLibrary(SettingsFile("recipes")));
             window.DataContext = main;
             desktop.MainWindow = window;
 

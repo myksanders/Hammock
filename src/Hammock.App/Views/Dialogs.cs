@@ -11,6 +11,7 @@ namespace Hammock.App.Views;
 internal sealed class Dialogs(Window main) : IDialogs
 {
     private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
+    private static readonly FilePickerFileType RecipeType = new(Resources.Strings.FileType_Recipe) { Patterns = ["*" + Services.Looks.RecipeLibrary.Extension] };
     private static readonly FilePickerFileType PdfType = new(Resources.Strings.FileType_Pdf) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
     private static readonly FilePickerFileType ProfileType = new(Resources.Strings.FileType_Profiles) { Patterns = ["*.icc", "*.icm", "*.ICC", "*.ICM"], MimeTypes = ["application/vnd.iccprofile"] };
     private static readonly FilePickerFileType GraphicType = new(Resources.Strings.FileType_Graphics)
@@ -81,6 +82,24 @@ internal sealed class Dialogs(Window main) : IDialogs
             SuggestedFileName = suggestedName,
             DefaultExtension = "csv",
             FileTypeChoices = [CsvType],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public async Task<string?> PickRecipeToOpenAsync(string title)
+    {
+        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, FileTypeFilter = [RecipeType] });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    public async Task<string?> PickRecipeToSaveAsync(string title, string suggestedName)
+    {
+        var file = await Top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = Services.Looks.RecipeLibrary.Extension.TrimStart('.'),
+            FileTypeChoices = [RecipeType],
         });
         return file?.TryGetLocalPath();
     }

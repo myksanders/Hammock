@@ -11,6 +11,7 @@ using Hammock.Model.Templates;
 using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Editing;
+using Hammock.Services.Looks;
 
 namespace Hammock.App.ViewModels;
 
@@ -20,8 +21,16 @@ internal sealed record NodeCrumb(string Name, int Depth, bool IsLast)
     public bool HasSeparator => Depth > 0;
 }
 
-/// <summary>A kind of node offered by Add node, with its family for grouping and searching.</summary>
-internal sealed record NodeChoice(string Kind, string Title, string Family);
+/// <summary>
+/// A kind of node offered by Add node, with its family for grouping and searching; or one of the person's own recipes
+/// (<see cref="Recipe"/> set), added as a group.
+/// </summary>
+internal sealed record NodeChoice(string Kind, string Title, string Family)
+{
+    public SavedRecipe? Recipe { get; init; }
+
+    public bool IsRecipe => Recipe is not null;
+}
 
 /// <summary>
 /// The node panel under the canvas (Phase 5 step 2, ADR 0044): the look of the one selected layer, the group open in it,
@@ -40,9 +49,11 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     public NodeEditorViewModel(DesignViewModel design)
     {
         _design = design;
-        Choices = [.. NodeCatalogue.All
+        _kinds = [.. NodeCatalogue.All
             .Select(k => new NodeChoice(k.Kind, NodeText.Kind(k.Kind), NodeText.Family(k.Kind)))];
     }
+
+    private readonly IReadOnlyList<NodeChoice> _kinds;
 
     /// <summary>Raised when what the panel draws changed: the graph, the selection, the previews.</summary>
     public event EventHandler? Changed;
@@ -68,7 +79,9 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     /// <summary>Changes when the panel shows another graph (another layer, or a group opened or left): the control frames it.</summary>
     public string ViewKey => $"{_template}/{_layer}/{string.Join('/', _path)}";
 
-    public IReadOnlyList<NodeChoice> Choices { get; }
+    /// <summary>What Add node offers: every kind in the catalogue, then the person's recipes.</summary>
+    public IReadOnlyList<NodeChoice> Choices =>
+        [.. _kinds, .. Project.Recipes.List().Select(r => new NodeChoice(LookGraph.GroupKind, r.Recipe.Name, Strings.NodeFamily_Recipes) { Recipe = r })];
 
     /// <summary>Add node's list: the kinds whose name or family holds <see cref="Search"/>, by family.</summary>
     public ObservableCollection<NodeChoice> ShownChoices { get; } = [];
@@ -90,9 +103,10 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
     private void FilterChoices()
     {
+        var choices = Choices;
         var words = Search.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         ShownChoices.Clear();
-        foreach (var choice in Choices
+        foreach (var choice in choices
             .Where(c => words.All(w => c.Title.Contains(w, StringComparison.CurrentCultureIgnoreCase) || c.Family.Contains(w, StringComparison.CurrentCultureIgnoreCase)))
             .OrderBy(c => c.Family, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase))
@@ -266,6 +280,197 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         if (Project.Try(() => added = Looks.AddNode(t, l, _path, kind, Panel(at))))
         {
             Select([added]);
+        }
+    }
+
+    /// <summary>Adds what Add node offers: a node of a kind, or one of the person's recipes as a group.</summary>
+    public void Add(NodeChoice choice, Point at)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        if (choice.Recipe is { } saved)
+        {
+            AddRecipe(saved.Recipe, at);
+        }
+        else
+        {
+            AddNode(choice.Kind, at);
+        }
+    }
+
+    /// <summary>Adds <paramref name="recipe"/> as a group at <paramref name="at"/>, fitted to this project, and selects it.</summary>
+    public void AddRecipe(LookRecipe recipe, Point at)
+    {
+        if (_template is not { } t || _layer is not { } l || Graph is null)
+        {
+            return;
+        }
+
+        NodeId added = default;
+        if (Project.Try(() => added = Looks.AddRecipe(t, l, _path, recipe, Panel(at))))
+        {
+            Select([added]);
+        }
+    }
+
+    // --- Recipes (ADR 0045) ---
+
+    /// <summary>Keeps the selected nodes (or the selected group) in the person's recipes, under a name they give.</summary>
+    [RelayCommand]
+    private async Task SaveRecipeAsync()
+    {
+        if (await RecipeOfSelectionAsync(Strings.Recipes_SaveTitle) is not { } recipe)
+        {
+            return;
+        }
+
+        var library = Project.Recipes;
+        if (library.Find(recipe.Name) is not null)
+        {
+            var choice = await Dialogs.ChooseAsync(Strings.Recipes_SaveTitle, Wording.Format(Strings.Recipes_ReplaceQuestion, recipe.Name),
+                [new DialogOption(Strings.Recipes_Replace, IsDestructive: true), new DialogOption(Strings.Button_Cancel, IsDefault: true)]);
+            if (choice != 0)
+            {
+                return;
+            }
+        }
+
+        if (Guard(() => library.Save(recipe)))
+        {
+            Project.ShowError(Wording.Format(Strings.Recipes_Saved, recipe.Name));
+        }
+    }
+
+    /// <summary>Writes the selected nodes (or the selected group) to a recipe file, to share.</summary>
+    [RelayCommand]
+    private async Task ExportRecipeAsync()
+    {
+        if (await RecipeOfSelectionAsync(Strings.Recipes_ExportTitle) is not { } recipe
+            || await Dialogs.PickRecipeToSaveAsync(Strings.Recipes_ExportTitle, RecipeLibrary.FileName(recipe.Name)) is not { } file)
+        {
+            return;
+        }
+
+        Guard(() => RecipeLibrary.Export(recipe, file));
+    }
+
+    /// <summary>Brings in a recipe file someone shared: keeps it with the person's recipes, and adds it here when there's a look.</summary>
+    [RelayCommand]
+    private async Task ImportRecipeAsync()
+    {
+        if (await Dialogs.PickRecipeToOpenAsync(Strings.Recipes_ImportTitle) is not { } file)
+        {
+            return;
+        }
+
+        LookRecipe recipe;
+        try
+        {
+            recipe = RecipeLibrary.Load(file);
+        }
+        catch (RecipeUnreadableException e)
+        {
+            Project.ShowError(Wording.Format(
+                e.IsNewer ? Strings.Recipes_Newer : Strings.Recipes_CantRead, Path.GetFileName(file)));
+            return;
+        }
+
+        var library = Project.Recipes;
+        if (library.Find(recipe.Name) is not null)
+        {
+            var choice = await Dialogs.ChooseAsync(Strings.Recipes_ImportTitle, Wording.Format(Strings.Recipes_ReplaceQuestion, recipe.Name),
+                [new DialogOption(Strings.Recipes_Replace, IsDestructive: true), new DialogOption(Strings.Recipes_KeepBoth, IsDefault: true), new DialogOption(Strings.Button_Cancel)]);
+            if (choice is null or 2)
+            {
+                return;
+            }
+
+            if (choice == 1)
+            {
+                recipe = recipe with { Name = FreeRecipeName(library, recipe.Name) };
+            }
+        }
+
+        if (!Guard(() => library.Save(recipe)))
+        {
+            return;
+        }
+
+        if (Graph is not null)
+        {
+            var at = Boxes.Count > 0 ? NodeLayout.Extent(Boxes) : default;
+            AddRecipe(recipe, new Point(at.X, at.Bottom + 40));
+        }
+    }
+
+    /// <summary>Takes one of the person's recipes out of their library (Add node's ✕).</summary>
+    [RelayCommand]
+    private async Task RemoveRecipeAsync(NodeChoice? choice)
+    {
+        if (choice?.Recipe is not { } saved)
+        {
+            return;
+        }
+
+        var answer = await Dialogs.ChooseAsync(Strings.Recipes_RemoveTitle, Wording.Format(Strings.Recipes_RemoveQuestion, saved.Recipe.Name),
+            [new DialogOption(Strings.Recipes_Remove, IsDestructive: true), new DialogOption(Strings.Button_Cancel, IsDefault: true)]);
+        if (answer == 0 && Guard(() => Project.Recipes.Remove(saved)))
+        {
+            FilterChoices();
+        }
+    }
+
+    private IDialogs Dialogs => _design.Dialogs;
+
+    /// <summary>Whether any node is selected, for what works on several (keeping a recipe).</summary>
+    [ObservableProperty]
+    private bool _hasSelection;
+
+    // A recipe of the selection, named by the person (a single group's name is offered first); null when cancelled.
+    private async Task<LookRecipe?> RecipeOfSelectionAsync(string title)
+    {
+        if (Graph is not { } graph || _selected.Count == 0)
+        {
+            Project.ShowError(Strings.Recipes_ChooseNodes);
+            return null;
+        }
+
+        var group = _selected.Count == 1 ? graph.Find(_selected.First()) : null;
+        var offered = group?.Inner is not null ? NodeText.Title(group) : "";
+        var name = await Dialogs.PromptAsync(title, Strings.Recipes_Name, offered,
+            text => string.IsNullOrWhiteSpace(text) ? Strings.Recipes_NeedsName : null);
+        if (name is null)
+        {
+            return null;
+        }
+
+        LookRecipe? recipe = null;
+        return Project.Try(() => recipe = LookRecipes.Make(Current, graph, _selected.ToList(), name.Trim())) ? recipe : null;
+    }
+
+    private static string FreeRecipeName(RecipeLibrary library, string name)
+    {
+        for (var n = 2; ; n++)
+        {
+            var named = $"{name} {n}";
+            if (library.Find(named) is null)
+            {
+                return named;
+            }
+        }
+    }
+
+    // The library is files on disk: a full disk or a locked file is a message, never a crash.
+    private bool Guard(Action action)
+    {
+        try
+        {
+            action();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Project.ShowError(Wording.Format(Strings.Recipes_CantWrite, e.Message));
+            return false;
         }
     }
 
@@ -572,6 +777,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         try
         {
             HasSelectedNode = node is not null;
+            HasSelection = _selected.Count > 0;
             SelectedTitle = node is null ? null : NodeText.Kind(node.Kind);
             SelectedLabel = node?.Label;
             SelectedMuted = node?.Muted ?? false;

@@ -145,14 +145,8 @@ public static class FieldUses
     private static bool Fits(LookGraph graph, Schema schema) =>
         graph.AllNodes().SelectMany(n => n.Settings).All(s => s.Value is not FieldSetting f || schema.Find(f.Field) is not null);
 
-    private static LookGraph WithoutMissingFields(LookGraph graph, Schema schema) => graph with
-    {
-        Nodes = [.. graph.Nodes.Select(n => n with
-        {
-            Settings = [.. n.Settings.Where(s => s.Value is not FieldSetting f || schema.Find(f.Field) is not null)],
-            Inner = n.Inner is { } inner ? WithoutMissingFields(inner, schema) : null,
-        })],
-    };
+    private static LookGraph WithoutMissingFields(LookGraph graph, Schema schema) =>
+        graph.KeepSettings(s => s.Value is not FieldSetting f || schema.Find(f.Field) is not null);
 
     /// <summary>The set without the template rules that don't fit <paramref name="schema"/>; the same instance when it has none.</summary>
     public static CardSet Repair(CardSet set, Schema schema)

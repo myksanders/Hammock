@@ -49,7 +49,7 @@ internal sealed partial class NodeEditorView : UserControl
         if (Model is { Chosen: { } choice } model)
         {
             AddNodePopup.IsOpen = false;
-            model.AddNode(choice.Kind, _addAt);
+            model.Add(choice, _addAt);
             Graph.Focus();
         }
     }

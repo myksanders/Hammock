@@ -7,6 +7,7 @@ using Hammock.App.Resources;
 using Hammock.Model.Editing;
 using Hammock.Services;
 using Hammock.Services.Csv;
+using Hammock.Services.Looks;
 using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
 using Hammock.Services.Snapshots;
@@ -26,9 +27,11 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
     /// <param name="preferences">The person's preferences; kept only in memory when not given.</param>
     /// <param name="updater">What updates Hammock; none (this copy can't update itself) when not given.</param>
+    /// <param name="recipes">The person's look recipes; kept only in memory when not given.</param>
     public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null, PreferencesStore? preferences = null,
-        IAppUpdater? updater = null)
+        IAppUpdater? updater = null, RecipeLibrary? recipes = null)
     {
+        Recipes = recipes ?? new RecipeLibrary(null);
         _dialogs = dialogs;
         _recent = recent;
         _time = time ?? TimeProvider.System;
@@ -49,6 +52,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     }
 
     public PreferencesStore Preferences { get; }
+
+    /// <summary>The person's own look recipes, the same for every project (ADR 0045).</summary>
+    public RecipeLibrary Recipes { get; }
 
     /// <summary>The update bar and Help → Check for Updates.</summary>
     public UpdatesViewModel Updates { get; }
@@ -390,7 +396,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
         await CloseProjectAsync();
         DismissMessage();
-        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences);
+        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences, Recipes);
         project.Document.HistoryChanged += (_, _) => RefreshMenus();
         project.DesignRequested += (_, _) => Mode = 1;
         project.Document.Changed += (_, _) => OnPropertyChanged(nameof(Title));
