@@ -1,111 +1,120 @@
-# Phase 5 plan — Node graphs and layer effects
+# Phase 5 plan — The look graph: node-based effects
 
-> Status: **agreed**, 2026-12-23; decisions A to D below were made by the project lead. Questions under "Still to
-> decide" come back to the lead when the work reaches them. Builds on the template model of `docs/architecture.md` §5
-> (bindings, variant rules, effect stacks as graphs) and the vision's §5.4 ("geometry nodes").
+> Status: **agreed**, 2026-12-23; decisions below were made by the project lead. Questions under "Still to decide"
+> come back to the lead when the work reaches them. Builds on the template model of `docs/architecture.md` §5 and the
+> vision's §5.4 ("geometry nodes"). This plan replaces a first draft from the same day that put a logic editor first.
 
 ## Goal
-Logic and effects without limits, while simple cases stay simple:
-- **node graphs**, Blender-style, for the logic behind a layer: "frame colour from Faction, unless Rarity is Mythic,
-  then gold", worked out from card data and drawn live as you wire;
-- **layer effects**: drop and inner shadow, outer and inner glow, bevel and emboss, colour adjust and overlays, that
-  print right;
-- **one model, two views**: the friendly forms (field bindings, Show only when, variant rules, the effects panel)
-  are graphs underneath and open as graphs to go further.
+A new way to make a card's look: instead of a panel of fixed effects with sliders, the maths behind effects is the
+medium. A layer's look flows through a graph of small, honest operations (blur, offset, grow, distance from an edge,
+height turned into light, noise, gradient maps, blend modes, masks) that can be combined in ways no one planned.
 
-**Exit (from the roadmap):** the frame-colour and effects logic of the lead's game expressed entirely in graphs.
+Two things set it apart from a layer-style panel:
+- **The look can differ per card.** Nodes read card data, and noise is seeded by each card, so every card's worn
+  edge is different, a bevel's depth follows rarity, a glow follows cost. A panel stamps one look on every card; a
+  graph works it out for each.
+- **The classic effects are recipes, not black boxes.** Drop shadow, inner shadow, glows, bevel and emboss, colour
+  adjust and overlays ship as node groups built from the same primitives. One click adds one; opening it shows how it
+  works, and it can be taken apart and changed. If a classic effect can't be built from the primitives, the
+  primitives are wrong.
+
+**Exit:** the classic effects built entirely from primitives, and at least one look on the lead's cards that a
+layer-style panel can't make.
 
 What "done" looks like to the lead, concretely:
-1. Select the frame layer in the Design tab. Under the canvas, the node panel shows its graph: wire **Card field:
-   Faction** → **Colour by value** (Fire → red, Water → blue, otherwise grey) → the layer's **Fill**. Flip through
-   cards in "Preview with" and the frame changes colour; every wire shows the value flowing through it for that card.
-2. Add an **If** node: when Rarity is Mythic, gold instead. Undo takes back each step.
-3. A variant rule made earlier with the form opens as a graph, and still works the same.
-4. Give the card name a drop shadow and the frame a bevel, from a Layer Effects list like Photoshop's. Tweak them on
-   the card. The glow's colour comes from Faction, wired in the node panel.
-5. Export a PDF: the effects print as they look, text and shapes stay sharp vector.
+1. Select the card name in the Design tab. Under the canvas, the node panel shows its look graph: the layer comes
+   in, the result goes out to the card.
+2. Add **Drop shadow** from the add menu: one node, and the name has a shadow. Open it: inside are *alpha → offset →
+   blur → colour → behind the layer*. Change the blur to a **Grow** before the blur, and the shadow becomes a hard
+   outline glow.
+3. Wire **Noise** (seeded per card) into a mask on the frame's edge: flip through cards in "Preview with" and each
+   card's edge wears differently. Wire **Card field: Rarity** into the bevel's depth: rares stand prouder.
+4. Every wire shows a small picture or value of what flows through it, for the card being previewed.
+5. Export a PDF: shapes and text stay sharp vector; everything soft prints as a picture at the setup's resolution.
 
 ## Decisions by the lead (2026-12-23)
-- **A. The graph editor comes first**, effects after it: the engine and editor are built and proven on property logic
-  (colours, visibility, opacity, text) before effects arrive as nodes.
-- **B. First effects:** drop shadow, inner shadow, outer glow, inner glow, bevel and emboss, colour adjust
-  (hue, saturation, brightness), colour overlay and gradient overlay.
+- **A. A node graph is the way effects are made**, not a layer-style panel: the maths is exposed so it can be
+  explored and misused. The classic effects ship as openable recipes built from primitives.
+- **B. The first recipes:** drop shadow, inner shadow, outer glow, inner glow, bevel and emboss, colour adjust (hue,
+  saturation, brightness), colour overlay and gradient overlay.
 - **C. The node editor is a panel under the canvas** in the Design tab, like Blender's shader editor: canvas above,
   the selected layer's graph below, the card updating as you wire.
-- **D. Effects print as pictures at the print setup's resolution**, as Illustrator does: shapes and text stay vector;
-  each soft effect (shadow, glow, bevel shading) is drawn at the setup's ppi and converted like other pictures.
+- **D. Soft results print as pictures at the print setup's resolution**, as Illustrator does: shapes and text stay
+  vector; anything soft (blur, light, noise) is drawn at the setup's ppi and converted like other pictures.
+- **E. The forms stay as they are.** Field bindings, Show only when and variant rules keep doing card logic and are
+  not migrated into graphs. Logic nodes (card field, compare, switch) belong in the look graph because they make
+  per-card variation possible, not to replace the forms.
+- **F. A thin slice first:** one effect working end to end (screen, gallery, PDF) before the catalogue widens.
+
+## Principles for the graph
+- **Two kinds of picture flow through it, kept apart:** *shapes* (paths: offset, round corners, combine), which stay
+  vector all the way to the PDF, and *images* (soft, per-pixel), which print as pictures (decision D). Values
+  (numbers, colours, text, yes/no) drive both. Ports and wires are typed and coloured by kind; a wire that can't
+  connect says why.
+- **Physical units, never pixels.** Every size is in mm or pt, so the same graph gives the same look at 60 ppi on
+  screen and 300 ppi in print.
+- **Pure and repeatable.** The same card gives the same picture every time; random nodes are seeded by the card (and
+  a seed setting), never by the clock.
+- **Never breaks a card.** A node that can't work (a field that's gone) passes its input through and is marked in the
+  panel.
+- **Every edit is undoable**, like every other change to a document.
 
 ## Steps
 
-### 1. The graph model (format 14)
-- `Graph`: nodes (kind, settings, position on the panel), links from an output port to an input port. Stored per
-  template, owned by a layer: one graph per layer drives any of its properties.
-- Port types: Number, Text, Bool, Colour, Length, Paint, Choice value, and later Image/Effect. A link is allowed only
-  between compatible types (a Number may feed Text; nothing feeds a Colour but a Colour).
-- Every edit is a transaction (add, move, connect, disconnect, change a setting, delete): undo for free.
-- Format 14 with migration and golden files; ADR.
+### 0. Experiment: can it keep up? (a spike, kept out of production code)
+- A per-card filter graph (shadow, bevel-like lighting, noise mask) built on Skia's image filters and runtime
+  shaders, drawn for a gallery of 300 cards and for the canvas while dragging a slider, and drawn at 300 ppi for
+  print.
+- Measures: canvas frame time, gallery fill time, memory, and whether screen and print match.
+- Outcome decides how nodes are drawn (Skia filter chains, shaders, or our own pixel code) and goes into the ADR.
 
-### 2. The graph runtime (Evaluation)
-- Pure, evaluated per card with memoization; a node catalogue registered in code, so it grows without touching the
-  runtime.
-- First nodes:
-  - **Input:** card field, card's set, constant (number, text, colour, yes/no).
-  - **Logic:** compare (is, contains, greater than…), and, or, not, **If** (choose between two values),
-    **Switch / Value by choice** (a table: value → output, with "otherwise"), **First non-empty** (fallbacks).
-  - **Number:** add, subtract, multiply, divide, min, max, clamp, round, map range.
-  - **Text:** join, upper/lower case, length, contains, replace.
-  - **Colour:** mix, lighten/darken, hue shift, saturation, from swatch, from text (a name, #hex, CMYK).
-- **Layer output** node: one input per property the layer has (fill, outline colour, text colour, opacity,
-  visible, text…). Unconnected inputs keep the template's value.
-- Order with what exists: bindings and Show only when, then graphs, then variant rules (unchanged until step 5).
-- Errors never break a card: a node that can't work (no such field, a word that names no colour) passes nothing on,
-  and the layer keeps its own value. The panel marks the node.
+### 1. The graph model and engine (format 14)
+- `LookGraph` per layer: nodes (kind, settings, position on the panel) and typed links. Node groups (a recipe is a
+  group) can be opened and edited in place.
+- Format 14 with migration and golden files; ADR for the graph, its types and how it's drawn.
+- The engine in Evaluation: evaluates a layer's graph for a card into display-list operations (shapes stay shapes;
+  image results become effect groups), memoized, with a node catalogue registered in code.
 
-### 3. The node panel
-- Under the canvas in the Design tab (decision C), resizable, shown with **View > Node Editor** or a button on the
-  layer; it shows the selected layer's graph.
-- Custom-drawn: pan and zoom, nodes as boxes with ports coloured by type, curved wires, drag a wire to connect
-  (refused with a reason if the types don't fit), box select, move, delete, duplicate, frame all.
-- **Add node** menu with search, at the pointer (Shift+A, as in Blender; also right-click).
-- **Live values:** each wire and output shows its value for the card chosen in "Preview with".
-- Uses the theme's palette keys; icons from Tabler via `tools/make-icons.py`.
+### 2. The node panel
+- Under the canvas (decision C), resizable, opened with **View > Node Editor** or from the layer; shows the selected
+  layer's graph.
+- Custom-drawn: pan and zoom, nodes with typed, coloured ports, curved wires, drag to connect, box select, move,
+  duplicate, delete, frame all; **Add node** with search at the pointer (Shift+A, as in Blender; also right-click).
+- **Live previews:** small pictures on image wires and values on value wires, for the card in "Preview with".
+- Open a group to edit inside it, with a bar to step back out (as isolation mode does on the canvas).
 
-### 4. Property graphs on the card
-- A layer whose property is driven by a graph shows it: a mark in the layers panel and in Properties (as bindings do
-  now), and double-clicking it opens the graph.
-- Gallery, card windows, PNG and PDF export all use the same evaluated cards: no separate path.
+### 3. The first slice: drop shadow, end to end
+- Nodes: **Layer in**, **Alpha**, **Offset**, **Blur**, **Fill with colour**, **Behind** (composite), **Out**.
+- **Drop shadow** as a recipe built from them.
+- Drawn on the canvas, in thumbnails and card windows, in PNG export, and in the PDF as a picture at the setup's
+  ppi, CMYK through the profile, proofed in soft proof. Golden pictures, and the PDF-versus-screen comparison.
+- The canvas and pasteboard account for a look that reaches past the layer.
 
-### 5. Friendly forms open as graphs
-- Field bindings, Show only when and variant rules become graphs underneath: **Open as graph** turns one into nodes
-  that work exactly the same. While a graph still has a form's shape, the form edits it; once extended past that, it
-  shows "Edited as a graph" with a button to open it.
-- Existing projects migrate without changing how any card looks (golden cards before and after).
+### 4. The primitive catalogue
+- **Image:** blur, offset, grow and shrink (dilate and erode), distance from edge, height to normal, light (angle,
+  height, colour; with a project-wide light, as Photoshop's global light), noise (value, cellular; seeded per card),
+  gradient map, levels and curves, hue/saturation/brightness, invert, threshold, blend (normal, multiply, screen,
+  overlay, soft light, colour dodge and burn), mask, composite (in front, behind, inside, outside).
+- **Shape:** offset outline, round corners, combine (union, subtract, intersect), outline to shape.
+- **Value:** constant (number, colour, text, yes/no), card field, compare, switch by value, maths, mix colours,
+  random (seeded per card).
+- Each node gets a golden picture.
 
-### 6. Effect stacks: the model and the renderer
-- Effects are nodes in the layer's graph: the layer's look flows through a chain (Layer → Drop shadow → Bevel →
-  Output), in order, each with an on/off switch. Effect settings are ports, so any of them can be wired to card data.
-- The display list gains effect groups. On screen, Skia draws them (blurs, shadows, lighting for bevels).
-- Effects reach outside the layer (a shadow's spread): drawing bounds and the pasteboard take that into account.
-- Golden pictures of every effect, shown to the lead.
+### 5. The classic effects as recipes
+- The recipes of decision B, built only from primitives, with Photoshop's familiar settings exposed on the group
+  (colour, opacity, angle, distance, spread, size, depth, soften, highlight and shadow) so a one-click effect feels
+  as easy as a panel.
+- Golden pictures of every recipe, shown to the lead.
 
-### 7. Layer effects
-- The effects of decision B, with Photoshop's settings and defaults: blend mode where it matters, colour, opacity,
-  angle (with a project-wide light angle, as Photoshop's "Use global light"), distance, spread, size, choke, depth,
-  soften, highlight and shadow colours.
-- **Layer Effects** panel: the friendly form for the chain (a list with eye toggles, add, reorder, settings), on
-  shapes, text frames, pictures, groups and art frames.
-- Effects on text follow each card's text: a drop shadow under a long name grows with it.
+### 6. Print, preflight and speed
+- Preflight notes soft results that print at a low resolution, and graphs that take long to draw.
+- Gallery and export stay responsive with heavy graphs: per-card caching keyed by the graph and the card's values.
 
-### 8. Effects in print
-- In the PDF (decision D), each effect is a picture at the setup's ppi, placed under or over the vector layer as it
-  belongs, CMYK through the profile when the setup has one. Soft proof shows effects proofed too.
-- Preflight notes when effects print as pictures at a low resolution.
-- The PDF-versus-screen comparison test covers effects.
-
-### 9. The exit test
-- The lead rebuilds the game's frame-colour and effects logic as graphs, with the real data kept in `private/`.
+### 7. The exit test
+- The lead builds at least one look on real cards (data kept in `private/`) that a layer-style panel can't make.
 
 ## Still to decide (asked when the work gets there)
-- The look of the node panel (node colours by category, wire style): shown as pictures before it's final.
-- Whether users can group nodes into their own reusable nodes this phase, or later.
-- Effects on whole cards (e.g. a vignette over everything), or only on layers.
+- The look of the node panel (node colours by category, wire style, preview size): shown as pictures before it's
+  final.
+- Whether users can save their own groups as reusable recipes across projects this phase, or later.
+- Looks on a whole card (a vignette over everything), or only on layers.
