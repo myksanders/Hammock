@@ -84,6 +84,8 @@ added in Print Setup are listed). The canvas, the gallery and card windows then 
 your pictures, and **Proof:** with the profile's name appears beside the project's name. Choose **Off (screen
 colours)** to go back.
 
+![The same card without proofing (left) and proofed for coated paper (right): the bright greens print duller.](images/soft-proof.png)
+
 Proofing only changes what you see: your colours aren't changed, and exports and the PDF are the same either way. It
 follows the PDF's own rules, so CMYK colours you typed show as those inks print, and pure black shows as black ink.
 
@@ -95,3 +97,17 @@ placeholder picture, a stand-in font or an unknown symbol, as PNG export does.
 
 When printing at home, print at **actual size** (100%, not "fit to page"), or the cards come out smaller than
 designed.
+
+## Playtest builds
+
+When you print cards to play with, **Playtest build…** (beside Export PDF) does two things at once:
+
+1. It takes a snapshot named for the build (it suggests *Playtest 1*, *Playtest 2* and so on), so
+   **Project > History** keeps exactly the cards you printed. After a game, you can look back at, or restore, the
+   version your players saw.
+2. It exports the PDF with the build's name in the slug line in place of the setup's, so every printed sheet says
+   which build it is.
+
+If nothing has changed since the last snapshot, no new one is taken: the build matches that snapshot. Preflight's
+question comes first, as for Export PDF.
+

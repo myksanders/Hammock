@@ -53,9 +53,13 @@ internal sealed class FakeDialogs : IDialogs
         return Task.FromResult(GraphicFiles.Dequeue());
     }
 
+    /// <summary>What each prompt offered before it was answered.</summary>
+    public List<string> Suggested { get; } = [];
+
     public Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate)
     {
         Asked.Add(title);
+        Suggested.Add(initial);
         var answer = Prompts.Dequeue();
         Assert.True(answer is null || validate(answer) is null, $"The prompt would refuse \"{answer}\".");
         return Task.FromResult(answer);
