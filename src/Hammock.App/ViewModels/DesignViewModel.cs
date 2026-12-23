@@ -148,6 +148,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     private readonly ProjectViewModel _project;
     private bool _following;
     private readonly IDialogs _dialogs;
+
+    /// <summary>The dialogs this tab asks with, for the panels inside it.</summary>
+    internal IDialogs Dialogs => _dialogs;
     private readonly HashSet<LayerId> _collapsed = [];
     private bool _syncing;
 
@@ -164,6 +167,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Art = new CardArtViewModel(this, dialogs);
         Bindings = new BindingsViewModel(this);
         CardData = new CardDataViewModel(this);
+        Nodes = new NodeEditorViewModel(this);
+        EditLookCommand = new RelayCommand(EditLook, () => HasSingleSelection);
         _project.Typesetter.Changed += OnFontsChanged;
         _project.Pictures.Changed += OnPicturesChanged;
         _project.ArtPictures.Changed += OnPicturesChanged;
@@ -204,6 +209,34 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>The Card data panel: fields to drag onto layers.</summary>
     public CardDataViewModel CardData { get; }
+
+    /// <summary>The node panel under the canvas: the selected layer's look (Phase 5).</summary>
+    public NodeEditorViewModel Nodes { get; }
+
+    /// <summary>Layer menu → Edit look…: shows the node panel on the selected layer's look.</summary>
+    public RelayCommand EditLookCommand { get; }
+
+    private void EditLook()
+    {
+        _project.Preferences.Set(_project.Preferences.Current with { ShowNodeEditor = true });
+        Nodes.Refresh();
+    }
+
+    /// <summary>The template the canvas shows (or a symbol's view); null with none.</summary>
+    public Template? ShownTemplate => Session is { } session ? SessionTemplate(session) : null;
+
+    /// <summary>The card the template is previewed with, or a blank card when there is none.</summary>
+    public Card PreviewCardOrBlank => PreviewCard is { } p && Current.Cards.TryGetValue(p.Id, out var c) ? c : BlankCard;
+
+    // One blank card, so what is worked out from a card's identity stays the same from one refresh to the next.
+    private static readonly Card BlankCard = Card.Create(default);
+
+    /// <summary>Opens the colour picker for a colour that can't come from a card field (a node's); null when cancelled.</summary>
+    public async Task<Colour?> PickPlainColourAsync(Colour start)
+    {
+        var picker = new ColourPickerViewModel(_project, _dialogs, start, offerSwatches: true);
+        return await _dialogs.PickColourAsync(picker) ? picker.Colour : null;
+    }
 
     /// <summary>The cards this template is previewed with: the ones it is drawn for.</summary>
     public IReadOnlyList<Card> TemplateCards =>
@@ -602,6 +635,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
         RefreshDrawing();
         Text.Refresh();
+        Nodes.Refresh();
     }
 
     /// <summary>Opens the variant rules of the open template.</summary>
@@ -689,6 +723,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Text.Refresh();
         Art.Refresh();
         Bindings.Refresh();
+        Nodes.RefreshIfLayerChanged();
         ToolChanged();
     }
 
@@ -751,6 +786,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Symbols.Refresh();
         Keywords.Refresh();
         TextRules.Refresh();
+        Nodes.Refresh();
     }
 
     /// <summary>Changes a list only if its items differ, so lists bound to it keep their place and selection.</summary>
@@ -1058,6 +1094,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasSingleSelection));
+        EditLookCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>The layers panel's selection changed: select the same layers on the canvas.</summary>

@@ -80,6 +80,8 @@ internal sealed record Reader(string Path, JsonObject Json)
 
     public Model.LayerId LayerId(string key) => new(Guid(key));
 
+    public Model.NodeId NodeId(string key) => new(Guid(key));
+
     public Model.SwatchId SwatchId(string key) => new(Guid(key));
 
     public Model.ParagraphStyleId ParagraphStyleId(string key) => new(Guid(key));

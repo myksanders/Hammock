@@ -325,4 +325,45 @@ public sealed class CardEvaluatorTests
 
         Assert.Equal(new RichText([new("{Mana}", Emphasis.None)]), op.Paragraphs[0].Content);
     }
+
+    private static LookGraph Look(params (string Kind, string Input)[] chain)
+    {
+        LookNode[] nodes = [new(NodeId.New(), Looks.NodeCatalogue.LayerIn, default), .. chain.Select(c => new LookNode(NodeId.New(), c.Kind, default)), new(NodeId.New(), Looks.NodeCatalogue.LookOut, default)];
+        var links = nodes.Zip(nodes.Skip(1), (a, b) => (a, b)).Select((pair, i) => new LookLink(
+            pair.a.Id, "Picture", pair.b.Id, i < chain.Length ? chain[i].Input : "Look"));
+        return new LookGraph([.. nodes], [.. links]);
+    }
+
+    [Fact]
+    public void A_layer_with_a_look_draws_through_the_effect_worked_out_for_the_card()
+    {
+        var template = _t.Template.SetLook(_t.Template.Layers[0].Id, Look(("picture.blur", "Picture")));
+
+        var list = CardEvaluator.Evaluate(template, Unit);
+
+        var looked = Assert.IsType<EffectOp>(list.Ops[0]);
+        Assert.Equal(new Looks.BlurEffect(Looks.LayerPicture.Instance, Length.Millimetre(1)), looked.Effect);
+        Assert.IsType<ShapeOp>(Assert.Single(looked.Children));
+        Assert.Equal(Transform.Identity, looked.Transform);
+        Assert.IsNotType<EffectOp>(list.Ops[1]);
+    }
+
+    [Fact]
+    public void A_look_that_leaves_the_layer_as_it_is_draws_it_plainly()
+    {
+        var template = _t.Template.SetLook(_t.Template.Layers[0].Id, Look());
+
+        var list = CardEvaluator.Evaluate(template, Unit);
+
+        Assert.IsType<ShapeOp>(list.Ops[0]);
+    }
+
+    [Fact]
+    public void Pictures_inside_a_looked_layer_are_still_found()
+    {
+        var template = _t.Template;
+        var looked = template.Layers.Aggregate(template, (t, l) => t.SetLook(l.Id, Look(("picture.blur", "Picture"))));
+
+        Assert.Equal(CardEvaluator.Evaluate(template, Unit).Pictures().Count, CardEvaluator.Evaluate(looked, Unit).Pictures().Count);
+    }
 }

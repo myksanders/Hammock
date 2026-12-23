@@ -361,7 +361,7 @@ public sealed class CardCanvas : Control
         SKColor? veil = IsolatedDrawing is not null && Background is ISolidColorBrush ground
             ? new SKColor(ground.Color.R, ground.Color.G, ground.Color.B, (byte)Math.Round(255 * IsolationVeil))
             : null;
-        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing), IsolatedDrawing, veil));
+        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing, Sources ?? CardSources.None), IsolatedDrawing, veil));
         DrawRulerGuides(context);
         DrawGuides(context, drawing);
         DrawMarkers(context);
@@ -1257,7 +1257,7 @@ public sealed class CardCanvas : Control
 
     // Whether a layer reaches out past the bleed (or nearly, so an outline on the edge counts), so there is something to
     // show on the pasteboard. Most templates have nothing there, and are then drawn once, not twice.
-    private bool ReachesPastCard(DisplayList drawing)
+    private bool ReachesPastCard(DisplayList drawing, IRenderSources sources)
     {
         if (Session is not { } session)
         {
@@ -1267,13 +1267,16 @@ public sealed class CardCanvas : Control
         const double Near = 3;
         var bleed = drawing.Bleed.Points;
         var (right, bottom) = (drawing.Size.Width.Points + bleed, drawing.Size.Height.Points + bleed);
+        bool Past(RectD box) =>
+            box.X < -bleed + Near || box.Y < -bleed + Near || box.X + box.Width > right - Near || box.Y + box.Height > bottom - Near;
         var template = session.Template;
-        return template.Layers.Any(layer =>
-        {
-            var box = LayerGeometry.CardBounds(template, layer.Id);
-            return box.X < -bleed + Near || box.Y < -bleed + Near || box.X + box.Width > right - Near || box.Y + box.Height > bottom - Near;
-        });
+
+        // A look can reach past its layer (a shadow, a glow): what it draws counts, not just the layer's box.
+        return template.Layers.Any(layer => Past(LayerGeometry.CardBounds(template, layer.Id)))
+            || drawing.Ops.Where(HasLook).Any(op => EffectPictures.Bounds([op], sources) is { } box && Past(box));
     }
+
+    private static bool HasLook(DrawOp op) => op is EffectOp || (op is GroupOp g && g.Children.Any(HasLook));
 
     /// <summary>
     /// Draws the card with the export renderer, on the render thread, on <paramref name="paper"/> if there is one. With

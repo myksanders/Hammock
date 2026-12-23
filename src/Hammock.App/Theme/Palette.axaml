@@ -27,6 +27,15 @@
   <Color x:Key="Hammock.CautionColor">#F2B84B</Color>
   <Color x:Key="Hammock.CautionBackgroundColor">#231C0E</Color>
 
+  <!-- What flows along a node wire (Phase 5): each type has its colour, on ports and wires alike. -->
+  <Color x:Key="Hammock.Port.PictureColor">#E8C547</Color>
+  <Color x:Key="Hammock.Port.ShapeColor">#4FC3D9</Color>
+  <Color x:Key="Hammock.Port.NumberColor">#9AA1AC</Color>
+  <Color x:Key="Hammock.Port.LengthColor">#7C9CF2</Color>
+  <Color x:Key="Hammock.Port.ColourColor">#F28AC0</Color>
+  <Color x:Key="Hammock.Port.YesNoColor">#F29B4B</Color>
+  <Color x:Key="Hammock.Port.TextColor">#A98CF2</Color>
+
   <SolidColorBrush x:Key="Hammock.Base" Color="{StaticResource Hammock.BaseColor}" />
   <SolidColorBrush x:Key="Hammock.Surface" Color="{StaticResource Hammock.SurfaceColor}" />
   <SolidColorBrush x:Key="Hammock.Raised" Color="{StaticResource Hammock.RaisedColor}" />
@@ -44,6 +53,16 @@
   <SolidColorBrush x:Key="Hammock.Problem" Color="{StaticResource Hammock.ProblemColor}" />
   <SolidColorBrush x:Key="Hammock.Caution" Color="{StaticResource Hammock.CautionColor}" />
   <SolidColorBrush x:Key="Hammock.CautionBackground" Color="{StaticResource Hammock.CautionBackgroundColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.Picture" Color="{StaticResource Hammock.Port.PictureColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.Shape" Color="{StaticResource Hammock.Port.ShapeColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.Number" Color="{StaticResource Hammock.Port.NumberColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.Length" Color="{StaticResource Hammock.Port.LengthColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.Colour" Color="{StaticResource Hammock.Port.ColourColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.YesNo" Color="{StaticResource Hammock.Port.YesNoColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.Text" Color="{StaticResource Hammock.Port.TextColor}" />
+  <!-- The checkerboard behind see-through pictures (on picture wires), light as in picture editors. -->
+  <SolidColorBrush x:Key="Hammock.Checker.Light" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="Hammock.Checker.Dark" Color="#D6D6D6" />
 
   <!-- Type: a monospace for everything, a squared display face for titles (both SIL Open Font License). -->
   <FontFamily x:Key="Hammock.BodyFont">avares://Hammock/Assets/Fonts#IBM Plex Mono</FontFamily>

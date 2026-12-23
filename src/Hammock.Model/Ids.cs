@@ -236,6 +236,29 @@ public readonly record struct LayerId(Guid Value) : IComparable<LayerId>
     public override string ToString() => Value.ToString("N");
 }
 
+/// <summary>
+/// The identity of a node in a look graph (Phase 5). Unique within its graph only: a graph copied with its layer, or
+/// a group's inner graph, keeps its nodes' IDs.
+/// </summary>
+public readonly record struct NodeId(Guid Value) : IComparable<NodeId>
+{
+    public static NodeId New() => new(Uuid7.Next());
+
+    public static NodeId Parse(string text) => new(Guid.ParseExact(text, "N"));
+
+    public int CompareTo(NodeId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(NodeId left, NodeId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(NodeId left, NodeId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(NodeId left, NodeId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(NodeId left, NodeId right) => left.CompareTo(right) >= 0;
+
+    public override string ToString() => Value.ToString("N");
+}
+
 /// <summary>The identity of a print setup (Phase 4, decision U).</summary>
 public readonly record struct PrintSetupId(Guid Value) : IComparable<PrintSetupId>
 {

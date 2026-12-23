@@ -41,6 +41,10 @@ internal sealed class FakeDialogs : IDialogs
 
     public Task<string?> PickCsvToSaveAsync(string title, string suggestedName) => Answer(title, Files);
 
+    public Task<string?> PickRecipeToOpenAsync(string title) => Answer(title, Files);
+
+    public Task<string?> PickRecipeToSaveAsync(string title, string suggestedName) => Answer(title, Files);
+
     public Task<IReadOnlyList<string>> PickFontFilesAsync(string title)
     {
         Asked.Add(title);

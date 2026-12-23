@@ -127,6 +127,7 @@ public static class LayerPanelEdits
         {
             Bindings = [.. result.Bindings, .. result.Bindings.Where(b => newIds.ContainsKey(b.Layer)).Select(b => b with { Layer = newIds[b.Layer] })],
             ShowConditions = [.. result.ShowConditions, .. result.ShowConditions.Where(c => newIds.ContainsKey(c.Layer)).Select(c => c with { Layer = newIds[c.Layer] })],
+            Looks = [.. result.Looks, .. result.Looks.Where(l => newIds.ContainsKey(l.Layer)).Select(l => l with { Layer = newIds[l.Layer] })],
             Rules = [.. result.Rules.Select(r => r with
             {
                 Changes = [.. r.Changes, .. r.Changes.Where(c => newIds.ContainsKey(c.Layer)).Select(c => c with { Layer = newIds[c.Layer] })],

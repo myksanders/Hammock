@@ -21,9 +21,11 @@ public sealed class PdfXTests : IDisposable
         _profile.Dispose();
     }
 
-    private PdfReader Print(params Template[] templates)
+    private PdfReader Print(params Template[] templates) => Print(300, templates);
+
+    private PdfReader Print(int resolution, params Template[] templates)
     {
-        var document = new PrintDocument("Reference cards", DateTimeOffset.UnixEpoch, _profile);
+        var document = new PrintDocument("Reference cards", DateTimeOffset.UnixEpoch, _profile, resolution);
         foreach (var template in templates)
         {
             document.AddCard(CardEvaluator.Evaluate(template, ReferenceCards.Card("Unit", 1)), _sources);
@@ -57,6 +59,36 @@ public sealed class PdfXTests : IDisposable
         Assert.DoesNotContain("/DeviceRGB", pdf.Text, StringComparison.Ordinal);
         Assert.DoesNotMatch(@"(^|\n)[-\d. ]+ (rg|RG)\n", pdf.AllContent);
         Assert.Contains(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal) && o.Contains("/DeviceCMYK", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_shadow_prints_in_its_exact_ink_through_a_soft_mask_and_the_layer_stays_in_vectors()
+    {
+        var pdf = Print(ReferenceCards.Looks());
+
+        // The orb's shadow in its typed inks at 80 %, and the orb itself filled as a shape, as typed.
+        Assert.Contains("1 0.6 0 0.2 k", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains("/ca 0.8", pdf.Text, StringComparison.Ordinal);
+        Assert.Contains("0 0.7 0.9 0 k", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/SMask << /Type /Mask /S /Luminosity", StringComparison.Ordinal));
+        Assert.Equal(2, pdf.Objects.Values.Count(o => o.Contains("/Subtype /Image", StringComparison.Ordinal) && o.Contains("/ColorSpace /DeviceGray /Interpolate", StringComparison.Ordinal)));
+
+        // The star is only blurred: nothing of it stays sharp, so it is a picture, in CMYK like any other.
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal) && o.Contains("/DeviceCMYK", StringComparison.Ordinal));
+        Assert.DoesNotContain("/DeviceRGB", pdf.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Soft_parts_are_drawn_at_the_print_setups_picture_resolution()
+    {
+        static int[] Widths(PdfReader pdf) =>
+            [.. pdf.Objects.Values.Where(o => o.Contains("/ColorSpace /DeviceGray /Interpolate", StringComparison.Ordinal))
+                .Select(o => int.Parse(Regex.Match(o, @"/Width (\d+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)).Order()];
+
+        var (low, high) = (Widths(Print(150, ReferenceCards.Looks())), Widths(Print(600, ReferenceCards.Looks())));
+
+        Assert.Equal(low.Length, high.Length);
+        Assert.All(low.Zip(high), w => Assert.InRange(w.Second, (w.First * 4) - 4, (w.First * 4) + 4));
     }
 
     [Fact]

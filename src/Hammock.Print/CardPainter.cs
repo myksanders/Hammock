@@ -1,4 +1,5 @@
 using Hammock.Evaluation;
+using Hammock.Evaluation.Looks;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 using Hammock.Print.Pdf;
@@ -73,6 +74,9 @@ internal sealed class CardPainter
             case GroupOp g:
                 PaintGroup(g);
                 break;
+            case EffectOp e:
+                PaintEffect(e);
+                break;
             case ShapeOp s:
                 PaintShape(s.Outline, s.Fill, s.Stroke);
                 break;
@@ -128,6 +132,86 @@ internal sealed class CardPainter
         }
 
         Paint(group.Children);
+    }
+
+    /// <summary>
+    /// A layer through its look (decision D): what the look draws under and over the layer as pictures at the setup's
+    /// resolution, and the layer itself in vectors between them when the look leaves it as it is.
+    /// </summary>
+    private void PaintEffect(EffectOp op)
+    {
+        var parts = EffectParts.Of(op.Effect);
+        foreach (var under in parts.Under)
+        {
+            PaintSoft(under, op.Children);
+        }
+
+        if (parts.Layer)
+        {
+            Paint(op.Children);
+        }
+
+        foreach (var over in parts.Over)
+        {
+            PaintSoft(over, op.Children);
+        }
+    }
+
+    // A soft part as a picture of just the area it can reach, cut to what shows. One filled with a single colour prints
+    // in that exact ink through a grey mask of its coverage, as the shape's own colour would; anything else is drawn in
+    // full and converted like any picture.
+    private void PaintSoft(Effect effect, IReadOnlyList<DrawOp> layer)
+    {
+        var current = Content.Current;
+        var visible = Transformed(_bounds, current.Invert() ?? Affine.Identity);
+        if (EffectPictures.Area(effect, layer, _sources) is not { } wanted || Intersect(wanted, visible) is not { } area)
+        {
+            return;
+        }
+
+        var scale = Math.Sqrt(Math.Abs((current.M11 * current.M22) - (current.M12 * current.M21)));
+        var pixelsPerPoint = _objects.Resolution / 72.0 * (scale > 0 ? scale : 1);
+        var unit = new Affine(area.Width, 0, 0, -area.Height, area.X, area.Y + area.Height); // an image's unit square, first row at the top
+        if (effect is FillEffect fill)
+        {
+            var (coverage, width, height) = EffectPictures.Coverage(fill.Picture, layer, area, pixelsPerPoint, _sources);
+            var grey = _objects.Gray(coverage, width, height);
+            var mask = Group(inner =>
+            {
+                inner.Content.Concat(unit);
+                inner.Content.Do(inner.Resources.XObject(grey));
+            }, "/DeviceGray");
+            var state = _objects.File.Add($"<< /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G {mask} >> >>");
+            Content.Save();
+            Content.State(Resources.State(state));
+            if (fill.Opacity < 1)
+            {
+                Content.State(Resources.State(_objects.Opacity(Math.Max(0, fill.Opacity))));
+            }
+
+            Painted(new SolidPaint(fill.Colour), isStroke: false, content =>
+            {
+                content.Rect(area.X, area.Y, area.Width, area.Height);
+                content.Fill(false);
+            });
+            Content.Restore();
+        }
+        else
+        {
+            using var picture = EffectPictures.Render(effect, layer, area, pixelsPerPoint, _sources);
+            var xobject = Resources.XObject(_objects.OneOffImage(picture));
+            Content.Save();
+            Content.Concat(unit);
+            Content.Do(xobject);
+            Content.Restore();
+        }
+    }
+
+    private static RectD? Intersect(RectD a, RectD b)
+    {
+        var (x, y) = (Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
+        var (right, bottom) = (Math.Min(a.Right, b.Right), Math.Min(a.Bottom, b.Bottom));
+        return right > x && bottom > y ? new RectD(x, y, right - x, bottom - y) : null;
     }
 
     private void PaintShape(Outline outline, Paint? fill, Stroke? stroke)

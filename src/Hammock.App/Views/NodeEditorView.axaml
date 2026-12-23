@@ -1,0 +1,172 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Hammock.App.Resources"
+             xmlns:vm="using:Hammock.App.ViewModels"
+             xmlns:c="using:Hammock.App.Controls"
+             x:Class="Hammock.App.Views.NodeEditorView"
+             x:DataType="vm:NodeEditorViewModel">
+  <UserControl.DataTemplates>
+    <!-- The selected node's settings, one row each: an input's own value, where its wire comes from, or an option. -->
+    <DataTemplate DataType="vm:WiredSettingRow" x:DataType="vm:WiredSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Classes="dim" VerticalAlignment="Center" Text="{Binding From}" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:NumberSettingRow" x:DataType="vm:NumberSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <c:NumberBox Step="1" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" />
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:LengthSettingRow" x:DataType="vm:LengthSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <c:NumberBox Step="0.1" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" />
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:ColourSettingRow" x:DataType="vm:ColourSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding PickCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Border Width="14" Height="14" Background="{Binding Brush}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" />
+            <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Button>
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:YesNoSettingRow" x:DataType="vm:YesNoSettingRow">
+      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:TextSettingRow" x:DataType="vm:TextSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" />
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:ChoiceSettingRow" x:DataType="vm:ChoiceSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NodeChoiceItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:FieldSettingRow" x:DataType="vm:FieldSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NodeFieldItem"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <c:HammockPanel Header="{x:Static res:Strings.Nodes_Title}" Padding="0">
+    <c:HammockPanel.Tools>
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <!-- Where the panel is: the layer, then each group opened inside it. -->
+        <ItemsControl ItemsSource="{Binding Crumbs}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NodeCrumb">
+              <StackPanel Orientation="Horizontal">
+                <c:Icon Data="{StaticResource Icon.Expand}" IsVisible="{Binding HasSeparator}" Width="12" Height="12" Margin="2,0" VerticalAlignment="Center" Foreground="{StaticResource Hammock.TextDim}" />
+                <Button Classes="tool" Padding="6,3" Content="{Binding Name}" Classes.active="{Binding IsLast}"
+                        Command="{Binding $parent[ItemsControl].((vm:NodeEditorViewModel)DataContext).GoToCrumbCommand}" CommandParameter="{Binding}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button x:Name="AddNodeButton" Classes="tool" Padding="5" IsVisible="{Binding HasGraph}" Click="OnAddNodeClick" ToolTip.Tip="{x:Static res:Strings.Nodes_AddNodeTip}">
+          <c:Icon Data="{StaticResource Icon.Add}" />
+        </Button>
+        <Button x:Name="RecipesButton" Classes="tool" Padding="6,3" Content="{x:Static res:Strings.Recipes_Menu}" ToolTip.Tip="{x:Static res:Strings.Recipes_MenuTip}">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="{x:Static res:Strings.Recipes_Save}" Command="{Binding SaveRecipeCommand}" IsEnabled="{Binding HasSelection}" />
+              <MenuItem Header="{x:Static res:Strings.Recipes_Export}" Command="{Binding ExportRecipeCommand}" IsEnabled="{Binding HasSelection}" />
+              <Separator />
+              <MenuItem Header="{x:Static res:Strings.Recipes_Import}" Command="{Binding ImportRecipeCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Classes="tool" Padding="5" IsVisible="{Binding HasGraph}" Click="OnFrameAllClick" ToolTip.Tip="{x:Static res:Strings.Nodes_FrameAll}">
+          <c:Icon Data="{StaticResource Icon.ZoomFit}" />
+        </Button>
+        <Button Classes="tool" Padding="5" IsVisible="{Binding HasGraph}" Command="{Binding RemoveLookCommand}" ToolTip.Tip="{x:Static res:Strings.Nodes_RemoveLookTip}">
+          <c:Icon Data="{StaticResource Icon.Delete}" />
+        </Button>
+      </StackPanel>
+    </c:HammockPanel.Tools>
+
+    <Grid ColumnDefinitions="*,Auto">
+      <Panel Grid.Column="0">
+        <c:NodeGraph x:Name="Graph" Editor="{Binding}" ToolTip.Tip="{x:Static res:Strings.Nodes_Tip}" ToolTip.ShowDelay="1500" />
+        <!-- No graph to show: why, and the way to start one. -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Classes="dim" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" Text="{Binding Message}" />
+          <Button x:Name="AddLookButton" HorizontalAlignment="Center" IsVisible="{Binding CanAddLook}" Command="{Binding AddLookCommand}"
+                  Content="{x:Static res:Strings.Nodes_AddLook}" ToolTip.Tip="{x:Static res:Strings.Nodes_AddLookTip}" />
+        </StackPanel>
+
+        <!-- Add node: search at the pointer (Shift+A or a right-click), as in Blender. -->
+        <Popup x:Name="AddNodePopup" PlacementTarget="{Binding #Graph}" Placement="Pointer" IsLightDismissEnabled="True">
+          <Border Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" Padding="6" Width="240">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Nodes_AddNode}" />
+              <TextBox x:Name="SearchBox" PlaceholderText="{x:Static res:Strings.Nodes_Search}" Text="{Binding Search}" />
+              <TextBlock Classes="dim" Text="{x:Static res:Strings.Nodes_NothingMatches}" IsVisible="{Binding NothingMatches}" />
+              <ListBox x:Name="ChoiceList" MaxHeight="280" ItemsSource="{Binding ShownChoices}" SelectedItem="{Binding Chosen}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:NodeChoice">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="tool" Padding="2" Margin="4,0,0,0" IsVisible="{Binding IsRecipe}"
+                              Command="{Binding $parent[ListBox].((vm:NodeEditorViewModel)DataContext).RemoveRecipeCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{x:Static res:Strings.Recipes_RemoveTip}">
+                        <c:Icon Data="{StaticResource Icon.Close}" Width="10" Height="10" />
+                      </Button>
+                      <TextBlock DockPanel.Dock="Right" Classes="dim" Margin="8,0,0,0" Text="{Binding Family}" />
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </Border>
+        </Popup>
+      </Panel>
+
+      <!-- The selected node: its name, muted or not, why it passes through, and its settings. -->
+      <Border Grid.Column="1" Width="250" IsVisible="{Binding HasGraph}" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="1,0,0,0">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="10" Spacing="8">
+            <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Nodes_NoSelection}" IsVisible="{Binding !HasSelectedNode}" />
+            <StackPanel Spacing="8" IsVisible="{Binding HasSelectedNode}">
+              <TextBlock Classes="label" Text="{Binding SelectedTitle}" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{x:Static res:Strings.Nodes_Name}" />
+                <TextBox x:Name="NodeNameBox" Text="{Binding SelectedLabel, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding SelectedTitle}" />
+              </DockPanel>
+              <CheckBox Content="{x:Static res:Strings.Nodes_Muted}" IsChecked="{Binding SelectedMuted}" ToolTip.Tip="{x:Static res:Strings.Nodes_MutedTip}" />
+              <TextBlock Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}"
+                         Text="{Binding SelectedProblem}" IsVisible="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ItemsControl ItemsSource="{Binding Settings}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </c:HammockPanel>
+</UserControl>

@@ -17,10 +17,39 @@ public static class SkiaRenderer
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(sources);
-        foreach (var op in list.Ops)
+        Draw(canvas, list.Ops, sources);
+    }
+
+    /// <summary>Draws <paramref name="ops"/> in the canvas's current space, as <see cref="Draw(SKCanvas, DisplayList, IRenderSources)"/> does.</summary>
+    public static void Draw(SKCanvas canvas, IEnumerable<DrawOp> ops, IRenderSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(ops);
+        ArgumentNullException.ThrowIfNull(sources);
+        foreach (var op in ops)
         {
             Draw(canvas, op, sources);
         }
+    }
+
+    /// <summary>
+    /// Draws <paramref name="ops"/> through <paramref name="effect"/>: drawn into a layer whose picture the effect's
+    /// filter works on (ADR 0044).
+    /// </summary>
+    public static void DrawThrough(SKCanvas canvas, Evaluation.Looks.Effect effect, IEnumerable<DrawOp> ops, IRenderSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(sources);
+        using var filter = EffectFilters.Of(effect, sources.Proof);
+        var saved = canvas.Save();
+        if (filter is not null)
+        {
+            using var paint = new SKPaint { ImageFilter = filter };
+            canvas.SaveLayer(paint);
+        }
+
+        Draw(canvas, ops, sources);
+        canvas.RestoreToCount(saved);
     }
 
     /// <summary>
@@ -65,6 +94,9 @@ public static class SkiaRenderer
         {
             case GroupOp g:
                 DrawGroup(canvas, g, sources);
+                break;
+            case EffectOp e:
+                DrawThrough(canvas, e.Effect, e.Children, sources);
                 break;
             case ShapeOp s:
                 DrawShape(canvas, s, sources.Proof);

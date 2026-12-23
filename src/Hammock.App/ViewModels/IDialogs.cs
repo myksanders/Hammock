@@ -30,6 +30,12 @@ internal interface IDialogs
     /// <summary>Asks for one or more pictures or SVG drawings to place; none when cancelled.</summary>
     Task<IReadOnlyList<string>> PickGraphicFilesAsync(string title);
 
+    /// <summary>Asks for a look recipe file to bring in; null when cancelled.</summary>
+    Task<string?> PickRecipeToOpenAsync(string title);
+
+    /// <summary>Asks where a look recipe file goes, to share it; null when cancelled.</summary>
+    Task<string?> PickRecipeToSaveAsync(string title, string suggestedName);
+
     /// <summary>Asks for a line of text; <paramref name="validate"/> returns an error to show, or null when the text is fine.</summary>
     Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate);
 

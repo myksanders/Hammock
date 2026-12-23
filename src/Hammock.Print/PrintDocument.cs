@@ -28,13 +28,15 @@ public sealed class PrintDocument
     /// <param name="title">The document's title, as PDF readers show it: the project's name.</param>
     /// <param name="created">When it was made, written into the file (a fixed time makes identical files).</param>
     /// <param name="profile">The CMYK print profile to print with (decision W), or none for an RGB PDF.</param>
-    public PrintDocument(string title, DateTimeOffset created, OutputProfile? profile = null)
+    /// <param name="pictureResolution">The setup's picture resolution, in ppi: what looks' soft parts are drawn at (decision D).</param>
+    public PrintDocument(string title, DateTimeOffset created, OutputProfile? profile = null, int pictureResolution = 300)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pictureResolution);
         ArgumentNullException.ThrowIfNull(title);
         _title = title;
         _created = created;
         _profile = profile;
-        _objects = new PrintObjects(_file, new PrintColours(profile));
+        _objects = new PrintObjects(_file, new PrintColours(profile), pictureResolution);
         _pages = _file.Reserve();
     }
 

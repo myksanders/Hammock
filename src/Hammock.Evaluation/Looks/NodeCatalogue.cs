@@ -1,0 +1,358 @@
+using System.Collections.Frozen;
+using System.Globalization;
+using Hammock.Model;
+using Hammock.Model.Templates;
+using Hammock.Model.Units;
+
+namespace Hammock.Evaluation.Looks;
+
+/// <summary>A value on a wire while a graph is worked out for a card.</summary>
+public abstract record Flow
+{
+    public abstract PortType Type { get; }
+}
+
+public sealed record PictureFlow(Effect Picture) : Flow
+{
+    public override PortType Type => PortType.Picture;
+}
+
+public sealed record NumberFlow(double Number) : Flow
+{
+    public override PortType Type => PortType.Number;
+}
+
+public sealed record LengthFlow(Length Length) : Flow
+{
+    public override PortType Type => PortType.Length;
+}
+
+public sealed record ColourFlow(Colour Colour) : Flow
+{
+    public override PortType Type => PortType.Colour;
+}
+
+public sealed record YesNoFlow(bool Value) : Flow
+{
+    public override PortType Type => PortType.YesNo;
+}
+
+public sealed record TextFlow(string Text) : Flow
+{
+    public override PortType Type => PortType.Text;
+}
+
+/// <summary>An input or output of a kind of node. An input's <see cref="Default"/> is used while nothing is wired to it and the node has no setting for it.</summary>
+public sealed record PortInfo(string Name, PortType Type, LookValue? Default = null);
+
+/// <summary>What an option holds: one of a list of names, or a card field.</summary>
+public enum OptionType
+{
+    Choice,
+
+    Field,
+}
+
+/// <summary>A setting of a node that isn't a wire: a blend mode, a unit, the card field to read.</summary>
+public sealed record OptionInfo(string Name, OptionType Type, ValueList<string> Choices = default)
+{
+    public string? Default => Choices.IsEmpty ? null : Choices[0];
+}
+
+/// <summary>Why a node couldn't do its work for a card, so it passed its input through (ADR 0044).</summary>
+public enum LookProblemKind
+{
+    /// <summary>A kind of node this Hammock doesn't know, perhaps from a newer one.</summary>
+    UnknownKind,
+
+    /// <summary>No card field is chosen, or the field is gone.</summary>
+    NoField,
+
+    /// <summary>An output has no value for this card, such as a number from a field that holds words.</summary>
+    NoValue,
+
+    /// <summary>A sum with no answer, such as dividing by zero.</summary>
+    NoAnswer,
+
+    /// <summary>An option names a choice the kind doesn't have.</summary>
+    UnknownChoice,
+
+    /// <summary>A wire brings the wrong type of value, so the input uses its own value.</summary>
+    WrongType,
+
+    /// <summary>A group's inner graph doesn't give a value for one of its outputs.</summary>
+    GroupOutputMissing,
+}
+
+/// <summary>A node that passed its input through for a card, and why. <see cref="Path"/> leads through groups to its graph.</summary>
+public sealed record LookProblem(ValueList<NodeId> Path, NodeId Node, LookProblemKind Kind);
+
+/// <summary>Thrown by a node's work when it can't be done; the engine passes the node's input through.</summary>
+public sealed class NodeFailedException(LookProblemKind kind) : Exception(kind.ToString())
+{
+    public LookProblemKind Kind { get; } = kind;
+}
+
+/// <summary>What a node's work can ask for: its inputs' values (wired, set or default), its options, and the card.</summary>
+public interface INodeInputs
+{
+    Card Card { get; }
+
+    Schema Schema { get; }
+
+    string Format(FieldValue value);
+
+    Flow Input(string name);
+
+    LookValue? Setting(string name);
+
+    Effect Picture(string name) => ((PictureFlow)Input(name)).Picture;
+
+    double Number(string name) => ((NumberFlow)Input(name)).Number;
+
+    Length Length(string name) => ((LengthFlow)Input(name)).Length;
+
+    Colour Colour(string name) => ((ColourFlow)Input(name)).Colour;
+
+    /// <summary>The option's choice, or its first when unset; a choice the kind doesn't have fails the node.</summary>
+    string Choice(string name);
+}
+
+/// <summary>
+/// A kind of node: its inputs, outputs and options, and the work that turns inputs into outputs. The work is pure: the
+/// same inputs and card give the same outputs. An output it leaves out has no value for the card.
+/// </summary>
+public sealed record NodeKind(
+    string Kind,
+    ValueList<PortInfo> Inputs,
+    ValueList<PortInfo> Outputs,
+    ValueList<OptionInfo> Options,
+    Func<INodeInputs, IReadOnlyDictionary<string, Flow>> Work)
+{
+    public PortInfo? Input(string name) => Inputs.FirstOrDefault(p => p.Name == name);
+
+    public PortInfo? Output(string name) => Outputs.FirstOrDefault(p => p.Name == name);
+}
+
+/// <summary>
+/// Every kind of node Hammock knows, registered in code (ADR 0044). Kinds are named "family.name"; a graph refers to
+/// them by that name, and port and option names are the kinds' own, never shown text.
+/// </summary>
+public static class NodeCatalogue
+{
+    public const string LayerIn = "layer.in";
+    public const string LookOut = "look.out";
+
+    private static readonly NumberSetting Hundred = new(100);
+
+    private static readonly FrozenDictionary<string, LookBlend> Blends = new Dictionary<string, LookBlend>
+    {
+        ["normal"] = LookBlend.Normal,
+        ["multiply"] = LookBlend.Multiply,
+        ["screen"] = LookBlend.Screen,
+        ["overlay"] = LookBlend.Overlay,
+        ["darken"] = LookBlend.Darken,
+        ["lighten"] = LookBlend.Lighten,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LengthUnit> Units = new Dictionary<string, LengthUnit>
+    {
+        ["mm"] = LengthUnit.Millimetre,
+        ["pt"] = LengthUnit.Point,
+        ["in"] = LengthUnit.Inch,
+    }.ToFrozenDictionary();
+
+    public static IReadOnlyList<NodeKind> All { get; } =
+    [
+        // Ends: where the layer comes in and where its look goes out.
+        Kind(LayerIn, [], [Picture("Picture")], [], _ => Out("Picture", new PictureFlow(LayerPicture.Instance))),
+        Kind(LookOut, [Picture("Look")], [], [], _ => new Dictionary<string, Flow>()),
+
+        // Pictures.
+        Kind("picture.alpha", [Picture("Picture")], [Picture("Picture")], [], i => Pic(new AlphaEffect(i.Picture("Picture")))),
+        Kind(
+            "picture.blur",
+            [Picture("Picture"), new PortInfo("Radius", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new BlurEffect(i.Picture("Picture"), Length.Max(Length.Zero, i.Length("Radius"))))),
+        Kind(
+            "picture.offset",
+            [Picture("Picture"), new PortInfo("X", PortType.Length, new LengthSetting(Length.Millimetre(1))), new PortInfo("Y", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new OffsetEffect(i.Picture("Picture"), i.Length("X"), i.Length("Y")))),
+        Kind(
+            "picture.fill",
+            [Picture("Picture"), new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.Black)), new PortInfo("Opacity", PortType.Number, Hundred)],
+            [Picture("Picture")],
+            [],
+            i => Pic(new FillEffect(i.Picture("Picture"), i.Colour("Colour"), Percent(i.Number("Opacity"))))),
+        Kind(
+            "picture.opacity",
+            [Picture("Picture"), new PortInfo("Opacity", PortType.Number, Hundred)],
+            [Picture("Picture")],
+            [],
+            i => Pic(new OpacityEffect(i.Picture("Picture"), Percent(i.Number("Opacity"))))),
+        Kind(
+            "picture.blend",
+            [Picture("Below"), Picture("Above"), new PortInfo("Opacity", PortType.Number, Hundred)],
+            [Picture("Picture")],
+            [new OptionInfo("Mode", OptionType.Choice, [.. Blends.Keys.OrderBy(k => Blends[k])])],
+            i => Pic(new BlendEffect(i.Picture("Below"), i.Picture("Above"), Blends[i.Choice("Mode")], Percent(i.Number("Opacity"))))),
+
+        // Values.
+        Kind("value.number", [new PortInfo("Number", PortType.Number, new NumberSetting(0))], [new PortInfo("Number", PortType.Number)], [], i => Out("Number", i.Input("Number"))),
+        Kind("value.length", [new PortInfo("Length", PortType.Length, new LengthSetting(Length.Millimetre(1)))], [new PortInfo("Length", PortType.Length)], [], i => Out("Length", i.Input("Length"))),
+        Kind("value.colour", [new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.Black))], [new PortInfo("Colour", PortType.Colour)], [], i => Out("Colour", i.Input("Colour"))),
+        Kind(
+            "value.math",
+            [new PortInfo("A", PortType.Number, new NumberSetting(0)), new PortInfo("B", PortType.Number, new NumberSetting(0))],
+            [new PortInfo("Result", PortType.Number)],
+            [new OptionInfo("Operation", OptionType.Choice, ["add", "subtract", "multiply", "divide", "minimum", "maximum"])],
+            i => Out("Result", new NumberFlow(Finite(Maths(i.Choice("Operation"), i.Number("A"), i.Number("B")))))),
+        Kind(
+            "value.number-to-length",
+            [new PortInfo("Number", PortType.Number, new NumberSetting(0))],
+            [new PortInfo("Length", PortType.Length)],
+            [new OptionInfo("Unit", OptionType.Choice, ["mm", "pt", "in"])],
+            i => Out("Length", new LengthFlow(ToLength(i.Number("Number"), Units[i.Choice("Unit")])))),
+        Kind(
+            "card.field",
+            [],
+            [new PortInfo("Text", PortType.Text), new PortInfo("Number", PortType.Number), new PortInfo("Yes/No", PortType.YesNo)],
+            [new OptionInfo("Field", OptionType.Field)],
+            ReadField),
+    ];
+
+    private static readonly FrozenDictionary<string, NodeKind> ByKind = All.ToFrozenDictionary(k => k.Kind);
+
+    public static NodeKind? Find(string kind) => ByKind.GetValueOrDefault(kind);
+
+    /// <summary>
+    /// The type an output gives, in <paramref name="graph"/>: a group's from its ports, a group input's from the
+    /// graph's own ports, any other from the catalogue. Null for an output that doesn't exist or a kind not known.
+    /// </summary>
+    public static PortType? OutputType(LookGraph graph, NodeId node, string output)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        return graph.Find(node) switch
+        {
+            { Kind: LookGraph.GroupKind, Inner: { } inner } => inner.Ports.FirstOrDefault(p => p.Direction == PortDirection.Output && p.Name == output)?.Type,
+            { Kind: LookGraph.GroupInputKind } => graph.Ports.FirstOrDefault(p => p.Direction == PortDirection.Input && p.Name == output)?.Type,
+            { } n => Find(n.Kind)?.Output(output)?.Type,
+            null => null,
+        };
+    }
+
+    /// <summary>The type an input takes, in <paramref name="graph"/>, found as <see cref="OutputType"/> is.</summary>
+    public static PortType? InputType(LookGraph graph, NodeId node, string input)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        return graph.Find(node) switch
+        {
+            { Kind: LookGraph.GroupKind, Inner: { } inner } => inner.Ports.FirstOrDefault(p => p.Direction == PortDirection.Input && p.Name == input)?.Type,
+            { Kind: LookGraph.GroupOutputKind } => graph.Ports.FirstOrDefault(p => p.Direction == PortDirection.Output && p.Name == input)?.Type,
+            { } n => Find(n.Kind)?.Input(input)?.Type,
+            null => null,
+        };
+    }
+
+    /// <summary>Whether a wire may join these two ports: both known, of the same type, and without making a loop.</summary>
+    public static bool CanConnect(LookGraph graph, LookLink link)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(link);
+        return OutputType(graph, link.From, link.Output) is { } from
+            && InputType(graph, link.To, link.Input) == from
+            && !graph.MakesLoop(link);
+    }
+
+    /// <summary>The value an input has as a setting, or its default, as a flow; null for none.</summary>
+    public static Flow? FlowOf(LookValue? value) => value switch
+    {
+        NumberSetting n => new NumberFlow((double)n.Number),
+        LengthSetting l => new LengthFlow(l.Length),
+        ColourSetting c => new ColourFlow(c.Colour),
+        YesNoSetting b => new YesNoFlow(b.Value),
+        TextSetting t => new TextFlow(t.Text),
+        _ => null,
+    };
+
+    /// <summary>The empty value of a type, for an input that has nothing: no picture, zero, black, no, empty text.</summary>
+    public static Flow EmptyOf(PortType type) => type switch
+    {
+        PortType.Picture or PortType.Shape => new PictureFlow(EmptyPicture.Instance),
+        PortType.Number => new NumberFlow(0),
+        PortType.Length => new LengthFlow(Length.Zero),
+        PortType.Colour => new ColourFlow(RgbColour.Black),
+        PortType.YesNo => new YesNoFlow(false),
+        _ => new TextFlow(""),
+    };
+
+    private static NodeKind Kind(string kind, ValueList<PortInfo> inputs, ValueList<PortInfo> outputs, ValueList<OptionInfo> options, Func<INodeInputs, IReadOnlyDictionary<string, Flow>> work) =>
+        new(kind, inputs, outputs, options, work);
+
+    private static PortInfo Picture(string name) => new(name, PortType.Picture);
+
+    private static Dictionary<string, Flow> Out(string name, Flow value) => new() { [name] = value };
+
+    private static Dictionary<string, Flow> Pic(Effect effect) => Out("Picture", new PictureFlow(effect));
+
+    private static double Percent(double percent) => Math.Clamp(Finite(percent), 0, 100) / 100;
+
+    private static double Finite(double number) => double.IsFinite(number) ? number : throw new NodeFailedException(LookProblemKind.NoAnswer);
+
+    private static double Maths(string operation, double a, double b) => operation switch
+    {
+        "add" => a + b,
+        "subtract" => a - b,
+        "multiply" => a * b,
+        "divide" => b == 0 ? throw new NodeFailedException(LookProblemKind.NoAnswer) : a / b,
+        "minimum" => Math.Min(a, b),
+        _ => Math.Max(a, b),
+    };
+
+    // A length no card could need (a metre either way) is no answer, rather than an overflow.
+    private static Length ToLength(double number, LengthUnit unit)
+    {
+        var length = Length.From(Finite(number), unit);
+        return Length.Max(Length.Millimetre(-1000), Length.Min(Length.Millimetre(1000), length));
+    }
+
+    private static Dictionary<string, Flow> ReadField(INodeInputs i)
+    {
+        if (i.Setting("Field") is not FieldSetting { Field: var id } || i.Schema.Find(id) is null)
+        {
+            throw new NodeFailedException(LookProblemKind.NoField);
+        }
+
+        var value = i.Card.Get(id);
+        var number = value switch
+        {
+            null => 0,
+            NumberValue n => (double)n.Number,
+            YesNoValue b => b.Value ? 1 : 0,
+            _ => double.TryParse(i.Format(value), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) && double.IsFinite(parsed) ? parsed : (double?)null,
+        };
+        // A field that holds no number has no "Number" output for this card: whatever reads it passes through.
+        var outputs = new Dictionary<string, Flow>
+        {
+            ["Text"] = new TextFlow(value is null ? "" : i.Format(value)),
+            ["Yes/No"] = new YesNoFlow(value switch
+            {
+                null => false,
+                YesNoValue b => b.Value,
+                NumberValue n => n.Number != 0,
+                MultiChoiceValue m => !m.Choices.IsEmpty,
+                _ => i.Format(value).Length > 0,
+            }),
+        };
+        if (number is { } found)
+        {
+            outputs["Number"] = new NumberFlow(found);
+        }
+
+        return outputs;
+    }
+}

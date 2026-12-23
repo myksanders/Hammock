@@ -40,6 +40,7 @@ public enum NumberDrag
 /// <param name="AskBeforeConvertingShapes">
 /// Whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.
 /// </param>
+/// <param name="ShowNodeEditor">Whether the node panel shows under the design canvas (View menu, Phase 5).</param>
 public sealed record UserPreferences(
     ArtboardStyle Artboard = ArtboardStyle.Outline,
     string? ArtboardColour = null,
@@ -48,7 +49,8 @@ public sealed record UserPreferences(
     bool ShowRulers = true,
     bool ShowGuides = true,
     bool LockGuides = false,
-    bool AskBeforeConvertingShapes = true)
+    bool AskBeforeConvertingShapes = true,
+    bool ShowNodeEditor = false)
 {
     public static UserPreferences Default { get; } = new();
 

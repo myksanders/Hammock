@@ -22,6 +22,7 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, and linking each card's own art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
 | [Set gallery and PNG export](set-gallery-and-export.md) | Seeing the whole set, and exporting it as print-size PNG files |
+| [Looks and the node panel](looks-and-nodes.md) | Building a layer's look from nodes, under the canvas (work in progress) |
 | [Printing](printing.md) | Print setups: cards on paper, crop marks, backs, CMYK for print shops, and Export PDF |
 | [Keyboard shortcuts](shortcuts.md) | Every shortcut in one place |
 

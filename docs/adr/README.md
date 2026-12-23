@@ -49,3 +49,6 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0041](0041-print-setups-and-card-backs.md) | Print setups and card backs (format 13) | Accepted |
 | [0042](0042-imposition.md) | Imposition: laying cards out on sheets | Accepted |
 | [0043](0043-soft-proofing.md) | Soft-proofing by the PDF's own rules | Accepted |
+| [0044](0044-look-graphs.md) | Look graphs: node-based effects per layer (format 14) | Accepted |
+| [0045](0045-look-recipes.md) | Look recipes: keeping and sharing node groups | Accepted |
+| [0046](0046-drawing-and-printing-looks.md) | Drawing and printing looks | Accepted |

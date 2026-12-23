@@ -1,4 +1,5 @@
 using System.Globalization;
+using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
 
@@ -105,7 +106,11 @@ public static class CardEvaluator
     private static DisplayList Draw(
         Template adapted, Card card, ValueFormatter? formatter, IReadOnlyList<Symbol>? symbols, Project? glossary, ISet<TextRuleId>? matched)
     {
-        var context = new Context(card, formatter ?? ValueFormatters.Plain, symbols);
+        var context = new Context(card, formatter ?? ValueFormatters.Plain, symbols)
+        {
+            Looks = adapted.Looks.IsEmpty ? null : adapted.Looks.ToDictionary(l => l.Layer, l => l.Graph),
+            Schema = glossary?.Schema ?? Schema.Empty,
+        };
         var rules = glossary is { TextRules.IsEmpty: false } ? new TextRuleStyler(glossary.TextRules, adapted.Id, glossary.Resolve, matched) : null;
         if (glossary is not null && (!glossary.Keywords.IsEmpty || rules is { IsEmpty: false }))
         {
@@ -193,7 +198,14 @@ public static class CardEvaluator
     };
 
     private static ValueList<DrawOp> Draw(ValueList<Layer> layers, Context context) =>
-        [.. layers.Where(l => l.Visible).Select(l => Draw(l, context))];
+        [.. layers.Where(l => l.Visible).Select(l => Looked(l, Draw(l, context), context))];
+
+    // A layer with a look draws through it, worked out for this card (ADR 0044); one that changes nothing draws as it is.
+    private static DrawOp Looked(Layer layer, DrawOp op, Context context) =>
+        context.Looks?.GetValueOrDefault(layer.Id) is { } graph
+        && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format)).Effect is { } effect
+            ? new EffectOp(Transform.Identity, 1, [op], effect)
+            : op;
 
     private static DrawOp Draw(Layer layer, Context context) => layer switch
     {
@@ -345,6 +357,12 @@ public static class CardEvaluator
 
     private sealed record Context(Card Card, ValueFormatter Format, IReadOnlyList<Symbol>? Symbols)
     {
+        /// <summary>Layers' looks (ADR 0044); null when the template has none.</summary>
+        public IReadOnlyDictionary<LayerId, LookGraph>? Looks { get; init; }
+
+        /// <summary>The fields a look's card-field nodes read.</summary>
+        public Schema Schema { get; init; } = Schema.Empty;
+
         /// <summary>The paragraphs of text frames already set, with their keywords styled; null when there are no keywords.</summary>
         public IReadOnlyDictionary<LayerId, ValueList<ParagraphOp>>? Texts { get; init; }
 

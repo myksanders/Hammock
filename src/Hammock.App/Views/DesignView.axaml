@@ -118,6 +118,7 @@
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_ShowWhen}" Command="{Binding ShowOnlyWhenCommand}">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.ShowWhen}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem x:Name="EditLookMenu" Header="{x:Static res:Strings.LayerMenu_EditLook}" Command="{Binding EditLookCommand}" />
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_NewFolder}" Command="{Binding NewFolderCommand}">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.NewFolder}" /></MenuItem.Icon>
@@ -240,8 +241,9 @@
 
     <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
-    <!-- The canvas, with the tools down its left side -->
-    <c:HammockPanel Grid.Column="2" Header="{Binding TemplateLabel}" Padding="0">
+    <!-- The canvas, with the tools down its left side; the node panel under it (Phase 5, decision C). -->
+    <Grid Grid.Column="2" x:Name="CanvasColumn" RowDefinitions="*,Auto,Auto">
+    <c:HammockPanel Grid.Row="0" Header="{Binding TemplateLabel}" Padding="0">
       <c:HammockPanel.Tools>
         <!-- Not in a symbol: it looks the same on every card. -->
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -349,6 +351,10 @@
         </Panel>
       </DockPanel>
     </c:HammockPanel>
+    <GridSplitter Grid.Row="1" ResizeDirection="Rows" Height="6" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNodeEditor, FallbackValue=False}" />
+    <v:NodeEditorView x:Name="NodePanel" Grid.Row="2" Height="300" MinHeight="140" DataContext="{Binding Nodes}"
+                      IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNodeEditor, FallbackValue=False}" />
+    </Grid>
 
     <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
 
