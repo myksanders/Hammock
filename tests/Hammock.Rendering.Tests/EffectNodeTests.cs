@@ -176,4 +176,56 @@ public sealed class EffectNodeTests
             Near(SKColors.Black, At(composite, 25, 20));
         }
     }
+
+    [Fact]
+    public void A_flat_picture_faces_straight_out_and_a_slope_tilts_its_normal_away_from_the_rise()
+    {
+        Near(new SKColor(128, 128, 255), At(new HeightNormalEffect(Layer, Pt(1)), 20, 20, RgbColour.White), within: 1);
+
+        // Distance inside rises from the left edge towards the middle: the normal leans left there.
+        var slope = new HeightNormalEffect(new DistanceEffect(Layer, Pt(8), false), Pt(4));
+        Assert.True(At(slope, 13, 20).Red < 100);
+        Assert.True(At(slope, 20, 13).Green > 156); // and up near the top edge: an edge faces outwards
+    }
+
+    [Theory]
+    [InlineData(30, 128)]
+    [InlineData(90, 255)]
+    [InlineData(0, 0)]
+    public void A_flat_surface_is_as_bright_as_the_light_is_high(double altitude, byte expected)
+    {
+        var lit = new LightEffect(new HeightNormalEffect(Layer, Pt(1)), RgbColour.White, 120, altitude);
+        Assert.InRange(At(lit, 20, 20, RgbColour.White).Red, expected - 3, expected + 3);
+    }
+
+    [Fact]
+    public void Light_from_the_left_brightens_slopes_that_face_left_and_darkens_those_facing_right()
+    {
+        var lit = new LightEffect(new HeightNormalEffect(new DistanceEffect(Layer, Pt(8), false), Pt(4)), RgbColour.White, 180, 30);
+        Assert.True(At(lit, 13, 20).Red > At(lit, 27, 20).Red + 60);
+    }
+
+    [Fact]
+    public void Noise_lands_on_the_same_place_on_the_card_whatever_area_it_is_drawn_in()
+    {
+        var noise = new NoiseEffect(LookNoise.Value, Pt(3), 3, 12345);
+        using var whole = EffectRaster.Render(noise, [], new RectD(0, 0, 40, 40), 4, NoSources.Instance);
+        using var part = EffectRaster.Render(noise, [], new RectD(20, 20, 10, 10), 4, NoSources.Instance);
+        using var a = SKBitmap.FromImage(whole);
+        using var b = SKBitmap.FromImage(part);
+
+        Near(a.GetPixel(100, 100), b.GetPixel(20, 20), within: 0);
+        Near(a.GetPixel(119, 119), b.GetPixel(39, 39), within: 0);
+    }
+
+    [Theory]
+    [InlineData(LookNoise.Value)]
+    [InlineData(LookNoise.Cellular)]
+    public void Noise_varies_across_the_card_and_with_its_seed(LookNoise kind)
+    {
+        var values = Enumerable.Range(0, 400).Select(i => Noise.At(new NoiseEffect(kind, Pt(1), 2, 7), i * 0.37, i * 0.11)).ToList();
+        Assert.All(values, v => Assert.InRange(v, 0, 1));
+        Assert.True(values.Max() - values.Min() > 0.5);
+        Assert.NotEqual(Noise.At(new NoiseEffect(kind, Pt(1), 1, 7), 3.3, 4.4), Noise.At(new NoiseEffect(kind, Pt(1), 1, 8), 3.3, 4.4));
+    }
 }

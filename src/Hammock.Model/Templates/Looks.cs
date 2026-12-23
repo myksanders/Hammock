@@ -397,3 +397,14 @@ public sealed record LookGraph(ValueList<LookNode> Nodes, ValueList<LookLink> Li
 
 /// <summary>A layer's look: the graph that works out how the layer is drawn on each card.</summary>
 public sealed record LayerLook(LayerId Layer, LookGraph Graph);
+
+/// <summary>
+/// Where the project's light comes from (Phase 5, step 4), as Photoshop's global light: <see cref="Angle"/> in degrees
+/// round from the right, anticlockwise (120 is up and to the left), and <see cref="Altitude"/> in degrees above the
+/// card (0 grazing, 90 straight down). Light nodes use it unless told otherwise, so every bevel and shadow on every
+/// card agrees, and changing it changes them all.
+/// </summary>
+public sealed record GlobalLight(decimal Angle, decimal Altitude)
+{
+    public static GlobalLight Default { get; } = new(120, 30);
+}

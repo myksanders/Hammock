@@ -105,6 +105,19 @@ internal static class ColourShaders
         }
         """));
 
+    // A normal map (each channel −1 to 1 as 0 to 1) lit from the direction "light" points to.
+    private static readonly Lazy<SKRuntimeEffect> LightEffect = new(() => Compile("""
+        uniform half3 light;
+        uniform half4 colour;
+        half4 main(half4 c) {
+            half4 u = unpremul(c);
+            half3 n = u.rgb * 2 - 1;
+            half lit = length(n) > 0.001 ? saturate(dot(normalize(n), light)) : 0;
+            half a = u.a * colour.a;
+            return half4(colour.rgb * lit * a, a);
+        }
+        """));
+
     private static readonly Lazy<SKRuntimeEffect> BrightnessEffect = new(() => Compile("""
         half4 main(half4 c) {
             half4 u = unpremul(c);
@@ -147,6 +160,20 @@ internal static class ColourShaders
             u["midtones"] = Floats(midtones);
             u["highlights"] = Floats(highlights);
         });
+
+    /// <summary>
+    /// A normal map lit from <paramref name="angle"/> degrees round from the right, anticlockwise, and
+    /// <paramref name="altitude"/> degrees above, in <paramref name="colour"/> (unpremultiplied).
+    /// </summary>
+    public static SKColorFilter Light(double angle, double altitude, SKColor colour)
+    {
+        var (a, h) = (angle * Math.PI / 180, altitude * Math.PI / 180);
+        return Make(LightEffect.Value, u =>
+        {
+            u["light"] = new[] { (float)(Math.Cos(a) * Math.Cos(h)), (float)(Math.Sin(a) * Math.Cos(h)), (float)Math.Sin(h) };
+            u["colour"] = Floats(colour);
+        });
+    }
 
     /// <summary>Colours turned over, coverage kept: a colour matrix, which works on colours without their coverage.</summary>
     public static SKColorFilter Invert() => SKColorFilter.CreateColorMatrix(

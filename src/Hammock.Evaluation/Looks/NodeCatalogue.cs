@@ -102,6 +102,9 @@ public interface INodeInputs
 
     string Format(FieldValue value);
 
+    /// <summary>The project's light.</summary>
+    GlobalLight Light => GlobalLight.Default;
+
     Flow Input(string name);
 
     LookValue? Setting(string name);
@@ -143,6 +146,9 @@ public sealed record NodeKind(
 public static class NodeCatalogue
 {
     public const string LayerIn = "layer.in";
+
+    /// <summary>The light node, which can use the project's light.</summary>
+    public const string Light = "picture.light";
     public const string LookOut = "look.out";
 
     private static readonly NumberSetting Hundred = new(100);
@@ -282,6 +288,47 @@ public static class NodeCatalogue
             [Picture("Picture")],
             [],
             i => Pic(new GradientMapEffect(i.Picture("Picture"), i.Colour("Shadows"), i.Colour("Midtones"), i.Colour("Highlights")))),
+
+        // Light and texture.
+        Kind(
+            "picture.height-to-normal",
+            [Picture("Picture"), new PortInfo("Depth", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new HeightNormalEffect(i.Picture("Picture"), i.Length("Depth")))),
+        Kind(
+            Light,
+            [
+                Picture("Normals"),
+                new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.White)),
+                new PortInfo("Project light", PortType.YesNo, new YesNoSetting(true)),
+                new PortInfo("Angle", PortType.Number, new NumberSetting(120)),
+                new PortInfo("Altitude", PortType.Number, new NumberSetting(30)),
+            ],
+            [Picture("Picture")],
+            [],
+            i =>
+            {
+                var (angle, altitude) = i.YesNo("Project light")
+                    ? ((double)i.Light.Angle, (double)i.Light.Altitude)
+                    : (i.Number("Angle"), Math.Clamp(i.Number("Altitude"), 0, 90));
+                return Pic(new LightEffect(i.Picture("Normals"), i.Colour("Colour"), angle, altitude));
+            }),
+        Kind(
+            "picture.noise",
+            [
+                new PortInfo("Size", PortType.Length, new LengthSetting(Length.Millimetre(2))),
+                new PortInfo("Detail", PortType.Number, new NumberSetting(1)),
+                new PortInfo("Seed", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Per card", PortType.YesNo, new YesNoSetting(true)),
+            ],
+            [Picture("Picture")],
+            [new OptionInfo("Kind", OptionType.Choice, ["value", "cellular"])],
+            i => Pic(new NoiseEffect(
+                i.Choice("Kind") == "cellular" ? LookNoise.Cellular : LookNoise.Value,
+                Length.Max(Length.Point(0.1m), i.Length("Size")),
+                (int)Math.Clamp(Math.Round(i.Number("Detail")), 1, 8),
+                Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", i.Number("Seed"))))),
 
         // Values.
         Kind("value.number", [new PortInfo("Number", PortType.Number, new NumberSetting(0))], [new PortInfo("Number", PortType.Number)], [], i => Out("Number", i.Input("Number"))),

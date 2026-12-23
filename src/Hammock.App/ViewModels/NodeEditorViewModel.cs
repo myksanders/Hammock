@@ -700,6 +700,9 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
     }
 
+    /// <summary>Moves the project's light, which every light node using it follows (as Photoshop's global light).</summary>
+    internal void SetProjectLight(GlobalLight light) => Project.Try(() => Looks.SetLight(light));
+
     internal Task<Colour?> PickColourAsync(Colour start) => _design.PickPlainColourAsync(start);
 
     internal Project Current => Project.Document.Current;
@@ -760,7 +763,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
 
         var card = _design.PreviewCardOrBlank;
-        var context = new LookContext(card, Current.Schema, v => Wording.Of(v));
+        var context = new LookContext(card, Current.Schema, v => Wording.Of(v)) { Light = Current.Light };
         var (values, problems) = LookEngine.WireValues(look, _path, context);
         var whole = LookEngine.Evaluate(look, context).Problems;
         WireText = values.Select(v => (v.Key, Text: Describe(v.Value))).Where(v => v.Text is not null).ToDictionary(v => v.Key, v => v.Text!);
@@ -854,7 +857,7 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
 
     public string Name { get; } = name;
 
-    public string Label => NodeText.Port(Name);
+    public virtual string Label => NodeText.Port(Name);
 
     public abstract string Key { get; }
 
@@ -878,6 +881,12 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
             }
 
             var value = node.SettingOf(name) ?? kind?.Input(name)?.Default;
+            if (ProjectLightRow(owner, graph, node, name) is { } lightRow)
+            {
+                rows.Add(lightRow);
+                continue;
+            }
+
             switch (type)
             {
                 case PortType.Number:
@@ -910,6 +919,23 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
 
         return rows;
     }
+
+    // A light node using the project's light shows that light's angle and altitude, and changing them moves it for
+    // every light node that uses it, as Photoshop's "Use global light" does.
+    private static NumberSettingRow? ProjectLightRow(NodeEditorViewModel owner, LookGraph graph, LookNode node, string name)
+    {
+        if (node.Kind != NodeCatalogue.Light || name is not ("Angle" or "Altitude")
+            || graph.LinkInto(node.Id, "Project light") is not null
+            || (node.SettingOf("Project light") ?? NodeCatalogue.Find(node.Kind)?.Input("Project light")?.Default) is not YesNoSetting { Value: true })
+        {
+            return null;
+        }
+
+        var light = owner.Current.Light;
+        return name == "Angle"
+            ? new NumberSettingRow(owner, node, name, light.Angle, v => owner.SetProjectLight(light with { Angle = v }), Strings.Nodes_ProjectLightAngle)
+            : new NumberSettingRow(owner, node, name, light.Altitude, v => owner.SetProjectLight(light with { Altitude = v }), Strings.Nodes_ProjectLightAltitude);
+    }
 }
 
 /// <summary>An input with a wire into it: where its value comes from.</summary>
@@ -923,24 +949,39 @@ internal sealed class WiredSettingRow(NodeEditorViewModel owner, LookNode node, 
 internal sealed partial class NumberSettingRow : NodeSettingRow
 {
     private readonly decimal _value;
+    private readonly Action<decimal>? _apply;
+    private readonly string? _label;
 
-    public NumberSettingRow(NodeEditorViewModel owner, LookNode node, string name, decimal value)
+    /// <param name="apply">What a new number changes, when it isn't the node's own setting.</param>
+    /// <param name="label">The row's words, when they aren't the port's.</param>
+    public NumberSettingRow(NodeEditorViewModel owner, LookNode node, string name, decimal value, Action<decimal>? apply = null, string? label = null)
         : base(owner, node, name)
     {
         _value = value;
+        _apply = apply;
+        _label = label;
         _text = value.ToString("0.###", Wording.Culture);
     }
 
     [ObservableProperty]
     private string _text;
 
-    public override string Key => $"number/{Node.Id}/{Name}/{_value}";
+    public override string Label => _label ?? base.Label;
+
+    public override string Key => $"number/{Node.Id}/{Name}/{_value}/{_label}";
 
     partial void OnTextChanged(string value)
     {
         if (decimal.TryParse(value, NumberStyles.Float, Wording.Culture, out var number) && number != _value)
         {
-            Set(new NumberSetting(number));
+            if (_apply is { } apply)
+            {
+                apply(number);
+            }
+            else
+            {
+                Set(new NumberSetting(number));
+            }
         }
     }
 }

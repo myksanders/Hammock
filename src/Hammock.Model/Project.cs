@@ -42,6 +42,9 @@ public sealed record Project(
     /// <summary>The project's own print setups, in the order Print Setup lists them after Hammock's starting ones.</summary>
     public ImmutableList<PrintSetup> PrintSetups { get; init; } = [];
 
+    /// <summary>The light every light node uses unless it is told otherwise (format 15).</summary>
+    public GlobalLight Light { get; init; } = GlobalLight.Default;
+
     /// <summary>Every setup the project can print with: Hammock's starting setups, then its own.</summary>
     public IEnumerable<PrintSetup> AllPrintSetups => PrintSetup.Starting.Concat(PrintSetups);
 

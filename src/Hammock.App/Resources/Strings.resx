@@ -4660,4 +4660,80 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Brightness</value>
     <comment>Mask option: use how bright the mask is at each point</comment>
   </data>
+  <data name="Edit_ProjectLight" xml:space="preserve">
+    <value>Change project light</value>
+    <comment>Undo label: the project-wide light that light nodes use was moved</comment>
+  </data>
+  <data name="Node_picture_height_to_normal" xml:space="preserve">
+    <value>Height to normal</value>
+    <comment>Node kind: reads a picture's brightness as height and gives the way each point faces (a normal map), for lighting</comment>
+  </data>
+  <data name="Node_picture_light" xml:space="preserve">
+    <value>Light</value>
+    <comment>Node kind: lights a normal map from a direction, in a colour; uses the project's light unless told otherwise</comment>
+  </data>
+  <data name="Node_picture_noise" xml:space="preserve">
+    <value>Noise</value>
+    <comment>Node kind: grey noise, soft blobs or cells, laid out differently on each card</comment>
+  </data>
+  <data name="NodePort_Depth" xml:space="preserve">
+    <value>Depth</value>
+    <comment>Node port: how high white stands above black when brightness is read as height</comment>
+  </data>
+  <data name="NodePort_Normals" xml:space="preserve">
+    <value>Normals</value>
+    <comment>Node port: a normal map (from Height to normal) to light</comment>
+  </data>
+  <data name="NodePort_Projectlight" xml:space="preserve">
+    <value>Project light</value>
+    <comment>Node port: yes to use the project's light, shared by every light node, as Photoshop's global light</comment>
+  </data>
+  <data name="NodePort_Angle" xml:space="preserve">
+    <value>Angle</value>
+    <comment>Node port: degrees round from the right, anticlockwise, the light comes from (120 is up and to the left)</comment>
+  </data>
+  <data name="NodePort_Altitude" xml:space="preserve">
+    <value>Altitude</value>
+    <comment>Node port: degrees above the card the light comes from (0 grazing, 90 straight down)</comment>
+  </data>
+  <data name="NodePort_Size" xml:space="preserve">
+    <value>Size</value>
+    <comment>Node port: about how big the noise's blobs or cells are</comment>
+  </data>
+  <data name="NodePort_Detail" xml:space="preserve">
+    <value>Detail</value>
+    <comment>Node port: layers of finer noise added (1 to 8)</comment>
+  </data>
+  <data name="NodePort_Seed" xml:space="preserve">
+    <value>Seed</value>
+    <comment>Node port: a number that lays the noise out differently; change it for another pattern</comment>
+  </data>
+  <data name="NodePort_Percard" xml:space="preserve">
+    <value>Per card</value>
+    <comment>Node port: yes to lay the noise out differently on each card</comment>
+  </data>
+  <data name="NodePort_Kind" xml:space="preserve">
+    <value>Kind</value>
+    <comment>Node option: the kind of noise, soft blobs or cells</comment>
+  </data>
+  <data name="NodeChoice_value" xml:space="preserve">
+    <value>Soft</value>
+    <comment>Noise kind: soft blobs blended into each other (value noise)</comment>
+  </data>
+  <data name="NodeChoice_cellular" xml:space="preserve">
+    <value>Cells</value>
+    <comment>Noise kind: cells like cracked mud or stones (cellular noise)</comment>
+  </data>
+  <data name="Nodes_ProjectLightAngle" xml:space="preserve">
+    <value>Project angle</value>
+    <comment>Node settings: the project light's angle, shared by every light node using it; changing it moves them all</comment>
+  </data>
+  <data name="Nodes_ProjectLightAltitude" xml:space="preserve">
+    <value>Project altitude</value>
+    <comment>Node settings: the project light's altitude, shared by every light node using it; changing it moves them all</comment>
+  </data>
+  <data name="Sum_LightChanged" xml:space="preserve">
+    <value>moved the project light</value>
+    <comment>Snapshot summary part: the project-wide light that light nodes use was moved.</comment>
+  </data>
 </root>

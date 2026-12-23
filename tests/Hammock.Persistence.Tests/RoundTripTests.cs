@@ -56,8 +56,8 @@ public sealed class RoundTripTests
     [Fact]
     public void The_file_format_has_not_changed_by_accident()
     {
-        // TestData/format-v14 holds the golden project as format 14 writes it. If this fails, the files Hammock
-        // writes changed: either undo that, or introduce format 15 with a migration (ADR 0012).
+        // TestData/format-v15 holds the golden project as format 15 writes it. If this fails, the files Hammock
+        // writes changed: either undo that, or introduce format 16 with a migration (ADR 0012).
         var expected = Snapshot(Golden.Folder);
 
         var written = ProjectWriter.AllFiles(Golden.Project());
@@ -65,7 +65,7 @@ public sealed class RoundTripTests
         Assert.Equal(expected.Keys.Where(k => k != ".gitignore"), written.Keys);
         foreach (var (path, bytes) in written)
         {
-            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 14.");
+            Assert.True(expected[path].SequenceEqual(bytes), $"{path} is written differently than in format 15.");
         }
     }
 
@@ -78,6 +78,24 @@ public sealed class RoundTripTests
         var opened = ProjectFolder.Open(temp.Sub("game"));
 
         Assert.Equal(Sample.Fingerprint(Golden.Project()), Sample.Fingerprint(opened.Saved));
+    }
+
+    [Fact]
+    public void A_format_14_project_opens_with_the_usual_light_and_its_first_save_upgrades_it()
+    {
+        using var temp = new TempFolder();
+        CopyFolder(Golden.FolderV14, temp.Sub("game"));
+
+        var opened = ProjectFolder.Open(temp.Sub("game"));
+        Assert.Equal(14, opened.OpenedVersion);
+        Assert.True(opened.NeedsUpgrade);
+        Assert.Equal(GlobalLight.Default, opened.Saved.Light);
+        Assert.Equal(Sample.Fingerprint(Golden.ProjectV14()), Sample.Fingerprint(opened.Saved));
+
+        opened.Save(opened.Saved);
+
+        var files = Snapshot(temp.Sub("game"));
+        Assert.All(ProjectWriter.AllFiles(Golden.ProjectV14()), f => Assert.Equal(f.Value, files[f.Key]));
     }
 
     [Fact]

@@ -150,6 +150,7 @@ public static class EditLabels
     public const string ResetArtPlacement = nameof(ResetArtPlacement);
 
     public const string AddLook = nameof(AddLook);
+    public const string ProjectLight = nameof(ProjectLight);
     public const string RemoveLook = nameof(RemoveLook);
     public const string AddNode = nameof(AddNode);
 

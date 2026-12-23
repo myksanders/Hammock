@@ -110,6 +110,7 @@ public static class CardEvaluator
         {
             Looks = adapted.Looks.IsEmpty ? null : adapted.Looks.ToDictionary(l => l.Layer, l => l.Graph),
             Schema = glossary?.Schema ?? Schema.Empty,
+            Light = glossary?.Light ?? GlobalLight.Default,
         };
         var rules = glossary is { TextRules.IsEmpty: false } ? new TextRuleStyler(glossary.TextRules, adapted.Id, glossary.Resolve, matched) : null;
         if (glossary is not null && (!glossary.Keywords.IsEmpty || rules is { IsEmpty: false }))
@@ -203,7 +204,7 @@ public static class CardEvaluator
     // A layer with a look draws through it, worked out for this card (ADR 0044); one that changes nothing draws as it is.
     private static DrawOp Looked(Layer layer, DrawOp op, Context context) =>
         context.Looks?.GetValueOrDefault(layer.Id) is { } graph
-        && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format)).Effect is { } effect
+        && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format) { Light = context.Light }).Effect is { } effect
             ? new EffectOp(Transform.Identity, 1, [op], effect)
             : op;
 
@@ -362,6 +363,9 @@ public static class CardEvaluator
 
         /// <summary>The fields a look's card-field nodes read.</summary>
         public Schema Schema { get; init; } = Schema.Empty;
+
+        /// <summary>The project's light, for looks' light nodes.</summary>
+        public GlobalLight Light { get; init; } = GlobalLight.Default;
 
         /// <summary>The paragraphs of text frames already set, with their keywords styled; null when there are no keywords.</summary>
         public IReadOnlyDictionary<LayerId, ValueList<ParagraphOp>>? Texts { get; init; }

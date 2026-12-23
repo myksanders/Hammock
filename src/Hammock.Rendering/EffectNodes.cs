@@ -35,6 +35,9 @@ internal static class EffectNodes
         GradientMapEffect m => Filtered(r, m.Picture, ColourShaders.GradientMap(Colour(r, m.Shadows, 1), Colour(r, m.Midtones, 1), Colour(r, m.Highlights, 1))),
         MaskEffect m => Mask(r, m),
         CompositeEffect c => Composite(r, c),
+        HeightNormalEffect n => HeightToNormal(r, n),
+        LightEffect l => Filtered(r, l.Normals, ColourShaders.Light(l.Angle, l.Altitude, Colour(r, l.Colour, 1))),
+        NoiseEffect n => Noise.Draw(r, n),
         _ => throw new NotSupportedException($"No way to draw a {effect.GetType().Name}."),
     };
 
@@ -221,6 +224,42 @@ internal static class EffectNodes
         }
 
         return Write(result, width, height);
+    }
+
+    // Brightness times coverage is height, Depth high at white; its slope across and up, in pixels, tilts the normal.
+    private static SKImage HeightToNormal(EffectRaster r, HeightNormalEffect n)
+    {
+        var (pixels, width, height) = Read(r.Image(n.Picture));
+        var depth = n.Depth.Points * r.Scale;
+        var heights = new double[width * height];
+        for (var i = 0; i < heights.Length; i++)
+        {
+            var p = i * 4;
+            var luma = ((0.2126 * pixels[p]) + (0.7152 * pixels[p + 1]) + (0.0722 * pixels[p + 2])) / 255;
+            heights[i] = luma * (pixels[p + 3] / 255.0) * depth;
+        }
+
+        double H(int x, int y) => heights[(Math.Clamp(y, 0, height - 1) * width) + Math.Clamp(x, 0, width - 1)];
+        var result = new byte[pixels.Length];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                // Sobel: the slope over three rows (or columns), the middle one counting twice.
+                var across = ((H(x + 1, y - 1) + (2 * H(x + 1, y)) + H(x + 1, y + 1)) - (H(x - 1, y - 1) + (2 * H(x - 1, y)) + H(x - 1, y + 1))) / 8;
+                var up = ((H(x - 1, y - 1) + (2 * H(x, y - 1)) + H(x + 1, y - 1)) - (H(x - 1, y + 1) + (2 * H(x, y + 1)) + H(x + 1, y + 1))) / 8;
+                var length = Math.Sqrt((across * across) + (up * up) + 1);
+                var p = ((y * width) + x) * 4;
+                result[p] = Encode(-across / length);
+                result[p + 1] = Encode(-up / length);
+                result[p + 2] = Encode(1 / length);
+                result[p + 3] = pixels[p + 3];
+            }
+        }
+
+        return Write(result, width, height);
+
+        static byte Encode(double v) => (byte)Math.Round(Math.Clamp((v + 1) / 2, 0, 1) * 255);
     }
 
     public static SKBlendMode Mode(LookBlend mode) => mode switch

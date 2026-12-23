@@ -19,6 +19,17 @@ public sealed class LookCommands(TemplateCommands templates)
 
     public static PanelPoint StartOut { get; } = new(400, 0);
 
+    /// <summary>Moves the project's light (angle round, altitude above): every light node using it follows.</summary>
+    public void SetLight(GlobalLight light)
+    {
+        ArgumentNullException.ThrowIfNull(light);
+        var fixedLight = new GlobalLight(Math.Clamp(light.Angle, -360, 360), Math.Clamp(light.Altitude, 0, 90));
+        if (fixedLight != _templates.Document.Current.Light)
+        {
+            _templates.Document.Edit(EditLabels.ProjectLight, t => t.SetLight(fixedLight));
+        }
+    }
+
     /// <summary>A new look: the layer wired straight to the look's output, so the layer draws as it did.</summary>
     public static LookGraph Starting()
     {

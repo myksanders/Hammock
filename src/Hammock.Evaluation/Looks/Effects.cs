@@ -112,6 +112,30 @@ public sealed record MaskEffect(Effect Picture, Effect Mask, bool Brightness, bo
 public sealed record CompositeEffect(Effect Picture, Effect Other, LookComposite Mode) : Effect;
 
 /// <summary>How <see cref="CompositeEffect"/> puts two pictures together.</summary>
+/// <summary>
+/// A picture's brightness read as height, <see cref="Depth"/> from black to white, turned into the way each point faces:
+/// a normal map, its red, green and blue the normal's x (right), y (up) and z (towards you), each from −1 at 0 to 1 at 255.
+/// </summary>
+public sealed record HeightNormalEffect(Effect Picture, Length Depth) : Effect;
+
+/// <summary>
+/// A normal map lit from a direction: <see cref="Angle"/> degrees round from the right, anticlockwise, and
+/// <see cref="Altitude"/> degrees above the card. Each point is <see cref="Colour"/> as bright as it faces the light.
+/// </summary>
+public sealed record LightEffect(Effect Normals, Colour Colour, double Angle, double Altitude) : Effect;
+
+/// <summary>
+/// Grey noise over the whole area, in card coordinates so screen and print agree: soft blobs (value) or cells
+/// (cellular) about <see cref="Size"/> across, with <see cref="Detail"/> layers of finer noise, laid out by <see cref="Seed"/>.
+/// </summary>
+public sealed record NoiseEffect(LookNoise Kind, Length Size, int Detail, uint Seed) : Effect;
+
+public enum LookNoise
+{
+    Value,
+    Cellular,
+}
+
 public enum LookComposite
 {
     /// <summary>The picture over the other.</summary>
@@ -156,6 +180,8 @@ public static class EffectMeasure
             HueSaturationEffect h => Reach(h.Picture),
             GradientMapEffect m => Reach(m.Picture),
             MaskEffect m => Reach(m.Picture),
+            HeightNormalEffect n => Reach(n.Picture),
+            LightEffect l => Reach(l.Normals),
             CompositeEffect c => c.Mode is LookComposite.InFront or LookComposite.Behind ? Widest(Reach(c.Picture), Reach(c.Other)) : Reach(c.Picture),
             _ => default,
         };

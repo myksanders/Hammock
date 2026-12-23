@@ -45,6 +45,9 @@ public sealed class EffectRaster : IDisposable
 
     public IRenderSources Sources => _sources;
 
+    /// <summary>The area the pictures cover, in the layer's points.</summary>
+    public RectD Area => _area;
+
     /// <summary>
     /// <paramref name="layer"/> drawn through <paramref name="effect"/> into a transparent picture of
     /// <paramref name="area"/> (points, in the layer's space) at <paramref name="pixelsPerPoint"/>.

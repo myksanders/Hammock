@@ -139,4 +139,39 @@ public sealed class EffectTests
         Assert.Equal(default, EffectMeasure.Reach(new GrowEffect(Layer, Pt(-2))));
         Assert.Equal((3.0, 3.0, 3.0, 3.0), EffectMeasure.Reach(new DistanceEffect(Layer, Pt(3), true)));
     }
+
+    private static Effect Generated(string kind, Card card, GlobalLight? light = null, params (string Name, LookValue Value)[] settings)
+    {
+        var node = new LookNode(NodeId.New(), kind, default, [.. settings.Select(s => new NodeSetting(s.Name, s.Value))]);
+        var output = new LookNode(NodeId.New(), NodeCatalogue.LookOut, default);
+        var look = new LookGraph([node, output], [new LookLink(node.Id, "Picture", output.Id, "Look")]);
+        var context = new LookContext(card, Schema.Empty, v => v.ToString()!) { Light = light ?? GlobalLight.Default };
+        var result = LookEngine.Evaluate(look, context);
+        Assert.Empty(result.Problems);
+        return result.Effect!;
+    }
+
+    [Fact]
+    public void A_light_node_follows_the_project_light_unless_told_its_own()
+    {
+        var card = Card.Create(SetId.New());
+        var light = new GlobalLight(45, 60);
+
+        Assert.Equal(new LightEffect(EmptyPicture.Instance, RgbColour.White, 45, 60), Generated("picture.light", card, light));
+        Assert.Equal(
+            new LightEffect(EmptyPicture.Instance, RgbColour.White, 200, 90),
+            Generated("picture.light", card, light, ("Project light", new YesNoSetting(false)), ("Angle", new NumberSetting(200)), ("Altitude", new NumberSetting(120))));
+    }
+
+    [Fact]
+    public void Noise_is_laid_out_differently_on_each_card_unless_it_is_the_same_on_all()
+    {
+        var (a, b) = (Card.Create(SetId.New()), Card.Create(SetId.New()));
+        NoiseEffect Of(Card card, bool perCard) => (NoiseEffect)Generated("picture.noise", card, null, ("Per card", new YesNoSetting(perCard)));
+
+        Assert.Equal(Of(a, true), Of(a, true));
+        Assert.NotEqual(Of(a, true).Seed, Of(b, true).Seed);
+        Assert.Equal(Of(a, false), Of(b, false));
+        Assert.Equal(new NoiseEffect(LookNoise.Value, Length.Millimetre(2), 1, Seeds.Of("", 0)), Of(a, false));
+    }
 }

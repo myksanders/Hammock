@@ -70,6 +70,11 @@ internal sealed class Sample
             text.Append(CultureInfo.InvariantCulture, $"W {w}\n");
         }
 
+        if (project.Light != Model.Templates.GlobalLight.Default)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"L {project.Light.Angle} {project.Light.Altitude}\n");
+        }
+
         foreach (var p in project.ParagraphStyles)
         {
             text.Append(CultureInfo.InvariantCulture, $"P {p}\n");

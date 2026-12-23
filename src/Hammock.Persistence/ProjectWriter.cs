@@ -186,6 +186,15 @@ public static class ProjectWriter
 
             w.WriteEndArray();
         }
+
+        // Left out while it is the light every project starts with.
+        if (project.Light != Model.Templates.GlobalLight.Default)
+        {
+            w.WriteStartObject("light");
+            w.WriteNumber("angle", project.Light.Angle);
+            w.WriteNumber("altitude", project.Light.Altitude);
+            w.WriteEndObject();
+        }
     });
 
     public static byte[] SchemaFile(Schema schema) => Write(w =>
