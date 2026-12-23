@@ -199,12 +199,15 @@ internal sealed class CardPainter
         }
 
         var scale = Math.Sqrt(Math.Abs((current.M11 * current.M22) - (current.M12 * current.M21)));
-        var pixelsPerPoint = _objects.Resolution / 72.0 * (scale > 0 ? scale : 1);
+        var pixelsPerPoint = EffectPictures.PrintPixelsPerPoint(area, _objects.Resolution / 72.0 * (scale > 0 ? scale : 1));
         var unit = new Affine(area.Width, 0, 0, -area.Height, area.X, area.Y + area.Height); // an image's unit square, first row at the top
         if (effect is FillEffect fill)
         {
-            var (coverage, width, height) = EffectPictures.Coverage(fill.Picture, layer, area, pixelsPerPoint, _sources);
-            var grey = _objects.Gray(coverage, width, height);
+            var grey = _objects.Look((LookKey.Of(fill.Picture, layer, area, pixelsPerPoint, _sources), "coverage"), () =>
+            {
+                var (coverage, width, height) = EffectPictures.Coverage(fill.Picture, layer, area, pixelsPerPoint, _sources);
+                return _objects.Gray(coverage, width, height);
+            });
             var mask = Group(inner =>
             {
                 inner.Content.Concat(unit);
@@ -227,8 +230,11 @@ internal sealed class CardPainter
         }
         else
         {
-            using var picture = EffectPictures.Render(effect, layer, area, pixelsPerPoint, _sources);
-            var xobject = Resources.XObject(_objects.OneOffImage(picture));
+            var xobject = Resources.XObject(_objects.Look(LookKey.Of(effect, layer, area, pixelsPerPoint, _sources), () =>
+            {
+                using var picture = EffectPictures.Render(effect, layer, area, pixelsPerPoint, _sources);
+                return _objects.OneOffImage(picture);
+            }));
             Content.Save();
             Content.Concat(unit);
             Content.Do(xobject);

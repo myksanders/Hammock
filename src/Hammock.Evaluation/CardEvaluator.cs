@@ -205,7 +205,7 @@ public static class CardEvaluator
     private static DrawOp Looked(Layer layer, DrawOp op, Context context) =>
         context.Looks?.GetValueOrDefault(layer.Id) is { } graph
         && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format) { Light = context.Light }).Effect is { } effect
-            ? new EffectOp(Transform.Identity, 1, [op], effect)
+            ? new EffectOp(Transform.Identity, 1, [op], effect) { Layer = layer.Id }
             : op;
 
     private static DrawOp Draw(Layer layer, Context context) => layer switch

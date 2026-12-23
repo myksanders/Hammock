@@ -13,8 +13,8 @@ namespace Hammock.Rendering;
 public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
 {
     private readonly Lock _lock = new();
-    private readonly Dictionary<Key, LinkedListNode<(Key Key, SKImage Image)>> _byKey = [];
-    private readonly LinkedList<(Key Key, SKImage Image)> _recent = new();
+    private readonly Dictionary<LookKey, LinkedListNode<(LookKey Key, SKImage Image)>> _byKey = [];
+    private readonly LinkedList<(LookKey Key, SKImage Image)> _recent = new();
     private long _bytes;
 
     public long MaxBytes { get; } = maxBytes;
@@ -43,7 +43,7 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
         ArgumentNullException.ThrowIfNull(effect);
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(sources);
-        var key = new Key(effect, [.. layer], area, pixelsPerPoint, sources.Proof, [.. Used(layer, sources)]);
+        var key = LookKey.Of(effect, layer, area, pixelsPerPoint, sources);
         lock (_lock)
         {
             if (_byKey.TryGetValue(key, out var found))
@@ -87,9 +87,42 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
 
     private static long Bytes(SKImage image) => 4L * image.Width * image.Height;
 
+}
+
+/// <summary>
+/// What a drawn look depends on: the effect worked out for the card, the layer's drawing, the area and resolution it is
+/// drawn at, the proof, and what the drawing takes from the sources. Two looks with equal keys draw the same picture,
+/// on screen (<see cref="LookPictures"/>) or in print, where a key is drawn and written into the file once.
+/// </summary>
+public sealed record LookKey
+{
+    private LookKey(Effect effect, Model.ValueList<DrawOp> layer, RectD area, double scale, IColourProof? proof, Model.ValueList<object?> used) =>
+        (Effect, Layer, Area, Scale, Proof, Used) = (effect, layer, area, scale, proof, used);
+
+    public Effect Effect { get; }
+
+    public Model.ValueList<DrawOp> Layer { get; }
+
+    public RectD Area { get; }
+
+    public double Scale { get; }
+
+    public IColourProof? Proof { get; }
+
+    public Model.ValueList<object?> Used { get; }
+
+    /// <summary>The key of <paramref name="layer"/> drawn through <paramref name="effect"/> into <paramref name="area"/> at <paramref name="pixelsPerPoint"/>.</summary>
+    public static LookKey Of(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        ArgumentNullException.ThrowIfNull(layer);
+        ArgumentNullException.ThrowIfNull(sources);
+        return new LookKey(effect, [.. layer], area, pixelsPerPoint, sources.Proof, [.. TakenFrom(layer, sources)]);
+    }
+
     // What the layer's drawing takes from the sources: the same drawing with a picture now read, or text laid out in a
     // font now found, is a different picture.
-    private static IEnumerable<object?> Used(IEnumerable<DrawOp> ops, IRenderSources sources)
+    private static IEnumerable<object?> TakenFrom(IEnumerable<DrawOp> ops, IRenderSources sources)
     {
         foreach (var op in ops)
         {
@@ -105,14 +138,14 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
                     yield return sources.Art(a.Card);
                     break;
                 case GroupOp g:
-                    foreach (var used in Used(g.Children, sources))
+                    foreach (var used in TakenFrom(g.Children, sources))
                     {
                         yield return used;
                     }
 
                     break;
                 case EffectOp e:
-                    foreach (var used in Used(e.Children, sources))
+                    foreach (var used in TakenFrom(e.Children, sources))
                     {
                         yield return used;
                     }
@@ -121,6 +154,5 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024)
             }
         }
     }
-
-    private sealed record Key(Effect Effect, Model.ValueList<DrawOp> Layer, RectD Area, double Scale, IColourProof? Proof, Model.ValueList<object?> Used);
 }
+

@@ -1,9 +1,11 @@
 using Hammock.App.ViewModels;
 using Hammock.Evaluation;
+using Hammock.Evaluation.Looks;
 using Hammock.Imaging;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Print.Imposition;
+using Hammock.Rendering;
 
 namespace Hammock.App.Drawing;
 
@@ -37,8 +39,17 @@ internal enum PreflightKind
     /// <summary>An art frame ends between the safe area and the trim: a stray cut shows its edge or a sliver of card.</summary>
     ArtEndsNearTrim,
 
+    /// <summary>
+    /// A look's soft part is too big to draw at the setup's resolution (more than <see cref="EffectPictures.MaxPrintPixels"/>)
+    /// and prints at a lower one.
+    /// </summary>
+    LookLowResolution,
+
     /// <summary>Pictures are RGB and will be converted with the profile: a note, not a problem.</summary>
     PicturesConverted,
+
+    /// <summary>A look takes long to draw for print, counting every card it differs on: a note, not a problem.</summary>
+    LookSlow,
 }
 
 /// <summary>
@@ -54,8 +65,11 @@ internal sealed record PreflightItem(PreflightKind Kind, Card? Card, TemplateId?
 
     public double Ppi { get; init; }
 
+    /// <summary>For a slow look, about how long drawing it for every card it differs on takes.</summary>
+    public TimeSpan Time { get; init; }
+
     /// <summary>A note to know about, not something wrong: export doesn't warn about it.</summary>
-    public bool IsNote => Kind == PreflightKind.PicturesConverted;
+    public bool IsNote => Kind is PreflightKind.PicturesConverted or PreflightKind.LookSlow;
 }
 
 /// <summary>
@@ -63,13 +77,20 @@ internal sealed record PreflightItem(PreflightKind Kind, Card? Card, TemplateId?
 /// art, resolution against the setup's, text and art at the edges, and pictures converted to CMYK. Problems that come
 /// from a template (a font, a picture, a frame's place) are listed once with the cards they affect; problems of one
 /// card's own data are listed per card. Runs on the UI thread, yielding between cards so the window stays responsive.
+/// Looks (Phase 5, step 6): soft parts too big to draw at the setup's resolution, and looks slow to draw for print,
+/// timed on the first card they're on, off the UI thread, and counted for each card they differ on.
 /// </summary>
 internal static class Preflight
 {
-    public static async Task<IReadOnlyList<PreflightItem>> RunAsync(ProjectViewModel project, PrintPages pages, CancellationToken cancel = default)
+    /// <summary>A look that takes longer than this to draw for the whole job is noted.</summary>
+    public static readonly TimeSpan SlowLook = TimeSpan.FromSeconds(20);
+
+    public static async Task<IReadOnlyList<PreflightItem>> RunAsync(ProjectViewModel project, PrintPages pages, TimeProvider? time = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(pages);
+        time ??= TimeProvider.System;
+        var looks = new Dictionary<(TemplateId, bool, LayerId?), LookCount>();
         var current = project.Document.Current;
         var resolution = pages.Setup.PictureResolution;
         var shared = new Dictionary<(PreflightKind, TemplateId, bool, string), PreflightItem>();
@@ -133,6 +154,41 @@ internal static class Preflight
                 void Own(PreflightItem item) => own.Add(item with { Front = front });
                 string LayerName(LayerId? id) => id is { } l ? template.FindLayer(l)?.Name ?? "" : "";
 
+                async Task CheckLooksAsync(DisplayList drawn, bool onBack, TemplateId from, Func<LayerId?, string> named, Card on)
+                {
+                    var placedLooks = drawn.Looks();
+                    if (placedLooks.Count == 0)
+                    {
+                        return;
+                    }
+
+                    var sources = project.Prepare(drawn);
+                    foreach (var (look, placement) in placedLooks)
+                    {
+                        var parts = SoftParts(look, placement, sources, resolution).ToList();
+                        if (parts.Count == 0)
+                        {
+                            continue;
+                        }
+
+                        var scale = Math.Sqrt(Math.Abs(placement.Determinant));
+                        foreach (var low in parts.Where(p => p.Got < p.Wanted * 0.999))
+                        {
+                            Shared(PreflightKind.LookLowResolution, on, from, onBack, look.Layer, named(look.Layer), low.Got * 72 / (scale > 0 ? scale : 1));
+                        }
+
+                        var key = (from, onBack, look.Layer);
+                        if (!looks.TryGetValue(key, out var count))
+                        {
+                            var start = time.GetTimestamp();
+                            await Task.Run(() => DrawForPrint(look, parts, sources), cancel);
+                            count = looks[key] = new LookCount(new PreflightItem(PreflightKind.LookSlow, on, from, onBack, look.Layer, named(look.Layer)) { Front = front }, time.GetElapsedTime(start));
+                        }
+
+                        count.Differ.Add((look.Effect, look.Children, scale));
+                    }
+                }
+
                 foreach (var frame in pages.FramesOf(list))
                 {
                     var layer = frame.Frame.Text.Layer;
@@ -176,6 +232,8 @@ internal static class Preflight
                     }
                 }
 
+                await CheckLooksAsync(list, back, templateId, LayerName, card);
+
                 var location = project.LocateArt(card);
                 foreach (var placed in list.Arts())
                 {
@@ -211,12 +269,58 @@ internal static class Preflight
 
         var items = new List<PreflightItem>(shared.Values);
         items.AddRange(own);
+        foreach (var count in looks.Values.Where(c => c.Each * c.Differ.Count >= SlowLook))
+        {
+            items.Add(count.First with { Cards = count.Differ.Count, Time = count.Each * count.Differ.Count });
+        }
         if (anyPicture && pages.Setup.Profile is not null)
         {
             items.Add(new PreflightItem(PreflightKind.PicturesConverted, null, null, false, null, pages.Setup.Profile));
         }
 
         return [.. items.OrderBy(i => i.IsNote).ThenBy(i => i.Kind)];
+    }
+
+    // Each soft part of a look, the area it prints and the resolution it prints at there (as CardPainter does).
+    private static IEnumerable<(Effect Part, RectD Area, double Wanted, double Got)> SoftParts(EffectOp look, Affine placement, IRenderSources sources, int resolution)
+    {
+        var scale = Math.Sqrt(Math.Abs(placement.Determinant));
+        var wanted = resolution / 72.0 * (scale > 0 ? scale : 1);
+        var parts = EffectParts.Of(look.Effect);
+        foreach (var part in parts.Under.Concat(parts.Over).Where(p => p is not ShapeFillEffect))
+        {
+            if (EffectPictures.Area(part, look.Children, sources) is { } area)
+            {
+                yield return (part, area, wanted, EffectPictures.PrintPixelsPerPoint(area, wanted));
+            }
+        }
+    }
+
+    // Draws a look's soft parts as print would, for timing: the pictures are thrown away.
+    private static void DrawForPrint(EffectOp look, IEnumerable<(Effect Part, RectD Area, double Wanted, double Got)> parts, IRenderSources sources)
+    {
+        foreach (var (part, area, _, got) in parts)
+        {
+            if (part is FillEffect fill)
+            {
+                _ = EffectPictures.Coverage(fill.Picture, look.Children, area, got, sources);
+            }
+            else
+            {
+                using var picture = EffectPictures.Render(part, look.Children, area, got, sources);
+            }
+        }
+    }
+
+    // A look on one template layer: the first card it's on, how long that took to draw, and what it draws on each card.
+    private sealed class LookCount(PreflightItem first, TimeSpan each)
+    {
+        public PreflightItem First { get; } = first;
+
+        public TimeSpan Each { get; } = each;
+
+        // Each different drawing of the look: print draws it once for each (ADR 0049).
+        public HashSet<(Effect, Model.ValueList<DrawOp>, double)> Differ { get; } = [];
     }
 
     // The safe area: the trim, less the safe margin on every side, in card points.

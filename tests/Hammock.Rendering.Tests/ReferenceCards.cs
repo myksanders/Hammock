@@ -231,12 +231,13 @@ internal static class ReferenceCards
     /// A built-in effect (decision B) at its own settings on the gradient star, on grey: what adding it gives. Colour
     /// adjust changes nothing at its settings, so it is set to turn the hues round.
     /// </summary>
-    public static Template OneEffect(string key)
+    public static Template OneEffect(string key, decimal radius = 11)
     {
-        var background = Rect(1, -3, -3, 36, 36, new SolidPaint(Hex("#C9CDD3")));
-        var star = new PathLayer(Id(2), "Star", At(15, 15), 1, true, false,
+        var size = (2 * radius) + 8;
+        var background = Rect(1, -3, -3, size + 6, size + 6, new SolidPaint(Hex("#C9CDD3")));
+        var star = new PathLayer(Id(2), "Star", At(size / 2, size / 2), 1, true, false,
             new LinearGradient(LengthPoint.Mm(-10, -10), LengthPoint.Mm(10, 10), [new GradientStop(0, Hex("#C0392B")), new GradientStop(1, Hex("#F2C94C"))]),
-            null, Star(11, FillRule.NonZero));
+            null, Star(radius, FillRule.NonZero));
         var group = Evaluation.Looks.BuiltInRecipes.All.Single(r => r.Key == key).Recipe.AsGroup(new PanelPoint(0, 0));
         if (key == Evaluation.Looks.BuiltInRecipes.ColourAdjust)
         {
@@ -245,7 +246,7 @@ internal static class ReferenceCards
 
         var (input, output) = (Node("layer.in"), Node("look.out"));
         var look = new LookGraph([input, group, output], [new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look")]);
-        return (Card(background, star) with { Size = new PhysicalSize(Mm(30), Mm(30)) }).SetLook(star.Id, look);
+        return (Card(background, star) with { Size = new PhysicalSize(Mm(size), Mm(size)) }).SetLook(star.Id, look);
     }
 
     /// <summary>Every kind of node that gives a picture or a shape: each has a golden picture of its own.</summary>
