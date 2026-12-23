@@ -120,6 +120,12 @@ card; pictures on picture wires wait for step 3, which draws looks.*
   ppi, CMYK through the profile, proofed in soft proof. Golden pictures, and the PDF-versus-screen comparison.
 - The canvas and pasteboard account for a look that reaches past the layer.
 
+*Done: looked layers draw through their effect on the canvas, in thumbnails, card windows, PNG export and the PDF
+(ADR 0046). In print the layer stays vector and a one-colour shadow prints in its exact inks through a soft mask at
+the setup's picture resolution; other soft parts print as pictures through the profile. Drop shadow is a built-in
+recipe under Effects in Add node. Picture wires show small pictures of the layer at that point. A shadow reaching past
+the bleed shows on the pasteboard. Checked by a golden picture, PDF-versus-screen comparison and PDF structure tests.*
+
 ### 4. The primitive catalogue
 - **Image:** blur, offset, grow and shrink (dilate and erode), distance from edge, height to normal, light (angle,
   height, colour; with a project-wide light, as Photoshop's global light), noise (value, cellular; seeded per card),

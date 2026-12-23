@@ -60,6 +60,9 @@
   <SolidColorBrush x:Key="Hammock.Port.Colour" Color="{StaticResource Hammock.Port.ColourColor}" />
   <SolidColorBrush x:Key="Hammock.Port.YesNo" Color="{StaticResource Hammock.Port.YesNoColor}" />
   <SolidColorBrush x:Key="Hammock.Port.Text" Color="{StaticResource Hammock.Port.TextColor}" />
+  <!-- The checkerboard behind see-through pictures (on picture wires), light as in picture editors. -->
+  <SolidColorBrush x:Key="Hammock.Checker.Light" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="Hammock.Checker.Dark" Color="#D6D6D6" />
 
   <!-- Type: a monospace for everything, a squared display face for titles (both SIL Open Font License). -->
   <FontFamily x:Key="Hammock.BodyFont">avares://Hammock/Assets/Fonts#IBM Plex Mono</FontFamily>

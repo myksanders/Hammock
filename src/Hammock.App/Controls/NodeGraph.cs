@@ -157,7 +157,11 @@ internal sealed class NodeGraph : Control
                 {
                     var lit = editor.Selected.Contains(link.From) || editor.Selected.Contains(link.To);
                     DrawWire(context, output.Port, input.Port, output.Type ?? input.Type, lit);
-                    if (editor.WireText.TryGetValue(link, out var text))
+                    if (editor.WirePictures.TryGetValue(link, out var picture))
+                    {
+                        DrawWirePicture(context, output.Port, input.Port, picture);
+                    }
+                    else if (editor.WireText.TryGetValue(link, out var text))
                     {
                         DrawWireText(context, output.Port, input.Port, text);
                     }
@@ -214,6 +218,44 @@ internal sealed class NodeGraph : Control
         }
 
         context.DrawGeometry(null, new Pen(PortBrush(type), lit ? 3 : 2) { LineCap = PenLineCap.Round }, geometry);
+    }
+
+    // The picture flowing along a wire, on a checkerboard so what is see-through reads as such.
+    private void DrawWirePicture(DrawingContext context, Point from, Point to, Avalonia.Media.Imaging.Bitmap picture)
+    {
+        if (_zoom < 0.5)
+        {
+            return;
+        }
+
+        // Fitted into the gap between the ports, so it never covers a node; none when there's no room for one.
+        var room = Math.Min(Math.Abs(to.X - from.X) - 24, 96);
+        var fit = Math.Min(1, room / picture.Size.Width);
+        if (picture.Size.Width * fit < 24)
+        {
+            return;
+        }
+
+        var size = picture.Size * fit;
+        var middle = new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2);
+        var frame = new Rect(middle.X - (size.Width / 2) - 3, middle.Y - (size.Height / 2) - 3, size.Width + 6, size.Height + 6);
+        context.DrawRectangle(Brush("Hammock.Surface"), new Pen(Brush("Hammock.Line"), 1), frame, 3, 3);
+        var inner = frame.Deflate(3);
+        using (context.PushClip(inner))
+        {
+            const double Square = 6;
+            context.FillRectangle(Brush("Hammock.Checker.Light"), inner);
+            var dark = Brush("Hammock.Checker.Dark");
+            for (var y = 0; y * Square < inner.Height; y++)
+            {
+                for (var x = (y % 2); x * Square < inner.Width; x += 2)
+                {
+                    context.FillRectangle(dark, new Rect(inner.X + (x * Square), inner.Y + (y * Square), Square, Square));
+                }
+            }
+        }
+
+        context.DrawImage(picture, inner);
     }
 
     private void DrawWireText(DrawingContext context, Point from, Point to, string text)

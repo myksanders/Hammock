@@ -34,6 +34,9 @@ internal static class NodeText
     public static string FamilyKey(string kind) => kind.Split('.')[0];
 
     /// <summary>A port's or option's shown name; a group's ports are named by the lead and shown as they are.</summary>
+    /// <summary>A built-in recipe's name (<see cref="Evaluation.Looks.BuiltInRecipes"/>).</summary>
+    public static string Recipe(string key) => Find("Recipe_" + Key(key)) ?? key;
+
     public static string Port(string name) => Find("NodePort_" + Key(name)) ?? name;
 
     public static string Choice(string choice) => Find("NodeChoice_" + Key(choice)) ?? choice;

@@ -35,6 +35,55 @@ internal static class ReferenceCards
     private static EllipseLayer Ellipse(int id, decimal x, decimal y, decimal w, decimal h, Paint? fill, Stroke? stroke = null) =>
         new(Id(id), $"Ellipse {id}", At(x, y), 1, true, false, fill, stroke, Mm(w), Mm(h));
 
+    /// <summary>
+    /// Looks (ADR 0044): the built-in drop shadow on a panel, a hand-wired CMYK shadow at 80 % on an orb, and a star that
+    /// is only blurred, so print must draw it all as a picture, over a background with no look.
+    /// </summary>
+    public static Template Looks()
+    {
+        var background = Rect(1, -3, -3, 69, 94, new SolidPaint(Hex("#E9E4D8")));
+        var panel = Rect(2, 6, 8, 51, 22, new SolidPaint(Hex("#F7F3EA")), Stroke.Solid(Hex("#1B2A49"), Mm(0.4m)), radius: 2);
+        var orb = Ellipse(3, 8, 40, 22, 22, new SolidPaint(new CmykColour(0, 70, 90, 0)));
+        var star = new PathLayer(Id(4), "Star", At(46, 52), 1, true, false, new SolidPaint(Hex("#1F6F78")), null, Star(10, FillRule.NonZero));
+
+        var dropShadow = Evaluation.Looks.BuiltInRecipes.All[0].Recipe.AsGroup(new PanelPoint(200, 0));
+        var shadow = Through(dropShadow, "Picture", "Picture");
+
+        var input = Node("layer.in");
+        var alpha = Node("picture.alpha");
+        var offset = Node("picture.offset", ("X", new LengthSetting(Mm(2))), ("Y", new LengthSetting(Mm(2))));
+        var blur = Node("picture.blur", ("Radius", new LengthSetting(Mm(1.5m))));
+        var fill = Node("picture.fill", ("Colour", new ColourSetting(new CmykColour(100, 60, 0, 20))), ("Opacity", new NumberSetting(80)));
+        var blend = Node("picture.blend");
+        var output = Node("look.out");
+        var cmykShadow = new LookGraph([input, alpha, offset, blur, fill, blend, output],
+        [
+            new LookLink(input.Id, "Picture", alpha.Id, "Picture"),
+            new LookLink(alpha.Id, "Picture", offset.Id, "Picture"),
+            new LookLink(offset.Id, "Picture", blur.Id, "Picture"),
+            new LookLink(blur.Id, "Picture", fill.Id, "Picture"),
+            new LookLink(fill.Id, "Picture", blend.Id, "Below"),
+            new LookLink(input.Id, "Picture", blend.Id, "Above"),
+            new LookLink(blend.Id, "Picture", output.Id, "Look"),
+        ]);
+
+        var soft = Through(Node("picture.blur", ("Radius", new LengthSetting(Mm(1)))), "Picture", "Picture");
+        return Card(background, panel, orb, star)
+            .SetLook(panel.Id, shadow)
+            .SetLook(orb.Id, cmykShadow)
+            .SetLook(star.Id, soft);
+    }
+
+    // Layer in → one node → look out.
+    private static LookGraph Through(LookNode node, string input, string output)
+    {
+        var (layer, look) = (Node("layer.in"), Node("look.out"));
+        return new LookGraph([layer, node, look], [new LookLink(layer.Id, "Picture", node.Id, input), new LookLink(node.Id, output, look.Id, "Look")]);
+    }
+
+    private static LookNode Node(string kind, params (string Name, LookValue Value)[] settings) =>
+        new(NodeId.New(), kind, new PanelPoint(0, 0), [.. settings.Select(s => new NodeSetting(s.Name, s.Value))]);
+
     /// <summary>Shapes, strokes, gradients, the three kinds of colour, transforms and opacity.</summary>
     public static Template Shapes()
     {

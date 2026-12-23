@@ -53,7 +53,7 @@ internal static class PdfExporter
         }
 
         var title = $"{project.Document.Current.Name} – {setup.Name}";
-        var document = new PrintDocument(title, DateTimeOffset.Now, profile);
+        var document = new PrintDocument(title, DateTimeOffset.Now, profile, setup.PictureResolution);
         var (missing, fonts, unknown) = (new HashSet<int>(), new HashSet<int>(), new HashSet<int>());
         await pages.ReadAllPicturesAsync(setup.PictureResolution, cancel);
         for (var i = 0; i < imposed.Sheets.Count; i++)

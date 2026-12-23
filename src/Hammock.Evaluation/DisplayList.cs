@@ -1,3 +1,4 @@
+using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
@@ -84,6 +85,9 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
                 case GroupOp group:
                     Collect(group.Children, placement, found);
                     break;
+                case EffectOp effect:
+                    Collect(effect.Children, placement, found);
+                    break;
             }
         }
     }
@@ -110,6 +114,15 @@ public abstract record DrawOp(Transform Transform, double Opacity);
 /// makes it a pure mask).
 /// </summary>
 public sealed record GroupOp(Transform Transform, double Opacity, ValueList<DrawOp> Children, ShapeOp? Clip = null)
+    : DrawOp(Transform, Opacity);
+
+/// <summary>
+/// A layer drawn through its look (ADR 0044): <see cref="Children"/> are the layer as it draws without one (the
+/// <see cref="LayerPicture"/> of <see cref="Effect"/>), and <see cref="Effect"/> says what becomes of that picture, in
+/// physical units in this step's space. Whoever draws the list turns the effect into pixels at its own resolution; print
+/// keeps the layer itself in vectors where it can (<see cref="EffectParts"/>).
+/// </summary>
+public sealed record EffectOp(Transform Transform, double Opacity, ValueList<DrawOp> Children, Effect Effect)
     : DrawOp(Transform, Opacity);
 
 /// <summary>A filled and/or stroked outline.</summary>

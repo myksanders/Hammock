@@ -2,8 +2,8 @@
 
 [← User guide](README.md)
 
-> **Work in progress.** This page describes the node panel as it stands in Phase 5: you can build and edit a
-> layer's look, but the look isn't drawn on the card yet. Drawing it (starting with drop shadows) is the next step.
+> **Work in progress.** This page describes looks as they stand in Phase 5: they are drawn on the card, in exports
+> and in print, and the first built-in effect is **Drop shadow**. More nodes and effects come in the next steps.
 
 A layer's **look** is how its picture is changed before it lands on the card: a shadow behind it, a glow, a bevel,
 its colours adjusted. Hammock builds a look from small steps called **nodes**, wired together in the **node panel**
@@ -38,8 +38,9 @@ to an input. The colour of a port says what it carries:
 - **Drag from a port** to another to wire them. Only ports that fit join; the wire snaps to them.
 - **Drag from an input that has a wire** to pick the wire up: drop it on another input, or let go in empty space to
   remove it. An input can have one wire; wiring it again replaces the old one.
-- A wire carrying a value shows it at its middle, worked out for the card chosen in **Preview with**. (Pictures on
-  picture wires come with the next step.)
+- A wire carrying a value shows it at its middle, worked out for the card chosen in **Preview with**. A picture wire
+  shows a small picture of the layer as it is at that point, on a checkerboard where it is see-through. Spread the
+  nodes apart if a wire is too short for its picture.
 - An input with no wire uses the node's own value, shown on the node. Change it in the side panel.
 
 ## Adding, choosing and changing nodes
@@ -64,6 +65,29 @@ A **group** packs several nodes into one, with a ▸ after its name. Hammock's r
 - **Ctrl+G** groups the chosen nodes; **Ctrl+Shift+G** ungroups.
 - **Tab** or a double-click opens a group to work inside it; **Tab** again steps back out. The bar at the top of
   the panel shows where you are (the layer, then each group); click a name to go back to it.
+
+## Adding a drop shadow
+
+1. Select the layer, and choose **Edit look…** in its layer menu (or press Ctrl+Alt+N).
+2. If it has no look yet, choose **Add look**: you get a **Layer** node wired straight to **Look**.
+3. Press Shift+A, type *shadow*, and choose **Drop shadow** (under *Effects*).
+4. Wire **Layer → Picture** into the Drop shadow's **Picture**, and its **Picture** out into **Look**.
+
+The shadow shows on the card at once. Double-click the Drop shadow to open it and change how far it falls
+(**Offset**), how soft it is (**Blur**), and its colour and strength (**Fill**). A colour can be one of your swatches.
+
+## How looks print
+
+On screen and in PNG exports a look is drawn in pixels, like everything else. In the print PDF Hammock keeps as much
+as it can sharp:
+
+- The layer itself stays as it was (sharp text and shapes) and the shadow is printed under it as a soft picture, made
+  at the print setup's **picture resolution**.
+- A shadow or glow in one colour prints in exactly that colour's inks: a shadow in 0 0 0 100 is black ink only, a
+  swatch in CMYK keeps its numbers. Other soft parts go through the print profile like photos.
+- A look that changes the layer itself (blurring it, say) prints the whole layer as a picture.
+
+Soft proof (View > Soft Proof) shows a look's colours as the print profile will print them.
 
 ## Recipes: keeping and sharing looks
 

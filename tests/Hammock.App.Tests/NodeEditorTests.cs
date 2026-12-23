@@ -331,6 +331,34 @@ public sealed class NodeEditorTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task The_built_in_drop_shadow_draws_on_the_card_and_its_wires_show_pictures()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        var design = vm.Project!.Design;
+        nodes.StartAdding();
+        nodes.Search = Strings.Recipe_drop_shadow;
+        var choice = nodes.ShownChoices.Single(c => c.Title == Strings.Recipe_drop_shadow);
+        Assert.Equal(Strings.NodeFamily_Effects, choice.Family);
+        Assert.False(choice.IsRecipe); // it comes with Hammock: nothing to remove
+
+        nodes.Add(choice, new Point(200, 0));
+        var shadow = Assert.Single(nodes.Selected);
+        var (input, output) = (nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn), nodes.Graph.Nodes.Single(n => n.Kind == NodeCatalogue.LookOut));
+        Assert.True(nodes.Connect(input.Id, "Picture", shadow, "Picture"));
+        Assert.True(nodes.Connect(shadow, "Picture", output.Id, "Look"));
+        Dispatcher.UIThread.RunJobs();
+
+        var looked = Assert.IsType<EffectOp>(design.Drawing!.Ops.Single(op => op is EffectOp));
+        var parts = EffectParts.Of(looked.Effect);
+        Assert.True(parts.Layer);
+        Assert.IsType<FillEffect>(Assert.Single(parts.Under));
+        Assert.Equal(2, nodes.WirePictures.Count);
+        Assert.All(nodes.WirePictures.Values, p => Assert.True(p.PixelSize.Width is > 0 and <= 96));
+        await CloseAsync(window);
+    }
+
     private static void DrawRectangle(DesignViewModel design, double x1, double y1, double x2, double y2)
     {
         design.UseToolCommand.Execute(DesignTool.Rectangle);

@@ -2,9 +2,11 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hammock.App.Resources;
+using Hammock.Evaluation;
 using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
@@ -27,7 +29,11 @@ internal sealed record NodeCrumb(string Name, int Depth, bool IsLast)
 /// </summary>
 internal sealed record NodeChoice(string Kind, string Title, string Family)
 {
+    /// <summary>One of the person's own recipes, which they can remove.</summary>
     public SavedRecipe? Recipe { get; init; }
+
+    /// <summary>A recipe that comes with Hammock, named in the user's language.</summary>
+    public LookRecipe? BuiltIn { get; init; }
 
     public bool IsRecipe => Recipe is not null;
 }
@@ -50,10 +56,17 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     {
         _design = design;
         _kinds = [.. NodeCatalogue.All
-            .Select(k => new NodeChoice(k.Kind, NodeText.Kind(k.Kind), NodeText.Family(k.Kind)))];
+            .Select(k => new NodeChoice(k.Kind, NodeText.Kind(k.Kind), NodeText.Family(k.Kind))),
+            .. BuiltInRecipes.All.Select(BuiltInChoice)];
     }
 
     private readonly IReadOnlyList<NodeChoice> _kinds;
+
+    private static NodeChoice BuiltInChoice(BuiltInRecipe recipe)
+    {
+        var name = NodeText.Recipe(recipe.Key);
+        return new NodeChoice(LookGraph.GroupKind, name, Strings.NodeFamily_Effects) { BuiltIn = recipe.Recipe with { Name = name } };
+    }
 
     /// <summary>Raised when what the panel draws changed: the graph, the selection, the previews.</summary>
     public event EventHandler? Changed;
@@ -70,6 +83,9 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
     /// <summary>What each wire carries for the preview card, as text; picture wires get pictures in step 3.</summary>
     public IReadOnlyDictionary<LookLink, string> WireText { get; private set; } = new Dictionary<LookLink, string>();
+
+    /// <summary>The layer drawn through what flows along each picture wire, for the preview card.</summary>
+    public IReadOnlyDictionary<LookLink, Bitmap> WirePictures { get; private set; } = new Dictionary<LookLink, Bitmap>();
 
     /// <summary>The shown graph's nodes that passed their input through for the preview card, and why.</summary>
     public IReadOnlyDictionary<NodeId, string> Problems { get; private set; } = new Dictionary<NodeId, string>();
@@ -197,7 +213,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         };
 
         RefreshCrumbs(name, look);
-        RefreshPreviews(look);
+        RefreshPreviews(look, template, layer);
         RefreshSettings();
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -290,6 +306,10 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         if (choice.Recipe is { } saved)
         {
             AddRecipe(saved.Recipe, at);
+        }
+        else if (choice.BuiltIn is { } recipe)
+        {
+            AddRecipe(recipe, at);
         }
         else
         {
@@ -729,19 +749,36 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
     }
 
-    private void RefreshPreviews(LookGraph? look)
+    private void RefreshPreviews(LookGraph? look, Template? template, LayerId? layer)
     {
-        if (look is null)
+        if (look is null || template is null || layer is not { } id)
         {
             WireText = new Dictionary<LookLink, string>();
+            WirePictures = new Dictionary<LookLink, Bitmap>();
             Problems = new Dictionary<NodeId, string>();
             return;
         }
 
-        var context = new LookContext(_design.PreviewCardOrBlank, Current.Schema, v => Wording.Of(v));
+        var card = _design.PreviewCardOrBlank;
+        var context = new LookContext(card, Current.Schema, v => Wording.Of(v));
         var (values, problems) = LookEngine.WireValues(look, _path, context);
         var whole = LookEngine.Evaluate(look, context).Problems;
         WireText = values.Select(v => (v.Key, Text: Describe(v.Value))).Where(v => v.Text is not null).ToDictionary(v => v.Key, v => v.Text!);
+
+        // Pictures with swatches worked out, as the card draws them.
+        var resolved = look.MapSettings(v => v is ColourSetting c ? new ColourSetting(Current.Resolve(c.Colour)) : v);
+        var effects = LookEngine.WireValues(resolved, _path, context).Values
+            .Where(v => v.Value is PictureFlow)
+            .ToDictionary(v => v.Key, v => ((PictureFlow)v.Value).Picture);
+        if (effects.Count == 0)
+        {
+            WirePictures = new Dictionary<LookLink, Bitmap>();
+        }
+        else
+        {
+            var alone = CardEvaluator.Evaluate(Current, TemplateEdits.ShowingOnly(template, id), card, v => Wording.Of(v));
+            WirePictures = Drawing.WirePictures.Draw(alone, effects, Project.Prepare(alone));
+        }
 
         // Problems in the shown graph mark their node; problems deeper inside mark the group that holds them.
         var marks = new Dictionary<NodeId, string>();

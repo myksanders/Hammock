@@ -1,3 +1,4 @@
+using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
 
@@ -54,4 +55,70 @@ public enum LookBlend
     Darken,
 
     Lighten,
+}
+
+/// <summary>Working out what an effect needs, for whoever draws it.</summary>
+public static class EffectMeasure
+{
+    /// <summary>
+    /// How far past the layer's own drawing the effect can reach, on each side, in points: a blur spreads by one and a
+    /// half radii (three spreads, where a Gaussian has all but faded), an offset by its distance.
+    /// </summary>
+    public static (double Left, double Top, double Right, double Bottom) Reach(Effect effect)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        return effect switch
+        {
+            BlurEffect b => Grow(Reach(b.Picture), b.Radius.Points * 1.5),
+            OffsetEffect o => Reach(o.Picture) is var r
+                ? (Math.Max(0, r.Left - o.X.Points), Math.Max(0, r.Top - o.Y.Points), Math.Max(0, r.Right + o.X.Points), Math.Max(0, r.Bottom + o.Y.Points))
+                : default,
+            AlphaEffect a => Reach(a.Picture),
+            FillEffect f => Reach(f.Picture),
+            OpacityEffect o => Reach(o.Picture),
+            BlendEffect b => Widest(Reach(b.Below), Reach(b.Above)),
+            _ => default,
+        };
+    }
+
+    private static (double, double, double, double) Grow((double L, double T, double R, double B) r, double by) =>
+        (r.L + Math.Abs(by), r.T + Math.Abs(by), r.R + Math.Abs(by), r.B + Math.Abs(by));
+
+    private static (double, double, double, double) Widest((double L, double T, double R, double B) a, (double L, double T, double R, double B) b) =>
+        (Math.Max(a.L, b.L), Math.Max(a.T, b.T), Math.Max(a.R, b.R), Math.Max(a.B, b.B));
+}
+
+/// <summary>
+/// An effect split for print (decision D): what is drawn under the layer, whether the layer itself is drawn as it is
+/// (in vectors), and what is drawn over it. A drop shadow is a soft picture under the layer, and the layer stays sharp.
+/// An effect that changes the layer itself can't be split: it is all <see cref="Under"/>, and <see cref="Layer"/> is false.
+/// </summary>
+public sealed record EffectParts(ValueList<Effect> Under, bool Layer, ValueList<Effect> Over)
+{
+    public static EffectParts Of(Effect effect)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        if (effect is LayerPicture)
+        {
+            return new EffectParts([], true, []);
+        }
+
+        // A normal blend at full strength draws its below, then its above: when one side keeps the layer as it is and
+        // the other doesn't touch it, that other side is a picture under or over it.
+        if (effect is BlendEffect { Mode: LookBlend.Normal, Opacity: >= 1 } blend)
+        {
+            var (below, above) = (Of(blend.Below), Of(blend.Above));
+            if (above.Layer && !below.Layer)
+            {
+                return above with { Under = [.. below.Under, .. above.Under] };
+            }
+
+            if (below.Layer && !above.Layer)
+            {
+                return below with { Over = [.. below.Over, .. above.Under] };
+            }
+        }
+
+        return new EffectParts([effect], false, []);
+    }
 }

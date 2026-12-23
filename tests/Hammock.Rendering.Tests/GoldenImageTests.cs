@@ -33,5 +33,8 @@ public sealed class GoldenImageTests : IDisposable
     public void A_unit_card_with_no_rules_matching() => Check("variants-unit", ReferenceCards.Variants());
 
     [Fact]
+    public void Looks_shadows_and_blurs() => Check("looks", ReferenceCards.Looks());
+
+    [Fact]
     public void A_spell_card_with_its_rules_applied() => Check("variants-spell", ReferenceCards.Variants(), "Spell");
 }

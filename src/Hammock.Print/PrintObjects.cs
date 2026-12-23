@@ -11,8 +11,11 @@ namespace Hammock.Print;
 /// The objects a whole print file shares: each picture is written once however many cards show it, and each
 /// opacity's graphics state once.
 /// </summary>
-internal sealed class PrintObjects(PdfFile file, PrintColours colours)
+internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resolution = 300)
 {
+    /// <summary>The print setup's picture resolution, in pixels per inch: what a look's soft parts are drawn at (decision D).</summary>
+    public int Resolution { get; } = resolution;
+
     private readonly Dictionary<SKImage, PdfRef> _images = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<double, PdfRef> _opacities = [];
 
@@ -49,6 +52,20 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours)
             return known;
         }
 
+        var r = Write(image);
+        _images[image] = r;
+        return r;
+    }
+
+    /// <summary>A picture made for one place only, such as a look's shadow: written as <see cref="Image"/> does, but not kept.</summary>
+    public PdfRef OneOffImage(SKImage image) => Write(image);
+
+    /// <summary>Greys, a byte a pixel from the top row down, as an image XObject: a soft mask's picture.</summary>
+    public PdfRef Gray(ReadOnlySpan<byte> pixels, int width, int height) =>
+        File.AddStream(pixels, string.Create(CultureInfo.InvariantCulture, $"/Type /XObject /Subtype /Image /Width {width} /Height {height} /BitsPerComponent 8 /ColorSpace /DeviceGray /Interpolate true"));
+
+    private PdfRef Write(SKImage image)
+    {
         var (width, height) = (image.Width, image.Height);
         var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         using var bitmap = new SKBitmap(info);
@@ -85,7 +102,6 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours)
             r = File.AddStream(rgb, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceRGB /Interpolate true{mask}");
         }
 
-        _images[image] = r;
         return r;
     }
 

@@ -4500,4 +4500,12 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Remove this recipe from your recipes</value>
     <comment>Tooltip of the ✕ beside a recipe in Add node.</comment>
   </data>
+  <data name="NodeFamily_Effects" xml:space="preserve">
+    <value>Effects</value>
+    <comment>Add node: the family of the effects that come with Hammock (drop shadow, glows…).</comment>
+  </data>
+  <data name="Recipe_drop_shadow" xml:space="preserve">
+    <value>Drop shadow</value>
+    <comment>Name of the built-in drop shadow effect, in Add node and on the group it adds.</comment>
+  </data>
 </root>
