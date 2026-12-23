@@ -4508,4 +4508,156 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Drop shadow</value>
     <comment>Name of the built-in drop shadow effect, in Add node and on the group it adds.</comment>
   </data>
+  <data name="Node_picture_grow" xml:space="preserve">
+    <value>Grow</value>
+    <comment>Node kind: spreads a picture's edge outwards evenly, rounding corners</comment>
+  </data>
+  <data name="Node_picture_shrink" xml:space="preserve">
+    <value>Shrink</value>
+    <comment>Node kind: pulls a picture's edge inwards evenly</comment>
+  </data>
+  <data name="Node_picture_distance" xml:space="preserve">
+    <value>Distance from edge</value>
+    <comment>Node kind: grey that shows how far each point is from the picture's edge</comment>
+  </data>
+  <data name="Node_picture_mask" xml:space="preserve">
+    <value>Mask</value>
+    <comment>Node kind: keeps a picture only where another picture covers it</comment>
+  </data>
+  <data name="Node_picture_composite" xml:space="preserve">
+    <value>Composite</value>
+    <comment>Node kind: puts two pictures together by where each covers (in front, behind, inside, outside)</comment>
+  </data>
+  <data name="Node_colour_invert" xml:space="preserve">
+    <value>Invert</value>
+    <comment>Node kind: turns a picture's colours over, black to white</comment>
+  </data>
+  <data name="Node_colour_threshold" xml:space="preserve">
+    <value>Threshold</value>
+    <comment>Node kind: makes each point black or white by its brightness</comment>
+  </data>
+  <data name="Node_colour_levels" xml:space="preserve">
+    <value>Levels</value>
+    <comment>Node kind: sets a picture's black point, white point and middle (gamma), as Levels in a picture editor</comment>
+  </data>
+  <data name="Node_colour_curves" xml:space="preserve">
+    <value>Curves</value>
+    <comment>Node kind: a smooth tone curve lifting or lowering shadows, midtones and highlights</comment>
+  </data>
+  <data name="Node_colour_hue_saturation" xml:space="preserve">
+    <value>Hue / saturation</value>
+    <comment>Node kind: turns colours round the colour wheel, makes them more or less vivid, lighter or darker</comment>
+  </data>
+  <data name="Node_colour_gradient_map" xml:space="preserve">
+    <value>Gradient map</value>
+    <comment>Node kind: maps a picture's brightness onto three colours</comment>
+  </data>
+  <data name="NodeFamily_colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Add node menu family: nodes that adjust a picture's colours</comment>
+  </data>
+  <data name="NodePort_Amount" xml:space="preserve">
+    <value>Amount</value>
+    <comment>Node port: how far a picture grows or shrinks</comment>
+  </data>
+  <data name="NodePort_Range" xml:space="preserve">
+    <value>Range</value>
+    <comment>Node port: the distance over which a distance node goes from black to white</comment>
+  </data>
+  <data name="NodePort_Side" xml:space="preserve">
+    <value>Side</value>
+    <comment>Node option: measure distance inside the shape or outside it</comment>
+  </data>
+  <data name="NodePort_Mask" xml:space="preserve">
+    <value>Mask</value>
+    <comment>Node port: the picture whose coverage or brightness keeps another picture</comment>
+  </data>
+  <data name="NodePort_Invert" xml:space="preserve">
+    <value>Invert</value>
+    <comment>Node port: yes to keep the picture where the mask does NOT cover</comment>
+  </data>
+  <data name="NodePort_Use" xml:space="preserve">
+    <value>Use</value>
+    <comment>Node option: what of the mask to use, its coverage or its brightness</comment>
+  </data>
+  <data name="NodePort_Other" xml:space="preserve">
+    <value>Other</value>
+    <comment>Node port: the second picture a composite puts the first together with</comment>
+  </data>
+  <data name="NodePort_Level" xml:space="preserve">
+    <value>Level</value>
+    <comment>Node port: the brightness (0–100) at which threshold turns from black to white</comment>
+  </data>
+  <data name="NodePort_Black" xml:space="preserve">
+    <value>Black</value>
+    <comment>Node port: the brightness (0–100) that levels makes black</comment>
+  </data>
+  <data name="NodePort_White" xml:space="preserve">
+    <value>White</value>
+    <comment>Node port: the brightness (0–100) that levels makes white</comment>
+  </data>
+  <data name="NodePort_Gamma" xml:space="preserve">
+    <value>Gamma</value>
+    <comment>Node port: levels' middle; above 1 lightens, below 1 darkens</comment>
+  </data>
+  <data name="NodePort_Shadows" xml:space="preserve">
+    <value>Shadows</value>
+    <comment>Node port: the darkest tones (a curve's lift, or a gradient map's colour for them)</comment>
+  </data>
+  <data name="NodePort_Midtones" xml:space="preserve">
+    <value>Midtones</value>
+    <comment>Node port: the middle tones (a curve's lift, or a gradient map's colour for them)</comment>
+  </data>
+  <data name="NodePort_Highlights" xml:space="preserve">
+    <value>Highlights</value>
+    <comment>Node port: the lightest tones (a curve's lift, or a gradient map's colour for them)</comment>
+  </data>
+  <data name="NodePort_Hue" xml:space="preserve">
+    <value>Hue</value>
+    <comment>Node port: degrees to turn colours round the colour wheel</comment>
+  </data>
+  <data name="NodePort_Saturation" xml:space="preserve">
+    <value>Saturation</value>
+    <comment>Node port: −100 to 100, from grey to more vivid</comment>
+  </data>
+  <data name="NodePort_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+    <comment>Node port: −100 to 100, darker to lighter</comment>
+  </data>
+  <data name="NodeChoice_soft_light" xml:space="preserve">
+    <value>Soft light</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_colour_dodge" xml:space="preserve">
+    <value>Colour dodge</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_colour_burn" xml:space="preserve">
+    <value>Colour burn</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_in_front" xml:space="preserve">
+    <value>In front</value>
+    <comment>Composite mode: the picture over the other</comment>
+  </data>
+  <data name="NodeChoice_behind" xml:space="preserve">
+    <value>Behind</value>
+    <comment>Composite mode: the picture under the other</comment>
+  </data>
+  <data name="NodeChoice_inside" xml:space="preserve">
+    <value>Inside</value>
+    <comment>Composite mode or distance side: only where the other picture covers / inside the shape</comment>
+  </data>
+  <data name="NodeChoice_outside" xml:space="preserve">
+    <value>Outside</value>
+    <comment>Composite mode or distance side: only where the other picture doesn't cover / outside the shape</comment>
+  </data>
+  <data name="NodeChoice_coverage" xml:space="preserve">
+    <value>Coverage</value>
+    <comment>Mask option: use how much the mask covers each point</comment>
+  </data>
+  <data name="NodeChoice_brightness" xml:space="preserve">
+    <value>Brightness</value>
+    <comment>Mask option: use how bright the mask is at each point</comment>
+  </data>
 </root>

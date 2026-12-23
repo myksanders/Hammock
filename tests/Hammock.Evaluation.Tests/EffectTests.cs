@@ -106,4 +106,37 @@ public sealed class EffectTests
         var fill = Assert.IsType<FillEffect>(Assert.Single(parts.Under));
         Assert.Equal(0.6, fill.Opacity, 6);
     }
+
+    private static Effect Through(string kind, params (string Name, LookValue Value)[] settings)
+    {
+        var node = new LookNode(NodeId.New(), kind, default, [.. settings.Select(s => new NodeSetting(s.Name, s.Value))]);
+        var (input, output) = (new LookNode(NodeId.New(), NodeCatalogue.LayerIn, default), new LookNode(NodeId.New(), NodeCatalogue.LookOut, default));
+        var look = new LookGraph([input, node, output], [new LookLink(input.Id, "Picture", node.Id, "Picture"), new LookLink(node.Id, "Picture", output.Id, "Look")]);
+        var result = LookEngine.Evaluate(look, new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!));
+        Assert.Empty(result.Problems);
+        return result.Effect!;
+    }
+
+    [Fact]
+    public void Each_image_and_colour_node_gives_its_effect_with_its_own_defaults()
+    {
+        Assert.Equal(new GrowEffect(Layer, Length.Millimetre(0.5m)), Through("picture.grow"));
+        Assert.Equal(new GrowEffect(Layer, -Length.Millimetre(0.5m)), Through("picture.shrink"));
+        Assert.Equal(new DistanceEffect(Layer, Length.Millimetre(1), false), Through("picture.distance"));
+        Assert.Equal(new DistanceEffect(Layer, Length.Millimetre(1), true), Through("picture.distance", ("Side", new ChoiceSetting("outside"))));
+        Assert.Equal(new InvertEffect(Layer), Through("colour.invert"));
+        Assert.Equal(new ThresholdEffect(Layer, 0.5), Through("colour.threshold"));
+        Assert.Equal(new LevelsEffect(Layer, 0, 1, 1), Through("colour.levels"));
+        Assert.Equal(new CurvesEffect(Layer, 0, 0.25, 0), Through("colour.curves", ("Midtones", new NumberSetting(25))));
+        Assert.Equal(new HueSaturationEffect(Layer, 90, -1, 0), Through("colour.hue-saturation", ("Hue", new NumberSetting(450)), ("Saturation", new NumberSetting(-300))));
+        Assert.Equal(new GradientMapEffect(Layer, RgbColour.Black, new RgbColour(0x80, 0x80, 0x80), RgbColour.White), Through("colour.gradient-map"));
+    }
+
+    [Fact]
+    public void A_grow_reaches_past_the_layer_by_its_amount_and_a_shrink_does_not()
+    {
+        Assert.Equal((2.0, 2.0, 2.0, 2.0), EffectMeasure.Reach(new GrowEffect(Layer, Pt(2))));
+        Assert.Equal(default, EffectMeasure.Reach(new GrowEffect(Layer, Pt(-2))));
+        Assert.Equal((3.0, 3.0, 3.0, 3.0), EffectMeasure.Reach(new DistanceEffect(Layer, Pt(3), true)));
+    }
 }

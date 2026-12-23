@@ -114,6 +114,8 @@ public interface INodeInputs
 
     Colour Colour(string name) => ((ColourFlow)Input(name)).Colour;
 
+    bool YesNo(string name) => ((YesNoFlow)Input(name)).Value;
+
     /// <summary>The option's choice, or its first when unset; a choice the kind doesn't have fails the node.</summary>
     string Choice(string name);
 }
@@ -153,6 +155,17 @@ public static class NodeCatalogue
         ["overlay"] = LookBlend.Overlay,
         ["darken"] = LookBlend.Darken,
         ["lighten"] = LookBlend.Lighten,
+        ["soft-light"] = LookBlend.SoftLight,
+        ["colour-dodge"] = LookBlend.ColourDodge,
+        ["colour-burn"] = LookBlend.ColourBurn,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookComposite> Composites = new Dictionary<string, LookComposite>
+    {
+        ["in-front"] = LookComposite.InFront,
+        ["behind"] = LookComposite.Behind,
+        ["inside"] = LookComposite.Inside,
+        ["outside"] = LookComposite.Outside,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LengthUnit> Units = new Dictionary<string, LengthUnit>
@@ -200,6 +213,75 @@ public static class NodeCatalogue
             [Picture("Picture")],
             [new OptionInfo("Mode", OptionType.Choice, [.. Blends.Keys.OrderBy(k => Blends[k])])],
             i => Pic(new BlendEffect(i.Picture("Below"), i.Picture("Above"), Blends[i.Choice("Mode")], Percent(i.Number("Opacity"))))),
+
+        Kind(
+            "picture.grow",
+            [Picture("Picture"), new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new GrowEffect(i.Picture("Picture"), Length.Max(Length.Zero, i.Length("Amount"))))),
+        Kind(
+            "picture.shrink",
+            [Picture("Picture"), new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new GrowEffect(i.Picture("Picture"), -Length.Max(Length.Zero, i.Length("Amount"))))),
+        Kind(
+            "picture.distance",
+            [Picture("Picture"), new PortInfo("Range", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [Picture("Picture")],
+            [new OptionInfo("Side", OptionType.Choice, ["inside", "outside"])],
+            i => Pic(new DistanceEffect(i.Picture("Picture"), Length.Max(Length.Point(0.01m), i.Length("Range")), i.Choice("Side") == "outside"))),
+        Kind(
+            "picture.mask",
+            [Picture("Picture"), Picture("Mask"), new PortInfo("Invert", PortType.YesNo, new YesNoSetting(false))],
+            [Picture("Picture")],
+            [new OptionInfo("Use", OptionType.Choice, ["coverage", "brightness"])],
+            i => Pic(new MaskEffect(i.Picture("Picture"), i.Picture("Mask"), i.Choice("Use") == "brightness", i.YesNo("Invert")))),
+        Kind(
+            "picture.composite",
+            [Picture("Picture"), Picture("Other")],
+            [Picture("Picture")],
+            [new OptionInfo("Mode", OptionType.Choice, [.. Composites.Keys.OrderBy(k => Composites[k])])],
+            i => Pic(new CompositeEffect(i.Picture("Picture"), i.Picture("Other"), Composites[i.Choice("Mode")]))),
+
+        // Colours.
+        Kind("colour.invert", [Picture("Picture")], [Picture("Picture")], [], i => Pic(new InvertEffect(i.Picture("Picture")))),
+        Kind(
+            "colour.threshold",
+            [Picture("Picture"), new PortInfo("Level", PortType.Number, new NumberSetting(50))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new ThresholdEffect(i.Picture("Picture"), Percent(i.Number("Level"))))),
+        Kind(
+            "colour.levels",
+            [Picture("Picture"), new PortInfo("Black", PortType.Number, new NumberSetting(0)), new PortInfo("White", PortType.Number, Hundred), new PortInfo("Gamma", PortType.Number, new NumberSetting(1))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new LevelsEffect(i.Picture("Picture"), Percent(i.Number("Black")), Percent(i.Number("White")), Math.Clamp(Finite(i.Number("Gamma")), 0.1, 10)))),
+        Kind(
+            "colour.curves",
+            [Picture("Picture"), Signed("Shadows"), Signed("Midtones"), Signed("Highlights")],
+            [Picture("Picture")],
+            [],
+            i => Pic(new CurvesEffect(i.Picture("Picture"), Plus(i.Number("Shadows")), Plus(i.Number("Midtones")), Plus(i.Number("Highlights"))))),
+        Kind(
+            "colour.hue-saturation",
+            [Picture("Picture"), new PortInfo("Hue", PortType.Number, new NumberSetting(0)), Signed("Saturation"), Signed("Brightness")],
+            [Picture("Picture")],
+            [],
+            i => Pic(new HueSaturationEffect(i.Picture("Picture"), Finite(i.Number("Hue")) % 360, Plus(i.Number("Saturation")), Plus(i.Number("Brightness"))))),
+        Kind(
+            "colour.gradient-map",
+            [
+                Picture("Picture"),
+                new PortInfo("Shadows", PortType.Colour, new ColourSetting(RgbColour.Black)),
+                new PortInfo("Midtones", PortType.Colour, new ColourSetting(new RgbColour(0x80, 0x80, 0x80))),
+                new PortInfo("Highlights", PortType.Colour, new ColourSetting(RgbColour.White)),
+            ],
+            [Picture("Picture")],
+            [],
+            i => Pic(new GradientMapEffect(i.Picture("Picture"), i.Colour("Shadows"), i.Colour("Midtones"), i.Colour("Highlights")))),
 
         // Values.
         Kind("value.number", [new PortInfo("Number", PortType.Number, new NumberSetting(0))], [new PortInfo("Number", PortType.Number)], [], i => Out("Number", i.Input("Number"))),
@@ -300,6 +382,11 @@ public static class NodeCatalogue
     private static Dictionary<string, Flow> Pic(Effect effect) => Out("Picture", new PictureFlow(effect));
 
     private static double Percent(double percent) => Math.Clamp(Finite(percent), 0, 100) / 100;
+
+    // −100 to 100, as −1 to 1.
+    private static double Plus(double percent) => Math.Clamp(Finite(percent), -100, 100) / 100;
+
+    private static PortInfo Signed(string name) => new(name, PortType.Number, new NumberSetting(0));
 
     private static double Finite(double number) => double.IsFinite(number) ? number : throw new NodeFailedException(LookProblemKind.NoAnswer);
 

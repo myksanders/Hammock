@@ -25,6 +25,16 @@ internal static class EffectNodes
         FillEffect f => Filtered(r, f.Picture, SKColorFilter.CreateBlendMode(Colour(r, f.Colour, f.Opacity), SKBlendMode.SrcIn)),
         OpacityEffect o => Faded(r, r.Image(o.Picture), o.Opacity),
         BlendEffect b => Blend(r, b),
+        GrowEffect g => Grow(r, g),
+        DistanceEffect d => Distance(r, d),
+        InvertEffect i => Filtered(r, i.Picture, ColourShaders.Invert()),
+        ThresholdEffect th => Filtered(r, th.Picture, ColourShaders.Threshold(th.Level)),
+        LevelsEffect l => Filtered(r, l.Picture, ColourShaders.Levels(l.Black, l.White, l.Gamma)),
+        CurvesEffect c => Filtered(r, c.Picture, ColourShaders.Curves(c.Shadows, c.Midtones, c.Highlights)),
+        HueSaturationEffect h => Filtered(r, h.Picture, ColourShaders.HueSaturation(h.Hue, h.Saturation, h.Brightness)),
+        GradientMapEffect m => Filtered(r, m.Picture, ColourShaders.GradientMap(Colour(r, m.Shadows, 1), Colour(r, m.Midtones, 1), Colour(r, m.Highlights, 1))),
+        MaskEffect m => Mask(r, m),
+        CompositeEffect c => Composite(r, c),
         _ => throw new NotSupportedException($"No way to draw a {effect.GetType().Name}."),
     };
 
@@ -77,8 +87,147 @@ internal static class EffectNodes
         });
     }
 
+    private static SKImage Mask(EffectRaster r, MaskEffect m)
+    {
+        var picture = r.Image(m.Picture);
+        var mask = r.Image(m.Mask);
+        using var brightness = m.Brightness ? ColourShaders.BrightnessAsCoverage() : null;
+        return r.Paint(c =>
+        {
+            c.DrawImage(picture, 0, 0);
+            using var paint = new SKPaint { BlendMode = m.Invert ? SKBlendMode.DstOut : SKBlendMode.DstIn, ColorFilter = brightness };
+            c.DrawImage(mask, 0, 0, paint);
+        });
+    }
+
+    private static SKImage Composite(EffectRaster r, CompositeEffect composite)
+    {
+        var (picture, other) = (r.Image(composite.Picture), r.Image(composite.Other));
+        return r.Paint(c =>
+        {
+            c.DrawImage(other, 0, 0);
+            using var paint = new SKPaint
+            {
+                BlendMode = composite.Mode switch
+                {
+                    LookComposite.Behind => SKBlendMode.DstOver,
+                    LookComposite.Inside => SKBlendMode.SrcIn,
+                    LookComposite.Outside => SKBlendMode.SrcOut,
+                    _ => SKBlendMode.SrcOver,
+                },
+            };
+            c.DrawImage(picture, 0, 0, paint);
+        });
+    }
+
+    // Coverage read and written as bytes, colours unpremultiplied, so the distance field can work on them.
+    private static (byte[] Pixels, int Width, int Height) Read(SKImage image)
+    {
+        var info = new SKImageInfo(image.Width, image.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+        var pixels = new byte[info.BytesSize];
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            if (!image.ReadPixels(info, handle.AddrOfPinnedObject(), info.RowBytes, 0, 0))
+            {
+                throw new InvalidOperationException("Can't read a look's picture.");
+            }
+        }
+        finally
+        {
+            handle.Free();
+        }
+
+        return (pixels, image.Width, image.Height);
+    }
+
+    private static SKImage Write(byte[] pixels, int width, int height)
+    {
+        var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul, SKColorSpace.CreateSrgb());
+        return SKImage.FromPixelCopy(info, pixels) ?? throw new InvalidOperationException("Can't make a look's picture.");
+    }
+
+    // Grow: each pixel takes the colour of the nearest covered pixel, and is covered as far as the amount reaches past
+    // it. Shrink: each covered pixel keeps as much coverage as it is further from the nearest uncovered pixel than the
+    // amount. "Covered" is half or more, the edge an anti-aliased shape draws.
+    private static SKImage Grow(EffectRaster r, GrowEffect g)
+    {
+        var input = r.Image(g.Picture);
+        var amount = g.Amount.Points * r.Scale;
+        if (Math.Abs(amount) < 1e-6)
+        {
+            return r.Paint(c => c.DrawImage(input, 0, 0));
+        }
+
+        var (pixels, width, height) = Read(input);
+        var size = width * height;
+        var covered = new bool[size];
+        for (var i = 0; i < size; i++)
+        {
+            covered[i] = (pixels[(i * 4) + 3] >= 128) == (amount > 0);
+        }
+
+        var (distance, nearest) = DistanceField.Of(covered, width, height);
+        var result = new byte[pixels.Length];
+        for (var i = 0; i < size; i++)
+        {
+            var alpha = pixels[(i * 4) + 3] / 255.0;
+            if (amount > 0)
+            {
+                var reach = Math.Clamp(amount - distance[i] + 1, 0, 1);
+                var from = alpha >= 0.5 || nearest[i] < 0 ? i : nearest[i];
+                Array.Copy(pixels, from * 4, result, i * 4, 3);
+                result[(i * 4) + 3] = (byte)Math.Round(255 * Math.Max(alpha, reach));
+            }
+            else
+            {
+                var keep = Math.Clamp(distance[i] + amount, 0, 1);
+                Array.Copy(pixels, i * 4, result, i * 4, 3);
+                result[(i * 4) + 3] = (byte)Math.Round(255 * Math.Min(alpha, keep));
+            }
+        }
+
+        return Write(result, width, height);
+    }
+
+    private static SKImage Distance(EffectRaster r, DistanceEffect d)
+    {
+        var (pixels, width, height) = Read(r.Image(d.Picture));
+        var size = width * height;
+        var range = Math.Max(d.Range.Points * r.Scale, 1e-3);
+        var from = new bool[size];
+        for (var i = 0; i < size; i++)
+        {
+            // Inside, the distance to the nearest uncovered pixel; outside, to the nearest covered one.
+            from[i] = (pixels[(i * 4) + 3] >= 128) == d.Outside;
+        }
+
+        var (distance, _) = DistanceField.Of(from, width, height);
+        var result = new byte[pixels.Length];
+        for (var i = 0; i < size; i++)
+        {
+            var alpha = pixels[(i * 4) + 3];
+            var far = Math.Clamp((distance[i] - 0.5) / range, 0, 1);
+            if (!d.Outside)
+            {
+                var grey = (byte)Math.Round(255 * far);
+                (result[i * 4], result[(i * 4) + 1], result[(i * 4) + 2], result[(i * 4) + 3]) = (grey, grey, grey, alpha);
+            }
+            else
+            {
+                var fade = alpha >= 128 ? 255 : (byte)Math.Round(255 * (1 - far));
+                (result[i * 4], result[(i * 4) + 1], result[(i * 4) + 2], result[(i * 4) + 3]) = (255, 255, 255, (byte)Math.Max(alpha, fade));
+            }
+        }
+
+        return Write(result, width, height);
+    }
+
     public static SKBlendMode Mode(LookBlend mode) => mode switch
     {
+        LookBlend.SoftLight => SKBlendMode.SoftLight,
+        LookBlend.ColourDodge => SKBlendMode.ColorDodge,
+        LookBlend.ColourBurn => SKBlendMode.ColorBurn,
         LookBlend.Multiply => SKBlendMode.Multiply,
         LookBlend.Screen => SKBlendMode.Screen,
         LookBlend.Overlay => SKBlendMode.Overlay,
