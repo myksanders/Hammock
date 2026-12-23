@@ -342,3 +342,13 @@ internal sealed class AddPrintSetupsAndBacks : Migration
     {
     }
 }
+
+/// <summary>Format 13 to 14: templates may hold layers' looks (Phase 5, ADR 0044); a template without them reads as before.</summary>
+internal sealed class AddLooks : Migration
+{
+    public override int FromVersion => 13;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

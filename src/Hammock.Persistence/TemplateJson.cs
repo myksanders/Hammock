@@ -107,6 +107,12 @@ internal static class TemplateJson
             w.WriteString("back", back.ToString());
         }
 
+        // Left out when no layer has a look, as every template before format 14.
+        if (!template.Looks.IsEmpty)
+        {
+            LookJson.WriteLooks(w, template.Looks);
+        }
+
         w.WriteStartArray("rules");
         foreach (var rule in template.Rules)
         {
@@ -789,6 +795,7 @@ internal static class TemplateJson
                 })]
                 : [],
             Back = r.Has("back") ? r.TemplateId("back") : null,
+            Looks = r.Has("looks") ? LookJson.ReadLooks(r) : [],
         };
     }
 

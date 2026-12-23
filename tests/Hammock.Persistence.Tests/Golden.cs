@@ -21,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v13");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v14");
+
+    public static string FolderV13 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v13");
 
     public static string FolderV12 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v12");
 
@@ -80,11 +82,69 @@ internal static class Golden
     public static readonly PrintSetupId ShopSheets = new(Id(100));
     public static readonly PrintSetupId PerCard = new(Id(101));
 
+    public static readonly NodeId LayerIn = new(Id(110));
+    public static readonly NodeId Shadow = new(Id(111));
+    public static readonly NodeId Behind = new(Id(112));
+    public static readonly NodeId LookOut = new(Id(113));
+    public static readonly NodeId ShadowIn = new(Id(114));
+    public static readonly NodeId Blur = new(Id(115));
+    public static readonly NodeId Fill = new(Id(116));
+    public static readonly NodeId ShadowOut = new(Id(117));
+    public static readonly NodeId Distance = new(Id(118));
+    public static readonly NodeId Future = new(Id(119));
+
     /// <summary>
-    /// The current golden project: format 12's, with a back for the unit frame, and two print setups of its own, one
-    /// with every setting changed and one Hammock's "One card per page" copied (format 13).
+    /// The current golden project: format 13's, with a look on the unit frame's title: a drop shadow group (blur and
+    /// fill inside, with every kind of setting) behind the title, a card field, a muted node, and a node of a kind
+    /// this Hammock doesn't know (format 14).
     /// </summary>
     public static Project Project()
+    {
+        var v13 = ProjectV13();
+        var unit = v13.Templates[new TemplateId(Id(30))];
+        var inner = new LookGraph(
+            [
+                new LookNode(ShadowIn, LookGraph.GroupInputKind, new PanelPoint(-200, 0)),
+                new LookNode(Blur, "picture.blur", new PanelPoint(0, 0), [new NodeSetting("Radius", new LengthSetting(Length.Millimetre(0.8m)))]),
+                new LookNode(Fill, "picture.fill", new PanelPoint(200, 0), [
+                    new NodeSetting("Colour", new ColourSetting(new SwatchColour(Ink))),
+                    new NodeSetting("Opacity", new NumberSetting(75)),
+                    new NodeSetting("Keep shape", new YesNoSetting(true)),
+                ]),
+                new LookNode(ShadowOut, LookGraph.GroupOutputKind, new PanelPoint(400, 0)),
+            ],
+            [
+                new LookLink(ShadowIn, "Picture", Blur, "Picture"),
+                new LookLink(Blur, "Picture", Fill, "Picture"),
+                new LookLink(Fill, "Picture", ShadowOut, "Shadow"),
+            ])
+        {
+            Ports = [new GroupPort("Picture", PortType.Picture, PortDirection.Input), new GroupPort("Shadow", PortType.Picture, PortDirection.Output)],
+        };
+        var look = new LookGraph(
+            [
+                new LookNode(LayerIn, "layer.in", new PanelPoint(0, 0)),
+                new LookNode(Shadow, LookGraph.GroupKind, new PanelPoint(250, 120.5m)) { Label = "Drop shadow", Inner = inner },
+                new LookNode(Distance, "card.field", new PanelPoint(0, 240), [new NodeSetting("Field", new FieldSetting(Cost.Id))]) { Label = "Cost — “shadow” distance" },
+                new LookNode(Behind, "picture.blend", new PanelPoint(500, 0), [new NodeSetting("Mode", new ChoiceSetting("behind")), new NodeSetting("Note", new TextSetting("Größe 🙂"))]) { Muted = true },
+                new LookNode(Future, "picture.from-a-newer-hammock", new PanelPoint(500, 240)),
+                new LookNode(LookOut, "look.out", new PanelPoint(750, 0)),
+            ],
+            [
+                new LookLink(LayerIn, "Picture", Shadow, "Picture"),
+                new LookLink(Shadow, "Shadow", Behind, "Below"),
+                new LookLink(LayerIn, "Picture", Behind, "Above"),
+                new LookLink(Behind, "Picture", LookOut, "Look"),
+            ]);
+        unit = unit.SetLook(Title, look);
+        return v13 with { Templates = v13.Templates.SetItem(unit.Id, unit) };
+    }
+
+    /// <summary>
+    /// The format 13 golden project: format 12's, with a back for the unit frame, and two print setups of its own, one
+    /// with every setting changed and one Hammock's "One card per page" copied (format 13).
+    /// </summary>
+    public static Project ProjectV13()
     {
         var v12 = ProjectV12();
         var unit = v12.Templates[new TemplateId(Id(30))] with { Back = CardBack };

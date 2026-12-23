@@ -17,6 +17,7 @@ internal static class FieldUseText
             FieldUseKind.ShowCondition => Wording.Format(Strings.FieldUses_ShowConditionNarrowed, use.Layer, use.Owner),
             FieldUseKind.VariantRule when use.Removed => Wording.Format(Strings.FieldUses_VariantRule, use.Rule, use.Owner),
             FieldUseKind.VariantRule => Wording.Format(Strings.FieldUses_VariantRuleNarrowed, use.Rule, use.Owner),
+            FieldUseKind.Look => Wording.Format(Strings.FieldUses_Look, use.Layer, use.Owner),
             FieldUseKind.TemplateRule when use.Removed => Wording.Format(Strings.FieldUses_TemplateRule, use.Rule, use.Owner),
             _ => Wording.Format(Strings.FieldUses_TemplateRuleNarrowed, use.Rule, use.Owner),
         };

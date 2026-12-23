@@ -17,6 +17,9 @@ public enum FieldUseKind
 
     /// <summary>A set's template rule looks at the field.</summary>
     TemplateRule,
+
+    /// <summary>A node of a layer's look reads the field (Phase 5).</summary>
+    Look,
 }
 
 /// <summary>
@@ -63,6 +66,11 @@ public static class FieldUses
                 {
                     uses.Add(new FieldUse(FieldUseKind.ShowCondition, template.Name, template.FindLayer(condition.Layer)?.Name, Removed: fitted is null));
                 }
+            }
+
+            foreach (var look in template.Looks.Where(l => !Fits(l.Graph, schema)))
+            {
+                uses.Add(new FieldUse(FieldUseKind.Look, template.Name, template.FindLayer(look.Layer)?.Name));
             }
 
             for (var i = 0; i < template.Rules.Count; i++)
@@ -120,9 +128,31 @@ public static class FieldUses
             repaired = repaired with { ShowConditions = [.. conditions] };
         }
 
+        // A node whose field is gone keeps its place and wires, without a field: it passes its input through until
+        // another is chosen (ADR 0044).
+        if (template.Looks.Any(l => !Fits(l.Graph, schema)))
+        {
+            repaired = repaired with
+            {
+                Looks = [.. template.Looks.Select(l => Fits(l.Graph, schema) ? l : l with { Graph = WithoutMissingFields(l.Graph, schema) })],
+            };
+        }
+
         var rules = template.Rules.Select(r => Fit(r.When, schema) is { } when ? r with { When = when } : null).OfType<VariantRule>().ToList();
         return rules.SequenceEqual(template.Rules) ? repaired : repaired with { Rules = [.. rules] };
     }
+
+    private static bool Fits(LookGraph graph, Schema schema) =>
+        graph.AllNodes().SelectMany(n => n.Settings).All(s => s.Value is not FieldSetting f || schema.Find(f.Field) is not null);
+
+    private static LookGraph WithoutMissingFields(LookGraph graph, Schema schema) => graph with
+    {
+        Nodes = [.. graph.Nodes.Select(n => n with
+        {
+            Settings = [.. n.Settings.Where(s => s.Value is not FieldSetting f || schema.Find(f.Field) is not null)],
+            Inner = n.Inner is { } inner ? WithoutMissingFields(inner, schema) : null,
+        })],
+    };
 
     /// <summary>The set without the template rules that don't fit <paramref name="schema"/>; the same instance when it has none.</summary>
     public static CardSet Repair(CardSet set, Schema schema)

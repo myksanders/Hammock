@@ -39,6 +39,9 @@ public sealed record Template(
     /// </summary>
     public TemplateId? Back { get; init; }
 
+    /// <summary>The layers' looks (Phase 5, ADR 0044): at most one graph per layer.</summary>
+    public ValueList<LayerLook> Looks { get; init; } = [];
+
     /// <summary>3 mm, the usual bleed print shops ask for.</summary>
     public static Length StandardBleed { get; } = Length.Millimetre(3);
 
@@ -88,6 +91,21 @@ public sealed record Template(
     }
 
     /// <summary>Every layer, depth first, each group before its children.</summary>
+    public LookGraph? LookOf(LayerId layer) => Looks.FirstOrDefault(l => l.Layer == layer)?.Graph;
+
+    /// <summary>The template with <paramref name="layer"/>'s look set to <paramref name="graph"/>, or taken away when null.</summary>
+    public Template SetLook(LayerId layer, LookGraph? graph)
+    {
+        var index = Looks.FindIndex(l => l.Layer == layer);
+        return (index, graph) switch
+        {
+            (< 0, null) => this,
+            (< 0, { } g) => this with { Looks = Looks.Add(new LayerLook(layer, g)) },
+            (_, null) => this with { Looks = Looks.RemoveAt(index) },
+            (_, { } g) => this with { Looks = Looks.SetItem(index, new LayerLook(layer, g)) },
+        };
+    }
+
     public IEnumerable<Layer> AllLayers() => Flatten(Layers);
 
     public Layer? FindLayer(LayerId id) => AllLayers().FirstOrDefault(l => l.Id == id);
@@ -152,6 +170,7 @@ public sealed record Template(
             Rules = [.. rules],
             Bindings = [.. Bindings.Where(b => !removed.Contains(b.Layer))],
             ShowConditions = [.. ShowConditions.Where(c => !removed.Contains(c.Layer))],
+            Looks = [.. Looks.Where(l => !removed.Contains(l.Layer))],
         };
     }
 

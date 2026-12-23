@@ -380,6 +380,22 @@ internal static class TemplateValidator
             CheckCondition(schema, condition.When, $"A show condition of {where}", problems);
         }
 
+        var looked = new HashSet<LayerId>();
+        foreach (var look in template.Looks)
+        {
+            if (!looked.Add(look.Layer))
+            {
+                problems.Add($"{where} gives layer {look.Layer} two looks.");
+            }
+
+            if (template.FindLayer(look.Layer) is null)
+            {
+                problems.Add($"{where} has a look for layer {look.Layer}, but it doesn't exist.");
+            }
+
+            CheckGraph(look.Graph, $"The look of layer {look.Layer} in {where}", inGroup: false, problems);
+        }
+
         foreach (var rule in template.Rules)
         {
             CheckCondition(schema, rule.When, $"A variant rule of {where}", problems);
@@ -653,4 +669,67 @@ internal static class TemplateValidator
         && !path.StartsWith('/')
         && path.IndexOfAny(['\\', ':']) < 0
         && path.Split('/').All(part => part.Length > 0 && part != "." && part != "..");
+
+    // A graph's structure: what the nodes do is the catalogue's business, and a node it doesn't know passes its input
+    // through (ADR 0044). A card field that's gone is not a structural problem either: the node passes through.
+    private static void CheckGraph(LookGraph graph, string where, bool inGroup, List<string> problems)
+    {
+        var ids = new HashSet<NodeId>();
+        foreach (var node in graph.Nodes)
+        {
+            if (!ids.Add(node.Id))
+            {
+                problems.Add($"{where} has node {node.Id} twice.");
+            }
+
+            if (node.Settings.GroupBy(s => s.Name).Any(g => g.Count() > 1))
+            {
+                problems.Add($"{where} gives node {node.Id} the same setting twice.");
+            }
+
+            if ((node.Kind == LookGraph.GroupKind) != (node.Inner is not null))
+            {
+                problems.Add($"{where}: node {node.Id} must hold a graph if, and only if, it is a group.");
+            }
+
+            if (!inGroup && node.Kind is LookGraph.GroupInputKind or LookGraph.GroupOutputKind)
+            {
+                problems.Add($"{where}: node {node.Id} belongs inside a group.");
+            }
+
+            if (node.Inner is { } inner)
+            {
+                if (inner.Ports.GroupBy(p => (p.Name, p.Direction)).Any(g => g.Count() > 1))
+                {
+                    problems.Add($"{where}: group {node.Id} has two ports with the same name.");
+                }
+
+                CheckGraph(inner, $"{where}, inside group {node.Id}", inGroup: true, problems);
+            }
+        }
+
+        if (!inGroup && !graph.Ports.IsEmpty)
+        {
+            problems.Add($"{where} has group ports, but isn't a group.");
+        }
+
+        var fed = new HashSet<(NodeId, string)>();
+        foreach (var link in graph.Links)
+        {
+            if (!ids.Contains(link.From) || !ids.Contains(link.To))
+            {
+                problems.Add($"{where} has a wire to or from a node that doesn't exist.");
+            }
+
+            if (!fed.Add((link.To, link.Input)))
+            {
+                problems.Add($"{where} has two wires into input \"{link.Input}\" of node {link.To}.");
+            }
+        }
+
+        if (graph.Links.Any(l => graph.Feeds(l.To, l.To)))
+        {
+            problems.Add($"{where} has wires in a loop.");
+        }
+    }
 }

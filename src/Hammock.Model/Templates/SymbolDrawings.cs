@@ -34,7 +34,7 @@ public static class SymbolDrawings
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(view);
         var symbol = project.FindSymbol(SymbolOf(view.Id)) ?? throw new KeyNotFoundException($"Symbol {SymbolOf(view.Id)} doesn't exist.");
-        if (!view.Rules.IsEmpty || !view.Bindings.IsEmpty || !view.ShowConditions.IsEmpty || !view.Guides.IsEmpty || !view.Reminders)
+        if (!view.Rules.IsEmpty || !view.Bindings.IsEmpty || !view.ShowConditions.IsEmpty || !view.Looks.IsEmpty || !view.Guides.IsEmpty || !view.Reminders)
         {
             throw new Editing.InvalidEditException(["A symbol looks the same on every card: it can't follow card data, and it has no guides."]);
         }

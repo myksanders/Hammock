@@ -89,12 +89,16 @@ built-in filters (a drop shadow: 2 ms). And the canvas keeps each layer's look, 
 slider then takes 8 ms a frame. 300 thumbnails take 4.3 s on 4 cores; a card at 300 ppi, 0.3 s. Every operation
 gives the same look at every resolution, and the same card draws identically every time.*
 
-### 1. The graph model and engine (format 14)
+### 1. The graph model and engine (format 14) ✅
 - `LookGraph` per layer: nodes (kind, settings, position on the panel) and typed links. Node groups (a recipe is a
   group) can be opened and edited in place.
 - Format 14 with migration and golden files; ADR for the graph, its types and how it's drawn.
 - The engine in Evaluation: evaluates a layer's graph for a card into display-list operations (shapes stay shapes;
   image results become effect groups), memoized, with a node catalogue registered in code.
+
+*Done (ADR 0044): the graph, its groups and per-layer looks in the model; format 14 with golden files; the node
+catalogue and engine in Evaluation (drop shadow's parts and value nodes so far); every graph edit undoable through
+`LookCommands`. Nothing shows yet: the panel is step 2 and drawing is step 3.*
 
 ### 2. The node panel
 - Under the canvas (decision C), resizable, opened with **View > Node Editor** or from the layer; shows the selected

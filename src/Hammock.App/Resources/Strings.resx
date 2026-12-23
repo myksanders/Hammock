@@ -3952,4 +3952,60 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>{0} · {1} · sheet {2} of {3} · {4}</value>
     <comment>Slug line of a playtest build's sheets: {0} project, {1} build name, {2} sheet number, {3} sheets, {4} date.</comment>
   </data>
+  <data name="FieldUses_Look" xml:space="preserve">
+    <value>The look of “{0}” in template “{1}” stops reading it: its node passes its input through until you choose another field</value>
+    <comment>A layer's look (node graph) has a node that reads a field being deleted. {0} layer name, {1} template name</comment>
+  </data>
+  <data name="Edit_AddLook" xml:space="preserve">
+    <value>Add look</value>
+    <comment>Undo label: A layer gets a look (node graph) of its own</comment>
+  </data>
+  <data name="Edit_RemoveLook" xml:space="preserve">
+    <value>Remove look</value>
+    <comment>Undo label: A layer's look (node graph) is taken away</comment>
+  </data>
+  <data name="Edit_AddNode" xml:space="preserve">
+    <value>Add node</value>
+    <comment>Undo label: A node is added to a layer's look</comment>
+  </data>
+  <data name="Edit_DeleteNodes" xml:space="preserve">
+    <value>Delete nodes</value>
+    <comment>Undo label: Nodes are deleted from a layer's look</comment>
+  </data>
+  <data name="Edit_MoveNodes" xml:space="preserve">
+    <value>Move nodes</value>
+    <comment>Undo label: Nodes are moved on the node panel</comment>
+  </data>
+  <data name="Edit_ChangeNodeSetting" xml:space="preserve">
+    <value>Change node setting</value>
+    <comment>Undo label: One of a node's settings is changed</comment>
+  </data>
+  <data name="Edit_ConnectNodes" xml:space="preserve">
+    <value>Connect nodes</value>
+    <comment>Undo label: A wire is drawn between two nodes</comment>
+  </data>
+  <data name="Edit_DisconnectNodes" xml:space="preserve">
+    <value>Disconnect nodes</value>
+    <comment>Undo label: A wire between two nodes is taken away</comment>
+  </data>
+  <data name="Edit_GroupNodes" xml:space="preserve">
+    <value>Group nodes</value>
+    <comment>Undo label: Nodes are moved into a group</comment>
+  </data>
+  <data name="Edit_UngroupNodes" xml:space="preserve">
+    <value>Ungroup nodes</value>
+    <comment>Undo label: A group of nodes is opened out into its nodes</comment>
+  </data>
+  <data name="Edit_RenameNode" xml:space="preserve">
+    <value>Rename node</value>
+    <comment>Undo label: A node is given a name</comment>
+  </data>
+  <data name="Edit_MuteNodes" xml:space="preserve">
+    <value>Mute nodes</value>
+    <comment>Undo label: Nodes are muted: they pass their input through</comment>
+  </data>
+  <data name="Edit_UnmuteNodes" xml:space="preserve">
+    <value>Unmute nodes</value>
+    <comment>Undo label: Muted nodes work again</comment>
+  </data>
 </root>

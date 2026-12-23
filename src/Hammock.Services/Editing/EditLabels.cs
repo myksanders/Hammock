@@ -149,6 +149,20 @@ public static class EditLabels
     public const string PlaceArt = nameof(PlaceArt);
     public const string ResetArtPlacement = nameof(ResetArtPlacement);
 
+    public const string AddLook = nameof(AddLook);
+    public const string RemoveLook = nameof(RemoveLook);
+    public const string AddNode = nameof(AddNode);
+    public const string DeleteNodes = nameof(DeleteNodes);
+    public const string MoveNodes = nameof(MoveNodes);
+    public const string ChangeNodeSetting = nameof(ChangeNodeSetting);
+    public const string ConnectNodes = nameof(ConnectNodes);
+    public const string DisconnectNodes = nameof(DisconnectNodes);
+    public const string GroupNodes = nameof(GroupNodes);
+    public const string UngroupNodes = nameof(UngroupNodes);
+    public const string RenameNode = nameof(RenameNode);
+    public const string MuteNodes = nameof(MuteNodes);
+    public const string UnmuteNodes = nameof(UnmuteNodes);
+
     public const string RestoreSnapshot = nameof(RestoreSnapshot);
 
     /// <summary>Every label key, for the test that checks they are all translated.</summary>
