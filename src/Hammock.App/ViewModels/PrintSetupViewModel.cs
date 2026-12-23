@@ -432,7 +432,8 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
 
     private void Apply()
     {
-        if (SelectedSetup is not { } setup || !CanEdit)
+        // While a setup's settings are being shown, the boxes being filled in aren't changes.
+        if (_loading || SelectedSetup is not { } setup || !CanEdit)
         {
             return;
         }

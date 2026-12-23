@@ -91,6 +91,34 @@ public sealed class PrintSetupTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Looking_at_a_setup_changes_nothing_however_its_settings_are_set()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var document = vm.Project!.Document;
+        var set = document.Current.Sets[0].Id;
+        dialogs.PrintSetup = setup =>
+        {
+            // A setup of the project's own, with a set ticked and backs: showing it must leave it as it is.
+            setup.CopyCommand.Execute(null);
+            var own = setup.SelectedSetup!;
+            vm.Project.Session.PrintSetups.Change(own with { Sets = [set], Backs = BackPrinting.LongEdge, Slug = true });
+            var before = document.Current;
+
+            setup.SelectedSetup = setup.Setups[0];
+            setup.SelectedSetup = setup.Setups.Single(s => s.Id == own.Id);
+
+            Assert.Same(before, document.Current);
+            Assert.True(Assert.Single(setup.Sets).IsChecked);
+            Assert.Equal(BackPrinting.LongEdge, setup.Backs!.Value);
+            Assert.Equal(own.Id, setup.SelectedSetup!.Id);
+            return Task.CompletedTask;
+        };
+
+        await vm.Project.ShowPrintSetupCommand.ExecuteAsync(null);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task Export_PDF_writes_every_sheet_in_CMYK_with_the_profile_added_to_the_project()
     {
         var (window, vm, dialogs) = await OpenAsync();

@@ -3,6 +3,8 @@
 **File → Print Setup…** (Ctrl+P) lays your cards out on paper and exports a PDF ready to print at home or send to a
 print shop. **File → Export PDF…** opens the same window.
 
+![The Print Setup window](images/print-setup.png)
+
 The preview on the left shows each sheet as it will print; the arrows under it page through the sheets, with the
 backs after their fronts. Under the preview, a line says how many cards fit on a sheet, how many cards print and on
 how many sheets, and anything in the way.
