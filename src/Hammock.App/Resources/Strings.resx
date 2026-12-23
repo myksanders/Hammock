@@ -3784,4 +3784,124 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Not printed (their set has no template): {0}.</value>
     <comment>Print Setup summary and export result. {0} is "3 cards".</comment>
   </data>
+  <data name="Preflight_Heading" xml:space="preserve">
+    <value>Preflight</value>
+    <comment>Heading of the list of print problems in Print Setup.</comment>
+  </data>
+  <data name="Preflight_Checking" xml:space="preserve">
+    <value>Checking…</value>
+    <comment>Preflight summary while the cards are being checked.</comment>
+  </data>
+  <data name="Preflight_None" xml:space="preserve">
+    <value>No problems found.</value>
+    <comment>Preflight summary when nothing is wrong.</comment>
+  </data>
+  <data name="Preflight_OneProblem" xml:space="preserve">
+    <value>1 problem</value>
+    <comment>Preflight summary: one problem found.</comment>
+  </data>
+  <data name="Preflight_Problems" xml:space="preserve">
+    <value>{0} problems</value>
+    <comment>Preflight summary. {0} is the number of problems.</comment>
+  </data>
+  <data name="Preflight_Show" xml:space="preserve">
+    <value>Show</value>
+    <comment>Button on a preflight line: shows the card and layer in the Design tab.</comment>
+  </data>
+  <data name="Preflight_Where" xml:space="preserve">
+    <value>{0} › {1}</value>
+    <comment>Where a problem is: {0} template name, {1} layer name or picture file.</comment>
+  </data>
+  <data name="Preflight_WhereBack" xml:space="preserve">
+    <value>{0} (back) › {1}</value>
+    <comment>Where a problem on a card back is: {0} template name, {1} layer name or picture file.</comment>
+  </data>
+  <data name="Preflight_FontMissing" xml:space="preserve">
+    <value>Font not available, a stand-in prints: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_Overset" xml:space="preserve">
+    <value>Text doesn't fit: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name.</comment>
+  </data>
+  <data name="Preflight_UnknownSymbol" xml:space="preserve">
+    <value>Unknown symbol in the text: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name.</comment>
+  </data>
+  <data name="Preflight_PictureMissing" xml:space="preserve">
+    <value>Picture file missing, a placeholder prints: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where (template › file), {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_ArtMissing" xml:space="preserve">
+    <value>Card art missing, a placeholder prints: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name.</comment>
+  </data>
+  <data name="Preflight_PictureLowResolution" xml:space="preserve">
+    <value>Picture at {2} ppi, under the setup's {3}: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards", {2} the picture's resolution, {3} the setup's.</comment>
+  </data>
+  <data name="Preflight_ArtLowResolution" xml:space="preserve">
+    <value>Card art at {2} ppi, under the setup's {3}: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} the card's name, {2} the art's resolution, {3} the setup's.</comment>
+  </data>
+  <data name="Preflight_TextOutsideSafeArea" xml:space="preserve">
+    <value>Text reaches outside the safe area: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_ArtEndsNearTrim" xml:space="preserve">
+    <value>Art frame ends between the safe area and the trim, so a stray cut shows its edge: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_PicturesConverted" xml:space="preserve">
+    <value>Pictures are RGB, and are converted to CMYK with {0}.</value>
+    <comment>Preflight note (not a problem) for CMYK setups. {0} is the profile's file name.</comment>
+  </data>
+  <data name="Preflight_ExportTitle" xml:space="preserve">
+    <value>Export with problems?</value>
+    <comment>Title of the question before exporting a PDF preflight found problems in.</comment>
+  </data>
+  <data name="Preflight_ExportMessage" xml:space="preserve">
+    <value>Preflight found {0}. Export the PDF anyway?</value>
+    <comment>Question before exporting. {0} is "3 problems".</comment>
+  </data>
+  <data name="Preflight_ExportAnyway" xml:space="preserve">
+    <value>Export anyway</value>
+    <comment>Button: exports the PDF despite preflight's problems.</comment>
+  </data>
+  <data name="PrintSetup_Only" xml:space="preserve">
+    <value>Only cards where…</value>
+    <comment>Button in Print Setup's Which cards: opens the conditions a card must meet to print.</comment>
+  </data>
+  <data name="PrintSetup_OnlyNone" xml:space="preserve">
+    <value>Every card in the ticked sets prints.</value>
+    <comment>Under the Only cards where button when the setup has no conditions.</comment>
+  </data>
+  <data name="PrintSetup_OnlySome" xml:space="preserve">
+    <value>Only cards meeting {0} print.</value>
+    <comment>Under the Only cards where button. {0} is "2 conditions" or "1 condition".</comment>
+  </data>
+  <data name="PrintSetup_OneCondition" xml:space="preserve">
+    <value>1 condition</value>
+    <comment>Count of a print setup's card conditions.</comment>
+  </data>
+  <data name="PrintSetup_Conditions" xml:space="preserve">
+    <value>{0} conditions</value>
+    <comment>Count of a print setup's card conditions. {0} is the number.</comment>
+  </data>
+  <data name="PrintSetup_OnlyTitle" xml:space="preserve">
+    <value>Print only cards where…</value>
+    <comment>Title of the window choosing which cards a print setup prints.</comment>
+  </data>
+  <data name="PrintSetup_OnlyIntro" xml:space="preserve">
+    <value>Only cards meeting every condition below print. With no conditions, every card in the setup's sets prints.</value>
+    <comment>Introduction in the window choosing which cards a print setup prints.</comment>
+  </data>
+  <data name="PrintSetup_OnlyAlways" xml:space="preserve">
+    <value>Print every card</value>
+    <comment>Button: takes every condition away so all cards print.</comment>
+  </data>
+  <data name="PrintSetup_OnlyMatches" xml:space="preserve">
+    <value>{0} of {1} cards print.</value>
+    <comment>In the window choosing which cards print: how many match. {0} matching, {1} in the setup's sets.</comment>
+  </data>
 </root>

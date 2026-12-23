@@ -111,13 +111,17 @@ under the cards where there's room.*
 - **File > Export PDF** uses a setup; progress and cancel as PNG export has them.
 
 *Done: the Print Setup window (preview left, settings right, decision Z), Ctrl+P, File > Export PDF. The preview and
-the PDF are drawn from the same `PrintPages`. A setup's card filter (`Only`) is kept in the file but not yet editable
-in the window; it comes with preflight (step 6).*
+the PDF are drawn from the same `PrintPages`. A setup's card filter (`Only`) became editable with step 6.*
 
-### 6. Preflight
+### 6. Preflight ✅
 - A panel listing problems for the chosen setup: missing fonts, pictures under the setup's resolution, overset
   text, unknown symbols, text or art crossing the safe area, RGB pictures in a CMYK job (a note, not an error).
 - Each line jumps to the card and layer. Export warns when there are problems and lets the user go on.
+
+*Done: preflight runs in Print Setup whenever the setup changes; template problems are listed once with a card
+count, a card's own problems per card. "Art crossing the safe area" became "an art frame ending between the safe
+area and the trim": full-bleed art crosses the safe area on purpose. A setup's card filter is now editable there too
+(Only cards where…, in the Show only when window).*
 
 ### 7. Soft-proofing
 - **View > Soft Proof**: the canvas and thumbnails drawn through the setup's profile, as Illustrator's Proof

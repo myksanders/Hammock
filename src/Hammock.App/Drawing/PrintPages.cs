@@ -18,6 +18,7 @@ internal sealed class PrintPages : IDisposable
     private readonly ProjectViewModel _project;
     private readonly List<Card> _cards = [];
     private readonly List<(DisplayList Front, DisplayList? Back)> _drawings = [];
+    private readonly List<(TemplateId Front, TemplateId? Back)> _templates = [];
     private readonly Dictionary<DisplayList, IReadOnlyList<SetFrame>> _frames = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, (SourceImage? Image, int Side)> _pictures = new(StringComparer.Ordinal);
 
@@ -48,6 +49,8 @@ internal sealed class PrintPages : IDisposable
             {
                 _cards.Add(card);
                 _drawings.Add(d);
+                var front = current.FindSet(card.Set)!.TemplateFor(card)!.Value;
+                _templates.Add((front, current.FindTemplate(front)?.Back));
             }
         }
 
@@ -73,6 +76,12 @@ internal sealed class PrintPages : IDisposable
     public DisplayList? Drawing(int index, SheetSide side) => side == SheetSide.Front ? _drawings[index].Front : _drawings[index].Back;
 
     public Card Card(int index) => _cards[index];
+
+    /// <summary>The template the job's <paramref name="index"/>th card is drawn with on <paramref name="side"/>.</summary>
+    public TemplateId? Template(int index, SheetSide side) => side == SheetSide.Front ? _templates[index].Front : _templates[index].Back;
+
+    /// <summary>The text frames of <paramref name="list"/>, laid out (once).</summary>
+    public IReadOnlyList<SetFrame> FramesOf(DisplayList list) => Frames(list);
 
     /// <summary>The slug's drawing for <paramref name="sheet"/> with <paramref name="text"/>, or null when it has none.</summary>
     public static DisplayList? Slug(Sheet sheet, string text) => sheet.SlugArea is { } area ? Imposer.SlugDrawing(area, text) : null;

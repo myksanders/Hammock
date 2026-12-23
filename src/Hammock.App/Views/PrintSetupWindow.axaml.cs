@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Hammock.App.ViewModels;
 
 namespace Hammock.App.Views;
 
@@ -9,5 +10,12 @@ internal sealed partial class PrintSetupWindow : Window
     {
         InitializeComponent();
         CloseButton.Click += (_, _) => Close();
+        DataContextChanged += (_, _) =>
+        {
+            if (DataContext is PrintSetupViewModel setup)
+            {
+                setup.CloseRequested += (_, _) => Close();
+            }
+        };
     }
 }

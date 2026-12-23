@@ -52,14 +52,33 @@ you leave its box. If something doesn't read, a red line at the bottom says whic
   profile (.icc) they gave you; it's copied into the project. The PDF is then CMYK, PDF/X-4, with the profile
   embedded, as print shops expect. Pure black text prints in black ink only.
 - **Pictures at (ppi)**: the resolution pictures are embedded at. 300 suits most printing.
-- **Which cards**: tick the sets to print (none ticked prints every set). **Copies from** a number field prints
-  each card as many times as that field says: an empty field prints once, 0 none.
+- **Which cards**: tick the sets to print (none ticked prints every set). **Only cards where…** narrows it to the
+  cards meeting conditions you choose, in the same window as a layer's Show only when (for example *Status is not
+  Cut*). **Copies from** a number field prints each card as many times as that field says: an empty field prints
+  once, 0 none.
 - **Slug line**: a small line under the cards naming the project, the setup, the sheet and the date. Left off
   when the paper has no room for it.
 
+## Preflight
+
+Under the preview, **Preflight** checks every card the setup prints and lists what would print wrong:
+
+- a font that isn't installed or in the project (a stand-in prints);
+- text that doesn't fit its frame, or names a symbol the project doesn't have;
+- a picture or a card's art that's missing (a placeholder prints);
+- a picture or art below the setup's resolution, with the resolution it would print at;
+- text reaching outside the safe area, where the cut may take it;
+- an art frame that ends between the safe area and the trim, so a cut that strays shows its edge (art that bleeds
+  off the card, or stays inside the safe area, is fine).
+
+Problems that come from a template, like a font or a picture, are listed once with how many cards they affect.
+Problems of one card's own data are listed per card. **Show** closes Print Setup and opens the card in the Design
+tab with the layer selected, front or back. With a CMYK profile, a note (not a problem) says the pictures will be
+converted.
+
 ## Exporting the PDF
 
-**Export PDF…** asks where to save, then writes the sheets one at a time, showing its progress. **Stop** cancels it,
+If preflight found problems, **Export PDF…** first asks whether to export anyway. Then it asks where to save, then writes the sheets one at a time, showing its progress. **Stop** cancels it,
 and nothing is left half-written. When it's done, a line says what was saved, and names any card drawn with a
 placeholder picture, a stand-in font or an unknown symbol, as PNG export does.
 

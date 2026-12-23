@@ -27,6 +27,14 @@ internal sealed record Labelled<T>(string Label, T Value)
     public override string ToString() => Label;
 }
 
+/// <summary>A line of preflight, in words.</summary>
+internal sealed record PreflightRow(PreflightItem Item, string Text)
+{
+    public bool IsNote => Item.IsNote;
+
+    public bool CanShow => Item.Card is not null && Item.Front is not null;
+}
+
 /// <summary>A set in Which cards, ticked when the setup prints it.</summary>
 internal sealed partial class PrintSetChoice(PrintSetupViewModel owner, CardSet set) : ObservableObject
 {
@@ -86,6 +94,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             new(Strings.PrintSetup_BacksShort, BackPrinting.ShortEdge),
         ];
         _project.Document.Changed += OnDocumentChanged;
+        Checks.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasChecks));
         RefreshSetups(select ?? _project.Document.Current.AllPrintSetups.First().Id);
     }
 
@@ -209,6 +218,10 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
     [ObservableProperty]
     private bool _slug;
 
+    /// <summary>"Every card in the ticked sets prints." or "Only cards meeting 2 conditions print."</summary>
+    [ObservableProperty]
+    private string _onlyText = "";
+
     /// <summary>What's wrong with what was typed, or why the setup can't print; null when all is well.</summary>
     [ObservableProperty]
     private string? _problem;
@@ -260,6 +273,26 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
 
     /// <summary>A preview being drawn; tests wait for it.</summary>
     public Task Drawing { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Preflight's lines for the setup: problems first, then notes.</summary>
+    public ObservableCollection<PreflightRow> Checks { get; } = [];
+
+    /// <summary>"Checking…", "No problems found." or "3 problems".</summary>
+    [ObservableProperty]
+    private string _checkSummary = "";
+
+    /// <summary>Preflight running; tests wait for it.</summary>
+    public Task Checking { get; private set; } = Task.CompletedTask;
+
+    private CancellationTokenSource? _checking;
+
+    /// <summary>Asks the window to close, before <see cref="ShowCommand"/> shows a card in the Design tab.</summary>
+    public event EventHandler? CloseRequested;
+
+    private int Problems => Checks.Count(c => !c.IsNote);
+
+    /// <summary>Preflight has lines to show.</summary>
+    public bool HasChecks => Checks.Count > 0;
 
     // ---- Setups -------------------------------------------------------------------------------------------------
 
@@ -396,6 +429,9 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             }
 
             Copies = CopiesFields.FirstOrDefault(c => c.Value == setup.Copies) ?? CopiesFields[0];
+            OnlyText = setup.Only is { AllOf.Count: > 0 } only
+                ? Wording.Format(Strings.PrintSetup_OnlySome, only.AllOf.Count == 1 ? Strings.PrintSetup_OneCondition : Wording.Format(Strings.PrintSetup_Conditions, only.AllOf.Count))
+                : Strings.PrintSetup_OnlyNone;
 
             Sets.Clear();
             foreach (var set in Current.Sets)
@@ -580,6 +616,28 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
 
     private bool CanEditNow() => CanEdit;
 
+    /// <summary>Which cards print: the conditions a card must meet, in the Show only when window.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditNow))]
+    private async Task ChooseOnlyAsync()
+    {
+        if (SelectedSetup is not { } setup)
+        {
+            return;
+        }
+
+        // Counted among the cards of the setup's sets, as printing them would.
+        var everyCard = PrintJob.Cards(Current, setup with { Only = null, Copies = null });
+        var dialog = new ShowWhenViewModel(Current, Strings.PrintSetup_OnlyTitle, setup.Only, everyCard,
+            Strings.PrintSetup_OnlyIntro, Strings.PrintSetup_OnlyNone, Strings.PrintSetup_OnlyAlways, Strings.PrintSetup_OnlyMatches);
+        if (await _dialogs.ShowWhenAsync(dialog) && dialog.Result != setup.Only && Current.FindPrintSetup(setup.Id) is { } now)
+        {
+            if (!Commands.Change(now with { Only = dialog.Result }))
+            {
+                Problem = Strings.PrintSetup_Invalid;
+            }
+        }
+    }
+
     // ---- Preview ------------------------------------------------------------------------------------------------
 
     // Lays the setup's cards out again and draws the sheet showing.
@@ -602,6 +660,89 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
         OnPropertyChanged(nameof(SheetLabel));
         PreviousSheetCommand.NotifyCanExecuteChanged();
         NextSheetCommand.NotifyCanExecuteChanged();
+        Check();
+    }
+
+    // Preflight for the setup as it now is; a change while it runs starts it again.
+    private void Check()
+    {
+        _checking?.Cancel();
+        _checking?.Dispose();
+        _checking = null;
+        Checks.Clear();
+        if (_pages is not { } pages)
+        {
+            CheckSummary = "";
+            return;
+        }
+
+        _checking = new CancellationTokenSource();
+        CheckSummary = Strings.Preflight_Checking;
+        Checking = CheckAsync(pages, _checking.Token);
+    }
+
+    private async Task CheckAsync(PrintPages pages, CancellationToken cancel)
+    {
+        IReadOnlyList<PreflightItem> items;
+        try
+        {
+            items = await Preflight.RunAsync(_project, pages, cancel);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (cancel.IsCancellationRequested || pages != _pages)
+        {
+            return;
+        }
+
+        foreach (var item in items)
+        {
+            Checks.Add(new PreflightRow(item, Describe(item)));
+        }
+
+        var problems = Problems;
+        CheckSummary = problems == 0 ? Strings.Preflight_None : ProblemCount(problems);
+    }
+
+    private static string ProblemCount(int count) => count == 1 ? Strings.Preflight_OneProblem : Wording.Format(Strings.Preflight_Problems, count);
+
+    private string Describe(PreflightItem item)
+    {
+        var template = item.Template is { } t ? Current.FindTemplate(t)?.Name ?? "" : "";
+        var where = Wording.Format(item.Back ? Strings.Preflight_WhereBack : Strings.Preflight_Where, template, item.Name);
+        var on = item.Kind is PreflightKind.Overset or PreflightKind.UnknownSymbol or PreflightKind.ArtMissing or PreflightKind.ArtLowResolution && item.Card is { } card
+            ? _project.CardLabel(card)
+            : Wording.Cards(item.Cards);
+        var ppi = Math.Floor(item.Ppi).ToString(Culture);
+        var wanted = (SelectedSetup?.PictureResolution ?? 0).ToString(Culture);
+        return item.Kind switch
+        {
+            PreflightKind.FontMissing => Wording.Format(Strings.Preflight_FontMissing, where, on),
+            PreflightKind.Overset => Wording.Format(Strings.Preflight_Overset, where, on),
+            PreflightKind.UnknownSymbol => Wording.Format(Strings.Preflight_UnknownSymbol, where, on),
+            PreflightKind.PictureMissing => Wording.Format(Strings.Preflight_PictureMissing, where, on),
+            PreflightKind.ArtMissing => Wording.Format(Strings.Preflight_ArtMissing, where, on),
+            PreflightKind.PictureLowResolution => Wording.Format(Strings.Preflight_PictureLowResolution, where, on, ppi, wanted),
+            PreflightKind.ArtLowResolution => Wording.Format(Strings.Preflight_ArtLowResolution, where, on, ppi, wanted),
+            PreflightKind.TextOutsideSafeArea => Wording.Format(Strings.Preflight_TextOutsideSafeArea, where, on),
+            PreflightKind.ArtEndsNearTrim => Wording.Format(Strings.Preflight_ArtEndsNearTrim, where, on),
+            PreflightKind.PicturesConverted => Wording.Format(Strings.Preflight_PicturesConverted, item.Name),
+            _ => item.Kind.ToString(),
+        };
+    }
+
+    /// <summary>Closes the window and shows the line's card, template side and layer in the Design tab.</summary>
+    [RelayCommand]
+    private void Show(PreflightRow row)
+    {
+        if (row.Item is { Card: { } card, Front: { } front })
+        {
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+            _project.ShowInDesign(card, front, row.Item.Back, row.Item.Layer);
+        }
     }
 
     partial void OnSheetIndexChanged(int value) => DrawSheet();
@@ -712,6 +853,18 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             return;
         }
 
+        // Preflight's problems first: export goes on only if the person says so.
+        await Checking;
+        if (Problems is > 0 and var problems)
+        {
+            var answer = await _dialogs.ChooseAsync(Strings.Preflight_ExportTitle, Wording.Format(Strings.Preflight_ExportMessage, ProblemCount(problems)),
+                [new DialogOption(Strings.Preflight_ExportAnyway), new DialogOption(Strings.Button_Cancel, IsDefault: true)]);
+            if (answer != 0)
+            {
+                return;
+            }
+        }
+
         var suggested = ExportNames.Safe($"{Current.Name} – {setup.Name}") + ".pdf";
         var path = await _dialogs.PickPdfToSaveAsync(Strings.PrintSetup_SaveTitle, suggested);
         if (path is null)
@@ -790,6 +943,8 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
 
     public void Dispose()
     {
+        _checking?.Cancel();
+        _checking?.Dispose();
         _cancel?.Cancel();
         _project.Document.Changed -= OnDocumentChanged;
         _pages?.Dispose();

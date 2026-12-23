@@ -119,6 +119,38 @@ public sealed class PrintSetupTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Only_cards_meeting_the_setups_conditions_print()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var document = vm.Project!.Document;
+        var name = document.Current.Schema.FindByName("Name")!.Id;
+        dialogs.ShowWhen = only =>
+        {
+            Assert.Equal(Strings.PrintSetup_OnlyTitle, only.Title);
+            Assert.Equal(Wording.Format(Strings.PrintSetup_OnlyMatches, 3, 3), only.MatchSummary);
+            only.AddConditionCommand.Execute(null);
+            only.SetClause(0, new Model.Templates.Clause(name, Model.Templates.Test.IsNot, [new Model.TextValue("Card 1")]));
+            Assert.Equal(Wording.Format(Strings.PrintSetup_OnlyMatches, 2, 3), only.MatchSummary);
+            return true;
+        };
+        dialogs.PrintSetup = async setup =>
+        {
+            Assert.False(setup.ChooseOnlyCommand.CanExecute(null)); // a starting setup
+            setup.CopyCommand.Execute(null);
+            Assert.Equal(Strings.PrintSetup_OnlyNone, setup.OnlyText);
+
+            await setup.ChooseOnlyCommand.ExecuteAsync(null);
+
+            Assert.NotNull(document.Current.PrintSetups.Single().Only);
+            Assert.Equal(Wording.Format(Strings.PrintSetup_OnlySome, Strings.PrintSetup_OneCondition), setup.OnlyText);
+            Assert.Contains(Wording.Cards(2), setup.Summary, StringComparison.Ordinal);
+        };
+
+        await vm.Project.ShowPrintSetupCommand.ExecuteAsync(null);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task Export_PDF_writes_every_sheet_in_CMYK_with_the_profile_added_to_the_project()
     {
         var (window, vm, dialogs) = await OpenAsync();
@@ -140,8 +172,7 @@ public sealed class PrintSetupTests : IDisposable
             setup.Columns = "2";
             setup.Rows = "1";
             setup.Slug = true;
-            dialogs.Files.Enqueue(pdf);
-            await setup.ExportCommand.ExecuteAsync(null);
+            await ExportAnywayAsync(setup, dialogs, pdf);
             Assert.Null(setup.Problem);
             // A later line may name a font drawn with a stand-in, as PNG export does.
             Assert.StartsWith(Wording.Format(Strings.PrintSetup_Done, "cards.pdf", Wording.Cards(3), Wording.Format(Strings.PrintSetup_Sheets, 2)), setup.Result, StringComparison.Ordinal);
@@ -169,8 +200,7 @@ public sealed class PrintSetupTests : IDisposable
             await setup.AddProfileCommand.ExecuteAsync(null);
             File.Delete(Path.Combine(vm.Project!.Session.Path, ProjectFormat.ProfilesFolder, "hammock-test-cmyk.icc"));
 
-            dialogs.Files.Enqueue(pdf);
-            await setup.ExportCommand.ExecuteAsync(null);
+            await ExportAnywayAsync(setup, dialogs, pdf);
             Assert.Equal(Wording.Format(Strings.PrintSetup_ProfileMissing, "hammock-test-cmyk.icc"), setup.Problem);
         };
 
@@ -178,6 +208,19 @@ public sealed class PrintSetupTests : IDisposable
 
         Assert.False(File.Exists(pdf));
         await CloseAsync(window);
+    }
+
+    // Exports to pdf, saying "Export anyway" when preflight found something (a stand-in font on a machine without it).
+    private static async Task ExportAnywayAsync(PrintSetupViewModel setup, FakeDialogs dialogs, string pdf)
+    {
+        await setup.Checking;
+        if (setup.Checks.Any(c => !c.IsNote))
+        {
+            dialogs.Choices.Enqueue(0);
+        }
+
+        dialogs.Files.Enqueue(pdf);
+        await setup.ExportCommand.ExecuteAsync(null);
     }
 
     private static Model.Units.Length Length(decimal mm) => Model.Units.Length.Millimetre(mm);

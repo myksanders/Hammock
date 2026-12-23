@@ -1059,6 +1059,24 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The layers panel's selection changed: select the same layers on the canvas.</summary>
+    /// <summary>
+    /// Shows <paramref name="front"/>'s template, or its back, on the canvas with <paramref name="layer"/> selected:
+    /// where preflight's Show goes.
+    /// </summary>
+    public void Show(TemplateId front, bool back, LayerId? layer)
+    {
+        if (Templates.FirstOrDefault(t => t.Id == front) is { } item)
+        {
+            SelectedTemplate = item;
+        }
+
+        Side = back && HasBack ? 1 : 0;
+        if (layer is { } l)
+        {
+            SelectLayers([l]);
+        }
+    }
+
     public void SelectLayers(IEnumerable<LayerId> layers)
     {
         if (!_syncing)

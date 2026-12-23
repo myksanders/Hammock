@@ -31,6 +31,31 @@
           </Button>
         </StackPanel>
         <TextBlock x:Name="SummaryText" Classes="dim" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Summary}" />
+        <Border Margin="0,6,0,0" Padding="10,8" Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}">
+          <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock FontWeight="SemiBold" Text="{x:Static res:Strings.Preflight_Heading}" />
+              <TextBlock x:Name="CheckSummaryText" Classes="dim" Text="{Binding CheckSummary}" />
+            </StackPanel>
+            <ScrollViewer MaxHeight="132" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasChecks}">
+              <ItemsControl x:Name="CheckList" ItemsSource="{Binding Checks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PreflightRow">
+                    <DockPanel Margin="0,2">
+                      <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,2" VerticalAlignment="Top" Content="{x:Static res:Strings.Preflight_Show}" IsVisible="{Binding CanShow}"
+                              Command="{Binding $parent[Window].((vm:PrintSetupViewModel)DataContext).ShowCommand}" CommandParameter="{Binding}" />
+                      <Panel DockPanel.Dock="Left" Margin="0,1,8,0" VerticalAlignment="Top">
+                        <c:Icon Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Caution}" IsVisible="{Binding !IsNote}" />
+                        <c:Icon Data="{StaticResource Icon.Info}" Foreground="{StaticResource Hammock.Info}" IsVisible="{Binding IsNote}" />
+                      </Panel>
+                      <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
       </StackPanel>
       <Image x:Name="PreviewImage" Margin="24" Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
     </DockPanel>
@@ -146,6 +171,15 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.PrintSetup_SetsHint}" />
+            <DockPanel>
+              <Button x:Name="OnlyButton" DockPanel.Dock="Left" Margin="0,0,8,0" Command="{Binding ChooseOnlyCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Data="{StaticResource Icon.ShowWhen}" />
+                  <TextBlock Text="{x:Static res:Strings.PrintSetup_Only}" />
+                </StackPanel>
+              </Button>
+              <TextBlock x:Name="OnlyText" Classes="dim" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding OnlyText}" />
+            </DockPanel>
             <Grid ColumnDefinitions="Auto,8,*">
               <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Copies}" />
               <ComboBox x:Name="CopiesList" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding CopiesFields}" SelectedItem="{Binding Copies}" />

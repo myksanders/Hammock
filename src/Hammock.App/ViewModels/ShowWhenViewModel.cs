@@ -17,15 +17,36 @@ internal sealed partial class ShowWhenViewModel : ObservableObject, IConditionEd
     private ValueList<Clause> _when;
 
     public ShowWhenViewModel(Project project, Layer layer, Condition? when, IReadOnlyList<Card> cards)
+        : this(project, Wording.Format(Strings.ShowWhen_Title, (layer ?? throw new ArgumentNullException(nameof(layer))).Name), when, cards)
     {
-        ArgumentNullException.ThrowIfNull(layer);
+    }
+
+    /// <summary>
+    /// The same window for another kind of condition on cards, such as which cards a print setup prints: its own title,
+    /// introduction, words for no conditions, Always button and count of matching cards ("{0} of {1}").
+    /// </summary>
+    public ShowWhenViewModel(Project project, string title, Condition? when, IReadOnlyList<Card> cards, string? intro = null, string? none = null, string? always = null, string? matches = null)
+    {
+        ArgumentNullException.ThrowIfNull(project);
         Project = project;
         _cards = cards;
         _when = when?.AllOf ?? [];
-        Title = Wording.Format(Strings.ShowWhen_Title, layer.Name);
+        Title = title;
+        Intro = intro ?? Strings.ShowWhen_Intro;
+        NoneText = none ?? Strings.ShowWhen_None;
+        AlwaysText = always ?? Strings.ShowWhen_Always;
+        _matches = matches ?? Strings.ShowWhen_Matches;
         Fields = [.. project.Schema.Fields.Select(f => new FieldChoice(f.Id, f.Name))];
         Refresh();
     }
+
+    private readonly string _matches;
+
+    public string Intro { get; }
+
+    public string NoneText { get; }
+
+    public string AlwaysText { get; }
 
     public Project Project { get; }
 
@@ -109,7 +130,7 @@ internal sealed partial class ShowWhenViewModel : ObservableObject, IConditionEd
         }
 
         var condition = new Condition(_when);
-        MatchSummary = Wording.Format(Strings.ShowWhen_Matches, _cards.Count(condition.Matches), _cards.Count);
+        MatchSummary = Wording.Format(_matches, _cards.Count(condition.Matches), _cards.Count);
         OnPropertyChanged(nameof(HasNoConditions));
     }
 }
