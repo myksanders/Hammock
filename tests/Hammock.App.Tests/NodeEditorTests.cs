@@ -134,7 +134,7 @@ public sealed class NodeEditorTests : IDisposable
 
         nodes.AddNode("picture.light", new Point(0, 200));
         var angle = Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Angle"));
-        Assert.Equal(Strings.Nodes_ProjectLightAngle, angle.Label);
+        Assert.Equal(Strings.Nodes_ProjectLightTip, angle.Tip);
         Assert.Equal("120", angle.Text);
 
         angle.Text = "45";
@@ -147,7 +147,7 @@ public sealed class NodeEditorTests : IDisposable
         own.IsOn = false;
         Dispatcher.UIThread.RunJobs();
         var ownAngle = Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Angle"));
-        Assert.Equal(NodeText.Port("Angle"), ownAngle.Label);
+        Assert.Null(ownAngle.Tip);
         ownAngle.Text = "200";
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(new GlobalLight(45, 30), vm.Project!.Document.Current.Light);

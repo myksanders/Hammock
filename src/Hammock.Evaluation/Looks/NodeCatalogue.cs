@@ -87,6 +87,9 @@ public enum LookProblemKind
 
     /// <summary>A group's inner graph doesn't give a value for one of its outputs.</summary>
     GroupOutputMissing,
+
+    /// <summary>Two colours of different kinds (RGB and CMYK) can't be mixed without a print profile.</summary>
+    MixedColourKinds,
 }
 
 /// <summary>A node that passed its input through for a card, and why. <see cref="Path"/> leads through groups to its graph.</summary>
@@ -125,6 +128,8 @@ public interface INodeInputs
     Colour Colour(string name) => ((ColourFlow)Input(name)).Colour;
 
     bool YesNo(string name) => ((YesNoFlow)Input(name)).Value;
+
+    string Text(string name) => ((TextFlow)Input(name)).Text;
 
     /// <summary>The option's choice, or its first when unset; a choice the kind doesn't have fails the node.</summary>
     string Choice(string name);
@@ -399,6 +404,47 @@ public static class NodeCatalogue
             [new PortInfo("Length", PortType.Length)],
             [new OptionInfo("Unit", OptionType.Choice, ["mm", "pt", "in"])],
             i => Out("Length", new LengthFlow(ToLength(i.Number("Number"), Units[i.Choice("Unit")])))),
+        Kind("value.text", [new PortInfo("Text", PortType.Text, new TextSetting(""))], [new PortInfo("Text", PortType.Text)], [], i => Out("Text", i.Input("Text"))),
+        Kind("value.yes-no", [new PortInfo("Yes/No", PortType.YesNo, new YesNoSetting(true))], [new PortInfo("Yes/No", PortType.YesNo)], [], i => Out("Yes/No", i.Input("Yes/No"))),
+        Kind(
+            "value.random",
+            [
+                new PortInfo("Minimum", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Maximum", PortType.Number, new NumberSetting(100)),
+                new PortInfo("Seed", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Per card", PortType.YesNo, new YesNoSetting(true)),
+            ],
+            [new PortInfo("Number", PortType.Number)],
+            [],
+            i =>
+            {
+                var (low, high) = (i.Number("Minimum"), i.Number("Maximum"));
+                var unit = Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", i.Number("Seed")) / (double)uint.MaxValue;
+                return Out("Number", new NumberFlow(Finite(low + ((high - low) * unit))));
+            }),
+        Kind(
+            "value.mix-colours",
+            [
+                new PortInfo("A", PortType.Colour, new ColourSetting(RgbColour.Black)),
+                new PortInfo("B", PortType.Colour, new ColourSetting(RgbColour.White)),
+                new PortInfo("Amount", PortType.Number, new NumberSetting(50)),
+            ],
+            [new PortInfo("Colour", PortType.Colour)],
+            [],
+            i => Out("Colour", new ColourFlow(Mix(i.Colour("A"), i.Colour("B"), Math.Clamp(i.Number("Amount") / 100, 0, 1))))),
+        Kind(
+            "logic.compare",
+            [new PortInfo("A", PortType.Number, new NumberSetting(0)), new PortInfo("B", PortType.Number, new NumberSetting(0))],
+            [new PortInfo("Yes/No", PortType.YesNo)],
+            [new OptionInfo("Test", OptionType.Choice, ["equal", "not-equal", "less", "at-most", "more", "at-least"])],
+            i => Out("Yes/No", new YesNoFlow(Compare(i.Choice("Test"), i.Number("A"), i.Number("B"))))),
+        Kind(
+            "logic.compare-text",
+            [new PortInfo("A", PortType.Text, new TextSetting("")), new PortInfo("B", PortType.Text, new TextSetting(""))],
+            [new PortInfo("Yes/No", PortType.YesNo)],
+            [new OptionInfo("Test", OptionType.Choice, ["equal", "not-equal", "contains", "starts-with"])],
+            i => Out("Yes/No", new YesNoFlow(CompareText(i.Choice("Test"), i.Text("A").Trim(), i.Text("B").Trim())))),
+        .. Switches(),
         Kind(
             "card.field",
             [],
@@ -479,6 +525,87 @@ public static class NodeCatalogue
     private static PortInfo Picture(string name) => new(name, PortType.Picture);
 
     private static PortInfo ShapePort(string name) => new(name, PortType.Shape);
+
+    /// <summary>How many cases "choose by text" has; chain another for more.</summary>
+    public const int ChoiceCases = 4;
+
+    // For each type: switch (yes → then, no → else) and choose (the value whose "when" matches a text, else otherwise).
+    private static IEnumerable<NodeKind> Switches()
+    {
+        // The types a switch can choose between, with the value each port has until it is set or wired. (Here, not a
+        // static field: the catalogue is built before fields declared after it.)
+        (string Key, PortType Type, LookValue? Default)[] switchable =
+        [
+            ("picture", PortType.Picture, null),
+            ("shape", PortType.Shape, null),
+            ("number", PortType.Number, new NumberSetting(0)),
+            ("length", PortType.Length, new LengthSetting(Length.Zero)),
+            ("colour", PortType.Colour, new ColourSetting(RgbColour.Black)),
+            ("text", PortType.Text, new TextSetting("")),
+        ];
+        foreach (var (key, type, value) in switchable)
+        {
+            yield return Kind(
+                $"logic.switch-{key}",
+                [new PortInfo("If", PortType.YesNo, new YesNoSetting(true)), new PortInfo("Then", type, value), new PortInfo("Else", type, value)],
+                [new PortInfo("Result", type)],
+                [],
+                i => Out("Result", i.Input(i.YesNo("If") ? "Then" : "Else")));
+
+            ValueList<PortInfo> inputs =
+            [
+                new PortInfo("Key", PortType.Text, new TextSetting("")),
+                .. Enumerable.Range(1, ChoiceCases).SelectMany(n => new[] { new PortInfo($"When {n}", PortType.Text, new TextSetting("")), new PortInfo($"Value {n}", type, value) }),
+                new PortInfo("Otherwise", type, value),
+            ];
+            yield return Kind(
+                $"logic.choose-{key}",
+                inputs,
+                [new PortInfo("Result", type)],
+                [],
+                i =>
+                {
+                    var wanted = i.Text("Key").Trim();
+                    var match = Enumerable.Range(1, ChoiceCases).FirstOrDefault(n =>
+                        i.Text($"When {n}").Trim() is { Length: > 0 } when && string.Equals(when, wanted, StringComparison.OrdinalIgnoreCase));
+                    return Out("Result", i.Input(match > 0 ? $"Value {match}" : "Otherwise"));
+                });
+        }
+    }
+
+    private static bool Compare(string test, double a, double b) => test switch
+    {
+        "not-equal" => Math.Abs(a - b) > 1e-9,
+        "less" => a < b - 1e-9,
+        "at-most" => a <= b + 1e-9,
+        "more" => a > b + 1e-9,
+        "at-least" => a >= b - 1e-9,
+        _ => Math.Abs(a - b) <= 1e-9,
+    };
+
+    // Words compare as people read them: ignoring case and the spaces at either end.
+    private static bool CompareText(string test, string a, string b) => test switch
+    {
+        "not-equal" => !string.Equals(a, b, StringComparison.OrdinalIgnoreCase),
+        "contains" => a.Contains(b, StringComparison.OrdinalIgnoreCase),
+        "starts-with" => a.StartsWith(b, StringComparison.OrdinalIgnoreCase),
+        _ => string.Equals(a, b, StringComparison.OrdinalIgnoreCase),
+    };
+
+    // Two colours of one kind mixed channel by channel; RGB and CMYK can't be without a print profile, so the node fails.
+    private static Colour Mix(Colour a, Colour b, double t)
+    {
+        static byte Byte(byte x, byte y, double t) => (byte)Math.Round(x + ((y - x) * t));
+        static decimal Ink(decimal x, decimal y, double t) => Math.Round(x + ((y - x) * (decimal)t), 1);
+        return (a, b) switch
+        {
+            (RgbColour x, RgbColour y) when x.Space == y.Space => new RgbColour(Byte(x.R, y.R, t), Byte(x.G, y.G, t), Byte(x.B, y.B, t), x.Space),
+            (CmykColour x, CmykColour y) => new CmykColour(Ink(x.C, y.C, t), Ink(x.M, y.M, t), Ink(x.Y, y.Y, t), Ink(x.K, y.K, t)),
+            _ when t <= 0 => a,
+            _ when t >= 1 => b,
+            _ => throw new NodeFailedException(LookProblemKind.MixedColourKinds),
+        };
+    }
 
     private static Dictionary<string, Flow> Shaped(LookShape shape) => Out("Shape", new ShapeFlow(shape));
 

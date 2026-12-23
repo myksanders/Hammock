@@ -203,4 +203,98 @@ public sealed class EffectTests
         Assert.Equal(new ShapeFillEffect(new OutlineShape(shape, Length.Millimetre(0.5m)), RgbColour.Black, 0.4), result.Effect);
         Assert.False(NodeCatalogue.CanConnect(look, new LookLink(input.Id, "Shape", output.Id, "Look")));
     }
+
+    // What one node's output gives for a card, read off a wire into a node that takes that type.
+    private static (Flow? Value, ValueList<LookProblem> Problems) Give(string kind, string output, Card? card = null, params (string Name, LookValue Value)[] settings)
+    {
+        var node = new LookNode(NodeId.New(), kind, default, [.. settings.Select(s => new NodeSetting(s.Name, s.Value))]);
+        var type = NodeCatalogue.Find(kind)!.Output(output)!.Type;
+        var into = new LookNode(NodeId.New(), $"logic.switch-{type.ToString().ToLowerInvariant()}", default);
+        var link = new LookLink(node.Id, output, into.Id, "Then");
+        if (type == PortType.YesNo)
+        {
+            (into, link) = (into with { Kind = "logic.switch-number" }, link with { Input = "If" });
+        }
+
+        var look = new LookGraph([node, into], [link]);
+        var (values, problems) = LookEngine.WireValues(look, [], new LookContext(card ?? Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!));
+        return (values.GetValueOrDefault(link), problems);
+    }
+
+    private static Flow Value(string kind, string output, params (string Name, LookValue Value)[] settings)
+    {
+        var (value, problems) = Give(kind, output, null, settings);
+        Assert.Empty(problems);
+        return value!;
+    }
+
+    [Fact]
+    public void Constants_give_what_they_are_set_to()
+    {
+        Assert.Equal(new TextFlow("Fire"), Value("value.text", "Text", ("Text", new TextSetting("Fire"))));
+        Assert.Equal(new YesNoFlow(true), Value("value.yes-no", "Yes/No"));
+    }
+
+    [Theory]
+    [InlineData("equal", 3, 3, true)]
+    [InlineData("not-equal", 3, 3, false)]
+    [InlineData("less", 2, 3, true)]
+    [InlineData("at-most", 3, 3, true)]
+    [InlineData("more", 3, 3, false)]
+    [InlineData("at-least", 4, 3, true)]
+    public void Compare_tests_two_numbers(string test, double a, double b, bool expected) =>
+        Assert.Equal(new YesNoFlow(expected), Value("logic.compare", "Yes/No", ("A", new NumberSetting((decimal)a)), ("B", new NumberSetting((decimal)b)), ("Test", new ChoiceSetting(test))));
+
+    [Theory]
+    [InlineData("equal", " fire ", "Fire", true)]
+    [InlineData("not-equal", "Fire", "Water", true)]
+    [InlineData("contains", "Fire Mage", "MAGE", true)]
+    [InlineData("starts-with", "Fire Mage", "mage", false)]
+    public void Compare_text_ignores_capitals_and_spaces_at_the_ends(string test, string a, string b, bool expected) =>
+        Assert.Equal(new YesNoFlow(expected), Value("logic.compare-text", "Yes/No", ("A", new TextSetting(a)), ("B", new TextSetting(b)), ("Test", new ChoiceSetting(test))));
+
+    [Fact]
+    public void A_switch_gives_then_or_else_by_its_yes_or_no()
+    {
+        Assert.Equal(new NumberFlow(1), Value("logic.switch-number", "Result", ("Then", new NumberSetting(1)), ("Else", new NumberSetting(2))));
+        Assert.Equal(new ColourFlow(RgbColour.White), Value("logic.switch-colour", "Result", ("If", new YesNoSetting(false)), ("Else", new ColourSetting(RgbColour.White))));
+    }
+
+    [Fact]
+    public void Choose_gives_the_value_whose_when_matches_the_key_or_otherwise()
+    {
+        (string, LookValue)[] cases =
+        [
+            ("When 1", new TextSetting("Fire")), ("Value 1", new ColourSetting(new RgbColour(200, 0, 0))),
+            ("When 2", new TextSetting("Water")), ("Value 2", new ColourSetting(new RgbColour(0, 0, 200))),
+            ("Otherwise", new ColourSetting(RgbColour.White)),
+        ];
+        Assert.Equal(new ColourFlow(new RgbColour(0, 0, 200)), Value("logic.choose-colour", "Result", [("Key", new TextSetting("water ")), .. cases]));
+        Assert.Equal(new ColourFlow(RgbColour.White), Value("logic.choose-colour", "Result", [("Key", new TextSetting("Earth")), .. cases]));
+        Assert.Equal(new ColourFlow(RgbColour.White), Value("logic.choose-colour", "Result", [("Key", new TextSetting("")), .. cases]));
+    }
+
+    [Fact]
+    public void Mix_colours_mixes_two_of_a_kind_and_refuses_rgb_with_cmyk()
+    {
+        Assert.Equal(new ColourFlow(new RgbColour(128, 128, 128)), Value("value.mix-colours", "Colour"));
+        Assert.Equal(
+            new ColourFlow(new CmykColour(25, 0, 75, 0)),
+            Value("value.mix-colours", "Colour", ("A", new ColourSetting(new CmykColour(0, 0, 100, 0))), ("B", new ColourSetting(new CmykColour(100, 0, 0, 0))), ("Amount", new NumberSetting(25))));
+
+        var (value, problems) = Give("value.mix-colours", "Colour", null, ("B", new ColourSetting(new CmykColour(100, 0, 0, 0))));
+        Assert.Contains(problems, p => p.Kind == LookProblemKind.MixedColourKinds);
+        Assert.Null(value); // nothing to pass through: the input's own value is used
+    }
+
+    [Fact]
+    public void Random_is_the_same_each_time_for_a_card_differs_between_cards_and_stays_in_its_range()
+    {
+        var cards = Enumerable.Range(0, 50).Select(_ => Card.Create(SetId.New())).ToList();
+        double Of(Card card) => ((NumberFlow)Give("value.random", "Number", card, ("Minimum", new NumberSetting(10)), ("Maximum", new NumberSetting(20))).Value!).Number;
+
+        Assert.Equal(Of(cards[0]), Of(cards[0]));
+        Assert.All(cards, c => Assert.InRange(Of(c), 10, 20));
+        Assert.True(cards.Select(Of).Distinct().Count() > 40);
+    }
 }

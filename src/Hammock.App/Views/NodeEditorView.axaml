@@ -14,7 +14,7 @@
       </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="vm:NumberSettingRow" x:DataType="vm:NumberSettingRow">
-      <DockPanel>
+      <DockPanel ToolTip.Tip="{Binding Tip}">
         <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
         <c:NumberBox Step="1" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" />
       </DockPanel>

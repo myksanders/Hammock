@@ -35,6 +35,13 @@ public sealed class GoldenImageTests : IDisposable
     [Fact]
     public void Looks_shadows_and_blurs() => Check("looks", ReferenceCards.Looks());
 
+    public static TheoryData<string> NodeKinds => [.. ReferenceCards.PictureKinds()];
+
+    [Theory]
+    [MemberData(nameof(NodeKinds))]
+    public void Each_node_draws_as_approved(string kind) =>
+        Check($"node-{kind.Replace('.', '-')}", ReferenceCards.OneNode(kind), withBleed: false);
+
     [Fact]
     public void Shape_looks_mats_bands_and_rings() => Check("shape-looks", ReferenceCards.ShapeLooks());
 

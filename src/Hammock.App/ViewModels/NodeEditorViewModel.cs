@@ -968,6 +968,9 @@ internal sealed partial class NumberSettingRow : NodeSettingRow
 
     public override string Label => _label ?? base.Label;
 
+    /// <summary>What the row's words don't say, when it changes something beyond the node; null otherwise.</summary>
+    public string? Tip => _apply is null ? null : Strings.Nodes_ProjectLightTip;
+
     public override string Key => $"number/{Node.Id}/{Name}/{_value}/{_label}";
 
     partial void OnTextChanged(string value)

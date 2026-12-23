@@ -2,8 +2,8 @@
 
 [← User guide](README.md)
 
-> **Work in progress.** This page describes looks as they stand in Phase 5: they are drawn on the card, in exports
-> and in print, and the first built-in effect is **Drop shadow**. More nodes and effects come in the next steps.
+> **Work in progress.** This page describes looks as they stand in Phase 5: every kind of node is in, and the first
+> built-in effect is **Drop shadow**. Ready-made bevels, glows and strokes come in the next step.
 
 A layer's **look** is how its picture is changed before it lands on the card: a shadow behind it, a glow, a bevel,
 its colours adjusted. Hammock builds a look from small steps called **nodes**, wired together in the **node panel**
@@ -29,6 +29,7 @@ to an input. The colour of a port says what it carries:
 | Colour | Carries |
 |---|---|
 | Yellow | A picture |
+| Cyan | A shape (an outline that stays sharp in print) |
 | Grey | A number |
 | Blue | A length (mm, pt or in) |
 | Pink | A colour |
@@ -66,6 +67,68 @@ A **group** packs several nodes into one, with a ▸ after its name. Hammock's r
 - **Tab** or a double-click opens a group to work inside it; **Tab** again steps back out. The bar at the top of
   the panel shows where you are (the layer, then each group); click a name to go back to it.
 
+## The nodes
+
+**Add node** lists every node under its family. Most have settings you can also wire, so a card field can drive
+them (a bigger glow for a higher cost, say).
+
+**Picture** nodes work on the layer's picture:
+
+| Node | Does |
+|---|---|
+| Blur | Softens the picture. |
+| Offset | Moves it. |
+| Alpha | Keeps only how much it covers each point, in black. |
+| Fill | Paints it all one colour, keeping its shape and softness. |
+| Opacity | Makes it more see-through. |
+| Blend | Puts one picture on another: normal, multiply, screen, overlay, soft light, colour dodge or burn, and more. |
+| Grow / Shrink | Spreads the edge out (or pulls it in) evenly; growing rounds the corners. |
+| Distance from edge | Grey that goes from black at the edge to white further in (or fades out from the edge, *outside*). |
+| Mask | Keeps a picture only where another covers it (or is bright, or *doesn't* cover it, with **Invert**). |
+| Composite | Puts two pictures together: in front, behind, only inside the other, or only outside it. |
+| Height to normal | Reads brightness as height (white high, **Depth** above black): the first half of a bevel. |
+| Light | Lights a height-to-normal picture from a direction, in a colour. |
+| Noise | Grey texture, soft blobs or cells, laid out differently on each card. |
+
+**Colour** nodes change a picture's colours: **Invert**, **Threshold** (black or white), **Levels** (black point,
+white point, gamma), **Curves** (lift or lower shadows, midtones, highlights), **Hue / saturation** and **Gradient
+map** (darks, middles and lights onto three colours).
+
+**Shape** nodes work on outlines. **Layer** gives the layer's outline on its cyan **Shape** output: a shape's own
+path, a text's letters, a picture's frame. **Offset outline** moves it out (or in), **Round corners** rounds it,
+**Combine shapes** joins two (union, subtract, intersect), and **Outline to shape** makes the band along an edge a
+shape of its own. **Fill shape** turns a shape into a picture in a colour: a mat behind a panel, a ring, an outer
+stroke. Filled shapes stay sharp vectors in print.
+
+**Value** nodes give numbers, lengths, colours, text and yes/no: constants, **Maths**, **Number to length**, **Mix
+colours** (two RGB or two CMYK colours; RGB with CMYK can't be mixed without the print profile, and the node says
+so), and **Random**, a number between two others that differs from card to card but is the same every time a card
+is drawn. **Card field** reads a field of the card.
+
+**Logic** nodes decide card by card:
+
+- **Compare** and **Compare text** answer yes or no (equal, less than, contains…; text ignores capitals).
+- **Switch** gives one of two values (pictures, shapes, numbers, lengths, colours or text) by a yes or no.
+- **Choose** gives the value whose **When** text matches a **Key**, such as a card's faction, or **Otherwise**:
+  wire the Faction field into Key, type *Fire* and *Water* into When 1 and When 2, and set their colours. For more
+  than four cases, wire another Choose into Otherwise.
+
+## Light, bevels and the project light
+
+A bevel is a few nodes: **Distance from edge** (how wide the bevel is) → **Height to normal** (how deep) → **Light**,
+blended over the layer with **Overlay**. The edge comes out hard, like Photoshop's *chisel*; put a **Blur** before
+Height to normal to round it off.
+
+The project has **one light**, as Photoshop's global light: at first 120° (up and to the left) and 30° above the card.
+A Light node uses it while **Project light** is ticked, and its **Angle** and **Altitude** then change the project's
+light: every light node using it, on every card, moves together, as one step you can undo. Untick **Project light** to
+give a node a light of its own.
+
+## Noise and random, card by card
+
+Noise and Random are laid out from the card's own identity, so each card differs, and the same card always looks the
+same, on screen and in print. Change **Seed** for another layout. Untick **Per card** to make every card the same.
+
 ## Adding a drop shadow
 
 1. Select the layer, and choose **Edit look…** in its layer menu (or press Ctrl+Alt+N).
@@ -86,6 +149,8 @@ as it can sharp:
 - A shadow or glow in one colour prints in exactly that colour's inks: a shadow in 0 0 0 100 is black ink only, a
   swatch in CMYK keeps its numbers. Other soft parts go through the print profile like photos.
 - A look that changes the layer itself (blurring it, say) prints the whole layer as a picture.
+- A **filled shape** under or over the layer (a mat, a ring, an outer stroke) prints as a sharp vector in its own
+  inks, not as a picture.
 
 Soft proof (View > Soft Proof) shows a look's colours as the print profile will print them.
 

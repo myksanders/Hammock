@@ -4725,11 +4725,15 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>Noise kind: cells like cracked mud or stones (cellular noise)</comment>
   </data>
   <data name="Nodes_ProjectLightAngle" xml:space="preserve">
-    <value>Project angle</value>
+    <value>Angle</value>
     <comment>Node settings: the project light's angle, shared by every light node using it; changing it moves them all</comment>
   </data>
+  <data name="Nodes_ProjectLightTip" xml:space="preserve">
+    <value>The project’s light, shared by every light node that uses it: changing it here moves them all</value>
+    <comment>Node settings tooltip on a light node's angle and altitude while it uses the project light</comment>
+  </data>
   <data name="Nodes_ProjectLightAltitude" xml:space="preserve">
-    <value>Project altitude</value>
+    <value>Altitude</value>
     <comment>Node settings: the project light's altitude, shared by every light node using it; changing it moves them all</comment>
   </data>
   <data name="Sum_LightChanged" xml:space="preserve">
@@ -4783,5 +4787,181 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="NodeChoice_intersect" xml:space="preserve">
     <value>Intersect</value>
     <comment>Combine mode: only where both shapes cover</comment>
+  </data>
+  <data name="Node_value_text" xml:space="preserve">
+    <value>Text</value>
+    <comment>Node kind: a fixed piece of text</comment>
+  </data>
+  <data name="Node_value_yes_no" xml:space="preserve">
+    <value>Yes / no</value>
+    <comment>Node kind: a fixed yes or no</comment>
+  </data>
+  <data name="Node_value_random" xml:space="preserve">
+    <value>Random</value>
+    <comment>Node kind: a number between a minimum and maximum, different on each card but the same every time the card is drawn</comment>
+  </data>
+  <data name="Node_value_mix_colours" xml:space="preserve">
+    <value>Mix colours</value>
+    <comment>Node kind: a colour part way between two others (both RGB or both CMYK)</comment>
+  </data>
+  <data name="Node_logic_compare" xml:space="preserve">
+    <value>Compare</value>
+    <comment>Node kind: yes or no, by comparing two numbers</comment>
+  </data>
+  <data name="Node_logic_compare_text" xml:space="preserve">
+    <value>Compare text</value>
+    <comment>Node kind: yes or no, by comparing two texts, ignoring capitals</comment>
+  </data>
+  <data name="NodeFamily_logic" xml:space="preserve">
+    <value>Logic</value>
+    <comment>Add node menu family: nodes that decide between values, card by card</comment>
+  </data>
+  <data name="NodePort_Minimum" xml:space="preserve">
+    <value>Minimum</value>
+    <comment>Node port: the smallest number random can give</comment>
+  </data>
+  <data name="NodePort_Maximum" xml:space="preserve">
+    <value>Maximum</value>
+    <comment>Node port: the largest number random can give</comment>
+  </data>
+  <data name="NodePort_Test" xml:space="preserve">
+    <value>Test</value>
+    <comment>Node option: how compare tests its two values</comment>
+  </data>
+  <data name="NodePort_If" xml:space="preserve">
+    <value>If</value>
+    <comment>Node port: yes to give Then, no to give Else</comment>
+  </data>
+  <data name="NodePort_Then" xml:space="preserve">
+    <value>Then</value>
+    <comment>Node port: the value given when If is yes</comment>
+  </data>
+  <data name="NodePort_Else" xml:space="preserve">
+    <value>Else</value>
+    <comment>Node port: the value given when If is no</comment>
+  </data>
+  <data name="NodePort_Key" xml:space="preserve">
+    <value>Key</value>
+    <comment>Node port: the text to look for among the When texts (usually a card field)</comment>
+  </data>
+  <data name="NodePort_Otherwise" xml:space="preserve">
+    <value>Otherwise</value>
+    <comment>Node port: the value given when Key matches none of the When texts</comment>
+  </data>
+  <data name="NodePort_When1" xml:space="preserve">
+    <value>When 1</value>
+    <comment>Node port: a text; when Key matches it, Value 1 is given</comment>
+  </data>
+  <data name="NodePort_Value1" xml:space="preserve">
+    <value>Value 1</value>
+    <comment>Node port: the value given when Key matches When 1</comment>
+  </data>
+  <data name="NodePort_When2" xml:space="preserve">
+    <value>When 2</value>
+    <comment>Node port: a text; when Key matches it, Value 2 is given</comment>
+  </data>
+  <data name="NodePort_Value2" xml:space="preserve">
+    <value>Value 2</value>
+    <comment>Node port: the value given when Key matches When 2</comment>
+  </data>
+  <data name="NodePort_When3" xml:space="preserve">
+    <value>When 3</value>
+    <comment>Node port: a text; when Key matches it, Value 3 is given</comment>
+  </data>
+  <data name="NodePort_Value3" xml:space="preserve">
+    <value>Value 3</value>
+    <comment>Node port: the value given when Key matches When 3</comment>
+  </data>
+  <data name="NodePort_When4" xml:space="preserve">
+    <value>When 4</value>
+    <comment>Node port: a text; when Key matches it, Value 4 is given</comment>
+  </data>
+  <data name="NodePort_Value4" xml:space="preserve">
+    <value>Value 4</value>
+    <comment>Node port: the value given when Key matches When 4</comment>
+  </data>
+  <data name="Node_logic_switch_picture" xml:space="preserve">
+    <value>Switch picture</value>
+    <comment>Node kind: one of two pictures, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_picture" xml:space="preserve">
+    <value>Choose picture</value>
+    <comment>Node kind: the picture whose When text matches a key (such as a card's faction), or the Otherwise picture</comment>
+  </data>
+  <data name="Node_logic_switch_shape" xml:space="preserve">
+    <value>Switch shape</value>
+    <comment>Node kind: one of two shapes, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_shape" xml:space="preserve">
+    <value>Choose shape</value>
+    <comment>Node kind: the shape whose When text matches a key (such as a card's faction), or the Otherwise shape</comment>
+  </data>
+  <data name="Node_logic_switch_number" xml:space="preserve">
+    <value>Switch number</value>
+    <comment>Node kind: one of two numbers, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_number" xml:space="preserve">
+    <value>Choose number</value>
+    <comment>Node kind: the number whose When text matches a key (such as a card's faction), or the Otherwise number</comment>
+  </data>
+  <data name="Node_logic_switch_length" xml:space="preserve">
+    <value>Switch length</value>
+    <comment>Node kind: one of two lengths, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_length" xml:space="preserve">
+    <value>Choose length</value>
+    <comment>Node kind: the length whose When text matches a key (such as a card's faction), or the Otherwise length</comment>
+  </data>
+  <data name="Node_logic_switch_colour" xml:space="preserve">
+    <value>Switch colour</value>
+    <comment>Node kind: one of two colours, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_colour" xml:space="preserve">
+    <value>Choose colour</value>
+    <comment>Node kind: the colour whose When text matches a key (such as a card's faction), or the Otherwise colour</comment>
+  </data>
+  <data name="Node_logic_switch_text" xml:space="preserve">
+    <value>Switch text</value>
+    <comment>Node kind: one of two texts, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_text" xml:space="preserve">
+    <value>Choose text</value>
+    <comment>Node kind: the text whose When text matches a key (such as a card's faction), or the Otherwise text</comment>
+  </data>
+  <data name="NodeChoice_equal" xml:space="preserve">
+    <value>Equal</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_not_equal" xml:space="preserve">
+    <value>Not equal</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_less" xml:space="preserve">
+    <value>Less than</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_at_most" xml:space="preserve">
+    <value>At most</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_more" xml:space="preserve">
+    <value>More than</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_at_least" xml:space="preserve">
+    <value>At least</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_contains" xml:space="preserve">
+    <value>Contains</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_starts_with" xml:space="preserve">
+    <value>Starts with</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeProblem_MixedColourKinds" xml:space="preserve">
+    <value>Can’t mix an RGB colour with a CMYK one (pick two of the same kind): it passes its input through</value>
+    <comment>Why a node passes its input through: mix colours was given colours of different kinds</comment>
   </data>
 </root>

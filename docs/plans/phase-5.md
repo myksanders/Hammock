@@ -136,6 +136,13 @@ the bleed shows on the pasteboard. Checked by a golden picture, PDF-versus-scree
   random (seeded per card).
 - Each node gets a golden picture.
 
+*Done (ADR 0047): looks draw node by node into pictures at the drawing's resolution, kept between redraws; every node
+above, plus text and yes/no constants, compare text, choose by key and switch for each kind of value. The project has
+one light (format 15) that light nodes use unless told otherwise. Noise and random are seeded by the card's ID. Shapes
+flow on their own wires from the layer's outline and print as vector paths in their own inks. Each node that gives a
+picture or a shape has a golden picture; values are checked by tests. Mixing an RGB colour with a CMYK one is refused
+(it would need the print profile), and the node says so.*
+
 ### 5. The classic effects as recipes
 - The recipes of decision B, built only from primitives, with Photoshop's familiar settings exposed on the group
   (colour, opacity, angle, distance, spread, size, depth, soften, highlight and shadow) so a one-click effect feels
