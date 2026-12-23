@@ -55,8 +55,12 @@ public sealed class CardSources : IRenderSources
         Frames = plain.Frames;
         MissingPictures = plain.MissingPictures;
         MissingArt = plain.MissingArt;
+        Looks = plain.Looks;
         _proof = proof;
     }
+
+    /// <summary>Drawn looks kept between redraws, shared by every drawing of the project (ADR 0047).</summary>
+    public LookPictures? Looks { get; init; }
 
     private readonly ScreenProof? _proof;
 

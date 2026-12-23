@@ -55,6 +55,143 @@ public enum LookBlend
     Darken,
 
     Lighten,
+
+    SoftLight,
+
+    ColourDodge,
+
+    ColourBurn,
+}
+
+/// <summary>
+/// The picture's coverage grown outwards by <paramref name="Amount"/>, or shrunk inwards when it is negative, evenly in
+/// every direction, so corners round as they grow. Colours spread from the nearest covered point.
+/// </summary>
+public sealed record GrowEffect(Effect Picture, Length Amount) : Effect;
+
+/// <summary>
+/// How far each point of the picture's shape is from its edge, as grey: black at the edge, white at
+/// <paramref name="Range"/> or more. Inside the shape, or outside it with <paramref name="Outside"/>, where it is
+/// white at the edge and fades to clear at the range.
+/// </summary>
+public sealed record DistanceEffect(Effect Picture, Length Range, bool Outside) : Effect;
+
+/// <summary>The picture's colours turned over: black to white, red to cyan.</summary>
+public sealed record InvertEffect(Effect Picture) : Effect;
+
+/// <summary>Each point white where its brightness is at or above <paramref name="Level"/> (0 to 1), black below.</summary>
+public sealed record ThresholdEffect(Effect Picture, double Level) : Effect;
+
+/// <summary>
+/// Brightness stretched so <paramref name="Black"/> becomes black and <paramref name="White"/> white (0 to 1), with
+/// <paramref name="Gamma"/> above 1 lightening the middle and below 1 darkening it, as in Levels in a picture editor.
+/// </summary>
+public sealed record LevelsEffect(Effect Picture, double Black, double White, double Gamma) : Effect;
+
+/// <summary>
+/// A smooth tone curve lifting (above 0) or lowering (below 0) the shadows, midtones and highlights, each from −1 to 1.
+/// </summary>
+public sealed record CurvesEffect(Effect Picture, double Shadows, double Midtones, double Highlights) : Effect;
+
+/// <summary>
+/// Colours turned round the colour wheel by <paramref name="Hue"/> degrees, made more or less vivid by
+/// <paramref name="Saturation"/> and lighter or darker by <paramref name="Brightness"/> (each −1 to 1).
+/// </summary>
+public sealed record HueSaturationEffect(Effect Picture, double Hue, double Saturation, double Brightness) : Effect;
+
+/// <summary>The picture's brightness mapped onto colours: its darks to <paramref name="Shadows"/>, middle greys to <paramref name="Midtones"/>, lights to <paramref name="Highlights"/>.</summary>
+public sealed record GradientMapEffect(Effect Picture, Colour Shadows, Colour Midtones, Colour Highlights) : Effect;
+
+/// <summary>
+/// The picture kept only where <paramref name="Mask"/> covers it: by the mask's coverage, or its brightness, the other
+/// way round with <paramref name="Invert"/>.
+/// </summary>
+public sealed record MaskEffect(Effect Picture, Effect Mask, bool Brightness, bool Invert) : Effect;
+
+/// <summary>Two pictures put together by where each covers: <paramref name="Picture"/> in front of, behind, inside or outside <paramref name="Other"/>.</summary>
+public sealed record CompositeEffect(Effect Picture, Effect Other, LookComposite Mode) : Effect;
+
+/// <summary>How <see cref="CompositeEffect"/> puts two pictures together.</summary>
+/// <summary>
+/// A picture's brightness read as height, <see cref="Depth"/> from black to white, turned into the way each point faces:
+/// a normal map, its red, green and blue the normal's x (right), y (up) and z (towards you), each from −1 at 0 to 1 at 255.
+/// </summary>
+public sealed record HeightNormalEffect(Effect Picture, Length Depth) : Effect;
+
+/// <summary>
+/// A normal map lit from a direction: <see cref="Angle"/> degrees round from the right, anticlockwise, and
+/// <see cref="Altitude"/> degrees above the card. Each point is <see cref="Colour"/> as bright as it faces the light.
+/// </summary>
+public sealed record LightEffect(Effect Normals, Colour Colour, double Angle, double Altitude) : Effect;
+
+/// <summary>
+/// Grey noise over the whole area, in card coordinates so screen and print agree: soft blobs (value) or cells
+/// (cellular) about <see cref="Size"/> across, with <see cref="Detail"/> layers of finer noise, laid out by <see cref="Seed"/>.
+/// </summary>
+public sealed record NoiseEffect(LookNoise Kind, Length Size, int Detail, uint Seed) : Effect;
+
+public enum LookNoise
+{
+    Value,
+    Cellular,
+}
+
+/// <summary>
+/// Fills a shape with a colour: a picture that is still a vector outline, so it prints as one, in the colour's own ink
+/// (Phase 5, decision D).
+/// </summary>
+public sealed record ShapeFillEffect(LookShape Shape, Colour Colour, double Opacity) : Effect;
+
+/// <summary>
+/// A shape flowing through a look (ADR 0047): an outline in the layer's points, kept as a description of how it is
+/// made from the layer's own outline, so it stays a vector all the way to the PDF.
+/// </summary>
+public abstract record LookShape;
+
+/// <summary>The layer's own outline: what a shape fills, a text's letters, a picture's frame.</summary>
+public sealed record LayerShape : LookShape
+{
+    public static LayerShape Instance { get; } = new();
+}
+
+/// <summary>No shape at all.</summary>
+public sealed record EmptyShape : LookShape
+{
+    public static EmptyShape Instance { get; } = new();
+}
+
+/// <summary>The outline moved out evenly by <see cref="Amount"/> (in when negative), its corners rounded as it grows.</summary>
+public sealed record OffsetShape(LookShape Shape, Length Amount) : LookShape;
+
+/// <summary>The outline with its sharp corners rounded off to <see cref="Radius"/>.</summary>
+public sealed record RoundShape(LookShape Shape, Length Radius) : LookShape;
+
+/// <summary>Two shapes made one: everywhere either covers, the first less the second, or where both cover.</summary>
+public sealed record CombineShape(LookShape First, LookShape Second, LookCombine Mode) : LookShape;
+
+/// <summary>The band along the outline, <see cref="Width"/> wide and centred on it, as a shape of its own.</summary>
+public sealed record OutlineShape(LookShape Shape, Length Width) : LookShape;
+
+public enum LookCombine
+{
+    Union,
+    Subtract,
+    Intersect,
+}
+
+public enum LookComposite
+{
+    /// <summary>The picture over the other.</summary>
+    InFront,
+
+    /// <summary>The picture under the other.</summary>
+    Behind,
+
+    /// <summary>The picture only where the other covers.</summary>
+    Inside,
+
+    /// <summary>The picture only where the other doesn't cover.</summary>
+    Outside,
 }
 
 /// <summary>Working out what an effect needs, for whoever draws it.</summary>
@@ -77,6 +214,34 @@ public static class EffectMeasure
             FillEffect f => Reach(f.Picture),
             OpacityEffect o => Reach(o.Picture),
             BlendEffect b => Widest(Reach(b.Below), Reach(b.Above)),
+            GrowEffect g => g.Amount.Points > 0 ? Grow(Reach(g.Picture), g.Amount.Points) : Reach(g.Picture),
+            DistanceEffect d => d.Outside ? Grow(Reach(d.Picture), d.Range.Points) : Reach(d.Picture),
+            InvertEffect i => Reach(i.Picture),
+            ThresholdEffect th => Reach(th.Picture),
+            LevelsEffect l => Reach(l.Picture),
+            CurvesEffect c => Reach(c.Picture),
+            HueSaturationEffect h => Reach(h.Picture),
+            GradientMapEffect m => Reach(m.Picture),
+            MaskEffect m => Reach(m.Picture),
+            HeightNormalEffect n => Reach(n.Picture),
+            LightEffect l => Reach(l.Normals),
+            ShapeFillEffect s => ShapeReach(s.Shape),
+            CompositeEffect c => c.Mode is LookComposite.InFront or LookComposite.Behind ? Widest(Reach(c.Picture), Reach(c.Other)) : Reach(c.Picture),
+            _ => default,
+        };
+    }
+
+    /// <summary>How far a shape can reach past the layer's own outline, in points.</summary>
+    public static (double Left, double Top, double Right, double Bottom) ShapeReach(LookShape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return shape switch
+        {
+            OffsetShape o => o.Amount.Points > 0 ? Grow(ShapeReach(o.Shape), o.Amount.Points) : ShapeReach(o.Shape),
+            RoundShape r => ShapeReach(r.Shape),
+            CombineShape { Mode: LookCombine.Union } c => Widest(ShapeReach(c.First), ShapeReach(c.Second)),
+            CombineShape c => ShapeReach(c.First),
+            OutlineShape o => Grow(ShapeReach(o.Shape), o.Width.Points / 2),
             _ => default,
         };
     }

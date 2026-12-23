@@ -32,6 +32,9 @@ public interface IRenderSources
     /// <see cref="ScreenColours"/>. Sources that proof give their pictures proofed too.
     /// </summary>
     IColourProof? Proof => null;
+
+    /// <summary>Drawn looks kept between redraws (ADR 0047), or null to draw each look every time.</summary>
+    LookPictures? Looks => null;
 }
 
 /// <summary>Colours as they will print, shown on screen: soft-proofing through a print profile (Phase 4, step 7).</summary>

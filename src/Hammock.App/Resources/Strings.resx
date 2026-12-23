@@ -4214,7 +4214,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="NodeChoice_subtract" xml:space="preserve">
     <value>Subtract</value>
-    <comment>Maths operation</comment>
+    <comment>Maths operation (a minus b), or combine mode (the first shape with the second cut away)</comment>
   </data>
   <data name="NodeChoice_divide" xml:space="preserve">
     <value>Divide</value>
@@ -4507,5 +4507,461 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Recipe_drop_shadow" xml:space="preserve">
     <value>Drop shadow</value>
     <comment>Name of the built-in drop shadow effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="Node_picture_grow" xml:space="preserve">
+    <value>Grow</value>
+    <comment>Node kind: spreads a picture's edge outwards evenly, rounding corners</comment>
+  </data>
+  <data name="Node_picture_shrink" xml:space="preserve">
+    <value>Shrink</value>
+    <comment>Node kind: pulls a picture's edge inwards evenly</comment>
+  </data>
+  <data name="Node_picture_distance" xml:space="preserve">
+    <value>Distance from edge</value>
+    <comment>Node kind: grey that shows how far each point is from the picture's edge</comment>
+  </data>
+  <data name="Node_picture_mask" xml:space="preserve">
+    <value>Mask</value>
+    <comment>Node kind: keeps a picture only where another picture covers it</comment>
+  </data>
+  <data name="Node_picture_composite" xml:space="preserve">
+    <value>Composite</value>
+    <comment>Node kind: puts two pictures together by where each covers (in front, behind, inside, outside)</comment>
+  </data>
+  <data name="Node_colour_invert" xml:space="preserve">
+    <value>Invert</value>
+    <comment>Node kind: turns a picture's colours over, black to white</comment>
+  </data>
+  <data name="Node_colour_threshold" xml:space="preserve">
+    <value>Threshold</value>
+    <comment>Node kind: makes each point black or white by its brightness</comment>
+  </data>
+  <data name="Node_colour_levels" xml:space="preserve">
+    <value>Levels</value>
+    <comment>Node kind: sets a picture's black point, white point and middle (gamma), as Levels in a picture editor</comment>
+  </data>
+  <data name="Node_colour_curves" xml:space="preserve">
+    <value>Curves</value>
+    <comment>Node kind: a smooth tone curve lifting or lowering shadows, midtones and highlights</comment>
+  </data>
+  <data name="Node_colour_hue_saturation" xml:space="preserve">
+    <value>Hue / saturation</value>
+    <comment>Node kind: turns colours round the colour wheel, makes them more or less vivid, lighter or darker</comment>
+  </data>
+  <data name="Node_colour_gradient_map" xml:space="preserve">
+    <value>Gradient map</value>
+    <comment>Node kind: maps a picture's brightness onto three colours</comment>
+  </data>
+  <data name="NodeFamily_colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Add node menu family: nodes that adjust a picture's colours</comment>
+  </data>
+  <data name="NodePort_Amount" xml:space="preserve">
+    <value>Amount</value>
+    <comment>Node port: how far a picture grows or shrinks, or a shape's outline moves</comment>
+  </data>
+  <data name="NodePort_Range" xml:space="preserve">
+    <value>Range</value>
+    <comment>Node port: the distance over which a distance node goes from black to white</comment>
+  </data>
+  <data name="NodePort_Side" xml:space="preserve">
+    <value>Side</value>
+    <comment>Node option: measure distance inside the shape or outside it</comment>
+  </data>
+  <data name="NodePort_Mask" xml:space="preserve">
+    <value>Mask</value>
+    <comment>Node port: the picture whose coverage or brightness keeps another picture</comment>
+  </data>
+  <data name="NodePort_Invert" xml:space="preserve">
+    <value>Invert</value>
+    <comment>Node port: yes to keep the picture where the mask does NOT cover</comment>
+  </data>
+  <data name="NodePort_Use" xml:space="preserve">
+    <value>Use</value>
+    <comment>Node option: what of the mask to use, its coverage or its brightness</comment>
+  </data>
+  <data name="NodePort_Other" xml:space="preserve">
+    <value>Other</value>
+    <comment>Node port: the second picture a composite puts the first together with</comment>
+  </data>
+  <data name="NodePort_Level" xml:space="preserve">
+    <value>Level</value>
+    <comment>Node port: the brightness (0–100) at which threshold turns from black to white</comment>
+  </data>
+  <data name="NodePort_Black" xml:space="preserve">
+    <value>Black</value>
+    <comment>Node port: the brightness (0–100) that levels makes black</comment>
+  </data>
+  <data name="NodePort_White" xml:space="preserve">
+    <value>White</value>
+    <comment>Node port: the brightness (0–100) that levels makes white</comment>
+  </data>
+  <data name="NodePort_Gamma" xml:space="preserve">
+    <value>Gamma</value>
+    <comment>Node port: levels' middle; above 1 lightens, below 1 darkens</comment>
+  </data>
+  <data name="NodePort_Shadows" xml:space="preserve">
+    <value>Shadows</value>
+    <comment>Node port: the darkest tones (a curve's lift, or a gradient map's colour for them)</comment>
+  </data>
+  <data name="NodePort_Midtones" xml:space="preserve">
+    <value>Midtones</value>
+    <comment>Node port: the middle tones (a curve's lift, or a gradient map's colour for them)</comment>
+  </data>
+  <data name="NodePort_Highlights" xml:space="preserve">
+    <value>Highlights</value>
+    <comment>Node port: the lightest tones (a curve's lift, or a gradient map's colour for them)</comment>
+  </data>
+  <data name="NodePort_Hue" xml:space="preserve">
+    <value>Hue</value>
+    <comment>Node port: degrees to turn colours round the colour wheel</comment>
+  </data>
+  <data name="NodePort_Saturation" xml:space="preserve">
+    <value>Saturation</value>
+    <comment>Node port: −100 to 100, from grey to more vivid</comment>
+  </data>
+  <data name="NodePort_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+    <comment>Node port: −100 to 100, darker to lighter</comment>
+  </data>
+  <data name="NodeChoice_soft_light" xml:space="preserve">
+    <value>Soft light</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_colour_dodge" xml:space="preserve">
+    <value>Colour dodge</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_colour_burn" xml:space="preserve">
+    <value>Colour burn</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_in_front" xml:space="preserve">
+    <value>In front</value>
+    <comment>Composite mode: the picture over the other</comment>
+  </data>
+  <data name="NodeChoice_behind" xml:space="preserve">
+    <value>Behind</value>
+    <comment>Composite mode: the picture under the other</comment>
+  </data>
+  <data name="NodeChoice_inside" xml:space="preserve">
+    <value>Inside</value>
+    <comment>Composite mode or distance side: only where the other picture covers / inside the shape</comment>
+  </data>
+  <data name="NodeChoice_outside" xml:space="preserve">
+    <value>Outside</value>
+    <comment>Composite mode or distance side: only where the other picture doesn't cover / outside the shape</comment>
+  </data>
+  <data name="NodeChoice_coverage" xml:space="preserve">
+    <value>Coverage</value>
+    <comment>Mask option: use how much the mask covers each point</comment>
+  </data>
+  <data name="NodeChoice_brightness" xml:space="preserve">
+    <value>Brightness</value>
+    <comment>Mask option: use how bright the mask is at each point</comment>
+  </data>
+  <data name="Edit_ProjectLight" xml:space="preserve">
+    <value>Change project light</value>
+    <comment>Undo label: the project-wide light that light nodes use was moved</comment>
+  </data>
+  <data name="Node_picture_height_to_normal" xml:space="preserve">
+    <value>Height to normal</value>
+    <comment>Node kind: reads a picture's brightness as height and gives the way each point faces (a normal map), for lighting</comment>
+  </data>
+  <data name="Node_picture_light" xml:space="preserve">
+    <value>Light</value>
+    <comment>Node kind: lights a normal map from a direction, in a colour; uses the project's light unless told otherwise</comment>
+  </data>
+  <data name="Node_picture_noise" xml:space="preserve">
+    <value>Noise</value>
+    <comment>Node kind: grey noise, soft blobs or cells, laid out differently on each card</comment>
+  </data>
+  <data name="NodePort_Depth" xml:space="preserve">
+    <value>Depth</value>
+    <comment>Node port: how high white stands above black when brightness is read as height</comment>
+  </data>
+  <data name="NodePort_Normals" xml:space="preserve">
+    <value>Normals</value>
+    <comment>Node port: a normal map (from Height to normal) to light</comment>
+  </data>
+  <data name="NodePort_Projectlight" xml:space="preserve">
+    <value>Project light</value>
+    <comment>Node port: yes to use the project's light, shared by every light node, as Photoshop's global light</comment>
+  </data>
+  <data name="NodePort_Angle" xml:space="preserve">
+    <value>Angle</value>
+    <comment>Node port: degrees round from the right, anticlockwise, the light comes from (120 is up and to the left)</comment>
+  </data>
+  <data name="NodePort_Altitude" xml:space="preserve">
+    <value>Altitude</value>
+    <comment>Node port: degrees above the card the light comes from (0 grazing, 90 straight down)</comment>
+  </data>
+  <data name="NodePort_Size" xml:space="preserve">
+    <value>Size</value>
+    <comment>Node port: about how big the noise's blobs or cells are</comment>
+  </data>
+  <data name="NodePort_Detail" xml:space="preserve">
+    <value>Detail</value>
+    <comment>Node port: layers of finer noise added (1 to 8)</comment>
+  </data>
+  <data name="NodePort_Seed" xml:space="preserve">
+    <value>Seed</value>
+    <comment>Node port: a number that lays the noise out differently; change it for another pattern</comment>
+  </data>
+  <data name="NodePort_Percard" xml:space="preserve">
+    <value>Per card</value>
+    <comment>Node port: yes to lay the noise out differently on each card</comment>
+  </data>
+  <data name="NodePort_Kind" xml:space="preserve">
+    <value>Kind</value>
+    <comment>Node option: the kind of noise, soft blobs or cells</comment>
+  </data>
+  <data name="NodeChoice_value" xml:space="preserve">
+    <value>Soft</value>
+    <comment>Noise kind: soft blobs blended into each other (value noise)</comment>
+  </data>
+  <data name="NodeChoice_cellular" xml:space="preserve">
+    <value>Cells</value>
+    <comment>Noise kind: cells like cracked mud or stones (cellular noise)</comment>
+  </data>
+  <data name="Nodes_ProjectLightAngle" xml:space="preserve">
+    <value>Angle</value>
+    <comment>Node settings: the project light's angle, shared by every light node using it; changing it moves them all</comment>
+  </data>
+  <data name="Nodes_ProjectLightTip" xml:space="preserve">
+    <value>The project’s light, shared by every light node that uses it: changing it here moves them all</value>
+    <comment>Node settings tooltip on a light node's angle and altitude while it uses the project light</comment>
+  </data>
+  <data name="Nodes_ProjectLightAltitude" xml:space="preserve">
+    <value>Altitude</value>
+    <comment>Node settings: the project light's altitude, shared by every light node using it; changing it moves them all</comment>
+  </data>
+  <data name="Sum_LightChanged" xml:space="preserve">
+    <value>moved the project light</value>
+    <comment>Snapshot summary part: the project-wide light that light nodes use was moved.</comment>
+  </data>
+  <data name="Node_shape_offset" xml:space="preserve">
+    <value>Offset outline</value>
+    <comment>Node kind: moves a shape's outline out evenly (or in, for a negative amount)</comment>
+  </data>
+  <data name="Node_shape_round_corners" xml:space="preserve">
+    <value>Round corners</value>
+    <comment>Node kind: rounds off a shape's sharp corners</comment>
+  </data>
+  <data name="Node_shape_combine" xml:space="preserve">
+    <value>Combine shapes</value>
+    <comment>Node kind: makes two shapes one: union, subtract or intersect</comment>
+  </data>
+  <data name="Node_shape_outline" xml:space="preserve">
+    <value>Outline to shape</value>
+    <comment>Node kind: turns the band along a shape's outline into a shape of its own, as a stroke would draw it</comment>
+  </data>
+  <data name="Node_shape_fill" xml:space="preserve">
+    <value>Fill shape</value>
+    <comment>Node kind: fills a shape with a colour, giving a picture that prints as a sharp vector</comment>
+  </data>
+  <data name="NodeFamily_shape" xml:space="preserve">
+    <value>Shape</value>
+    <comment>Add node menu family: nodes that work on outlines, which stay sharp vectors in print</comment>
+  </data>
+  <data name="NodePort_Shape" xml:space="preserve">
+    <value>Shape</value>
+    <comment>Node port: an outline (the layer's own, or one made from it)</comment>
+  </data>
+  <data name="NodePort_First" xml:space="preserve">
+    <value>First</value>
+    <comment>Node port: the first shape to combine (the one kept when subtracting)</comment>
+  </data>
+  <data name="NodePort_Second" xml:space="preserve">
+    <value>Second</value>
+    <comment>Node port: the second shape to combine (the one cut away when subtracting)</comment>
+  </data>
+  <data name="NodePort_Width" xml:space="preserve">
+    <value>Width</value>
+    <comment>Node port: how wide the band along the outline is</comment>
+  </data>
+  <data name="NodeChoice_union" xml:space="preserve">
+    <value>Union</value>
+    <comment>Combine mode: everywhere either shape covers</comment>
+  </data>
+  <data name="NodeChoice_intersect" xml:space="preserve">
+    <value>Intersect</value>
+    <comment>Combine mode: only where both shapes cover</comment>
+  </data>
+  <data name="Node_value_text" xml:space="preserve">
+    <value>Text</value>
+    <comment>Node kind: a fixed piece of text</comment>
+  </data>
+  <data name="Node_value_yes_no" xml:space="preserve">
+    <value>Yes / no</value>
+    <comment>Node kind: a fixed yes or no</comment>
+  </data>
+  <data name="Node_value_random" xml:space="preserve">
+    <value>Random</value>
+    <comment>Node kind: a number between a minimum and maximum, different on each card but the same every time the card is drawn</comment>
+  </data>
+  <data name="Node_value_mix_colours" xml:space="preserve">
+    <value>Mix colours</value>
+    <comment>Node kind: a colour part way between two others (both RGB or both CMYK)</comment>
+  </data>
+  <data name="Node_logic_compare" xml:space="preserve">
+    <value>Compare</value>
+    <comment>Node kind: yes or no, by comparing two numbers</comment>
+  </data>
+  <data name="Node_logic_compare_text" xml:space="preserve">
+    <value>Compare text</value>
+    <comment>Node kind: yes or no, by comparing two texts, ignoring capitals</comment>
+  </data>
+  <data name="NodeFamily_logic" xml:space="preserve">
+    <value>Logic</value>
+    <comment>Add node menu family: nodes that decide between values, card by card</comment>
+  </data>
+  <data name="NodePort_Minimum" xml:space="preserve">
+    <value>Minimum</value>
+    <comment>Node port: the smallest number random can give</comment>
+  </data>
+  <data name="NodePort_Maximum" xml:space="preserve">
+    <value>Maximum</value>
+    <comment>Node port: the largest number random can give</comment>
+  </data>
+  <data name="NodePort_Test" xml:space="preserve">
+    <value>Test</value>
+    <comment>Node option: how compare tests its two values</comment>
+  </data>
+  <data name="NodePort_If" xml:space="preserve">
+    <value>If</value>
+    <comment>Node port: yes to give Then, no to give Else</comment>
+  </data>
+  <data name="NodePort_Then" xml:space="preserve">
+    <value>Then</value>
+    <comment>Node port: the value given when If is yes</comment>
+  </data>
+  <data name="NodePort_Else" xml:space="preserve">
+    <value>Else</value>
+    <comment>Node port: the value given when If is no</comment>
+  </data>
+  <data name="NodePort_Key" xml:space="preserve">
+    <value>Key</value>
+    <comment>Node port: the text to look for among the When texts (usually a card field)</comment>
+  </data>
+  <data name="NodePort_Otherwise" xml:space="preserve">
+    <value>Otherwise</value>
+    <comment>Node port: the value given when Key matches none of the When texts</comment>
+  </data>
+  <data name="NodePort_When1" xml:space="preserve">
+    <value>When 1</value>
+    <comment>Node port: a text; when Key matches it, Value 1 is given</comment>
+  </data>
+  <data name="NodePort_Value1" xml:space="preserve">
+    <value>Value 1</value>
+    <comment>Node port: the value given when Key matches When 1</comment>
+  </data>
+  <data name="NodePort_When2" xml:space="preserve">
+    <value>When 2</value>
+    <comment>Node port: a text; when Key matches it, Value 2 is given</comment>
+  </data>
+  <data name="NodePort_Value2" xml:space="preserve">
+    <value>Value 2</value>
+    <comment>Node port: the value given when Key matches When 2</comment>
+  </data>
+  <data name="NodePort_When3" xml:space="preserve">
+    <value>When 3</value>
+    <comment>Node port: a text; when Key matches it, Value 3 is given</comment>
+  </data>
+  <data name="NodePort_Value3" xml:space="preserve">
+    <value>Value 3</value>
+    <comment>Node port: the value given when Key matches When 3</comment>
+  </data>
+  <data name="NodePort_When4" xml:space="preserve">
+    <value>When 4</value>
+    <comment>Node port: a text; when Key matches it, Value 4 is given</comment>
+  </data>
+  <data name="NodePort_Value4" xml:space="preserve">
+    <value>Value 4</value>
+    <comment>Node port: the value given when Key matches When 4</comment>
+  </data>
+  <data name="Node_logic_switch_picture" xml:space="preserve">
+    <value>Switch picture</value>
+    <comment>Node kind: one of two pictures, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_picture" xml:space="preserve">
+    <value>Choose picture</value>
+    <comment>Node kind: the picture whose When text matches a key (such as a card's faction), or the Otherwise picture</comment>
+  </data>
+  <data name="Node_logic_switch_shape" xml:space="preserve">
+    <value>Switch shape</value>
+    <comment>Node kind: one of two shapes, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_shape" xml:space="preserve">
+    <value>Choose shape</value>
+    <comment>Node kind: the shape whose When text matches a key (such as a card's faction), or the Otherwise shape</comment>
+  </data>
+  <data name="Node_logic_switch_number" xml:space="preserve">
+    <value>Switch number</value>
+    <comment>Node kind: one of two numbers, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_number" xml:space="preserve">
+    <value>Choose number</value>
+    <comment>Node kind: the number whose When text matches a key (such as a card's faction), or the Otherwise number</comment>
+  </data>
+  <data name="Node_logic_switch_length" xml:space="preserve">
+    <value>Switch length</value>
+    <comment>Node kind: one of two lengths, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_length" xml:space="preserve">
+    <value>Choose length</value>
+    <comment>Node kind: the length whose When text matches a key (such as a card's faction), or the Otherwise length</comment>
+  </data>
+  <data name="Node_logic_switch_colour" xml:space="preserve">
+    <value>Switch colour</value>
+    <comment>Node kind: one of two colours, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_colour" xml:space="preserve">
+    <value>Choose colour</value>
+    <comment>Node kind: the colour whose When text matches a key (such as a card's faction), or the Otherwise colour</comment>
+  </data>
+  <data name="Node_logic_switch_text" xml:space="preserve">
+    <value>Switch text</value>
+    <comment>Node kind: one of two texts, by a yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_text" xml:space="preserve">
+    <value>Choose text</value>
+    <comment>Node kind: the text whose When text matches a key (such as a card's faction), or the Otherwise text</comment>
+  </data>
+  <data name="NodeChoice_equal" xml:space="preserve">
+    <value>Equal</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_not_equal" xml:space="preserve">
+    <value>Not equal</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_less" xml:space="preserve">
+    <value>Less than</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_at_most" xml:space="preserve">
+    <value>At most</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_more" xml:space="preserve">
+    <value>More than</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_at_least" xml:space="preserve">
+    <value>At least</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_contains" xml:space="preserve">
+    <value>Contains</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeChoice_starts_with" xml:space="preserve">
+    <value>Starts with</value>
+    <comment>Compare test</comment>
+  </data>
+  <data name="NodeProblem_MixedColourKinds" xml:space="preserve">
+    <value>Can’t mix an RGB colour with a CMYK one (pick two of the same kind): it passes its input through</value>
+    <comment>Why a node passes its input through: mix colours was given colours of different kinds</comment>
   </data>
 </root>

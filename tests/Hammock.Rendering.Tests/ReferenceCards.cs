@@ -74,6 +74,165 @@ internal static class ReferenceCards
             .SetLook(star.Id, soft);
     }
 
+    /// <summary>
+    /// Shape looks (Phase 5, step 4): a panel with a rounded, outset yellow mat behind it; a star with a band along its
+    /// outline under it; and a disc made a ring, its middle cut out. Every one stays a vector in print.
+    /// </summary>
+    public static Template ShapeLooks()
+    {
+        var background = Rect(1, -3, -3, 69, 94, new SolidPaint(Hex("#E9E4D8")));
+        var panel = Rect(2, 8, 10, 47, 20, new SolidPaint(Hex("#1B2A49")));
+        var star = new PathLayer(Id(3), "Star", At(14, 44), 1, true, false, new SolidPaint(Hex("#1F6F78")), null, Star(12, FillRule.NonZero));
+        var disc = Ellipse(4, 34, 46, 24, 24, new SolidPaint(new CmykColour(0, 70, 90, 0)));
+
+        LookGraph Under(params LookNode[] chain)
+        {
+            var (input, blend, output) = (Node("layer.in"), Node("picture.blend"), Node("look.out"));
+            var links = new List<LookLink> { new(input.Id, "Shape", chain[0].Id, "Shape") };
+            for (var i = 1; i < chain.Length; i++)
+            {
+                links.Add(new(chain[i - 1].Id, "Shape", chain[i].Id, "Shape"));
+            }
+
+            links.AddRange([
+                new(chain[^1].Id, "Picture", blend.Id, "Below"),
+                new(input.Id, "Picture", blend.Id, "Above"),
+                new(blend.Id, "Picture", output.Id, "Look"),
+            ]);
+            return new LookGraph([input, .. chain, blend, output], [.. links]);
+        }
+
+        var mat = Under(
+            Node("shape.offset", ("Amount", new LengthSetting(Mm(2.5m)))),
+            Node("shape.round-corners", ("Radius", new LengthSetting(Mm(2)))),
+            Node("shape.fill", ("Colour", new ColourSetting(new CmykColour(0, 0, 100, 0))), ("Opacity", new NumberSetting(50))));
+        var band = Under(
+            Node("shape.outline", ("Width", new LengthSetting(Mm(1.5m)))),
+            Node("shape.fill", ("Colour", new ColourSetting(Hex("#F2C94C")))));
+
+        // The disc becomes a ring: its own shape less itself shrunk by 4 mm, filled in place of the disc.
+        var (input, shrink, combine, fill, output) = (Node("layer.in"), Node("shape.offset", ("Amount", new LengthSetting(Mm(-4)))),
+            Node("shape.combine", ("Mode", new ChoiceSetting("subtract"))), Node("shape.fill", ("Colour", new ColourSetting(new CmykColour(0, 70, 90, 0)))), Node("look.out"));
+        var ring = new LookGraph([input, shrink, combine, fill, output],
+        [
+            new LookLink(input.Id, "Shape", shrink.Id, "Shape"),
+            new LookLink(input.Id, "Shape", combine.Id, "First"),
+            new LookLink(shrink.Id, "Shape", combine.Id, "Second"),
+            new LookLink(combine.Id, "Shape", fill.Id, "Shape"),
+            new LookLink(fill.Id, "Picture", output.Id, "Look"),
+        ]);
+
+        return Card(background, panel, star, disc)
+            .SetLook(panel.Id, mat)
+            .SetLook(star.Id, band)
+            .SetLook(disc.Id, ring);
+    }
+
+    /// <summary>
+    /// One node's golden picture (Phase 5, step 4): a small card, a gradient star on grey, and the star's look the node
+    /// with its own defaults between layer in and look out. A second picture input gets the star moved and filled blue;
+    /// a second shape, the star shrunk; a light, the star's bevel; so each node shows what it does.
+    /// </summary>
+    public static Template OneNode(string kind)
+    {
+        var background = Rect(1, -3, -3, 36, 36, new SolidPaint(Hex("#C9CDD3")));
+        var star = new PathLayer(Id(2), "Star", At(15, 15), 1, true, false,
+            new LinearGradient(LengthPoint.Mm(-10, -10), LengthPoint.Mm(10, 10), [new GradientStop(0, Hex("#C0392B")), new GradientStop(1, Hex("#F2C94C"))]),
+            null, Star(11, FillRule.NonZero));
+
+        var found = Evaluation.Looks.NodeCatalogue.Find(kind) ?? throw new ArgumentException($"No node kind {kind}.", nameof(kind));
+        var (input, node, output) = (Node("layer.in"), Node(kind), Node("look.out"));
+        var nodes = new List<LookNode> { input, node, output };
+        var links = new List<LookLink>();
+        // Nodes that change nothing at their defaults are set to show what they do.
+        (string, LookValue)[] showing = kind switch
+        {
+            "shape.combine" => [("Mode", new ChoiceSetting("subtract"))],
+            "colour.curves" => [("Shadows", new NumberSetting(-40)), ("Midtones", new NumberSetting(60))],
+            "colour.hue-saturation" => [("Hue", new NumberSetting(150)), ("Saturation", new NumberSetting(30))],
+            "colour.levels" => [("Black", new NumberSetting(25)), ("White", new NumberSetting(75))],
+            "picture.opacity" => [("Opacity", new NumberSetting(40))],
+            _ => [],
+        };
+        node = node with { Settings = [.. showing.Select(s => new NodeSetting(s.Item1, s.Item2))] };
+        nodes[1] = node;
+
+        LookNode Add(LookNode n)
+        {
+            nodes.Add(n);
+            return n;
+        }
+
+        (NodeId From, string Output) Feed(PortType type, int index)
+        {
+            if (type == PortType.Shape)
+            {
+                if (index == 0)
+                {
+                    return (input.Id, "Shape");
+                }
+
+                var shrink = Add(Node("shape.offset", ("Amount", new LengthSetting(Mm(-2)))));
+                links.Add(new(input.Id, "Shape", shrink.Id, "Shape"));
+                return (shrink.Id, "Shape");
+            }
+
+            if (kind == "picture.light" || (kind == "picture.height-to-normal" && index == 0))
+            {
+                var distance = Add(Node("picture.distance", ("Range", new LengthSetting(Mm(2)))));
+                links.Add(new(input.Id, "Picture", distance.Id, "Picture"));
+                if (kind == "picture.height-to-normal")
+                {
+                    return (distance.Id, "Picture");
+                }
+
+                var normal = Add(Node("picture.height-to-normal", ("Depth", new LengthSetting(Mm(1)))));
+                links.Add(new(distance.Id, "Picture", normal.Id, "Picture"));
+                return (normal.Id, "Picture");
+            }
+
+            if (index == 0)
+            {
+                return (input.Id, "Picture");
+            }
+
+            var moved = Add(Node("picture.offset", ("X", new LengthSetting(Mm(4))), ("Y", new LengthSetting(Mm(3)))));
+            var blue = Add(Node("picture.fill", ("Colour", new ColourSetting(Hex("#2D6CDF")))));
+            links.Add(new(input.Id, "Picture", moved.Id, "Picture"));
+            links.Add(new(moved.Id, "Picture", blue.Id, "Picture"));
+            return (blue.Id, "Picture");
+        }
+
+        var counts = new Dictionary<PortType, int>();
+        foreach (var port in found.Inputs.Where(p => p.Type is PortType.Picture or PortType.Shape))
+        {
+            var index = counts[port.Type] = counts.GetValueOrDefault(port.Type, -1) + 1;
+            var (from, fromPort) = Feed(port.Type, kind == "picture.blend" ? 1 - index : index); // a blend's moved copy goes below
+            links.Add(new LookLink(from, fromPort, node.Id, port.Name));
+        }
+
+        var result = found.Outputs[0];
+        if (result.Type == PortType.Shape)
+        {
+            var fill = Add(Node("shape.fill", ("Colour", new ColourSetting(Hex("#1B2A49")))));
+            links.Add(new(node.Id, result.Name, fill.Id, "Shape"));
+            links.Add(new(fill.Id, "Picture", output.Id, "Look"));
+        }
+        else
+        {
+            links.Add(new(node.Id, result.Name, output.Id, "Look"));
+        }
+
+        var small = new PhysicalSize(Mm(30), Mm(30));
+        return (Card(background, star) with { Size = small }).SetLook(star.Id, new LookGraph([.. nodes], [.. links]));
+    }
+
+    /// <summary>Every kind of node that gives a picture or a shape: each has a golden picture of its own.</summary>
+    public static IEnumerable<string> PictureKinds() =>
+        Evaluation.Looks.NodeCatalogue.All
+            .Where(k => k.Kind is not ("layer.in" or "look.out") && k.Outputs.Count > 0 && k.Outputs[0].Type is PortType.Picture or PortType.Shape)
+            .Select(k => k.Kind);
+
     // Layer in → one node → look out.
     private static LookGraph Through(LookNode node, string input, string output)
     {

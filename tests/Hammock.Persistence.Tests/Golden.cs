@@ -21,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v14");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v15");
+
+    public static string FolderV14 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v14");
 
     public static string FolderV13 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v13");
 
@@ -93,12 +95,15 @@ internal static class Golden
     public static readonly NodeId Distance = new(Id(118));
     public static readonly NodeId Future = new(Id(119));
 
+    /// <summary>The current golden project: format 14's, with a light of its own (format 15).</summary>
+    public static Project Project() => ProjectV14() with { Light = new GlobalLight(135, 22.5m) };
+
     /// <summary>
-    /// The current golden project: format 13's, with a look on the unit frame's title: a drop shadow group (blur and
+    /// The format 14 golden project: format 13's, with a look on the unit frame's title: a drop shadow group (blur and
     /// fill inside, with every kind of setting) behind the title, a card field, a muted node, and a node of a kind
     /// this Hammock doesn't know (format 14).
     /// </summary>
-    public static Project Project()
+    public static Project ProjectV14()
     {
         var v13 = ProjectV13();
         var unit = v13.Templates[new TemplateId(Id(30))];

@@ -400,6 +400,9 @@ internal sealed class NodeGraph : Control
         _ => NodeText.FamilyKey(kind) switch
         {
             "picture" => Brush("Hammock.Port.Picture"),
+            "colour" => Brush("Hammock.Port.Colour"),
+            "shape" => Brush("Hammock.Port.Shape"),
+            "logic" => Brush("Hammock.Port.YesNo"),
             "value" => Brush("Hammock.Port.Number"),
             "card" => Brush("Hammock.Port.Text"),
             "layer" or "look" => Brush("Hammock.TextSoft"),

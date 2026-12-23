@@ -79,6 +79,18 @@ public sealed class PdfXTests : IDisposable
     }
 
     [Fact]
+    public void Shapes_made_by_a_look_print_as_vectors_in_their_own_inks_with_no_pictures()
+    {
+        var pdf = Print(ReferenceCards.ShapeLooks());
+
+        Assert.Contains("0 0 1 0 k", pdf.AllContent, StringComparison.Ordinal); // the mat, in yellow ink alone
+        Assert.Contains("/ca 0.5", pdf.Text, StringComparison.Ordinal); // at half strength
+        Assert.Contains("0 0.7 0.9 0 k", pdf.AllContent, StringComparison.Ordinal); // the ring, as typed
+        Assert.DoesNotContain(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
+        Assert.DoesNotContain(pdf.Objects.Values, o => o.Contains("/SMask", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Soft_parts_are_drawn_at_the_print_setups_picture_resolution()
     {
         static int[] Widths(PdfReader pdf) =>

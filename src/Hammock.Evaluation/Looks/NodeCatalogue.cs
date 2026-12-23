@@ -17,6 +17,11 @@ public sealed record PictureFlow(Effect Picture) : Flow
     public override PortType Type => PortType.Picture;
 }
 
+public sealed record ShapeFlow(LookShape Shape) : Flow
+{
+    public override PortType Type => PortType.Shape;
+}
+
 public sealed record NumberFlow(double Number) : Flow
 {
     public override PortType Type => PortType.Number;
@@ -82,6 +87,9 @@ public enum LookProblemKind
 
     /// <summary>A group's inner graph doesn't give a value for one of its outputs.</summary>
     GroupOutputMissing,
+
+    /// <summary>Two colours of different kinds (RGB and CMYK) can't be mixed without a print profile.</summary>
+    MixedColourKinds,
 }
 
 /// <summary>A node that passed its input through for a card, and why. <see cref="Path"/> leads through groups to its graph.</summary>
@@ -102,17 +110,26 @@ public interface INodeInputs
 
     string Format(FieldValue value);
 
+    /// <summary>The project's light.</summary>
+    GlobalLight Light => GlobalLight.Default;
+
     Flow Input(string name);
 
     LookValue? Setting(string name);
 
     Effect Picture(string name) => ((PictureFlow)Input(name)).Picture;
 
+    LookShape Shape(string name) => ((ShapeFlow)Input(name)).Shape;
+
     double Number(string name) => ((NumberFlow)Input(name)).Number;
 
     Length Length(string name) => ((LengthFlow)Input(name)).Length;
 
     Colour Colour(string name) => ((ColourFlow)Input(name)).Colour;
+
+    bool YesNo(string name) => ((YesNoFlow)Input(name)).Value;
+
+    string Text(string name) => ((TextFlow)Input(name)).Text;
 
     /// <summary>The option's choice, or its first when unset; a choice the kind doesn't have fails the node.</summary>
     string Choice(string name);
@@ -141,6 +158,9 @@ public sealed record NodeKind(
 public static class NodeCatalogue
 {
     public const string LayerIn = "layer.in";
+
+    /// <summary>The light node, which can use the project's light.</summary>
+    public const string Light = "picture.light";
     public const string LookOut = "look.out";
 
     private static readonly NumberSetting Hundred = new(100);
@@ -153,6 +173,17 @@ public static class NodeCatalogue
         ["overlay"] = LookBlend.Overlay,
         ["darken"] = LookBlend.Darken,
         ["lighten"] = LookBlend.Lighten,
+        ["soft-light"] = LookBlend.SoftLight,
+        ["colour-dodge"] = LookBlend.ColourDodge,
+        ["colour-burn"] = LookBlend.ColourBurn,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookComposite> Composites = new Dictionary<string, LookComposite>
+    {
+        ["in-front"] = LookComposite.InFront,
+        ["behind"] = LookComposite.Behind,
+        ["inside"] = LookComposite.Inside,
+        ["outside"] = LookComposite.Outside,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LengthUnit> Units = new Dictionary<string, LengthUnit>
@@ -165,7 +196,12 @@ public static class NodeCatalogue
     public static IReadOnlyList<NodeKind> All { get; } =
     [
         // Ends: where the layer comes in and where its look goes out.
-        Kind(LayerIn, [], [Picture("Picture")], [], _ => Out("Picture", new PictureFlow(LayerPicture.Instance))),
+        Kind(
+            LayerIn,
+            [],
+            [Picture("Picture"), new PortInfo("Shape", PortType.Shape)],
+            [],
+            _ => new Dictionary<string, Flow> { ["Picture"] = new PictureFlow(LayerPicture.Instance), ["Shape"] = new ShapeFlow(LayerShape.Instance) }),
         Kind(LookOut, [Picture("Look")], [], [], _ => new Dictionary<string, Flow>()),
 
         // Pictures.
@@ -201,6 +237,157 @@ public static class NodeCatalogue
             [new OptionInfo("Mode", OptionType.Choice, [.. Blends.Keys.OrderBy(k => Blends[k])])],
             i => Pic(new BlendEffect(i.Picture("Below"), i.Picture("Above"), Blends[i.Choice("Mode")], Percent(i.Number("Opacity"))))),
 
+        Kind(
+            "picture.grow",
+            [Picture("Picture"), new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new GrowEffect(i.Picture("Picture"), Length.Max(Length.Zero, i.Length("Amount"))))),
+        Kind(
+            "picture.shrink",
+            [Picture("Picture"), new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new GrowEffect(i.Picture("Picture"), -Length.Max(Length.Zero, i.Length("Amount"))))),
+        Kind(
+            "picture.distance",
+            [Picture("Picture"), new PortInfo("Range", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [Picture("Picture")],
+            [new OptionInfo("Side", OptionType.Choice, ["inside", "outside"])],
+            i => Pic(new DistanceEffect(i.Picture("Picture"), Length.Max(Length.Point(0.01m), i.Length("Range")), i.Choice("Side") == "outside"))),
+        Kind(
+            "picture.mask",
+            [Picture("Picture"), Picture("Mask"), new PortInfo("Invert", PortType.YesNo, new YesNoSetting(false))],
+            [Picture("Picture")],
+            [new OptionInfo("Use", OptionType.Choice, ["coverage", "brightness"])],
+            i => Pic(new MaskEffect(i.Picture("Picture"), i.Picture("Mask"), i.Choice("Use") == "brightness", i.YesNo("Invert")))),
+        Kind(
+            "picture.composite",
+            [Picture("Picture"), Picture("Other")],
+            [Picture("Picture")],
+            [new OptionInfo("Mode", OptionType.Choice, [.. Composites.Keys.OrderBy(k => Composites[k])])],
+            i => Pic(new CompositeEffect(i.Picture("Picture"), i.Picture("Other"), Composites[i.Choice("Mode")]))),
+
+        // Colours.
+        Kind("colour.invert", [Picture("Picture")], [Picture("Picture")], [], i => Pic(new InvertEffect(i.Picture("Picture")))),
+        Kind(
+            "colour.threshold",
+            [Picture("Picture"), new PortInfo("Level", PortType.Number, new NumberSetting(50))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new ThresholdEffect(i.Picture("Picture"), Percent(i.Number("Level"))))),
+        Kind(
+            "colour.levels",
+            [Picture("Picture"), new PortInfo("Black", PortType.Number, new NumberSetting(0)), new PortInfo("White", PortType.Number, Hundred), new PortInfo("Gamma", PortType.Number, new NumberSetting(1))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new LevelsEffect(i.Picture("Picture"), Percent(i.Number("Black")), Percent(i.Number("White")), Math.Clamp(Finite(i.Number("Gamma")), 0.1, 10)))),
+        Kind(
+            "colour.curves",
+            [Picture("Picture"), Signed("Shadows"), Signed("Midtones"), Signed("Highlights")],
+            [Picture("Picture")],
+            [],
+            i => Pic(new CurvesEffect(i.Picture("Picture"), Plus(i.Number("Shadows")), Plus(i.Number("Midtones")), Plus(i.Number("Highlights"))))),
+        Kind(
+            "colour.hue-saturation",
+            [Picture("Picture"), new PortInfo("Hue", PortType.Number, new NumberSetting(0)), Signed("Saturation"), Signed("Brightness")],
+            [Picture("Picture")],
+            [],
+            i => Pic(new HueSaturationEffect(i.Picture("Picture"), Finite(i.Number("Hue")) % 360, Plus(i.Number("Saturation")), Plus(i.Number("Brightness"))))),
+        Kind(
+            "colour.gradient-map",
+            [
+                Picture("Picture"),
+                new PortInfo("Shadows", PortType.Colour, new ColourSetting(RgbColour.Black)),
+                new PortInfo("Midtones", PortType.Colour, new ColourSetting(new RgbColour(0x80, 0x80, 0x80))),
+                new PortInfo("Highlights", PortType.Colour, new ColourSetting(RgbColour.White)),
+            ],
+            [Picture("Picture")],
+            [],
+            i => Pic(new GradientMapEffect(i.Picture("Picture"), i.Colour("Shadows"), i.Colour("Midtones"), i.Colour("Highlights")))),
+
+        // Shapes: outlines that stay vectors to the PDF.
+        Kind(
+            "shape.offset",
+            [ShapePort("Shape"), new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [ShapePort("Shape")],
+            [],
+            i => Shaped(new OffsetShape(i.Shape("Shape"), i.Length("Amount")))),
+        Kind(
+            "shape.round-corners",
+            [ShapePort("Shape"), new PortInfo("Radius", PortType.Length, new LengthSetting(Length.Millimetre(1)))],
+            [ShapePort("Shape")],
+            [],
+            i => Shaped(new RoundShape(i.Shape("Shape"), Length.Max(Length.Zero, i.Length("Radius"))))),
+        Kind(
+            "shape.combine",
+            [ShapePort("First"), ShapePort("Second")],
+            [ShapePort("Shape")],
+            [new OptionInfo("Mode", OptionType.Choice, ["union", "subtract", "intersect"])],
+            i => Shaped(new CombineShape(i.Shape("First"), i.Shape("Second"), i.Choice("Mode") switch
+            {
+                "subtract" => LookCombine.Subtract,
+                "intersect" => LookCombine.Intersect,
+                _ => LookCombine.Union,
+            }))),
+        Kind(
+            "shape.outline",
+            [ShapePort("Shape"), new PortInfo("Width", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [ShapePort("Shape")],
+            [],
+            i => Shaped(new OutlineShape(i.Shape("Shape"), Length.Max(Length.Point(0.01m), i.Length("Width"))))),
+        Kind(
+            "shape.fill",
+            [
+                ShapePort("Shape"),
+                new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.Black)),
+                new PortInfo("Opacity", PortType.Number, new NumberSetting(100)),
+            ],
+            [Picture("Picture")],
+            [],
+            i => Pic(new ShapeFillEffect(i.Shape("Shape"), i.Colour("Colour"), Math.Clamp(i.Number("Opacity") / 100, 0, 1)))),
+
+        // Light and texture.
+        Kind(
+            "picture.height-to-normal",
+            [Picture("Picture"), new PortInfo("Depth", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)))],
+            [Picture("Picture")],
+            [],
+            i => Pic(new HeightNormalEffect(i.Picture("Picture"), i.Length("Depth")))),
+        Kind(
+            Light,
+            [
+                Picture("Normals"),
+                new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.White)),
+                new PortInfo("Project light", PortType.YesNo, new YesNoSetting(true)),
+                new PortInfo("Angle", PortType.Number, new NumberSetting(120)),
+                new PortInfo("Altitude", PortType.Number, new NumberSetting(30)),
+            ],
+            [Picture("Picture")],
+            [],
+            i =>
+            {
+                var (angle, altitude) = i.YesNo("Project light")
+                    ? ((double)i.Light.Angle, (double)i.Light.Altitude)
+                    : (i.Number("Angle"), Math.Clamp(i.Number("Altitude"), 0, 90));
+                return Pic(new LightEffect(i.Picture("Normals"), i.Colour("Colour"), angle, altitude));
+            }),
+        Kind(
+            "picture.noise",
+            [
+                new PortInfo("Size", PortType.Length, new LengthSetting(Length.Millimetre(2))),
+                new PortInfo("Detail", PortType.Number, new NumberSetting(1)),
+                new PortInfo("Seed", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Per card", PortType.YesNo, new YesNoSetting(true)),
+            ],
+            [Picture("Picture")],
+            [new OptionInfo("Kind", OptionType.Choice, ["value", "cellular"])],
+            i => Pic(new NoiseEffect(
+                i.Choice("Kind") == "cellular" ? LookNoise.Cellular : LookNoise.Value,
+                Length.Max(Length.Point(0.1m), i.Length("Size")),
+                (int)Math.Clamp(Math.Round(i.Number("Detail")), 1, 8),
+                Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", i.Number("Seed"))))),
+
         // Values.
         Kind("value.number", [new PortInfo("Number", PortType.Number, new NumberSetting(0))], [new PortInfo("Number", PortType.Number)], [], i => Out("Number", i.Input("Number"))),
         Kind("value.length", [new PortInfo("Length", PortType.Length, new LengthSetting(Length.Millimetre(1)))], [new PortInfo("Length", PortType.Length)], [], i => Out("Length", i.Input("Length"))),
@@ -217,6 +404,47 @@ public static class NodeCatalogue
             [new PortInfo("Length", PortType.Length)],
             [new OptionInfo("Unit", OptionType.Choice, ["mm", "pt", "in"])],
             i => Out("Length", new LengthFlow(ToLength(i.Number("Number"), Units[i.Choice("Unit")])))),
+        Kind("value.text", [new PortInfo("Text", PortType.Text, new TextSetting(""))], [new PortInfo("Text", PortType.Text)], [], i => Out("Text", i.Input("Text"))),
+        Kind("value.yes-no", [new PortInfo("Yes/No", PortType.YesNo, new YesNoSetting(true))], [new PortInfo("Yes/No", PortType.YesNo)], [], i => Out("Yes/No", i.Input("Yes/No"))),
+        Kind(
+            "value.random",
+            [
+                new PortInfo("Minimum", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Maximum", PortType.Number, new NumberSetting(100)),
+                new PortInfo("Seed", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Per card", PortType.YesNo, new YesNoSetting(true)),
+            ],
+            [new PortInfo("Number", PortType.Number)],
+            [],
+            i =>
+            {
+                var (low, high) = (i.Number("Minimum"), i.Number("Maximum"));
+                var unit = Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", i.Number("Seed")) / (double)uint.MaxValue;
+                return Out("Number", new NumberFlow(Finite(low + ((high - low) * unit))));
+            }),
+        Kind(
+            "value.mix-colours",
+            [
+                new PortInfo("A", PortType.Colour, new ColourSetting(RgbColour.Black)),
+                new PortInfo("B", PortType.Colour, new ColourSetting(RgbColour.White)),
+                new PortInfo("Amount", PortType.Number, new NumberSetting(50)),
+            ],
+            [new PortInfo("Colour", PortType.Colour)],
+            [],
+            i => Out("Colour", new ColourFlow(Mix(i.Colour("A"), i.Colour("B"), Math.Clamp(i.Number("Amount") / 100, 0, 1))))),
+        Kind(
+            "logic.compare",
+            [new PortInfo("A", PortType.Number, new NumberSetting(0)), new PortInfo("B", PortType.Number, new NumberSetting(0))],
+            [new PortInfo("Yes/No", PortType.YesNo)],
+            [new OptionInfo("Test", OptionType.Choice, ["equal", "not-equal", "less", "at-most", "more", "at-least"])],
+            i => Out("Yes/No", new YesNoFlow(Compare(i.Choice("Test"), i.Number("A"), i.Number("B"))))),
+        Kind(
+            "logic.compare-text",
+            [new PortInfo("A", PortType.Text, new TextSetting("")), new PortInfo("B", PortType.Text, new TextSetting(""))],
+            [new PortInfo("Yes/No", PortType.YesNo)],
+            [new OptionInfo("Test", OptionType.Choice, ["equal", "not-equal", "contains", "starts-with"])],
+            i => Out("Yes/No", new YesNoFlow(CompareText(i.Choice("Test"), i.Text("A").Trim(), i.Text("B").Trim())))),
+        .. Switches(),
         Kind(
             "card.field",
             [],
@@ -282,7 +510,8 @@ public static class NodeCatalogue
     /// <summary>The empty value of a type, for an input that has nothing: no picture, zero, black, no, empty text.</summary>
     public static Flow EmptyOf(PortType type) => type switch
     {
-        PortType.Picture or PortType.Shape => new PictureFlow(EmptyPicture.Instance),
+        PortType.Picture => new PictureFlow(EmptyPicture.Instance),
+        PortType.Shape => new ShapeFlow(EmptyShape.Instance),
         PortType.Number => new NumberFlow(0),
         PortType.Length => new LengthFlow(Length.Zero),
         PortType.Colour => new ColourFlow(RgbColour.Black),
@@ -295,11 +524,101 @@ public static class NodeCatalogue
 
     private static PortInfo Picture(string name) => new(name, PortType.Picture);
 
+    private static PortInfo ShapePort(string name) => new(name, PortType.Shape);
+
+    /// <summary>How many cases "choose by text" has; chain another for more.</summary>
+    public const int ChoiceCases = 4;
+
+    // For each type: switch (yes → then, no → else) and choose (the value whose "when" matches a text, else otherwise).
+    private static IEnumerable<NodeKind> Switches()
+    {
+        // The types a switch can choose between, with the value each port has until it is set or wired. (Here, not a
+        // static field: the catalogue is built before fields declared after it.)
+        (string Key, PortType Type, LookValue? Default)[] switchable =
+        [
+            ("picture", PortType.Picture, null),
+            ("shape", PortType.Shape, null),
+            ("number", PortType.Number, new NumberSetting(0)),
+            ("length", PortType.Length, new LengthSetting(Length.Zero)),
+            ("colour", PortType.Colour, new ColourSetting(RgbColour.Black)),
+            ("text", PortType.Text, new TextSetting("")),
+        ];
+        foreach (var (key, type, value) in switchable)
+        {
+            yield return Kind(
+                $"logic.switch-{key}",
+                [new PortInfo("If", PortType.YesNo, new YesNoSetting(true)), new PortInfo("Then", type, value), new PortInfo("Else", type, value)],
+                [new PortInfo("Result", type)],
+                [],
+                i => Out("Result", i.Input(i.YesNo("If") ? "Then" : "Else")));
+
+            ValueList<PortInfo> inputs =
+            [
+                new PortInfo("Key", PortType.Text, new TextSetting("")),
+                .. Enumerable.Range(1, ChoiceCases).SelectMany(n => new[] { new PortInfo($"When {n}", PortType.Text, new TextSetting("")), new PortInfo($"Value {n}", type, value) }),
+                new PortInfo("Otherwise", type, value),
+            ];
+            yield return Kind(
+                $"logic.choose-{key}",
+                inputs,
+                [new PortInfo("Result", type)],
+                [],
+                i =>
+                {
+                    var wanted = i.Text("Key").Trim();
+                    var match = Enumerable.Range(1, ChoiceCases).FirstOrDefault(n =>
+                        i.Text($"When {n}").Trim() is { Length: > 0 } when && string.Equals(when, wanted, StringComparison.OrdinalIgnoreCase));
+                    return Out("Result", i.Input(match > 0 ? $"Value {match}" : "Otherwise"));
+                });
+        }
+    }
+
+    private static bool Compare(string test, double a, double b) => test switch
+    {
+        "not-equal" => Math.Abs(a - b) > 1e-9,
+        "less" => a < b - 1e-9,
+        "at-most" => a <= b + 1e-9,
+        "more" => a > b + 1e-9,
+        "at-least" => a >= b - 1e-9,
+        _ => Math.Abs(a - b) <= 1e-9,
+    };
+
+    // Words compare as people read them: ignoring case and the spaces at either end.
+    private static bool CompareText(string test, string a, string b) => test switch
+    {
+        "not-equal" => !string.Equals(a, b, StringComparison.OrdinalIgnoreCase),
+        "contains" => a.Contains(b, StringComparison.OrdinalIgnoreCase),
+        "starts-with" => a.StartsWith(b, StringComparison.OrdinalIgnoreCase),
+        _ => string.Equals(a, b, StringComparison.OrdinalIgnoreCase),
+    };
+
+    // Two colours of one kind mixed channel by channel; RGB and CMYK can't be without a print profile, so the node fails.
+    private static Colour Mix(Colour a, Colour b, double t)
+    {
+        static byte Byte(byte x, byte y, double t) => (byte)Math.Round(x + ((y - x) * t));
+        static decimal Ink(decimal x, decimal y, double t) => Math.Round(x + ((y - x) * (decimal)t), 1);
+        return (a, b) switch
+        {
+            (RgbColour x, RgbColour y) when x.Space == y.Space => new RgbColour(Byte(x.R, y.R, t), Byte(x.G, y.G, t), Byte(x.B, y.B, t), x.Space),
+            (CmykColour x, CmykColour y) => new CmykColour(Ink(x.C, y.C, t), Ink(x.M, y.M, t), Ink(x.Y, y.Y, t), Ink(x.K, y.K, t)),
+            _ when t <= 0 => a,
+            _ when t >= 1 => b,
+            _ => throw new NodeFailedException(LookProblemKind.MixedColourKinds),
+        };
+    }
+
+    private static Dictionary<string, Flow> Shaped(LookShape shape) => Out("Shape", new ShapeFlow(shape));
+
     private static Dictionary<string, Flow> Out(string name, Flow value) => new() { [name] = value };
 
     private static Dictionary<string, Flow> Pic(Effect effect) => Out("Picture", new PictureFlow(effect));
 
     private static double Percent(double percent) => Math.Clamp(Finite(percent), 0, 100) / 100;
+
+    // −100 to 100, as −1 to 1.
+    private static double Plus(double percent) => Math.Clamp(Finite(percent), -100, 100) / 100;
+
+    private static PortInfo Signed(string name) => new(name, PortType.Number, new NumberSetting(0));
 
     private static double Finite(double number) => double.IsFinite(number) ? number : throw new NodeFailedException(LookProblemKind.NoAnswer);
 

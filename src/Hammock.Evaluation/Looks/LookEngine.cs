@@ -4,7 +4,11 @@ using Hammock.Model.Templates;
 namespace Hammock.Evaluation.Looks;
 
 /// <summary>What a graph works out from: the card, the schema its fields are in, and how field values read as text.</summary>
-public sealed record LookContext(Card Card, Schema Schema, ValueFormatter Format);
+public sealed record LookContext(Card Card, Schema Schema, ValueFormatter Format)
+{
+    /// <summary>The project's light, which light nodes use unless told otherwise.</summary>
+    public GlobalLight Light { get; init; } = GlobalLight.Default;
+}
 
 /// <summary>
 /// A layer's look for one card: the effect to draw (null when the layer draws as it is) and the nodes that passed their
@@ -275,6 +279,8 @@ public static class LookEngine
             public Schema Schema => context.Schema;
 
             public string Format(FieldValue value) => context.Format(value);
+
+            public GlobalLight Light => context.Light;
 
             public Flow Input(string name) =>
                 kind.Input(name) is { } port

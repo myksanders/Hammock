@@ -52,3 +52,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0044](0044-look-graphs.md) | Look graphs: node-based effects per layer (format 14) | Accepted |
 | [0045](0045-look-recipes.md) | Look recipes: keeping and sharing node groups | Accepted |
 | [0046](0046-drawing-and-printing-looks.md) | Drawing and printing looks | Accepted |
+| [0047](0047-the-look-pipeline-and-catalogue.md) | The look pipeline and the node catalogue (format 15) | Accepted |

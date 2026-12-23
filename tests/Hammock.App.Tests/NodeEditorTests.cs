@@ -127,6 +127,40 @@ public sealed class NodeEditorTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_light_node_using_the_project_light_moves_it_for_every_light_and_undoes_in_one_step()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+
+        nodes.AddNode("picture.light", new Point(0, 200));
+        var angle = Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Angle"));
+        Assert.Equal(Strings.Nodes_ProjectLightTip, angle.Tip);
+        Assert.Equal("120", angle.Text);
+
+        angle.Text = "45";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(new GlobalLight(45, 30), vm.Project!.Document.Current.Light);
+        Assert.Equal("45", Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Angle")).Text);
+
+        // Told to use its own light, the node's rows are its own again and the project's light stays.
+        var own = Assert.IsType<YesNoSettingRow>(nodes.Settings.Single(r => r.Name == "Project light"));
+        own.IsOn = false;
+        Dispatcher.UIThread.RunJobs();
+        var ownAngle = Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == "Angle"));
+        Assert.Null(ownAngle.Tip);
+        ownAngle.Text = "200";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(new GlobalLight(45, 30), vm.Project!.Document.Current.Light);
+
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(GlobalLight.Default, vm.Project!.Document.Current.Light);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_group_opens_shows_its_crumbs_and_closes_when_its_making_is_undone()
     {
         var (window, vm, dialogs) = await OpenAsync();

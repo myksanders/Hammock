@@ -310,6 +310,14 @@ public sealed class Transaction
     }
 
     /// <summary>How every keyword's reminder text looks.</summary>
+    /// <summary>Sets the light every light node uses unless told otherwise.</summary>
+    public void SetLight(GlobalLight light)
+    {
+        ArgumentNullException.ThrowIfNull(light);
+        Project = Project with { Light = light };
+        Touched.Structure = true;
+    }
+
     public void SetReminderStyle(CharacterStyle style)
     {
         ArgumentNullException.ThrowIfNull(style);

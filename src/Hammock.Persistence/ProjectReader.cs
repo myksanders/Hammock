@@ -255,6 +255,9 @@ public static class ProjectReader
             TextRules = textRules,
             Art = ArtJson.ReadSource(project),
             PrintSetups = printSetups,
+            Light = project.Has("light") && project.Object(project.Json["light"], "light") is var light
+                ? new Model.Templates.GlobalLight(light.DecimalValue(light.Json["angle"], "light.angle"), light.DecimalValue(light.Json["altitude"], "light.altitude"))
+                : Model.Templates.GlobalLight.Default,
         };
     }
 

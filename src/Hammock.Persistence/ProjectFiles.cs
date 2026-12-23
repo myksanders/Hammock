@@ -352,3 +352,13 @@ internal sealed class AddLooks : Migration
     {
     }
 }
+
+/// <summary>Format 14 to 15: the project may hold its light (Phase 5, step 4); a project without one has the usual light.</summary>
+internal sealed class AddProjectLight : Migration
+{
+    public override int FromVersion => 14;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

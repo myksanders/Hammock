@@ -18,6 +18,11 @@ public static class ProjectValidator
         CheckStructure(project, problems);
         CheckArtSource(project, problems);
         CheckPrintSetups(project, problems);
+        if (project.Light is not { Angle: >= -360 and <= 360, Altitude: >= 0 and <= 90 })
+        {
+            problems.Add("The project's light must be at an angle of −360° to 360° and an altitude of 0° to 90°.");
+        }
+
         TemplateValidator.Check(project, problems);
         foreach (var card in project.Cards.Values)
         {
@@ -35,7 +40,7 @@ public static class ProjectValidator
     public static List<string> Validate(Project project, ChangeSet changes)
     {
         ArgumentNullException.ThrowIfNull(changes);
-        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.KeywordsChanged || changes.TextRulesChanged || changes.PrintSetupsChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
+        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.KeywordsChanged || changes.TextRulesChanged || changes.PrintSetupsChanged || changes.LightChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
         {
             return Validate(project);
         }

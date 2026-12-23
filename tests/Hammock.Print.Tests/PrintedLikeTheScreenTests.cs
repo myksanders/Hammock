@@ -38,6 +38,9 @@ public sealed class PrintedLikeTheScreenTests : IDisposable
     public void Looks_print_as_they_show_with_their_soft_parts_as_pictures() => Check(ReferenceCards.Looks());
 
     [Fact]
+    public void Shapes_made_by_looks_print_as_they_show() => Check(ReferenceCards.ShapeLooks());
+
+    [Fact]
     public void A_card_with_its_rules_applied_prints_as_it_shows() => Check(ReferenceCards.Variants(), "Spell");
 
     [Fact]
