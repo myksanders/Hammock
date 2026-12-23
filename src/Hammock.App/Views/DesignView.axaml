@@ -242,7 +242,12 @@
     <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
     <!-- The canvas, with the tools down its left side; the node panel under it (Phase 5, decision C). -->
-    <Grid Grid.Column="2" x:Name="CanvasColumn" RowDefinitions="*,Auto,Auto">
+    <Grid Grid.Column="2" x:Name="CanvasColumn">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" MinHeight="120" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
     <c:HammockPanel Grid.Row="0" Header="{Binding TemplateLabel}" Padding="0">
       <c:HammockPanel.Tools>
         <!-- Not in a symbol: it looks the same on every card. -->
@@ -352,7 +357,8 @@
       </DockPanel>
     </c:HammockPanel>
     <GridSplitter Grid.Row="1" ResizeDirection="Rows" Height="6" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNodeEditor, FallbackValue=False}" />
-    <v:NodeEditorView x:Name="NodePanel" Grid.Row="2" Height="300" MinHeight="140" DataContext="{Binding Nodes}"
+    <!-- Its row's height is set in code, so the splitter resizes the panel itself and hiding it gives the canvas the room. -->
+    <v:NodeEditorView x:Name="NodePanel" Grid.Row="2" DataContext="{Binding Nodes}"
                       IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNodeEditor, FallbackValue=False}" />
     </Grid>
 

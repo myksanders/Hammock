@@ -1,7 +1,9 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hammock.App.Controls;
@@ -298,13 +300,55 @@ public sealed class NodeEditorTests : IDisposable
         vm.Mode = 1;
         Dispatcher.UIThread.RunJobs();
         var panel = window.GetVisualDescendants().OfType<NodeEditorView>().Single();
+        var menu = window.FindControl<MenuItem>("NodeEditorMenu")!;
         Assert.False(panel.IsVisible);
+        Assert.False(menu.IsChecked);
 
-        vm.ToggleNodeEditorCommand.Execute(null);
+        menu.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(panel.IsVisible);
+        Assert.True(menu.IsChecked);
         Assert.True(vm.Preferences.Current.ShowNodeEditor);
+
+        menu.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(panel.IsVisible);
+        Assert.False(menu.IsChecked);
+        Assert.False(vm.Preferences.Current.ShowNodeEditor);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_node_panel_fills_the_room_its_splitter_gives_it_and_gives_it_back_when_hidden()
+    {
+        var (window, vm, _) = await OpenAsync();
+        vm.Mode = 1;
+        vm.ShowNodeEditor = true;
+        Dispatcher.UIThread.RunJobs();
+        var panel = window.GetVisualDescendants().OfType<NodeEditorView>().Single();
+        var column = window.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "CanvasColumn");
+        var canvas = column.Children.Single(c => Grid.GetRow(c) == 0);
+        var row = column.RowDefinitions[2];
+        Assert.Equal(300, panel.Bounds.Height, 0.5);
+
+        // What the splitter does: it sets the row's height.
+        row.Height = new GridLength(420);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Assert.Equal(420, panel.Bounds.Height, 0.5);
+        Assert.Equal(column.Bounds.Height, canvas.Bounds.Height + 6 + panel.Bounds.Height, 0.5);
+
+        vm.ShowNodeEditor = false;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Assert.Equal(column.Bounds.Height, canvas.Bounds.Height, 0.5);
+
+        vm.ShowNodeEditor = true;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Assert.Equal(420, panel.Bounds.Height, 0.5);
         await CloseAsync(window);
     }
 

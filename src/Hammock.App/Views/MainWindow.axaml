@@ -76,11 +76,12 @@
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Settings}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
+          <!-- The toggles run the same commands as their keys; the tick only follows the setting. -->
           <MenuItem Header="{x:Static res:Strings.Menu_View}">
-            <MenuItem x:Name="RulersMenu" Header="{x:Static res:Strings.Menu_Rulers}" ToggleType="CheckBox" IsChecked="{Binding ShowRulers}" InputGesture="Ctrl+R" />
-            <MenuItem Header="{x:Static res:Strings.Menu_Guides}" ToggleType="CheckBox" IsChecked="{Binding ShowGuides}" InputGesture="Ctrl+OemSemicolon" />
-            <MenuItem Header="{x:Static res:Strings.Menu_LockGuides}" ToggleType="CheckBox" IsChecked="{Binding LockGuides}" InputGesture="Ctrl+Alt+OemSemicolon" />
-            <MenuItem x:Name="NodeEditorMenu" Header="{x:Static res:Strings.Menu_NodeEditor}" ToggleType="CheckBox" IsChecked="{Binding ShowNodeEditor}" InputGesture="Ctrl+Alt+N" />
+            <MenuItem x:Name="RulersMenu" Header="{x:Static res:Strings.Menu_Rulers}" ToggleType="CheckBox" IsChecked="{Binding ShowRulers, Mode=OneWay}" Command="{Binding ToggleRulersCommand}" InputGesture="Ctrl+R" />
+            <MenuItem Header="{x:Static res:Strings.Menu_Guides}" ToggleType="CheckBox" IsChecked="{Binding ShowGuides, Mode=OneWay}" Command="{Binding ToggleGuidesCommand}" InputGesture="Ctrl+OemSemicolon" />
+            <MenuItem Header="{x:Static res:Strings.Menu_LockGuides}" ToggleType="CheckBox" IsChecked="{Binding LockGuides, Mode=OneWay}" Command="{Binding ToggleLockGuidesCommand}" InputGesture="Ctrl+Alt+OemSemicolon" />
+            <MenuItem x:Name="NodeEditorMenu" Header="{x:Static res:Strings.Menu_NodeEditor}" ToggleType="CheckBox" IsChecked="{Binding ShowNodeEditor, Mode=OneWay}" Command="{Binding ToggleNodeEditorCommand}" InputGesture="Ctrl+Alt+N" />
             <Separator />
             <MenuItem x:Name="ProofMenu" Header="{x:Static res:Strings.Menu_ProofColours}" IsEnabled="{Binding HasProject}" ItemsSource="{Binding Project.ProofChoices, FallbackValue={x:Null}}">
               <MenuItem.ItemContainerTheme>

@@ -19,6 +19,33 @@ internal sealed partial class DesignView : UserControl
     private const double Nudge = 1;
     private const double BigNudge = 10;
 
+    /// <summary>The node panel's height when shown; the splitter above it changes it, and it is kept while hidden.</summary>
+    private double _nodePanelHeight = 300;
+
+    /// <summary>
+    /// The node panel's row takes the panel's height while it shows and nothing when hidden. The splitter resizes the
+    /// row, so the panel must fill it rather than hold a height of its own (else a gap opens above and below it).
+    /// </summary>
+    private void SizeNodePanel()
+    {
+        var row = CanvasColumn.RowDefinitions[2];
+        if (NodePanel.IsVisible)
+        {
+            row.MinHeight = 140;
+            row.Height = new GridLength(_nodePanelHeight, GridUnitType.Pixel);
+        }
+        else
+        {
+            if (row.Height.IsAbsolute && row.ActualHeight > 0)
+            {
+                _nodePanelHeight = row.ActualHeight;
+            }
+
+            row.MinHeight = 0;
+            row.Height = GridLength.Auto;
+        }
+    }
+
     public DesignView()
     {
         InitializeComponent();
@@ -47,6 +74,15 @@ internal sealed partial class DesignView : UserControl
         // A drag on a number box is one undo step, however many values it passed through.
         AddHandler(NumberBox.ScrubStartedEvent, (_, _) => Model?.Owner.BeginMergedEdits());
         AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
+
+        NodePanel.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+            {
+                SizeNodePanel();
+            }
+        };
+        SizeNodePanel();
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
         Canvas.ConvertShape = layer => Model?.ConvertShapeAsync(layer) ?? Task.FromResult(false);
