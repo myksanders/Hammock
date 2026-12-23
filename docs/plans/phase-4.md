@@ -123,9 +123,13 @@ count, a card's own problems per card. "Art crossing the safe area" became "an a
 area and the trim": full-bleed art crosses the safe area on purpose. A setup's card filter is now editable there too
 (Only cards where…, in the Show only when window).*
 
-### 7. Soft-proofing
+### 7. Soft-proofing ✅
 - **View > Soft Proof**: the canvas and thumbnails drawn through the setup's profile, as Illustrator's Proof
   Colors does. Out-of-gamut warning as a later option.
+
+*Done (ADR 0043): View > Proof Colours lists Off and the project's profiles (profiles belong to the project, not to
+one setup, so any can be chosen); colours and pictures are proofed by the PDF's own rules; a label by the project's
+name shows while proofing. The out-of-gamut warning stays a later option.*
 
 ### 8. Playtest builds
 - **Make playtest build**: a named snapshot of the set (snapshots exist since Phase 1) plus an export with a

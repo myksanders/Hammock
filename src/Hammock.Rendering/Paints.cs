@@ -7,14 +7,14 @@ namespace Hammock.Rendering;
 /// <summary>Fills and strokes as Skia paints.</summary>
 internal static class Paints
 {
-    public static SKPaint Fill(Paint fill)
+    public static SKPaint Fill(Paint fill, IColourProof? proof = null)
     {
         var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill };
-        Apply(paint, fill);
+        Apply(paint, fill, proof);
         return paint;
     }
 
-    public static SKPaint Stroke(Stroke stroke)
+    public static SKPaint Stroke(Stroke stroke, IColourProof? proof = null)
     {
         var paint = new SKPaint
         {
@@ -34,7 +34,7 @@ internal static class Paints
                 _ => SKStrokeCap.Butt,
             },
         };
-        Apply(paint, stroke.Paint);
+        Apply(paint, stroke.Paint, proof);
         if (!stroke.Dashes.IsEmpty)
         {
             // Skia needs an even number of intervals; an odd list repeats, as in PDF and SVG.
@@ -50,42 +50,46 @@ internal static class Paints
         return paint;
     }
 
-    private static void Apply(SKPaint paint, Paint source)
+    private static void Apply(SKPaint paint, Paint source, IColourProof? proof)
     {
         switch (source)
         {
             case SolidPaint s:
-                paint.SetColor(ScreenColours.ToSrgb(s.Colour), SKColorSpace.CreateSrgb());
+                paint.SetColor(Screen(s.Colour, 1, proof), SKColorSpace.CreateSrgb());
                 break;
             case LinearGradient l:
                 paint.Shader = SKShader.CreateLinearGradient(
-                    Outlines.Point(l.Start), Outlines.Point(l.End), Colours(l.Stops), SKColorSpace.CreateSrgb(), Offsets(l.Stops), SKShaderTileMode.Clamp);
+                    Outlines.Point(l.Start), Outlines.Point(l.End), Colours(l.Stops, proof), SKColorSpace.CreateSrgb(), Offsets(l.Stops), SKShaderTileMode.Clamp);
                 break;
             case RadialGradient r:
                 paint.Shader = SKShader.CreateRadialGradient(
-                    Outlines.Point(r.Centre), (float)r.Radius.Points, Colours(r.Stops), SKColorSpace.CreateSrgb(), Offsets(r.Stops), SKShaderTileMode.Clamp);
+                    Outlines.Point(r.Centre), (float)r.Radius.Points, Colours(r.Stops, proof), SKColorSpace.CreateSrgb(), Offsets(r.Stops), SKShaderTileMode.Clamp);
                 break;
             default:
                 throw new NotSupportedException($"No paint for {source.GetType().Name}.");
         }
     }
 
-    private static SKColorF[] Colours(ValueList<GradientStop> stops) => [.. Expanded(stops).Select(s => s.Colour)];
+    /// <summary>A colour on screen: proofed when soft-proofing, otherwise the plain screen colour.</summary>
+    public static SKColorF Screen(Colour colour, double opacity, IColourProof? proof) =>
+        proof?.Show(colour, opacity) ?? ScreenColours.ToSrgb(colour, opacity);
 
-    private static float[] Offsets(ValueList<GradientStop> stops) => [.. Expanded(stops).Select(s => s.Offset)];
+    private static SKColorF[] Colours(ValueList<GradientStop> stops, IColourProof? proof) => [.. Expanded(stops, proof).Select(s => s.Colour)];
+
+    private static float[] Offsets(ValueList<GradientStop> stops) => [.. Expanded(stops, null).Select(s => s.Offset)];
 
     // How many straight steps stand in for the curve between two stops whose midpoint isn't halfway.
     private const int MidpointSteps = 12;
 
     // The stops as Skia blends them: straight between each pair, so a midpoint off halfway is drawn as Illustrator's
     // curve (the blend b(t) = t^(log ½ / log m), half and half at m) by extra stops along it (ADR 0037). Halfway needs none.
-    private static List<(SKColorF Colour, float Offset)> Expanded(ValueList<GradientStop> stops)
+    private static List<(SKColorF Colour, float Offset)> Expanded(ValueList<GradientStop> stops, IColourProof? proof)
     {
         var result = new List<(SKColorF, float)>();
         for (var i = 0; i < stops.Count; i++)
         {
             var stop = stops[i];
-            var colour = ScreenColours.ToSrgb(stop.Colour, stop.Opacity);
+            var colour = Screen(stop.Colour, stop.Opacity, proof);
             result.Add((colour, (float)stop.Offset));
             if (i == stops.Count - 1 || stop.Midpoint == GradientStop.EvenMidpoint)
             {
@@ -93,7 +97,7 @@ internal static class Paints
             }
 
             var next = stops[i + 1];
-            var to = ScreenColours.ToSrgb(next.Colour, next.Opacity);
+            var to = Screen(next.Colour, next.Opacity, proof);
             var power = Math.Log(0.5) / Math.Log(stop.Midpoint);
             for (var step = 1; step < MidpointSteps; step++)
             {

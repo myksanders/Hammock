@@ -168,6 +168,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _project.Pictures.Changed += OnPicturesChanged;
         _project.ArtPictures.Changed += OnPicturesChanged;
         _project.ArtFilesChanged += OnPicturesChanged;
+        _project.ProofChanged += OnPicturesChanged;
         Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup, Strings.Layer_Text);
         Refresh();
     }
@@ -1017,6 +1018,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _project.Pictures.Changed -= OnPicturesChanged;
         _project.ArtPictures.Changed -= OnPicturesChanged;
         _project.ArtFilesChanged -= OnPicturesChanged;
+        _project.ProofChanged -= OnPicturesChanged;
     }
 
     private void SyncSelection()

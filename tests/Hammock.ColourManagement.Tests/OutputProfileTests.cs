@@ -72,4 +72,29 @@ public sealed class OutputProfileTests : IDisposable
         Assert.Equal(0, cmyk[0] + cmyk[1] + cmyk[2] + cmyk[3]); // white: no ink
         Assert.True(cmyk[7] > 200, $"Black takes {cmyk[7]} of 255 black ink.");
     }
+
+    [Fact]
+    public void A_proofed_picture_shows_each_pixel_as_its_inks_will_print()
+    {
+        byte[] rgb = [255, 255, 255, 0, 0, 0, 0, 255, 0, 200, 40, 30];
+        var proofed = new byte[rgb.Length];
+
+        _profile.ProofPictures(rgb, proofed);
+
+        // Each pixel is its CMYK conversion, shown (8-bit lookup tables round a few levels off near black).
+        var cmyk = new byte[16];
+        _profile.PicturesToCmyk(rgb, cmyk);
+        for (var i = 0; i < 4; i++)
+        {
+            var (r, g, b) = _profile.ToSrgb(new Cmyk(cmyk[i * 4] / 255.0, cmyk[(i * 4) + 1] / 255.0, cmyk[(i * 4) + 2] / 255.0, cmyk[(i * 4) + 3] / 255.0));
+            Assert.Equal(r * 255, (double)proofed[i * 3], 4.0);
+            Assert.Equal(g * 255, (double)proofed[(i * 3) + 1], 4.0);
+            Assert.Equal(b * 255, (double)proofed[(i * 3) + 2], 4.0);
+        }
+
+        // In place, and in more than one piece, gives the same.
+        var many = Enumerable.Range(0, 10_000).SelectMany(_ => rgb).ToArray();
+        _profile.ProofPictures(many, many);
+        Assert.Equal(proofed, many[^rgb.Length..]);
+    }
 }

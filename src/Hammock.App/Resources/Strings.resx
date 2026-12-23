@@ -3904,4 +3904,20 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>{0} of {1} cards print.</value>
     <comment>In the window choosing which cards print: how many match. {0} matching, {1} in the setup's sets.</comment>
   </data>
+  <data name="Menu_ProofColours" xml:space="preserve">
+    <value>_Proof Colours</value>
+    <comment>View menu: a submenu choosing a print profile to show the canvas and thumbnails as they will print (soft proof), or Off.</comment>
+  </data>
+  <data name="Proof_Off" xml:space="preserve">
+    <value>Off (screen colours)</value>
+    <comment>View &gt; Proof Colours: stop soft-proofing.</comment>
+  </data>
+  <data name="Proof_Label" xml:space="preserve">
+    <value>Proof: {0}</value>
+    <comment>Beside the project's name while soft-proofing. {0} is the print profile's file name.</comment>
+  </data>
+  <data name="Proof_None" xml:space="preserve">
+    <value>Add a print profile in Print Setup to proof with it.</value>
+    <comment>View &gt; Proof Colours, shown when the project has no print profiles yet.</comment>
+  </data>
 </root>

@@ -76,6 +76,17 @@ Problems of one card's own data are listed per card. **Show** closes Print Setup
 tab with the layer selected, front or back. With a CMYK profile, a note (not a problem) says the pictures will be
 converted.
 
+## Proof colours
+
+Screens show brighter colours than ink can print: vivid greens, blues and oranges come out duller on paper. To see
+your cards as a print shop's profile will print them, choose **View > Proof Colours** and the profile (profiles you've
+added in Print Setup are listed). The canvas, the gallery and card windows then show the printed colours, including
+your pictures, and **Proof:** with the profile's name appears beside the project's name. Choose **Off (screen
+colours)** to go back.
+
+Proofing only changes what you see: your colours aren't changed, and exports and the PDF are the same either way. It
+follows the PDF's own rules, so CMYK colours you typed show as those inks print, and pure black shows as black ink.
+
 ## Exporting the PDF
 
 If preflight found problems, **Export PDF…** first asks whether to export anyway. Then it asks where to save, then writes the sheets one at a time, showing its progress. **Stop** cancels it,

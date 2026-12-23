@@ -48,3 +48,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0040](0040-print-profiles-and-littlecms.md) | Print profiles are the user's own file; LittleCMS is built from source | Accepted |
 | [0041](0041-print-setups-and-card-backs.md) | Print setups and card backs (format 13) | Accepted |
 | [0042](0042-imposition.md) | Imposition: laying cards out on sheets | Accepted |
+| [0043](0043-soft-proofing.md) | Soft-proofing by the PDF's own rules | Accepted |

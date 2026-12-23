@@ -36,6 +36,7 @@ public sealed unsafe class OutputProfile : IDisposable
     private readonly IntPtr _adobeToCmyk;
     private readonly IntPtr _picturesToCmyk;
     private readonly IntPtr _cmykToSrgb;
+    private readonly IntPtr _cmykToSrgb8;
 
     private OutputProfile(byte[] bytes, IntPtr profile)
     {
@@ -49,7 +50,8 @@ public sealed unsafe class OutputProfile : IDisposable
         _adobeToCmyk = Lcms.cmsCreateTransform(_adobeRgb, Lcms.TypeRgbDouble, profile, Lcms.TypeCmykDouble, Lcms.IntentRelativeColorimetric, bpc);
         _picturesToCmyk = Lcms.cmsCreateTransform(_srgb, Lcms.TypeRgb8, profile, Lcms.TypeCmyk8, Lcms.IntentPerceptual, bpc);
         _cmykToSrgb = Lcms.cmsCreateTransform(profile, Lcms.TypeCmykDouble, _srgb, Lcms.TypeRgbDouble, Lcms.IntentRelativeColorimetric, bpc);
-        if (_srgbToCmyk == IntPtr.Zero || _adobeToCmyk == IntPtr.Zero || _picturesToCmyk == IntPtr.Zero || _cmykToSrgb == IntPtr.Zero)
+        _cmykToSrgb8 = Lcms.cmsCreateTransform(profile, Lcms.TypeCmyk8, _srgb, Lcms.TypeRgb8, Lcms.IntentRelativeColorimetric, bpc);
+        if (_srgbToCmyk == IntPtr.Zero || _adobeToCmyk == IntPtr.Zero || _picturesToCmyk == IntPtr.Zero || _cmykToSrgb == IntPtr.Zero || _cmykToSrgb8 == IntPtr.Zero)
         {
             Dispose();
             throw new ProfileException(ProfileProblem.NotAProfile);
@@ -120,9 +122,36 @@ public sealed unsafe class OutputProfile : IDisposable
         }
     }
 
+    /// <summary>
+    /// A picture's sRGB pixels (3 bytes each) as they will print, back in sRGB: converted to CMYK as
+    /// <see cref="PicturesToCmyk"/> does, then shown. For soft-proofing; <paramref name="rgb"/> may be <paramref name="proofed"/>.
+    /// </summary>
+    public void ProofPictures(ReadOnlySpan<byte> rgb, Span<byte> proofed)
+    {
+        if (rgb.Length % 3 != 0 || proofed.Length != rgb.Length)
+        {
+            throw new ArgumentException("Pixels must be 3 bytes each, as many out as in.", nameof(proofed));
+        }
+
+        // A row's worth at a time, so a big picture needs no CMYK copy of itself.
+        const int Chunk = 4096;
+        Span<byte> cmyk = stackalloc byte[Chunk * 4];
+        for (var start = 0; start < rgb.Length; start += Chunk * 3)
+        {
+            var count = Math.Min(Chunk, (rgb.Length - start) / 3);
+            fixed (byte* input = rgb[start..])
+            fixed (byte* ink = cmyk)
+            fixed (byte* output = proofed[start..])
+            {
+                Lcms.cmsDoTransform(_picturesToCmyk, input, ink, (uint)count);
+                Lcms.cmsDoTransform(_cmykToSrgb8, ink, output, (uint)count);
+            }
+        }
+    }
+
     public void Dispose()
     {
-        foreach (var transform in new[] { _srgbToCmyk, _adobeToCmyk, _picturesToCmyk, _cmykToSrgb })
+        foreach (var transform in new[] { _srgbToCmyk, _adobeToCmyk, _picturesToCmyk, _cmykToSrgb, _cmykToSrgb8 })
         {
             if (transform != IntPtr.Zero)
             {

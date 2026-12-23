@@ -63,6 +63,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         ArtFilesChanged += OnSourcesChanged;
         Gallery.Refresh();
         TextChecks.Update();
+        RefreshProofChoices();
     }
 
     private void OnSourcesChanged(object? sender, EventArgs e)
@@ -291,7 +292,8 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             }
         }
 
-        return new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt);
+        var sources = new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt);
+        return Proof is { } proof ? new CardSources(sources, proof) : sources;
     }
 
     /// <summary>
@@ -348,6 +350,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         _artWatcher?.Dispose();
         Design.Dispose();
         Typesetter.Dispose();
+        foreach (var proof in _proofs.Values)
+        {
+            proof.Dispose();
+        }
+
         return Session.DisposeAsync();
     }
 
@@ -389,7 +396,67 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
     /// <summary>Print Setup: laying the cards out on paper, previewing the sheets, and Export PDF.</summary>
     [RelayCommand]
-    private async Task ShowPrintSetupAsync() => await _dialogs.ShowPrintSetupAsync(new PrintSetupViewModel(this, _dialogs));
+    private async Task ShowPrintSetupAsync()
+    {
+        await _dialogs.ShowPrintSetupAsync(new PrintSetupViewModel(this, _dialogs)); // which disposes it when closed
+        RefreshProofChoices(); // a profile may have been added
+    }
+
+    private readonly Dictionary<string, ScreenProof> _proofs = new(StringComparer.Ordinal);
+
+    /// <summary>The soft proof the canvas and thumbnails show (View > Proof Colours), or null for screen colours.</summary>
+    public ScreenProof? Proof { get; private set; }
+
+    /// <summary>View > Proof Colours: Off, then each print profile in the project.</summary>
+    public ObservableCollection<ProofChoice> ProofChoices { get; } = [];
+
+    /// <summary>"Proof: PSO Coated v3.icc" beside the project's name while proofing, so proofed colours aren't taken for the real ones.</summary>
+    public string? ProofLabel => Proof is { } proof ? Wording.Format(Strings.Proof_Label, proof.Name) : null;
+
+    /// <summary>The canvas and thumbnails start or stop proofing, or change profile.</summary>
+    public event EventHandler? ProofChanged;
+
+    /// <summary>Proofs with the project's profile called <paramref name="name"/>, or stops proofing for null.</summary>
+    public void ProofWith(string? name)
+    {
+        ScreenProof? proof = null;
+        if (name is not null && !_proofs.TryGetValue(name, out proof) && Session.Profiles.Load(name) is { } profile)
+        {
+            proof = _proofs[name] = new ScreenProof(name, profile);
+        }
+
+        if (proof != Proof)
+        {
+            Proof = proof;
+            OnPropertyChanged(nameof(ProofLabel));
+            RefreshProofChoices();
+            Gallery.SourcesChanged();
+            ProofChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Lists the profiles anew; proofing stops if its profile has gone.</summary>
+    public void RefreshProofChoices()
+    {
+        var names = Session.Profiles.Names();
+        if (Proof is { } proof && !names.Contains(proof.Name, StringComparer.Ordinal))
+        {
+            ProofWith(null);
+            return;
+        }
+
+        ProofChoices.Clear();
+        ProofChoices.Add(new ProofChoice(Strings.Proof_Off, null, Proof is null, this));
+        foreach (var name in names)
+        {
+            ProofChoices.Add(new ProofChoice(name.Replace("_", "__", StringComparison.Ordinal), name, Proof?.Name == name, this)); // a menu reads _ as an access key
+        }
+
+        if (names.Count == 0)
+        {
+            ProofChoices.Add(new ProofChoice(Strings.Proof_None, null, false, this) { IsEnabled = false });
+        }
+    }
 
     /// <summary>The Card art window: every card's art, the art folder and the file name pattern.</summary>
     [RelayCommand]
@@ -690,4 +757,19 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
 
         SelectedSet = Sets.FirstOrDefault(s => s.Id == selected) ?? Sets.FirstOrDefault();
     }
+}
+
+/// <summary>An entry of View > Proof Colours: Off, or a print profile of the project.</summary>
+internal sealed class ProofChoice(string label, string? profile, bool isChecked, ProjectViewModel project)
+{
+    public string Label { get; } = label;
+
+    public string? Profile { get; } = profile;
+
+    public bool IsChecked { get; } = isChecked;
+
+    /// <summary>False for the hint shown when the project has no profiles.</summary>
+    public bool IsEnabled { get; init; } = true;
+
+    public IRelayCommand Choose { get; } = new RelayCommand(() => project.ProofWith(profile));
 }

@@ -945,6 +945,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
     {
         _checking?.Cancel();
         _checking?.Dispose();
+        _checking = null;
         _cancel?.Cancel();
         _project.Document.Changed -= OnDocumentChanged;
         _pages?.Dispose();
