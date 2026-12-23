@@ -11,6 +11,8 @@ namespace Hammock.App.Views;
 internal sealed class Dialogs(Window main) : IDialogs
 {
     private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
+    private static readonly FilePickerFileType PdfType = new(Resources.Strings.FileType_Pdf) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+    private static readonly FilePickerFileType ProfileType = new(Resources.Strings.FileType_Profiles) { Patterns = ["*.icc", "*.icm", "*.ICC", "*.ICM"], MimeTypes = ["application/vnd.iccprofile"] };
     private static readonly FilePickerFileType GraphicType = new(Resources.Strings.FileType_Graphics)
     {
         Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.tif", "*.tiff", "*.psd", "*.svg"],
@@ -109,6 +111,32 @@ internal sealed class Dialogs(Window main) : IDialogs
         {
             await ShowAsync<object?>(new ExportWindow { DataContext = export });
         }
+    }
+
+    public async Task ShowPrintSetupAsync(PrintSetupViewModel setup)
+    {
+        using (setup)
+        {
+            await ShowAsync<object?>(new PrintSetupWindow { DataContext = setup });
+        }
+    }
+
+    public async Task<string?> PickPdfToSaveAsync(string title, string suggestedName)
+    {
+        var file = await Top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "pdf",
+            FileTypeChoices = [PdfType],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public async Task<string?> PickProfileAsync(string title)
+    {
+        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = false, FileTypeFilter = [ProfileType] });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
     public async Task ShowRulesEditorAsync(RulesEditorViewModel rules)

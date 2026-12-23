@@ -366,6 +366,10 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         }
     }
 
+    /// <summary>Print Setup: laying the cards out on paper, previewing the sheets, and Export PDF.</summary>
+    [RelayCommand]
+    private async Task ShowPrintSetupAsync() => await _dialogs.ShowPrintSetupAsync(new PrintSetupViewModel(this, _dialogs));
+
     /// <summary>The Card art window: every card's art, the art folder and the file name pattern.</summary>
     [RelayCommand]
     private async Task ShowArtLinksAsync()

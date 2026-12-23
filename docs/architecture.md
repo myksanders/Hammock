@@ -60,7 +60,8 @@ text frames out into glyph outlines, so the backends draw text without fonts (AD
 `Hammock.Imaging` (on Model and Rendering), which only the App uses (ADR 0022). The PDF backend is `Hammock.Print`
 (on Model, Evaluation and Rendering): it shares the screen's shapes, pictures and laid-out text, so a card prints as it
 shows (ADR 0039). Colour management is `Hammock.ColourManagement` (on nothing): LittleCMS, built from source, behind
-Hammock's own small binding, converting colours and pictures through the user's print profile (ADR 0040).
+Hammock's own small binding, converting colours and pictures through the user's print profile (ADR 0040). The App drives both to export print
+PDFs and to preview sheets (ADR 0042).
 
 ## 3. Units and coordinates
 

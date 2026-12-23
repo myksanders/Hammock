@@ -14,6 +14,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
 | Ctrl+K | Preferences |
 | Ctrl+H | Find and Replace |
+| Ctrl+P | Print Setup |
 
 ## Cards tab
 

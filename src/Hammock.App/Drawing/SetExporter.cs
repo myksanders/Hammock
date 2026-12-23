@@ -197,7 +197,7 @@ internal static class SetExporter
         return incomplete;
     }
 
-    private static SourceImage? Read(string? file, int side)
+    internal static SourceImage? Read(string? file, int side)
     {
         if (file is null || !File.Exists(file))
         {
@@ -215,7 +215,7 @@ internal static class SetExporter
     }
 
     // The pixels a box needs on its longer side at the export's resolution.
-    private static int Pixels(Affine placement, Length width, Length height, double dpi)
+    internal static int Pixels(Affine placement, Length width, Length height, double dpi)
     {
         var scale = Math.Sqrt(Math.Abs(placement.Determinant));
         var longer = Math.Max(width.Inches, height.Inches) * scale;

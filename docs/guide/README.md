@@ -22,6 +22,7 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, and linking each card's own art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
 | [Set gallery and PNG export](set-gallery-and-export.md) | Seeing the whole set, and exporting it as print-size PNG files |
+| [Printing](printing.md) | Print setups: cards on paper, crop marks, backs, CMYK for print shops, and Export PDF |
 | [Keyboard shortcuts](shortcuts.md) | Every shortcut in one place |
 
 ## The ideas in one minute
@@ -41,7 +42,6 @@ For how Hammock is built, see the [developer documentation](../README.md) instea
 
 Hammock is young. These come in later phases (see the [roadmap](../roadmap.md)):
 
-- Print PDF with CMYK, crop marks and sheets of cards. Until then, export PNG files.
 - Choosing a different template per card type within one set. For now a set uses one template, and variant
   rules change its look per card.
 - Signed installers. Windows and macOS warn the first time you open Hammock (see

@@ -21,6 +21,7 @@
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding ShowPreferencesCommand}" />
     <KeyBinding Gesture="Ctrl+H" Command="{Binding FindReplaceCommand}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding Project.ShowPrintSetupCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+R" Command="{Binding ToggleRulersCommand}" />
     <KeyBinding Gesture="Ctrl+OemSemicolon" Command="{Binding ToggleGuidesCommand}" />
     <KeyBinding Gesture="Ctrl+Alt+OemSemicolon" Command="{Binding ToggleLockGuidesCommand}" />
@@ -53,6 +54,13 @@
             </MenuItem>
             <MenuItem x:Name="ExportPngMenu" Header="{x:Static res:Strings.Menu_ExportPng}" Command="{Binding Project.ShowExportCommand, FallbackValue={x:Null}}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Export}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="ExportPdfMenu" Header="{x:Static res:Strings.Menu_ExportPdf}" Command="{Binding Project.ShowPrintSetupCommand, FallbackValue={x:Null}}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Pdf}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem x:Name="PrintSetupMenu" Header="{x:Static res:Strings.Menu_PrintSetup}" Command="{Binding Project.ShowPrintSetupCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+P">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Print}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.Menu_Edit}">

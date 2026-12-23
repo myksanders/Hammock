@@ -40,7 +40,7 @@ public sealed class LayeringTests
         ["Hammock.ColourManagement"] = [],
         // ColourManagement to check the print profiles the lead adds (ADR 0040).
         ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence", "Hammock.Evaluation", "Hammock.ColourManagement"],
-        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.Text", "Hammock.Imaging"],
+        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.Text", "Hammock.Imaging", "Hammock.Print", "Hammock.ColourManagement"],
     };
 
     /// <summary>Third-party packages each layer may use. Anything not listed is refused.</summary>

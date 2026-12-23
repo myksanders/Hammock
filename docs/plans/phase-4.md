@@ -106,9 +106,13 @@ each card's back beside its front.*
 Crop marks never fall on the bleed; backs follow each sheet, mirrored for the way the paper turns; a slug line goes
 under the cards where there's room.*
 
-### 5. The Print Setup window and export
+### 5. The Print Setup window and export ✅
 - **File > Print Setup**: settings beside a live preview of the sheets, paging through them.
 - **File > Export PDF** uses a setup; progress and cancel as PNG export has them.
+
+*Done: the Print Setup window (preview left, settings right, decision Z), Ctrl+P, File > Export PDF. The preview and
+the PDF are drawn from the same `PrintPages`. A setup's card filter (`Only`) is kept in the file but not yet editable
+in the window; it comes with preflight (step 6).*
 
 ### 6. Preflight
 - A panel listing problems for the chosen setup: missing fonts, pictures under the setup's resolution, overset
