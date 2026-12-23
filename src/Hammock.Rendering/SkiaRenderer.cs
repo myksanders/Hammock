@@ -32,24 +32,62 @@ public static class SkiaRenderer
         }
     }
 
+    // Pictures of looks bigger than this are cut to what shows; smaller ones are drawn whole, so panning keeps them.
+    private const double MaxLookPixels = 8_000_000;
+
     /// <summary>
-    /// Draws <paramref name="ops"/> through <paramref name="effect"/>: drawn into a layer whose picture the effect's
-    /// filter works on (ADR 0044).
+    /// Draws <paramref name="ops"/> through <paramref name="effect"/> (ADR 0047): drawn node by node into a picture at
+    /// the canvas's resolution, or found among the sources' kept looks, and placed where the layer is.
     /// </summary>
-    public static void DrawThrough(SKCanvas canvas, Evaluation.Looks.Effect effect, IEnumerable<DrawOp> ops, IRenderSources sources)
+    public static void DrawThrough(SKCanvas canvas, Evaluation.Looks.Effect effect, IReadOnlyList<DrawOp> ops, IRenderSources sources)
     {
         ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(effect);
         ArgumentNullException.ThrowIfNull(sources);
-        using var filter = EffectFilters.Of(effect, sources.Proof);
-        var saved = canvas.Save();
-        if (filter is not null)
+        var m = canvas.TotalMatrix;
+        var scale = Math.Sqrt(Math.Abs((m.ScaleX * m.ScaleY) - (m.SkewX * m.SkewY)));
+        if (scale <= 0 || EffectPictures.Area(effect, ops, sources) is not { } area)
         {
-            using var paint = new SKPaint { ImageFilter = filter };
-            canvas.SaveLayer(paint);
+            return;
         }
 
-        Draw(canvas, ops, sources);
-        canvas.RestoreToCount(saved);
+        if (area.Width * area.Height * scale * scale > MaxLookPixels)
+        {
+            var clip = canvas.LocalClipBounds;
+            var (left, top, right, bottom) = Evaluation.Looks.EffectMeasure.Reach(effect);
+            var reach = Math.Min(Math.Max(Math.Max(left, right), Math.Max(top, bottom)), 1e4);
+            var shown = new RectD(clip.Left - reach, clip.Top - reach, clip.Width + (2 * reach), clip.Height + (2 * reach));
+            if (EffectPictures.Intersect(area, shown) is not { } cut)
+            {
+                return;
+            }
+
+            area = cut;
+        }
+
+        // Where the canvas only scales and moves, the picture's pixels are the screen's own: lined up with them, so
+        // the layer's edges stay as sharp as without a look.
+        var aligned = m.SkewX == 0 && m.SkewY == 0 && m.ScaleX > 0 && m.ScaleY > 0;
+        if (aligned)
+        {
+            var (x0, y0) = (Math.Floor((area.X * m.ScaleX) + m.TransX), Math.Floor((area.Y * m.ScaleY) + m.TransY));
+            var (x1, y1) = (Math.Ceiling((area.Right * m.ScaleX) + m.TransX), Math.Ceiling((area.Bottom * m.ScaleY) + m.TransY));
+            area = new RectD((x0 - m.TransX) / m.ScaleX, (y0 - m.TransY) / m.ScaleY, (x1 - x0) / m.ScaleX, (y1 - y0) / m.ScaleY);
+            scale = Math.Sqrt(m.ScaleX * m.ScaleY);
+        }
+
+        using var sampling = new SKPaint();
+        var destination = SKRect.Create((float)area.X, (float)area.Y, (float)area.Width, (float)area.Height);
+        var options = aligned ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKFilterMode.Linear);
+        if (sources.Looks is { } kept)
+        {
+            canvas.DrawImage(kept.Get(effect, ops, area, scale, sources), destination, options, sampling);
+        }
+        else
+        {
+            using var image = EffectRaster.Render(effect, ops, area, scale, sources);
+            canvas.DrawImage(image, destination, options, sampling);
+        }
     }
 
     /// <summary>

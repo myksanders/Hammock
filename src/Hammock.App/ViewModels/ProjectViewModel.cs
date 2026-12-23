@@ -234,6 +234,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     public PictureCache Pictures { get; }
 
     /// <summary>
+    /// Looks drawn for the canvas, card windows and thumbnails, kept so a redraw only draws the layers that changed.
+    /// </summary>
+    public Rendering.LookPictures Looks { get; } = new();
+
+    /// <summary>
     /// Lays out the text and finds the pictures <paramref name="drawing"/> needs. Pictures not read yet are started
     /// and draw as placeholders until <see cref="PictureCache.Changed"/> says they are ready.
     /// </summary>
@@ -298,7 +303,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             }
         }
 
-        var sources = new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt);
+        var sources = new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt) { Looks = Looks };
         return Proof is { } proof ? new CardSources(sources, proof) : sources;
     }
 

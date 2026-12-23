@@ -51,25 +51,14 @@ public static class EffectPictures
     /// <paramref name="ops"/> drawn through <paramref name="effect"/> into a transparent picture of <paramref name="area"/>
     /// (points, in the steps' space) at <paramref name="pixelsPerPoint"/>.
     /// </summary>
-    public static SKImage Render(Effect effect, IEnumerable<DrawOp> ops, RectD area, double pixelsPerPoint, IRenderSources sources)
-    {
-        ArgumentNullException.ThrowIfNull(effect);
-        var (width, height) = Pixels(area, pixelsPerPoint);
-        var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
-        using var surface = SKSurface.Create(info) ?? throw new InvalidOperationException($"Can't make a {width}×{height} picture.");
-        var canvas = surface.Canvas;
-        canvas.Clear(SKColors.Transparent);
-        canvas.Scale((float)(width / area.Width), (float)(height / area.Height));
-        canvas.Translate((float)-area.X, (float)-area.Y);
-        SkiaRenderer.DrawThrough(canvas, effect, ops, sources);
-        return surface.Snapshot();
-    }
+    public static SKImage Render(Effect effect, IReadOnlyList<DrawOp> ops, RectD area, double pixelsPerPoint, IRenderSources sources) =>
+        EffectRaster.Render(effect, ops, area, pixelsPerPoint, sources);
 
     /// <summary>
     /// How much <paramref name="effect"/> of <paramref name="ops"/> covers each pixel of <paramref name="area"/>, a byte
     /// each, row by row from the top: what a soft shape filled with one ink prints through.
     /// </summary>
-    public static (byte[] Coverage, int Width, int Height) Coverage(Effect effect, IEnumerable<DrawOp> ops, RectD area, double pixelsPerPoint, IRenderSources sources)
+    public static (byte[] Coverage, int Width, int Height) Coverage(Effect effect, IReadOnlyList<DrawOp> ops, RectD area, double pixelsPerPoint, IRenderSources sources)
     {
         using var image = Render(effect, ops, area, pixelsPerPoint, sources);
         using var bitmap = new SKBitmap(new SKImageInfo(image.Width, image.Height, SKColorType.Alpha8, SKAlphaType.Premul));
@@ -90,8 +79,8 @@ public static class EffectPictures
 
     /// <summary>The pixel size of <paramref name="area"/> at <paramref name="pixelsPerPoint"/>: at least one, at most 16 384 a side.</summary>
     public static (int Width, int Height) Pixels(RectD area, double pixelsPerPoint) =>
-        (Math.Clamp((int)Math.Ceiling((area.Width * pixelsPerPoint) - 1e-9), 1, 16384),
-         Math.Clamp((int)Math.Ceiling((area.Height * pixelsPerPoint) - 1e-9), 1, 16384));
+        (Math.Clamp((int)Math.Ceiling((area.Width * pixelsPerPoint) - 1e-4), 1, 16384),
+         Math.Clamp((int)Math.Ceiling((area.Height * pixelsPerPoint) - 1e-4), 1, 16384));
 
     // What one step draws in its own space, before its transform.
     private static RectD? Own(DrawOp op, IRenderSources sources)
@@ -159,7 +148,8 @@ public static class EffectPictures
         return new RectD(x, y, Math.Max(r.Right, b.Right) - x, Math.Max(r.Bottom, b.Bottom) - y);
     }
 
-    private static RectD? Intersect(RectD a, RectD b)
+    /// <summary>Where two boxes overlap; null when they don't.</summary>
+    public static RectD? Intersect(RectD a, RectD b)
     {
         var (x, y) = (Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
         var (right, bottom) = (Math.Min(a.Right, b.Right), Math.Min(a.Bottom, b.Bottom));
