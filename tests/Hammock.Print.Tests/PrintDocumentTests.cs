@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Hammock.Evaluation;
+using Hammock.Evaluation.Looks;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
+using Hammock.Rendering;
 using Hammock.Rendering.Tests;
 
 namespace Hammock.Print.Tests;
@@ -105,6 +107,59 @@ public sealed class PrintDocumentTests : IDisposable
         var images = pdf.Objects.Values.Where(o => o.Contains("/Subtype /Image", StringComparison.Ordinal) && o.Contains("/DeviceRGB", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, images.Count); // the art and the gem, each once
         Assert.Contains(images, i => i.Contains($"/Width {ReferenceCards.Art().Width} ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_look_the_same_on_every_card_is_drawn_and_written_once_and_one_that_differs_by_card_is_not()
+    {
+        static int Pictures(Template template, int cards)
+        {
+            var document = new PrintDocument("Looks", Made);
+            foreach (var n in Enumerable.Range(1, cards))
+            {
+                document.AddCard(CardEvaluator.Evaluate(template, ReferenceCards.Card("Unit", n))!, new ReferenceCards.Sources());
+            }
+
+            using var output = new MemoryStream();
+            document.Save(output);
+            return new PdfReader(output.ToArray()).Objects.Values.Count(o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
+        }
+
+        var (bevel, noise) = (ReferenceCards.OneEffect(BuiltInRecipes.Bevel), ReferenceCards.OneNode("picture.noise"));
+        Assert.NotEqual(0, Pictures(bevel, 1));
+        Assert.Equal(Pictures(bevel, 1), Pictures(bevel, 3));
+        Assert.Equal(3 * Pictures(noise, 1), Pictures(noise, 3)); // noise is laid out by the card
+    }
+
+    [Fact]
+    public void A_soft_part_too_big_to_draw_at_the_setups_resolution_prints_at_a_lower_one()
+    {
+        var template = ReferenceCards.OneEffect(BuiltInRecipes.OuterGlow, 75);
+        var document = new PrintDocument("Big", Made, null, 2400);
+        document.AddCard(CardEvaluator.Evaluate(template, ReferenceCards.Card("Unit", 1))!, _sources);
+        using var output = new MemoryStream();
+        document.Save(output);
+
+        var sizes = new PdfReader(output.ToArray()).Objects.Values.Where(o => o.Contains("/Subtype /Image", StringComparison.Ordinal))
+            .Select(o => (Width: Number(o, "/Width"), Height: Number(o, "/Height"))).ToList();
+        Assert.NotEmpty(sizes);
+        Assert.All(sizes, s => Assert.InRange(s.Width * s.Height, 1, EffectPictures.MaxPrintPixels * 1.01));
+        Assert.Contains(sizes, s => s.Width * s.Height > EffectPictures.MaxPrintPixels * 0.98); // the glow, as big as allowed
+
+        static double Number(string dictionary, string name)
+        {
+            var at = dictionary.IndexOf(name + " ", StringComparison.Ordinal) + name.Length + 1;
+            return double.Parse(dictionary[at..].Split(' ', '/', '>')[0], System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    [Fact]
+    public void A_soft_parts_print_resolution_is_the_setups_unless_that_needs_too_many_pixels()
+    {
+        Assert.Equal(300 / 72.0, EffectPictures.PrintPixelsPerPoint(new RectD(0, 0, 200, 250), 300 / 72.0));
+        var big = new RectD(-10, -10, 2000, 3000);
+        var scale = EffectPictures.PrintPixelsPerPoint(big, 2400 / 72.0);
+        Assert.Equal(EffectPictures.MaxPrintPixels, big.Width * big.Height * scale * scale, 1);
     }
 
     [Fact]

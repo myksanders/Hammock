@@ -687,7 +687,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
         IReadOnlyList<PreflightItem> items;
         try
         {
-            items = await Preflight.RunAsync(_project, pages, cancel);
+            items = await Preflight.RunAsync(_project, pages, cancel: cancel);
         }
         catch (OperationCanceledException)
         {
@@ -731,9 +731,16 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             PreflightKind.TextOutsideSafeArea => Wording.Format(Strings.Preflight_TextOutsideSafeArea, where, on),
             PreflightKind.ArtEndsNearTrim => Wording.Format(Strings.Preflight_ArtEndsNearTrim, where, on),
             PreflightKind.PicturesConverted => Wording.Format(Strings.Preflight_PicturesConverted, item.Name),
+            PreflightKind.LookLowResolution => Wording.Format(Strings.Preflight_LookLowResolution, where, on, ppi, wanted),
+            PreflightKind.LookSlow => Wording.Format(Strings.Preflight_LookSlow, where, Duration(item.Time), Wording.Format(item.Cards == 1 ? Strings.Preflight_LookOnce : Strings.Preflight_LookTimes, item.Cards)),
             _ => item.Kind.ToString(),
         };
     }
+
+    // "about 40 seconds", "about 3 minutes": how long a slow look takes, rounded as a person would say it.
+    private static string Duration(TimeSpan time) => time.TotalSeconds < 90
+        ? Wording.Format(Strings.Preflight_Seconds, Math.Round(time.TotalSeconds / 5) * 5)
+        : Wording.Format(Strings.Preflight_Minutes, Math.Round(time.TotalMinutes));
 
     /// <summary>Closes the window and shows the line's card, template side and layer in the Design tab.</summary>
     [RelayCommand]

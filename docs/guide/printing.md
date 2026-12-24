@@ -70,11 +70,18 @@ Under the preview, **Preflight** checks every card the setup prints and lists wh
 - text reaching outside the safe area, where the cut may take it;
 - an art frame that ends between the safe area and the trim, so a cut that strays shows its edge (art that bleeds
   off the card, or stays inside the safe area, is fine).
+- a look (a glow, a bevel) too big to draw at the setup's resolution, with the resolution its soft parts print at
+  instead. This only happens at very high resolutions: a look as big as a card prints at up to about 1,000 ppi.
 
 Problems that come from a template, like a font or a picture, are listed once with how many cards they affect.
 Problems of one card's own data are listed per card. **Show** closes Print Setup and opens the card in the Design
 tab with the layer selected, front or back. With a CMYK profile, a note (not a problem) says the pictures will be
 converted.
+
+A note also names any look that will take long to draw when exporting (20 seconds or more for the whole PDF), with
+about how long and how many times it's drawn. A look that's the same on every card is drawn once, however many cards
+and copies print; one that changes from card to card (noise, or a setting wired to a card field) is drawn once for
+each card. The time is measured on your computer, so it's a guide.
 
 ## Proof colours
 

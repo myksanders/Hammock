@@ -57,7 +57,28 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
         return r;
     }
 
-    /// <summary>A picture made for one place only, such as a look's shadow: written as <see cref="Image"/> does, but not kept.</summary>
+    private readonly Dictionary<object, PdfRef> _looks = [];
+
+    /// <summary>
+    /// A look's soft part, written once for each <paramref name="key"/> (a <see cref="Rendering.LookKey"/> and what was
+    /// made of it): a frame's bevel that is the same on every card, or a card printed in several copies, is drawn and
+    /// stored once.
+    /// </summary>
+    public PdfRef Look(object key, Func<PdfRef> make)
+    {
+        if (!_looks.TryGetValue(key, out var r))
+        {
+            r = make();
+            _looks[key] = r;
+        }
+
+        return r;
+    }
+
+    /// <summary>How many different soft parts of looks were written: for tests.</summary>
+    public int Looks => _looks.Count;
+
+    /// <summary>A picture made for one place only: written as <see cref="Image"/> does, but not kept.</summary>
     public PdfRef OneOffImage(SKImage image) => Write(image);
 
     /// <summary>Greys, a byte a pixel from the top row down, as an image XObject: a soft mask's picture.</summary>

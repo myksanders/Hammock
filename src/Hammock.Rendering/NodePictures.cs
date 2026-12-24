@@ -10,14 +10,14 @@ namespace Hammock.Rendering;
 internal sealed class NodePictures(long maxBytes) : IDisposable
 {
     private readonly Lock _lock = new();
-    private readonly LinkedList<(LookPictures.Key Key, EffectRaster Raster)> _recent = new();
+    private readonly LinkedList<(LookKey Key, EffectRaster Raster)> _recent = new();
     private bool _disposed;
 
     /// <summary>
     /// The raster kept for the drawing <paramref name="key"/> asks for, whatever its effect, or a new one. Give it back
     /// with <see cref="Return"/>.
     /// </summary>
-    public (EffectRaster Raster, bool IsNew) Take(LookPictures.Key key, IRenderSources sources)
+    public (EffectRaster Raster, bool IsNew) Take(LookKey key, IRenderSources sources)
     {
         lock (_lock)
         {
@@ -34,7 +34,7 @@ internal sealed class NodePictures(long maxBytes) : IDisposable
         return (new EffectRaster(key.Layer, key.Area, key.Scale, sources), true);
     }
 
-    public void Return(LookPictures.Key key, EffectRaster raster)
+    public void Return(LookKey key, EffectRaster raster)
     {
         lock (_lock)
         {
@@ -75,6 +75,6 @@ internal sealed class NodePictures(long maxBytes) : IDisposable
         }
     }
 
-    private static bool SameButEffect(LookPictures.Key a, LookPictures.Key b) =>
+    private static bool SameButEffect(LookKey a, LookKey b) =>
         a.Area == b.Area && a.Scale == b.Scale && Equals(a.Proof, b.Proof) && a.Layer == b.Layer && a.Used == b.Used;
 }

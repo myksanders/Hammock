@@ -32,6 +32,22 @@ public static class EffectPictures
     }
 
     /// <summary>
+    /// The most pixels a look's soft part is drawn with in print: about a whole card with its bleed at 1,000 ppi. Every
+    /// picture a look is drawn through holds this many half-float pixels, so a bigger one would need gigabytes.
+    /// </summary>
+    public const double MaxPrintPixels = 12_000_000;
+
+    /// <summary>
+    /// The resolution a soft part of <paramref name="area"/> (points) prints at: <paramref name="wanted"/>, or less if
+    /// that would take more than <see cref="MaxPrintPixels"/>.
+    /// </summary>
+    public static double PrintPixelsPerPoint(RectD area, double wanted)
+    {
+        var points = area.Width * area.Height;
+        return points * wanted * wanted > MaxPrintPixels ? Math.Sqrt(MaxPrintPixels / points) : wanted;
+    }
+
+    /// <summary>
     /// The area a soft <paramref name="effect"/> of <paramref name="ops"/> can paint: their box grown by the effect's
     /// reach, and a point more for the edge of the last pixel.
     /// </summary>

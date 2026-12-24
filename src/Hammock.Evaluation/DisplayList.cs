@@ -63,6 +63,9 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
     /// <summary>Every art frame that will be drawn, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
     public IReadOnlyList<PlacedArt> Arts() => [.. Placed<ArtOp>().Select(p => new PlacedArt(p.Op, p.Placement))];
 
+    /// <summary>Every layer drawn through a look, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
+    public IReadOnlyList<(EffectOp Look, Affine Placement)> Looks() => Placed<EffectOp>();
+
     private List<(T Op, Affine Placement)> Placed<T>()
         where T : DrawOp
     {
@@ -77,11 +80,13 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
         foreach (var op in ops.Where(o => o.Opacity > 0))
         {
             var placement = Affine.Of(op.Transform).Then(parent);
+            if (op is T wanted)
+            {
+                found.Add((wanted, placement)); // and what's inside it: a look can hold layers with looks of their own
+            }
+
             switch (op)
             {
-                case T wanted:
-                    found.Add((wanted, placement));
-                    break;
                 case GroupOp group:
                     Collect(group.Children, placement, found);
                     break;
@@ -123,7 +128,11 @@ public sealed record GroupOp(Transform Transform, double Opacity, ValueList<Draw
 /// keeps the layer itself in vectors where it can (<see cref="EffectParts"/>).
 /// </summary>
 public sealed record EffectOp(Transform Transform, double Opacity, ValueList<DrawOp> Children, Effect Effect)
-    : DrawOp(Transform, Opacity);
+    : DrawOp(Transform, Opacity)
+{
+    /// <summary>The layer whose look this is: what preflight names.</summary>
+    public LayerId? Layer { get; init; }
+}
 
 /// <summary>A filled and/or stroked outline.</summary>
 public sealed record ShapeOp(Transform Transform, double Opacity, Outline Outline, Paint? Fill, Stroke? Stroke)

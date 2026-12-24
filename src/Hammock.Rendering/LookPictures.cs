@@ -18,7 +18,7 @@ namespace Hammock.Rendering;
 public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposable
 {
     private readonly Lock _lock = new();
-    private readonly Dictionary<Key, LinkedListNode<Entry>> _byKey = [];
+    private readonly Dictionary<LookKey, LinkedListNode<Entry>> _byKey = [];
     private readonly LinkedList<Entry> _recent = new();
     private long _bytes;
     private bool _disposed;
@@ -55,11 +55,11 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
         return Find(key) ?? Keep(key, EffectRaster.Render(effect, layer, area, pixelsPerPoint, sources));
     }
 
-    internal static Key KeyOf(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources) =>
-        new(effect, [.. layer], area, pixelsPerPoint, sources.Proof, [.. Used(layer, sources)]);
+    internal static LookKey KeyOf(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources) =>
+        LookKey.Of(effect, layer, area, pixelsPerPoint, sources);
 
     /// <summary>The picture kept under <paramref name="key"/>, lent; null when there is none.</summary>
-    internal Lease? Find(Key key)
+    internal Lease? Find(LookKey key)
     {
         lock (_lock)
         {
@@ -78,7 +78,7 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
     /// The sharpest kept picture of what <paramref name="key"/> asks for drawn at another scale, covering its area: what a
     /// canvas shows, stretched, until the right one is drawn. Null when there is none.
     /// </summary>
-    internal Lease? FindAtAnotherScale(Key key)
+    internal Lease? FindAtAnotherScale(LookKey key)
     {
         lock (_lock)
         {
@@ -100,7 +100,7 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
     }
 
     /// <summary>Keeps <paramref name="image"/> as the picture for <paramref name="key"/>, and lends it.</summary>
-    internal Lease Keep(Key key, SKImage image)
+    internal Lease Keep(LookKey key, SKImage image)
     {
         lock (_lock)
         {
@@ -211,9 +211,9 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
         }
     }
 
-    internal sealed class Entry(Key key, SKImage image)
+    internal sealed class Entry(LookKey key, SKImage image)
     {
-        public Key Key { get; } = key;
+        public LookKey Key { get; } = key;
 
         public SKImage Image { get; } = image;
 
@@ -226,9 +226,42 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
 
     private static long Bytes(SKImage image) => 4L * image.Width * image.Height;
 
+}
+
+/// <summary>
+/// What a drawn look depends on: the effect worked out for the card, the layer's drawing, the area and resolution it is
+/// drawn at, the proof, and what the drawing takes from the sources. Two looks with equal keys draw the same picture,
+/// on screen (<see cref="LookPictures"/>) or in print, where a key is drawn and written into the file once.
+/// </summary>
+public sealed record LookKey
+{
+    private LookKey(Effect effect, Model.ValueList<DrawOp> layer, RectD area, double scale, IColourProof? proof, Model.ValueList<object?> used) =>
+        (Effect, Layer, Area, Scale, Proof, Used) = (effect, layer, area, scale, proof, used);
+
+    public Effect Effect { get; init; }
+
+    public Model.ValueList<DrawOp> Layer { get; init; }
+
+    public RectD Area { get; init; }
+
+    public double Scale { get; init; }
+
+    public IColourProof? Proof { get; init; }
+
+    public Model.ValueList<object?> Used { get; init; }
+
+    /// <summary>The key of <paramref name="layer"/> drawn through <paramref name="effect"/> into <paramref name="area"/> at <paramref name="pixelsPerPoint"/>.</summary>
+    public static LookKey Of(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        ArgumentNullException.ThrowIfNull(layer);
+        ArgumentNullException.ThrowIfNull(sources);
+        return new LookKey(effect, [.. layer], area, pixelsPerPoint, sources.Proof, [.. TakenFrom(layer, sources)]);
+    }
+
     // What the layer's drawing takes from the sources: the same drawing with a picture now read, or text laid out in a
     // font now found, is a different picture.
-    private static IEnumerable<object?> Used(IEnumerable<DrawOp> ops, IRenderSources sources)
+    private static IEnumerable<object?> TakenFrom(IEnumerable<DrawOp> ops, IRenderSources sources)
     {
         foreach (var op in ops)
         {
@@ -244,14 +277,14 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
                     yield return sources.Art(a.Card);
                     break;
                 case GroupOp g:
-                    foreach (var used in Used(g.Children, sources))
+                    foreach (var used in TakenFrom(g.Children, sources))
                     {
                         yield return used;
                     }
 
                     break;
                 case EffectOp e:
-                    foreach (var used in Used(e.Children, sources))
+                    foreach (var used in TakenFrom(e.Children, sources))
                     {
                         yield return used;
                     }
@@ -260,6 +293,4 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
             }
         }
     }
-
-    internal sealed record Key(Effect Effect, Model.ValueList<DrawOp> Layer, RectD Area, double Scale, IColourProof? Proof, Model.ValueList<object?> Used);
 }

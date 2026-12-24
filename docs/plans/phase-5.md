@@ -159,6 +159,13 @@ printing in their own inks.*
 - Preflight notes soft results that print at a low resolution, and graphs that take long to draw.
 - Gallery and export stay responsive with heavy graphs: per-card caching keyed by the graph and the card's values.
 
+*Done (ADR 0049): print draws each different look once and stores it in the PDF once, keyed like the screen's cache by
+the look worked out for the card and the layer's drawing; copies and looks the same on every card cost nothing more
+(40 cards with one bevel: 3.5 s and 1 MB before, 0.2 s and 44 KB after). Soft parts print with at most 12 million
+pixels, at a lower resolution rather than failing. Preflight names looks that the bound lowers, and notes looks that
+will take 20 seconds or more to draw for the whole PDF. The gallery already drew in the background and shared looks
+between cards, and is unchanged.*
+
 ### 7. The exit test
 - The lead builds at least one look on real cards (data kept in `private/`) that a layer-style panel can't make.
 

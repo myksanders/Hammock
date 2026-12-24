@@ -61,7 +61,7 @@ public sealed class LiveLooks : IDisposable
     public void Forget(object canvas)
     {
         ArgumentNullException.ThrowIfNull(canvas);
-        Want(canvas, new Dictionary<LookPictures.Key, IRenderSources>());
+        Want(canvas, new Dictionary<LookKey, IRenderSources>());
     }
 
     /// <summary>
@@ -164,7 +164,7 @@ public sealed class LiveLooks : IDisposable
         return Draw(key with { Scale = coarse }, sources, exact: false, default);
     }
 
-    private LookPictures.Lease Draw(LookPictures.Key key, IRenderSources sources, bool exact, CancellationToken cancel)
+    private LookPictures.Lease Draw(LookKey key, IRenderSources sources, bool exact, CancellationToken cancel)
     {
         if (_kept.Find(key) is { } found)
         {
@@ -214,7 +214,7 @@ public sealed class LiveLooks : IDisposable
     }
 
     // What a canvas wants drawn in full now, in place of what it wanted before. A drawing still wanted goes on.
-    private void Want(object canvas, IReadOnlyDictionary<LookPictures.Key, IRenderSources> asked)
+    private void Want(object canvas, IReadOnlyDictionary<LookKey, IRenderSources> asked)
     {
         lock (_lock)
         {
@@ -293,7 +293,7 @@ public sealed class LiveLooks : IDisposable
             _canvas = canvas;
         }
 
-        internal Dictionary<LookPictures.Key, IRenderSources> Asked { get; } = [];
+        internal Dictionary<LookKey, IRenderSources> Asked { get; } = [];
 
         internal LookPictures.Lease Get(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double scale, IRenderSources sources) =>
             _owner.Get(this, effect, layer, area, scale, sources);
@@ -301,9 +301,9 @@ public sealed class LiveLooks : IDisposable
         public void Dispose() => _owner.Want(_canvas, Asked);
     }
 
-    private sealed class Job(LookPictures.Key key, IRenderSources sources)
+    private sealed class Job(LookKey key, IRenderSources sources)
     {
-        public LookPictures.Key Key { get; } = key;
+        public LookKey Key { get; } = key;
 
         public IRenderSources Sources { get; } = sources;
 

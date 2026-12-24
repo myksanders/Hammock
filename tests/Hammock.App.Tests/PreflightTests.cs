@@ -5,6 +5,7 @@ using Hammock.App.Resources;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
 using Hammock.Evaluation;
+using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Services.Design;
@@ -108,6 +109,69 @@ public sealed class PreflightTests : IDisposable
 
         await project.ShowPrintSetupCommand.ExecuteAsync(null);
         await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Preflight_notes_a_look_too_big_for_the_setups_resolution_and_one_slow_to_draw_for_print()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var project = vm.Project!;
+        var design = project.Design;
+
+        // A glow on a panel the size of the card.
+        design.UseToolCommand.Execute(DesignTool.Rectangle);
+        design.Session!.Press(new PointD(0, 0), default, 1);
+        design.Session.DragTo(new PointD(178, 249), default, 1);
+        design.Session.Release();
+        Dispatcher.UIThread.RunJobs();
+        var panel = design.Session.Selection.Single();
+        var nodes = design.Nodes;
+        nodes.AddLookCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        nodes.Add(nodes.Choices.Single(c => c.Title == Strings.Recipe_outer_glow), new Avalonia.Point(200, 0));
+        var glow = Assert.Single(nodes.Selected);
+        var (input, output) = (nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn), nodes.Graph.Nodes.Single(n => n.Kind == NodeCatalogue.LookOut));
+        Assert.True(nodes.Connect(input.Id, "Picture", glow, "Picture"));
+        Assert.True(nodes.Connect(glow, "Picture", output.Id, "Look"));
+        Dispatcher.UIThread.RunJobs();
+
+        PrintSetupViewModel? shown = null;
+        dialogs.PrintSetup = async setup =>
+        {
+            shown = setup;
+            setup.CopyCommand.Execute(null);
+            await setup.Checking;
+            Assert.DoesNotContain(setup.Checks, c => c.Item.Kind == PreflightKind.LookLowResolution); // 300 ppi: drawn as asked
+
+            setup.Resolution = "2400";
+            await setup.Checking;
+            var low = setup.Checks.Single(c => c.Item.Kind == PreflightKind.LookLowResolution);
+            Assert.Equal(panel, low.Item.Layer);
+            Assert.Equal(3, low.Item.Cards);
+            Assert.InRange(low.Item.Ppi, 300, 2399);
+            Assert.False(low.IsNote);
+            Assert.Contains("2400 ppi", low.Text, StringComparison.Ordinal);
+
+            // Slow: every drawing seems to take 30 seconds; the glow is the same on every card, so it's drawn once.
+            var pages = new PrintPages(project, setup.SelectedSetup!);
+            var items = await Preflight.RunAsync(project, pages, new SlowClock(TimeSpan.FromSeconds(30)));
+            var slow = items.Single(i => i.Kind == PreflightKind.LookSlow);
+            Assert.Equal((panel, 1, TimeSpan.FromSeconds(30)), (slow.Layer!.Value, slow.Cards, slow.Time));
+            Assert.True(slow.IsNote);
+            Assert.DoesNotContain(await Preflight.RunAsync(project, pages, new SlowClock(TimeSpan.FromSeconds(5))), i => i.Kind == PreflightKind.LookSlow);
+        };
+
+        await project.ShowPrintSetupCommand.ExecuteAsync(null);
+        Assert.NotNull(shown);
+        await CloseAsync(window);
+    }
+
+    // A clock on which each reading is later than the last by a step: whatever is timed takes that long.
+    private sealed class SlowClock(TimeSpan step) : TimeProvider
+    {
+        private long _now;
+
+        public override long GetTimestamp() => _now += (long)(step.TotalSeconds * TimestampFrequency);
     }
 
     private static LayerId Frame(DesignViewModel design, PointD from, PointD to)

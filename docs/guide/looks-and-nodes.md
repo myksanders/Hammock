@@ -2,8 +2,8 @@
 
 [← User guide](README.md)
 
-> **Work in progress.** This page describes looks as they stand in Phase 5: every kind of node and the classic
-> ready-made effects are in. Warnings for slow or low-resolution looks come in the next step.
+> **Work in progress.** This page describes looks as they stand in Phase 5: every kind of node, the classic
+> ready-made effects, and preflight's notes on looks are in.
 
 A layer's **look** is how its picture is changed before it lands on the card: a shadow behind it, a glow, a bevel,
 its colours adjusted. Hammock builds a look from small steps called **nodes**, wired together in the **node panel**
@@ -207,6 +207,8 @@ as it can sharp:
 - A look that changes the layer itself (blurring it, say) prints the whole layer as a picture.
 - A **filled shape** under or over the layer (a mat, a ring, an outer stroke) prints as a sharp vector in its own
   inks, not as a picture.
+- A look that's the same on several cards (a frame's bevel, say) is drawn and stored in the PDF once, however many
+  cards and copies show it, so the file stays small and exports quickly.
 
 Soft proof (View > Soft Proof) shows a look's colours as the print profile will print them.
 

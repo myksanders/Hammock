@@ -5088,6 +5088,30 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Gradient overlay</value>
     <comment>Name of the built-in gradient overlay effect, in Add node and on the group it adds.</comment>
   </data>
+  <data name="Preflight_LookLowResolution" xml:space="preserve">
+    <value>Look too big to draw at the setup's {3} ppi, so its soft parts print at {2}: {0}, on {1}.</value>
+    <comment>Preflight line for a layer's look (shadow, glow, bevel) whose soft parts are too large to draw at the print setup's resolution. {0} where, {1} "12 cards", {2} the resolution it prints at, {3} the setup's.</comment>
+  </data>
+  <data name="Preflight_LookSlow" xml:space="preserve">
+    <value>Look takes {1} to draw for print, as it's drawn {2}: {0}.</value>
+    <comment>Preflight note (not a problem): a layer's look is slow to draw when exporting. {0} where, {1} "about 2 minutes", {2} "once" or "120 times" (once for each card it differs on).</comment>
+  </data>
+  <data name="Preflight_LookOnce" xml:space="preserve">
+    <value>once</value>
+    <comment>Part of Preflight_LookSlow: the look is the same on every card, so it's drawn once.</comment>
+  </data>
+  <data name="Preflight_LookTimes" xml:space="preserve">
+    <value>{0} times</value>
+    <comment>Part of Preflight_LookSlow: {0} how many cards the look differs on, each drawn separately.</comment>
+  </data>
+  <data name="Preflight_Seconds" xml:space="preserve">
+    <value>about {0} seconds</value>
+    <comment>Part of Preflight_LookSlow: a time under a minute and a half, rounded to 5 seconds.</comment>
+  </data>
+  <data name="Preflight_Minutes" xml:space="preserve">
+    <value>about {0} minutes</value>
+    <comment>Part of Preflight_LookSlow: a time of a minute and a half or more, in whole minutes.</comment>
+  </data>
   <data name="NodeHelp_layer_in" xml:space="preserve">
     <value>The layer as it draws without its look. Its picture and its outline start here, and so do its own properties (a text's font and size, a shape's fill), live from the layer: change the layer and whatever is wired to them follows.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
