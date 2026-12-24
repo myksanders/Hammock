@@ -178,6 +178,27 @@ public sealed class GestureTests
     }
 
     [Fact]
+    public void A_gesture_begun_while_merged_edits_are_open_keeps_them_as_their_own_undo_step()
+    {
+        var before = Doc.Current;
+        var scrub = Doc.MergeEdits();
+        Doc.Edit("Change cost", t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(7)));
+
+        using (var drag = Doc.BeginGesture("Move"))
+        {
+            Assert.False(scrub.IsOpen);
+            drag.Update(t => t.SetValue(_s.CardIds[0], _s.Cost.Id, new NumberValue(8)));
+            drag.Commit();
+        }
+
+        Assert.Equal(2, Doc.UndoCount);
+        Doc.Undo();
+        Assert.Equal(new NumberValue(7), Doc.Current.Cards[_s.CardIds[0]].Get(_s.Cost.Id));
+        Doc.Undo();
+        Assert.Same(before, Doc.Current);
+    }
+
+    [Fact]
     public void An_ordinary_gesture_still_refuses_plain_edits()
     {
         using var drag = Doc.BeginGesture("Change cost");

@@ -22,6 +22,11 @@ internal sealed class PrintPages : IDisposable
     private readonly Dictionary<DisplayList, IReadOnlyList<SetFrame>> _frames = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, (SourceImage? Image, int Side)> _pictures = new(StringComparer.Ordinal);
 
+    // Sheets being drawn on other threads: a picture one of them may be drawing is freed only once they are all done.
+    private readonly List<SourceImage> _replaced = [];
+    private int _lent;
+    private bool _disposed;
+
     public PrintPages(ProjectViewModel project, PrintSetup setup)
     {
         ArgumentNullException.ThrowIfNull(project);
@@ -94,6 +99,47 @@ internal sealed class PrintPages : IDisposable
     public async Task<SheetSources> SourcesAsync(Sheet sheet, double dpi, DisplayList? slug = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(sheet);
+        _lent++;
+        try
+        {
+            return await GatherAsync(sheet, dpi, slug, cancel);
+        }
+        catch
+        {
+            TakeBack();
+            throw;
+        }
+    }
+
+    // A sheet's sources are finished with: the last one frees the pictures that were waiting for it.
+    private void TakeBack()
+    {
+        _lent--;
+        Free();
+    }
+
+    private void Free()
+    {
+        if (_lent > 0)
+        {
+            return;
+        }
+
+        _replaced.ForEach(p => p.Image.Dispose());
+        _replaced.Clear();
+        if (_disposed)
+        {
+            foreach (var (image, _) in _pictures.Values)
+            {
+                image?.Image.Dispose();
+            }
+
+            _pictures.Clear();
+        }
+    }
+
+    private async Task<SheetSources> GatherAsync(Sheet sheet, double dpi, DisplayList? slug, CancellationToken cancel)
+    {
         var lists = sheet.Slots.Select(s => Drawing(s.Card, sheet.Side)).OfType<DisplayList>().ToList();
         if (slug is not null)
         {
@@ -156,7 +202,7 @@ internal sealed class PrintPages : IDisposable
 
         var fontsMissing = sheet.Slots.Where(s => Drawing(s.Card, sheet.Side) is { } l && Frames(l).Any(f => f.Set.FontMissing)).Select(s => s.Card);
         var unknown = sheet.Slots.Where(s => Drawing(s.Card, sheet.Side) is { } l && Frames(l).Any(f => f.Set.HasUnknownSymbols)).Select(s => s.Card);
-        return new SheetSources(new CardSources(frames, found, missingPictures, art, missingArt), art.Values)
+        return new SheetSources(new CardSources(frames, found, missingPictures, art, missingArt), art.Values, TakeBack)
         {
             Incomplete = incomplete,
             FontsMissing = [.. fontsMissing],
@@ -191,9 +237,10 @@ internal sealed class PrintPages : IDisposable
                 {
                     read = known.Image; // keep the smaller copy rather than nothing
                 }
-                else
+                else if (known.Image is { } smaller)
                 {
-                    known.Image?.Image.Dispose();
+                    _replaced.Add(smaller);
+                    Free();
                 }
 
                 _pictures[asset] = (read, Math.Max(side, known.Side));
@@ -211,23 +258,22 @@ internal sealed class PrintPages : IDisposable
         return frames;
     }
 
+    /// <summary>Frees the pictures, once every sheet being drawn with them is done.</summary>
     public void Dispose()
     {
-        foreach (var (image, _) in _pictures.Values)
-        {
-            image?.Image.Dispose();
-        }
-
-        _pictures.Clear();
+        _disposed = true;
+        Free();
     }
 }
 
 /// <summary>
 /// What drawing one sheet needs, and which of its cards (by index in the job) show a placeholder, a missing font or an
-/// unknown symbol. Disposing it frees the art read for the sheet; the shared pictures stay with <see cref="PrintPages"/>.
+/// unknown symbol. Disposing it frees the art read for the sheet and tells <see cref="PrintPages"/>, whose shared
+/// pictures live at least until then. Dispose it on the UI thread.
 /// </summary>
-internal sealed class SheetSources(CardSources sources, IEnumerable<SourceImage> art) : IDisposable
+internal sealed class SheetSources(CardSources sources, IEnumerable<SourceImage> art, Action done) : IDisposable
 {
+    private bool _disposed;
     private readonly List<SourceImage> _art = [.. art];
 
     public CardSources Sources { get; } = sources;
@@ -240,11 +286,18 @@ internal sealed class SheetSources(CardSources sources, IEnumerable<SourceImage>
 
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
         foreach (var image in _art)
         {
             image.Image.Dispose();
         }
 
         _art.Clear();
+        done();
     }
 }

@@ -123,6 +123,52 @@ public sealed class DesignViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Dragging_a_gradient_stops_place_goes_all_the_way_and_past_its_neighbour_it_stops_and_swaps()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await WithTemplateAsync(vm, dialogs);
+        vm.Mode = 1;
+        DrawRectangle(design, 10, 20, 10 + Mm(20), 20 + Mm(10));
+        design.Appearance.FillKind = (int)PaintKind.Linear;
+        design.Appearance.AddStopCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["0", "50", "100"], design.Appearance.Stops.Select(s => s.Position));
+        var document = vm.Project!.Document;
+        var undoCount = document.UndoCount;
+
+        void Drag(int by)
+        {
+            var box = window.GetVisualDescendants().OfType<NumberBox>().Where(b => b.DataContext is StopRow).ElementAt(1);
+            box.BringIntoView();
+            Dispatcher.UIThread.RunJobs();
+            var start = Centre(box, window);
+            window.MouseDown(start, MouseButton.Left);
+            for (var i = 1; i <= by; i++)
+            {
+                window.MouseMove(start - new Point(0, i));
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            window.MouseUp(start - new Point(0, by), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Drag(8);
+        Assert.Equal(["0", "58", "100"], design.Appearance.Stops.Select(s => s.Position));
+        Assert.Equal(undoCount + 1, document.UndoCount);
+        Assert.False(document.InGesture);
+
+        design.Appearance.Stops[2].Position = "61";
+        design.Appearance.Stops[2].Commit();
+        Dispatcher.UIThread.RunJobs();
+        Drag(10);
+        Assert.Equal(["0", "61", "62"], design.Appearance.Stops.Select(s => s.Position));
+        Assert.False(document.InGesture);
+        DrawRectangle(design, 10, 60, 40, 80);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task With_the_preference_number_boxes_drag_left_to_right_and_shift_makes_bigger_steps()
     {
         var (window, vm, dialogs) = await OpenAsync();

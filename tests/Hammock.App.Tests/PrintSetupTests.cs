@@ -1,6 +1,7 @@
 using System.Text;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Hammock.App.Drawing;
 using Hammock.App.Resources;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
@@ -11,6 +12,7 @@ using Hammock.Services.Design;
 using Hammock.Services.Editing;
 using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
+using SkiaSharp;
 
 namespace Hammock.App.Tests;
 
@@ -286,6 +288,40 @@ public sealed class PrintSetupTests : IDisposable
         }
 
         return count;
+    }
+
+    [AvaloniaFact]
+    public async Task A_sheet_still_being_drawn_keeps_its_pictures_after_its_setup_is_let_go()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var file = _temp.Sub("frame.png");
+        using (var picture = new SKBitmap(200, 150))
+        {
+            picture.Erase(SKColors.SteelBlue);
+            using var data = picture.Encode(SKEncodedImageFormat.Png, 100);
+            await File.WriteAllBytesAsync(file, data.ToArray(), TestContext.Current.CancellationToken);
+        }
+
+        dialogs.GraphicFiles.Enqueue([file]);
+        await vm.Project!.Design.PlaceCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+        var pages = new PrintPages(vm.Project, PrintSetup.Starting[0]);
+        var sheet = pages.Imposed.Sheets[0];
+        var asset = pages.Drawing(0, sheet.Side)!.Pictures().Single().Picture.Asset;
+        var first = await pages.SourcesAsync(sheet, 72, cancel: TestContext.Current.CancellationToken);
+        var second = await pages.SourcesAsync(sheet, 150, cancel: TestContext.Current.CancellationToken);
+        var (small, large) = (first.Sources.Asset(asset)!.Image, second.Sources.Asset(asset)!.Image);
+
+        pages.Dispose();
+        first.Dispose();
+        first.Dispose(); // more than once does no harm
+        Assert.NotEqual(IntPtr.Zero, small.Handle);
+        Assert.NotEqual(IntPtr.Zero, large.Handle);
+
+        second.Dispose();
+        Assert.Equal(IntPtr.Zero, small.Handle);
+        Assert.Equal(IntPtr.Zero, large.Handle);
+        await CloseAsync(window);
     }
 
     private async Task<(MainWindow Window, MainWindowViewModel Vm, FakeDialogs Dialogs)> OpenAsync()

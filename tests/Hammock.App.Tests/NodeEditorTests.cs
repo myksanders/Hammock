@@ -622,6 +622,106 @@ public sealed class NodeEditorTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Dragging_a_nodes_number_goes_all_the_way_in_one_undo_step_and_the_next_drag_works()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode(NodeCatalogue.Light, new Point(40, 40));
+        Dispatcher.UIThread.RunJobs();
+        var document = vm.Project!.Document;
+        var graph = window.GetVisualDescendants().OfType<NodeGraph>().Single();
+        var row = Assert.IsType<NumberSettingRow>(nodes.Settings.First(r => r is NumberSettingRow));
+        var before = decimal.Parse(row.Text, Wording.Culture);
+        var number = window.GetVisualDescendants().OfType<NumberBox>().Single(b => b.DataContext == row);
+        number.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        var undoCount = document.UndoCount;
+
+        Drag(window, number.TranslatePoint(new Point(number.Bounds.Width / 2, number.Bounds.Height / 2), window)!.Value, new Vector(0, -5));
+
+        Assert.Equal(before + 5, decimal.Parse(Assert.IsType<NumberSettingRow>(nodes.Settings.First(r => r is NumberSettingRow)).Text, Wording.Culture));
+        Assert.False(document.InGesture);
+        Assert.Equal(undoCount + 1, document.UndoCount);
+
+        // What crashed: the next drag, of a node here.
+        var box = nodes.Boxes.Single(b => b.Node.Kind == NodeCatalogue.Light);
+        Drag(window, graph.TranslatePoint(graph.ToScreen(new Point(box.Header.X + 20, box.Header.Center.Y)), window)!.Value, new Vector(20, 10));
+
+        Assert.Equal(undoCount + 2, document.UndoCount);
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(before, decimal.Parse(Assert.IsType<NumberSettingRow>(nodes.Settings.First(r => r is NumberSettingRow)).Text, Wording.Culture));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_number_drag_whose_box_goes_away_midway_ends_there_and_the_canvas_still_works()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode(NodeCatalogue.Light, new Point(40, 40));
+        Dispatcher.UIThread.RunJobs();
+        var number = window.GetVisualDescendants().OfType<NumberBox>().First(b => b.DataContext is NumberSettingRow);
+        number.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        var at = number.TranslatePoint(new Point(number.Bounds.Width / 2, number.Bounds.Height / 2), window)!.Value;
+
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseMove(at - new Point(0, 5));
+        Assert.True(vm.Project!.Document.InGesture);
+        nodes.Select([]);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(vm.Project.Document.InGesture);
+        window.MouseUp(at - new Point(0, 5), MouseButton.Left);
+        var layers = vm.Project.Design.Layers.Count;
+        DrawRectangle(vm.Project.Design, 20, 60, 50, 90);
+        Assert.Equal(layers + 1, vm.Project.Design.Layers.Count);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_length_typed_in_another_unit_shows_in_millimetres_once_entered()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("picture.blur", new Point(40, 40));
+        Dispatcher.UIThread.RunJobs();
+        var length = window.GetVisualDescendants().OfType<NumberBox>().First(b => b.DataContext is LengthSettingRow);
+
+        length.Focus();
+        length.Text = "0.5 in";
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("12.7 mm", window.GetVisualDescendants().OfType<NumberBox>().First(b => b.DataContext is LengthSettingRow).Text);
+        vm.UndoCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotEqual("12.7 mm", window.GetVisualDescendants().OfType<NumberBox>().First(b => b.DataContext is LengthSettingRow).Text);
+        await CloseAsync(window);
+    }
+
+    private static void Drag(Window window, Point from, Vector by)
+    {
+        window.MouseDown(from, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        for (var i = 1; i <= 5; i++)
+        {
+            window.MouseMove(from + (by * i / 5));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        window.MouseUp(from + by, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
     public async Task The_question_mark_on_a_node_explains_it()
     {
         var (window, vm, dialogs) = await OpenAsync();

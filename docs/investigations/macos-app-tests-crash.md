@@ -1,5 +1,10 @@
 # The App tests crashed once on macOS (December 2026)
 
+**Update, 24 December 2026:** the App tests crashed again, on Windows, and this time CI's report named the place: a
+Print Setup preview drawing a picture that had been freed. That is a real bug, now fixed; see "Found: Print Setup's
+preview" below. It fits the macOS crash (same tests, same kind of crash, timing), but that run left no stack, so it
+can't be proven to be the same one.
+
 **In short:** once, on one commit, the program that runs the App tests on macOS crashed in the middle of the run
 without any test failing. The same code passed everywhere else, before and after. The cause isn't proven yet. CI
 now records which test was running and where the program crashed, so if it happens again the log says so.
@@ -34,6 +39,21 @@ In the `Test` step of `.github/workflows/ci.yml`:
 
 To read a dump on a Mac, use `dotnet-dump analyze <file>`, then `clrstack -all` and `pe`. A macOS dump can only be
 read on macOS.
+
+## Found: Print Setup's preview
+
+CI run 51557983515, job "Build and run spikes (windows-latest)", exit code 0xC0000005 (the Windows name for the same
+crash). The crashing thread was in `PrintSetupViewModel.DrawAsync`, drawing a sheet: `Pictures.Place` asked a picture
+for its width after it had been freed. The test shown as running was a gallery test: the drawing was left over from an
+earlier Print Setup test.
+
+`PrintPages` frees its pictures when it is disposed, and Print Setup disposes it whenever a setting changes or the
+window closes, without waiting for a preview still being drawn on another thread. So changing a setting quickly, or
+closing the window, could crash the app itself. The check below looked at pictures freed by the garbage collector and
+missed this one, which is freed by our own `Dispose`.
+
+Now `PrintPages` counts the sheets being drawn from it (`SheetSources`) and frees its pictures when the last one is
+done. Tested in `PrintSetupTests`.
 
 ## What was checked
 
