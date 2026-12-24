@@ -4661,7 +4661,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>Mask option: use how bright the mask is at each point</comment>
   </data>
   <data name="Edit_ProjectLight" xml:space="preserve">
-    <value>Change project light</value>
+    <value>Change shared light</value>
     <comment>Undo label: the project-wide light that light nodes use was moved</comment>
   </data>
   <data name="Node_picture_height_to_normal" xml:space="preserve">
@@ -4685,7 +4685,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>Node port: a normal map (from Height to normal) to light</comment>
   </data>
   <data name="NodePort_Projectlight" xml:space="preserve">
-    <value>Project light</value>
+    <value>Shared light</value>
     <comment>Node port: yes to use the project's light, shared by every light node, as Photoshop's global light</comment>
   </data>
   <data name="NodePort_Angle" xml:space="preserve">
@@ -4729,7 +4729,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>Node settings: the project light's angle, shared by every light node using it; changing it moves them all</comment>
   </data>
   <data name="Nodes_ProjectLightTip" xml:space="preserve">
-    <value>The project’s light, shared by every light node that uses it: changing it here moves them all</value>
+    <value>The shared light: changing it here moves it for every bevel, emboss and shadow that uses it</value>
     <comment>Node settings tooltip on a light node's angle and altitude while it uses the project light</comment>
   </data>
   <data name="Nodes_ProjectLightAltitude" xml:space="preserve">
@@ -4737,7 +4737,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>Node settings: the project light's altitude, shared by every light node using it; changing it moves them all</comment>
   </data>
   <data name="Sum_LightChanged" xml:space="preserve">
-    <value>moved the project light</value>
+    <value>moved the shared light</value>
     <comment>Snapshot summary part: the project-wide light that light nodes use was moved.</comment>
   </data>
   <data name="Node_shape_offset" xml:space="preserve">
@@ -5169,7 +5169,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_light" xml:space="preserve">
-    <value>Shines a light on a Height to normal picture. Highlights gives only the lit side and Shadows only the dark side, so each can be blended its own way. With Project light on, it follows the light every bevel shares.</value>
+    <value>Shines a light on a Height to normal picture. Highlights gives only the lit side and Shadows only the dark side, so each can be blended its own way. With Shared light on, it follows the light every bevel shares.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_solid" xml:space="preserve">
@@ -5265,7 +5265,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_value_direction" xml:space="preserve">
-    <value>Turns an angle and a distance into the X and Y an Offset takes, away from the light as a shadow falls. With Project light on, it follows the light every shadow shares.</value>
+    <value>Turns an angle and a distance into the X and Y an Offset takes, away from the light as a shadow falls. With Shared light on, it follows the light every shadow shares.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_value_mix_colours" xml:space="preserve">
@@ -5309,7 +5309,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="RecipeHelp_drop_shadow" xml:space="preserve">
-    <value>A soft shadow behind the layer, falling away from the project's light. Distance is how far it falls, Size how soft it is, Spread how solid.</value>
+    <value>A soft shadow behind the layer, falling away from the shared light. Distance is how far it falls, Size how soft it is, Spread how solid.</value>
     <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="RecipeHelp_inner_shadow" xml:space="preserve">
@@ -5325,7 +5325,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="RecipeHelp_bevel" xml:space="preserve">
-    <value>Slants the layer's edge and lights it from the project's light, so the layer looks raised. Size is how wide the slant is, Soften rounds it off.</value>
+    <value>Slants the layer's edge and lights it from the shared light, so the layer looks raised. Size is how wide the slant is, Soften rounds it off.</value>
     <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="RecipeHelp_emboss" xml:space="preserve">
@@ -5459,5 +5459,17 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Keywords_WhyCapital" xml:space="preserve">
     <value>Several cards write it with a capital in the middle of a sentence.</value>
     <comment>Why a word is suggested as a keyword.</comment>
+  </data>
+  <data name="Nodes_SharedLightAlone" xml:space="preserve">
+    <value>Changes here move the shared light. No other layer uses it yet.</value>
+    <comment>Node settings, under Shared light while it is on and no other layer's look uses it</comment>
+  </data>
+  <data name="Nodes_SharedLightOne" xml:space="preserve">
+    <value>Changing the light here also moves it on 1 other layer. Untick to give this one its own.</value>
+    <comment>Node settings, under Shared light while it is on and one other layer's look uses it</comment>
+  </data>
+  <data name="Nodes_SharedLightMany" xml:space="preserve">
+    <value>Changing the light here also moves it on {0} other layers. Untick to give this one its own.</value>
+    <comment>Node settings, under Shared light while it is on; {0} = how many other layers' looks use it (2 or more)</comment>
   </data>
 </root>

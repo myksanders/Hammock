@@ -60,6 +60,7 @@ ICONS = {
     "Icon.WirePictures": "photo-scan",
     "Icon.Help": "help-circle",
     "Icon.Suggest": "sparkles",
+    "Icon.ProjectLight": "sun",
     "Icon.TextLeft": "align-left",
     "Icon.TextCentre": "align-center",
     "Icon.TextRight": "align-right",

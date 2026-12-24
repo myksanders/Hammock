@@ -864,9 +864,28 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     {
         if (_template is { } t && _layer is { } l && Graph?.Find(node) is { } n && !Equals(n.SettingOf(name), value))
         {
-            Project.Try(() => Looks.SetSetting(t, l, _path, node, name, value));
+            Project.Try(() =>
+            {
+                if (name == SharedLight.Port && value is YesNoSetting { Value: false })
+                {
+                    Looks.GiveOwnLight(t, l, _path, node);
+                }
+                else
+                {
+                    Looks.SetSetting(t, l, _path, node, name, value);
+                }
+            });
         }
     }
+
+    /// <summary>Who else moves when the shared light is changed here.</summary>
+    internal string? SharedLightNote() =>
+        _template is not { } t || _layer is not { } l ? null : SharedLight.OtherLayers(Current, t, l) switch
+        {
+            0 => Strings.Nodes_SharedLightAlone,
+            1 => Strings.Nodes_SharedLightOne,
+            var n => Wording.Format(Strings.Nodes_SharedLightMany, n),
+        };
 
     /// <summary>Moves the project's light, which every light node using it follows (as Photoshop's global light).</summary>
     internal void SetProjectLight(GlobalLight light) => Project.Try(() => Looks.SetLight(light));
@@ -1160,7 +1179,7 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
             }
 
             var value = node.SettingOf(name) ?? kind?.Input(name)?.Default;
-            if (ProjectLightRow(owner, graph, node, name) is { } lightRow)
+            if (SharedLightRow(owner, graph, node, name) is { } lightRow)
             {
                 rows.Add(lightRow);
                 continue;
@@ -1178,7 +1197,8 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
                     rows.Add(new ColourSettingRow(owner, node, name, value is ColourSetting c ? c.Colour : RgbColour.Black));
                     break;
                 case PortType.YesNo:
-                    rows.Add(new YesNoSettingRow(owner, node, name, value is YesNoSetting b && b.Value));
+                    rows.Add(new YesNoSettingRow(owner, node, name, value is YesNoSetting b && b.Value,
+                        name == SharedLight.Port && SharedLight.Follows(graph, node, SharedLight.Angle) ? owner.SharedLightNote() : null));
                     break;
                 case PortType.Text:
                     rows.Add(new TextSettingRow(owner, node, name, value is TextSetting t ? t.Text : ""));
@@ -1199,43 +1219,16 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
         return rows;
     }
 
-    // A light or direction node using the project's light shows that light's angle (and a light, its altitude), and
-    // changing them moves it for every node that uses it, as Photoshop's "Use global light" does. So does a group whose
-    // own "Project light" is on and whose angle goes straight to such a node inside, as the built-in effects do.
-    private static NumberSettingRow? ProjectLightRow(NodeEditorViewModel owner, LookGraph graph, LookNode node, string name)
+    // An angle or altitude that follows the shared light shows that light, and changing it moves it for every node that
+    // uses it, as Photoshop's "Use global light" does.
+    private static NumberSettingRow? SharedLightRow(NodeEditorViewModel owner, LookGraph graph, LookNode node, string name)
     {
-        if (!UsesProjectLight(graph, node, name))
-        {
-            return null;
-        }
-
         var light = owner.Current.Light;
-        return name == "Angle"
-            ? new NumberSettingRow(owner, node, name, light.Angle, v => owner.SetProjectLight(light with { Angle = v }), Strings.Nodes_ProjectLightAngle)
-            : new NumberSettingRow(owner, node, name, light.Altitude, v => owner.SetProjectLight(light with { Altitude = v }), Strings.Nodes_ProjectLightAltitude);
+        return SharedLight.ValueOf(light, graph, node, name) is not { } value ? null
+            : name == SharedLight.Angle
+                ? new NumberSettingRow(owner, node, name, value, v => owner.SetProjectLight(light with { Angle = v }), Strings.Nodes_ProjectLightAngle)
+                : new NumberSettingRow(owner, node, name, value, v => owner.SetProjectLight(light with { Altitude = v }), Strings.Nodes_ProjectLightAltitude);
     }
-
-    private static bool UsesProjectLight(LookGraph graph, LookNode node, string name)
-    {
-        if (graph.LinkInto(node.Id, "Project light") is not null
-            || (node.SettingOf("Project light") ?? NodeCatalogue.Find(node.Kind)?.Input("Project light")?.Default) is not YesNoSetting { Value: true })
-        {
-            return false;
-        }
-
-        if (node.Inner is not { } inner)
-        {
-            return Follows(node.Kind, name);
-        }
-
-        var inputs = inner.Nodes.Where(n => n.Kind == LookGraph.GroupInputKind).Select(n => n.Id).ToHashSet();
-        return inner.Links.Any(l => inputs.Contains(l.From) && l.Output == name && l.Input == name
-            && inner.Find(l.To) is { } to && Follows(to.Kind, name)
-            && inner.LinkInto(to.Id, "Project light") is { Output: "Project light" } on && inputs.Contains(on.From));
-    }
-
-    private static bool Follows(string kind, string name) =>
-        (kind == NodeCatalogue.Light && name is "Angle" or "Altitude") || (kind == NodeCatalogue.Direction && name == "Angle");
 }
 
 /// <summary>One of the layer's own properties, as the layer node gives it: shown here, changed in the layer's own panels.</summary>
@@ -1277,6 +1270,9 @@ internal sealed partial class NumberSettingRow : NodeSettingRow
     private string _text;
 
     public override string Label => _label ?? base.Label;
+
+    /// <summary>Whether this is the shared light's value, not the node's own: marked with a sun.</summary>
+    public bool IsSharedLight => _apply is not null;
 
     /// <summary>What the row's words don't say, when it changes something beyond the node; null otherwise.</summary>
     public string? Tip => _apply is null ? null : Strings.Nodes_ProjectLightTip;
@@ -1371,9 +1367,11 @@ internal sealed partial class YesNoSettingRow : NodeSettingRow
 {
     private readonly bool _value;
 
-    public YesNoSettingRow(NodeEditorViewModel owner, LookNode node, string name, bool value)
+    /// <param name="note">What the choice means for the rest of the project, shown under it; null for nothing.</param>
+    public YesNoSettingRow(NodeEditorViewModel owner, LookNode node, string name, bool value, string? note = null)
         : base(owner, node, name)
     {
+        Note = note;
         _value = value;
         _isOn = value;
     }
@@ -1381,7 +1379,9 @@ internal sealed partial class YesNoSettingRow : NodeSettingRow
     [ObservableProperty]
     private bool _isOn;
 
-    public override string Key => $"yesno/{Node.Id}/{Name}/{_value}";
+    public string? Note { get; }
+
+    public override string Key => $"yesno/{Node.Id}/{Name}/{_value}/{Note}";
 
     partial void OnIsOnChanged(bool value)
     {

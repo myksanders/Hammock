@@ -200,6 +200,38 @@ public sealed class NodeEditorTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Shared_light_says_how_many_other_layers_move_and_unticking_keeps_the_light_where_it_is()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        void AddBevel() => nodes.Add(nodes.Choices.Single(c => c.BuiltIn?.Graph == BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.Bevel).Recipe.Graph), new Point(0, 200));
+        YesNoSettingRow Shared() => Assert.IsType<YesNoSettingRow>(nodes.Settings.Single(r => r.Name == SharedLight.Port));
+        NumberSettingRow Number(string name) => Assert.IsType<NumberSettingRow>(nodes.Settings.Single(r => r.Name == name));
+        AddBevel();
+        Assert.Equal(Strings.Nodes_SharedLightAlone, Shared().Note);
+
+        DrawRectangle(vm.Project!.Design, 80, 60, 120, 90);
+        nodes.AddLookCommand.Execute(null);
+        AddBevel();
+        Assert.Equal(Strings.Nodes_SharedLightOne, Shared().Note);
+        Number(SharedLight.Angle).Text = "157.2";
+        Number(SharedLight.Altitude).Text = "14";
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Number(SharedLight.Angle).IsSharedLight);
+
+        Shared().IsOn = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(Shared().Note);
+        Assert.False(Number(SharedLight.Angle).IsSharedLight);
+        Assert.Equal((157.2m, 14m), (decimal.Parse(Number(SharedLight.Angle).Text, Wording.Culture), decimal.Parse(Number(SharedLight.Altitude).Text, Wording.Culture)));
+
+        Number(SharedLight.Angle).Text = "10";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(new GlobalLight(157.2m, 14), vm.Project.Document.Current.Light);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_group_opens_shows_its_crumbs_and_closes_when_its_making_is_undone()
     {
         var (window, vm, dialogs) = await OpenAsync();

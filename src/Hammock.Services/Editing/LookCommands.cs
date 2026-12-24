@@ -190,6 +190,28 @@ public sealed class LookCommands(TemplateCommands templates)
     public void SetSetting(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, NodeId node, string name, LookValue? value) =>
         Change(EditLabels.ChangeNodeSetting, template, layer, path, g => g.UpdateNode(node, n => n.Set(name, value)));
 
+    /// <summary>
+    /// Stops a node following the shared light. It starts from where that light is, so nothing moves until its own angle
+    /// or altitude is changed.
+    /// </summary>
+    public void GiveOwnLight(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, NodeId node)
+    {
+        var light = _templates.Document.Current.Light;
+        Change(EditLabels.ChangeNodeSetting, template, layer, path, g => g.UpdateNode(node, n =>
+        {
+            var own = n.Set(SharedLight.Port, new YesNoSetting(false));
+            foreach (var input in (string[])[SharedLight.Angle, SharedLight.Altitude])
+            {
+                if (SharedLight.ValueOf(light, g, n, input) is { } value)
+                {
+                    own = own.Set(input, new NumberSetting(value));
+                }
+            }
+
+            return own;
+        }));
+    }
+
     /// <summary>Wires an output to an input, in place of any wire already into it; false, changing nothing, when the two don't fit.</summary>
     public bool Connect(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, LookLink link)
     {
