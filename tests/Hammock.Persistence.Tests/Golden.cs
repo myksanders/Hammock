@@ -21,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v15");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v16");
+
+    public static string FolderV15 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v15");
 
     public static string FolderV14 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v14");
 
@@ -95,8 +97,32 @@ internal static class Golden
     public static readonly NodeId Distance = new(Id(118));
     public static readonly NodeId Future = new(Id(119));
 
-    /// <summary>The current golden project: format 14's, with a light of its own (format 15).</summary>
-    public static Project Project() => ProjectV14() with { Light = new GlobalLight(135, 22.5m) };
+    /// <summary>
+    /// The current golden project: format 15's, with a blend mode of every kind, an outline around the title's letters,
+    /// and header art and card art with hard-edged pixels (format 16).
+    /// </summary>
+    public static Project Project()
+    {
+        var v15 = ProjectV15();
+        var unit = v15.Templates[new TemplateId(Id(30))];
+        unit = unit
+            .UpdateLayer(Title, l => ((TextLayer)l) with { Stroke = new Stroke(new SolidPaint(new SwatchColour(Ink)), Length.Millimetre(0.35m), LineJoin.Round) })
+            .UpdateLayer(new LayerId(Id(43)), l => ((ImageLayer)l) with { Scaling = PictureScaling.Pixels, Blend = LayerBlend.Overlay })
+            .UpdateLayer(new LayerId(Id(45)), l => ((ArtFrameLayer)l) with { Scaling = PictureScaling.Pixels })
+            .UpdateLayer(Header, l => l with { Blend = LayerBlend.Multiply });
+        var modes = Enum.GetValues<LayerBlend>();
+        var back = v15.Templates[new TemplateId(Id(31))];
+        back = back with
+        {
+            Layers = [.. back.Layers, .. modes.Select((mode, i) =>
+                new EllipseLayer(new LayerId(Id(130 + i)), $"Blend {i}", Transform.At(Length.Millimetre(i * 2), Length.Millimetre(70)), 1, true, false,
+                    new SolidPaint(RgbColour.White), null, Length.Millimetre(2), Length.Millimetre(2)) { Blend = mode })],
+        };
+        return v15 with { Templates = v15.Templates.SetItem(unit.Id, unit).SetItem(back.Id, back) };
+    }
+
+    /// <summary>The format 15 golden project: format 14's, with a light of its own (format 15).</summary>
+    public static Project ProjectV15() => ProjectV14() with { Light = new GlobalLight(135, 22.5m) };
 
     /// <summary>
     /// The format 14 golden project: format 13's, with a look on the unit frame's title: a drop shadow group (blur and

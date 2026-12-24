@@ -111,7 +111,25 @@ public sealed record PlacedArt(ArtOp Art, Affine Placement);
 /// One drawing step. <see cref="Transform"/> places it in its parent's space: move to (X, Y), then rotate
 /// (degrees, clockwise) and scale around that point. <see cref="Opacity"/> applies to the whole step.
 /// </summary>
-public abstract record DrawOp(Transform Transform, double Opacity);
+public abstract record DrawOp(Transform Transform, double Opacity)
+{
+    /// <summary>How the whole step mixes with what is drawn before it.</summary>
+    public LayerBlend Blend { get; init; }
+
+    /// <summary>
+    /// Whether the step must be drawn by itself first and then laid on what is there: translucent, so a stroke doesn't
+    /// show the fill beneath it, or blended, so its own parts don't blend with each other.
+    /// </summary>
+    public bool IsLaidOnWhole => Opacity < 1 || Blend != LayerBlend.Normal;
+
+    /// <summary>Whether this step, or any inside it, mixes other than normally.</summary>
+    public bool Blends => Opacity > 0 && (Blend != LayerBlend.Normal || this switch
+    {
+        GroupOp g => g.Children.Any(c => c.Blends),
+        EffectOp e => e.Children.Any(c => c.Blends),
+        _ => false,
+    });
+}
 
 /// <summary>
 /// Steps drawn together. With <see cref="Clip"/>, everything in the group is cut to that shape's outline;
@@ -151,7 +169,10 @@ public sealed record PathOutline(PathGeometry Path) : Outline;
 
 /// <summary>A picture from the project's assets, fitted into its box.</summary>
 public sealed record ImageOp(Transform Transform, double Opacity, string Asset, Length Width, Length Height, ImageFit Fit)
-    : DrawOp(Transform, Opacity);
+    : DrawOp(Transform, Opacity)
+{
+    public PictureScaling Scaling { get; init; }
+}
 
 /// <summary>
 /// The card's own art, in a frame. Whoever draws the list finds the art for <see cref="Card"/>. <see cref="Layer"/> is
@@ -159,7 +180,10 @@ public sealed record ImageOp(Transform Transform, double Opacity, string Asset, 
 /// </summary>
 public sealed record ArtOp(
     Transform Transform, double Opacity, CardId Card, Length Width, Length Height, ImageFit Fit, LengthPoint Offset, double Scale, LayerId? Layer = null)
-    : DrawOp(Transform, Opacity);
+    : DrawOp(Transform, Opacity)
+{
+    public PictureScaling Scaling { get; init; }
+}
 
 /// <summary>
 /// A text frame with its fields filled in, to be laid out in a box. Laying it out into lines and glyphs is the text
@@ -172,6 +196,9 @@ public sealed record TextOp(
     Transform Transform, double Opacity, ValueList<ParagraphOp> Paragraphs, TextFit Fit, Length Width, Length Height, LayerId? Layer = null)
     : DrawOp(Transform, Opacity)
 {
+    /// <summary>The line around the letters, behind them, or null for none.</summary>
+    public Stroke? Stroke { get; init; }
+
     /// <summary>The words alone, paragraphs on lines of their own, without their emphasis.</summary>
     public string Text => string.Join("\n", Paragraphs.Select(p => p.Content.Plain));
 
@@ -233,10 +260,26 @@ public sealed record LaidOutText(ValueList<InkedOutline> Pieces, double FittedSc
 
     /// <summary>Every outline, whatever its colour.</summary>
     public PathGeometry Glyphs => new([.. Pieces.SelectMany(p => p.Outline.Figures)]);
+
+    /// <summary>
+    /// The line around the letters, to draw before them: twice as wide as asked, so all of <paramref name="stroke"/>'s
+    /// width shows beyond their edge (ADR 0051). The rules between paragraphs have none. Null when there is nothing to draw.
+    /// </summary>
+    public ShapeOp? Outlined(Stroke? stroke)
+    {
+        var letters = stroke is null ? [] : (ValueList<PathFigure>)[.. Pieces.Where(p => !p.IsRule).SelectMany(p => p.Outline.Figures)];
+        return letters.IsEmpty
+            ? null
+            : new ShapeOp(Transform.Identity, 1, new PathOutline(new PathGeometry(letters)), null, stroke! with { Width = stroke.Width + stroke.Width, Dashes = default });
+    }
 }
 
 /// <summary>Outlines to fill with one colour.</summary>
-public sealed record InkedOutline(PathGeometry Outline, Colour Colour);
+public sealed record InkedOutline(PathGeometry Outline, Colour Colour)
+{
+    /// <summary>Whether this is the rule above a paragraph rather than letters.</summary>
+    public bool IsRule { get; init; }
+}
 
 /// <summary>
 /// A symbol in laid-out text: its box in points from the frame's top-left (<see cref="X"/>, <see cref="Y"/> its top-left

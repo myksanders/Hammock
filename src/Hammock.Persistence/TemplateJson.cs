@@ -24,6 +24,14 @@ internal static class TemplateJson
     private static readonly Names<SymbolPlacement> Placements = new([(SymbolPlacement.Baseline, "baseline"), (SymbolPlacement.Centred, "centred")]);
 
     private static readonly Names<ImageFit> Fits = new([(ImageFit.Fill, "fill"), (ImageFit.Fit, "fit"), (ImageFit.Manual, "manual")]);
+    private static readonly Names<PictureScaling> Scalings = new([(PictureScaling.Smooth, "smooth"), (PictureScaling.Pixels, "pixels")]);
+    private static readonly Names<LayerBlend> Blends = new([
+        (LayerBlend.Normal, "normal"), (LayerBlend.Darken, "darken"), (LayerBlend.Multiply, "multiply"), (LayerBlend.ColourBurn, "colourBurn"),
+        (LayerBlend.Lighten, "lighten"), (LayerBlend.Screen, "screen"), (LayerBlend.ColourDodge, "colourDodge"),
+        (LayerBlend.Overlay, "overlay"), (LayerBlend.SoftLight, "softLight"), (LayerBlend.HardLight, "hardLight"),
+        (LayerBlend.Difference, "difference"), (LayerBlend.Exclusion, "exclusion"), (LayerBlend.Hue, "hue"),
+        (LayerBlend.Saturation, "saturation"), (LayerBlend.Colour, "colour"), (LayerBlend.Luminosity, "luminosity")]);
+
     private static readonly Names<RgbSpace> Spaces = new([(RgbSpace.Srgb, "sRGB"), (RgbSpace.AdobeRgb, "adobeRGB")]);
     private static readonly Names<TextAlignment> Alignments = new([
         (TextAlignment.Left, "left"), (TextAlignment.Centre, "centre"), (TextAlignment.Right, "right"), (TextAlignment.Justify, "justify")]);
@@ -246,6 +254,13 @@ internal static class TemplateJson
         }
 
         w.WriteNumber("opacity", layer.Opacity);
+
+        // Left out when normal, as every layer before format 16 was.
+        if (layer.Blend != LayerBlend.Normal)
+        {
+            w.WriteString("blend", Blends.Name(layer.Blend));
+        }
+
         w.WriteBoolean("visible", layer.Visible);
         w.WriteBoolean("locked", layer.Locked);
 
@@ -278,21 +293,33 @@ internal static class TemplateJson
                 w.WriteString("asset", i.Asset);
                 WriteSize(w, i.Width, i.Height);
                 w.WriteString("fit", Fits.Name(i.Fit));
+                WriteScaling(w, i.Scaling);
                 break;
             case ArtFrameLayer a:
                 WriteSize(w, a.Width, a.Height);
                 w.WriteString("fit", Fits.Name(a.Fit));
                 WritePoint(w, "offset", a.Offset);
                 w.WriteNumber("scale", a.Scale);
+                WriteScaling(w, a.Scaling);
                 break;
             case TextLayer t:
                 WriteSize(w, t.Width, t.Height);
                 WriteParagraphs(w, t.Paragraphs);
                 WriteFit(w, t.Fit);
+                WriteStroke(w, t.Stroke); // format 16
                 break;
         }
 
         w.WriteEndObject();
+    }
+
+    // Left out when smooth, as every picture before format 16 was.
+    private static void WriteScaling(Utf8JsonWriter w, PictureScaling scaling)
+    {
+        if (scaling != PictureScaling.Smooth)
+        {
+            w.WriteString("scaling", Scalings.Name(scaling));
+        }
     }
 
     private static void WriteSize(Utf8JsonWriter w, Length width, Length height)
@@ -309,7 +336,12 @@ internal static class TemplateJson
             WritePaint(w, fill);
         }
 
-        if (shape.Stroke is { } stroke)
+        WriteStroke(w, shape.Stroke);
+    }
+
+    private static void WriteStroke(Utf8JsonWriter w, Stroke? line)
+    {
+        if (line is { } stroke)
         {
             w.WriteStartObject("stroke");
             w.WritePropertyName("paint");
@@ -832,7 +864,7 @@ internal static class TemplateJson
         var visible = r.Bool("visible");
         var locked = r.Bool("locked");
 
-        return r.String("type") switch
+        Layer layer = r.String("type") switch
         {
             "group" => new GroupLayer(id, name, transform, opacity, visible, locked, ReadLayers(r, r.Array("layers"), "layers"), r.Bool("clips"),
                 r.Has("folder") && r.Bool("folder")),
@@ -842,14 +874,17 @@ internal static class TemplateJson
             "path" => new PathLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r),
                 PathText.Parse(r.String("path"), r.Name("fillRule", FillRules.Values)) ?? throw r.Fail("\"path\" isn't a readable outline.")),
             "image" => new ImageLayer(id, name, transform, opacity, visible, locked, r.String("asset"),
-                r.AnyLength("width"), r.AnyLength("height"), r.Name("fit", Fits.Values)),
+                r.AnyLength("width"), r.AnyLength("height"), r.Name("fit", Fits.Values)) { Scaling = Scaling(r) },
             "artFrame" => new ArtFrameLayer(id, name, transform, opacity, visible, locked, r.AnyLength("width"), r.AnyLength("height"),
-                r.Name("fit", Fits.Values), ReadPoint(r, r.Json["offset"], "offset"), r.Double("scale")),
+                r.Name("fit", Fits.Values), ReadPoint(r, r.Json["offset"], "offset"), r.Double("scale")) { Scaling = Scaling(r) },
             "text" => new TextLayer(id, name, transform, opacity, visible, locked, ReadParagraphs(r), ReadFit(r),
-                r.AnyLength("width"), r.AnyLength("height")),
+                r.AnyLength("width"), r.AnyLength("height")) { Stroke = Stroke(r) },
             var other => throw r.Fail($"\"type\" is an unknown kind of layer \"{other}\"."),
         };
+        return r.Has("blend") ? layer with { Blend = r.Name("blend", Blends.Values) } : layer;
     }
+
+    private static PictureScaling Scaling(Reader r) => r.Has("scaling") ? r.Name("scaling", Scalings.Values) : PictureScaling.Smooth;
 
     private static Paint? Fill(Reader r) => r.Has("fill") ? ReadPaint(r, r.Json["fill"], "fill") : null;
 

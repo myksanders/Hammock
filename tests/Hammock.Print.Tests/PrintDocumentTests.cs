@@ -79,7 +79,7 @@ public sealed class PrintDocumentTests : IDisposable
         var pdf = Print(ReferenceCards.Shapes());
 
         Assert.DoesNotContain(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
-        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Group << /S /Transparency >>", StringComparison.Ordinal));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Group << /S /Transparency /I true >>", StringComparison.Ordinal));
         Assert.Contains(pdf.Objects.Values, o => o.Contains("/ca 0.5 /CA 0.5", StringComparison.Ordinal));
         Assert.Contains(pdf.Objects.Values, o => o.Contains("/ShadingType 3", StringComparison.Ordinal));
         Assert.Contains("[5.6693 2.8346] 0 d", pdf.AllContent, StringComparison.Ordinal); // the 2 mm, 1 mm dashes

@@ -75,6 +75,41 @@ internal static class ReferenceCards
     }
 
     /// <summary>
+    /// Every blend mode (ADR 0051), in a tile each: a gradient under a disc at the mode, over bare paper on its left. Then a
+    /// blended group whose own parts overlap, a group left alone whose child blends with the card, and a looked layer.
+    /// </summary>
+    public static Template Blending()
+    {
+        var layers = new List<Layer>();
+        var modes = Enum.GetValues<LayerBlend>();
+        for (var i = 0; i < modes.Length; i++)
+        {
+            var (x, y) = (3 + (i % 4 * 15), 3 + (i / 4 * 15));
+            layers.Add(Rect(10 + i, x + 3, y, 10, 13, new LinearGradient(LengthPoint.Mm(0, 0), LengthPoint.Mm(10, 13), [new GradientStop(0, Hex("#2D6CDB")), new GradientStop(0.5, Hex("#F2C94C")), new GradientStop(1, Hex("#3A2A22"))])));
+            layers.Add(Ellipse(30 + i, x, y + 2, 11, 9, new SolidPaint(i % 2 == 0 ? Hex("#C8503C") : new CmykColour(70, 10, 40, 10))) with { Blend = modes[i] });
+        }
+
+        layers.Add(Rect(50, 3, 64, 57, 20, new SolidPaint(Hex("#E8C170"))));
+        layers.Add(new GroupLayer(Id(51), "Blended whole", At(5, 66), 0.8, true, false,
+            [Rect(52, 0, 0, 12, 12, new SolidPaint(Hex("#5AA9C9"))), Rect(53, 5, 4, 12, 12, new SolidPaint(Hex("#C95A8E"))) with { Blend = LayerBlend.Multiply }]) { Blend = LayerBlend.Multiply });
+        layers.Add(new GroupLayer(Id(54), "Left alone", At(24, 66), 1, true, false,
+            [Rect(55, 0, 0, 12, 12, new SolidPaint(Hex("#5AA9C9"))) with { Blend = LayerBlend.Multiply }]));
+        var looked = Ellipse(56, 42, 66, 14, 14, new SolidPaint(Hex("#5AA9C9"))) with { Blend = LayerBlend.Multiply };
+        layers.Add(looked);
+        var shadow = Through(Evaluation.Looks.BuiltInRecipes.All[0].Recipe.AsGroup(new PanelPoint(200, 0)), "Picture", "Picture");
+        return Card([.. layers]).SetLook(looked.Id, shadow);
+    }
+
+    /// <summary>A tiny picture enlarged twice: smoothed, and with hard-edged pixels, turned a little as well.</summary>
+    public static Template PixelArt()
+    {
+        ImageLayer Gem(int id, decimal x, decimal y, PictureScaling scaling, double turn = 0) =>
+            new(Id(id), $"Gem {id}", new Transform(Mm(x), Mm(y), turn), 1, true, false, "icons/tiny.png", Mm(24), Mm(24)) { Scaling = scaling };
+        return Card(Rect(1, -3, -3, 69, 94, new SolidPaint(Hex("#E9E4D8"))),
+            Gem(2, 5, 5, PictureScaling.Smooth), Gem(3, 34, 5, PictureScaling.Pixels), Gem(4, 34, 40, PictureScaling.Pixels, 20));
+    }
+
+    /// <summary>
     /// Shape looks (Phase 5, step 4): a panel with a rounded, outset yellow mat behind it; a star with a band along its
     /// outline under it; and a disc made a ring, its middle cut out. Every one stays a vector in print.
     /// </summary>
@@ -387,12 +422,30 @@ internal static class ReferenceCards
     }
 
     /// <summary>Pictures for the reference cards: the art for every card and one project icon.</summary>
+    /// <summary>Eight pixels a side: a potion, its corners see-through.</summary>
+    public static SKImage Tiny()
+    {
+        string[] rows = ["..wwww..", "...ww...", "..bwwb..", ".brrrrb.", "brrrwrrb", "brrrrrrb", ".brrrrb.", "..bbbb.."];
+        using var bitmap = new SKBitmap(new SKImageInfo(8, 8, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+        for (var y = 0; y < 8; y++)
+        {
+            for (var x = 0; x < 8; x++)
+            {
+                bitmap.SetPixel(x, y, rows[y][x] switch { 'w' => new SKColor(0xF4, 0xF1, 0xDE), 'b' => new SKColor(0x22, 0x22, 0x3B), 'r' => new SKColor(0xE0, 0x40, 0x5B), _ => SKColors.Transparent });
+            }
+        }
+
+        return SKImage.FromBitmap(bitmap);
+    }
+
     public sealed class Sources : IRenderSources, IDisposable
     {
         private readonly SourceImage _art = new(ReferenceCards.Art());
         private readonly SourceImage _gem = new(ReferenceCards.Gem());
 
-        public SourceImage? Asset(string asset) => asset == "icons/gem.png" ? _gem : null;
+        private readonly SourceImage _tiny = new(ReferenceCards.Tiny());
+
+        public SourceImage? Asset(string asset) => asset switch { "icons/gem.png" => _gem, "icons/tiny.png" => _tiny, _ => null };
 
         public SourceImage? Art(CardId card) => _art;
 
@@ -403,6 +456,7 @@ internal static class ReferenceCards
         {
             _art.Image.Dispose();
             _gem.Image.Dispose();
+            _tiny.Image.Dispose();
         }
     }
 }

@@ -317,7 +317,7 @@ public sealed class TextEngine
             var (left, right) = (divider.Inset.Points, width - divider.Inset.Points);
             if (right > left)
             {
-                pieces.Add(new InkedOutline(new PathGeometry([Rectangle(left, top, right, top + divider.Thickness.Points)]), divider.Colour));
+                pieces.Add(new InkedOutline(new PathGeometry([Rectangle(left, top, right, top + divider.Thickness.Points)]), divider.Colour) { IsRule = true });
             }
         }
 

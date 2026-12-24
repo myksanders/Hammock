@@ -550,11 +550,15 @@ public sealed class DesignSession
             var text = (TextLayer)l;
             ValueList<Layer> paths =
             [
+                // The line around the letters stays behind them, a path of its own.
+                .. new LaidOutText([.. frame.Value], 1, false, false).Outlined(text.Stroke) is { Outline: PathOutline around } line
+                    ? new[] { (Layer)PathLayer.Create(_names.Path, around.Path, null, line.Stroke) }
+                    : [],
                 .. frame.Value
                     .GroupBy(p => (p.Colour, p.Outline.FillRule))
                     .Select(g => (Layer)PathLayer.Create(_names.Path, new PathGeometry([.. g.SelectMany(p => p.Outline.Figures)], g.Key.FillRule), new SolidPaint(g.Key.Colour))),
             ];
-            return new GroupLayer(text.Id, text.Name, text.Transform, text.Opacity, text.Visible, text.Locked, paths);
+            return new GroupLayer(text.Id, text.Name, text.Transform, text.Opacity, text.Visible, text.Locked, paths) { Blend = text.Blend };
         })));
     }
 

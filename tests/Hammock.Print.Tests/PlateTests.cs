@@ -5,7 +5,9 @@ using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
+using Hammock.Rendering;
 using Hammock.Rendering.Tests;
+using SkiaSharp;
 
 namespace Hammock.Print.Tests;
 
@@ -57,6 +59,77 @@ public sealed class PlateTests : IDisposable
         Assert.True(grey is { C: < 8, M: < 8, Y: < 8, K: > 80 }, $"Grey printed as {grey}.");
     }
 
+    /// <summary>
+    /// The soft proof of layers that blend is what the PDF really gives: its plates from Ghostscript, shown through the same
+    /// profile, against Hammock's proof of the same card. A proof that mixed in RGB differs over most of the blends.
+    /// </summary>
+    [Fact]
+    public void Blends_soft_proof_as_their_plates_print()
+    {
+        var list = CardEvaluator.Evaluate(ReferenceCards.Blending(), ReferenceCards.Card("Unit", 1));
+        var plates = Separate(ReferenceCards.Blending());
+        using var proofed = SkiaRenderer.Render(list, Dpi, withBleed: true, new Proofed(_sources, new Inks(_profile)));
+        using var shown = SKBitmap.FromImage(proofed);
+        var printed = new byte[plates.Pixels.Length / 4 * 3];
+        _profile.InksToSrgb(plates.Pixels, printed);
+
+        // Ghostscript may round the page a pixel smaller than Hammock does.
+        var (width, height) = (plates.Width, plates.Pixels.Length / 4 / plates.Width);
+        Assert.InRange(shown.Width - width, 0, 1);
+        Assert.InRange(shown.Height - height, 0, 1);
+        var different = 0;
+        for (var i = 0; i < printed.Length / 3; i++)
+        {
+            var c = shown.GetPixel(i % width, i / width);
+            if (Math.Max(Math.Abs(c.Red - printed[i * 3]), Math.Max(Math.Abs(c.Green - printed[(i * 3) + 1]), Math.Abs(c.Blue - printed[(i * 3) + 2]))) > 24)
+            {
+                different++;
+            }
+        }
+
+        var share = different / (double)(printed.Length / 3);
+        Assert.True(share < 0.03, $"{share:P1} of the card proofs unlike it prints: more than the edges.");
+    }
+
+    private sealed class Inks(OutputProfile profile) : IInks, IColourProof
+    {
+        public (double C, double M, double Y, double K) InksOf(Colour colour)
+        {
+            var ink = colour switch
+            {
+                CmykColour c => new Cmyk((double)c.C / 100, (double)c.M / 100, (double)c.Y / 100, (double)c.K / 100),
+                RgbColour { R: 0, G: 0, B: 0 } => new Cmyk(0, 0, 0, 1),
+                RgbColour c => profile.FromSrgb(c.R / 255.0, c.G / 255.0, c.B / 255.0),
+                _ => throw new NotSupportedException(),
+            };
+            return (ink.C, ink.M, ink.Y, ink.K);
+        }
+
+        public void PictureToInks(ReadOnlySpan<byte> rgb, Span<byte> cmyk) => profile.PicturesToCmyk(rgb, cmyk);
+
+        public void Show(ReadOnlySpan<byte> cmyk, Span<byte> rgb) => profile.InksToSrgb(cmyk, rgb);
+
+        public SKColorF Show(Colour colour, double opacity = 1)
+        {
+            var (c, m, y, k) = InksOf(colour);
+            var (r, g, b) = profile.ToSrgb(new Cmyk(c, m, y, k));
+            return new SKColorF((float)r, (float)g, (float)b, (float)opacity);
+        }
+    }
+
+    private sealed class Proofed(IRenderSources plain, Inks inks) : IRenderSources
+    {
+        public IColourProof Proof => inks;
+
+        public (IRenderSources Plain, IInks Inks)? InkProof => (plain, inks);
+
+        public SourceImage? Asset(string asset) => plain.Asset(asset);
+
+        public SourceImage? Art(CardId card) => plain.Art(card);
+
+        public LaidOutText? Text(TextOp text) => plain.Text(text);
+    }
+
     private Plates Separate(Template template)
     {
         var pdf = Path.Combine(_folder, "card.pdf");
@@ -83,6 +156,10 @@ public sealed class PlateTests : IDisposable
     /// <summary>A Netpbm PAM of CMYK pixels, one byte per ink (255 = solid).</summary>
     private sealed class Plates(int width, byte[] pixels, double bleedMm)
     {
+        public byte[] Pixels => pixels;
+
+        public int Width => width;
+
         public static Plates Read(byte[] file, double bleedMm)
         {
             var end = IndexOf(file, "ENDHDR\n"u8) + "ENDHDR\n".Length;

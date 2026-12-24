@@ -33,6 +33,12 @@ public interface IRenderSources
     /// </summary>
     IColourProof? Proof => null;
 
+    /// <summary>
+    /// While soft-proofing, what proofing layers that blend takes (ADR 0051): the same sources in the design's own colours,
+    /// and the profile's inks. Null proofs colour by colour only.
+    /// </summary>
+    (IRenderSources Plain, IInks Inks)? InkProof => null;
+
     /// <summary>Drawn looks kept between redraws (ADR 0047), or null to draw each look every time.</summary>
     LookPictures? Looks => null;
 

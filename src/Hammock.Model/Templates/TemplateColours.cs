@@ -38,7 +38,7 @@ public static class TemplateColours
         RectangleLayer r => Keep(r, r with { Fill = Map(r.Fill, map), Stroke = Map(r.Stroke, map) }),
         EllipseLayer e => Keep(e, e with { Fill = Map(e.Fill, map), Stroke = Map(e.Stroke, map) }),
         PathLayer p => Keep(p, p with { Fill = Map(p.Fill, map), Stroke = Map(p.Stroke, map) }),
-        TextLayer t => Keep(t, t with { Paragraphs = MapList(t.Paragraphs, p => Keep(p, p with { Style = Map(p.Style, map) })) }),
+        TextLayer t => Keep(t, t with { Paragraphs = MapList(t.Paragraphs, p => Keep(p, p with { Style = Map(p.Style, map) })), Stroke = Map(t.Stroke, map) }),
         _ => layer,
     };
 

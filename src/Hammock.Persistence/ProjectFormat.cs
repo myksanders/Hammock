@@ -15,7 +15,8 @@ namespace Hammock.Persistence;
 ///                     show conditions and folders, format 7; paragraphs, format 8;
 ///                     reminders off and paragraphs of rules text, format 10; space between paragraphs and
 ///                     bullets, format 11; paragraph styles hold them too; guides, format 12; a back, format 13;
-///                     layers' looks, format 14)
+///                     layers' looks, format 14; blend modes, text outlines and pixel-art
+///                     pictures, format 16)
 /// profiles/           CMYK print profiles the lead adds, which print setups name (format 13)
 /// .hammock/           working files (save journal, backups, card art shrunk for the screen); never part of a snapshot
 /// </code>
@@ -25,7 +26,7 @@ namespace Hammock.Persistence;
 public static class ProjectFormat
 {
     /// <summary>The format this version of Hammock writes.</summary>
-    public const int CurrentVersion = 15;
+    public const int CurrentVersion = 16;
 
     public const string ProjectFile = "project.json";
     public const string SchemaFile = "schema.json";
@@ -93,7 +94,7 @@ public static class ProjectFormat
     public static byte[] GitIgnoreContent() => "# Hammock's working files: never part of a snapshot.\n.hammock/\n"u8.ToArray();
 
     /// <summary>The migrations that bring older projects up to <see cref="CurrentVersion"/>.</summary>
-    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings(), new AddShowConditions(), new AddParagraphs(), new AddSymbols(), new AddKeywords(), new AddParagraphSpacing(), new AddGuidesAndMidpoints(), new AddPrintSetupsAndBacks(), new AddLooks(), new AddProjectLight()];
+    public static IReadOnlyList<Migration> Migrations { get; } = [new AddTemplates(), new AddSwatches(), new AddFontFaces(), new AddCardArt(), new AddBindings(), new AddShowConditions(), new AddParagraphs(), new AddSymbols(), new AddKeywords(), new AddParagraphSpacing(), new AddGuidesAndMidpoints(), new AddPrintSetupsAndBacks(), new AddLooks(), new AddProjectLight(), new AddBlending()];
 
     /// <summary>The folders that hold one file per item. Everything that walks the project's files uses this list.</summary>
     public static IReadOnlyList<string> ItemFolders { get; } = [CardsFolder, TemplatesFolder];

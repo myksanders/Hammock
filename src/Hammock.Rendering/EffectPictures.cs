@@ -122,7 +122,8 @@ public static class EffectPictures
                 {
                     using var glyphs = Outlines.ToPath(new PathOutline(laid.Glyphs));
                     var g = glyphs.Bounds;
-                    return Union(box, new RectD(g.Left, g.Top, g.Width, g.Height));
+                    var grow = t.Stroke is { } line ? line.Width.Points * 4 : 0; // drawn twice as wide, and mitres reach past half of that
+                    return Union(box, new RectD(g.Left - grow, g.Top - grow, g.Width + (2 * grow), g.Height + (2 * grow)));
                 }
 
                 return box;

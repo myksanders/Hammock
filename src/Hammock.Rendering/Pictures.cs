@@ -10,7 +10,7 @@ internal static class Pictures
 {
     private static readonly SKSamplingOptions Sampling = new(SKCubicResampler.Mitchell);
 
-    public static void Draw(SKCanvas canvas, SourceImage? source, Length width, Length height, ImageFit fit, LengthPoint offset, double scale)
+    public static void Draw(SKCanvas canvas, SourceImage? source, Length width, Length height, ImageFit fit, LengthPoint offset, double scale, PictureScaling scaling = PictureScaling.Smooth)
     {
         var box = SKRect.Create((float)width.Points, (float)height.Points);
         if (source is null)
@@ -22,13 +22,18 @@ internal static class Pictures
         var image = source.Image;
         var saved = canvas.Save();
         canvas.ClipRect(box, antialias: true);
-        canvas.DrawImage(image, Place(image, source.PixelsPerInch, box, fit, offset, scale), Sampling);
+        var place = Place(image, source.PixelsPerInch, box, fit, offset, scale);
+        canvas.DrawImage(image, place, scaling == PictureScaling.Pixels && Enlarges(canvas.TotalMatrix, place, image) ? new SKSamplingOptions(SKFilterMode.Nearest) : Sampling);
 
         // Skia doesn't hold on to a picture while it draws it: the picture is held here until it is drawn, so a finalizer
         // can't free it mid-drawing whatever happens to the cache it came from.
         GC.KeepAlive(source);
         canvas.RestoreToCount(saved);
     }
+
+    // Smaller than its own pixels, pixel art is smoothed like any picture: dropping pixels would make it sparkle.
+    private static bool Enlarges(SKMatrix m, SKRect place, SKImage image) =>
+        Math.Sqrt(Math.Abs((m.ScaleX * m.ScaleY) - (m.SkewX * m.SkewY))) * place.Width >= image.Width;
 
     /// <summary>Where the whole picture goes, in points; anything outside the box is clipped.</summary>
     public static SKRect Place(SKImage image, double ppi, SKRect box, ImageFit fit, LengthPoint offset, double scale)

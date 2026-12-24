@@ -362,3 +362,16 @@ internal sealed class AddProjectLight : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 15 → 16 (ADR 0051): layers may have a blend mode, text frames an outline and pictures hard-edged pixels. Older
+/// layers blend normally, and their text and pictures stay as they were, so nothing in their files changes.
+/// </summary>
+internal sealed class AddBlending : Migration
+{
+    public override int FromVersion => 15;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

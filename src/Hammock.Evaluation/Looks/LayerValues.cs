@@ -44,7 +44,8 @@ public static class LayerValues
         return name switch
         {
             Font or Style or Size or Colour => layer is TextLayer,
-            Fill or OutlineColour or OutlineWidth => layer is ShapeLayer,
+            Fill => layer is ShapeLayer,
+            OutlineColour or OutlineWidth => LayerOutline.IsPossibleOn(layer),
             CornerRadius => layer is RectangleLayer,
             Width or Height => layer is not GroupLayer,
             _ => false,
@@ -63,8 +64,8 @@ public static class LayerValues
         (TextLayer t, Size) => First(t) is { } s ? new LengthFlow(s.Size) : null,
         (TextLayer t, Colour) => First(t) is { } s ? new ColourFlow(s.Colour) : null,
         (ShapeLayer { Fill: SolidPaint p }, Fill) => new ColourFlow(p.Colour),
-        (ShapeLayer { Stroke.Paint: SolidPaint p }, OutlineColour) => new ColourFlow(p.Colour),
-        (ShapeLayer s, OutlineWidth) => new LengthFlow(s.Stroke?.Width ?? Length.Zero),
+        (_, OutlineColour) => LayerOutline.Of(layer)?.Paint is SolidPaint p ? new ColourFlow(p.Colour) : null,
+        (_, OutlineWidth) when LayerOutline.IsPossibleOn(layer) => new LengthFlow(LayerOutline.Of(layer)?.Width ?? Length.Zero),
         (RectangleLayer r, CornerRadius) => new LengthFlow(r.CornerRadius),
         (not GroupLayer, Width) => new LengthFlow(Length.Point((decimal)LayerGeometry.LocalBounds(layer).Width)),
         (not GroupLayer, Height) => new LengthFlow(Length.Point((decimal)LayerGeometry.LocalBounds(layer).Height)),

@@ -149,6 +149,22 @@ public sealed unsafe class OutputProfile : IDisposable
         }
     }
 
+    /// <summary>Inks (4 bytes a pixel) as they will look, in sRGB (3 bytes a pixel).</summary>
+    public void InksToSrgb(ReadOnlySpan<byte> cmyk, Span<byte> rgb)
+    {
+        var count = cmyk.Length / 4;
+        if (cmyk.Length % 4 != 0 || rgb.Length != count * 3)
+        {
+            throw new ArgumentException("Pixels must be 4 bytes in, 3 bytes out.", nameof(rgb));
+        }
+
+        fixed (byte* input = cmyk)
+        fixed (byte* output = rgb)
+        {
+            Lcms.cmsDoTransform(_cmykToSrgb8, input, output, (uint)count);
+        }
+    }
+
     public void Dispose()
     {
         foreach (var transform in new[] { _srgbToCmyk, _adobeToCmyk, _picturesToCmyk, _cmykToSrgb, _cmykToSrgb8 })

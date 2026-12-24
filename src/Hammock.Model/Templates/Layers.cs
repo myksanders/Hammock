@@ -9,6 +9,9 @@ namespace Hammock.Model.Templates;
 /// </summary>
 public abstract record Layer(LayerId Id, string Name, Transform Transform, double Opacity, bool Visible, bool Locked)
 {
+    /// <summary>How the layer, its look and all, mixes with what is beneath it.</summary>
+    public LayerBlend Blend { get; init; }
+
     /// <summary>The layers inside this one: a group's children; none for any other layer.</summary>
     public virtual ValueList<Layer> Children => [];
 }
@@ -90,7 +93,10 @@ public enum ImageFit
 public sealed record ImageLayer(
     LayerId Id, string Name, Transform Transform, double Opacity, bool Visible, bool Locked,
     string Asset, Length Width, Length Height, ImageFit Fit = ImageFit.Fit)
-    : Layer(Id, Name, Transform, Opacity, Visible, Locked);
+    : Layer(Id, Name, Transform, Opacity, Visible, Locked)
+{
+    public PictureScaling Scaling { get; init; }
+}
 
 /// <summary>
 /// The box each card's own art appears in. The art itself is linked per card, outside the project (decision E).
@@ -102,6 +108,8 @@ public sealed record ArtFrameLayer(
     Length Width, Length Height, ImageFit Fit = ImageFit.Fill, LengthPoint Offset = default, double Scale = 1)
     : Layer(Id, Name, Transform, Opacity, Visible, Locked)
 {
+    public PictureScaling Scaling { get; init; }
+
     public static ArtFrameLayer Create(string name, Length x, Length y, Length width, Length height) =>
         new(LayerId.New(), name, Transform.At(x, y), 1, true, false, width, height);
 }
@@ -115,6 +123,12 @@ public sealed record TextLayer(
     ValueList<TextParagraph> Paragraphs, TextFit Fit, Length Width, Length Height)
     : Layer(Id, Name, Transform, Opacity, Visible, Locked)
 {
+    /// <summary>
+    /// The line around the letters, or null for none. It lies behind them and shows <see cref="Stroke.Width"/> beyond their
+    /// edge, so a thick one never eats into them. Symbols in the text have none.
+    /// </summary>
+    public Stroke? Stroke { get; init; }
+
     /// <summary>A frame of one paragraph.</summary>
     public static TextLayer Create(
         string name, Length x, Length y, Length width, Length height, ValueList<TextPart> content, TextStyle? style = null, TextFit? fit = null) =>
