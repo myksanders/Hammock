@@ -9,7 +9,7 @@ A layer's **look** is how its picture is changed before it lands on the card: a 
 its colours adjusted. Hammock builds a look from small steps called **nodes**, wired together in the **node panel**
 under the canvas, as in Blender or Houdini.
 
-![The node panel under the canvas, showing a drop shadow](images/node-panel.png)
+![The node panel under the canvas, showing a bevel that follows the shared light](images/node-panel.png)
 
 ## Opening the node panel
 
@@ -147,11 +147,11 @@ picture editor's layer style panel has them:
 
 | Effect | Settings |
 |---|---|
-| Drop shadow | Colour, Opacity, Angle, Project light, Distance, Spread, Size |
-| Inner shadow | Colour, Opacity, Angle, Project light, Distance, Choke, Size |
+| Drop shadow | Colour, Opacity, Angle, Shared light, Distance, Spread, Size |
+| Inner shadow | Colour, Opacity, Angle, Shared light, Distance, Choke, Size |
 | Outer glow | Colour, Opacity, Spread, Size |
 | Inner glow | Colour, Opacity, Choke, Size |
-| Bevel | Depth, Size, Soften, Angle, Altitude, Project light, Highlight colour and opacity, Shadow colour and opacity |
+| Bevel | Depth, Size, Soften, Angle, Altitude, Shared light, Highlight colour and opacity, Shadow colour and opacity |
 | Emboss | The same as Bevel; the edge rises across the outline, so it shows outside the layer too |
 | Colour adjust | Hue, Saturation, Brightness |
 | Colour overlay | Colour, Opacity |
@@ -168,16 +168,18 @@ effect, to stack them). Choose the group to change its settings in the side pane
 - Shadows and glows are blended normally, not multiplied or screened as a picture editor does by default, so they
   print in their colour's own inks (see *How looks print*). Open the group to change that if you prefer.
 
-## Light, bevels and the project light
+## Light, bevels and the shared light
 
 The **Bevel** and **Emboss** effects are a few nodes you can also wire yourself: **Distance from edge** (how wide)
 → **Blur** (to soften it) → **Height to normal** (how deep) → **Light**, with its highlights screened over the layer
 and its shadows multiplied.
 
 The project has **one light**, as Photoshop's global light: at first 120° (up and to the left) and 30° above the card.
-A Light or Direction node uses it while **Project light** is ticked, and so do the ready-made effects; their **Angle**
-(and **Altitude**) then change the project's light: every shadow and bevel using it, on every card, moves together, as
-one step you can undo. Untick **Project light** to give a node or an effect a light of its own.
+A Light or Direction node uses it while **Shared light** is ticked, and so do the ready-made effects. Their **Angle**
+(and **Altitude**) then have a small sun beside them, on the node and in the side panel, and changing one moves the
+light for every shadow and bevel that shares it, on every card, as one step you can undo. Under **Shared light** the
+panel says how many other layers that is. Untick it to give an effect a light of its own: it starts from where the
+shared light is, so nothing moves until you change it.
 
 ## Noise and random, card by card
 
@@ -192,8 +194,8 @@ same, on screen and in print. Change **Seed** for another layout. Untick **Per c
 4. Wire **Layer → Picture** into the Drop shadow's **Picture**, and its **Picture** out into **Look**.
 
 The shadow shows on the card at once. Choose the Drop shadow to set its colour, opacity, distance, spread and size
-in the side panel; the colour can be one of your swatches. Its angle is the project's light unless you untick
-**Project light**.
+in the side panel; the colour can be one of your swatches. Its angle is the shared light's unless you untick
+**Shared light**.
 
 ## How looks print
 

@@ -1,6 +1,8 @@
+using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Editing;
 using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Services.Editing;
 
 namespace Hammock.Services.Tests;
@@ -19,5 +21,36 @@ public sealed class ProjectLightTests
         looks.SetLight(new GlobalLight(45, 90));
         document.Undo();
         Assert.Equal(GlobalLight.Default, document.Current.Light);
+    }
+
+    [Fact]
+    public void A_light_given_its_own_starts_from_the_shared_one_in_one_undoable_step_and_a_direction_takes_only_the_angle()
+    {
+        var document = new Document(Project.Create("Game", "Base"));
+        var templates = new TemplateCommands(document);
+        var looks = new LookCommands(templates);
+        looks.SetLight(new GlobalLight(157.2m, 14));
+        var template = templates.NewTemplate(document.Current.Sets[0].Id, "Frame");
+        var layer = RectangleLayer.Create("Box", Length.Zero, Length.Zero, Length.Inch(1), Length.Inch(1));
+        templates.AddLayer(template, layer);
+        var light = new LookNode(NodeId.New(), NodeCatalogue.Light, new PanelPoint(0, 0));
+        var direction = new LookNode(NodeId.New(), NodeCatalogue.Direction, new PanelPoint(0, 0));
+        document.Edit("Add", t => t.UpdateTemplate(template, x => x.SetLook(layer.Id, new LookGraph([light, direction], []))));
+        var before = document.Current;
+        Assert.Equal(0, SharedLight.OtherLayers(before, template, layer.Id));
+        Assert.Equal(1, SharedLight.OtherLayers(before, template, LayerId.New()));
+
+        looks.GiveOwnLight(template, layer.Id, [], light.Id);
+        looks.GiveOwnLight(template, layer.Id, [], direction.Id);
+
+        var look = document.Current.Templates[template].LookOf(layer.Id)!;
+        Assert.False(SharedLight.IsUsedBy(look));
+        Assert.Equal(new NumberSetting(157.2m), look.Find(light.Id)!.SettingOf("Angle"));
+        Assert.Equal(new NumberSetting(14), look.Find(light.Id)!.SettingOf("Altitude"));
+        Assert.Equal(new NumberSetting(157.2m), look.Find(direction.Id)!.SettingOf("Angle"));
+        Assert.Null(look.Find(direction.Id)!.SettingOf("Altitude"));
+        document.Undo();
+        document.Undo();
+        Assert.Same(before, document.Current);
     }
 }

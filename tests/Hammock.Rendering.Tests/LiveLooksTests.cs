@@ -70,6 +70,26 @@ public sealed class LiveLooksTests
     }
 
     [Fact]
+    public async Task Changing_one_layers_look_leaves_an_alike_layers_look_as_it_was()
+    {
+        using var kept = new LookPictures();
+        using var live = new LiveLooks(kept, Never, TimeSpan.Zero);
+        using var full = Paint(Bevel(120), new Sources(null, null), 2.5);
+        using (Paint(live, kept, Bevel(120), 2.5))
+        {
+        }
+
+        await live.IdleAsync();
+        foreach (var soft in new[] { 0.2m, 0.8m, 1.2m })
+        {
+            using var changed = Paint(live, kept, Bevel(120, soft), 2.5);
+            await live.IdleAsync();
+            using var other = Paint(live, kept, Bevel(120), 2.5);
+            Assert.Equal(0, Average(full, other));
+        }
+    }
+
+    [Fact]
     public void A_look_quick_enough_for_one_frame_is_drawn_in_full_straight_away()
     {
         using var kept = new LookPictures();

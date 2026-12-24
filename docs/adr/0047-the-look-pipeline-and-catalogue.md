@@ -50,3 +50,10 @@ shapes to stay vectors in print.
 - The project light adds a format change (15) and a project-wide setting edited from inside the node panel.
 - Seeds tied to card IDs mean a card copied to a new ID gets different noise; one kept by "the same on every card"
   does not.
+
+## Update, 24 December 2026: shown as "Shared light"
+
+The lead changed a bevel's angle, saw other layers move, and took it for a bug: "Project light" didn't say it was
+shared, and nodes showed their own unused angle. The feature stays, on by default, but it is shown as **Shared light**
+(files keep the name "Project light"), nodes show the light they really use with a sun beside it, the panel says how
+many other layers move, and an effect given its own light starts from where the shared one is.

@@ -405,6 +405,23 @@ internal sealed class NodeGraph : Control
         return Size + 5;
     }
 
+    // The mark of a value that is the shared light's, right-aligned in a row; returns how much room it took.
+    private double DrawSun(DrawingContext context, double right, double middle)
+    {
+        if (!this.TryFindResource("Icon.ProjectLight", out var found) || found is not Geometry sun)
+        {
+            return 0;
+        }
+
+        const double Size = 11;
+        using (context.PushTransform(Matrix.CreateScale(Size / 24, Size / 24) * Matrix.CreateTranslation(right - Size, middle - (Size / 2))))
+        {
+            context.DrawGeometry(null, new Pen(Brush("Hammock.TextSoft"), 2.25) { LineCap = PenLineCap.Round }, sun);
+        }
+
+        return Size + 4;
+    }
+
     private void DrawRow(DrawingContext context, LookGraph graph, LookNode node, NodeRow row)
     {
         var middle = row.Bounds.Y + (row.Bounds.Height / 2);
@@ -437,10 +454,14 @@ internal sealed class NodeGraph : Control
                 {
                     var label = Text(NodeText.Port(row.Name), Brush("Hammock.TextSoft"), small: true);
                     context.DrawText(label, new Point(row.Bounds.X + 12, middle - (label.Height / 2)));
-                    if (graph.LinkInto(node.Id, row.Name) is null && OwnValue(node, row) is { } value)
+                    if (graph.LinkInto(node.Id, row.Name) is null && OwnValue(graph, node, row) is { } value)
                     {
                         var right = row.Bounds.Right - 10;
-                        if (Value(node, row) is ColourSetting own)
+                        if (SharedLight.Follows(graph, node, row.Name))
+                        {
+                            right -= DrawSun(context, right, middle);
+                        }
+                        else if (Value(node, row) is ColourSetting own)
                         {
                             right -= DrawChip(context, own.Colour, right, middle);
                         }
@@ -472,10 +493,11 @@ internal sealed class NodeGraph : Control
 
     private static LookValue? Value(LookNode node, NodeRow row) => node.SettingOf(row.Name) ?? NodeCatalogue.Find(node.Kind)?.Input(row.Name)?.Default;
 
-    private string? OwnValue(LookNode node, NodeRow row)
+    // The value the node uses when nothing is wired in: the shared light's where it follows that, not its own.
+    private string? OwnValue(LookGraph graph, LookNode node, NodeRow row)
     {
-        var value = Value(node, row);
         var project = Editor?.Current;
+        var value = project is not null && SharedLight.ValueOf(project.Light, graph, node, row.Name) is { } shared ? new NumberSetting(shared) : Value(node, row);
         return value switch
         {
             NumberSetting n => n.Number.ToString("0.###", Wording.Culture),
