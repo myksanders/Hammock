@@ -1001,6 +1001,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
         _checking = null;
         _cancel?.Cancel();
         _project.Document.Changed -= OnDocumentChanged;
+        _drawn++; // a preview still being drawn isn't wanted any more
         _pages?.Dispose();
         _pages = null;
         Preview?.Dispose();
