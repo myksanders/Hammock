@@ -16,27 +16,15 @@ internal static class WirePictures
     public const int Wide = 96, High = 64;
 
     /// <summary>
-    /// <paramref name="alone"/> is the card with only the looked layer showing; each of <paramref name="effects"/> is
-    /// drawn in place of the layer's look. A wire whose picture draws nothing (or fails) gets none.
+    /// <paramref name="alone"/>, the card with only the looked layer showing, with <paramref name="effect"/> in place of the
+    /// layer's look. Null when it draws nothing, or can't be drawn.
     /// </summary>
-    public static Dictionary<TKey, Bitmap> Draw<TKey>(DisplayList alone, IReadOnlyDictionary<TKey, Effect> effects, IRenderSources sources)
-        where TKey : notnull
+    public static Bitmap? Draw(DisplayList alone, Effect effect, IRenderSources sources)
     {
         ArgumentNullException.ThrowIfNull(alone);
-        ArgumentNullException.ThrowIfNull(effects);
-        var pictures = new Dictionary<TKey, Bitmap>();
-        foreach (var (key, effect) in effects)
-        {
-            var ops = alone.Ops.Select(op => Through(op, effect)).ToList();
-            if (EffectPictures.Bounds(ops, sources) is not { Width: > 0, Height: > 0 } area || Draw(ops, area, sources) is not { } bitmap)
-            {
-                continue;
-            }
-
-            pictures[key] = bitmap;
-        }
-
-        return pictures;
+        ArgumentNullException.ThrowIfNull(effect);
+        var ops = alone.Ops.Select(op => Through(op, effect)).ToList();
+        return EffectPictures.Bounds(ops, sources) is { Width: > 0, Height: > 0 } area ? Draw(ops, area, sources) : null;
     }
 
     // The layer's look swapped for the wire's effect, wherever in its groups it is.

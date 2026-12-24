@@ -68,7 +68,7 @@ The tool strip on the left of the canvas, top to bottom:
 | Tool | Key | What it does |
 |---|---|---|
 | Selection | V | Select, move, resize and turn layers |
-| Direct selection | A | Move a path's anchors and handles; move a card's art inside its frame |
+| Direct selection | A | Move a path's anchors and handles, bend its curves; move a card's art inside its frame |
 | Pen | P | Draw paths |
 | Rectangle | M | Drag to draw a rectangle |
 | Ellipse | L | Drag to draw an ellipse |
@@ -139,6 +139,9 @@ two, and **^** converts a point.
 - **Direct selection** (A) drags points and handles. **Shift-click** points to pick several, or drag a box around
   them (it reaches into any path, selected or not); dragging one picked point moves them all, the arrow keys nudge
   them and **Delete** deletes them. **Shift** while dragging keeps the move to 45°.
+- **Drag a curve itself** to bend it: it follows the pointer, and its ends stay put. Drag a straight piece to move it, or
+  **Alt-drag** it to bend it into a curve.
+- Picking a point also shows its neighbours' handles on the pieces it joins, and you can drag those too.
 - Dragging one handle of a smooth point moves its partner too; hold **Alt** to move it on its own.
 - **Rectangles and ellipses** show their points too, but they stay "live" shapes, with their size and corners set
   in Properties. Pressing one of their points asks whether to turn the shape into a path; it looks the same and
@@ -456,6 +459,10 @@ The **Keywords** panel in the Design view (on the right, under Symbols) keeps th
 ![The Keywords panel](images/keywords-panel.png)
 
 - **+** adds a keyword. It starts out bold, with no reminder yet.
+- **Found in your cards** lists words your cards already use as keywords: ones explained in brackets, chosen in a list
+  field such as Keywords, set in bold, on a line of their own, or written with a capital mid-sentence. **+** adds one,
+  with the explanation in brackets as its reminder; **Add all** adds the lot; **✕** stops suggesting it. Point at a word
+  to see why it is there. Nothing changes on your cards until you add one.
 - Choose a keyword in the list to set:
   - **Also written**: other ways your cards write it, separated by commas, such as `flies, flew`. Capitals never
     matter.
@@ -479,6 +486,7 @@ Good to know:
 - Keywords are found as whole words: "Flying" isn't found inside "Overflying".
 - Where two keywords could match, the longer one wins: "First strike" before "First".
 - "After first use" counts once per card, reading the card's text frames from top to bottom.
+- Where a card already explains the keyword in brackets itself, Hammock doesn't add its reminder a second time.
 - A keyword in braces, `{Flying}`, shows as the keyword when no symbol has that name, even in a paragraph that doesn't
   look for keywords. A symbol of the same name wins.
 - Words between backticks, and the words of a symbol, are never styled as keywords.

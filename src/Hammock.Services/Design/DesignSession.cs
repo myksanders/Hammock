@@ -267,6 +267,57 @@ public sealed class DesignSession
     }
 
     /// <summary>
+    /// The handles on show, on the card: both of each picked anchor, and the neighbours' that shape the same pieces of the
+    /// path, as Illustrator shows them. Direct selection can take any of them.
+    /// </summary>
+    public IReadOnlyList<PathHandle> ShownHandles
+    {
+        get
+        {
+            var picked = SelectedAnchors;
+            if (picked.Count == 0)
+            {
+                return [];
+            }
+
+            var paths = EditablePaths.ToDictionary(p => p.Layer, p => p.Figures);
+            var shown = new List<PathHandle>();
+            foreach (var anchor in picked.Reverse().Where(a => paths.ContainsKey(a.Layer)))
+            {
+                Add(anchor, AnchorPart.In);
+                Add(anchor, AnchorPart.Out);
+            }
+
+            foreach (var anchor in picked.Where(a => paths.ContainsKey(a.Layer)))
+            {
+                var figure = paths[anchor.Layer][anchor.Figure];
+                var count = figure.Anchors.Count;
+                if (figure.Closed || anchor.Index > 0)
+                {
+                    Add(anchor with { Index = (anchor.Index + count - 1) % count }, AnchorPart.Out);
+                }
+
+                if (figure.Closed || anchor.Index < count - 1)
+                {
+                    Add(anchor with { Index = (anchor.Index + 1) % count }, AnchorPart.In);
+                }
+            }
+
+            return shown;
+
+            void Add(AnchorRef anchor, AnchorPart part)
+            {
+                var a = paths[anchor.Layer][anchor.Figure].Anchors[anchor.Index];
+                var at = part == AnchorPart.In ? a.In : a.Out;
+                if (at != a.At && !shown.Any(h => h.Anchor == anchor && h.Part == part))
+                {
+                    shown.Add(new PathHandle(anchor, part, a.At, at));
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// The group or layer being worked inside (isolation mode), as Illustrator's double-click: clicks, marquees and
     /// Select All pick only inside it, new layers go into it, and the canvas fades the rest. Null when not isolated, or
     /// once it has been deleted, hidden or locked.
@@ -968,6 +1019,12 @@ public sealed class DesignSession
                 drag.Change!.Show(t => PathEdits.Convert(t, drag.Anchor, handle));
                 OnChanged();
                 break;
+            case DragKind.Bend:
+                var intoLayer = LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity;
+                var pull = intoLayer.Apply(keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point) - intoLayer.Apply(drag.From);
+                drag.Change!.Show(t => PathEdits.BendSegment(t, drag.Anchor.Layer, drag.Anchor.Figure, drag.Anchor.Index, drag.Along, pull.X, pull.Y));
+                OnChanged();
+                break;
             case DragKind.Anchor when drag.Part == AnchorPart.Point:
                 // Every picked anchor moves with the one in hand; Shift keeps the move to 45° steps; otherwise the one in
                 // hand lines up with other points.
@@ -1193,40 +1250,29 @@ public sealed class DesignSession
 
     private void PressDirect(PointD point, DragKeys keys, double reach)
     {
-        // A handle of a picked anchor, then any anchor of a selected path.
+        // A handle that shows, then any anchor of a selected path.
         var template = Template;
-        foreach (var picked in SelectedAnchors.Reverse())
+        if (HandleAt(point, reach) is { } handle)
         {
-            var toCard = LayerGeometry.ToCard(template, picked.Layer);
-            var a = PathEdits.Anchors(((PathLayer)template.FindLayer(picked.Layer)!).Path)[picked.Figure].Anchors[picked.Index];
-            foreach (var (part, at) in new[] { (AnchorPart.In, a.In), (AnchorPart.Out, a.Out) })
-            {
-                if (at != a.At && Distance(toCard.Apply(at), point) <= reach)
-                {
-                    _drag = new Drag(DragKind.Anchor, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = picked, Part = part };
-                    return;
-                }
-            }
+            _drag = new Drag(DragKind.Anchor, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = handle.Anchor, Part = handle.Part };
+            return;
         }
 
-        foreach (var (layer, figures) in EditablePaths)
+        if (AnchorAt(point, reach) is { } anchor)
         {
-            for (var f = 0; f < figures.Count; f++)
-            {
-                for (var i = 0; i < figures[f].Anchors.Count; i++)
-                {
-                    if (Distance(figures[f].Anchors[i].At, point) <= reach)
-                    {
-                        PressAnchor(new AnchorRef(layer, f, i), point, keys, template);
-                        return;
-                    }
-                }
-            }
+            PressAnchor(anchor, point, keys, template);
+            return;
         }
 
         if (GuideAt(point, reach) is { } guide)
         {
             PressGuide(guide, template.Guides[guide].Axis, point);
+            return;
+        }
+
+        if (SegmentAt(point, reach) is { } segment)
+        {
+            PressSegment(segment.Layer, segment.Figure, segment.Segment, segment.T, point, keys, template);
             return;
         }
 
@@ -1270,6 +1316,64 @@ public sealed class DesignSession
         }
 
         _drag = new Drag(DragKind.Marquee, point, template, null, Grip.None) { Before = Selection, BeforeAnchors = SelectedAnchors };
+    }
+
+    /// <summary>What direct selection would take hold of at a point of the card, for the pointer's look.</summary>
+    public PathPart PathPartAt(PointD point, double reach) =>
+        Tool != DesignTool.DirectSelect ? PathPart.None
+        : HandleAt(point, reach) is not null ? PathPart.Handle
+        : AnchorAt(point, reach) is not null ? PathPart.Anchor
+        : SegmentAt(point, reach) is not null ? PathPart.Segment
+        : PathPart.None;
+
+    private PathHandle? HandleAt(PointD point, double reach) =>
+        ShownHandles.Where(h => Distance(h.At, point) <= reach).Cast<PathHandle?>().FirstOrDefault();
+
+    private AnchorRef? AnchorAt(PointD point, double reach)
+    {
+        foreach (var (layer, figures) in EditablePaths)
+        {
+            for (var f = 0; f < figures.Count; f++)
+            {
+                for (var i = 0; i < figures[f].Anchors.Count; i++)
+                {
+                    if (Distance(figures[f].Anchors[i].At, point) <= reach)
+                    {
+                        return new AnchorRef(layer, f, i);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private (LayerId Layer, int Figure, int Segment, double T)? SegmentAt(PointD point, double reach)
+    {
+        foreach (var (layer, figures) in EditablePaths)
+        {
+            if (PathEdits.SegmentAt(figures, point, reach) is { } at)
+            {
+                return (layer, at.Figure, at.Segment, at.T);
+            }
+        }
+
+        return null;
+    }
+
+    // A piece of a selected path pressed with direct selection, as in Illustrator: its two ends are picked, so their
+    // handles show, and a drag bends a curve or moves a straight piece. Alt bends a straight one into a curve.
+    private void PressSegment(LayerId layer, int figure, int segment, double t, PointD point, DragKeys keys, Template template)
+    {
+        var anchors = PathEdits.Anchors(((PathLayer)template.FindLayer(layer)!).Path)[figure].Anchors;
+        var next = (segment + 1) % anchors.Count;
+        IReadOnlyList<AnchorRef> ends = [new(layer, figure, segment), new(layer, figure, next)];
+        _anchors = keys.HasFlag(DragKeys.Shift) ? [.. SelectedAnchors.Except(ends), .. ends] : ends;
+        var straight = anchors[segment].Out == anchors[segment].At && anchors[next].In == anchors[next].At;
+        _drag = straight && !keys.HasFlag(DragKeys.Alt)
+            ? new Drag(DragKind.Anchor, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = ends[0], Part = AnchorPart.Point, BeforeAnchors = _anchors }
+            : new Drag(DragKind.Bend, point, template, Begin(EditLabels.EditPath), Grip.None) { Anchor = ends[0], Along = t };
+        OnChanged();
     }
 
     // An anchor of a selected path pressed with direct selection: Shift adds it to the picked ones or takes it away;
@@ -2052,6 +2156,7 @@ public sealed class DesignSession
         Swap,
         GradientPart,
         GradientDraw,
+        Bend,
     }
 
     /// <summary>An end of an open figure of a path on the card: which, and its anchors on the card, starting from that end.</summary>
@@ -2080,6 +2185,9 @@ public sealed class DesignSession
         public AnchorRef Anchor { get; init; }
 
         public AnchorPart Part { get; init; }
+
+        /// <summary>For bending: how far along the piece that starts at <see cref="Anchor"/> it was taken (0–1).</summary>
+        public double Along { get; init; }
 
         /// <summary>The anchors picked when the drag began: those a direct-selection drag moves, or a Shift box adds to.</summary>
         public IReadOnlyList<AnchorRef> BeforeAnchors { get; init; } = [];

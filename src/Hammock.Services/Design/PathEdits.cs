@@ -15,6 +15,19 @@ public readonly record struct Anchor(PointD At, PointD In, PointD Out)
 
     public bool HasHandles => In != At || Out != At;
 
+    /// <summary>Whether the curve runs smoothly through it: both handles, in one line with the point between them.</summary>
+    public bool IsSmooth
+    {
+        get
+        {
+            var (a, b) = (At - In, Out - At);
+            var (la, lb) = (Math.Sqrt((a.X * a.X) + (a.Y * a.Y)), Math.Sqrt((b.X * b.X) + (b.Y * b.Y)));
+
+            // Within about half a degree: handles are kept to the model's smallest length, so never quite exact.
+            return la > 0 && lb > 0 && ((a.X * b.X) + (a.Y * b.Y)) / (la * lb) > 0.99996;
+        }
+    }
+
     public Anchor Map(Func<PointD, PointD> map) => new(map(At), map(In), map(Out));
 }
 
@@ -31,6 +44,20 @@ public enum AnchorPart
 
 /// <summary>An anchor of a path layer: the layer, the figure in its path, and the anchor's place in the figure.</summary>
 public readonly record struct AnchorRef(LayerId Layer, int Figure, int Index);
+
+/// <summary>A handle on show: whose it is, where its anchor is and where its end is, on the card.</summary>
+public readonly record struct PathHandle(AnchorRef Anchor, AnchorPart Part, PointD From, PointD At);
+
+/// <summary>What of a selected path is under the pointer.</summary>
+public enum PathPart
+{
+    None,
+    Handle,
+    Anchor,
+
+    /// <summary>The line or curve between two anchors.</summary>
+    Segment,
+}
 
 /// <summary>
 /// Paths as anchors and handles, and the pure edits the pen and direct selection tools make to them. Points
@@ -183,7 +210,8 @@ public static class PathEdits
     /// <summary>
     /// Moves one part of an anchor to <paramref name="to"/>. Moving the point carries its handles along. Moving a
     /// handle of a smooth anchor turns the other handle to stay opposite, keeping its length, unless
-    /// <paramref name="independent"/> (Alt in Illustrator) breaks them apart.
+    /// <paramref name="independent"/> (Alt in Illustrator) breaks them apart. At a corner whose handles already go their
+    /// own ways, only the one moved moves.
     /// </summary>
     public static Template MoveAnchor(Template template, AnchorRef anchor, AnchorPart part, PointD to, bool independent = false) =>
         Edit(template, anchor.Layer, figures =>
@@ -193,10 +221,43 @@ public static class PathEdits
             list[anchor.Index] = part switch
             {
                 AnchorPart.Point => a.Map(p => p + (to - a.At)),
-                AnchorPart.In => a with { In = to, Out = independent || a.Out == a.At ? a.Out : Opposite(a.At, to, a.Out) },
-                _ => a with { Out = to, In = independent || a.In == a.At ? a.In : Opposite(a.At, to, a.In) },
+                AnchorPart.In => a with { In = to, Out = independent || !a.IsSmooth ? a.Out : Opposite(a.At, to, a.Out) },
+                _ => a with { Out = to, In = independent || !a.IsSmooth ? a.In : Opposite(a.At, to, a.In) },
             };
             figures[anchor.Figure] = figures[anchor.Figure] with { Anchors = list };
+        });
+
+    /// <summary>
+    /// Bends segment <paramref name="segment"/> (from anchor <c>segment</c> to the next) so the point at
+    /// <paramref name="t"/> (0–1) along it moves by (<paramref name="dx"/>, <paramref name="dy"/>), in the layer's space. The
+    /// anchors stay: their handles on this segment move, the nearer one most, and the curve stays smooth through a smooth
+    /// anchor unless <paramref name="independent"/>. A straight segment becomes a curve.
+    /// </summary>
+    public static Template BendSegment(Template template, LayerId layer, int figure, int segment, double t, double dx, double dy, bool independent = false) =>
+        Edit(template, layer, figures =>
+        {
+            var list = figures[figure].Anchors.ToList();
+            var next = (segment + 1) % list.Count;
+            var (a, b) = (list[segment], list[next]);
+            var (p1, p2) = a.Out == a.At && b.In == b.At ? (Lerp(a.At, b.At, 1.0 / 3), Lerp(a.At, b.At, 2.0 / 3)) : (a.Out, b.In);
+
+            // How much of the pull the far handle takes: none near this end, all near the other, evenly in the middle.
+            t = Math.Clamp(t, 0.05, 0.95);
+            var far = t switch
+            {
+                <= 1.0 / 6 => 0,
+                <= 0.5 => Math.Pow(((6 * t) - 1) / 2, 3) / 2,
+                <= 5.0 / 6 => ((1 - Math.Pow(((6 * (1 - t)) - 1) / 2, 3)) / 2) + 0.5,
+                _ => 1,
+            };
+
+            // Together these move the point at t by exactly (dx, dy): the handles' weights there are 3t(1−t)² and 3t²(1−t).
+            var (near, away) = ((1 - far) / (3 * t * (1 - t) * (1 - t)), far / (3 * t * t * (1 - t)));
+            p1 = new PointD(p1.X + (dx * near), p1.Y + (dy * near));
+            p2 = new PointD(p2.X + (dx * away), p2.Y + (dy * away));
+            list[segment] = a with { Out = p1, In = !independent && a.IsSmooth ? Opposite(a.At, p1, a.In) : a.In };
+            list[next] = b with { In = p2, Out = !independent && b.IsSmooth ? Opposite(b.At, p2, b.Out) : b.Out };
+            figures[figure] = figures[figure] with { Anchors = list };
         });
 
     /// <summary>Puts a new anchor on segment <paramref name="segment"/> (from anchor <c>segment</c> to the next) at <paramref name="t"/> (0–1), keeping the shape.</summary>
@@ -341,10 +402,13 @@ public static class PathEdits
     }
 
     /// <summary>The segment passing within <paramref name="reach"/> of <paramref name="point"/>, and where along it (0–1).</summary>
-    public static (int Figure, int Segment, double T)? SegmentAt(PathGeometry path, PointD point, double reach)
+    public static (int Figure, int Segment, double T)? SegmentAt(PathGeometry path, PointD point, double reach) => SegmentAt(Anchors(path), point, reach);
+
+    /// <summary>The segment of <paramref name="figures"/> passing within <paramref name="reach"/> of <paramref name="point"/>, in their space.</summary>
+    public static (int Figure, int Segment, double T)? SegmentAt(IReadOnlyList<AnchorFigure> figures, PointD point, double reach)
     {
+        ArgumentNullException.ThrowIfNull(figures);
         const int Steps = 48;
-        var figures = Anchors(path);
         (int, int, double)? best = null;
         var bestDistance = reach;
         for (var f = 0; f < figures.Count; f++)

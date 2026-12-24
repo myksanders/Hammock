@@ -53,6 +53,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+R | Show or hide the rulers |
 | Ctrl+; / Ctrl+Alt+; | Show or hide guides / lock guides |
 | Ctrl (held, with the pen) | Direct selection for a moment |
+| Alt-drag a straight piece (direct selection) | Bend it into a curve |
 | Esc | Cancel a drag; finish the pen's path; otherwise step out of a group you're working inside |
 | Double-click | Work inside a group or on one shape (isolation mode); type in a text frame |
 | Arrow keys | Nudge 1 pt (with Shift: 10 pt) |

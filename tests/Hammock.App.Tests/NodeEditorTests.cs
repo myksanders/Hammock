@@ -42,6 +42,11 @@ public sealed class NodeEditorTests : IDisposable
         foreach (var kind in NodeCatalogue.All)
         {
             Check("Node_" + NodeText.Key(kind.Kind));
+            if (NodeText.Help(kind.Kind) == Strings.NodeHelp_Unknown)
+            {
+                missing.Add("NodeHelp_" + NodeText.Key(kind.Kind));
+            }
+
             Check("NodeFamily_" + NodeText.Key(NodeText.FamilyKey(kind.Kind)));
             foreach (var port in kind.Inputs.Concat(kind.Outputs))
             {
@@ -71,6 +76,7 @@ public sealed class NodeEditorTests : IDisposable
         foreach (var recipe in BuiltInRecipes.All)
         {
             Check("Recipe_" + NodeText.Key(recipe.Key));
+            Check("RecipeHelp_" + NodeText.Key(recipe.Key));
             foreach (var port in recipe.Recipe.Graph.Ports)
             {
                 Check("NodePort_" + NodeText.Key(port.Name));
@@ -463,9 +469,193 @@ public sealed class NodeEditorTests : IDisposable
         var parts = EffectParts.Of(looked.Effect);
         Assert.True(parts.Layer);
         Assert.IsType<FillEffect>(Assert.Single(parts.Under));
+        await PreviewsAsync(nodes);
         Assert.Equal(2, nodes.WirePictures.Count);
         Assert.All(nodes.WirePictures.Values, p => Assert.True(p.PixelSize.Width is > 0 and <= 96));
         await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Wire_pictures_can_be_turned_off_and_that_is_remembered()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        await PreviewsAsync(nodes);
+        Assert.Single(nodes.WirePictures);
+        var before = nodes.WirePictures.Values.Single();
+
+        // Something that changes neither the layer nor the wire's picture doesn't draw it again.
+        nodes.AddNode("value.number", new Point(0, 300));
+        await PreviewsAsync(nodes);
+        Assert.Same(before, nodes.WirePictures.Values.Single());
+
+        nodes.ShowsWirePictures = false;
+        Assert.Empty(nodes.WirePictures);
+        Assert.False(nodes.IsDrawingPreviews);
+        Assert.False(vm.Preferences.Current.ShowWirePictures);
+
+        nodes.ShowsWirePictures = true;
+        await PreviewsAsync(nodes);
+        Assert.Single(nodes.WirePictures);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_wire_let_go_over_empty_space_offers_what_fits_and_wires_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        var layer = nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn).Id;
+
+        nodes.StartAdding(new WireStart(layer, "Shape", true, PortType.Shape));
+        Assert.Equal("shape.fill", nodes.Chosen!.Kind);
+        Assert.All(nodes.ShownChoices, c => Assert.NotNull(c.Port));
+        Assert.DoesNotContain(nodes.ShownChoices, c => c.Kind == "picture.blur");
+        Assert.NotNull(nodes.AddingHint);
+
+        nodes.Add(nodes.Chosen, new Point(200, 200));
+        var fill = Assert.Single(nodes.Selected);
+        Assert.Equal(new LookLink(layer, "Shape", fill, "Shape"), nodes.Graph!.LinkInto(fill, "Shape"));
+
+        // Backwards, from an input: what gives a colour.
+        nodes.StartAdding(new WireStart(fill, "Colour", false, PortType.Colour));
+        Assert.Contains(nodes.ShownChoices, c => c.Kind == "value.colour");
+        nodes.Add(nodes.ShownChoices.First(c => c.Kind == "value.colour"), new Point(0, 300));
+        Assert.Equal(Assert.Single(nodes.Selected), nodes.Graph!.LinkInto(fill, "Colour")!.From);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task With_one_node_selected_add_node_starts_with_what_usually_follows_and_puts_it_in_the_wire()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        var layer = nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn).Id;
+        var output = nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LookOut).Id;
+        nodes.Select([layer]);
+
+        nodes.StartAdding();
+        Assert.Equal(nodes.Choices.Count, nodes.ShownChoices.Count); // suggestions come first; the rest is still there
+        Assert.True(nodes.Chosen!.IsSuggested);
+        nodes.Search = Strings.Recipe_drop_shadow;
+        nodes.Add(nodes.Chosen!, new Point(200, 0));
+
+        var shadow = Assert.Single(nodes.Selected);
+        Assert.Equal(layer, nodes.Graph!.LinkInto(shadow, "Picture")!.From);
+        Assert.Equal(shadow, nodes.Graph!.LinkInto(output, "Look")!.From);
+
+        // Another effect after that one: on the end, where the look's output moves over for it.
+        nodes.StartAdding();
+        nodes.Search = Strings.Recipe_bevel;
+        nodes.Add(nodes.Chosen!, new Point(200, 0));
+        var bevel = Assert.Single(nodes.Selected);
+        Assert.Equal(shadow, nodes.Graph!.LinkInto(bevel, "Picture")!.From);
+        Assert.Equal(bevel, nodes.Graph!.LinkInto(output, "Look")!.From);
+        Assert.DoesNotContain(nodes.Boxes, a => nodes.Boxes.Any(b => a != b && a.Bounds.Intersects(b.Bounds)));
+
+        nodes.Select([]);
+        nodes.StartAdding();
+        Assert.All(nodes.ShownChoices, c => Assert.False(c.IsSuggested));
+        Assert.Null(nodes.AddingHint);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_layer_node_shows_the_layers_own_properties_and_follows_them()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        var layer = nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn);
+        var rows = nodes.Boxes.Single(b => b.Node.Id == layer.Id).Rows.Select(r => r.Name).ToList();
+        Assert.Contains(LayerValues.Fill, rows);
+        Assert.Contains(LayerValues.OutlineWidth, rows);
+        Assert.DoesNotContain(LayerValues.Font, rows);
+
+        var template = vm.Project!.Design.SelectedTemplate!.Id;
+        var box = vm.Project.Document.Current.Templates[template].Layers.OfType<RectangleLayer>().Single();
+        var templates = new Hammock.Services.Editing.TemplateCommands(vm.Project.Document);
+        var red = new RgbColour(200, 10, 10);
+        templates.UpdateLayer(template, box.Id, l => (RectangleLayer)l with { Fill = new SolidPaint(red) });
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(red, nodes.LayerColours[LayerValues.Fill]);
+
+        templates.UpdateLayer(template, box.Id, l => (RectangleLayer)l with { Fill = null });
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Strings.Nodes_LayerNone, nodes.LayerText[LayerValues.Fill]);
+
+        nodes.Select([layer.Id]);
+        Assert.True(nodes.IsLayerNode);
+        Assert.Contains(nodes.Settings.OfType<LayerValueRow>(), r => r.Name == LayerValues.Fill && r.Text == Strings.Nodes_LayerNone);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Nodes_show_how_long_they_took_once_the_canvas_has_drawn_the_look()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        var layer = nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn).Id;
+        nodes.Select([layer]);
+        nodes.StartAdding();
+        nodes.Search = Strings.Recipe_bevel;
+        nodes.Add(nodes.Chosen!, new Point(200, 0));
+        var bevel = Assert.Single(nodes.Selected);
+        Dispatcher.UIThread.RunJobs();
+
+        // What the canvas does each time it paints, on a surface of its own: the test platform doesn't paint pictures.
+        var design = vm.Project!.Design;
+        var sources = design.Sources!;
+        using (var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(400, 560)))
+        using (var pass = sources.Live!.Begin(this))
+        {
+            surface.Canvas.Scale(1.5f);
+            Rendering.SkiaRenderer.Draw(surface.Canvas, design.Drawing!, sources.OnCanvas(pass));
+        }
+
+        await sources.Live.IdleAsync();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(nodes.NodeTimes[bevel] > TimeSpan.Zero);
+        Assert.NotNull(nodes.TimeTip(bevel));
+        Assert.True(nodes.LookTime >= nodes.NodeTimes[bevel]);
+        Assert.NotNull(nodes.LookTimeText);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task The_question_mark_on_a_node_explains_it()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        Dispatcher.UIThread.RunJobs();
+        var view = window.GetVisualDescendants().OfType<NodeEditorView>().Single();
+        var graph = window.GetVisualDescendants().OfType<NodeGraph>().Single();
+        var box = nodes.Boxes.Single(b => b.Node.Kind == NodeCatalogue.LayerIn);
+        var mark = graph.ToScreen(new Point(box.Header.Right - 11, box.Header.Center.Y));
+        var at = graph.TranslatePoint(mark, window)!.Value;
+
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(view.FindControl<Avalonia.Controls.Primitives.Popup>("HelpPopup")!.IsOpen);
+        var help = Assert.IsType<NodeHelp>(view.FindControl<Border>("HelpCard")!.DataContext);
+        Assert.Equal(Strings.NodeHelp_layer_in, help.Text);
+        Assert.Contains(help.Outputs, p => p.Name == Strings.NodePort_Fill);
+        Assert.Empty(nodes.Selected); // asking doesn't pick the node up
+        await CloseAsync(window);
+    }
+
+    // Lets the background drawing of the wires' pictures finish.
+    private static async Task PreviewsAsync(NodeEditorViewModel nodes)
+    {
+        Dispatcher.UIThread.RunJobs();
+        while (nodes.IsDrawingPreviews)
+        {
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     private static void DrawRectangle(DesignViewModel design, double x1, double y1, double x2, double y2)

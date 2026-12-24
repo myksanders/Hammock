@@ -56,11 +56,51 @@ public sealed class CardSources : IRenderSources
         MissingPictures = plain.MissingPictures;
         MissingArt = plain.MissingArt;
         Looks = plain.Looks;
+        Live = plain.Live;
         _proof = proof;
     }
 
     /// <summary>Drawn looks kept between redraws, shared by every drawing of the project (ADR 0047).</summary>
     public LookPictures? Looks { get; init; }
+
+    /// <summary>
+    /// For a canvas: looks that show a stand-in while they are drawn in the background (ADR 0050). Drawing from these
+    /// sources as they are waits for every look; <see cref="OnCanvas"/> doesn't.
+    /// </summary>
+    public LiveLooks? Live { get; init; }
+
+    LiveLooks.Pass? IRenderSources.Live => null;
+
+    /// <summary>These sources for one painting of a canvas that mustn't wait for slow looks.</summary>
+    public IRenderSources OnCanvas(LiveLooks.Pass pass) => new Painting(this, pass);
+
+    /// <summary>Whether <paramref name="other"/> has the same text layouts, pictures and proof, so the same drawing looks the same.</summary>
+    public bool GivesTheSameAs(CardSources other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return ReferenceEquals(_proof, other._proof)
+            && Same(_byFrame, other._byFrame) && Same(_pictures, other._pictures) && Same(_art, other._art);
+
+        static bool Same<TKey, TValue>(Dictionary<TKey, TValue> a, Dictionary<TKey, TValue> b)
+            where TKey : notnull
+            where TValue : class =>
+            a.Count == b.Count && a.All(x => b.TryGetValue(x.Key, out var y) && Equals(x.Value, y));
+    }
+
+    private sealed class Painting(CardSources sources, LiveLooks.Pass pass) : IRenderSources
+    {
+        public LookPictures? Looks => sources.Looks;
+
+        public LiveLooks.Pass? Live => pass;
+
+        public IColourProof? Proof => sources.Proof;
+
+        public LaidOutText? Text(TextOp text) => sources.Text(text);
+
+        public SourceImage? Asset(string asset) => sources.Asset(asset);
+
+        public SourceImage? Art(CardId card) => sources.Art(card);
+    }
 
     private readonly ScreenProof? _proof;
 

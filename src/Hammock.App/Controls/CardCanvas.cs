@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Avalonia.VisualTree;
 using Hammock.App.Drawing;
 using Hammock.Evaluation;
 using Hammock.Model;
@@ -309,6 +310,11 @@ public sealed class CardCanvas : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == SourcesProperty && this.IsAttachedToVisualTree())
+        {
+            Follow(Sources?.Live);
+        }
+
         if (change.Property == SessionProperty || change.Property == ShowsGuidesProperty || change.Property == GuidesLockedProperty)
         {
             // The session decides what a press picks and what snaps; it hears the view settings from here.
@@ -345,6 +351,44 @@ public sealed class CardCanvas : Control
 
     private void OnSessionChanged(object? sender, EventArgs e) => InvalidateVisual();
 
+    private LiveLooks? _live;
+
+    // Paints again when a look this canvas shows a stand-in for has been drawn in full.
+    private void Follow(LiveLooks? live)
+    {
+        if (ReferenceEquals(_live, live))
+        {
+            return;
+        }
+
+        if (_live is { } before)
+        {
+            before.Refined -= OnRefined;
+            before.Forget(this);
+        }
+
+        _live = live;
+        if (live is not null)
+        {
+            live.Refined += OnRefined;
+        }
+    }
+
+    // Raised on whichever thread drew it.
+    private void OnRefined(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(InvalidateVisual);
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Follow(Sources?.Live);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Follow(null);
+    }
+
     public override void Render(DrawingContext context)
     {
         var area = new Rect(Bounds.Size);
@@ -361,7 +405,7 @@ public sealed class CardCanvas : Control
         SKColor? veil = IsolatedDrawing is not null && Background is ISolidColorBrush ground
             ? new SKColor(ground.Color.R, ground.Color.G, ground.Color.B, (byte)Math.Round(255 * IsolationVeil))
             : null;
-        context.Custom(new DrawCard(area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing, Sources ?? CardSources.None), IsolatedDrawing, veil));
+        context.Custom(new DrawCard(this, area, drawing, Sources ?? CardSources.None, _zoom, _pan, paper, ShowsPasteboard && ReachesPastCard(drawing, Sources ?? CardSources.None), IsolatedDrawing, veil));
         DrawRulerGuides(context);
         DrawGuides(context, drawing);
         DrawMarkers(context);
@@ -609,6 +653,11 @@ public sealed class CardCanvas : Control
             DrawAnchor(context, at, line, Background ?? Brushes.Black);
         }
 
+        foreach (var handle in session.ShownHandles)
+        {
+            DrawHandle(context, handle.From, handle.At, line, accent);
+        }
+
         foreach (var (layer, figures) in session.EditablePaths)
         {
             for (var f = 0; f < figures.Count; f++)
@@ -616,11 +665,6 @@ public sealed class CardCanvas : Control
                 for (var i = 0; i < figures[f].Anchors.Count; i++)
                 {
                     var picked = anchors.Contains(new AnchorRef(layer, f, i));
-                    if (picked)
-                    {
-                        DrawHandles(context, figures[f].Anchors[i], line, accent);
-                    }
-
                     DrawAnchor(context, figures[f].Anchors[i].At, line, picked ? accent : Background ?? Brushes.Black);
                 }
             }
@@ -674,11 +718,16 @@ public sealed class CardCanvas : Control
         {
             if (handle != anchor.At)
             {
-                var h = ToScreen(handle);
-                context.DrawLine(line, ToScreen(anchor.At), h);
-                context.DrawEllipse(fill, null, h, 3, 3);
+                DrawHandle(context, anchor.At, handle, line, fill);
             }
         }
+    }
+
+    private void DrawHandle(DrawingContext context, PointD anchor, PointD handle, Pen line, IBrush fill)
+    {
+        var h = ToScreen(handle);
+        context.DrawLine(line, ToScreen(anchor), h);
+        context.DrawEllipse(fill, null, h, 3, 3);
     }
 
     private void DrawAnchor(DrawingContext context, PointD at, Pen line, IBrush fill)
@@ -1003,6 +1052,11 @@ public sealed class CardCanvas : Control
             // Over a guide that a press would pick up.
             Cursor = new Cursor(session.Template.Guides[guide].Axis == GuideAxis.Vertical ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth);
         }
+        else if (session.PathPartAt(ToCard(position), Reach) is var part && part != PathPart.None)
+        {
+            // Direct selection over a path: a point or handle to move, or a piece of it to bend.
+            Cursor = new Cursor(part == PathPart.Segment ? StandardCursorType.Hand : StandardCursorType.SizeAll);
+        }
         else
         {
             Cursor = CursorFor(session.Tool == DesignTool.Select ? session.GripAt(ToCard(position), Reach) : Grip.None, session.Tool);
@@ -1284,7 +1338,7 @@ public sealed class CardCanvas : Control
     /// still there to select and drag back, plainly not on the card (export and print stop at the bleed).
     /// </summary>
     private sealed class DrawCard(
-        Rect bounds, DisplayList drawing, IRenderSources sources, double zoom, Vector pan, SKColor? paper, bool pasteboard, DisplayList? isolated, SKColor? veil)
+        object owner, Rect bounds, DisplayList drawing, CardSources plain, double zoom, Vector pan, SKColor? paper, bool pasteboard, DisplayList? isolated, SKColor? veil)
         : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
@@ -1306,6 +1360,8 @@ public sealed class CardCanvas : Control
             }
 
             using var skia = lease.Lease();
+            using var pass = plain.Live?.Begin(owner);
+            var sources = pass is null ? plain : plain.OnCanvas(pass);
             var canvas = skia.SkCanvas;
             var saved = canvas.Save();
             canvas.Translate((float)pan.X, (float)pan.Y);

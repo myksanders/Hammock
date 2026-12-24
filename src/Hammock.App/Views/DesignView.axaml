@@ -101,6 +101,17 @@
         <Panel>
           <ListBox x:Name="LayerList" ItemsSource="{Binding Layers}" SelectionMode="Multiple"
                    SelectionChanged="OnLayerSelectionChanged">
+            <!-- Closer rows than other lists: a card has dozens of layers, and seeing more of them beats air. -->
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="6,0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="MinHeight" Value="24" />
+              </Style>
+              <Style Selector="ListBoxItem Button.tool">
+                <Setter Property="Padding" Value="3,2" />
+              </Style>
+            </ListBox.Styles>
             <!-- On the list, not its rows: a right-click selects the row, and the menu acts on the selected layers. -->
             <ListBox.ContextMenu>
               <ContextMenu x:Name="LayerMenu">
@@ -661,7 +672,33 @@
         </c:HammockPanel.Tools>
         <StackPanel Spacing="8">
           <CheckBox x:Name="TemplateRemindersBox" IsChecked="{Binding Reminders}" IsVisible="{Binding HasTemplate}" Content="{x:Static res:Strings.Keywords_TemplateReminders}" ToolTip.Tip="{x:Static res:Strings.Keywords_TemplateRemindersHint}" />
-          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Keywords_Empty}" IsVisible="{Binding IsEmpty}" />
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Keywords_Empty}" IsVisible="{Binding ShowsEmptyHint}" />
+          <!-- Words the cards already use as keywords: one click adds one, with the reminder text a card gives it. -->
+          <StackPanel x:Name="KeywordSuggestions" Spacing="4" IsVisible="{Binding HasSuggestions}">
+            <DockPanel>
+              <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Suggest}" Width="13" Height="13" Margin="0,0,6,0" Foreground="{StaticResource Hammock.Accent}" />
+              <Button x:Name="AddAllKeywordsButton" DockPanel.Dock="Right" Classes="tool" Padding="6,2" Command="{Binding AddAllSuggestionsCommand}" Content="{x:Static res:Strings.Keywords_AddAll}" />
+              <TextBlock Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Keywords_Suggested}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <ScrollViewer MaxHeight="150">
+              <ItemsControl ItemsSource="{Binding Suggestions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:KeywordSuggestionRow">
+                    <DockPanel Background="Transparent" ToolTip.Tip="{Binding Why}">
+                      <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding DismissCommand}" ToolTip.Tip="{x:Static res:Strings.Keywords_Dismiss}">
+                        <c:Icon Data="{StaticResource Icon.Close}" Width="12" Height="12" Foreground="{StaticResource Hammock.TextFaint}" />
+                      </Button>
+                      <Button DockPanel.Dock="Right" Classes="tool" Padding="3" Command="{Binding AddCommand}" ToolTip.Tip="{x:Static res:Strings.Keywords_AddThis}">
+                        <c:Icon Data="{StaticResource Icon.Add}" Width="13" Height="13" />
+                      </Button>
+                      <TextBlock DockPanel.Dock="Right" Classes="dim" Margin="8,0" VerticalAlignment="Center" Text="{Binding Cards}" />
+                      <TextBlock VerticalAlignment="Center" Text="{Binding Word}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
           <ListBox x:Name="KeywordList" ItemsSource="{Binding Keywords}" SelectedItem="{Binding Selected}" MaxHeight="200" IsVisible="{Binding !IsEmpty}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:KeywordRow">

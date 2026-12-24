@@ -150,4 +150,74 @@ public sealed class LookCommandsTests
 
         Assert.Equal(Look, _s.Document.Current.Templates[_template].LookOf(copy));
     }
+
+    [Fact]
+    public void A_node_added_on_a_wire_is_wired_in_the_same_undo_step()
+    {
+        var alpha = _c.AddNode(_template, _layer, [], "picture.alpha", new PanelPoint(200, 100), new NewNodeWire(In.Id, "Picture", true, "Picture"));
+        Assert.Contains(new LookLink(In.Id, "Picture", alpha, "Picture"), Look.Links);
+        Assert.Contains(new LookLink(In.Id, "Picture", Out.Id, "Look"), Look.Links); // what was there stays
+
+        // The other way: something to feed an input.
+        var blur = Blur();
+        var length = _c.AddNode(_template, _layer, [], "value.length", default, new NewNodeWire(blur, "Radius", false, "Length"));
+        Assert.Contains(new LookLink(length, "Length", blur, "Radius"), Look.Links);
+
+        _s.Document.Undo();
+        Assert.Null(Look.Find(length));
+        Assert.Null(Look.LinkInto(blur, "Radius"));
+    }
+
+    [Fact]
+    public void A_node_put_into_a_wire_takes_over_what_the_wire_fed()
+    {
+        var blur = _c.AddNode(_template, _layer, [], "picture.blur", new PanelPoint(200, 0), new NewNodeWire(In.Id, "Picture", true, "Picture") { Inserts = true });
+        Assert.Equal(new HashSet<LookLink> { new(In.Id, "Picture", blur, "Picture"), new(blur, "Picture", Out.Id, "Look") }, Look.Links.ToHashSet());
+
+        // An effect goes in the same way, by the group's own ports.
+        var shadow = _c.AddRecipe(_template, _layer, [], BuiltInRecipes.All[0].Recipe, default, new NewNodeWire(blur, "Picture", true, "Picture") { Inserts = true });
+        Assert.Contains(new LookLink(shadow, "Picture", Out.Id, "Look"), Look.Links);
+
+        _s.Document.Undo();
+        _s.Document.Undo();
+        Assert.Equal([new LookLink(In.Id, "Picture", Out.Id, "Look")], Look.Links);
+    }
+
+    [Fact]
+    public void What_follows_a_node_put_into_a_wire_moves_over_to_make_room()
+    {
+        var output = Out.Position;
+        var at = new PanelPoint(In.Position.X + 250, In.Position.Y);
+        var wire = new NewNodeWire(In.Id, "Picture", true, "Picture") { Inserts = true, Room = 260 };
+        _c.AddNode(_template, _layer, [], "picture.blur", at, wire);
+        Assert.Equal(new PanelPoint(Math.Max(output.X, at.X + 260), output.Y), Out.Position);
+        Assert.True(Out.Position.X > output.X);
+
+        // There is room already: nothing moves.
+        var now = Out.Position;
+        _c.AddNode(_template, _layer, [], "picture.alpha", at with { X = at.X - 100 }, wire);
+        Assert.Equal(at, Look.Nodes.Single(n => n.Kind == "picture.blur").Position with { X = at.X });
+        Assert.True(Out.Position.X >= now.X);
+        _s.Document.Undo();
+        Assert.Equal(now, Out.Position);
+    }
+
+    [Fact]
+    public void An_output_that_feeds_several_nodes_keeps_feeding_them()
+    {
+        var blur = Blur();
+        Assert.True(_c.Connect(_template, _layer, [], new LookLink(In.Id, "Picture", Out.Id, "Look")));
+        var alpha = _c.AddNode(_template, _layer, [], "picture.alpha", default, new NewNodeWire(In.Id, "Picture", true, "Picture") { Inserts = true });
+        Assert.Equal(new LookLink(In.Id, "Picture", blur, "Picture"), Look.LinkInto(blur, "Picture"));
+        Assert.Equal(new LookLink(In.Id, "Picture", Out.Id, "Look"), Look.LinkInto(Out.Id, "Look"));
+        Assert.NotNull(Look.LinkInto(alpha, "Picture"));
+    }
+
+    [Fact]
+    public void A_wire_that_does_not_fit_leaves_the_node_on_its_own()
+    {
+        var number = _c.AddNode(_template, _layer, [], "value.number", default, new NewNodeWire(In.Id, "Picture", true, "Number"));
+        Assert.NotNull(Look.Find(number));
+        Assert.Single(Look.Links);
+    }
 }

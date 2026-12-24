@@ -113,6 +113,9 @@ public interface INodeInputs
     /// <summary>The project's light.</summary>
     GlobalLight Light => GlobalLight.Default;
 
+    /// <summary>The layer whose look this is, as it is on the card; null when it isn't known.</summary>
+    Layer? Layer => null;
+
     Flow Input(string name);
 
     LookValue? Setting(string name);
@@ -216,9 +219,9 @@ public static class NodeCatalogue
         Kind(
             LayerIn,
             [],
-            [Picture("Picture"), new PortInfo("Shape", PortType.Shape)],
+            [Picture("Picture"), new PortInfo("Shape", PortType.Shape), .. LayerValues.All.Select(v => new PortInfo(v.Name, v.Type))],
             [],
-            _ => new Dictionary<string, Flow> { ["Picture"] = new PictureFlow(LayerPicture.Instance), ["Shape"] = new ShapeFlow(LayerShape.Instance) }),
+            ReadLayer),
         Kind(LookOut, [Picture("Look")], [], [], _ => new Dictionary<string, Flow>()),
 
         // Pictures.
@@ -691,6 +694,21 @@ public static class NodeCatalogue
     {
         var length = Length.From(Finite(number), unit);
         return Length.Max(Length.Millimetre(-1000), Length.Min(Length.Millimetre(1000), length));
+    }
+
+    // The layer's picture and outline, and those of its own properties it has on this card.
+    private static Dictionary<string, Flow> ReadLayer(INodeInputs i)
+    {
+        var outputs = new Dictionary<string, Flow> { ["Picture"] = new PictureFlow(LayerPicture.Instance), ["Shape"] = new ShapeFlow(LayerShape.Instance) };
+        foreach (var (name, _) in LayerValues.All)
+        {
+            if (LayerValues.Of(i.Layer, name) is { } value)
+            {
+                outputs[name] = value;
+            }
+        }
+
+        return outputs;
     }
 
     private static Dictionary<string, Flow> ReadField(INodeInputs i)

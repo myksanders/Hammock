@@ -1374,7 +1374,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Pen (P)</value>
   </data>
   <data name="Tool_DirectSelect" xml:space="preserve">
-    <value>Direct selection (A)</value>
+    <value>Direct selection (A): move a path's points and handles, or drag its curves to bend them</value>
   </data>
   <data name="Arrange_ClipMask" xml:space="preserve">
     <value>Make clipping mask (Ctrl+7)</value>
@@ -5087,5 +5087,353 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Recipe_gradient_overlay" xml:space="preserve">
     <value>Gradient overlay</value>
     <comment>Name of the built-in gradient overlay effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="NodeHelp_layer_in" xml:space="preserve">
+    <value>The layer as it draws without its look. Its picture and its outline start here, and so do its own properties (a text's font and size, a shape's fill), live from the layer: change the layer and whatever is wired to them follows.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_look_out" xml:space="preserve">
+    <value>What the card shows in place of the layer. Whatever picture reaches this node is the layer's look.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_alpha" xml:space="preserve">
+    <value>Only the picture's silhouette, in black: how much it covers each point, without its colours. The usual start of a shadow or a glow.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_blur" xml:space="preserve">
+    <value>Softens the picture. The radius is how far an edge fades.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_offset" xml:space="preserve">
+    <value>Moves the picture right (X) and down (Y). Wire a Direction node in to move it away from the light.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_fill" xml:space="preserve">
+    <value>Fills the picture's silhouette with one colour. Turn the opacity down for a softer shadow.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_opacity" xml:space="preserve">
+    <value>Makes the whole picture more see-through: 100 is as it was, 0 is gone.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_blend" xml:space="preserve">
+    <value>Lays one picture (Above) over another (Below), with a blend mode as in Photoshop. This is how effects are put back together with the layer.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_grow" xml:space="preserve">
+    <value>Spreads the picture outwards evenly, rounding its corners, as a shadow's Spread does.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_shrink" xml:space="preserve">
+    <value>Eats into the picture evenly from its edge: Grow the other way round.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_distance" xml:space="preserve">
+    <value>Turns how far each point is from the edge into grey: black at the edge, white at the range. It is the slope a bevel is made from, and with a gradient map it draws rings and contours.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_mask" xml:space="preserve">
+    <value>Keeps the picture only where the mask covers it. Use Brightness to go by how light the mask is, and Invert to keep the rest instead.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_composite" xml:space="preserve">
+    <value>Puts two pictures together by where each covers: in front, behind, only inside, or only outside the other.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_height_to_normal" xml:space="preserve">
+    <value>Reads light areas as high and dark ones as low, and works out which way each point faces. It looks like a purple-and-blue map; wire it into a Light node to see relief.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_light" xml:space="preserve">
+    <value>Shines a light on a Height to normal picture. Highlights gives only the lit side and Shadows only the dark side, so each can be blended its own way. With Project light on, it follows the light every bevel shares.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_solid" xml:space="preserve">
+    <value>One flat colour everywhere. Mask it to give it a shape.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_gradient" xml:space="preserve">
+    <value>A blend from one colour to another across the layer: in a line at an angle, or outwards from the middle.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_picture_noise" xml:space="preserve">
+    <value>Random texture: soft clouds or cells. Detail adds finer grain. Per card gives every card its own pattern; the seed picks another one.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_colour_invert" xml:space="preserve">
+    <value>Turns colours over, as a negative: black becomes white, red becomes cyan.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_colour_threshold" xml:space="preserve">
+    <value>Pure black and white, split at a brightness level. After noise, it makes hard-edged blotches.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_colour_levels" xml:space="preserve">
+    <value>Sets which tones become black and white, and lightens or darkens the middle with gamma. The quickest way to add contrast.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_colour_curves" xml:space="preserve">
+    <value>Lifts or lowers the shadows, midtones and highlights separately, each from −100 to 100.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_colour_hue_saturation" xml:space="preserve">
+    <value>Turns the colours round the colour wheel, and makes them more or less vivid, lighter or darker.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_colour_gradient_map" xml:space="preserve">
+    <value>Recolours by brightness: darks take one colour, middle tones another, lights a third.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_shape_offset" xml:space="preserve">
+    <value>Moves an outline outwards, or inwards with a negative amount. It stays a sharp vector in print.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_shape_round_corners" xml:space="preserve">
+    <value>Rounds an outline's sharp corners. It stays a sharp vector in print.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_shape_combine" xml:space="preserve">
+    <value>Joins two outlines, cuts the second out of the first, or keeps only where they overlap.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_shape_outline" xml:space="preserve">
+    <value>Turns an outline into a band along its edge: a border as a shape of its own, ready to fill or cut.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_shape_fill" xml:space="preserve">
+    <value>Turns an outline into a picture filled with a colour. It prints as a vector in that colour's own ink.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_number" xml:space="preserve">
+    <value>A number to use in several places: change it once and everything wired to it follows.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_length" xml:space="preserve">
+    <value>A length to use in several places: change it once and everything wired to it follows.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_colour" xml:space="preserve">
+    <value>A colour to use in several places: change it once and everything wired to it follows.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_text" xml:space="preserve">
+    <value>A few words to compare or choose with.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_yes_no" xml:space="preserve">
+    <value>A yes or a no: a switch you can flip by hand.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_math" xml:space="preserve">
+    <value>Adds, subtracts, multiplies or divides two numbers, or keeps the smaller or larger. Wire a card's number in to make a look react to it.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_number_to_length" xml:space="preserve">
+    <value>Gives a number a unit, so a card's number can set a size: 3 becomes 3 mm.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_scale_length" xml:space="preserve">
+    <value>A percentage of a length: 50 % of the text's size, say, so an effect grows with it.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_random" xml:space="preserve">
+    <value>A random number between two limits, the same each time a card is drawn. Per card gives every card its own.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_direction" xml:space="preserve">
+    <value>Turns an angle and a distance into the X and Y an Offset takes, away from the light as a shadow falls. With Project light on, it follows the light every shadow shares.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_value_mix_colours" xml:space="preserve">
+    <value>A colour between two others: 0 is the first, 100 the second. Both must be RGB, or both CMYK.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_card_field" xml:space="preserve">
+    <value>A field of the card being drawn, as words, a number, or yes or no. This is what makes one look different on every card.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_logic_compare" xml:space="preserve">
+    <value>Checks one number against another and says yes or no: is the cost at least 5?</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_logic_compare_text" xml:space="preserve">
+    <value>Checks words against other words and says yes or no: is the type “Spell”? Capitals don't matter.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_logic_switch" xml:space="preserve">
+    <value>Gives one thing when the answer is yes and another when it is no. Wire a Compare node or a yes/no field into If.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_logic_choose" xml:space="preserve">
+    <value>Picks by a word: when Key says the same as one of the Whens, that one's value is given, and Otherwise when none match. Wire a card field into Key to colour cards by faction or rarity.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_group" xml:space="preserve">
+    <value>Several nodes kept together as one, with the settings that matter on the outside. Double-click it, or press Tab, to open it and change what is inside.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_group_input" xml:space="preserve">
+    <value>What the group is given from outside: its inputs, for the nodes in here to use.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_group_output" xml:space="preserve">
+    <value>What the group gives back outside: whatever is wired in here comes out of the group.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_Unknown" xml:space="preserve">
+    <value>This Hammock doesn't know this kind of node. It may come from a newer one: it is kept as it is, and passes its input through.</value>
+    <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_drop_shadow" xml:space="preserve">
+    <value>A soft shadow behind the layer, falling away from the project's light. Distance is how far it falls, Size how soft it is, Spread how solid.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_inner_shadow" xml:space="preserve">
+    <value>A shadow inside the layer's edge, as if it were cut out of the card.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_outer_glow" xml:space="preserve">
+    <value>Light, or any colour, spreading out from the layer's edge on every side.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_inner_glow" xml:space="preserve">
+    <value>Light, or any colour, spreading in from the layer's edge.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_bevel" xml:space="preserve">
+    <value>Slants the layer's edge and lights it from the project's light, so the layer looks raised. Size is how wide the slant is, Soften rounds it off.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_emboss" xml:space="preserve">
+    <value>As a bevel, but the slope runs both ways across the edge, so the layer looks pressed out of the card.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_colour_adjust" xml:space="preserve">
+    <value>Hue, saturation and brightness of the whole layer in one place.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_colour_overlay" xml:space="preserve">
+    <value>Covers the layer with one colour, keeping its shape.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="RecipeHelp_gradient_overlay" xml:space="preserve">
+    <value>Covers the layer with a gradient, keeping its shape.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="NodeHelp_Takes" xml:space="preserve">
+    <value>Takes</value>
+    <comment>Above the list of a node's inputs in its help.</comment>
+  </data>
+  <data name="NodeHelp_Gives" xml:space="preserve">
+    <value>Gives</value>
+    <comment>Above the list of a node's outputs in its help.</comment>
+  </data>
+  <data name="NodePort_Font" xml:space="preserve">
+    <value>Font</value>
+    <comment>A value of the layer node: the text's font family.</comment>
+  </data>
+  <data name="NodePort_Fill" xml:space="preserve">
+    <value>Fill</value>
+    <comment>A value of the layer node: the shape's fill colour.</comment>
+  </data>
+  <data name="NodePort_Outlinecolour" xml:space="preserve">
+    <value>Outline colour</value>
+    <comment>A value of the layer node: the colour of the shape's outline.</comment>
+  </data>
+  <data name="NodePort_Outlinewidth" xml:space="preserve">
+    <value>Outline width</value>
+    <comment>A value of the layer node: how wide the shape's outline is.</comment>
+  </data>
+  <data name="NodePort_Cornerradius" xml:space="preserve">
+    <value>Corner radius</value>
+    <comment>A value of the layer node: how round a rectangle's corners are.</comment>
+  </data>
+  <data name="NodePort_Height" xml:space="preserve">
+    <value>Height</value>
+    <comment>A value of the layer node: how tall the layer is.</comment>
+  </data>
+  <data name="Nodes_LayerNone" xml:space="preserve">
+    <value>None</value>
+    <comment>A layer node's fill or outline when the shape has none.</comment>
+  </data>
+  <data name="Nodes_LayerGradient" xml:space="preserve">
+    <value>Gradient</value>
+    <comment>A layer node's fill or outline when it is a gradient, which isn't one colour.</comment>
+  </data>
+  <data name="Nodes_LayerValuesHint" xml:space="preserve">
+    <value>The layer's own properties on this card. Wire them into other nodes; change them in the layer's own panels.</value>
+    <comment>On the node panel's side while the layer node is selected.</comment>
+  </data>
+  <data name="Nodes_WirePicturesTip" xml:space="preserve">
+    <value>Show pictures on the wires between nodes</value>
+    <comment>Tooltip of the node panel's switch for wire pictures.</comment>
+  </data>
+  <data name="Nodes_Time" xml:space="preserve">
+    <value>{0} ms</value>
+    <comment>How long the whole look takes to draw, on the node panel's bar. {0} is a number of milliseconds.</comment>
+  </data>
+  <data name="Nodes_TimeTip" xml:space="preserve">
+    <value>How long this look takes to draw at this zoom. Each node's light shows its own part: green is quick, amber is noticeable, red takes a whole screen frame or more.</value>
+    <comment>Tooltip of the look's drawing time.</comment>
+  </data>
+  <data name="Nodes_NodeTime" xml:space="preserve">
+    <value>{0} ms to draw, {1} % of this look</value>
+    <comment>Shown when pointing at a node's light. {0} is milliseconds, {1} the share of the whole look's time.</comment>
+  </data>
+  <data name="Nodes_SuggestedAfter" xml:space="preserve">
+    <value>Suggestions go straight after “{0}”, already wired.</value>
+    <comment>In Add node with one node selected. {0} is that node's name; {1} (unused) the type of its output.</comment>
+  </data>
+  <data name="Nodes_AddingAfter" xml:space="preserve">
+    <value>What can take the {1} from “{0}”</value>
+    <comment>In Add node after letting go of a wire from an output. {0} is the node, {1} the type, such as Picture.</comment>
+  </data>
+  <data name="Nodes_AddingBefore" xml:space="preserve">
+    <value>What can give “{0}” a {1}</value>
+    <comment>In Add node after letting go of a wire from an input. {0} is the node, {1} the type, such as Picture.</comment>
+  </data>
+  <data name="Keywords_Suggested" xml:space="preserve">
+    <value>Found in your cards</value>
+    <comment>Above the words the Keywords panel suggests as keywords.</comment>
+  </data>
+  <data name="Keywords_AddAll" xml:space="preserve">
+    <value>Add all</value>
+    <comment>Button that adds every suggested keyword.</comment>
+  </data>
+  <data name="Keywords_AddThis" xml:space="preserve">
+    <value>Add this keyword</value>
+    <comment>Tooltip of the + beside a suggested keyword.</comment>
+  </data>
+  <data name="Keywords_Dismiss" xml:space="preserve">
+    <value>Not a keyword: don't suggest it again</value>
+    <comment>Tooltip of the × beside a suggested keyword.</comment>
+  </data>
+  <data name="Keywords_OnOneCard" xml:space="preserve">
+    <value>{0} card</value>
+    <comment>How many cards use a suggested keyword, when it is one. {0} is 1.</comment>
+  </data>
+  <data name="Keywords_OnCards" xml:space="preserve">
+    <value>{0} cards</value>
+    <comment>How many cards use a suggested keyword. {0} is a number.</comment>
+  </data>
+  <data name="Keywords_WhyExplained" xml:space="preserve">
+    <value>A card explains it: “{0}” That becomes its reminder text.</value>
+    <comment>Why a word is suggested as a keyword. {0} is the explanation the card gives in brackets.</comment>
+  </data>
+  <data name="Keywords_WhyListed" xml:space="preserve">
+    <value>It is one of the choices of a list in your card data, and your text uses it.</value>
+    <comment>Why a word is suggested as a keyword.</comment>
+  </data>
+  <data name="Keywords_WhyBold" xml:space="preserve">
+    <value>Several cards set it in bold.</value>
+    <comment>Why a word is suggested as a keyword.</comment>
+  </data>
+  <data name="Keywords_WhyOnItsOwn" xml:space="preserve">
+    <value>Several cards give it a line of its own, or start one with it.</value>
+    <comment>Why a word is suggested as a keyword.</comment>
+  </data>
+  <data name="Keywords_WhyCapital" xml:space="preserve">
+    <value>Several cards write it with a capital in the middle of a sentence.</value>
+    <comment>Why a word is suggested as a keyword.</comment>
   </data>
 </root>

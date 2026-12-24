@@ -5,12 +5,30 @@
              xmlns:c="using:Hammock.App.Controls"
              x:Class="Hammock.App.Views.NodeEditorView"
              x:DataType="vm:NodeEditorViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="HelpPort" x:DataType="vm:NodeHelpPort">
+      <DockPanel>
+        <c:FamilyDot DockPanel.Dock="Left" Colour="{Binding ColourKey}" Margin="0,0,8,0" VerticalAlignment="Center" />
+        <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Type}" />
+        <TextBlock Text="{Binding Name}" />
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.Resources>
   <UserControl.DataTemplates>
     <!-- The selected node's settings, one row each: an input's own value, where its wire comes from, or an option. -->
     <DataTemplate DataType="vm:WiredSettingRow" x:DataType="vm:WiredSettingRow">
       <DockPanel>
         <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
         <TextBlock Classes="dim" VerticalAlignment="Center" Text="{Binding From}" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </DataTemplate>
+    <!-- One of the layer's own properties: shown, not changed here. -->
+    <DataTemplate DataType="vm:LayerValueRow" x:DataType="vm:LayerValueRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="104" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <Border DockPanel.Dock="Left" Width="12" Height="12" Margin="0,0,6,0" CornerRadius="2" Background="{Binding Brush}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1"
+                IsVisible="{Binding Brush, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="dim" VerticalAlignment="Center" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
       </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="vm:NumberSettingRow" x:DataType="vm:NumberSettingRow">
@@ -85,6 +103,12 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <!-- How long the look takes to draw: which node takes it is on the nodes' own lights. -->
+        <TextBlock x:Name="LookTime" Classes="dim" Margin="6,0" VerticalAlignment="Center" Text="{Binding LookTimeText}" ToolTip.Tip="{x:Static res:Strings.Nodes_TimeTip}"
+                   IsVisible="{Binding HasGraph}" />
+        <ToggleButton x:Name="WirePicturesButton" Classes="tool" Padding="5" IsVisible="{Binding HasGraph}" IsChecked="{Binding ShowsWirePictures}" ToolTip.Tip="{x:Static res:Strings.Nodes_WirePicturesTip}">
+          <c:Icon Data="{StaticResource Icon.WirePictures}" />
+        </ToggleButton>
         <Button x:Name="AddNodeButton" Classes="tool" Padding="5" IsVisible="{Binding HasGraph}" Click="OnAddNodeClick" ToolTip.Tip="{x:Static res:Strings.Nodes_AddNodeTip}">
           <c:Icon Data="{StaticResource Icon.Add}" />
         </Button>
@@ -119,26 +143,54 @@
 
         <!-- Add node: search at the pointer (Shift+A or a right-click), as in Blender. -->
         <Popup x:Name="AddNodePopup" PlacementTarget="{Binding #Graph}" Placement="Pointer" IsLightDismissEnabled="True">
-          <Border Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" Padding="6" Width="240">
+          <Border Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" Padding="6" Width="290">
             <StackPanel Spacing="6">
               <TextBlock Classes="label" Text="{x:Static res:Strings.Nodes_AddNode}" />
+              <TextBlock x:Name="AddingHint" Classes="dim" TextWrapping="Wrap" Text="{Binding AddingHint}" IsVisible="{Binding AddingHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <TextBox x:Name="SearchBox" PlaceholderText="{x:Static res:Strings.Nodes_Search}" Text="{Binding Search}" />
               <TextBlock Classes="dim" Text="{x:Static res:Strings.Nodes_NothingMatches}" IsVisible="{Binding NothingMatches}" />
               <ListBox x:Name="ChoiceList" MaxHeight="280" ItemsSource="{Binding ShownChoices}" SelectedItem="{Binding Chosen}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:NodeChoice">
                     <DockPanel>
+                      <c:FamilyDot DockPanel.Dock="Left" Colour="{Binding ColourKey}" Margin="0,0,8,0" VerticalAlignment="Center" />
                       <Button DockPanel.Dock="Right" Classes="tool" Padding="2" Margin="4,0,0,0" IsVisible="{Binding IsRecipe}"
                               Command="{Binding $parent[ListBox].((vm:NodeEditorViewModel)DataContext).RemoveRecipeCommand}" CommandParameter="{Binding}"
                               ToolTip.Tip="{x:Static res:Strings.Recipes_RemoveTip}">
                         <c:Icon Data="{StaticResource Icon.Close}" Width="10" Height="10" />
                       </Button>
                       <TextBlock DockPanel.Dock="Right" Classes="dim" Margin="8,0,0,0" Text="{Binding Family}" />
+                      <c:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Suggest}" Width="12" Height="12" Margin="6,0,0,0" VerticalAlignment="Center"
+                              Foreground="{StaticResource Hammock.Accent}" IsVisible="{Binding IsSuggested}" />
                       <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
+              <!-- What the chosen one does, so a name you don't know explains itself before you add it. -->
+              <TextBlock x:Name="ChosenHelp" Classes="dim" TextWrapping="Wrap" MinHeight="48" Text="{Binding Chosen.Help, FallbackValue=''}" />
+            </StackPanel>
+          </Border>
+        </Popup>
+
+        <!-- A node's "?": what it does, and what it takes and gives. -->
+        <Popup x:Name="HelpPopup" PlacementTarget="{Binding #Graph}" Placement="BottomEdgeAlignedLeft" VerticalOffset="4" IsLightDismissEnabled="True">
+          <Border x:Name="HelpCard" x:DataType="vm:NodeHelp" Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" Padding="12" Width="300">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:FamilyDot Colour="{Binding ColourKey}" VerticalAlignment="Center" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                <TextBlock Classes="dim" VerticalAlignment="Center" Text="{Binding Family}" />
+              </StackPanel>
+              <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Hammock.TextSoft}" Text="{Binding Text}" />
+              <StackPanel Spacing="4" IsVisible="{Binding HasInputs}">
+                <TextBlock Classes="label" Text="{x:Static res:Strings.NodeHelp_Takes}" />
+                <ItemsControl ItemsSource="{Binding Inputs}" ItemTemplate="{StaticResource HelpPort}" />
+              </StackPanel>
+              <StackPanel Spacing="4" IsVisible="{Binding HasOutputs}">
+                <TextBlock Classes="label" Text="{x:Static res:Strings.NodeHelp_Gives}" />
+                <ItemsControl ItemsSource="{Binding Outputs}" ItemTemplate="{StaticResource HelpPort}" />
+              </StackPanel>
             </StackPanel>
           </Border>
         </Popup>
@@ -155,6 +207,7 @@
                 <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{x:Static res:Strings.Nodes_Name}" />
                 <TextBox x:Name="NodeNameBox" Text="{Binding SelectedLabel, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding SelectedTitle}" />
               </DockPanel>
+              <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Nodes_LayerValuesHint}" IsVisible="{Binding IsLayerNode}" />
               <CheckBox Content="{x:Static res:Strings.Nodes_Muted}" IsChecked="{Binding SelectedMuted}" ToolTip.Tip="{x:Static res:Strings.Nodes_MutedTip}" />
               <TextBlock Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}"
                          Text="{Binding SelectedProblem}" IsVisible="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
