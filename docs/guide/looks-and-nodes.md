@@ -42,11 +42,17 @@ to an input. The colour of a port says what it carries:
 - A wire carrying a value shows it at its middle, worked out for the card chosen in **Preview with**. A picture wire
   shows a small picture of the layer as it is at that point, on a checkerboard where it is see-through. Spread the
   nodes apart if a wire is too short for its picture.
+- To quieten a busy graph, turn the wire pictures off with the picture button in the panel's bar. Hammock remembers it,
+  and doesn't draw them at all while they are off.
+- **Let a new wire go over empty space** to be offered only the nodes that fit it, the likeliest first. The one you pick
+  is added there, already wired. It works backwards too: pull a wire out of an input to see what could feed it.
 - An input with no wire uses the node's own value, shown on the node. Change it in the side panel.
 
 ## Adding, choosing and changing nodes
 
-- **Shift+A**, a right-click in the panel, or the **+** button opens **Add node** at the pointer. Type to search,
+- **Shift+A**, a right-click in the panel, or the **+** button opens **Add node** at the pointer. With one node
+  selected, what usually comes after it is listed first with a sparkle; add one and it goes straight into the wire after
+  that node, moving the rest over. Type to search,
   use the arrow keys, and press Enter (or double-click) to add.
 - **Click** a node to choose it; **Shift+click** adds to the choice, **Ctrl+click** adds or takes away. Drag across
   empty space to choose all the nodes in a box.
@@ -57,6 +63,23 @@ to an input. The colour of a port says what it carries:
   it.
 - A node with a problem (a card field that's gone, a wire of the wrong kind) is outlined in red with a **!**; the
   side panel says what's wrong. It passes its picture through until it's fixed, so the card is never blank.
+
+### Reading a node
+
+- The **colour of a title** says what the node is for: pictures, colours, shapes, values, logic, card data, effects.
+  Add node uses the same colours.
+- The **light** at the top right says how long the node took to draw at this zoom: green is quick, amber is noticeable, red
+  takes a whole screen frame (a 60th of a second) or more. Point at it for the time and the node's share of the look. The
+  whole look's time is in the panel's bar. A node without a light draws nothing of its own.
+- The **?** beside it explains the node, and lists what it takes and gives.
+- The **Layer** node lists the layer's own properties as they are on the preview card: a text's font, style, size and
+  colour; a shape's fill, outline and corners; every layer's width and height. Wire them on, and the look follows the
+  layer. They are changed in the layer's own panels, not here, so there is only ever one fill.
+
+### While you work
+
+Hammock shows a slow look at once in a rougher version while you drag, zoom or turn the light, and swaps in the sharp one
+a moment after you stop. Export and print always wait for the sharp one.
 
 ## Groups
 

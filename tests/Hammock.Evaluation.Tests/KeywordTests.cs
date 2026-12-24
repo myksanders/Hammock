@@ -181,4 +181,20 @@ public sealed class KeywordTests
 
         Assert.Equal(gold.Colour, text.Runs[0].Style!.Colour);
     }
+
+    [Theory]
+    [InlineData("Flying (Nothing on the ground can touch it.)")]
+    [InlineData("**Flying** (Nothing on the ground can touch it.)")]
+    [InlineData("{Flying} (Nothing on the ground can touch it.)")]
+    public void A_card_that_explains_the_keyword_itself_isnt_given_a_second_reminder(string rules)
+    {
+        var text = Text(P, rules);
+
+        Assert.Contains(text.Runs, r => r.Text == "Flying" && r.Style == Bold);
+        Assert.EndsWith("Flying (Nothing on the ground can touch it.)", text.Plain, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Brackets_that_explain_nothing_dont_keep_the_reminder_away() =>
+        Assert.Contains("It can't be blocked.", Text(P, "Flying (2)").Plain, StringComparison.Ordinal);
 }

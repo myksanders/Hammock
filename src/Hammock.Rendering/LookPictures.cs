@@ -49,19 +49,59 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
         ArgumentNullException.ThrowIfNull(effect);
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(sources);
-        var key = LookKey.Of(effect, layer, area, pixelsPerPoint, sources);
-        lock (_lock)
-        {
-            if (_byKey.TryGetValue(key, out var found))
-            {
-                _recent.Remove(found);
-                _recent.AddFirst(found);
-                return Lend(found.Value);
-            }
-        }
+        var key = KeyOf(effect, layer, area, pixelsPerPoint, sources);
 
         // Drawn outside the lock, so other threads aren't held up; two may draw the same picture once.
-        var image = EffectRaster.Render(effect, layer, area, pixelsPerPoint, sources);
+        return Find(key) ?? Keep(key, EffectRaster.Render(effect, layer, area, pixelsPerPoint, sources));
+    }
+
+    internal static LookKey KeyOf(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources) =>
+        LookKey.Of(effect, layer, area, pixelsPerPoint, sources);
+
+    /// <summary>The picture kept under <paramref name="key"/>, lent; null when there is none.</summary>
+    internal Lease? Find(LookKey key)
+    {
+        lock (_lock)
+        {
+            if (!_byKey.TryGetValue(key, out var found))
+            {
+                return null;
+            }
+
+            _recent.Remove(found);
+            _recent.AddFirst(found);
+            return Lend(found.Value);
+        }
+    }
+
+    /// <summary>
+    /// The sharpest kept picture of what <paramref name="key"/> asks for drawn at another scale, covering its area: what a
+    /// canvas shows, stretched, until the right one is drawn. Null when there is none.
+    /// </summary>
+    internal Lease? FindAtAnotherScale(LookKey key)
+    {
+        lock (_lock)
+        {
+            Entry? best = null;
+            foreach (var entry in _recent)
+            {
+                var k = entry.Key;
+                var edge = 2 / Math.Min(k.Scale, key.Scale); // pixels at the edges, where areas are rounded out differently
+                if ((best is null || k.Scale > best.Key.Scale)
+                    && k.Area.X <= key.Area.X + edge && k.Area.Y <= key.Area.Y + edge && k.Area.Right >= key.Area.Right - edge && k.Area.Bottom >= key.Area.Bottom - edge
+                    && Equals(k.Proof, key.Proof) && k.Effect == key.Effect && k.Layer == key.Layer && k.Used == key.Used)
+                {
+                    best = entry;
+                }
+            }
+
+            return best is null ? null : Lend(best);
+        }
+    }
+
+    /// <summary>Keeps <paramref name="image"/> as the picture for <paramref name="key"/>, and lends it.</summary>
+    internal Lease Keep(LookKey key, SKImage image)
+    {
         lock (_lock)
         {
             Drawn++;
@@ -151,9 +191,16 @@ public sealed class LookPictures(long maxBytes = 256L * 1024 * 1024) : IDisposab
             _owner = owner;
             _entry = entry;
             Image = entry.Image;
+            Area = entry.Key.Area;
+            Scale = entry.Key.Scale;
         }
 
         public SKImage Image { get; }
+
+        /// <summary>The area the picture covers, in the layer's points, and its pixels per point.</summary>
+        internal RectD Area { get; }
+
+        internal double Scale { get; }
 
         public void Dispose()
         {
@@ -191,17 +238,17 @@ public sealed record LookKey
     private LookKey(Effect effect, Model.ValueList<DrawOp> layer, RectD area, double scale, IColourProof? proof, Model.ValueList<object?> used) =>
         (Effect, Layer, Area, Scale, Proof, Used) = (effect, layer, area, scale, proof, used);
 
-    public Effect Effect { get; }
+    public Effect Effect { get; init; }
 
-    public Model.ValueList<DrawOp> Layer { get; }
+    public Model.ValueList<DrawOp> Layer { get; init; }
 
-    public RectD Area { get; }
+    public RectD Area { get; init; }
 
-    public double Scale { get; }
+    public double Scale { get; init; }
 
-    public IColourProof? Proof { get; }
+    public IColourProof? Proof { get; init; }
 
-    public Model.ValueList<object?> Used { get; }
+    public Model.ValueList<object?> Used { get; init; }
 
     /// <summary>The key of <paramref name="layer"/> drawn through <paramref name="effect"/> into <paramref name="area"/> at <paramref name="pixelsPerPoint"/>.</summary>
     public static LookKey Of(Effect effect, IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources)

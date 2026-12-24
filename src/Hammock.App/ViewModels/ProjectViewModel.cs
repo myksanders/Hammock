@@ -47,6 +47,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         var ui = SynchronizationContext.Current
             ?? throw new InvalidOperationException("A project view model belongs to the UI thread.");
         _ui = ui;
+        Live = new Rendering.LiveLooks(Looks);
         Pictures = new PictureCache(session.Assets.PathOf, ui);
         var shrunk = new ShrunkPictures(Path.Combine(session.Path, ProjectFormat.WorkFolder, ProjectFormat.ArtCacheFolder));
         ArtPictures = new PictureCache(shrunk.Read, ui);
@@ -238,6 +239,9 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     /// </summary>
     public Rendering.LookPictures Looks { get; } = new();
 
+    /// <summary>Looks on canvases, which show a stand-in for a slow one while it is drawn in the background (ADR 0050).</summary>
+    public Rendering.LiveLooks Live { get; }
+
     /// <summary>
     /// Lays out the text and finds the pictures <paramref name="drawing"/> needs. Pictures not read yet are started
     /// and draw as placeholders until <see cref="PictureCache.Changed"/> says they are ready.
@@ -303,7 +307,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             }
         }
 
-        var sources = new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt) { Looks = Looks };
+        var sources = new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt) { Looks = Looks, Live = Live };
         return Proof is { } proof ? new CardSources(sources, proof) : sources;
     }
 
@@ -361,6 +365,8 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         // once it has finished, never under it.
         await Gallery.StopAsync();
         Gallery.Dispose();
+        await Live.StopAsync();
+        await Design.Nodes.StopAsync();
         _watcher.Dispose();
         _artWatcher?.Dispose();
         Design.Dispose();
@@ -370,6 +376,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             proof.Dispose();
         }
 
+        Live.Dispose();
         Looks.Dispose();
         await Session.DisposeAsync();
     }

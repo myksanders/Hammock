@@ -64,8 +64,17 @@ public static class CardEvaluator
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(card);
-        var adapted = Adapt(project.ResolveParagraphStyles(template), card, project.Swatches).MapColours(project.Resolve);
-        return Draw(adapted, card, formatter, project.Symbols, project, matched);
+        return Draw(ForCard(project, template, card), card, formatter, project.Symbols, project, matched);
+    }
+
+    /// <summary>
+    /// The template exactly as it is drawn for <paramref name="card"/>: paragraph styles, show conditions, bindings and
+    /// variant rules applied, and swatches worked out.
+    /// </summary>
+    public static Template ForCard(Project project, Template template, Card card)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        return Adapt(project.ResolveParagraphStyles(template), card, project.Swatches).MapColours(project.Resolve);
     }
 
     /// <summary>
@@ -204,7 +213,7 @@ public static class CardEvaluator
     // A layer with a look draws through it, worked out for this card (ADR 0044); one that changes nothing draws as it is.
     private static DrawOp Looked(Layer layer, DrawOp op, Context context) =>
         context.Looks?.GetValueOrDefault(layer.Id) is { } graph
-        && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format) { Light = context.Light }).Effect is { } effect
+        && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format) { Light = context.Light, Layer = layer }).Effect is { } effect
             ? new EffectOp(Transform.Identity, 1, [op], effect) { Layer = layer.Id }
             : op;
 

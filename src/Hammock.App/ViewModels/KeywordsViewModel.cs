@@ -30,6 +30,31 @@ internal sealed class KeywordRow(KeywordsViewModel owner, Keyword keyword)
     public IRelayCommand DeleteCommand => field ??= owner.DeleteCommand.Bind(this);
 }
 
+/// <summary>A word the cards use as a keyword, offered in the panel: added with one click, or not offered again.</summary>
+internal sealed class KeywordSuggestionRow(KeywordsViewModel owner, KeywordSuggestion suggestion)
+{
+    public KeywordSuggestion Suggestion { get; } = suggestion;
+
+    public string Word => Suggestion.Word;
+
+    /// <summary>How many cards use it, e.g. "12 cards".</summary>
+    public string Cards => Wording.Format(Suggestion.Cards == 1 ? Strings.Keywords_OnOneCard : Strings.Keywords_OnCards, Suggestion.Cards);
+
+    /// <summary>Why it is offered, and the reminder text it brings along.</summary>
+    public string Why => Suggestion.Clue switch
+    {
+        KeywordClue.Explained => Wording.Format(Strings.Keywords_WhyExplained, Suggestion.Reminder),
+        KeywordClue.Listed => Strings.Keywords_WhyListed,
+        KeywordClue.Bold => Strings.Keywords_WhyBold,
+        KeywordClue.OnItsOwn => Strings.Keywords_WhyOnItsOwn,
+        _ => Strings.Keywords_WhyCapital,
+    };
+
+    public IRelayCommand AddCommand => field ??= owner.AddSuggestionCommand.Bind(this);
+
+    public IRelayCommand DismissCommand => field ??= owner.DismissSuggestionCommand.Bind(this);
+}
+
 /// <summary>
 /// The Keywords panel (decision O, ADR 0031): the project's glossary of words that card text styles by itself, each
 /// with other spellings, a look, reminder text and when to show it; how all reminder text looks; and whether the
@@ -61,6 +86,17 @@ internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs
 
     /// <summary>The fonts a keyword can be set in; the first keeps the paragraph's.</summary>
     public ObservableCollection<string> Fonts { get; } = [];
+
+    /// <summary>Words the cards already use as keywords, which the glossary doesn't have (ADR 0050).</summary>
+    public ObservableCollection<KeywordSuggestionRow> Suggestions { get; } = [];
+
+    public bool HasSuggestions => Suggestions.Count > 0;
+
+    /// <summary>With nothing to suggest either, the panel says how to begin.</summary>
+    public bool ShowsEmptyHint => IsEmpty && !HasSuggestions;
+
+    // What the suggestions were last worked out from: they need every card's text, so only when one of these changes.
+    private (object Cards, object Schema, object Keywords, ValueList<string> Dismissed)? _suggestedFrom;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelected))]
@@ -122,7 +158,58 @@ internal sealed partial class KeywordsViewModel(DesignViewModel design, IDialogs
             OnPropertyChanged(nameof(IsEmpty));
         }
 
+        RefreshSuggestions();
         Show();
+    }
+
+    private void RefreshSuggestions()
+    {
+        var project = Current;
+        var dismissed = design.Owner.Preferences.Current.NotKeywords;
+        var from = ((object)project.Cards, (object)project.Schema, (object)project.Keywords, dismissed);
+        if (_suggestedFrom is { } before && ReferenceEquals(before.Cards, from.Item1) && ReferenceEquals(before.Schema, from.Item2)
+            && ReferenceEquals(before.Keywords, from.Item3) && before.Dismissed.Equals(dismissed))
+        {
+            return;
+        }
+
+        _suggestedFrom = from;
+        var suggestions = KeywordSuggestions.For(project, dismissed);
+        if (!suggestions.SequenceEqual(Suggestions.Select(s => s.Suggestion)))
+        {
+            Suggestions.Clear();
+            foreach (var suggestion in suggestions)
+            {
+                Suggestions.Add(new KeywordSuggestionRow(this, suggestion));
+            }
+        }
+
+        OnPropertyChanged(nameof(HasSuggestions));
+        OnPropertyChanged(nameof(ShowsEmptyHint));
+    }
+
+    [RelayCommand]
+    private void AddSuggestion(KeywordSuggestionRow row)
+    {
+        IReadOnlyList<KeywordId> added = [];
+        if (design.Owner.Try(() => added = Commands.Add([row.Suggestion])) && added.Count > 0)
+        {
+            Refresh();
+            Selected = Keywords.FirstOrDefault(r => r.Id == added[0]);
+        }
+    }
+
+    /// <summary>Adds every suggestion, as one undo step.</summary>
+    [RelayCommand]
+    private void AddAllSuggestions() => design.Owner.Try(() => Commands.Add(Suggestions.Select(s => s.Suggestion)));
+
+    /// <summary>Says a word isn't a keyword: it isn't offered again, in any project.</summary>
+    [RelayCommand]
+    private void DismissSuggestion(KeywordSuggestionRow row)
+    {
+        var preferences = design.Owner.Preferences;
+        preferences.Set(preferences.Current with { NotKeywords = preferences.Current.NotKeywords.Add(row.Word) });
+        Refresh();
     }
 
     partial void OnSelectedChanged(KeywordRow? value) => Show();

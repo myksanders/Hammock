@@ -8,6 +8,12 @@ public sealed record LookContext(Card Card, Schema Schema, ValueFormatter Format
 {
     /// <summary>The project's light, which light nodes use unless told otherwise.</summary>
     public GlobalLight Light { get; init; } = GlobalLight.Default;
+
+    /// <summary>
+    /// The layer whose look this is, as it is on the card (<see cref="CardEvaluator.ForCard"/>): what the layer node's
+    /// property outputs give. Null gives none.
+    /// </summary>
+    public Layer? Layer { get; init; }
 }
 
 /// <summary>
@@ -281,6 +287,8 @@ public static class LookEngine
             public string Format(FieldValue value) => context.Format(value);
 
             public GlobalLight Light => context.Light;
+
+            public Layer? Layer => context.Layer;
 
             public Flow Input(string name) =>
                 kind.Input(name) is { } port

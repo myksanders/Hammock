@@ -19,7 +19,7 @@ namespace Hammock.Evaluation;
 /// the braces ask for it.</item>
 /// <item>The keyword keeps the emphasis typed around it and takes its own style on top. Its reminder follows in
 /// brackets, in the glossary's reminder style, read as card data is (Markdown and symbols), unless the template turns
-/// reminders off.</item>
+/// reminders off, or the card's own words already explain it in brackets there: a card never explains it twice.</item>
 /// </list>
 /// </remarks>
 public sealed class KeywordStyler
@@ -76,16 +76,18 @@ public sealed class KeywordStyler
 
         var runs = new List<TextRun>();
         var changed = false;
-        foreach (var run in text.Runs)
+        for (var i = 0; i < text.Runs.Count; i++)
         {
+            var run = text.Runs[i];
+            var after = i + 1 < text.Runs.Count && text.Runs[i + 1] is { IsWords: true } next ? next.Text : string.Empty;
             if (run.Unknown && Braced(run.Text) is { } inner && _byWord.TryGetValue(Spaced(inner), out var named))
             {
-                Styled(runs, named, new TextRun(inner, run.Emphasis));
+                Styled(runs, named, new TextRun(inner, run.Emphasis), IsExplained(after));
                 changed = true;
             }
             else if (findWords && run.IsWords && !run.Verbatim && run.Style is null && _pattern is not null)
             {
-                changed |= Words(runs, run);
+                changed |= Words(runs, run, after);
             }
             else
             {
@@ -97,7 +99,7 @@ public sealed class KeywordStyler
     }
 
     // The run's words, each keyword in them styled; whether there was one.
-    private bool Words(List<TextRun> runs, TextRun run)
+    private bool Words(List<TextRun> runs, TextRun run, string after)
     {
         var from = 0;
         var found = false;
@@ -109,8 +111,8 @@ public sealed class KeywordStyler
             }
 
             TextRun.Append(runs, run with { Text = run.Text[from..match.Index] });
-            Styled(runs, keyword, run with { Text = match.Value });
             from = match.Index + match.Length;
+            Styled(runs, keyword, run with { Text = match.Value }, IsExplained(string.IsNullOrWhiteSpace(run.Text[from..]) ? after : run.Text[from..]));
             found = true;
         }
 
@@ -118,8 +120,21 @@ public sealed class KeywordStyler
         return found;
     }
 
-    // The keyword in its style, then its reminder when it is due.
-    private void Styled(List<TextRun> runs, Keyword keyword, TextRun words)
+    // Whether what follows a keyword is a reminder typed on the card itself: brackets with a few words in them.
+    private static bool IsExplained(string after)
+    {
+        var text = after.AsSpan().TrimStart();
+        if (text.IsEmpty || text[0] != '(')
+        {
+            return false;
+        }
+
+        var end = text.IndexOf(')');
+        return (end < 0 ? text : text[..end]).Count(' ') >= 2;
+    }
+
+    // The keyword in its style, then its reminder when it is due and the card doesn't give it itself.
+    private void Styled(List<TextRun> runs, Keyword keyword, TextRun words, bool explained)
     {
         TextRun.Append(runs, words with { Style = _styles[keyword.Id] });
         var due = keyword.ShowReminder switch
@@ -128,7 +143,7 @@ public sealed class KeywordStyler
             ReminderUse.FirstUse => _reminded.Add(keyword.Id),
             _ => false,
         };
-        if (!_reminders || !due || string.IsNullOrWhiteSpace(keyword.Reminder))
+        if (!_reminders || !due || explained || string.IsNullOrWhiteSpace(keyword.Reminder))
         {
             return;
         }

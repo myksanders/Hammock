@@ -27,46 +27,54 @@ internal static class DistanceField
         }
 
         // Down each column: the squared distance to the nearest pixel of the set in that column, and its row.
-        var column = new float[height];
-        var columnResult = new float[height];
-        var columnFrom = new int[height];
         var squared = new float[size];
         var rowOf = new int[size];
-        var parabolas = new int[Math.Max(width, height)];
-        var bounds = new float[Math.Max(width, height) + 1];
-        for (var x = 0; x < width; x++)
+        Bands.For(height, width, (from, to) =>
         {
-            for (var y = 0; y < height; y++)
+            var column = new float[height];
+            var columnResult = new float[height];
+            var columnFrom = new int[height];
+            var parabolas = new int[height];
+            var bounds = new float[height + 1];
+            for (var x = from; x < to; x++)
             {
-                column[y] = inSet[(y * width) + x] ? 0 : Far;
-            }
+                for (var y = 0; y < height; y++)
+                {
+                    column[y] = inSet[(y * width) + x] ? 0 : Far;
+                }
 
-            Pass(column, height, columnResult, columnFrom, parabolas, bounds);
-            for (var y = 0; y < height; y++)
-            {
-                squared[(y * width) + x] = columnResult[y];
-                rowOf[(y * width) + x] = columnFrom[y];
+                Pass(column, height, columnResult, columnFrom, parabolas, bounds);
+                for (var y = 0; y < height; y++)
+                {
+                    squared[(y * width) + x] = columnResult[y];
+                    rowOf[(y * width) + x] = columnFrom[y];
+                }
             }
-        }
+        });
 
         // Along each row, over those: the nearest pixel of the set anywhere.
-        var row = new float[width];
-        var rowResult = new float[width];
-        var rowFrom = new int[width];
-        for (var y = 0; y < height; y++)
+        Bands.For(width, height, (from, to) =>
         {
-            Array.Copy(squared, y * width, row, 0, width);
-            Pass(row, width, rowResult, rowFrom, parabolas, bounds);
-            for (var x = 0; x < width; x++)
+            var row = new float[width];
+            var rowResult = new float[width];
+            var rowFrom = new int[width];
+            var parabolas = new int[width];
+            var bounds = new float[width + 1];
+            for (var y = from; y < to; y++)
             {
-                var i = (y * width) + x;
-                var fromX = rowFrom[x];
-                var fromY = rowOf[(y * width) + fromX];
-                var far = rowResult[x] >= Far / 2;
-                distance[i] = far ? float.PositiveInfinity : MathF.Sqrt(rowResult[x]);
-                nearest[i] = far ? -1 : (fromY * width) + fromX;
+                Array.Copy(squared, y * width, row, 0, width);
+                Pass(row, width, rowResult, rowFrom, parabolas, bounds);
+                for (var x = 0; x < width; x++)
+                {
+                    var i = (y * width) + x;
+                    var fromX = rowFrom[x];
+                    var fromY = rowOf[(y * width) + fromX];
+                    var far = rowResult[x] >= Far / 2;
+                    distance[i] = far ? float.PositiveInfinity : MathF.Sqrt(rowResult[x]);
+                    nearest[i] = far ? -1 : (fromY * width) + fromX;
+                }
             }
-        }
+        });
 
         return (distance, nearest);
     }

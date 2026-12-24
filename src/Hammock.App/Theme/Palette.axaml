@@ -36,6 +36,21 @@
   <Color x:Key="Hammock.Port.YesNoColor">#F29B4B</Color>
   <Color x:Key="Hammock.Port.TextColor">#A98CF2</Color>
 
+  <!-- What a node is for: its header's colour, and the dot beside it in Add node (ADR 0050). -->
+  <Color x:Key="Hammock.Family.LayerColor">#C3C7CE</Color>
+  <Color x:Key="Hammock.Family.PictureColor">#E8C547</Color>
+  <Color x:Key="Hammock.Family.ColourColor">#F28AC0</Color>
+  <Color x:Key="Hammock.Family.ShapeColor">#4FC3D9</Color>
+  <Color x:Key="Hammock.Family.ValueColor">#6FCF8B</Color>
+  <Color x:Key="Hammock.Family.LogicColor">#F29B4B</Color>
+  <Color x:Key="Hammock.Family.CardColor">#A98CF2</Color>
+  <Color x:Key="Hammock.Family.EffectsColor">#B6F22E</Color>
+
+  <!-- How long a node takes to draw. -->
+  <Color x:Key="Hammock.Speed.FastColor">#5BD68A</Color>
+  <Color x:Key="Hammock.Speed.MediumColor">#F2B84B</Color>
+  <Color x:Key="Hammock.Speed.SlowColor">#FF5A4F</Color>
+
   <SolidColorBrush x:Key="Hammock.Base" Color="{StaticResource Hammock.BaseColor}" />
   <SolidColorBrush x:Key="Hammock.Surface" Color="{StaticResource Hammock.SurfaceColor}" />
   <SolidColorBrush x:Key="Hammock.Raised" Color="{StaticResource Hammock.RaisedColor}" />
@@ -61,6 +76,17 @@
   <SolidColorBrush x:Key="Hammock.Port.YesNo" Color="{StaticResource Hammock.Port.YesNoColor}" />
   <SolidColorBrush x:Key="Hammock.Port.Text" Color="{StaticResource Hammock.Port.TextColor}" />
   <!-- The checkerboard behind see-through pictures (on picture wires), light as in picture editors. -->
+  <SolidColorBrush x:Key="Hammock.Family.Layer" Color="{StaticResource Hammock.Family.LayerColor}" />
+  <SolidColorBrush x:Key="Hammock.Family.Picture" Color="{StaticResource Hammock.Family.PictureColor}" />
+  <SolidColorBrush x:Key="Hammock.Family.Colour" Color="{StaticResource Hammock.Family.ColourColor}" />
+  <SolidColorBrush x:Key="Hammock.Family.Shape" Color="{StaticResource Hammock.Family.ShapeColor}" />
+  <SolidColorBrush x:Key="Hammock.Family.Value" Color="{StaticResource Hammock.Family.ValueColor}" />
+  <SolidColorBrush x:Key="Hammock.Family.Logic" Color="{StaticResource Hammock.Family.LogicColor}" />
+  <SolidColorBrush x:Key="Hammock.Family.Card" Color="{StaticResource Hammock.Family.CardColor}" />
+  <SolidColorBrush x:Key="Hammock.Family.Effects" Color="{StaticResource Hammock.Family.EffectsColor}" />
+  <SolidColorBrush x:Key="Hammock.Speed.Fast" Color="{StaticResource Hammock.Speed.FastColor}" />
+  <SolidColorBrush x:Key="Hammock.Speed.Medium" Color="{StaticResource Hammock.Speed.MediumColor}" />
+  <SolidColorBrush x:Key="Hammock.Speed.Slow" Color="{StaticResource Hammock.Speed.SlowColor}" />
   <SolidColorBrush x:Key="Hammock.Checker.Light" Color="#FFFFFF" />
   <SolidColorBrush x:Key="Hammock.Checker.Dark" Color="#D6D6D6" />
 

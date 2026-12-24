@@ -36,6 +36,36 @@ internal static class NodeText
     /// <summary>A built-in recipe's name (<see cref="Evaluation.Looks.BuiltInRecipes"/>).</summary>
     public static string Recipe(string key) => Find("Recipe_" + Key(key)) ?? key;
 
+    /// <summary>What a kind of node does, in a sentence or two, for its "?".</summary>
+    public static string Help(string kind) =>
+        kind switch
+        {
+            LookGraph.GroupKind => Strings.NodeHelp_group,
+            LookGraph.GroupInputKind => Strings.NodeHelp_group_input,
+            LookGraph.GroupOutputKind => Strings.NodeHelp_group_output,
+
+            // Switches and choosers do the same thing for each type.
+            _ when kind.StartsWith("logic.switch-", StringComparison.Ordinal) => Strings.NodeHelp_logic_switch,
+            _ when kind.StartsWith("logic.choose-", StringComparison.Ordinal) => Strings.NodeHelp_logic_choose,
+            _ => Find("NodeHelp_" + Key(kind)) ?? Strings.NodeHelp_Unknown,
+        };
+
+    /// <summary>What a built-in effect does.</summary>
+    public static string RecipeHelp(string key) => Find("RecipeHelp_" + Key(key)) ?? Strings.NodeHelp_group;
+
+    /// <summary>The palette key of a kind's colour: what it is for, as its header and Add node show it.</summary>
+    public static string FamilyColour(string kind) => "Hammock.Family." + FamilyKey(kind) switch
+    {
+        "picture" => "Picture",
+        "colour" => "Colour",
+        "shape" => "Shape",
+        "logic" => "Logic",
+        "value" => "Value",
+        "card" => "Card",
+        "group" => "Effects",
+        _ => "Layer",
+    };
+
     /// <summary>A port's or option's shown name; a group's ports are named by the lead and shown as they are.</summary>
     public static string Port(string name) => Find("NodePort_" + Key(name)) ?? name;
 
