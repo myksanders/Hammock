@@ -171,15 +171,22 @@ internal sealed partial class AppearanceViewModel : ObservableObject
             RadialGradient r => r.Stops,
             _ => default,
         };
-        Stops.Clear();
-        foreach (var stop in stops)
+
+        // The same rows go on, with new values: a stop's number box being dragged must stay the same box to the end.
+        if (Stops.Count != stops.Count)
         {
-            Stops.Add(new StopRow(this)
+            Stops.Clear();
+            foreach (var _ in stops)
             {
-                Position = (stop.Offset * 100).ToString("0.#", Culture),
-                Colour = Format(stop.Colour),
-                Chip = ColourBrushes.For(stop.Colour, Current),
-            });
+                Stops.Add(new StopRow(this));
+            }
+        }
+
+        foreach (var (row, stop) in Stops.Zip(stops))
+        {
+            row.Position = (stop.Offset * 100).ToString("0.#", Culture);
+            row.Colour = Format(stop.Colour);
+            row.Chip = ColourBrushes.For(stop.Colour, Current);
         }
 
         Angle = fill is LinearGradient lg ? TemplateEdits.AngleOf(lg).ToString("0.##", Culture) : "";
@@ -321,7 +328,14 @@ internal sealed partial class AppearanceViewModel : ObservableObject
             stops.Add(i < current.Count ? current[i] with { Offset = offset, Colour = colour } : new GradientStop(offset, colour));
         }
 
-        SetStops([.. stops.OrderBy(s => s.Offset)]);
+        ValueList<GradientStop> ordered = [.. stops.OrderBy(s => s.Offset)];
+        if (!ordered.SequenceEqual(stops))
+        {
+            // Past its neighbour, a stop's row changes places: new rows, so a drag ends here instead of going on with the neighbour.
+            Stops.Clear();
+        }
+
+        SetStops(ordered);
     }
 
     [RelayCommand]

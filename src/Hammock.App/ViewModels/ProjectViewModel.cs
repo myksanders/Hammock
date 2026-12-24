@@ -497,7 +497,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     /// </summary>
     public void BeginMergedEdits()
     {
-        if (_merging is null && !Document.InGesture)
+        if (!Document.InGesture)
         {
             _merging = Document.MergeEdits();
         }

@@ -72,8 +72,7 @@ internal sealed partial class DesignView : UserControl
         };
 
         // A drag on a number box is one undo step, however many values it passed through.
-        AddHandler(NumberBox.ScrubStartedEvent, (_, _) => Model?.Owner.BeginMergedEdits());
-        AddHandler(NumberBox.ScrubEndedEvent, (_, _) => Model?.Owner.EndMergedEdits());
+        AddHandler(NumberBox.ScrubStartedEvent, (_, e) => MergeWhileDragged(e.Source));
 
         NodePanel.PropertyChanged += (_, e) =>
         {
@@ -407,6 +406,24 @@ internal sealed partial class DesignView : UserControl
             case Key.OemPlus or Key.Add when ctrl: Canvas.ZoomBy(1.25); break;
             case Key.OemMinus or Key.Subtract when ctrl: Canvas.ZoomBy(0.8); break;
             default: e.Handled = false; break;
+        }
+    }
+
+    // Listens to the box itself: if the drag's own edits take the box off the panel, its last event doesn't reach here.
+    private void MergeWhileDragged(object? source)
+    {
+        if (source is not NumberBox box || Model?.Owner is not { } project)
+        {
+            return;
+        }
+
+        project.BeginMergedEdits();
+        box.ScrubEnded += Ended;
+
+        void Ended(object? sender, RoutedEventArgs e)
+        {
+            box.ScrubEnded -= Ended;
+            project.EndMergedEdits();
         }
     }
 }

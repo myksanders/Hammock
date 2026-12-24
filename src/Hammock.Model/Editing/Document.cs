@@ -125,12 +125,18 @@ public sealed class Document
 
     /// <summary>
     /// Starts a gesture: a drag, a slider, typing in a field. Its updates show live, and when it is committed
-    /// they become a single undo step. Cancelling or disposing it without committing reverts them.
+    /// they become a single undo step. Cancelling or disposing it without committing reverts them. Merged edits still
+    /// open (<see cref="MergeEdits"/>) are committed first: a new drag means they are over.
     /// </summary>
     public Gesture BeginGesture(string label)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
         CheckCanChange();
+        if (_gesture is { MergesEdits: true } merged)
+        {
+            merged.Commit();
+        }
+
         if (_gesture is not null)
         {
             throw new InvalidOperationException("A gesture is already open.");

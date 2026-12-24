@@ -1085,7 +1085,15 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
 
         var rows = node is null || Graph is null ? [] : NodeSettingRow.For(this, Graph, node);
-        if (!rows.Select(r => r.Key).SequenceEqual(Settings.Select(r => r.Key)))
+        if (rows.Count == Settings.Count && Settings.Zip(rows).All(r => r.First.CanShow(r.Second)))
+        {
+            // The same rows, perhaps with new values: a number box being dragged must stay the same box to the end.
+            foreach (var (row, now) in Settings.Zip(rows).ToList())
+            {
+                row.Show(now);
+            }
+        }
+        else
         {
             Settings.Clear();
             foreach (var row in rows)
@@ -1116,6 +1124,16 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
     public virtual string Label => NodeText.Port(Name);
 
     public abstract string Key { get; }
+
+    /// <summary>Whether this row can go on showing what <paramref name="now"/> shows, without being replaced by it.</summary>
+    public virtual bool CanShow(NodeSettingRow now) => now.Key == Key;
+
+    /// <summary>Takes over the value of a row it <see cref="CanShow"/>.</summary>
+    public virtual void Show(NodeSettingRow now)
+    {
+    }
+
+    protected bool IsSameSetting(NodeSettingRow other) => other.GetType() == GetType() && other.Node.Id == Node.Id && other.Name == Name;
 
     protected void Set(LookValue? value) => Owner.Set(Node.Id, Name, value);
 
@@ -1240,8 +1258,8 @@ internal sealed class WiredSettingRow(NodeEditorViewModel owner, LookNode node, 
 
 internal sealed partial class NumberSettingRow : NodeSettingRow
 {
-    private readonly decimal _value;
-    private readonly Action<decimal>? _apply;
+    private decimal _value;
+    private Action<decimal>? _apply;
     private readonly string? _label;
 
     /// <param name="apply">What a new number changes, when it isn't the node's own setting.</param>
@@ -1265,6 +1283,19 @@ internal sealed partial class NumberSettingRow : NodeSettingRow
 
     public override string Key => $"number/{Node.Id}/{Name}/{_value}/{_label}";
 
+    public override bool CanShow(NodeSettingRow now) => IsSameSetting(now) && ((NumberSettingRow)now)._label == _label;
+
+    public override void Show(NodeSettingRow now)
+    {
+        var row = (NumberSettingRow)now;
+        _apply = row._apply;
+        if (row._value != _value)
+        {
+            _value = row._value;
+            Text = row.Text;
+        }
+    }
+
     partial void OnTextChanged(string value)
     {
         if (decimal.TryParse(value, NumberStyles.Float, Wording.Culture, out var number) && number != _value)
@@ -1283,7 +1314,7 @@ internal sealed partial class NumberSettingRow : NodeSettingRow
 
 internal sealed partial class LengthSettingRow : NodeSettingRow
 {
-    private readonly Length _value;
+    private Length _value;
 
     public LengthSettingRow(NodeEditorViewModel owner, LookNode node, string name, Length value)
         : base(owner, node, name)
@@ -1296,6 +1327,18 @@ internal sealed partial class LengthSettingRow : NodeSettingRow
     private string _text;
 
     public override string Key => $"length/{Node.Id}/{Name}/{_value.Emu}";
+
+    public override bool CanShow(NodeSettingRow now) => IsSameSetting(now);
+
+    public override void Show(NodeSettingRow now)
+    {
+        var row = (LengthSettingRow)now;
+        if (row._value != _value)
+        {
+            _value = row._value;
+            Text = row.Text;
+        }
+    }
 
     partial void OnTextChanged(string value)
     {
