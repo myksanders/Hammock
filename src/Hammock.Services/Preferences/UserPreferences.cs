@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Hammock.Model;
 
 namespace Hammock.Services.Preferences;
 
@@ -41,6 +42,8 @@ public enum NumberDrag
 /// Whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.
 /// </param>
 /// <param name="ShowNodeEditor">Whether the node panel shows under the design canvas (View menu, Phase 5).</param>
+/// <param name="ShowWirePictures">Whether the node panel shows the picture on each wire between nodes.</param>
+/// <param name="NotKeywords">Words the Keywords panel suggested and was told not to suggest again.</param>
 public sealed record UserPreferences(
     ArtboardStyle Artboard = ArtboardStyle.Outline,
     string? ArtboardColour = null,
@@ -50,7 +53,9 @@ public sealed record UserPreferences(
     bool ShowGuides = true,
     bool LockGuides = false,
     bool AskBeforeConvertingShapes = true,
-    bool ShowNodeEditor = false)
+    bool ShowNodeEditor = false,
+    bool ShowWirePictures = true,
+    [property: JsonConverter(typeof(WordListConverter))] ValueList<string> NotKeywords = default)
 {
     public static UserPreferences Default { get; } = new();
 
@@ -143,3 +148,34 @@ public sealed class PreferencesStore
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(UserPreferences))]
 internal sealed partial class PreferencesContext : JsonSerializerContext;
+
+/// <summary>A list of words as a JSON array of strings.</summary>
+internal sealed class WordListConverter : JsonConverter<ValueList<string>>
+{
+    public override ValueList<string> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType != JsonTokenType.StartArray)
+        {
+            throw new JsonException();
+        }
+
+        var words = new List<string>();
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
+            words.Add(reader.TokenType == JsonTokenType.String ? reader.GetString()! : throw new JsonException());
+        }
+
+        return [.. words];
+    }
+
+    public override void Write(Utf8JsonWriter writer, ValueList<string> value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (var word in value)
+        {
+            writer.WriteStringValue(word);
+        }
+
+        writer.WriteEndArray();
+    }
+}

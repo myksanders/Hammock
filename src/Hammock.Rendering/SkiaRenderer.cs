@@ -35,6 +35,9 @@ public static class SkiaRenderer
     // Pictures of looks bigger than this are cut to what shows; smaller ones are drawn whole, so panning keeps them.
     private const double MaxLookPixels = 8_000_000;
 
+    // What shows of those is cut in steps of this many pixels.
+    private const double LookTile = 512;
+
     /// <summary>
     /// Draws <paramref name="ops"/> through <paramref name="effect"/> (ADR 0047): drawn node by node into a picture at
     /// the canvas's resolution, or found among the sources' kept looks, and placed where the layer is.
@@ -57,6 +60,11 @@ public static class SkiaRenderer
             var (left, top, right, bottom) = Evaluation.Looks.EffectMeasure.Reach(effect);
             var reach = Math.Min(Math.Max(Math.Max(left, right), Math.Max(top, bottom)), 1e4);
             var shown = new RectD(clip.Left - reach, clip.Top - reach, clip.Width + (2 * reach), clip.Height + (2 * reach));
+
+            // Out to whole tiles, so moving the view a little shows the same picture rather than drawing another.
+            var tile = LookTile / scale;
+            var (tx0, ty0) = (Math.Floor(shown.X / tile) * tile, Math.Floor(shown.Y / tile) * tile);
+            shown = new RectD(tx0, ty0, (Math.Ceiling(shown.Right / tile) * tile) - tx0, (Math.Ceiling(shown.Bottom / tile) * tile) - ty0);
             if (EffectPictures.Intersect(area, shown) is not { } cut)
             {
                 return;
@@ -70,13 +78,25 @@ public static class SkiaRenderer
         var aligned = m.SkewX == 0 && m.SkewY == 0 && m.ScaleX > 0 && m.ScaleY > 0;
         if (aligned)
         {
-            var (x0, y0) = (Math.Floor((area.X * m.ScaleX) + m.TransX), Math.Floor((area.Y * m.ScaleY) + m.TransY));
-            var (x1, y1) = (Math.Ceiling((area.Right * m.ScaleX) + m.TransX), Math.Ceiling((area.Bottom * m.ScaleY) + m.TransY));
-            area = new RectD((x0 - m.TransX) / m.ScaleX, (y0 - m.TransY) / m.ScaleY, (x1 - x0) / m.ScaleX, (y1 - y0) / m.ScaleY);
+            // Only where the layer falls within a pixel matters, not where on the canvas, and only to a small part of a
+            // pixel: moving the view by whole pixels then finds the same picture again.
+            var (px, py) = (WithinPixel(m.TransX), WithinPixel(m.TransY));
+            var (x0, y0) = (Math.Floor((area.X * m.ScaleX) + px), Math.Floor((area.Y * m.ScaleY) + py));
+            var (x1, y1) = (Math.Ceiling((area.Right * m.ScaleX) + px), Math.Ceiling((area.Bottom * m.ScaleY) + py));
+            area = new RectD((x0 - px) / m.ScaleX, (y0 - py) / m.ScaleY, (x1 - x0) / m.ScaleX, (y1 - y0) / m.ScaleY);
             scale = Math.Sqrt(m.ScaleX * m.ScaleY);
         }
 
         using var sampling = new SKPaint();
+        if (sources.Live is { } live)
+        {
+            using var shown = live.Get(effect, ops, area, scale, sources);
+            var over = SKRect.Create((float)shown.Area.X, (float)shown.Area.Y, (float)shown.Area.Width, (float)shown.Area.Height);
+            var exact = aligned && shown.Area == area && shown.Scale == scale;
+            canvas.DrawImage(shown.Image, over, exact ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKFilterMode.Linear), sampling);
+            return;
+        }
+
         var destination = SKRect.Create((float)area.X, (float)area.Y, (float)area.Width, (float)area.Height);
         var options = aligned ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKFilterMode.Linear);
         if (sources.Looks is { } kept)
@@ -89,6 +109,15 @@ public static class SkiaRenderer
             using var image = EffectRaster.Render(effect, ops, area, scale, sources);
             canvas.DrawImage(image, destination, options, sampling);
         }
+    }
+
+    // How finely a layer's place within a pixel is told apart: finer than any change that shows.
+    private const double PixelParts = 4096;
+
+    private static double WithinPixel(double at)
+    {
+        var rounded = Math.Round(at * PixelParts) / PixelParts;
+        return rounded - Math.Floor(rounded);
     }
 
     /// <summary>

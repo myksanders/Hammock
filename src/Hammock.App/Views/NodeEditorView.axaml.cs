@@ -18,7 +18,8 @@ internal sealed partial class NodeEditorView : UserControl
     public NodeEditorView()
     {
         InitializeComponent();
-        Graph.AddNodeRequested += (_, e) => OpenAddNode(e.Panel);
+        Graph.AddNodeRequested += (_, e) => OpenAddNode(e.Panel, e.Wire);
+        Graph.HelpRequested += (_, e) => OpenHelp(e);
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         AddHandler(NumberBox.SteppedEvent, (_, e) => Push(e.Source));
         ChoiceList.DoubleTapped += (_, _) => AddChosen();
@@ -26,15 +27,35 @@ internal sealed partial class NodeEditorView : UserControl
 
     private NodeEditorViewModel? Model => DataContext as NodeEditorViewModel;
 
-    private void OpenAddNode(Avalonia.Point panel)
+    private void OpenHelp(NodeHelpRequestedEventArgs e)
+    {
+        if (Model?.HelpFor(e.Node) is { } help)
+        {
+            HelpPopup.IsOpen = false;
+            HelpCard.DataContext = help;
+            HelpPopup.PlacementRect = e.Mark;
+            HelpPopup.IsOpen = true;
+        }
+    }
+
+    private void OpenAddNode(Avalonia.Point panel, WireStart? wire = null)
     {
         if (Model is not { HasGraph: true } model)
         {
             return;
         }
 
-        _addAt = panel;
-        model.StartAdding();
+        // A node put before another sits to its left, so its output is where the wire was let go.
+        _addAt = wire is { FromOutput: false } ? panel.WithX(panel.X - NodeLayout.Width) : panel;
+        if (wire is null)
+        {
+            model.StartAdding();
+        }
+        else
+        {
+            model.StartAdding(wire);
+        }
+
         AddNodePopup.IsOpen = true;
         SearchBox.Focus();
     }

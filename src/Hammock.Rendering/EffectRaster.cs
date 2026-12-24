@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Hammock.Evaluation;
 using Hammock.Evaluation.Looks;
 using SkiaSharp;
@@ -16,10 +17,17 @@ public sealed class EffectRaster : IDisposable
 
     private readonly IReadOnlyList<DrawOp> _layer;
     private readonly RectD _area;
-    private readonly IRenderSources _sources;
-    private readonly Dictionary<Effect, SKImage> _done = [];
+    private readonly Dictionary<Effect, Node> _done = [];
+    private IRenderSources _sources;
+    private CancellationToken _cancel;
+    private long _inputTicks;
 
-    private EffectRaster(IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources)
+    /// <summary>
+    /// A raster for <paramref name="layer"/> over <paramref name="area"/>, whose node pictures are kept from one
+    /// <see cref="Render(Effect, IRenderSources)"/> to the next: changing a light then draws the light and what follows
+    /// it, not the distances before it.
+    /// </summary>
+    internal EffectRaster(IReadOnlyList<DrawOp> layer, RectD area, double pixelsPerPoint, IRenderSources sources)
     {
         _layer = layer;
         _area = area;
@@ -61,12 +69,35 @@ public sealed class EffectRaster : IDisposable
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(sources);
         using var raster = new EffectRaster(layer, area, pixelsPerPoint, sources);
+        return raster.Render(effect, sources);
+    }
+
+    /// <summary>
+    /// The layer drawn through <paramref name="effect"/>, using the node pictures this raster still has. Those the effect
+    /// has no use for are freed. <paramref name="sources"/> must draw the layer as the ones before did.
+    /// </summary>
+    /// <remarks>
+    /// Cancelled between nodes: what was drawn by then stays for the next render, so stopping loses little.
+    /// </remarks>
+    internal SKImage Render(Effect effect, IRenderSources sources, CancellationToken cancel = default)
+    {
+        _sources = sources;
+        _cancel = cancel;
+        if (_done.Count > 0)
+        {
+            var wanted = EffectTree.All(effect);
+            foreach (var (gone, node) in _done.Where(d => !wanted.Contains(d.Key)).ToList())
+            {
+                _done.Remove(gone);
+                node.Image.Dispose();
+            }
+        }
 
         // Pictures between nodes are half floats, so slopes, blurs and levels don't band; the result is bytes again,
         // as every other picture drawn is.
-        var image = raster.Image(effect);
-        var info = new SKImageInfo(raster.Width, raster.Height, SKColorType.Rgba8888, SKAlphaType.Premul, Srgb);
-        using var surface = SKSurface.Create(info) ?? throw new InvalidOperationException($"Can't make a {raster.Width}×{raster.Height} picture.");
+        var image = Image(effect);
+        var info = new SKImageInfo(Width, Height, SKColorType.Rgba8888, SKAlphaType.Premul, Srgb);
+        using var surface = SKSurface.Create(info) ?? throw new InvalidOperationException($"Can't make a {Width}×{Height} picture.");
         surface.Canvas.Clear(SKColors.Transparent);
         surface.Canvas.DrawImage(image, 0, 0);
         return surface.Snapshot();
@@ -74,23 +105,50 @@ public sealed class EffectRaster : IDisposable
 
     public void Dispose()
     {
-        foreach (var image in _done.Values)
+        foreach (var node in _done.Values)
         {
-            image.Dispose();
+            node.Image.Dispose();
         }
 
         _done.Clear();
     }
 
+    /// <summary>How long each node took to draw its own picture, not counting the nodes before it.</summary>
+    internal IReadOnlyDictionary<Effect, TimeSpan> Times => _done.ToDictionary(d => d.Key, d => d.Value.Time);
+
+    /// <summary>The memory the kept node pictures take: four half floats a pixel.</summary>
+    internal long Bytes => 8L * Width * Height * _done.Count;
+
+    private readonly record struct Node(SKImage Image, TimeSpan Time);
+
     /// <summary>The picture <paramref name="effect"/> gives, drawn once however many nodes use it.</summary>
     public SKImage Image(Effect effect)
     {
-        if (!_done.TryGetValue(effect, out var image))
+        if (_done.TryGetValue(effect, out var done))
         {
-            image = EffectNodes.Draw(this, effect);
-            _done[effect] = image;
+            return done.Image;
         }
 
+        _cancel.ThrowIfCancellationRequested();
+
+        // A node asks for its inputs' pictures while it draws: their time is theirs, not its own.
+        var outer = _inputTicks;
+        _inputTicks = 0;
+        var start = Stopwatch.GetTimestamp();
+        SKImage image;
+        try
+        {
+            image = EffectNodes.Draw(this, effect);
+        }
+        catch (OperationCanceledException)
+        {
+            _inputTicks = 0;
+            throw;
+        }
+
+        var total = Stopwatch.GetTimestamp() - start;
+        _done[effect] = new Node(image, Stopwatch.GetElapsedTime(0, total - _inputTicks));
+        _inputTicks = outer + total;
         return image;
     }
 
@@ -103,6 +161,27 @@ public sealed class EffectRaster : IDisposable
         surface.Canvas.Clear(SKColors.Transparent);
         draw(surface.Canvas);
         return surface.Snapshot();
+    }
+
+    /// <summary>
+    /// As <see cref="Paint"/>, for work where each pixel depends only on the same pixel of the inputs: the rows are shared
+    /// between cores, each drawing <paramref name="draw"/> on its own band. It may be called on several threads at once.
+    /// </summary>
+    public SKImage PaintPixels(Action<SKCanvas> draw)
+    {
+        ArgumentNullException.ThrowIfNull(draw);
+        var info = new SKImageInfo(Width, Height, SKColorType.RgbaF16, SKAlphaType.Premul, Srgb);
+        using var pixels = SKData.Create(info.BytesSize64);
+        var start = pixels.Data;
+        Bands.For(Width, Height, (from, to) =>
+        {
+            using var surface = SKSurface.Create(info.WithSize(Width, to - from), start + (nint)((long)from * info.RowBytes), info.RowBytes)
+                ?? throw new InvalidOperationException($"Can't make a {Width}×{Height} picture.");
+            surface.Canvas.Clear(SKColors.Transparent);
+            surface.Canvas.Translate(0, -from);
+            draw(surface.Canvas);
+        });
+        return SKImage.FromPixels(info, pixels, info.RowBytes) ?? throw new InvalidOperationException($"Can't make a {Width}×{Height} picture.");
     }
 
     /// <summary>The layer as it draws without its look.</summary>

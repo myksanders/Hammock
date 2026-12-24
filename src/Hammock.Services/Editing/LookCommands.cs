@@ -72,8 +72,11 @@ public sealed class LookCommands(TemplateCommands templates)
     public void RemoveLook(TemplateId template, LayerId layer) =>
         _templates.Apply(EditLabels.RemoveLook, template, t => t.SetLook(layer, null));
 
-    /// <summary>Adds a node of a kind from the catalogue at <paramref name="at"/>, and returns its ID.</summary>
-    public NodeId AddNode(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, string kind, PanelPoint at)
+    /// <summary>
+    /// Adds a node of a kind from the catalogue at <paramref name="at"/>, wired up by <paramref name="wire"/> if there is
+    /// one, in one undoable step, and returns its ID.
+    /// </summary>
+    public NodeId AddNode(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, string kind, PanelPoint at, NewNodeWire? wire = null)
     {
         if (NodeCatalogue.Find(kind) is null)
         {
@@ -81,17 +84,70 @@ public sealed class LookCommands(TemplateCommands templates)
         }
 
         var node = new LookNode(NodeId.New(), kind, at);
-        Change(EditLabels.AddNode, template, layer, path, g => g.AddNode(node));
+        Change(EditLabels.AddNode, template, layer, path, g => Wired(g.AddNode(node), node.Id, wire));
         return node.Id;
     }
 
-    /// <summary>Adds <paramref name="recipe"/> as a group at <paramref name="at"/>, fitted to this project (ADR 0045), and returns its ID.</summary>
-    public NodeId AddRecipe(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, LookRecipe recipe, PanelPoint at)
+    /// <summary>
+    /// Adds <paramref name="recipe"/> as a group at <paramref name="at"/>, fitted to this project (ADR 0045) and wired up by
+    /// <paramref name="wire"/> if there is one, and returns its ID.
+    /// </summary>
+    public NodeId AddRecipe(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, LookRecipe recipe, PanelPoint at, NewNodeWire? wire = null)
     {
         var node = Looks.LookRecipes.Fit(_templates.Document.Current, recipe, at);
-        Change(EditLabels.AddRecipe, template, layer, path, g => g.AddNode(node));
+        Change(EditLabels.AddRecipe, template, layer, path, g => Wired(g.AddNode(node), node.Id, wire));
         return node.Id;
     }
+
+    // A wire that doesn't fit is left out: the node is still added.
+    private static LookGraph Wired(LookGraph graph, NodeId added, NewNodeWire? wire)
+    {
+        if (wire is null)
+        {
+            return graph;
+        }
+
+        var link = wire.FromOther ? new LookLink(wire.Other, wire.OtherPort, added, wire.Port) : new LookLink(added, wire.Port, wire.Other, wire.OtherPort);
+        if (!NodeCatalogue.CanConnect(graph, link))
+        {
+            return graph;
+        }
+
+        // Put into the one wire the other node's output had: what it fed is now fed by the new node.
+        if (wire is { Inserts: true, FromOther: true } && graph.Links.Where(l => l.From == wire.Other && l.Output == wire.OtherPort).ToList() is [var before]
+            && NodeCatalogue.OutputType(graph, before.From, before.Output) is { } type && OutputOf(graph, added, type) is { } output)
+        {
+            graph = MakeRoom(graph.Connect(before with { From = added, Output = output }), added, wire.Room);
+        }
+
+        return graph.Connect(link);
+    }
+
+    // Moves everything after a node right, together, until its nearest is clear of it.
+    private static LookGraph MakeRoom(LookGraph graph, NodeId added, decimal room)
+    {
+        var after = new HashSet<NodeId>();
+        var next = new Queue<NodeId>([added]);
+        while (next.TryDequeue(out var id))
+        {
+            foreach (var to in graph.Links.Where(l => l.From == id).Select(l => l.To).Where(after.Add))
+            {
+                next.Enqueue(to);
+            }
+        }
+
+        var missing = graph.Find(added)!.Position.X + room - graph.Nodes.Where(n => after.Contains(n.Id)).Min(n => n.Position.X);
+        return missing <= 0 || room <= 0
+            ? graph
+            : graph with { Nodes = [.. graph.Nodes.Select(n => after.Contains(n.Id) ? n with { Position = new PanelPoint(n.Position.X + missing, n.Position.Y) } : n)] };
+    }
+
+    private static string? OutputOf(LookGraph graph, NodeId node, PortType type) => graph.Find(node) switch
+    {
+        { Inner: { } inner } => inner.Ports.FirstOrDefault(p => p.Direction == PortDirection.Output && p.Type == type)?.Name,
+        { } n => NodeCatalogue.Find(n.Kind)?.Outputs.FirstOrDefault(p => p.Type == type)?.Name,
+        null => null,
+    };
 
     /// <summary>
     /// Copies nodes a little below and to the right, with the wires between them (not those from outside, as Blender's
@@ -185,4 +241,23 @@ public sealed class LookCommands(TemplateCommands templates)
 
     private void Change(string label, TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, Func<LookGraph, LookGraph> change) =>
         _templates.Apply(label, template, t => InGraph(t, layer, path, change));
+}
+
+/// <summary>
+/// The wire a node is added on: from <paramref name="OtherPort"/> of a node already there into <paramref name="Port"/> of
+/// the new one, or, when not <paramref name="FromOther"/>, from the new one's output into the other's input.
+/// </summary>
+public sealed record NewNodeWire(NodeId Other, string OtherPort, bool FromOther, string Port)
+{
+    /// <summary>
+    /// Whether the new node goes into the wire already there: when the other's output feeds one input, the new node's
+    /// output takes its place.
+    /// </summary>
+    public bool Inserts { get; init; }
+
+    /// <summary>
+    /// How far right of the new node what follows it starts, at least, when it goes into a wire: nodes nearer than that
+    /// move over. 0 leaves everything where it is.
+    /// </summary>
+    public decimal Room { get; init; }
 }

@@ -35,6 +35,12 @@ public interface IRenderSources
 
     /// <summary>Drawn looks kept between redraws (ADR 0047), or null to draw each look every time.</summary>
     LookPictures? Looks => null;
+
+    /// <summary>
+    /// For a canvas someone is working on: looks that take long show a stand-in at once and are drawn in the background
+    /// (ADR 0050). Null draws every look in full before going on, as exports, print and thumbnails need.
+    /// </summary>
+    LiveLooks.Pass? Live => null;
 }
 
 /// <summary>Colours as they will print, shown on screen: soft-proofing through a print profile (Phase 4, step 7).</summary>

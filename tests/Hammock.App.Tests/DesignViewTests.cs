@@ -934,6 +934,34 @@ public sealed class DesignViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_keywords_panel_suggests_words_from_the_cards_to_add_or_dismiss()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var keywords = (await WithTemplateAsync(vm, dialogs)).Keywords;
+        Assert.True(keywords.ShowsEmptyHint);
+
+        var project = vm.Project!;
+        var rules = project.Document.Current.Schema.Fields.Single(f => f.Name == "Rules").Id;
+        var card = project.Document.Current.Cards.Keys.First();
+        project.Document.Edit("Test", t => t.SetValue(card, rules, new Hammock.Model.TextValue("Haste (This can attack at once.)\nWard (It can't be a target.)")));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["Haste", "Ward"], keywords.Suggestions.Select(s => s.Word));
+        Assert.False(keywords.ShowsEmptyHint);
+
+        keywords.Suggestions[0].AddCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Haste", keywords.Selected?.Name);
+        Assert.Equal("This can attack at once.", keywords.Reminder);
+
+        Assert.Single(keywords.Suggestions).DismissCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(keywords.HasSuggestions);
+        Assert.Equal(["Ward"], vm.Preferences.Current.NotKeywords);
+        Assert.Single(project.Document.Current.Keywords);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task The_keywords_panel_keeps_the_glossary_and_a_paragraph_chooses_to_style_them()
     {
         var (window, vm, dialogs) = await OpenAsync();

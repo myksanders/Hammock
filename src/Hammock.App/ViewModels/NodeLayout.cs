@@ -39,17 +39,19 @@ internal static class NodeLayout
     public const double RowHeight = 22;
     public const double BottomPadding = 8;
 
-    public static IReadOnlyList<NodeBox> Lay(LookGraph graph)
+    /// <param name="graph">The graph shown.</param>
+    /// <param name="layer">The layer whose look it is: the layer node lists the properties it has.</param>
+    public static IReadOnlyList<NodeBox> Lay(LookGraph graph, Layer? layer = null)
     {
         ArgumentNullException.ThrowIfNull(graph);
-        return [.. graph.Nodes.Select(n => Lay(graph, n))];
+        return [.. graph.Nodes.Select(n => Lay(graph, n, layer))];
     }
 
-    public static NodeBox Lay(LookGraph graph, LookNode node)
+    public static NodeBox Lay(LookGraph graph, LookNode node, Layer? layer = null)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(node);
-        var (inputs, outputs, options) = Ports(graph, node);
+        var (inputs, outputs, options) = Ports(graph, node, layer);
         var x = (double)node.Position.X;
         var y = (double)node.Position.Y;
         var rows = new List<NodeRow>();
@@ -90,7 +92,7 @@ internal static class NodeLayout
     /// A node's inputs, outputs and options: from the catalogue; for groups and their ends, from the group's ports; for
     /// a kind not known, from the wires it has, so they can still be seen and taken away.
     /// </summary>
-    public static (IReadOnlyList<(string Name, PortType? Type)> Inputs, IReadOnlyList<(string Name, PortType? Type)> Outputs, IReadOnlyList<string> Options) Ports(LookGraph graph, LookNode node)
+    public static (IReadOnlyList<(string Name, PortType? Type)> Inputs, IReadOnlyList<(string Name, PortType? Type)> Outputs, IReadOnlyList<string> Options) Ports(LookGraph graph, LookNode node, Layer? layer = null)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(node);
@@ -102,6 +104,13 @@ internal static class NodeLayout
             LookGraph.GroupKind => (Of(node.Inner!.Ports, PortDirection.Input), Of(node.Inner.Ports, PortDirection.Output), []),
             LookGraph.GroupInputKind => ([], Of(graph.Ports, PortDirection.Input), []),
             LookGraph.GroupOutputKind => (Of(graph.Ports, PortDirection.Output), [], []),
+            // Only the properties this kind of layer has, and any with a wire, so the wire can be seen and taken away.
+            NodeCatalogue.LayerIn when NodeCatalogue.Find(node.Kind) is { } kind => (
+                [],
+                [.. kind.Outputs
+                    .Where(p => p.Type is PortType.Picture or PortType.Shape || (layer is not null && LayerValues.Has(layer, p.Name)) || graph.Links.Any(l => l.From == node.Id && l.Output == p.Name))
+                    .Select(p => (p.Name, (PortType?)p.Type))],
+                []),
             _ when NodeCatalogue.Find(node.Kind) is { } kind => (
                 [.. kind.Inputs.Select(p => (p.Name, (PortType?)p.Type))],
                 [.. kind.Outputs.Select(p => (p.Name, (PortType?)p.Type))],

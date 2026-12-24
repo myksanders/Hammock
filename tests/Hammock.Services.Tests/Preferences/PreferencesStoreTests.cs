@@ -90,4 +90,15 @@ public sealed class PreferencesStoreTests : IDisposable
     [Fact]
     public void A_relative_path_is_refused() =>
         Assert.Throws<ArgumentException>(() => new PreferencesStore(Path.Combine("Hammock", "preferences.json")));
+
+    [Fact]
+    public void Words_that_arent_keywords_are_kept_for_next_time()
+    {
+        var file = _temp.Sub("preferences.json");
+        new PreferencesStore(file).Set(UserPreferences.Default with { NotKeywords = ["Unit", "Main phase"], ShowWirePictures = false });
+
+        var current = new PreferencesStore(file).Current;
+        Assert.Equal(["Unit", "Main phase"], current.NotKeywords);
+        Assert.False(current.ShowWirePictures);
+    }
 }

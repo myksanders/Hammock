@@ -56,6 +56,26 @@ public sealed class KeywordCommands(Document document)
         return keyword.Id;
     }
 
+    /// <summary>
+    /// Adds keywords found in the cards (<see cref="KeywordSuggestions"/>), with the reminder text the cards give them, as
+    /// one undoable edit. Ones the glossary has by now are left out.
+    /// </summary>
+    public IReadOnlyList<KeywordId> Add(IEnumerable<KeywordSuggestion> suggestions)
+    {
+        ArgumentNullException.ThrowIfNull(suggestions);
+        var keywords = suggestions
+            .DistinctBy(s => s.Word, StringComparer.OrdinalIgnoreCase)
+            .Where(s => CanUse(s.Word))
+            .Select(s => Keyword.Create(s.Word) with { Reminder = s.Reminder })
+            .ToList();
+        if (keywords.Count > 0)
+        {
+            Document.Edit(EditLabels.AddKeyword, t => keywords.ForEach(k => t.AddKeyword(k)));
+        }
+
+        return [.. keywords.Select(k => k.Id)];
+    }
+
     /// <summary>Renames the keyword; false, changing nothing, when the name can't be used (see <see cref="CanUse"/>).</summary>
     public bool Rename(KeywordId id, string name)
     {

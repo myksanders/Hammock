@@ -16,6 +16,18 @@ internal sealed class AddNodeRequestedEventArgs(Point screen, Point panel) : Eve
     public Point Screen { get; } = screen;
 
     public Point Panel { get; } = panel;
+
+    /// <summary>The wire let go over empty space there, for the new node to go on; null when there is none.</summary>
+    public WireStart? Wire { get; init; }
+}
+
+/// <summary>A node's "?" was pressed.</summary>
+internal sealed class NodeHelpRequestedEventArgs(NodeId node, Rect mark) : EventArgs
+{
+    public NodeId Node { get; } = node;
+
+    /// <summary>Where the "?" is on the control.</summary>
+    public Rect Mark { get; } = mark;
 }
 
 /// <summary>
@@ -44,6 +56,19 @@ internal sealed class NodeGraph : Control
     private bool _spaceHeld;
     private bool _moved;
 
+    // What of a node's header the pointer is over: its light or its "?".
+    private (NodeId Node, HeaderMark Mark)? _hovered;
+
+    private enum HeaderMark
+    {
+        Help,
+        Light,
+        Problem,
+    }
+
+    // Marks sit at the right of the header, from the right: "?", the light, "!".
+    private const double MarkSize = 14;
+
     // A wire being drawn: from an output (forward) or from an input (backward).
     private (NodeId Node, string Port, bool FromOutput, PortType? Type)? _wire;
 
@@ -71,6 +96,9 @@ internal sealed class NodeGraph : Control
 
     /// <summary>Shift+A, or a right-click: the view opens Add node there.</summary>
     public event EventHandler<AddNodeRequestedEventArgs>? AddNodeRequested;
+
+    /// <summary>A node's "?" was pressed: the view shows what the node does.</summary>
+    public event EventHandler<NodeHelpRequestedEventArgs>? HelpRequested;
 
     public double Zoom => _zoom;
 
@@ -181,6 +209,11 @@ internal sealed class NodeGraph : Control
             }
         }
 
+        if (_hovered is { Mark: HeaderMark.Light } light && boxes.TryGetValue(light.Node, out var timed) && editor.TimeTip(light.Node) is { } tip)
+        {
+            DrawTip(context, tip, ToScreen(MarkAt(timed, HeaderMark.Light).BottomRight), bounds);
+        }
+
         if (_drag == Drag.Box)
         {
             var box = new Rect(_pressed, _pointer).Normalize();
@@ -229,7 +262,7 @@ internal sealed class NodeGraph : Control
         }
 
         // Fitted into the gap between the ports, so it never covers a node; none when there's no room for one.
-        var room = Math.Min(Math.Abs(to.X - from.X) - 24, 96);
+        var room = Math.Min(Math.Abs(to.X - from.X) - 24, 72);
         var fit = Math.Min(1, room / picture.Size.Width);
         if (picture.Size.Width * fit < 24)
         {
@@ -279,26 +312,97 @@ internal sealed class NodeGraph : Control
         var border = selected ? Brush("Hammock.Accent") : problem ? Brush("Hammock.Problem") : Brush("Hammock.Line");
         context.DrawRectangle(Brush("Hammock.Raised"), new Pen(border, selected ? 2 : 1), box.Bounds, 4, 4);
 
-        // The header: its family's colour along the top, the title, and a mark for groups and problems.
+        // The header in the colour of what the node is for, so a graph reads at a glance, even zoomed far out.
         var header = box.Header;
+        var family = FamilyBrush(node.Kind);
         context.DrawRectangle(Brush("Hammock.Surface"), null, header.Deflate(1), 3, 3);
-        context.FillRectangle(FamilyBrush(node.Kind), new Rect(header.X + 1, header.Y + 1, header.Width - 2, 3));
-        var title = NodeText.Title(node) + (node.Inner is not null ? "  ▸" : "");
+        using (context.PushOpacity(_zoom >= 0.35 ? 0.3 : 0.6))
+        {
+            context.DrawRectangle(family, null, header.Deflate(1), 3, 3);
+        }
+
+        context.FillRectangle(family, new Rect(header.X + 1, header.Y + 1, 4, header.Height - 2));
         if (_zoom >= 0.35)
         {
-            var shown = Text(title, Brush("Hammock.Text"), small: false, bold: true, maxWidth: header.Width - 28);
-            context.DrawText(shown, new Point(header.X + 8, header.Y + ((header.Height - shown.Height) / 2) + 1));
+            var time = Editor?.NodeTimes.TryGetValue(node.Id, out var took) == true ? took : (TimeSpan?)null;
+            var room = header.Width - 22 - (MarkSize * (problem ? 3 : time is not null ? 2 : 1));
+            var title = NodeText.Title(node) + (node.Inner is not null ? "  ▸" : "");
+            var shown = Text(title, Brush("Hammock.Text"), small: false, bold: true, maxWidth: room);
+            context.DrawText(shown, new Point(header.X + 11, header.Y + ((header.Height - shown.Height) / 2)));
+
+            var help = _hovered == (node.Id, HeaderMark.Help);
+            DrawMark("?", Brush(help ? "Hammock.Text" : "Hammock.TextSoft"), HeaderMark.Help, help ? 1 : 0.7);
             if (problem)
             {
-                var mark = Text("!", Brush("Hammock.Problem"), small: false, bold: true);
-                context.DrawText(mark, new Point(header.Right - 14, header.Y + ((header.Height - mark.Height) / 2) + 1));
+                DrawMark("!", Brush("Hammock.Problem"), HeaderMark.Problem, 1);
             }
+
+            if (time is { } t)
+            {
+                var light = MarkAt(box, HeaderMark.Light);
+                var colour = Brush("Hammock.Speed." + LookCosts.SpeedOf(t));
+                using (context.PushOpacity(0.3))
+                {
+                    context.DrawEllipse(colour, null, light.Center, 5.5, 5.5);
+                }
+
+                context.DrawEllipse(colour, null, light.Center, 3.5, 3.5);
+            }
+        }
+
+        void DrawMark(string mark, IBrush brush, HeaderMark which, double opacity)
+        {
+            var at = MarkAt(box, which);
+            var shown = Text(mark, brush, small: false, bold: true);
+            using var softer = context.PushOpacity(opacity);
+            context.DrawText(shown, new Point(at.Center.X - (shown.Width / 2), at.Center.Y - (shown.Height / 2)));
         }
 
         foreach (var row in box.Rows)
         {
             DrawRow(context, graph, node, row);
         }
+    }
+
+    private static Rect MarkAt(NodeBox box, HeaderMark mark)
+    {
+        var place = mark switch { HeaderMark.Help => 1, HeaderMark.Light => 2, _ => 3 };
+        return new Rect(box.Header.Right - 4 - (place * MarkSize), box.Header.Y + ((box.Header.Height - MarkSize) / 2), MarkSize, MarkSize);
+    }
+
+    // The mark on a node's header under a panel point.
+    private (NodeId Node, HeaderMark Mark)? MarkUnder(Point panel)
+    {
+        if (_zoom < 0.35 || Editor is not { } editor || editor.NodeAt(panel) is not { } box)
+        {
+            return null;
+        }
+
+        return MarkAt(box, HeaderMark.Help).Inflate(1).Contains(panel) ? (box.Node.Id, HeaderMark.Help)
+            : editor.NodeTimes.ContainsKey(box.Node.Id) && MarkAt(box, HeaderMark.Light).Contains(panel) ? (box.Node.Id, HeaderMark.Light)
+            : null;
+    }
+
+    // Words beside the pointer, kept inside the control: drawn here as they follow a mark, not the whole control.
+    private void DrawTip(DrawingContext context, string text, Point at, Rect bounds)
+    {
+        var shown = Text(text, Brush("Hammock.Text"), small: true);
+        var box = new Rect(Math.Clamp(at.X, 4, Math.Max(4, bounds.Width - shown.Width - 20)), Math.Min(at.Y + 6, bounds.Height - shown.Height - 14), shown.Width + 16, shown.Height + 10);
+        context.DrawRectangle(Brush("Hammock.Surface"), new Pen(Brush("Hammock.Line"), 1), box, 3, 3);
+        context.DrawText(shown, new Point(box.X + 8, box.Y + 5));
+    }
+
+    // A small chip of a colour, right-aligned in a row; returns how much room it took.
+    private double DrawChip(DrawingContext context, Colour colour, double right, double middle)
+    {
+        if (Editor?.Current is not { } project)
+        {
+            return 0;
+        }
+
+        const double Size = 10;
+        context.DrawRectangle(ColourBrushes.For(colour, project), new Pen(Brush("Hammock.Line"), 1), new Rect(right - Size, middle - (Size / 2), Size, Size), 2, 2);
+        return Size + 5;
     }
 
     private void DrawRow(DrawingContext context, LookGraph graph, LookNode node, NodeRow row)
@@ -312,6 +416,20 @@ internal sealed class NodeGraph : Control
                 {
                     var label = Text(NodeText.Port(row.Name), Brush("Hammock.TextSoft"), small: true);
                     context.DrawText(label, new Point(row.Bounds.Right - 12 - label.Width, middle - (label.Height / 2)));
+
+                    // The layer's own properties, as they are now.
+                    if (node.Kind == NodeCatalogue.LayerIn && Editor is { } editor && editor.LayerText.TryGetValue(row.Name, out var now))
+                    {
+                        var left = row.Bounds.X + 12;
+                        if (editor.LayerColours.TryGetValue(row.Name, out var colour))
+                        {
+                            left += DrawChip(context, colour, left + 10, middle);
+                        }
+
+                        var shown = Text(now, Brush("Hammock.TextDim"), small: true, maxWidth: row.Bounds.Right - 20 - label.Width - left);
+                        context.DrawText(shown, new Point(left, middle - (shown.Height / 2)));
+                    }
+
                     break;
                 }
 
@@ -321,8 +439,14 @@ internal sealed class NodeGraph : Control
                     context.DrawText(label, new Point(row.Bounds.X + 12, middle - (label.Height / 2)));
                     if (graph.LinkInto(node.Id, row.Name) is null && OwnValue(node, row) is { } value)
                     {
-                        var shown = Text(value, Brush("Hammock.TextDim"), small: true, maxWidth: row.Bounds.Width - label.Width - 30);
-                        context.DrawText(shown, new Point(row.Bounds.Right - 10 - shown.Width, middle - (shown.Height / 2)));
+                        var right = row.Bounds.Right - 10;
+                        if (Value(node, row) is ColourSetting own)
+                        {
+                            right -= DrawChip(context, own.Colour, right, middle);
+                        }
+
+                        var shown = Text(value, Brush("Hammock.TextDim"), small: true, maxWidth: right - row.Bounds.X - label.Width - 20);
+                        context.DrawText(shown, new Point(right - shown.Width, middle - (shown.Height / 2)));
                     }
 
                     break;
@@ -346,9 +470,11 @@ internal sealed class NodeGraph : Control
         }
     }
 
+    private static LookValue? Value(LookNode node, NodeRow row) => node.SettingOf(row.Name) ?? NodeCatalogue.Find(node.Kind)?.Input(row.Name)?.Default;
+
     private string? OwnValue(LookNode node, NodeRow row)
     {
-        var value = node.SettingOf(row.Name) ?? NodeCatalogue.Find(node.Kind)?.Input(row.Name)?.Default;
+        var value = Value(node, row);
         var project = Editor?.Current;
         return value switch
         {
@@ -393,22 +519,10 @@ internal sealed class NodeGraph : Control
 
     private IBrush PortBrush(PortType? type) => type is { } t ? Brush("Hammock.Port." + t) : Brush("Hammock.TextDim");
 
-    private IBrush FamilyBrush(string kind) => kind switch
-    {
-        LookGraph.GroupKind or LookGraph.GroupInputKind or LookGraph.GroupOutputKind => Brush("Hammock.Accent"),
-        _ when NodeCatalogue.Find(kind) is null => Brush("Hammock.Problem"),
-        _ => NodeText.FamilyKey(kind) switch
-        {
-            "picture" => Brush("Hammock.Port.Picture"),
-            "colour" => Brush("Hammock.Port.Colour"),
-            "shape" => Brush("Hammock.Port.Shape"),
-            "logic" => Brush("Hammock.Port.YesNo"),
-            "value" => Brush("Hammock.Port.Number"),
-            "card" => Brush("Hammock.Port.Text"),
-            "layer" or "look" => Brush("Hammock.TextSoft"),
-            _ => Brush("Hammock.Problem"),
-        },
-    };
+    private IBrush FamilyBrush(string kind) =>
+        kind is LookGraph.GroupKind or LookGraph.GroupInputKind or LookGraph.GroupOutputKind || NodeCatalogue.Find(kind) is not null
+            ? Brush(NodeText.FamilyColour(kind))
+            : Brush("Hammock.Problem");
 
     // --- Finding what is under the pointer ---
 
@@ -479,6 +593,13 @@ internal sealed class NodeGraph : Control
         }
         else if (!point.Properties.IsLeftButtonPressed || editor.Graph is not { } graph)
         {
+            return;
+        }
+        else if (MarkUnder(panel) is { Mark: HeaderMark.Help } mark && editor.Boxes.FirstOrDefault(b => b.Node.Id == mark.Node) is { } asked)
+        {
+            var at = MarkAt(asked, HeaderMark.Help);
+            HelpRequested?.Invoke(this, new NodeHelpRequestedEventArgs(mark.Node, new Rect(ToScreen(at.TopLeft), ToScreen(at.BottomRight))));
+            e.Handled = true;
             return;
         }
         else if (PortAt(panel) is { } port)
@@ -568,10 +689,27 @@ internal sealed class NodeGraph : Control
             case Drag.Box or Drag.Wire:
                 break;
             default:
+                Hover(MarkUnder(ToPanel(_pointer)));
                 return;
         }
 
         InvalidateVisual();
+    }
+
+    private void Hover((NodeId Node, HeaderMark Mark)? mark)
+    {
+        if (mark != _hovered)
+        {
+            _hovered = mark;
+            Cursor = mark?.Mark == HeaderMark.Help ? new Cursor(StandardCursorType.Hand) : Cursor.Default;
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        Hover(null);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -579,6 +717,7 @@ internal sealed class NodeGraph : Control
         base.OnPointerReleased(e);
         var editor = Editor;
         var panel = ToPanel(e.GetPosition(this));
+        AddNodeRequestedEventArgs? add = null;
         switch (_drag)
         {
             case Drag.Move when _moved:
@@ -607,6 +746,11 @@ internal sealed class NodeGraph : Control
                         editor.Connect(hit.Box.Node.Id, hit.Row.Name, wire.Node, wire.Port);
                     }
                 }
+                else if (_moved && wire.Type is { } type && editor.NodeAt(panel) is null && Bounds.WithX(0).WithY(0).Contains(e.GetPosition(this)))
+                {
+                    // Let go over empty space: offer what can go on the wire.
+                    add = new AddNodeRequestedEventArgs(e.GetPosition(this), panel) { Wire = new WireStart(wire.Node, wire.Port, wire.FromOutput, type) };
+                }
 
                 break;
         }
@@ -615,6 +759,10 @@ internal sealed class NodeGraph : Control
         _wire = null;
         e.Pointer.Capture(null);
         InvalidateVisual();
+        if (add is not null)
+        {
+            AddNodeRequested?.Invoke(this, add);
+        }
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)

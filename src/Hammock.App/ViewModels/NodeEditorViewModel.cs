@@ -14,6 +14,7 @@ using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Editing;
 using Hammock.Services.Looks;
+using Effect = Hammock.Evaluation.Looks.Effect;
 
 namespace Hammock.App.ViewModels;
 
@@ -27,8 +28,17 @@ internal sealed record NodeCrumb(string Name, int Depth, bool IsLast)
 /// A kind of node offered by Add node, with its family for grouping and searching; or one of the person's own recipes
 /// (<see cref="Recipe"/> set), added as a group.
 /// </summary>
-internal sealed record NodeChoice(string Kind, string Title, string Family)
+internal sealed record NodeChoice(string Kind, string Title, string Family, string Help)
 {
+    /// <summary>The port of the new node that takes the wire it is added on; null when it is added on its own.</summary>
+    public string? Port { get; init; }
+
+    /// <summary>One of the nodes most often wanted there: listed first.</summary>
+    public bool IsSuggested { get; init; }
+
+    /// <summary>The colour of what it is for, as its header will have.</summary>
+    public string ColourKey => NodeText.FamilyColour(Kind);
+
     /// <summary>One of the person's own recipes, which they can remove.</summary>
     public SavedRecipe? Recipe { get; init; }
 
@@ -36,6 +46,20 @@ internal sealed record NodeChoice(string Kind, string Title, string Family)
     public LookRecipe? BuiltIn { get; init; }
 
     public bool IsRecipe => Recipe is not null;
+}
+
+/// <summary>The wire a node is being added on: from a port of a node already there, or into one.</summary>
+internal sealed record WireStart(NodeId Node, string Port, bool FromOutput, PortType Type);
+
+/// <summary>A port as a node's help lists it.</summary>
+internal sealed record NodeHelpPort(string Name, string Type, string ColourKey);
+
+/// <summary>What a node's "?" shows: what it does, and what it takes and gives.</summary>
+internal sealed record NodeHelp(string Title, string Family, string ColourKey, string Text, IReadOnlyList<NodeHelpPort> Inputs, IReadOnlyList<NodeHelpPort> Outputs)
+{
+    public bool HasInputs => Inputs.Count > 0;
+
+    public bool HasOutputs => Outputs.Count > 0;
 }
 
 /// <summary>
@@ -55,17 +79,34 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     public NodeEditorViewModel(DesignViewModel design)
     {
         _design = design;
+        var ui = SynchronizationContext.Current ?? throw new InvalidOperationException("The node panel belongs to the UI thread.");
+        _previews = new Drawing.WirePreviews(ui);
+        _previews.Ready += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        _onRefined = (_, _) => ui.Post(_ => RefreshTimes(), null);
+        design.Owner.Live.Refined += _onRefined;
         _kinds = [.. NodeCatalogue.All
-            .Select(k => new NodeChoice(k.Kind, NodeText.Kind(k.Kind), NodeText.Family(k.Kind))),
+            .Select(k => new NodeChoice(k.Kind, NodeText.Kind(k.Kind), NodeText.Family(k.Kind), NodeText.Help(k.Kind))),
             .. BuiltInRecipes.All.Select(BuiltInChoice)];
     }
 
     private readonly IReadOnlyList<NodeChoice> _kinds;
+    private readonly Drawing.WirePreviews _previews;
+    private readonly EventHandler _onRefined;
+
+    /// <summary>Stops the panel's background work, as the project closes; done once nothing of it uses the project's pictures.</summary>
+    public Task StopAsync()
+    {
+        Project.Live.Refined -= _onRefined;
+        return _previews.StopAsync();
+    }
+
+    /// <summary>Whether wire pictures are being drawn, for tests.</summary>
+    internal bool IsDrawingPreviews => _previews.IsDrawing;
 
     private static NodeChoice BuiltInChoice(BuiltInRecipe recipe)
     {
         var name = NodeText.Recipe(recipe.Key);
-        return new NodeChoice(LookGraph.GroupKind, name, Strings.NodeFamily_Effects) { BuiltIn = recipe.Recipe with { Name = name } };
+        return new NodeChoice(LookGraph.GroupKind, name, Strings.NodeFamily_Effects, NodeText.RecipeHelp(recipe.Key)) { BuiltIn = recipe.Recipe with { Name = name } };
     }
 
     /// <summary>Raised when what the panel draws changed: the graph, the selection, the previews.</summary>
@@ -85,7 +126,38 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     public IReadOnlyDictionary<LookLink, string> WireText { get; private set; } = new Dictionary<LookLink, string>();
 
     /// <summary>The layer drawn through what flows along each picture wire, for the preview card.</summary>
-    public IReadOnlyDictionary<LookLink, Bitmap> WirePictures { get; private set; } = new Dictionary<LookLink, Bitmap>();
+    public IReadOnlyDictionary<LookLink, Bitmap> WirePictures => _previews.Pictures;
+
+    /// <summary>Whether pictures show on the wires between nodes; kept as a preference. Off, they aren't drawn either.</summary>
+    public bool ShowsWirePictures
+    {
+        get => Project.Preferences.Current.ShowWirePictures;
+        set
+        {
+            if (value != ShowsWirePictures)
+            {
+                Project.Preferences.Set(Project.Preferences.Current with { ShowWirePictures = value });
+                OnPropertyChanged();
+                Refresh();
+            }
+        }
+    }
+
+    /// <summary>How long each node of the shown graph took the last time the canvas drew the look in full; those not drawn are missing.</summary>
+    public IReadOnlyDictionary<NodeId, TimeSpan> NodeTimes { get; private set; } = new Dictionary<NodeId, TimeSpan>();
+
+    /// <summary>How long the whole look took, or nothing until it has been drawn.</summary>
+    public TimeSpan? LookTime { get; private set; }
+
+    /// <summary>The look's drawing time for the panel's bar, e.g. "18 ms"; empty until it has been drawn.</summary>
+    [ObservableProperty]
+    private string? _lookTimeText;
+
+    /// <summary>The values the layer node's properties have on the preview card, by output, as text.</summary>
+    public IReadOnlyDictionary<string, string> LayerText { get; private set; } = new Dictionary<string, string>();
+
+    /// <summary>The colours among them.</summary>
+    public IReadOnlyDictionary<string, Colour> LayerColours { get; private set; } = new Dictionary<string, Colour>();
 
     /// <summary>The shown graph's nodes that passed their input through for the preview card, and why.</summary>
     public IReadOnlyDictionary<NodeId, string> Problems { get; private set; } = new Dictionary<NodeId, string>();
@@ -97,7 +169,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
     /// <summary>What Add node offers: every kind in the catalogue, then the person's recipes.</summary>
     public IReadOnlyList<NodeChoice> Choices =>
-        [.. _kinds, .. Project.Recipes.List().Select(r => new NodeChoice(LookGraph.GroupKind, r.Recipe.Name, Strings.NodeFamily_Recipes) { Recipe = r })];
+        [.. _kinds, .. Project.Recipes.List().Select(r => new NodeChoice(LookGraph.GroupKind, r.Recipe.Name, Strings.NodeFamily_Recipes, r.Recipe.Note ?? Strings.NodeHelp_group) { Recipe = r })];
 
     /// <summary>Add node's list: the kinds whose name or family holds <see cref="Search"/>, by family.</summary>
     public ObservableCollection<NodeChoice> ShownChoices { get; } = [];
@@ -110,22 +182,94 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
     partial void OnSearchChanged(string value) => FilterChoices();
 
-    /// <summary>Clears the search for a new Add node, with every kind listed and the first chosen.</summary>
+    /// <summary>What the node being added is wired to; null when it is added on its own.</summary>
+    public WireStart? AddingOn { get; private set; }
+
+    // Between a node and one put after it: room for the wire and the picture on it.
+    private const double Gap = 80;
+
+    // Whether only what fits the wire is offered (it was dropped on empty space), or that comes first (one node is selected).
+    private bool _onlyFitting;
+
+    /// <summary>Under Add node's title: what the suggested nodes will be wired to.</summary>
+    [ObservableProperty]
+    private string? _addingHint;
+
+    /// <summary>
+    /// Clears the search for a new Add node. With one node selected, what usually follows it comes first and is wired
+    /// after it; every kind is listed.
+    /// </summary>
     public void StartAdding()
     {
+        AddingOn = null;
+        if (Graph is { } graph && _selected.Count == 1 && graph.Find(_selected.First()) is { } node
+            && NodeLayout.Ports(graph, node).Outputs is [var first, ..] && first.Type is { } type)
+        {
+            AddingOn = new WireStart(node.Id, first.Name, true, type);
+        }
+
+        Start(onlyFitting: false);
+    }
+
+    /// <summary>Starts Add node for a wire let go over empty space: only what fits it is listed, best first.</summary>
+    public void StartAdding(WireStart wire)
+    {
+        AddingOn = wire;
+        Start(onlyFitting: true);
+    }
+
+    private void Start(bool onlyFitting)
+    {
+        _onlyFitting = onlyFitting;
+        AddingHint = AddingOn is { } on && Graph?.Find(on.Node) is { } node
+            ? Wording.Format(!on.FromOutput ? Strings.Nodes_AddingBefore : onlyFitting ? Strings.Nodes_AddingAfter : Strings.Nodes_SuggestedAfter,
+                NodeText.Title(node), NodeText.Type(on.Type))
+            : null;
         Search = "";
         FilterChoices();
     }
 
+    // Every choice in the order Add node lists them: suggestions, then the rest by family.
+    private IEnumerable<NodeChoice> Ordered()
+    {
+        var all = Choices;
+        var byFamily = all.OrderBy(c => c.Family, StringComparer.CurrentCultureIgnoreCase).ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase);
+        if (AddingOn is not { } on || Graph is not { } graph)
+        {
+            return byFamily;
+        }
+
+        var kind = graph.Find(on.Node)?.Kind;
+        var fitting = new List<NodeChoice>();
+        foreach (var s in on.FromOutput ? NodeSuggestions.Following(on.Type, kind) : NodeSuggestions.Giving(on.Type))
+        {
+            if (all.FirstOrDefault(c => c.Kind == s.Kind && c.Recipe is null && c.BuiltIn is null) is { } choice)
+            {
+                fitting.Add(choice with { Port = s.Port, IsSuggested = s.IsLikely });
+            }
+        }
+
+        // Whole effects fit wherever a picture flows, and are what someone starting from the layer, or adding to an effect, most often wants.
+        var effects = all.Where(c => (c.Recipe?.Recipe ?? c.BuiltIn) is not null)
+            .Select(c => c with
+            {
+                Port = NodeSuggestions.PortOf((c.Recipe?.Recipe ?? c.BuiltIn)!, on.Type, giving: !on.FromOutput),
+                IsSuggested = kind is NodeCatalogue.LayerIn or LookGraph.GroupKind && on is { FromOutput: true, Type: PortType.Picture } && c.BuiltIn is not null,
+            })
+            .Where(c => c.Port is not null)
+            .ToList();
+        var ranked = fitting.Where(c => c.IsSuggested).Concat(effects.Where(c => c.IsSuggested)).ToList();
+        return _onlyFitting
+            ? [.. ranked, .. effects.Where(c => !c.IsSuggested), .. fitting.Where(c => !c.IsSuggested)]
+            : [.. ranked, .. byFamily.Where(c => !ranked.Any(r => r.Kind == c.Kind && r.Title == c.Title))];
+    }
+
     private void FilterChoices()
     {
-        var choices = Choices;
         var words = Search.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         ShownChoices.Clear();
-        foreach (var choice in choices
-            .Where(c => words.All(w => c.Title.Contains(w, StringComparison.CurrentCultureIgnoreCase) || c.Family.Contains(w, StringComparison.CurrentCultureIgnoreCase)))
-            .OrderBy(c => c.Family, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase))
+        foreach (var choice in Ordered()
+            .Where(c => words.All(w => c.Title.Contains(w, StringComparison.CurrentCultureIgnoreCase) || c.Family.Contains(w, StringComparison.CurrentCultureIgnoreCase))))
         {
             ShownChoices.Add(choice);
         }
@@ -170,6 +314,10 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     [ObservableProperty]
     private string? _selectedProblem;
 
+    /// <summary>Under the selected node's settings: where a layer node's properties are changed.</summary>
+    [ObservableProperty]
+    private bool _isLayerNode;
+
     /// <summary>Brings the panel up to date with the project, the canvas's selection and the preview card.</summary>
     public void Refresh()
     {
@@ -183,6 +331,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
             _template = session?.TemplateId;
             _path.Clear();
             _selected.Clear();
+            NodeTimes = new Dictionary<NodeId, TimeSpan>();
             OnPropertyChanged(nameof(ViewKey));
         }
 
@@ -197,7 +346,8 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
         Graph = look?.At(_path);
         _selected.RemoveWhere(n => Graph?.Find(n) is null);
-        Boxes = Graph is { } g ? NodeLayout.Lay(g) : [];
+        RefreshLayer(template, layer);
+        Boxes = Graph is { } g ? NodeLayout.Lay(g, _shownLayer) : [];
         HasGraph = Graph is not null;
         IsInGroup = _path.Count > 0;
         var name = layer is { } l2 ? template?.FindLayer(l2)?.Name : null;
@@ -284,8 +434,11 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
     }
 
-    /// <summary>Adds a node of <paramref name="kind"/> with its top-left at <paramref name="at"/>, and selects it.</summary>
-    public void AddNode(string kind, Point at)
+    /// <summary>
+    /// Adds a node of <paramref name="kind"/> with its top-left at <paramref name="at"/>, on <paramref name="wire"/> if
+    /// there is one, and selects it.
+    /// </summary>
+    public void AddNode(string kind, Point at, NewNodeWire? wire = null)
     {
         if (_template is not { } t || _layer is not { } l || Graph is null)
         {
@@ -293,7 +446,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
 
         NodeId added = default;
-        if (Project.Try(() => added = Looks.AddNode(t, l, _path, kind, Panel(at))))
+        if (Project.Try(() => added = Looks.AddNode(t, l, _path, kind, Panel(at), wire)))
         {
             Select([added]);
         }
@@ -303,22 +456,37 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     public void Add(NodeChoice choice, Point at)
     {
         ArgumentNullException.ThrowIfNull(choice);
+
+        // A choice only offered as fitting its wire goes on it; one from the whole list goes on it if it was suggested.
+        // A suggestion after the selected node also takes over that node's own wire, so it works at once.
+        var wire = AddingOn is { } on && choice.Port is { } port ? new NewNodeWire(on.Node, on.Port, on.FromOutput, port) { Inserts = !_onlyFitting, Room = (decimal)(NodeLayout.Width + Gap) } : null;
+        if (wire is { Inserts: true } && Graph is { } graph && Boxes.FirstOrDefault(b => b.Node.Id == wire.Other) is { } before)
+        {
+            // Beside the node it follows. Unless it goes into a wire, where the rest makes room, below what is there already.
+            at = new Point(before.Bounds.Right + Gap, before.Bounds.Y);
+            var inserted = graph.Links.Count(l => l.From == wire.Other && l.Output == wire.OtherPort) == 1;
+            while (!inserted && Boxes.FirstOrDefault(b => b.Bounds.Intersects(new Rect(at, new Size(NodeLayout.Width, NodeLayout.HeaderHeight * 4)))) is { } taken)
+            {
+                at = at.WithY(taken.Bounds.Bottom + (Gap / 3));
+            }
+        }
+
         if (choice.Recipe is { } saved)
         {
-            AddRecipe(saved.Recipe, at);
+            AddRecipe(saved.Recipe, at, wire);
         }
         else if (choice.BuiltIn is { } recipe)
         {
-            AddRecipe(recipe, at);
+            AddRecipe(recipe, at, wire);
         }
         else
         {
-            AddNode(choice.Kind, at);
+            AddNode(choice.Kind, at, wire);
         }
     }
 
     /// <summary>Adds <paramref name="recipe"/> as a group at <paramref name="at"/>, fitted to this project, and selects it.</summary>
-    public void AddRecipe(LookRecipe recipe, Point at)
+    public void AddRecipe(LookRecipe recipe, Point at, NewNodeWire? wire = null)
     {
         if (_template is not { } t || _layer is not { } l || Graph is null)
         {
@@ -326,7 +494,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
 
         NodeId added = default;
-        if (Project.Try(() => added = Looks.AddRecipe(t, l, _path, recipe, Panel(at))))
+        if (Project.Try(() => added = Looks.AddRecipe(t, l, _path, recipe, Panel(at), wire)))
         {
             Select([added]);
         }
@@ -754,33 +922,42 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
     private void RefreshPreviews(LookGraph? look, Template? template, LayerId? layer)
     {
-        if (look is null || template is null || layer is not { } id)
+        if (look is null || template is null || layer is not { } id || Graph is not { } shown)
         {
             WireText = new Dictionary<LookLink, string>();
-            WirePictures = new Dictionary<LookLink, Bitmap>();
             Problems = new Dictionary<NodeId, string>();
+            _previews.Clear();
+            _ownPictures = new Dictionary<NodeId, IReadOnlySet<Effect>>();
+            _lookEffect = null;
+            RefreshTimes(tell: false);
             return;
         }
 
         var card = _design.PreviewCardOrBlank;
-        var context = new LookContext(card, Current.Schema, v => Wording.Of(v)) { Light = Current.Light };
+        var context = new LookContext(card, Current.Schema, v => Wording.Of(v)) { Light = Current.Light, Layer = _shownLayer };
         var (values, problems) = LookEngine.WireValues(look, _path, context);
         var whole = LookEngine.Evaluate(look, context).Problems;
         WireText = values.Select(v => (v.Key, Text: Describe(v.Value))).Where(v => v.Text is not null).ToDictionary(v => v.Key, v => v.Text!);
 
-        // Pictures with swatches worked out, as the card draws them.
-        var resolved = look.MapSettings(v => v is ColourSetting c ? new ColourSetting(Current.Resolve(c.Colour)) : v);
-        var effects = LookEngine.WireValues(resolved, _path, context).Values
-            .Where(v => v.Value is PictureFlow or ShapeFlow)
+        // The look exactly as the card draws it, swatches worked out: the pictures on its wires, and what each node costs.
+        var drawn = CardEvaluator.ForCard(Current, template, card);
+        var resolved = drawn.LookOf(id) ?? look;
+        var drawnContext = context with { Layer = drawn.FindLayer(id) };
+        var wires = LookEngine.WireValues(resolved, _path, drawnContext).Values;
+        _ownPictures = LookCosts.OwnPictures(shown, wires);
+        _lookEffect = LookEngine.Evaluate(resolved, drawnContext).Effect;
+        RefreshTimes(tell: false);
+
+        var effects = wires.Where(v => v.Value is PictureFlow or ShapeFlow)
             .ToDictionary(v => v.Key, v => v.Value is ShapeFlow s ? new ShapeFillEffect(s.Shape, RgbColour.Black, 1) : ((PictureFlow)v.Value).Picture);
-        if (effects.Count == 0)
+        if (effects.Count == 0 || !ShowsWirePictures)
         {
-            WirePictures = new Dictionary<LookLink, Bitmap>();
+            _previews.Clear();
         }
         else
         {
             var alone = CardEvaluator.Evaluate(Current, TemplateEdits.ShowingOnly(template, id), card, v => Wording.Of(v));
-            WirePictures = Drawing.WirePictures.Draw(alone, effects, Project.Prepare(alone));
+            _previews.Update(alone, effects, Project.Prepare(alone));
         }
 
         // Problems in the shown graph mark their node; problems deeper inside mark the group that holds them.
@@ -798,6 +975,84 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
 
         Problems = marks;
+    }
+
+    private Layer? _shownLayer;
+    private IReadOnlyDictionary<NodeId, IReadOnlySet<Effect>> _ownPictures = new Dictionary<NodeId, IReadOnlySet<Effect>>();
+    private Effect? _lookEffect;
+
+    // The layer as it is on the preview card, with colours still named by their swatches, and what its node shows of it.
+    private void RefreshLayer(Template? template, LayerId? layer)
+    {
+        _shownLayer = template is not null && layer is { } id && Graph is not null
+            ? CardEvaluator.Adapt(Current.ResolveParagraphStyles(template), _design.PreviewCardOrBlank, Current.Swatches).FindLayer(id)
+            : null;
+        var (texts, colours) = (new Dictionary<string, string>(), new Dictionary<string, Colour>());
+        if (_shownLayer is { } shown)
+        {
+            foreach (var (name, _) in LayerValues.All.Where(v => LayerValues.Has(shown, v.Name)))
+            {
+                var value = LayerValues.Of(shown, name);
+                texts[name] = value switch
+                {
+                    null => name == LayerValues.Fill && shown is ShapeLayer { Fill: not null } or ShapeLayer { Stroke: not null } && name == LayerValues.OutlineColour
+                        ? Strings.Nodes_LayerGradient
+                        : Strings.Nodes_LayerNone,
+                    TextFlow t => t.Text,
+                    LengthFlow l when name == LayerValues.Size => LengthText.Format(l.Length, LengthUnit.Point, Wording.Culture),
+                    _ => Describe(value) ?? "",
+                };
+                if (value is ColourFlow c)
+                {
+                    colours[name] = c.Colour;
+                }
+            }
+        }
+
+        LayerText = texts;
+        LayerColours = colours;
+    }
+
+    // The times of the last full drawing of this look, if there has been one since it last changed.
+    private void RefreshTimes(bool tell = true)
+    {
+        var times = _lookEffect is { } effect ? Project.Live.TimesOf(effect) : null;
+        if (times is null && _lookEffect is not null && NodeTimes.Count > 0 && !tell)
+        {
+            return; // Just changed: what is known stays until the new drawing is done, rather than the lights flickering.
+        }
+
+        NodeTimes = times is null ? new Dictionary<NodeId, TimeSpan>() : LookCosts.Times(_ownPictures, times);
+        LookTime = times?.Values.Aggregate(TimeSpan.Zero, (sum, t) => sum + t);
+        LookTimeText = LookTime is { } all ? Wording.Format(Strings.Nodes_Time, Milliseconds(all)) : null;
+        if (tell)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private static string Milliseconds(TimeSpan time) => time.TotalMilliseconds.ToString(time.TotalMilliseconds < 10 ? "0.#" : "0", Wording.Culture);
+
+    /// <summary>What a node's light says when pointed at: how long it takes, and its part of the look's time.</summary>
+    public string? TimeTip(NodeId node) => NodeTimes.TryGetValue(node, out var time) && LookTime is { TotalMilliseconds: > 0 } all
+        ? Wording.Format(Strings.Nodes_NodeTime, Milliseconds(time), Math.Round(100 * time / all).ToString("0", Wording.Culture))
+        : null;
+
+    /// <summary>What a node's "?" shows.</summary>
+    public NodeHelp? HelpFor(NodeId id)
+    {
+        if (Graph is not { } graph || graph.Find(id) is not { } node)
+        {
+            return null;
+        }
+
+        var (inputs, outputs, _) = NodeLayout.Ports(graph, node, _shownLayer);
+        static IReadOnlyList<NodeHelpPort> Ports(IEnumerable<(string Name, PortType? Type)> ports) =>
+            [.. ports.Select(p => new NodeHelpPort(NodeText.Port(p.Name), p.Type is { } t ? NodeText.Type(t) : "", "Hammock.Port." + (p.Type ?? PortType.Number)))];
+
+        // An effect that comes with Hammock is a group by its name: its help is the effect's.
+        var effect = node.Kind == LookGraph.GroupKind ? _kinds.FirstOrDefault(k => k.BuiltIn is not null && k.Title == node.Label) : null;
+        return new NodeHelp(NodeText.Title(node), effect?.Family ?? NodeText.Family(node.Kind), NodeText.FamilyColour(node.Kind), effect?.Help ?? NodeText.Help(node.Kind), Ports(inputs), Ports(outputs));
     }
 
     private string? Describe(Flow flow) => flow switch
@@ -821,6 +1076,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
             SelectedTitle = node is null ? null : NodeText.Kind(node.Kind);
             SelectedLabel = node?.Label;
             SelectedMuted = node?.Muted ?? false;
+            IsLayerNode = node?.Kind == NodeCatalogue.LayerIn;
             SelectedProblem = node is not null && Problems.TryGetValue(node.Id, out var problem) ? problem : null;
         }
         finally
@@ -870,6 +1126,11 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
         ArgumentNullException.ThrowIfNull(node);
         var rows = new List<NodeSettingRow>();
         var kind = NodeCatalogue.Find(node.Kind);
+        if (node.Kind == NodeCatalogue.LayerIn)
+        {
+            return [.. LayerValues.All.Where(v => owner.LayerText.ContainsKey(v.Name)).Select(v => new LayerValueRow(owner, node, v.Name))];
+        }
+
         var (inputs, _, _) = NodeLayout.Ports(graph, node);
         foreach (var (name, type) in inputs)
         {
@@ -957,6 +1218,16 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
 
     private static bool Follows(string kind, string name) =>
         (kind == NodeCatalogue.Light && name is "Angle" or "Altitude") || (kind == NodeCatalogue.Direction && name == "Angle");
+}
+
+/// <summary>One of the layer's own properties, as the layer node gives it: shown here, changed in the layer's own panels.</summary>
+internal sealed class LayerValueRow(NodeEditorViewModel owner, LookNode node, string name) : NodeSettingRow(owner, node, name)
+{
+    public string Text { get; } = owner.LayerText[name];
+
+    public IBrush? Brush { get; } = owner.LayerColours.TryGetValue(name, out var colour) ? ColourBrushes.For(colour, owner.Current) : null;
+
+    public override string Key => $"layer/{Node.Id}/{Name}/{Text}/{Brush}";
 }
 
 /// <summary>An input with a wire into it: where its value comes from.</summary>
