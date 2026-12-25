@@ -82,7 +82,14 @@ internal sealed class FakeDialogs : IDialogs
         return Task.FromResult(answer);
     }
 
-    public Task<int?> ChooseAsync(string title, string message, IReadOnlyList<DialogOption> options) => Answer(title, Choices);
+    /// <summary>What the questions said, in order.</summary>
+    public List<string> Messages { get; } = [];
+
+    public Task<int?> ChooseAsync(string title, string message, IReadOnlyList<DialogOption> options)
+    {
+        Messages.Add(message);
+        return Answer(title, Choices);
+    }
 
     public Task ShowFieldsEditorAsync(FieldsEditorViewModel editor)
     {
@@ -171,6 +178,38 @@ internal sealed class FakeDialogs : IDialogs
     {
         Asked.Add(nameof(ShowWhenAsync));
         return Task.FromResult(ShowWhen(showWhen));
+    }
+
+    /// <summary>
+    /// What to do in the New template window: true to make it. Unless set, it takes its name from <see cref="Prompts"/>.
+    /// </summary>
+    public Func<NewTemplateViewModel, bool>? NewTemplate { get; set; }
+
+    public Task<bool> NewTemplateAsync(NewTemplateViewModel template)
+    {
+        Asked.Add(nameof(NewTemplateAsync));
+        if (NewTemplate is { } answer)
+        {
+            return Task.FromResult(answer(template));
+        }
+
+        if (Prompts.Dequeue() is not { } name)
+        {
+            return Task.FromResult(false);
+        }
+
+        template.Name = name;
+        Assert.True(template.CanCreate, $"The window would refuse \"{name}\".");
+        return Task.FromResult(true);
+    }
+
+    /// <summary>What to do in the Templates for cards window: true for OK. Cancels unless set.</summary>
+    public Func<TemplateUseViewModel, bool> Templates { get; set; } = _ => false;
+
+    public Task<bool> ChooseTemplatesAsync(TemplateUseViewModel use)
+    {
+        Asked.Add(nameof(ChooseTemplatesAsync));
+        return Task.FromResult(Templates(use));
     }
 
     public Task<bool> PickColourAsync(ColourPickerViewModel picker)

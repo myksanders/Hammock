@@ -33,9 +33,13 @@ public static class EditLabels
     public const string ImportCsv = nameof(ImportCsv);
 
     public const string NewTemplate = nameof(NewTemplate);
+    public const string DuplicateTemplate = nameof(DuplicateTemplate);
+    public const string TurnTemplate = nameof(TurnTemplate);
     public const string RenameTemplate = nameof(RenameTemplate);
     public const string DeleteTemplate = nameof(DeleteTemplate);
     public const string UseTemplate = nameof(UseTemplate);
+    public const string PasteLayers = nameof(PasteLayers);
+    public const string CutLayers = nameof(CutLayers);
     public const string AddLayer = nameof(AddLayer);
     public const string DeleteLayers = nameof(DeleteLayers);
     public const string RenameLayer = nameof(RenameLayer);

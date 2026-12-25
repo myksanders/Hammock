@@ -136,6 +136,26 @@ public static class LayerPanelEdits
     }
 
     /// <summary>
+    /// A copy of a whole template under a new ID and name, with new IDs for its layers: its looks, rules, bindings, show
+    /// conditions and guides come too, and it shares the original's back.
+    /// </summary>
+    public static Template CopyOf(Template template, TemplateId id, string name)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        var newIds = new Dictionary<LayerId, LayerId>();
+        return template with
+        {
+            Id = id,
+            Name = name,
+            Layers = [.. template.Layers.Select(l => Renew(l, newIds))],
+            Bindings = [.. template.Bindings.Select(b => b with { Layer = newIds[b.Layer] })],
+            ShowConditions = [.. template.ShowConditions.Select(c => c with { Layer = newIds[c.Layer] })],
+            Looks = [.. template.Looks.Select(l => l with { Layer = newIds[l.Layer] })],
+            Rules = [.. template.Rules.Select(r => r with { Changes = [.. r.Changes.Select(c => c with { Layer = newIds[c.Layer] })] })],
+        };
+    }
+
+    /// <summary>
     /// Puts layers that sit side by side into a new folder where the topmost of them was, or adds an empty folder on
     /// top when none are given. Returns the folder's ID.
     /// </summary>

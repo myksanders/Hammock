@@ -2,8 +2,9 @@
 
 [← Hammock guide](README.md)
 
-One template draws every card of a set. To make cards look different by their data (a red frame for fire
-cards, a gem only on rare ones) you have four tools, from simplest to most specific:
+One template draws many cards. To make them look different by their data (a red frame for fire
+cards, a gem only on rare ones) you have four tools, from simplest to most specific. For a whole different layout, give a kind of card
+[its own template](templates-for-cards.md).
 
 1. **Fields in text frames**: `{Name}`, `{Cost}` (see [Designing templates](designing-templates.md#text-frames)).
 2. **Colour or opacity from a field**: a layer's fill, outline, text colour or opacity taken from a field.

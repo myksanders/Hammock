@@ -54,7 +54,7 @@ public sealed class ExportTests : IDisposable
             Assert.Equal((width, height), (bitmap.Width, bitmap.Height));
         }
 
-        Assert.Equal(Wording.Format(Strings.Export_Size, width, height), size);
+        Assert.Equal(Wording.Format(Strings.Export_Size, Wording.Format(Strings.Export_PixelSize, width, height)), size);
         Assert.Equal(100, PixelsPerInch(File.ReadAllBytes(file)), 1);
         Assert.StartsWith(Wording.Format(Strings.Export_Done, Wording.Cards(3), Out), result, StringComparison.Ordinal); // a later line may name a missing font
         await CloseAsync(window);

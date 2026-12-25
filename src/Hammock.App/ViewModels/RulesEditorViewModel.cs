@@ -259,8 +259,7 @@ internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposab
             return drawn;
         }
 
-        var preview = _design.PreviewCards.Select(p => p.Id).ToHashSet();
-        return [.. Current.Cards.Values.Where(c => preview.Contains(c.Id))];
+        return [.. _design.TemplateCards]; // a back's are its front's
     }
 
     private void Refresh()

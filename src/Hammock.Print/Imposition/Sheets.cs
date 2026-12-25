@@ -30,6 +30,21 @@ public enum SheetSide
     Back,
 }
 
+/// <summary>How a drawing is turned to fit its card's place on the sheet: a sideways one on an upright card (ADR 0054).</summary>
+public enum SlotTurn
+{
+    None,
+
+    /// <summary>A quarter turn clockwise: the drawing's top is at the card's right. Fronts turn this way.</summary>
+    Clockwise,
+
+    /// <summary>
+    /// A quarter turn anticlockwise: the drawing's top is at the card's left, which is the front's right once the card is
+    /// turned over. Backs turn this way, so a card sideways on both sides has the same edge at the top of each.
+    /// </summary>
+    Anticlockwise,
+}
+
 /// <summary>
 /// One card on a sheet: which of the job's cards (<see cref="Card"/>, an index into what was imposed), where its trim
 /// sits, and how much of its bleed shows around it.
@@ -38,6 +53,23 @@ public sealed record SheetSlot(int Card, SheetRect Trim, BleedEdges Bleed)
 {
     /// <summary>The part of the sheet the card prints on: its trim and the bleed that shows.</summary>
     public SheetRect Printed => Trim.Grow(Bleed.Left, Bleed.Top, Bleed.Right, Bleed.Bottom);
+
+    public SlotTurn Turn { get; init; }
+
+    /// <summary>Takes the card's drawing, in points from its own trim corner, to its place on the sheet.</summary>
+    public Affine Placement
+    {
+        get
+        {
+            var (x, y) = (Trim.X.Points, Trim.Y.Points);
+            return Turn switch
+            {
+                SlotTurn.Clockwise => new Affine(0, 1, -1, 0, x + Trim.Width.Points, y),
+                SlotTurn.Anticlockwise => new Affine(0, -1, 1, 0, x, y + Trim.Height.Points),
+                _ => Affine.Translation(x, y),
+            };
+        }
+    }
 }
 
 /// <summary>A crop mark: a short line from one point to another on the sheet.</summary>
@@ -83,8 +115,25 @@ public enum ImpositionProblem
     FewerThanAsked,
 }
 
-/// <summary>One card to impose: its trim size, its own bleed, and whether it has a back (decision X).</summary>
-public readonly record struct ImposedCard(PhysicalSize Size, Length Bleed, bool HasBack);
+/// <summary>
+/// One card to impose: its trim size, its own bleed, whether it has a back (decision X), and which of its sides are drawn
+/// sideways and so are turned to fit the card.
+/// </summary>
+public readonly record struct ImposedCard(PhysicalSize Size, Length Bleed, bool HasBack, bool FrontTurned = false, bool BackTurned = false)
+{
+    /// <summary>
+    /// The card a front and back make in a set of <paramref name="card"/>-sized cards. A side drawn sideways is turned to the
+    /// set's own way up, so sideways cards share sheets with upright ones, and an upright back fits behind a sideways front.
+    /// </summary>
+    public static ImposedCard Of(DisplayList front, DisplayList? back, PhysicalSize card)
+    {
+        ArgumentNullException.ThrowIfNull(front);
+        var size = IsTurned(front.Size, card) ? card : front.Size;
+        return new ImposedCard(size, front.Bleed, back is not null, IsTurned(front.Size, size), back is not null && IsTurned(back.Size, size));
+    }
+
+    private static bool IsTurned(PhysicalSize drawn, PhysicalSize card) => drawn != card && drawn == new PhysicalSize(card.Height, card.Width);
+}
 
 /// <summary>The sheets a setup makes of a job's cards, and what got in the way.</summary>
 public sealed record Imposed(IReadOnlyList<Sheet> Sheets, IReadOnlySet<ImpositionProblem> Problems)
@@ -147,7 +196,7 @@ public static class Imposer
             {
                 var count = Math.Min(grid.Count, end - first);
                 number++;
-                var slots = Enumerable.Range(0, count).Select(i => new SheetSlot(first + i, grid.Cells[i], grid.Bleeds[i])).ToList();
+                var slots = Enumerable.Range(0, count).Select(i => new SheetSlot(first + i, grid.Cells[i], grid.Bleeds[i]) { Turn = cards[first + i].FrontTurned ? SlotTurn.Clockwise : SlotTurn.None }).ToList();
                 sheets.Add(new Sheet(grid.Sheet, SheetSide.Front, number, slots, grid.Marks, setup.Marks.Weight) { SlugArea = setup.Slug ? grid.Slug : null });
                 if (withBacks)
                 {
@@ -302,7 +351,10 @@ public static class Imposer
                 false => new BleedEdges(b.Left, b.Bottom, b.Right, b.Top),
                 null => b,
             };
-            slots.Add(new SheetSlot(front.Card, trim with { X = trim.X + setup.BackOffsetX, Y = trim.Y + setup.BackOffsetY }, bleed));
+            slots.Add(new SheetSlot(front.Card, trim with { X = trim.X + setup.BackOffsetX, Y = trim.Y + setup.BackOffsetY }, bleed)
+            {
+                Turn = cards[front.Card].BackTurned ? SlotTurn.Anticlockwise : SlotTurn.None,
+            });
         }
 
         // Marks belong on the fronts: the back is cut from the front's side.

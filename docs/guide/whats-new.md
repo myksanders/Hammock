@@ -5,6 +5,17 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.19: a template for each kind of card
+
+- **[A template for each kind of card](templates-for-cards.md).** Units, spells and sagas in one set can each have their own frame.
+  **Used for…** under the templates list chooses them by a field such as Type, with exceptions for cards like legendaries. It takes the
+  place of Use for this set.
+- **Design follows the card.** Select a card and Design opens it on its own template; right-click it for **Open in Design**.
+- **Start a template from another**, with **Duplicate** or the choice in **New template**.
+- **[Copy, cut and paste layers](templates-for-cards.md#making-the-next-template-from-one-you-have)** (Ctrl+C, Ctrl+X, Ctrl+V), within a
+  template or into another, with their looks, fields and conditions.
+- **[Sideways cards](templates-for-cards.md#sideways-cards)**, turned to fit among the upright ones [in print](printing.md#sideways-cards).
+
 ## 0.18: the guide in Hammock
 
 - **The guide is in Hammock.** Help opens it, **F1** opens it at whatever the pointer is on, and it has a search. It works

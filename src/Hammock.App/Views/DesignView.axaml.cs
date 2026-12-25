@@ -417,6 +417,9 @@ internal sealed partial class DesignView : UserControl
             case Key.OemOpenBrackets when ctrl: model.SendBackwardCommand.Execute(null); break;
             case Key.A when ctrl: model.SelectAllCommand.Execute(null); break;
             case Key.J when ctrl: model.JoinCommand.Execute(null); break;
+            case Key.X when ctrl: model.CutLayersCommand.Execute(null); break;
+            case Key.C when ctrl: model.CopyLayersCommand.Execute(null); break;
+            case Key.V when ctrl: model.PasteLayersCommand.Execute(null); break;
             case Key.D when ctrl: model.DuplicateCommand.Execute(null); break;
             case Key.F2: model.RenameCommand.Execute(null); break;
             case Key.D0 or Key.NumPad0 when ctrl: Canvas.FitCard(); break;

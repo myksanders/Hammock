@@ -76,6 +76,8 @@ Say Type has the choices Fire and Water, and each should have its own frame colo
 Every card now takes its frame from its type, and changing a swatch recolours all of its cards at once. For more, such as a
 gem only on rare cards, see [Cards that follow their data](card-data-and-rules.md).
 
+When one kind of card needs a frame of its own, give it [its own template](templates-for-cards.md).
+
 ## Where to go next
 
 - Give each card its illustration: [Card art](pictures-and-card-art.md#card-art).

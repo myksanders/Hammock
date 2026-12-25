@@ -61,6 +61,12 @@ you leave its box. If something doesn't read, a red line at the bottom says whic
 - **Slug line**: a small line under the cards naming the project, the setup, the sheet and the date. Left off
   when the paper has no room for it.
 
+### Sideways cards
+
+A [sideways card](templates-for-cards.md#sideways-cards) is turned a quarter turn on the sheet, so it shares the grid and the cuts with
+the upright cards. A sideways back is turned too, so its top is on the same edge as the front's; an upright back stays upright, like
+the rest of the deck's. With **One card per page**, every page is upright.
+
 ## Preflight
 
 Under the preview, **Preflight** checks every card the setup prints and lists what would print wrong:

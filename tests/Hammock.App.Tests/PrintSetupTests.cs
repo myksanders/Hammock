@@ -345,7 +345,6 @@ public sealed class PrintSetupTests : IDisposable
         session.Release();
         design.Text.Words = "{Name}";
         design.Text.CommitWords();
-        design.UseForSetCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         return (window, vm, dialogs);
     }

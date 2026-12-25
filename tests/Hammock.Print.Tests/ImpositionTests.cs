@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Printing;
 using Hammock.Model.Templates;
@@ -188,6 +189,49 @@ public sealed class ImpositionTests
         Assert.Equal([0, 2], sheets[1].Slots.Select(s => s.Card));
         Assert.Equal(sheets[0].Slots[2].Trim, sheets[1].Slots[1].Trim);
         Assert.Single(Imposer.Impose(setup, Cards(2)).Sheets); // no card has a back: no sheet of backs
+    }
+
+    [Fact]
+    public void A_sideways_front_shares_sheets_with_upright_cards_and_is_turned_to_fit()
+    {
+        var sideways = new PhysicalSize(Poker.Height, Poker.Width);
+        DisplayList Blank(PhysicalSize size) => new(size, Bleed, []);
+        var cards = new[]
+        {
+            ImposedCard.Of(Blank(Poker), Blank(Poker), Poker),
+            ImposedCard.Of(Blank(sideways), Blank(Poker), Poker),
+            ImposedCard.Of(Blank(sideways), Blank(sideways), Poker),
+        };
+
+        var sheets = Imposer.Impose(Home(2) with { Backs = BackPrinting.LongEdge }, cards).Sheets;
+
+        Assert.Equal(2, sheets.Count);
+        Assert.Equal([SlotTurn.None, SlotTurn.Clockwise, SlotTurn.Clockwise], sheets[0].Slots.Select(s => s.Turn));
+        Assert.Equal([SlotTurn.None, SlotTurn.None, SlotTurn.Anticlockwise], sheets[1].Slots.Select(s => s.Turn));
+        Assert.All(sheets.SelectMany(s => s.Slots), s => Assert.Equal((Poker.Width, Poker.Height), (s.Trim.Width, s.Trim.Height)));
+
+        // The drawing's corners land on the slot's, its top at the card's right on the front and left on the back.
+        var (front, back) = (sheets[0].Slots[2], sheets[1].Slots[2]);
+        var (w, h) = (sideways.Width.Points, sideways.Height.Points);
+        Corner(front.Trim.Right, front.Trim.Y, front.Placement.Apply(new PointD(0, 0)));
+        Corner(front.Trim.X, front.Trim.Bottom, front.Placement.Apply(new PointD(w, h)));
+        Corner(back.Trim.X, back.Trim.Bottom, back.Placement.Apply(new PointD(0, 0)));
+        Corner(back.Trim.Right, back.Trim.Y, back.Placement.Apply(new PointD(w, h)));
+
+        static void Corner(Length x, Length y, PointD at)
+        {
+            Assert.Equal(x.Points, at.X, 6);
+            Assert.Equal(y.Points, at.Y, 6);
+        }
+    }
+
+    [Fact]
+    public void A_set_of_sideways_cards_prints_them_as_they_are()
+    {
+        var sideways = new PhysicalSize(Poker.Height, Poker.Width);
+        var card = ImposedCard.Of(new DisplayList(sideways, Bleed, []), null, sideways);
+
+        Assert.Equal(new ImposedCard(sideways, Bleed, false), card);
     }
 }
 

@@ -205,6 +205,10 @@ internal sealed class Dialogs : IDialogs
 
     public Task<bool> ShowWhenAsync(ShowWhenViewModel showWhen) => ShowAsync<bool>(new ShowWhenWindow { DataContext = showWhen });
 
+    public Task<bool> NewTemplateAsync(NewTemplateViewModel template) => ShowAsync<bool>(new NewTemplateWindow { DataContext = template });
+
+    public Task<bool> ChooseTemplatesAsync(TemplateUseViewModel use) => ShowAsync<bool>(new TemplateUseWindow { DataContext = use });
+
     public Task<bool> ShowImportAsync(ImportViewModel import) => ShowAsync<bool>(new ImportWindow { DataContext = import });
 
     public void ShowGuide(string? place)

@@ -71,6 +71,12 @@ internal interface IDialogs
     /// <summary>The Show only when window; true when the person chose OK.</summary>
     Task<bool> ShowWhenAsync(ShowWhenViewModel showWhen);
 
+    /// <summary>Asks for a new template's name and what it starts from; false when cancelled.</summary>
+    Task<bool> NewTemplateAsync(NewTemplateViewModel template);
+
+    /// <summary>Shows which template each kind of card uses; true for OK.</summary>
+    Task<bool> ChooseTemplatesAsync(TemplateUseViewModel use);
+
     /// <summary>The colour picker; true when the person chose OK.</summary>
     Task<bool> PickColourAsync(ColourPickerViewModel picker);
 

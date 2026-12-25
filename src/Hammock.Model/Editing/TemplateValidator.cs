@@ -269,7 +269,8 @@ internal static class TemplateValidator
         }
     }
 
-    // A back (decision X) is another template of the front's size, which has no back of its own.
+    // A back (decision X) is another template of the front's size, which has no back of its own. Either may be turned on its
+    // side (ADR 0054): it's the same card.
     private static void CheckBack(Project project, Template front, List<string> problems)
     {
         if (front.Back is not { } id)
@@ -289,7 +290,7 @@ internal static class TemplateValidator
         {
             problems.Add($"Template \"{front.Name}\"'s back, \"{back.Name}\", has a back of its own.");
         }
-        else if (back.Size != front.Size)
+        else if (back.Size != front.Size && back.Size != new PhysicalSize(front.Size.Height, front.Size.Width))
         {
             problems.Add($"Template \"{front.Name}\" is {front.Size}, but its back \"{back.Name}\" is {back.Size}.");
         }

@@ -11,15 +11,18 @@ artboard: you draw layers on the card, and every card of the set is drawn from t
 
 The **Templates** panel (top left) lists the project's templates.
 
-- **+** makes a new template. **Rename…** and **Delete…** (under the list, or right-click a template) do
-  what they say.
-- **Use for this set** makes the selected template the one the current set's cards are drawn with. The
-  set's template is marked with an icon. (Choose the set on the Cards tab first.)
+- **+** makes a new template: an empty one, or a copy of one you have. A set's first template is used for all its cards.
+- **Used for…** chooses which cards of the set use which template, so units, spells and sagas can each have their own.
+  Under its name, each template says what it is for. See
+  [A template for each kind of card](templates-for-cards.md).
+- **Duplicate**, **Rename…** and **Delete…** (under the list, or right-click a template) do what they say. Before
+  deleting, Hammock tells you what happens to the cards that use the template.
+- **Sideways** turns the side you see to landscape, or back to upright.
 - **Preview with** (above the canvas) picks which card's data the canvas shows while you design. Switch it to
   check a design against short and long names, different types, and so on. It is always the card selected in
-  **Cards**: choose a card there (in the grid or the gallery, found with Find cards or not) and Design shows it;
-  choose one here and Cards selects it. A red ⚠ beside a card's name means some
-  of its text doesn't fit.
+  **Cards**: choose a card there (in the grid or the gallery, found with Find cards or not) and Design shows it
+  on its own template; choose one here and Cards selects it, while the template stays. A red ⚠ beside a card's name
+  means some of its text doesn't fit.
 
 ### Card backs
 
@@ -106,6 +109,8 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
 - **Group** Ctrl+G, **Ungroup** Ctrl+Shift+G.
 - **Make clipping mask** Ctrl+7: select a shape on top of what it should clip; the top shape becomes the mask.
   **Release clipping mask** Ctrl+Alt+7.
+- **Copy** Ctrl+C, **cut** Ctrl+X, **paste** Ctrl+V: layers land in the same place, in this template or
+  [another one](templates-for-cards.md#making-the-next-template-from-one-you-have). **Duplicate** Ctrl+D.
 - Delete or Backspace removes the selection.
 
 ### Working inside a group: isolation mode

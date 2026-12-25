@@ -65,6 +65,10 @@ internal sealed partial class GalleryViewModel : ObservableObject, IDisposable
     private Task OpenAsync(GalleryItem? item) =>
         item is null ? Task.CompletedTask : _dialogs.ShowCardAsync(new CardWindowViewModel(_project, item.Id, [.. Items.Select(i => i.Id)]));
 
+    /// <summary>Opens the template the selected card is drawn with.</summary>
+    [RelayCommand]
+    private void OpenInDesign() => _project.OpenInDesignCommand.Execute(null);
+
     partial void OnSizeChanged(double value)
     {
         Thumbnails.Width = PixelWidth(value);

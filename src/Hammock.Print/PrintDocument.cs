@@ -93,7 +93,7 @@ public sealed class PrintDocument
             painter.Content.Save();
             painter.Content.Rect(shown.X.Points, shown.Y.Points, shown.Width.Points, shown.Height.Points);
             painter.Content.Clip(false);
-            painter.Content.Concat(Affine.Translation(slot.Trim.X.Points, slot.Trim.Y.Points));
+            painter.Content.Concat(slot.Placement);
             painter.Paint(card.Ops);
             painter.Content.Restore();
         }

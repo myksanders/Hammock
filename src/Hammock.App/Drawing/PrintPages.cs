@@ -60,7 +60,7 @@ internal sealed class PrintPages : IDisposable
         }
 
         NoTemplate = noTemplate;
-        Imposed = Imposer.Impose(setup, [.. _drawings.Select(d => new ImposedCard(d.Front.Size, d.Front.Bleed, d.Back is not null))]);
+        Imposed = Imposer.Impose(setup, [.. _drawings.Select((d, i) => ImposedCard.Of(d.Front, d.Back, current.FindSet(_cards[i].Set)!.CardSize))]);
     }
 
     public PrintSetup Setup { get; }

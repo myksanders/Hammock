@@ -123,7 +123,7 @@
     <value>Delete Template</value>
   </data>
   <data name="Edit_UseTemplate" xml:space="preserve">
-    <value>Change Set Template</value>
+    <value>Choose Templates</value>
   </data>
   <data name="Edit_AddLayer" xml:space="preserve">
     <value>Add Layer</value>
@@ -978,7 +978,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Delete template</value>
   </data>
   <data name="Design_DeleteTemplateMessage" xml:space="preserve">
-    <value>Delete the template “{0}”? Sets that use it will have no template. You can undo this.</value>
+    <value>Delete the template “{0}”?</value>
   </data>
   <data name="Design_DeleteTemplateConfirm" xml:space="preserve">
     <value>Delete</value>
@@ -1010,13 +1010,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Design_DeleteTemplate" xml:space="preserve">
     <value>Delete…</value>
-  </data>
-  <data name="Design_UseForSet" xml:space="preserve">
-    <value>Use for this set</value>
-  </data>
-  <data name="Design_SetTemplateMark" xml:space="preserve">
-    <value>This set's template</value>
-    <comment>Tooltip on the mark beside the template the selected set uses.</comment>
   </data>
   <data name="Design_PreviewWith" xml:space="preserve">
     <value>Preview with</value>
@@ -2164,7 +2157,8 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Fields in braces, e.g. {Name}; .png is added</value>
   </data>
   <data name="Export_Size" xml:space="preserve">
-    <value>Each card: {0} × {1} px</value>
+    <value>Each card: {0}</value>
+    <comment>{0}: a size in pixels, or several joined with "or".</comment>
   </data>
   <data name="Export_Export" xml:space="preserve">
     <value>Export</value>
@@ -5705,5 +5699,201 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Start_GettingStarted" xml:space="preserve">
     <value>New to Hammock? Start here</value>
     <comment>Start page: a link that opens the guide's Getting started page</comment>
+  </data>
+  <data name="Export_PixelSize" xml:space="preserve">
+    <value>{0} × {1} px</value>
+    <comment>Width and height of an exported picture.</comment>
+  </data>
+  <data name="Edit_DuplicateTemplate" xml:space="preserve">
+    <value>Duplicate Template</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_TurnTemplate" xml:space="preserve">
+    <value>Turn Template</value>
+    <comment>Undo label: a template turned sideways or upright.</comment>
+  </data>
+  <data name="Edit_PasteLayers" xml:space="preserve">
+    <value>Paste Layers</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_CutLayers" xml:space="preserve">
+    <value>Cut Layers</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Design_UsedFor" xml:space="preserve">
+    <value>Used for…</value>
+    <comment>Button under the templates: opens the window that chooses which cards use which template.</comment>
+  </data>
+  <data name="Design_UsedForTip" xml:space="preserve">
+    <value>Choose which template each kind of card in this set uses</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Design_DuplicateTemplate" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>Button under the templates.</comment>
+  </data>
+  <data name="Design_Sideways" xml:space="preserve">
+    <value>Sideways</value>
+    <comment>Toggle beside Front and Back: a landscape card.</comment>
+  </data>
+  <data name="Design_SidewaysTip" xml:space="preserve">
+    <value>Turn this side of the card to landscape, or back to upright. Layers stay where they are.</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Design_DeleteTemplateMoved" xml:space="preserve">
+    <value>{0} drawn with it will use the set's other templates.</value>
+    <comment>{0}: a count of cards, e.g. "24 cards".</comment>
+  </data>
+  <data name="Design_DeleteTemplateNone" xml:space="preserve">
+    <value>{0} will have no template until you choose one.</value>
+    <comment>{0}: a count of cards, e.g. "24 cards".</comment>
+  </data>
+  <data name="Design_CanUndo" xml:space="preserve">
+    <value>You can undo this.</value>
+    <comment>Ends a question about deleting something.</comment>
+  </data>
+  <data name="Design_CannotCopy" xml:space="preserve">
+    <value>This layer sits in a stretched, turned group, so it can't keep its look outside it. Copy the whole group instead.</value>
+    <comment>Copy or Cut was refused.</comment>
+  </data>
+  <data name="Design_CannotPasteInSymbol" xml:space="preserve">
+    <value>Symbols hold only shapes and pictures, so text and card art can't be pasted into one.</value>
+    <comment>Paste was refused.</comment>
+  </data>
+  <data name="LayerMenu_Cut" xml:space="preserve">
+    <value>Cut</value>
+    <comment>Layer menu.</comment>
+  </data>
+  <data name="LayerMenu_Copy" xml:space="preserve">
+    <value>Copy</value>
+    <comment>Layer menu.</comment>
+  </data>
+  <data name="LayerMenu_Paste" xml:space="preserve">
+    <value>Paste</value>
+    <comment>Layer menu.</comment>
+  </data>
+  <data name="CardMenu_Open" xml:space="preserve">
+    <value>Open Card</value>
+    <comment>Menu on a card in the gallery: shows it large.</comment>
+  </data>
+  <data name="CardMenu_OpenInDesign" xml:space="preserve">
+    <value>Open in Design</value>
+    <comment>Menu on a card: opens the template it is drawn with.</comment>
+  </data>
+  <data name="NewTemplate_StartFrom" xml:space="preserve">
+    <value>Start from</value>
+    <comment>Label of the list of templates to copy, in the New template window.</comment>
+  </data>
+  <data name="NewTemplate_Empty" xml:space="preserve">
+    <value>An empty card</value>
+    <comment>First choice in the Start from list.</comment>
+  </data>
+  <data name="NewTemplate_Create" xml:space="preserve">
+    <value>Create</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Templates_WindowTitle" xml:space="preserve">
+    <value>Templates for {0}</value>
+    <comment>Window title. {0}: the set's name.</comment>
+  </data>
+  <data name="Templates_Intro" xml:space="preserve">
+    <value>Hammock picks each card's template from its data. Change a card's data and its template follows.</value>
+    <comment>Introduces the window.</comment>
+  </data>
+  <data name="Templates_ChooseBy" xml:space="preserve">
+    <value>Choose by</value>
+    <comment>Label of the list of fields.</comment>
+  </data>
+  <data name="Templates_NoFields" xml:space="preserve">
+    <value>Templates can be chosen by a field with choices, such as Type. This project has none yet: add one with Project → Edit Fields…, or use an exception.</value>
+    <comment>Shown in place of the field list.</comment>
+  </data>
+  <data name="Templates_SameAsOthers" xml:space="preserve">
+    <value>Same as every other card</value>
+    <comment>First choice in a template list.</comment>
+  </data>
+  <data name="Templates_None" xml:space="preserve">
+    <value>No template</value>
+    <comment>Choice in a template list: the cards aren't drawn.</comment>
+  </data>
+  <data name="Templates_New" xml:space="preserve">
+    <value>{0} (new)</value>
+    <comment>A template that will be made on OK.</comment>
+  </data>
+  <data name="Templates_NewCopyOf" xml:space="preserve">
+    <value>New copy of {0}</value>
+    <comment>Choice in a template list: makes a template. {0}: a template's name.</comment>
+  </data>
+  <data name="Templates_NewEmpty" xml:space="preserve">
+    <value>New, empty</value>
+    <comment>Choice in a template list: makes a template.</comment>
+  </data>
+  <data name="Templates_EveryOther" xml:space="preserve">
+    <value>Every other card</value>
+    <comment>The cards no other line decides.</comment>
+  </data>
+  <data name="Templates_EveryCard" xml:space="preserve">
+    <value>Every card</value>
+    <comment>The template is used for the whole set.</comment>
+  </data>
+  <data name="Templates_NotUsed" xml:space="preserve">
+    <value>Not used in this set</value>
+    <comment>Under a template's name.</comment>
+  </data>
+  <data name="Templates_Use" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>Under a template's name. {0}: "24 cards". {1}: which, e.g. "Type is Spell".</comment>
+  </data>
+  <data name="Templates_Or" xml:space="preserve">
+    <value> or </value>
+    <comment>Joins two reasons or sizes.</comment>
+  </data>
+  <data name="Templates_Uses" xml:space="preserve">
+    <value>uses {0}</value>
+    <comment>Beside a card in Preview with, when it is drawn with another template. {0}: the template's name.</comment>
+  </data>
+  <data name="Templates_UsesNone" xml:space="preserve">
+    <value>no template</value>
+    <comment>Beside a card in Preview with.</comment>
+  </data>
+  <data name="Templates_YesNoValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0}: a yes/no field's name. {1}: Yes or No.</comment>
+  </data>
+  <data name="Templates_Exceptions" xml:space="preserve">
+    <value>Exceptions</value>
+    <comment>Heading.</comment>
+  </data>
+  <data name="Templates_ExceptionsHint" xml:space="preserve">
+    <value>These come first: a card that fits an exception uses its template, whatever is chosen above. With several, the top one wins.</value>
+    <comment>Under the Exceptions heading.</comment>
+  </data>
+  <data name="Templates_AddException" xml:space="preserve">
+    <value>Add an exception</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Templates_ExceptionUses" xml:space="preserve">
+    <value>uses</value>
+    <comment>Between an exception's conditions and its template.</comment>
+  </data>
+  <data name="Templates_ExceptionName" xml:space="preserve">
+    <value>Exception</value>
+    <comment>Name of a template made from an exception.</comment>
+  </data>
+  <data name="Templates_NeedsCondition" xml:space="preserve">
+    <value>Add a condition to say which cards.</value>
+    <comment>An exception that does nothing yet.</comment>
+  </data>
+  <data name="Templates_NeedsTemplate" xml:space="preserve">
+    <value>Choose a template for these cards.</value>
+    <comment>An exception that does nothing yet.</comment>
+  </data>
+  <data name="Templates_MoveUpTip" xml:space="preserve">
+    <value>Try this one earlier</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Templates_RemoveTip" xml:space="preserve">
+    <value>Remove this exception</value>
+    <comment>Tooltip.</comment>
   </data>
 </root>

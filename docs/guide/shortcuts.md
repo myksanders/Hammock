@@ -64,6 +64,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | Arrow keys | Nudge 1 pt (with Shift: 10 pt) |
 | Delete, Backspace | Delete the selected layers, or the picked points and lines |
 | Ctrl+A | Select all layers |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy, cut, paste layers, also into another template |
 | Ctrl+D | Duplicate the selected layers |
 | Ctrl+J | Join: close the selected open path, or join the nearest ends of two |
 | Ctrl+Shift+O | Create Outlines: turn the selected text frames' words into shapes |

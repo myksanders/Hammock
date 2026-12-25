@@ -133,7 +133,13 @@
         <Panel>
           <DataGrid x:Name="CardGrid" ItemsSource="{Binding Grid.Rows}" SelectionMode="Extended"
                     CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
-                    GridLinesVisibility="Horizontal" IsReadOnly="False" Margin="4,0,4,12" />
+                    GridLinesVisibility="Horizontal" IsReadOnly="False" Margin="4,0,4,12">
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{x:Static res:Strings.CardMenu_OpenInDesign}" Command="{Binding OpenInDesignCommand}" />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+          </DataGrid>
           <!-- How to start, while there is nothing to show: fields first, or a whole sheet at once. -->
           <StackPanel x:Name="GridStart" IsVisible="{Binding Grid.ShowStart}" HorizontalAlignment="Center" VerticalAlignment="Center"
                       Spacing="12" MaxWidth="340" Margin="16">
@@ -181,6 +187,12 @@
         <TextBlock Classes="dim" TextWrapping="Wrap" Margin="12" Text="{x:Static res:Strings.Gallery_NeedsTemplate}" IsVisible="{Binding NeedsTemplate}" />
         <ListBox x:Name="GalleryList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="8" IsVisible="{Binding !NeedsTemplate}">
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{x:Static res:Strings.CardMenu_Open}" Command="{Binding OpenCommand}" CommandParameter="{Binding Selected}" />
+              <MenuItem Header="{x:Static res:Strings.CardMenu_OpenInDesign}" Command="{Binding OpenInDesignCommand}" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
           </ListBox.ItemsPanel>

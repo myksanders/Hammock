@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Hammock.App.Drawing;
 using Hammock.App.Resources;
 using Hammock.Model;
+using Hammock.Model.Templates;
 using Hammock.Model.Conversion;
 using Hammock.Services.Export;
 
@@ -90,17 +91,22 @@ internal sealed partial class ExportViewModel : ObservableObject, IDisposable
     {
         get
         {
-            var set = _project.SelectedSet is { } s ? _project.Document.Current.FindSet(s.Id) : null;
-            var template = set?.Template is { } t ? _project.Document.Current.FindTemplate(t) : null;
-            if (template is null || !TryDpi(out var dpi))
+            if (!TryDpi(out var dpi))
             {
                 return "";
             }
 
-            var bleed = WithBleed ? template.Bleed.Inches * 2 : 0;
-            var w = (int)Math.Ceiling(((template.Size.Width.Inches + bleed) * dpi) - 1e-9);
-            var h = (int)Math.Ceiling(((template.Size.Height.Inches + bleed) * dpi) - 1e-9);
-            return Wording.Format(Strings.Export_Size, w, h);
+            // Sideways templates make pictures of another size than the rest.
+            var project = _project.Document.Current;
+            var sizes = Cards.Select(c => project.FindSet(c.Set)?.TemplateFor(c)).Distinct()
+                .Select(id => id is { } t ? project.FindTemplate(t) : null).OfType<Template>()
+                .Select(template =>
+                {
+                    var bleed = WithBleed ? template.Bleed.Inches * 2 : 0;
+                    int Pixels(double inches) => (int)Math.Ceiling(((inches + bleed) * dpi) - 1e-9);
+                    return Wording.Format(Strings.Export_PixelSize, Pixels(template.Size.Width.Inches), Pixels(template.Size.Height.Inches));
+                }).Distinct().ToList();
+            return sizes.Count == 0 ? "" : Wording.Format(Strings.Export_Size, string.Join(Strings.Templates_Or, sizes));
         }
     }
 

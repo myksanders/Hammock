@@ -331,7 +331,7 @@ public sealed class CardCanvas : Control
         {
             FitCard();
         }
-        else if (change.Property == DrawingProperty && !_fitted)
+        else if (change.Property == DrawingProperty && (!_fitted || (change.NewValue is DisplayList now && change.OldValue is DisplayList was && was.Size != now.Size)))
         {
             FitCard();
         }
