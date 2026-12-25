@@ -29,7 +29,7 @@ One window with a preview of the cards beside every step. **Back** always works,
 - The Getting started page of the guide (`docs/guide/getting-started.md`) is the same path in words.
 
 ## Order of work
-1. A template per card type (the next feature already planned).
+1. A template per card type ([planned](template-per-card-type.md)).
 2. Starting layouts, offered from **New template…**.
 3. The example game.
 4. The flow, shown on the start page and as **File → New Project…**.
