@@ -17,16 +17,18 @@ public sealed class FontLibrary : IDisposable
     private bool _disposed;
 
     /// <summary>Loads <paramref name="projectFontFiles"/> for text to use, beside the installed fonts.</summary>
-    public FontLibrary(IEnumerable<string> projectFontFiles)
+    /// <param name="projectFontFiles">The font files, full paths.</param>
+    /// <param name="more">Fonts that aren't in files of their own, such as a starting layout's: a name to report and the content.</param>
+    public FontLibrary(IEnumerable<string> projectFontFiles, IEnumerable<KeyValuePair<string, byte[]>>? more = null)
     {
         ArgumentNullException.ThrowIfNull(projectFontFiles);
         var unreadable = new List<string>();
         var project = new ProjectFonts(new Uri($"fonts:hammock-project-{Interlocked.Increment(ref _loaded)}"));
-        foreach (var file in projectFontFiles)
+        foreach (var (file, content) in projectFontFiles.Select(f => (f, (byte[]?)null)).Concat((more ?? []).Select(f => (f.Key, (byte[]?)f.Value))))
         {
-            if (Load(project, file) is { } glyphs)
+            if (Load(project, file, content) is { } glyphs)
             {
-                _projectFaces.Add(ProjectFace.Of(glyphs));
+                _projectFaces.Add(ProjectFace.Of(glyphs, file));
             }
             else
             {
@@ -71,6 +73,9 @@ public sealed class FontLibrary : IDisposable
     /// <summary>Whether text in <paramref name="family"/> can be set in that family (as opposed to a stand-in).</summary>
     public bool Has(string family) => Resolve(family, TextStyle.Regular, italic: false).Missing is false;
 
+    /// <summary>The project's font files that hold <paramref name="family"/>'s faces: none when it is only installed, or missing.</summary>
+    public IReadOnlyList<string> FilesOf(string family) => [.. Faces(family).Select(f => f.File).Distinct(StringComparer.Ordinal)];
+
     /// <summary>
     /// The typeface for a style's family and face: the nearest face of the family, from the project before the
     /// computer; the default font, marked missing, when neither has the family.
@@ -114,12 +119,14 @@ public sealed class FontLibrary : IDisposable
     // The project's face of the family (by its typographic name, or the name its file gives) nearest to the weight
     // and slant asked for: the same slant first, then the closest weight, heavier on a tie as CSS does past 500.
     private ProjectFace? NearestProjectFace(string family, int weight, bool italic) =>
-        _projectFaces
-            .Where(f => string.Equals(f.Family, family, StringComparison.OrdinalIgnoreCase) || string.Equals(f.FileFamily, family, StringComparison.OrdinalIgnoreCase))
+        Faces(family)
             .OrderBy(f => f.Face.Italic != italic)
             .ThenBy(f => Math.Abs(f.Face.Weight - weight))
             .ThenBy(f => weight > TextStyle.Regular ? -f.Face.Weight : f.Face.Weight)
             .FirstOrDefault();
+
+    private IEnumerable<ProjectFace> Faces(string family) =>
+        _projectFaces.Where(f => string.Equals(f.Family, family, StringComparison.OrdinalIgnoreCase) || string.Equals(f.FileFamily, family, StringComparison.OrdinalIgnoreCase));
 
     private static bool IsFamily(GlyphTypeface typeface, string family) =>
         string.Equals(typeface.FamilyName, family, StringComparison.OrdinalIgnoreCase)
@@ -132,12 +139,12 @@ public sealed class FontLibrary : IDisposable
             .OrderBy(f => f.Italic)
             .ThenBy(f => f.Weight)]);
 
-    private static GlyphTypeface? Load(ProjectFonts project, string file)
+    private static GlyphTypeface? Load(ProjectFonts project, string file, byte[]? content)
     {
         try
         {
             // Avalonia keeps reading the stream, so it gets its own copy rather than an open file.
-            return project.TryAddGlyphTypeface(new MemoryStream(File.ReadAllBytes(file), writable: false), out var glyphs) ? glyphs : null;
+            return project.TryAddGlyphTypeface(new MemoryStream(content ?? File.ReadAllBytes(file), writable: false), out var glyphs) ? glyphs : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
@@ -147,14 +154,15 @@ public sealed class FontLibrary : IDisposable
 
     /// <summary>
     /// One of the project's font files: the family a designer knows it by (its typographic family, e.g. "Chakra
-    /// Petch"), the family its file names (e.g. "Chakra Petch Medium", how Avalonia files it) and its face.
+    /// Petch"), the family its file names (e.g. "Chakra Petch Medium", how Avalonia files it), its face, and the file.
     /// </summary>
-    private sealed record ProjectFace(string Family, string FileFamily, FontFace Face)
+    private sealed record ProjectFace(string Family, string FileFamily, FontFace Face, string File)
     {
-        public static ProjectFace Of(GlyphTypeface glyphs) => new(
+        public static ProjectFace Of(GlyphTypeface glyphs, string file) => new(
             string.IsNullOrWhiteSpace(glyphs.TypographicFamilyName) ? glyphs.FamilyName : glyphs.TypographicFamilyName,
             glyphs.FamilyName,
-            new FontFace((int)glyphs.Weight, glyphs.Style != FontStyle.Normal));
+            new FontFace((int)glyphs.Weight, glyphs.Style != FontStyle.Normal),
+            file);
     }
 
     /// <summary>A project's font files, registered with Avalonia under a key of their own.</summary>

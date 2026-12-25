@@ -1,6 +1,6 @@
 # Starting layouts: designed templates to begin from
 
-**Status:** designs ready for the lead to work on; the building is proposed for 0.20. Asked for 2026-12-25: design the layouts, ship them in 0.20,
+**Status:** built for 0.20 as proposed (ADR 0056); the lead approved the five designs as they are, 2026-12-25. Asked for 2026-12-25: design the layouts, ship them in 0.20,
 and be able to save them once they are polished. It is step 2 of [First run](first-run.md).
 
 ![The five layouts, each with two sample cards](starting-layouts.png)
@@ -34,7 +34,7 @@ the one here, so what ships is what the lead designed, not something redrawn in 
    A short list shows each match and lets it be changed. A layer left without a field goes, so no empty badges are left behind.
 5. **Everything the layout needs comes along**: its fonts and pictures into the project, and its swatches under their names. A swatch the project
    already has by that name keeps the project's colour. Making the template is one undo step.
-6. **Hammock's own layouts ship as those same files**, packed from `layouts/project` when the app is built. A test opens each one, fits it to sets with other
+6. **Hammock's own layouts ship as those same files**, packed from `layouts/project`. (Built differently: the packed files are committed, and a test checks them against the project; ADR 0056.) A test opens each one, fits it to sets with other
    fields and with none, and compares its picture with an approved one.
 
 ## Along with it

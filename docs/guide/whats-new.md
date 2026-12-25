@@ -5,6 +5,15 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.20: starting layouts
+
+- **[Five designed layouts](starting-layouts.md)** to begin a template from: Classic, Full art, Unit, Saga and Sideways. **+** in the
+  Templates panel opens a gallery that draws each one with your own card.
+- **[It fits your game](starting-layouts.md#what-fills-it).** Hammock matches the layout to your fields and shows you how; change any match and the
+  picture follows. Parts you have no field for are left out, and other card sizes are scaled to fit.
+- **[Save a template as a layout of your own](starting-layouts.md#keeping-your-own)**, to use in any project or
+  [share as a file](starting-layouts.md#sharing-layouts).
+
 ## 0.19: mirror mode
 
 - **[Mirror mode](designing-templates.md#symmetrical-shapes)** (Shift+M). Draw one side of a shape and the other appears as you go. It

@@ -203,7 +203,6 @@ public sealed class TemplatesForCardsTests : IDisposable
         Draw(design);
         dialogs.NewTemplate = asked =>
         {
-            Assert.True(asked.CanCopy);
             asked.Start = asked.Starts[1];
             Assert.StartsWith("Unit frame", asked.Name, StringComparison.Ordinal);
             Assert.True(asked.CanCreate);

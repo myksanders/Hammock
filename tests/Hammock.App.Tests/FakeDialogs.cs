@@ -58,6 +58,10 @@ internal sealed class FakeDialogs : IDialogs
 
     public Task<string?> PickRecipeToSaveAsync(string title, string suggestedName) => Answer(title, Files);
 
+    public Task<string?> PickLayoutToOpenAsync(string title) => Answer(title, Files);
+
+    public Task<string?> PickLayoutToSaveAsync(string title, string suggestedName) => Answer(title, Files);
+
     public Task<IReadOnlyList<string>> PickFontFilesAsync(string title)
     {
         Asked.Add(title);
@@ -185,22 +189,26 @@ internal sealed class FakeDialogs : IDialogs
     /// </summary>
     public Func<NewTemplateViewModel, bool>? NewTemplate { get; set; }
 
-    public Task<bool> NewTemplateAsync(NewTemplateViewModel template)
+    /// <summary>What happens in the New template window first, for what takes a while (its pictures being drawn).</summary>
+    public Func<NewTemplateViewModel, Task> InNewTemplate { get; set; } = _ => Task.CompletedTask;
+
+    public async Task<bool> NewTemplateAsync(NewTemplateViewModel template)
     {
         Asked.Add(nameof(NewTemplateAsync));
+        await InNewTemplate(template);
         if (NewTemplate is { } answer)
         {
-            return Task.FromResult(answer(template));
+            return answer(template);
         }
 
         if (Prompts.Dequeue() is not { } name)
         {
-            return Task.FromResult(false);
+            return false;
         }
 
         template.Name = name;
         Assert.True(template.CanCreate, $"The window would refuse \"{name}\".");
-        return Task.FromResult(true);
+        return true;
     }
 
     /// <summary>What to do in the Templates for cards window: true for OK. Cancels unless set.</summary>

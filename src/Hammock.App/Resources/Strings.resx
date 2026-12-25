@@ -6008,4 +6008,132 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Change symmetry</value>
     <comment>Undo label.</comment>
   </data>
+  <data name="Design_SaveLayout" xml:space="preserve">
+    <value>Save as Starting Layout…</value>
+    <comment>Template menu and button: keeps the template to start others from, in any project.</comment>
+  </data>
+  <data name="Design_SaveLayoutShort" xml:space="preserve">
+    <value>Save layout…</value>
+    <comment>Button under the templates list, where there is little room: Save as Starting Layout.</comment>
+  </data>
+  <data name="Design_SaveLayoutTip" xml:space="preserve">
+    <value>Save as a starting layout: keep this template to start others from, in any project</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="FileType_Layout" xml:space="preserve">
+    <value>Hammock starting layouts</value>
+    <comment>In file dialogs.</comment>
+  </data>
+  <data name="NewTemplate_FromHammock" xml:space="preserve">
+    <value>Hammock</value>
+    <comment>Under a starting layout in the New template window: it comes with Hammock.</comment>
+  </data>
+  <data name="NewTemplate_FromYou" xml:space="preserve">
+    <value>Yours</value>
+    <comment>Under a starting layout in the New template window: the person made or brought it in.</comment>
+  </data>
+  <data name="NewTemplate_FromProject" xml:space="preserve">
+    <value>In this project</value>
+    <comment>Under a template in the New template window: choosing it copies it.</comment>
+  </data>
+  <data name="NewTemplate_AddField" xml:space="preserve">
+    <value>New field “{0}”</value>
+    <comment>In a field list of the New template window: the project gets this field.</comment>
+  </data>
+  <data name="NewTemplate_LeaveOut" xml:space="preserve">
+    <value>Leave out</value>
+    <comment>In a field list of the New template window: the layout goes without this field.</comment>
+  </data>
+  <data name="NewTemplate_Fields" xml:space="preserve">
+    <value>Fill it with</value>
+    <comment>Heading over the layout's fields, each with the project's field that fills it.</comment>
+  </data>
+  <data name="NewTemplate_FieldsHint" xml:space="preserve">
+    <value>Each part of the layout and the field that fills it. Leaving one out takes its badge or box with it.</value>
+    <comment>Under the heading.</comment>
+  </data>
+  <data name="NewTemplate_Scaled" xml:space="preserve">
+    <value>This layout is made for {0} cards. It will be scaled to fit your {1} cards, with backgrounds and full-bleed art stretched to the edges.</value>
+    <comment>{0} and {1} are card sizes, such as 63 × 88 mm.</comment>
+  </data>
+  <data name="NewTemplate_CardNote" xml:space="preserve">
+    <value>Shown with a card of yours. Where it has no art yet, layouts show a sample picture.</value>
+    <comment>Under the gallery of the New template window.</comment>
+  </data>
+  <data name="NewTemplate_SampleNote" xml:space="preserve">
+    <value>Shown with sample cards until this set has its own.</value>
+    <comment>Under the gallery of the New template window, when the set has no cards.</comment>
+  </data>
+  <data name="Layouts_Import" xml:space="preserve">
+    <value>Bring In Layout File…</value>
+    <comment>Button: adds a starting layout from a file.</comment>
+  </data>
+  <data name="Layouts_ImportTitle" xml:space="preserve">
+    <value>Bring In Layout</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="Layouts_Export" xml:space="preserve">
+    <value>Share as File…</value>
+    <comment>Button: writes the chosen layout, one of the person's own, to a file.</comment>
+  </data>
+  <data name="Layouts_ExportTitle" xml:space="preserve">
+    <value>Share Layout as File</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="Layouts_Remove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Button: takes a layout out of the person's own.</comment>
+  </data>
+  <data name="Layouts_RemoveTitle" xml:space="preserve">
+    <value>Remove Layout</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="Layouts_RemoveQuestion" xml:space="preserve">
+    <value>Remove “{0}” from your layouts? Templates made from it stay as they are.</value>
+    <comment>{0} is the layout's name.</comment>
+  </data>
+  <data name="Layouts_SaveTitle" xml:space="preserve">
+    <value>Save as Starting Layout</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="Layouts_Name" xml:space="preserve">
+    <value>Layout name</value>
+    <comment>Label.</comment>
+  </data>
+  <data name="Layouts_NeedsName" xml:space="preserve">
+    <value>A layout needs a name.</value>
+    <comment>Problem under the name.</comment>
+  </data>
+  <data name="Layouts_ReplaceQuestion" xml:space="preserve">
+    <value>You already have a layout called “{0}”. Replace it?</value>
+    <comment>{0} is the layout's name.</comment>
+  </data>
+  <data name="Layouts_Replace" xml:space="preserve">
+    <value>Replace</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Layouts_Saved" xml:space="preserve">
+    <value>Saved “{0}” to your layouts. Find it in New template, in any project.</value>
+    <comment>Message; {0} is the layout's name.</comment>
+  </data>
+  <data name="Layouts_SavedWithoutFonts" xml:space="preserve">
+    <value>Saved “{0}” to your layouts, without the font {1}: it is installed on this computer but not in the project. Add it with “Add font to project…”, then save again, to take it along.</value>
+    <comment>Message; {1} is one or more font names.</comment>
+  </data>
+  <data name="Layouts_CantRead" xml:space="preserve">
+    <value>“{0}” isn't a layout Hammock can read.</value>
+    <comment>Message; {0} is a file name.</comment>
+  </data>
+  <data name="Layouts_Newer" xml:space="preserve">
+    <value>“{0}” was made by a newer Hammock. Update Hammock to use it.</value>
+    <comment>Message; {0} is a file name.</comment>
+  </data>
+  <data name="Layouts_CantWrite" xml:space="preserve">
+    <value>The layout couldn't be saved: {0}</value>
+    <comment>Message; {0} says why.</comment>
+  </data>
+  <data name="Layouts_CantAdd" xml:space="preserve">
+    <value>The layout's fonts and pictures couldn't be added to the project: {0}</value>
+    <comment>Message; {0} says why.</comment>
+  </data>
 </root>

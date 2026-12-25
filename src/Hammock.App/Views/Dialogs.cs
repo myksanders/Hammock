@@ -13,6 +13,7 @@ internal sealed class Dialogs : IDialogs
 {
     private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
     private static readonly FilePickerFileType RecipeType = new(Resources.Strings.FileType_Recipe) { Patterns = ["*" + Services.Looks.RecipeLibrary.Extension] };
+    private static readonly FilePickerFileType LayoutType = new(Resources.Strings.FileType_Layout) { Patterns = ["*" + Services.Layouts.LayoutLibrary.Extension] };
     private static readonly FilePickerFileType PdfType = new(Resources.Strings.FileType_Pdf) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
     private static readonly FilePickerFileType ProfileType = new(Resources.Strings.FileType_Profiles) { Patterns = ["*.icc", "*.icm", "*.ICC", "*.ICM"], MimeTypes = ["application/vnd.iccprofile"] };
     private static readonly FilePickerFileType GraphicType = new(Resources.Strings.FileType_Graphics)
@@ -95,20 +96,30 @@ internal sealed class Dialogs : IDialogs
         return file?.TryGetLocalPath();
     }
 
-    public async Task<string?> PickRecipeToOpenAsync(string title)
+    public Task<string?> PickRecipeToOpenAsync(string title) => OpenAsync(title, RecipeType);
+
+    public Task<string?> PickRecipeToSaveAsync(string title, string suggestedName) =>
+        SaveAsync(title, suggestedName, RecipeType, Services.Looks.RecipeLibrary.Extension);
+
+    public Task<string?> PickLayoutToOpenAsync(string title) => OpenAsync(title, LayoutType);
+
+    public Task<string?> PickLayoutToSaveAsync(string title, string suggestedName) =>
+        SaveAsync(title, suggestedName, LayoutType, Services.Layouts.LayoutLibrary.Extension);
+
+    private async Task<string?> OpenAsync(string title, FilePickerFileType type)
     {
-        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, FileTypeFilter = [RecipeType] });
+        var files = await Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, FileTypeFilter = [type] });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
-    public async Task<string?> PickRecipeToSaveAsync(string title, string suggestedName)
+    private async Task<string?> SaveAsync(string title, string suggestedName, FilePickerFileType type, string extension)
     {
         var file = await Top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = title,
             SuggestedFileName = suggestedName,
-            DefaultExtension = Services.Looks.RecipeLibrary.Extension.TrimStart('.'),
-            FileTypeChoices = [RecipeType],
+            DefaultExtension = extension.TrimStart('.'),
+            FileTypeChoices = [type],
         });
         return file?.TryGetLocalPath();
     }

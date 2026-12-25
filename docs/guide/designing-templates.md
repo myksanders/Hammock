@@ -11,12 +11,13 @@ artboard: you draw layers on the card, and every card of the set is drawn from t
 
 The **Templates** panel (top left) lists the project's templates.
 
-- **+** makes a new template: an empty one, or a copy of one you have. A set's first template is used for all its cards.
+- **+** makes a new template: from a [starting layout](starting-layouts.md), an empty one, or a copy of one you have. A set's first template is used for all its cards.
 - **Used for…** chooses which cards of the set use which template, so units, spells and sagas can each have their own.
   Under its name, each template says what it is for. See
   [A template for each kind of card](templates-for-cards.md).
 - **Duplicate**, **Rename…** and **Delete…** (under the list, or right-click a template) do what they say. Before
   deleting, Hammock tells you what happens to the cards that use the template.
+- **Save layout…** keeps the template as a [starting layout of your own](starting-layouts.md#keeping-your-own), for any project.
 - **Sideways** turns the side you see to landscape, or back to upright.
 - **Preview with** (above the canvas) picks which card's data the canvas shows while you design. Switch it to
   check a design against short and long names, different types, and so on. It is always the card selected in

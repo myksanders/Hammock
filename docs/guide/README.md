@@ -14,6 +14,7 @@ bar opens it too, and its search box looks through every page.
 | [Getting started](getting-started.md) | Your first set of cards, from a spreadsheet or from scratch |
 | [Projects, sets and cards](projects-and-cards.md) | Making a project, fields, the card grid, Find and Replace, CSV import and export, undo, saving, snapshots |
 | [Designing templates](designing-templates.md) | The Design tab: tools, layers, shapes, the pen, blending, colours and swatches, text frames and fonts |
+| [Starting layouts](starting-layouts.md) | Beginning from a finished design, matching it to your fields, and keeping layouts of your own |
 | [A template for each kind of card](templates-for-cards.md) | Different frames for units, spells and sagas in one set, copying layers between templates, and sideways cards |
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, linking each card's own art, pixel art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |

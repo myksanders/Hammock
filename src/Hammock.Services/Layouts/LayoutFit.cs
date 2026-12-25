@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Hammock.Model;
 using Hammock.Model.Editing;
 using Hammock.Model.Templates;
@@ -13,6 +14,18 @@ namespace Hammock.Services.Layouts;
 public sealed record FittedLayout(
     Template Front, Template? Back, IReadOnlyList<FieldDef> Fields, IReadOnlyList<Swatch> Swatches, IReadOnlyList<ParagraphStyle> Styles)
 {
+    /// <summary>The project's field, or the new one, that each of the layout's fields became; one left out isn't there.</summary>
+    public required IReadOnlyDictionary<FieldId, FieldId> Partners { get; init; }
+
+    /// <summary>The layout's sample card as a card of the project, to show the layout with; null when it has none.</summary>
+    public Card? Sample(StartingLayout layout, SetId set)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        return layout.Sample is { } card
+            ? Card.Create(set) with { Values = card.Values.Where(v => Partners.ContainsKey(v.Key)).GroupBy(v => Partners[v.Key]).ToImmutableDictionary(v => v.Key, v => v.First().Value) }
+            : null;
+    }
+
     /// <summary>Adds the template and what it needs. A set given as <paramref name="useIn"/> starts using it if it has no template.</summary>
     public void AddTo(Transaction transaction, SetId? useIn = null)
     {
@@ -139,7 +152,7 @@ public static class LayoutFit
         var names = project.Templates.Values.Select(t => t.Name).Append(name.Trim()).ToList();
         var back = layout.Back is null ? null : LayerPanelEdits.CopyOf(made[1], TemplateId.New(), Free(BackName(layout, name.Trim()), names));
         var front = LayerPanelEdits.CopyOf(made[0], TemplateId.New(), name.Trim()) with { Back = back?.Id };
-        return new FittedLayout(front, back, fields, swatches.Added, styles);
+        return new FittedLayout(front, back, fields, swatches.Added, styles) { Partners = partners };
     }
 
     // The back is named after its front when it was in the layout: "Classic back" for Classic is "Spell back" for Spell.

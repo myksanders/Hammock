@@ -54,8 +54,14 @@ You can add, rename and remove fields at any time, so don't try to get them all 
 
 ## Design the card
 
-1. Go to the **Design** tab and press **+** in the **Templates** panel. Name the template. The set starts using it straight
-   away.
+**The quick way** is to begin from a finished design. Go to the **Design** tab, press **+** in the **Templates** panel, pick one of
+the [starting layouts](starting-layouts.md) and press **Create**. Your cards are drawn with it straight away, and you can change
+every part of it.
+
+**To draw your own:**
+
+1. Go to the **Design** tab and press **+** in the **Templates** panel. Leave **An empty card** chosen and name the template. The
+   set starts using it straight away.
 2. Press **M** and drag a rectangle over the whole card, out to the outer edge (the **bleed**, which is trimmed off). Give it
    a colour under **Fill and outline**. That's the frame.
 3. In the **Card data** panel, drag **Name** onto an empty part of the card. Hammock makes a text frame that shows each

@@ -4,23 +4,82 @@
         xmlns:vm="using:Hammock.App.ViewModels"
         xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.NewTemplateWindow"
-        c:Help.Topic="designing-templates.md#templates"
+        c:Help.Topic="starting-layouts.md"
         x:DataType="vm:NewTemplateViewModel"
         Title="{x:Static res:Strings.Design_NewTemplateTitle}"
-        Width="420" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner" Classes="dialog">
-  <StackPanel Margin="16" Spacing="8">
-    <TextBlock Text="{x:Static res:Strings.Design_TemplateName}" />
-    <TextBox x:Name="NameBox" Text="{Binding Name}" />
-    <TextBlock Classes="problem" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-    <TextBlock Text="{x:Static res:Strings.NewTemplate_StartFrom}" Margin="0,6,0,0" IsVisible="{Binding CanCopy}" />
-    <ComboBox x:Name="StartList" ItemsSource="{Binding Starts}" SelectedItem="{Binding Start}" HorizontalAlignment="Stretch" IsVisible="{Binding CanCopy}">
-      <ComboBox.ItemTemplate>
-        <DataTemplate x:DataType="vm:TemplateStart"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
-      </ComboBox.ItemTemplate>
-    </ComboBox>
-    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+        Width="1010" Height="720" MinWidth="620" MinHeight="420" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <Grid Margin="16" ColumnDefinitions="*,16,320" RowDefinitions="Auto,8,*,12,Auto">
+    <TextBlock Classes="label" Text="{Binding Source={x:Static res:Strings.NewTemplate_StartFrom}, Converter={x:Static c:Caps.Converter}}" />
+
+    <!-- The gallery: each choice as it would look -->
+    <Border Grid.Row="2" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}">
+      <ListBox x:Name="StartList" ItemsSource="{Binding Starts}" SelectedItem="{Binding Start}" Background="Transparent" Padding="6"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:TemplateStart">
+            <StackPanel Width="176" Spacing="2" Margin="0,4">
+              <Panel Height="246">
+                <Border IsVisible="{Binding IsEmpty}" BorderBrush="{StaticResource Hammock.TextFaint}" BorderThickness="1" CornerRadius="8">
+                  <c:Icon Data="{StaticResource Icon.Add}" Foreground="{StaticResource Hammock.TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <Image Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" IsVisible="{Binding !IsEmpty}" />
+              </Panel>
+              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,4,0,0" />
+              <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Source}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <!-- The name, and what fills the chosen layout -->
+    <DockPanel Grid.Column="2" Grid.RowSpan="3">
+      <StackPanel DockPanel.Dock="Top" Spacing="8">
+        <TextBlock Classes="label" Text="{Binding Source={x:Static res:Strings.Design_TemplateName}, Converter={x:Static c:Caps.Converter}}" />
+        <TextBox x:Name="NameBox" Text="{Binding Name}" />
+        <TextBlock Classes="problem" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <WrapPanel IsVisible="{Binding IsOwn}">
+          <Button x:Name="ExportButton" Classes="tool" Command="{Binding ExportLayoutCommand}" Content="{x:Static res:Strings.Layouts_Export}" />
+          <Button x:Name="RemoveButton" Classes="tool" Command="{Binding RemoveLayoutCommand}" Content="{x:Static res:Strings.Layouts_Remove}" />
+        </WrapPanel>
+        <TextBlock x:Name="SizeNote" Classes="dim" TextWrapping="Wrap" Text="{Binding SizeNote}" IsVisible="{Binding SizeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="problem" TextWrapping="Wrap" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <ScrollViewer Margin="0,16,0,0" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasRows}">
+        <StackPanel Spacing="8" Margin="0,0,12,0">
+          <TextBlock Classes="label" Text="{Binding Source={x:Static res:Strings.NewTemplate_Fields}, Converter={x:Static c:Caps.Converter}}" />
+          <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.NewTemplate_FieldsHint}" />
+          <ItemsControl x:Name="FieldList" ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MatchRow">
+                <Grid ColumnDefinitions="100,8,*" Margin="0,0,0,6">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.dim="{Binding IsLeftOut}" />
+                  <ComboBox Grid.Column="2" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LayoutFieldChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+
+    <DockPanel Grid.Row="4">
+      <Button x:Name="ImportButton" DockPanel.Dock="Left" Command="{Binding ImportLayoutCommand}" Content="{x:Static res:Strings.Layouts_Import}" />
+      <Panel Margin="12,0,0,0" VerticalAlignment="Center">
+        <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.NewTemplate_CardNote}" IsVisible="{Binding HasCards}" />
+        <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.NewTemplate_SampleNote}" IsVisible="{Binding !HasCards}" />
+      </Panel>
+    </DockPanel>
+    <StackPanel Grid.Row="4" Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
       <Button x:Name="CreateButton" Classes="accent" Content="{x:Static res:Strings.NewTemplate_Create}" IsDefault="True" IsEnabled="{Binding CanCreate}" />
       <Button x:Name="CancelButton" Content="{x:Static res:Strings.Button_Cancel}" IsCancel="True" />
     </StackPanel>
-  </StackPanel>
+  </Grid>
 </Window>
