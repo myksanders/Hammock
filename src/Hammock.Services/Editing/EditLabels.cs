@@ -52,6 +52,9 @@ public static class EditLabels
     public const string ResizeLayer = nameof(ResizeLayer);
     public const string RotateLayers = nameof(RotateLayers);
     public const string AlignLayers = nameof(AlignLayers);
+    public const string ReflectLayers = nameof(ReflectLayers);
+    public const string ReflectCopy = nameof(ReflectCopy);
+    public const string EditSymmetry = "EditSymmetry";
     public const string DistributeLayers = nameof(DistributeLayers);
     public const string ArrangeLayers = nameof(ArrangeLayers);
     public const string Group = nameof(Group);

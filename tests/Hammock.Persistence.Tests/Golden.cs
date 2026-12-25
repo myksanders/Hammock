@@ -21,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v16");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v17");
+
+    public static string FolderV16 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v16");
 
     public static string FolderV15 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v15");
 
@@ -98,10 +100,37 @@ internal static class Golden
     public static readonly NodeId Future = new(Id(119));
 
     /// <summary>
-    /// The current golden project: format 15's, with a blend mode of every kind, an outline around the title's letters,
-    /// and header art and card art with hard-edged pixels (format 16).
+    /// The current golden project: format 16's, with symmetrical paths on the back: half a gem, half a banner about a level
+    /// axis, and a quarter of a frame (format 17).
     /// </summary>
     public static Project Project()
+    {
+        var v16 = ProjectV16();
+        var back = v16.Templates[new TemplateId(Id(31))];
+        var mm = Length.Millimetre;
+        PathLayer Symmetrical(int id, string name, decimal x, decimal y, PathGeometry path, PathMirror mirror) =>
+            new(new LayerId(Id(id)), name, Transform.At(mm(x), mm(y)), 1, true, false, new SolidPaint(RgbColour.White), null, path) { Mirror = mirror };
+        back = back with
+        {
+            Layers =
+            [
+                .. back.Layers,
+                Symmetrical(160, "Gem", 5, 75, new PathGeometry([new PathFigure(LengthPoint.Mm(4, 0),
+                    [new CubicSegment(LengthPoint.Mm(6, 0), LengthPoint.Mm(8, 2), LengthPoint.Mm(8, 4)), new LineSegment(LengthPoint.Mm(4, 9))], false)]), new PathMirror(mm(4), null)),
+                Symmetrical(161, "Banner", 20, 75, new PathGeometry([new PathFigure(LengthPoint.Mm(0, 4),
+                    [new LineSegment(LengthPoint.Mm(1, 0)), new LineSegment(LengthPoint.Mm(12, 0))], false)]), new PathMirror(null, mm(4))),
+                Symmetrical(162, "Frame", 3, 3, new PathGeometry([new PathFigure(LengthPoint.Mm(20, 0),
+                    [new LineSegment(LengthPoint.Mm(2, 0)), new LineSegment(LengthPoint.Mm(0, 2)), new LineSegment(LengthPoint.Mm(0, 30))], false)]), new PathMirror(mm(20), mm(30))),
+            ],
+        };
+        return v16 with { Templates = v16.Templates.SetItem(back.Id, back) };
+    }
+
+    /// <summary>
+    /// The format 16 golden project: format 15's, with a blend mode of every kind, an outline around the title's letters,
+    /// and header art and card art with hard-edged pixels (format 16).
+    /// </summary>
+    public static Project ProjectV16()
     {
         var v15 = ProjectV15();
         var unit = v15.Templates[new TemplateId(Id(30))];

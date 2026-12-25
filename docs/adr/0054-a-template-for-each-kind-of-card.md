@@ -26,6 +26,6 @@ The plan is `docs/plans/template-per-card-type.md`.
   Preview, PDF and proof use the same placement.
 
 ## Consequences
-- The project format doesn't change (still 16). Hammock before 0.19 refuses only a project where a front and its back differ in orientation.
+- The project format doesn't change (still 16). Hammock before 0.18 refuses only a project where a front and its back differ in orientation.
 - Sideways and upright cards share sheets and cuts. Exported PNG files keep landscape cards landscape.
 - Keeping five copied frames in step is work by hand until parts can be shared.

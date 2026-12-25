@@ -193,7 +193,7 @@ public sealed record SelectionFrame(IReadOnlyList<PointD> Corners, bool CanResiz
 /// </summary>
 public sealed record PreviewArt(CardId Card, double PixelWidth, double PixelHeight, double PixelsPerInch);
 
-public sealed class DesignSession
+public sealed partial class DesignSession
 {
     private readonly TemplateCommands _commands;
     private readonly LayerNames _names;
@@ -414,7 +414,7 @@ public sealed class DesignSession
 
     private void ClearPen()
     {
-        (_pen, _penDragging, _penClosing, PenHover, _penContinues, _penAdjusting, _penPicked, _penLeadsTo, Guides) = (null, null, false, null, null, null, null, null, null);
+        (_pen, _penDragging, _penClosing, PenHover, _penContinues, _penAdjusting, _penPicked, _penLeadsTo, _penMirror, Guides) = (null, null, false, null, null, null, null, null, null, null);
         _penPast.Clear();
         _penFuture.Clear();
     }
@@ -1071,6 +1071,10 @@ public sealed class DesignSession
     public void Press(PointD point, DragKeys keys, double reach)
     {
         Cancel();
+
+        // On the other side of a symmetrical path, the press works on the side that is there.
+        _through = ThroughAt(point, keys, reach);
+        point = _through?.Apply(point) ?? point;
         if (Tool.IsPenGroup())
         {
             PressPen(point, keys, reach);
@@ -1154,6 +1158,22 @@ public sealed class DesignSession
 
     public void DragTo(PointD point, DragKeys keys, double reach)
     {
+        if (_through is not { } through)
+        {
+            DragHere(point, keys, reach);
+            return;
+        }
+
+        DragHere(through.Apply(point), keys, reach);
+        if (Guides is not null)
+        {
+            Guides = Reflected(Guides, through);
+            OnChanged();
+        }
+    }
+
+    private void DragHere(PointD point, DragKeys keys, double reach)
+    {
         if (_penAdjusting is { } adjusting && _pen is not null)
         {
             AdjustPen(adjusting, point, keys, reach);
@@ -1200,7 +1220,7 @@ public sealed class DesignSession
                     var inside = Reachable(drag.Start)
                         .SelectMany(layer => OnCard(drag.Start, layer.Id)!.SelectMany((figure, f) => figure.Anchors
                             .Select((a, i) => (Ref: new AnchorRef(layer.Id, f, i), a.At)))
-                            .Where(a => area.Contains(a.At))
+                            .Where(a => area.Contains(a.At) || MirrorOf(drag.Start, layer.Id)?.Reflections.Any(r => area.Contains(r.Apply(a.At))) == true)
                             .Select(a => a.Ref))
                         .ToList();
                     var layers = inside.Select(a => a.Layer).Distinct().ToList();
@@ -1243,6 +1263,9 @@ public sealed class DesignSession
                 drag.Change!.Show(t => PathEdits.Convert(t, drag.Anchor, handle));
                 OnChanged();
                 break;
+            case DragKind.Axis:
+                DragAxis(drag, point, keys, reach);
+                break;
             case DragKind.Bend:
                 var intoLayer = LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer).Invert() ?? Affine.Identity;
                 var pull = intoLayer.Apply(keys.HasFlag(DragKeys.Shift) ? Constrain45(drag.From, point) : point) - intoLayer.Apply(drag.From);
@@ -1263,7 +1286,11 @@ public sealed class DesignSession
                     Guides = shown;
                 }
 
-                drag.Change!.Show(t => MoveAnchors(drag.Start, t, drag.BeforeAnchors, to.X - drag.From.X, to.Y - drag.From.Y));
+                var by = to - drag.From;
+
+                // On the other side of a symmetrical path, anything else picked follows the pointer itself.
+                var pointer = _through is { } side ? side.Apply(to) - side.Apply(drag.From) : by;
+                drag.Change!.Show(t => MoveAnchors(drag.Start, t, drag.BeforeAnchors, pointer.X, pointer.Y, drag.Anchor.Layer, by));
                 OnChanged();
                 break;
             case DragKind.Anchor:
@@ -1271,6 +1298,13 @@ public sealed class DesignSession
                 var toLayer = LayerGeometry.ToCard(drag.Start, drag.Anchor.Layer);
                 var target = keys.HasFlag(DragKeys.Shift) ? Constrain45(toLayer.Apply(anchorAt), point) : point;
                 var local = (toLayer.Invert() ?? Affine.Identity).Apply(target);
+                if (drag.Start.FindLayer(drag.Anchor.Layer) is PathLayer { Mirror: { } mirror } half
+                    && PathSymmetry.SeamAt(mirror, PathEdits.Anchors(half.Path)[drag.Anchor.Figure], drag.Anchor.Index) is var (axis, _)
+                    && PathSymmetry.Square(axis, anchorAt, local) is var square && Distance(toLayer.Apply(square), target) <= reach)
+                {
+                    local = square; // nearly smooth across the axis: smooth
+                }
+
                 drag.Change!.Show(t => PathEdits.MoveAnchor(t, drag.Anchor, drag.Part, local, independent: drag.Alone || keys.HasFlag(DragKeys.Alt)));
                 OnChanged();
                 break;
@@ -1288,6 +1322,8 @@ public sealed class DesignSession
         // Where the next point would go: onto the point it would close or join; with Shift, on a 45° line from the last;
         // otherwise lined up with the points it would snap to, showing them. Nowhere when a click wouldn't add one.
         (PenHover, _penLeadsTo, Guides) = (null, null, null);
+        var through = ThroughAt(point, keys, reach);
+        point = through?.Apply(point) ?? point;
         var target = PenAt(point, keys, reach);
         switch (target.Action)
         {
@@ -1302,9 +1338,11 @@ public sealed class DesignSession
                 break;
             case PenAction.AddPoint:
                 (var at, var shown) = reach > 0 ? SnapPoint(point, [], reach) : (point, null);
-                (PenHover, Guides) = (at, shown);
+                (PenHover, Guides) = (at, through is { } side ? Reflected(shown, side) : shown);
                 break;
         }
+
+        PenHover = PenHover is { } next && _penMirror is { } mirror ? mirror.Kept(pen, next) : PenHover;
 
         OnChanged();
     }
@@ -1322,7 +1360,7 @@ public sealed class DesignSession
             return;
         }
 
-        var continues = _penContinues;
+        var (continues, mirror) = (_penContinues, _penMirror);
         ClearPen();
         if (continues is not null && pen.Count < 2)
         {
@@ -1337,7 +1375,14 @@ public sealed class DesignSession
         }
         else if (pen.Count >= 2)
         {
-            var layer = PathEdits.NewPath(_names.Path, pen, closed, closed ? NewShapes.Fill : null, NewShapes.Stroke);
+            var layer = PathEdits.NewPath(_names.Path, pen, closed, null, NewShapes.Stroke);
+            if (mirror?.Mirror is var (x, y))
+            {
+                layer = layer with { Mirror = new PathMirror(x - layer.Transform.X, y - layer.Transform.Y) };
+            }
+
+            // White inside when it is closed, as a symmetrical one can be with its reflection.
+            layer = layer.Outline.Figures.All(f => f.Closed) ? layer with { Fill = NewShapes.Fill } : layer;
             _commands.Apply(EditLabels.DrawPath, TemplateId, t => TemplateEdits.AddInside(t, layer, InsertionParent));
             _selection = [layer.Id];
         }
@@ -1346,7 +1391,7 @@ public sealed class DesignSession
     }
 
     /// <summary>What a click of the pen at <paramref name="point"/> would do, for the pointer to show, as Illustrator's.</summary>
-    public PenAction PenActionAt(PointD point, DragKeys keys, double reach) => PenAt(point, keys, reach).Action;
+    public PenAction PenActionAt(PointD point, DragKeys keys, double reach) => PenAt(ThroughAt(point, keys, reach)?.Apply(point) ?? point, keys, reach).Action;
 
     // What a pen click does at a point, and on what: decided in one place for the press and the pointer.
     private PenTarget PenAt(PointD point, DragKeys keys, double reach)
@@ -1368,7 +1413,9 @@ public sealed class DesignSession
                 return new(PenAction.DropHandle);
             }
 
-            if (OpenEndAt(point, reach) is { } other && (other.Layer != _penContinues?.Layer || other.Figure != _penContinues?.Figure))
+            // A symmetrical path only joins its own other ends: another layer's wouldn't be symmetrical with it.
+            if (OpenEndAt(point, reach) is { } other && (other.Layer != _penContinues?.Layer || other.Figure != _penContinues?.Figure)
+                && (other.Layer == _penContinues?.Layer || (_penMirror is null && MirrorOf(Template, other.Layer) is null)))
             {
                 return new(PenAction.Join, End: other);
             }
@@ -1525,7 +1572,8 @@ public sealed class DesignSession
                 return;
             case PenAction.AddPoint:
                 var drawing = _pen!;
-                drawing.Add(Anchor.Corner(keys.HasFlag(DragKeys.Shift) ? Constrain45(drawing[^1].At, point) : SnapPoint(point, [], reach).Point));
+                var placed = keys.HasFlag(DragKeys.Shift) ? Constrain45(drawing[^1].At, point) : SnapPoint(point, [], reach).Point;
+                drawing.Add(Anchor.Corner(_penMirror?.Kept(drawing, placed) ?? placed));
                 _penDragging = drawing.Count - 1;
                 Guides = null;
                 break;
@@ -1589,11 +1637,13 @@ public sealed class DesignSession
                 var end = target.End!;
                 _pen = [.. PathEdits.Reverse(new AnchorFigure(end.FromEnd, false)).Anchors]; // the end clicked comes last
                 _penContinues = end;
+                _penMirror = MirrorOf(Template, end.Layer);
                 _penDragging = _pen.Count - 1;
                 _penOutOnly = true;
                 _selection = [];
                 break;
             default:
+                _penMirror = NewPenMirror();
                 _pen = [Anchor.Corner(SnapPoint(point, [], reach).Point)];
                 _penDragging = 0;
                 _selection = [];
@@ -1675,6 +1725,12 @@ public sealed class DesignSession
             return;
         }
 
+        if (SymmetryLineAt(point, reach) is { } line)
+        {
+            _drag = new Drag(DragKind.Axis, point, template, Begin(EditLabels.EditSymmetry), Grip.None) { Anchor = new AnchorRef(line.Layer, 0, 0), Axis = line.Axis };
+            return;
+        }
+
         if (GuideAt(point, reach) is { } guide)
         {
             PressGuide(guide, template.Guides[guide].Axis, point);
@@ -1731,7 +1787,9 @@ public sealed class DesignSession
     }
 
     /// <summary>What direct selection would take hold of at a point of the card, for the pointer's look.</summary>
-    public PathPart PathPartAt(PointD point, double reach) =>
+    public PathPart PathPartAt(PointD point, double reach) => PartAt(ThroughAt(point, DragKeys.None, reach)?.Apply(point) ?? point, reach);
+
+    private PathPart PartAt(PointD point, double reach) =>
         Tool != DesignTool.DirectSelect ? PathPart.None
         : HandleAt(point, reach) is not null ? PathPart.Handle
         : AnchorAt(point, reach) is not null ? PathPart.Anchor
@@ -1739,7 +1797,12 @@ public sealed class DesignSession
         : PathPart.None;
 
     /// <summary>The point or handle a press would work on where the pointer is, for the canvas to light up.</summary>
-    public (PointD At, bool IsHandle)? PartUnder(PointD point, DragKeys keys, double reach)
+    public (PointD At, bool IsHandle)? PartUnder(PointD point, DragKeys keys, double reach) =>
+        ThroughAt(point, keys, reach) is { } through
+            ? PartHere(through.Apply(point), keys, reach) is var (at, isHandle) ? (through.Apply(at), isHandle) : null
+            : PartHere(point, keys, reach);
+
+    private (PointD At, bool IsHandle)? PartHere(PointD point, DragKeys keys, double reach)
     {
         if (Tool == DesignTool.DirectSelect)
         {
@@ -1863,13 +1926,13 @@ public sealed class DesignSession
         OnChanged();
     }
 
-    // The picked anchors moved by (dx, dy) on the card, from how they were in `from`.
-    private static Template MoveAnchors(Template from, Template template, IReadOnlyList<AnchorRef> anchors, double dx, double dy)
+    // The picked anchors moved by (dx, dy) on the card, from how they were in `from`; those of `inHand` by `handBy` instead.
+    private static Template MoveAnchors(Template from, Template template, IReadOnlyList<AnchorRef> anchors, double dx, double dy, LayerId? inHand = null, PointD handBy = default)
     {
         foreach (var layer in anchors.Select(a => a.Layer).Distinct())
         {
-            // All of a rectangle's or ellipse's points: the shape moves as it is, and stays one.
-            if (PathEdits.ShapeAnchors(from.FindLayer(layer)!) is { } shape && anchors.Count(a => a.Layer == layer) == shape.Anchors.Count)
+            // All of a rectangle's or ellipse's points: the shape moves as it is, and stays one. A symmetrical path's, too.
+            if (from.FindLayer(layer) is not PathLayer { Mirror: null } && anchors.Count(a => a.Layer == layer) == PathEdits.AnchorsOf(from.FindLayer(layer))!.Sum(f => f.Anchors.Count))
             {
                 template = TemplateEdits.Move(template, [layer], dx, dy);
                 continue;
@@ -1877,11 +1940,8 @@ public sealed class DesignSession
 
             var toCard = LayerGeometry.ToCard(from, layer);
             var fromCard = toCard.Invert() ?? Affine.Identity;
-            template = PathEdits.MapAnchors(template, layer, anchors, p =>
-            {
-                var onCard = toCard.Apply(p);
-                return fromCard.Apply(new PointD(onCard.X + dx, onCard.Y + dy));
-            });
+            var by = layer == inHand ? handBy : new PointD(dx, dy);
+            template = PathEdits.MapAnchors(template, layer, anchors, p => fromCard.Apply(toCard.Apply(p) + by));
         }
 
         return template;
@@ -1925,10 +1985,19 @@ public sealed class DesignSession
 
         if (_penDragging is not null || _penAdjusting is not null)
         {
+            // Drawn to the axis of its symmetry, a path meets its reflection, and is done.
+            var meets = _penAdjusting is null && _penDragging is { } placedLast && placedLast == _pen!.Count - 1 && placedLast > 0 && !_penOutOnly
+                && _penMirror?.AxisUnder(_pen[^1].At) is not null;
             (_penDragging, _penAdjusting, Guides) = (null, null, null);
             if (_penClosing)
             {
                 FinishPen(closed: true);
+                return;
+            }
+
+            if (meets)
+            {
+                FinishPen();
                 return;
             }
 
@@ -2042,6 +2111,22 @@ public sealed class DesignSession
     public bool Join()
     {
         var template = Template;
+        var symmetrical = Selection.Where(id => template.FindLayer(id) is PathLayer { Mirror: not null }).ToList();
+        if (symmetrical.Count > 0 && Selection.Count(id => template.FindLayer(id) is PathLayer) == 1)
+        {
+            // On its own, a symmetrical path joins its other side.
+            if (JoinedToReflection(template, symmetrical[0]) is not { } closed)
+            {
+                return false;
+            }
+
+            _commands.Apply(EditLabels.JoinPaths, TemplateId, _ => closed);
+            OnChanged();
+            return true;
+        }
+
+        // With others, it is joined as the whole path it shows.
+        template = symmetrical.Aggregate(template, (t, id) => t.UpdateLayer(id, l => PathSymmetry.WithMirror((PathLayer)l, null)));
         var open = Selection.Select(template.FindLayer).OfType<PathLayer>()
             .SelectMany(layer => PathEdits.Anchors(layer.Path).Select((figure, index) => (layer, index, figure)))
             .Where(f => !f.figure.Closed && f.figure.Anchors.Count >= 2)
@@ -2059,7 +2144,8 @@ public sealed class DesignSession
         if (open.Count == 1)
         {
             var (layer, figure, onCard) = open[0];
-            _commands.Apply(EditLabels.JoinPaths, TemplateId, t => PathEdits.ReplaceFigure(t, layer, figure, InLayer(t, layer, onCard with { Closed = true })));
+            var whole = template;
+            _commands.Apply(EditLabels.JoinPaths, TemplateId, _ => PathEdits.ReplaceFigure(whole, layer, figure, InLayer(whole, layer, onCard with { Closed = true })));
             OnChanged();
             return true;
         }
@@ -2104,8 +2190,8 @@ public sealed class DesignSession
         // Into the upper of the two layers; the other figure goes (and its layer, if that was its last).
         var keep = Order(template, first.Layer) >= Order(template, second.Layer) ? first : second;
         var drop = keep == first ? second : first;
-        _commands.Apply(EditLabels.JoinPaths, TemplateId, t => PathEdits.RemoveFigure(
-            PathEdits.ReplaceFigure(t, keep.Layer, keep.Figure, InLayer(t, keep.Layer, new AnchorFigure(joined, false))),
+        _commands.Apply(EditLabels.JoinPaths, TemplateId, _ => PathEdits.RemoveFigure(
+            PathEdits.ReplaceFigure(template, keep.Layer, keep.Figure, InLayer(template, keep.Layer, new AnchorFigure(joined, false))),
             drop.Layer,
             drop.Figure));
         _selection = [keep.Layer];
@@ -2223,6 +2309,15 @@ public sealed class DesignSession
     {
         var card = new RectD(0, 0, Template.Size.Width.Points, Template.Size.Height.Points);
         Act(EditLabels.AlignLayers, t => TemplateEdits.Align(t, Selection, edge, card));
+    }
+
+    /// <summary>Flips the selection where it is, about the middle of all of it.</summary>
+    public void Flip(ReflectAcross across)
+    {
+        if (Selection.Count > 0)
+        {
+            Act(EditLabels.ReflectLayers, t => Reflection.Reflect(t, Selection, across, Reflection.CentreOf(t, Selection)));
+        }
     }
 
     public void Distribute(bool horizontally) => Act(EditLabels.DistributeLayers, t => TemplateEdits.Distribute(t, Selection, horizontally));
@@ -2585,10 +2680,14 @@ public sealed class DesignSession
     {
         var template = Template;
         var points = Reachable(template).Where(l => l is PathLayer || except.Any(a => a.Layer == l.Id)).SelectMany(path =>
-            OnCard(template, path.Id)!.SelectMany((figure, f) => figure.Anchors
+        {
+            // With the points of its other side, when it has one.
+            var reflections = MirrorOf(template, path.Id)?.Reflections ?? [];
+            return OnCard(template, path.Id)!.SelectMany((figure, f) => figure.Anchors
                 .Select((a, i) => (Ref: new AnchorRef(path.Id, f, i), a.At))
                 .Where(a => !except.Contains(a.Ref))
-                .Select(a => a.At)));
+                .SelectMany(a => reflections.Select(r => r.Apply(a.At)).Prepend(a.At)));
+        });
         if (_pen is { } pen)
         {
             points = points.Concat(pen.Where((_, i) => i != (_penAdjusting?.Index ?? (_penClosing ? null : _penDragging))).Select(a => a.At));
@@ -2596,9 +2695,13 @@ public sealed class DesignSession
 
         // Points and ruler guides only: the card's own lines would pull points drawn near the trim or safe area.
         var guides = GuidesShown ? template.Guides : [];
+
+        // A symmetrical path's points find its axes too.
+        var axes = except.Select(a => a.Layer).Distinct().Select(id => MirrorOf(template, id)).Append(_penMirror ?? (Tool == DesignTool.Pen ? NewPenMirror() : null))
+            .OfType<CardMirror>().Select(m => m.Lines).ToList();
         var lines = new SnapLines(
-            [.. guides.Where(g => g.Axis == GuideAxis.Vertical).Select(g => g.At.Points)],
-            [.. guides.Where(g => g.Axis == GuideAxis.Horizontal).Select(g => g.At.Points)]);
+            [.. guides.Where(g => g.Axis == GuideAxis.Vertical).Select(g => g.At.Points), .. axes.SelectMany(l => l.X)],
+            [.. guides.Where(g => g.Axis == GuideAxis.Horizontal).Select(g => g.At.Points), .. axes.SelectMany(l => l.Y)]);
         return Snap.Point(point, points, lines, reach);
     }
 
@@ -2625,13 +2728,14 @@ public sealed class DesignSession
                     continue;
                 }
 
+                // An end on the axis of a symmetrical path is no end: the path carries on into its other side.
                 var onCard = figures[f].Anchors.Select(a => a.Map(toCard.Apply)).ToList();
-                if (Distance(onCard[^1].At, point) <= reach)
+                if (Distance(onCard[^1].At, point) <= reach && PathSymmetry.SeamAt(layer.Mirror, figures[f], onCard.Count - 1) is null)
                 {
                     return new OpenEnd(layer.Id, f, false, [.. PathEdits.Reverse(new AnchorFigure(onCard, false)).Anchors]);
                 }
 
-                if (Distance(onCard[0].At, point) <= reach)
+                if (Distance(onCard[0].At, point) <= reach && PathSymmetry.SeamAt(layer.Mirror, figures[f], 0) is null)
                 {
                     return new OpenEnd(layer.Id, f, true, onCard);
                 }
@@ -2658,6 +2762,14 @@ public sealed class DesignSession
         _penLast = point;
         var at = anchor.At;
         var handle = keys.HasFlag(DragKeys.Shift) ? Constrain45(at, point) : point;
+        if (!_penClosing && _penMirror?.AxisUnder(at) is var (axis, place) && (index > 0 || pen.Count == 1))
+        {
+            // On the axis of a symmetrical path: square to it, so that both sides meet smoothly.
+            var seam = _penMirror.Seam(axis, place, pen, at, handle);
+            pen[index] = index == 0 ? seam with { In = at } : seam with { Out = at };
+            return;
+        }
+
         _penOutOnly |= keys.HasFlag(DragKeys.Alt);
         var opposite = new PointD((2 * at.X) - handle.X, (2 * at.Y) - handle.Y);
 
@@ -2723,6 +2835,7 @@ public sealed class DesignSession
         GradientPart,
         GradientDraw,
         Bend,
+        Axis,
     }
 
     /// <summary>An end of an open figure of a path on the card: which, and its anchors on the card, starting from that end.</summary>
@@ -2779,6 +2892,9 @@ public sealed class DesignSession
         public int GuideIndex { get; init; }
 
         public GuideAxis GuideAxis { get; init; }
+
+        /// <summary>For a symmetrical path's axis: which.</summary>
+        public MirrorAxes Axis { get; init; }
 
         /// <summary>For moving art: the card's own edit, not the template's.</summary>
         public Document.Gesture? Gesture { get; init; }

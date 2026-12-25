@@ -63,12 +63,21 @@ public sealed record EllipseLayer(
         new(LayerId.New(), name, Transform.At(x, y), 1, true, false, fill, stroke, width, height);
 }
 
-/// <summary>A shape drawn with the pen tool.</summary>
+/// <summary>
+/// A shape drawn with the pen tool. With a <see cref="Mirror"/>, <see cref="Path"/> is one side of it only: editing works on
+/// that, and <see cref="Outline"/> is what shows.
+/// </summary>
 public sealed record PathLayer(
     LayerId Id, string Name, Transform Transform, double Opacity, bool Visible, bool Locked, Paint? Fill, Stroke? Stroke,
     PathGeometry Path)
     : ShapeLayer(Id, Name, Transform, Opacity, Visible, Locked, Fill, Stroke)
 {
+    /// <summary>The path's symmetry, or null for none.</summary>
+    public PathMirror? Mirror { get; init; }
+
+    /// <summary>The whole outline: the path and, when it is symmetrical, its other side.</summary>
+    public PathGeometry Outline => Mirror is { } mirror ? mirror.Whole(Path) : Path;
+
     public static PathLayer Create(string name, PathGeometry path, Paint? fill = null, Stroke? stroke = null) =>
         new(LayerId.New(), name, Transform.Identity, 1, true, false, fill, stroke, path);
 }

@@ -5896,4 +5896,116 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Remove this exception</value>
     <comment>Tooltip.</comment>
   </data>
+  <data name="Edit_ReflectLayers" xml:space="preserve">
+    <value>Reflect</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_ReflectCopy" xml:space="preserve">
+    <value>Reflect a Copy</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="LayerMenu_Reflect" xml:space="preserve">
+    <value>Reflect</value>
+    <comment>Layer menu, and label in Properties.</comment>
+  </data>
+  <data name="Reflect_FlipAcross" xml:space="preserve">
+    <value>Flip left to right</value>
+    <comment>Reflect menu.</comment>
+  </data>
+  <data name="Reflect_FlipDown" xml:space="preserve">
+    <value>Flip top to bottom</value>
+    <comment>Reflect menu.</comment>
+  </data>
+  <data name="Reflect_CopyAcross" xml:space="preserve">
+    <value>Copy to the other side</value>
+    <comment>Reflect menu: a reflected copy, left to right or right to left.</comment>
+  </data>
+  <data name="Reflect_CopyDown" xml:space="preserve">
+    <value>Copy to the other end</value>
+    <comment>Reflect menu: a reflected copy, top to bottom or bottom to top.</comment>
+  </data>
+  <data name="Reflect_CopyButton" xml:space="preserve">
+    <value>Copy to other side</value>
+    <comment>Button in Properties.</comment>
+  </data>
+  <data name="Reflect_FlipAcrossTip" xml:space="preserve">
+    <value>Flip left to right, in place (Shift+H)</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Reflect_FlipDownTip" xml:space="preserve">
+    <value>Flip top to bottom, in place (Shift+V)</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Reflect_CopyAcrossTip" xml:space="preserve">
+    <value>Reflect a copy across the middle of the card (Alt+Shift+H)</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Design_CannotReflect" xml:space="preserve">
+    <value>This layer sits in a stretched, turned group, so reflecting it would skew it. Reflect the whole group instead.</value>
+    <comment>Reflect was refused.</comment>
+  </data>
+  <data name="Symmetry_Title" xml:space="preserve">
+    <value>Symmetry</value>
+    <comment>Properties: label of the buttons that make a path symmetrical.</comment>
+  </data>
+  <data name="Symmetry_NewPaths" xml:space="preserve">
+    <value>New paths</value>
+    <comment>Properties, with the pen: label of the buttons that make the paths it draws symmetrical.</comment>
+  </data>
+  <data name="Symmetry_LeftRight" xml:space="preserve">
+    <value>Left–right</value>
+    <comment>Button: the left and right of a path match.</comment>
+  </data>
+  <data name="Symmetry_LeftRightTip" xml:space="preserve">
+    <value>Left and right match: what you draw or move on one side happens on the other</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Symmetry_TopBottom" xml:space="preserve">
+    <value>Top–bottom</value>
+    <comment>Button: the top and bottom of a path match.</comment>
+  </data>
+  <data name="Symmetry_TopBottomTip" xml:space="preserve">
+    <value>Top and bottom match. With left–right as well, draw one corner and get all four</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Symmetry_Axis" xml:space="preserve">
+    <value>Axis (mm)</value>
+    <comment>Label of the boxes with the place of a symmetrical path’s axes on the card.</comment>
+  </data>
+  <data name="Symmetry_AxisXTip" xml:space="preserve">
+    <value>How far across the card the upright axis is. Points on it go with it</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Symmetry_AxisYTip" xml:space="preserve">
+    <value>How far down the card the level axis is. Points on it go with it</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Symmetry_OnCard" xml:space="preserve">
+    <value>Middle of card</value>
+    <comment>Button: puts the axis of a symmetrical path in the middle of the card.</comment>
+  </data>
+  <data name="Symmetry_OnCardTip" xml:space="preserve">
+    <value>Put the axis in the middle of the card. A shape that meets its reflection moves there whole</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Symmetry_OnShape" xml:space="preserve">
+    <value>Middle of shape</value>
+    <comment>Button: puts the axis of a symmetrical path in the middle of the path itself.</comment>
+  </data>
+  <data name="Symmetry_OnShapeTip" xml:space="preserve">
+    <value>Make the shape symmetrical about its own middle, instead of having a twin on the other side</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Tool_Symmetry" xml:space="preserve">
+    <value>Symmetry (Shift+M): draw or edit one side of a path, and the other follows</value>
+    <comment>Tooltip of the toolbar button.</comment>
+  </data>
+  <data name="LayerMenu_Symmetry" xml:space="preserve">
+    <value>Symmetrical</value>
+    <comment>Layer menu: makes the selected shapes symmetrical left to right, or not.</comment>
+  </data>
+  <data name="Edit_EditSymmetry" xml:space="preserve">
+    <value>Change symmetry</value>
+    <comment>Undo label.</comment>
+  </data>
 </root>

@@ -287,6 +287,7 @@ internal static class TemplateJson
             case PathLayer p:
                 w.WriteString("path", PathText.Format(p.Path));
                 w.WriteString("fillRule", FillRules.Name(p.Path.FillRule));
+                WriteMirror(w, p.Mirror); // format 17
                 WriteFillAndStroke(w, p);
                 break;
             case ImageLayer i:
@@ -308,6 +309,28 @@ internal static class TemplateJson
                 WriteFit(w, t.Fit);
                 WriteStroke(w, t.Stroke); // format 16
                 break;
+        }
+
+        w.WriteEndObject();
+    }
+
+    // A symmetrical path's axes, in its own space; left out for any other, as before format 17.
+    private static void WriteMirror(Utf8JsonWriter w, PathMirror? mirror)
+    {
+        if (mirror is null)
+        {
+            return;
+        }
+
+        w.WriteStartObject("mirror");
+        if (mirror.X is { } x)
+        {
+            w.WriteString("x", LengthText.FormatExact(x));
+        }
+
+        if (mirror.Y is { } y)
+        {
+            w.WriteString("y", LengthText.FormatExact(y));
         }
 
         w.WriteEndObject();
@@ -872,7 +895,7 @@ internal static class TemplateJson
                 r.AnyLength("width"), r.AnyLength("height"), r.AnyLength("cornerRadius")),
             "ellipse" => new EllipseLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r), r.AnyLength("width"), r.AnyLength("height")),
             "path" => new PathLayer(id, name, transform, opacity, visible, locked, Fill(r), Stroke(r),
-                PathText.Parse(r.String("path"), r.Name("fillRule", FillRules.Values)) ?? throw r.Fail("\"path\" isn't a readable outline.")),
+                PathText.Parse(r.String("path"), r.Name("fillRule", FillRules.Values)) ?? throw r.Fail("\"path\" isn't a readable outline.")) { Mirror = Mirror(r) },
             "image" => new ImageLayer(id, name, transform, opacity, visible, locked, r.String("asset"),
                 r.AnyLength("width"), r.AnyLength("height"), r.Name("fit", Fits.Values)) { Scaling = Scaling(r) },
             "artFrame" => new ArtFrameLayer(id, name, transform, opacity, visible, locked, r.AnyLength("width"), r.AnyLength("height"),
@@ -882,6 +905,17 @@ internal static class TemplateJson
             var other => throw r.Fail($"\"type\" is an unknown kind of layer \"{other}\"."),
         };
         return r.Has("blend") ? layer with { Blend = r.Name("blend", Blends.Values) } : layer;
+    }
+
+    private static PathMirror? Mirror(Reader r)
+    {
+        if (!r.Has("mirror"))
+        {
+            return null;
+        }
+
+        var m = r.Object(r.Json["mirror"], "mirror");
+        return new PathMirror(m.Has("x") ? m.AnyLength("x") : null, m.Has("y") ? m.AnyLength("y") : null);
     }
 
     private static PictureScaling Scaling(Reader r) => r.Has("scaling") ? r.Name("scaling", Scalings.Values) : PictureScaling.Smooth;

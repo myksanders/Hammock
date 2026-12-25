@@ -1,0 +1,379 @@
+{
+  "format": 17,
+  "id": "01900000000070008000000000000031",
+  "name": "Spell frame",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01900000000070008000000000000130",
+      "type": "ellipse",
+      "name": "Blend 0",
+      "x": "0mm",
+      "y": "70mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000131",
+      "type": "ellipse",
+      "name": "Blend 1",
+      "x": "2mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "darken",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000132",
+      "type": "ellipse",
+      "name": "Blend 2",
+      "x": "4mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "multiply",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000133",
+      "type": "ellipse",
+      "name": "Blend 3",
+      "x": "6mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "colourBurn",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000134",
+      "type": "ellipse",
+      "name": "Blend 4",
+      "x": "8mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "lighten",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000135",
+      "type": "ellipse",
+      "name": "Blend 5",
+      "x": "10mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "screen",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000136",
+      "type": "ellipse",
+      "name": "Blend 6",
+      "x": "12mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "colourDodge",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000137",
+      "type": "ellipse",
+      "name": "Blend 7",
+      "x": "14mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "overlay",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000138",
+      "type": "ellipse",
+      "name": "Blend 8",
+      "x": "16mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "softLight",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000139",
+      "type": "ellipse",
+      "name": "Blend 9",
+      "x": "18mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "hardLight",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000140",
+      "type": "ellipse",
+      "name": "Blend 10",
+      "x": "20mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "difference",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000141",
+      "type": "ellipse",
+      "name": "Blend 11",
+      "x": "22mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "exclusion",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000142",
+      "type": "ellipse",
+      "name": "Blend 12",
+      "x": "24mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "hue",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000143",
+      "type": "ellipse",
+      "name": "Blend 13",
+      "x": "26mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "saturation",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000144",
+      "type": "ellipse",
+      "name": "Blend 14",
+      "x": "28mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "colour",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000145",
+      "type": "ellipse",
+      "name": "Blend 15",
+      "x": "30mm",
+      "y": "70mm",
+      "opacity": 1,
+      "blend": "luminosity",
+      "visible": true,
+      "locked": false,
+      "width": "2mm",
+      "height": "2mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000160",
+      "type": "path",
+      "name": "Gem",
+      "x": "5mm",
+      "y": "75mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M4 0 C6 0 8 2 8 4 L4 9",
+      "fillRule": "nonZero",
+      "mirror": {
+        "x": "4mm"
+      },
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000161",
+      "type": "path",
+      "name": "Banner",
+      "x": "20mm",
+      "y": "75mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M0 4 L1 0 L12 0",
+      "fillRule": "nonZero",
+      "mirror": {
+        "y": "4mm"
+      },
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "01900000000070008000000000000162",
+      "type": "path",
+      "name": "Frame",
+      "x": "3mm",
+      "y": "3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M20 0 L2 0 L0 2 L0 30",
+      "fillRule": "nonZero",
+      "mirror": {
+        "x": "20mm",
+        "y": "30mm"
+      },
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFFFFF"
+        }
+      }
+    }
+  ],
+  "rules": []
+}

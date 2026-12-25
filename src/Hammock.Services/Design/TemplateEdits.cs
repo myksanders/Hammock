@@ -117,7 +117,7 @@ public static class TemplateEdits
             TextLayer t => t with { Transform = moved, Width = Pt(w), Height = Pt(h) },
 
             // A path's points move, so its outline keeps its width (Illustrator's "scale strokes" off).
-            PathLayer p => p with { Transform = moved, Path = PathEdits.Scale(p.Path, sx, sy) },
+            PathLayer p => PathEdits.Scale(p, sx, sy) with { Transform = moved },
             _ => layer with { Transform = moved with { ScaleX = layer.Transform.ScaleX * sx, ScaleY = layer.Transform.ScaleY * sy } },
         };
         return template.UpdateLayer(id, _ => resized);

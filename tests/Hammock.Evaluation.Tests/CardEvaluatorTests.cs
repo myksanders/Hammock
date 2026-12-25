@@ -203,6 +203,22 @@ public sealed class CardEvaluatorTests
     }
 
     [Fact]
+    public void A_symmetrical_path_is_drawn_measured_and_clips_whole()
+    {
+        var half = PathLayer.Create("Gem", new PathGeometry([new PathFigure(LengthPoint.Mm(10, 0), [new LineSegment(LengthPoint.Mm(0, 5)), new LineSegment(LengthPoint.Mm(10, 12))], false)]))
+            with { Mirror = new PathMirror(Ten, null) };
+        var template = Template.Create("T", PhysicalSize.Cards.Poker).AddLayer(GroupLayer.Create("Clip", half, RectangleLayer.Create("Art", Ten, Ten, Ten, Ten)) with { Clips = true });
+
+        var group = Assert.IsType<GroupOp>(Assert.Single(CardEvaluator.Evaluate(P, template, Unit).Ops));
+
+        var whole = Assert.IsType<PathOutline>(group.Clip!.Outline).Path;
+        Assert.True(Assert.Single(whole.Figures).Closed);
+        Assert.Contains(whole.Figures[0].Segments, x => x.To == LengthPoint.Mm(20, 5));
+        Assert.Equal(whole, Assert.IsType<PathOutline>(Assert.IsType<ShapeOp>(group.Children[0]).Outline).Path);
+        Assert.Equal(Length.Millimetre(20).Points, LayerGeometry.LocalBounds(half).Width, 3);
+    }
+
+    [Fact]
     public void A_clipping_group_clips_to_its_first_shape_even_when_that_shape_is_hidden()
     {
         var mask = EllipseLayer.Create("Mask", Length.Zero, Length.Zero, Ten, Ten) with { Visible = false };

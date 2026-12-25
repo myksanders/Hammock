@@ -48,6 +48,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | + / − | Add point / Remove point |
 | Shift+C | Anchor point: turn points into corners or curves |
 | C | Scissors: cut a path |
+| Shift+M | Mirror mode: symmetrical paths with the pen, or make the selected shapes symmetrical |
 | M | Rectangle |
 | L | Ellipse |
 | F | Card art frame |
@@ -66,6 +67,8 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+A | Select all layers |
 | Ctrl+C / Ctrl+X / Ctrl+V | Copy, cut, paste layers, also into another template |
 | Ctrl+D | Duplicate the selected layers |
+| Shift+H / Shift+V | Flip left to right / top to bottom |
+| Alt+Shift+H / Alt+Shift+V | Copy reflected to the other side / the other end of the card |
 | Ctrl+J | Join: close the selected open path, or join the nearest ends of two |
 | Ctrl+Shift+O | Create Outlines: turn the selected text frames' words into shapes |
 | F2 | Rename the selected layer in the Layers panel |

@@ -77,6 +77,7 @@ The tool strip on the left of the canvas, top to bottom:
 | Remove point | − | Click a point to take it out |
 | Anchor point | Shift+C | Turn points into corners or curves, and bend lines |
 | Scissors | C | Cut a path |
+| Symmetry | Shift+M | [Mirror mode](#symmetrical-shapes): draw or edit one side, and the other follows |
 | Rectangle | M | Drag to draw a rectangle |
 | Ellipse | L | Drag to draw an ellipse |
 | Card art frame | F | Drag to draw the box each card's art appears in |
@@ -112,6 +113,50 @@ While drawing or resizing, **Shift** keeps squares, circles and proportions, and
 - **Copy** Ctrl+C, **cut** Ctrl+X, **paste** Ctrl+V: layers land in the same place, in this template or
   [another one](templates-for-cards.md#making-the-next-template-from-one-you-have). **Duplicate** Ctrl+D.
 - Delete or Backspace removes the selection.
+
+### Reflecting
+
+Three ways, on any layers, in the layer menu under **Reflect** and in Properties:
+
+- **Flip** where it is: **Shift+H** swaps left and right, **Shift+V** swaps top and bottom.
+- **Copy to the other side** (**Alt+Shift+H**) puts a reflected copy across the middle of the card, as far from it as the
+  original. **Alt+Shift+V** does the same from top to bottom.
+
+Text moves to where its reflection would be and still reads the right way round. Shadows and bevels keep the light coming from the
+same side. The copy is a layer of its own: to keep both sides matching while you work, use symmetry.
+
+### Symmetrical shapes
+
+Mirror mode keeps the two sides of a path the same, always. You work on one side, and the other follows as you draw. It stays on until
+you turn it off, so you can come back next week and still change both sides at once.
+
+![Dragging a point of a symmetrical crest: the other side follows](images/symmetry.png)
+
+**Drawing one.** Press **Shift+M** (or the butterfly in the tool strip), and a dashed axis appears down the middle of the card.
+
+1. Click on the axis to start. The pen catches it when you're near.
+2. Draw one side. The other appears as you go. A click on the far side counts too: it draws on the side you began.
+3. Come back to the axis, and the shape closes by itself. Drag as you click there, and it runs smoothly through the middle.
+
+If you start away from the axis, reaching it finishes an open line. If you never touch it, you get two matching shapes, such as a
+pair of wings. Shift+M again turns mirror mode off for the next path.
+
+**Changing one.** With direct selection (A), take hold of a point, handle or line on **either** side.
+
+- Points on the axis slide along it, so the shape never comes apart. Their handles catch when they're level, for a smooth
+  middle; pull further for a point, as on a heart or a shield.
+- A point dragged across the axis stops on it.
+- Drag the **diamond** at the end of the axis to make the shape wider or narrower from its middle.
+- **−** on a middle point runs the outline straight across. **Delete** opens the shape there.
+- **Ctrl+J** takes an open end to the axis, where it meets its other half.
+
+**Making a shape symmetrical.** Select a path, rectangle or ellipse and press **Shift+M**, or use **Symmetry** in Properties:
+
+- **Left–right**, **Top–bottom**, or both. With both, draw one corner of a card frame and get all four.
+- A shape across the middle of the card is cut there, and the side that reaches furthest is kept. A shape to one side gets a twin on
+  the other. **Middle of shape** makes it symmetrical about itself instead.
+- **Axis** is where the axis is on the card. **Middle of card** brings a finished shape to the middle.
+- Turn both buttons off and what you see becomes an ordinary path, with all its points.
 
 ### Working inside a group: isolation mode
 
@@ -206,7 +251,7 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
   card.
 - **Ctrl+D** duplicates the selected layers: each copy sits just above its original and looks the same on every
   card (it takes the original's colours from fields, Show only when and variant rules).
-- **Right-click** for the layer menu: Rename, Duplicate, Join, Convert to Path, Create Outlines, Delete,
+- **Right-click** for the layer menu: Rename, Cut, Copy, Paste, Duplicate, [Reflect](#reflecting), [Symmetrical](#symmetrical-shapes), Join, Convert to Path, Create Outlines, Delete,
   Show only when…, [Edit look…](looks-and-nodes.md), Put in a new folder, Group, Ungroup, Bring to front, Send to back.
 
 #### Folders

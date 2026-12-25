@@ -247,7 +247,7 @@ public static class CardEvaluator
     {
         RectangleLayer r => new RectangleOutline(r.Width, r.Height, r.CornerRadius),
         EllipseLayer e => new EllipseOutline(e.Width, e.Height),
-        PathLayer p => new PathOutline(p.Path),
+        PathLayer p => new PathOutline(p.Outline),
         _ => throw new NotSupportedException($"No outline for a {shape.GetType().Name}."),
     };
 

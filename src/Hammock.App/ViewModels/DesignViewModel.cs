@@ -844,6 +844,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         SyncSelection();
         RefreshProperties();
         RefreshPoints();
+        RefreshSymmetry();
         RefreshSpacing();
         Appearance.Refresh();
         Text.Refresh();
@@ -915,6 +916,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         SyncSelection();
         RefreshProperties();
         RefreshPoints();
+        RefreshSymmetry();
         Appearance.Refresh();
         Text.Refresh();
         Swatches.Refresh();
@@ -1791,6 +1793,93 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshPoints();
     }
 
+    // --- Symmetrical paths (ADR 0055) ---
+
+    /// <summary>Whether the selection has shapes that can be symmetrical.</summary>
+    public bool CanBeSymmetrical => Session is { } s && s.CanBeSymmetrical;
+
+    public bool IsLeftRight => Session?.Symmetry?.HasFlag(MirrorAxes.LeftRight) == true;
+
+    public bool IsTopBottom => Session?.Symmetry?.HasFlag(MirrorAxes.TopBottom) == true;
+
+    public bool IsSymmetrical => IsLeftRight || IsTopBottom;
+
+    public bool PenIsLeftRight => Session?.PenSymmetry.HasFlag(MirrorAxes.LeftRight) == true;
+
+    public bool PenIsTopBottom => Session?.PenSymmetry.HasFlag(MirrorAxes.TopBottom) == true;
+
+    /// <summary>Whether the pen itself is the tool, not one of those under it: its own symmetry shows.</summary>
+    public bool IsDrawingTool => Session?.Tool == DesignTool.Pen;
+
+    /// <summary>Whether the toolbar's symmetry button is lit: for the pen when it is the tool, else for the selection.</summary>
+    public bool IsSymmetryOn => IsDrawingTool ? PenIsLeftRight || PenIsTopBottom : IsSymmetrical;
+
+    public bool HasAxisX => _axisShown.X.Length > 0;
+
+    public bool HasAxisY => _axisShown.Y.Length > 0;
+
+    public bool HasAxis => HasAxisX || HasAxisY;
+
+    /// <summary>Where the axes of the selected symmetrical path are on the card, in millimetres.</summary>
+    [ObservableProperty]
+    private string _axisX = "";
+
+    [ObservableProperty]
+    private string _axisY = "";
+
+    private (string X, string Y) _axisShown = ("", "");
+
+    [RelayCommand]
+    private void SwitchSymmetry(MirrorAxes axis) => Do(s => s.SetSymmetry((s.Symmetry ?? MirrorAxes.None) ^ axis));
+
+    [RelayCommand]
+    private void SwitchPenSymmetry(MirrorAxes axis) => Do(s => s.PenSymmetry ^= axis);
+
+    [RelayCommand]
+    private void ToggleSymmetry() => Do(s => s.ToggleSymmetry());
+
+    [RelayCommand]
+    private void SymmetryOnCard() => Do(s => s.CentreSymmetryOnCard());
+
+    public bool CanCentreOnShape => Session?.CanCentreSymmetryOnShape == true;
+
+    [RelayCommand]
+    private void SymmetryOnShape() => Do(s => s.CentreSymmetryOnShape());
+
+    /// <summary>Applies the axis boxes, as <see cref="CommitPoints"/> does the point's.</summary>
+    public void CommitAxes()
+    {
+        var shown = _axisShown;
+        if (HasAxisX && AxisX != shown.X && TryMm(AxisX, out var across))
+        {
+            Do(s => s.PlaceSymmetry(MirrorAxes.LeftRight, across));
+        }
+
+        if (HasAxisY && AxisY != shown.Y && TryMm(AxisY, out var down))
+        {
+            Do(s => s.PlaceSymmetry(MirrorAxes.TopBottom, down));
+        }
+
+        RefreshSymmetry();
+    }
+
+    private void RefreshSymmetry()
+    {
+        var (x, y) = Session is { } session && SessionTemplate(session) is not null ? session.SymmetryPlace : default;
+        _axisShown = (x is { } across ? Mm(across) : "", y is { } down ? Mm(down) : "");
+        (AxisX, AxisY) = _axisShown;
+        foreach (var name in SymmetryProperties)
+        {
+            OnPropertyChanged(name);
+        }
+    }
+
+    private static readonly string[] SymmetryProperties =
+    [
+        nameof(CanBeSymmetrical), nameof(IsLeftRight), nameof(IsTopBottom), nameof(IsSymmetrical), nameof(IsSymmetryOn),
+        nameof(PenIsLeftRight), nameof(PenIsTopBottom), nameof(IsDrawingTool), nameof(HasAxisX), nameof(HasAxisY), nameof(HasAxis), nameof(CanCentreOnShape),
+    ];
+
     // --- Undo while the pen draws ---
 
     /// <summary>Whether the pen is drawing a path, so undo and redo are its own, point by point.</summary>
@@ -1825,6 +1914,20 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             s.Select(Commands.Duplicate(s.TemplateId, s.Selection, name => Wording.Format(Strings.Layer_CopyName, name)));
         }
     });
+
+    /// <summary>Shift+H, Shift+V: flips the selected layers where they are.</summary>
+    [RelayCommand]
+    private void Flip(ReflectAcross across) => Refusable(s => s.Flip(across), Strings.Design_CannotReflect);
+
+    /// <summary>Alt+Shift+H, Alt+Shift+V: reflects a copy of the selected layers to the other side of the card, and selects it.</summary>
+    [RelayCommand]
+    private void ReflectCopy(ReflectAcross across) => Refusable(s =>
+    {
+        if (s.Selection.Count > 0)
+        {
+            s.Select(Commands.ReflectCopy(s.TemplateId, s.Selection, across, name => Wording.Format(Strings.Layer_CopyName, name)));
+        }
+    }, Strings.Design_CannotReflect);
 
     // What Copy or Cut took, for this project: Paste puts it in whichever template is open.
     private CopiedLayers? _copied;

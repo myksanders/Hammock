@@ -111,6 +111,9 @@ public sealed class CardCanvas : Control
     // The point or handle of a path under the pointer, which is lit up.
     private (PointD At, bool IsHandle)? _under;
 
+    // Whether the pointer is over the end a symmetrical path's axis is dragged by.
+    private bool _axisUnder;
+
     static CardCanvas()
     {
         AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty, IsolatedDrawingProperty, ShowsRulersProperty, ShowsGuidesProperty, RulerBrushProperty);
@@ -648,6 +651,7 @@ public sealed class CardCanvas : Control
             }
         }
 
+        DrawSymmetry(context, session, line, accent);
         foreach (var handle in session.ShownHandles)
         {
             DrawHandle(context, handle.From, handle.At, line, accent, hot == (handle.At, true));
@@ -688,6 +692,23 @@ public sealed class CardCanvas : Control
         }
 
         context.DrawGeometry(null, new Pen(accent, 1.5), outline);
+        foreach (var reflection in session.PenReflections)
+        {
+            using (context.PushOpacity(OtherSide))
+            {
+                DrawReflected(context, pen, reflection, new Pen(accent, 1.5));
+                if (session.PenPreview is { } twin)
+                {
+                    DrawReflected(context, [twin.From, twin.To], reflection, new Pen(accent, 1));
+                }
+
+                foreach (var anchor in pen)
+                {
+                    DrawAnchor(context, reflection.Apply(anchor.At), line, Background ?? Brushes.Black, false);
+                }
+            }
+        }
+
         if (session.PenPreview is { } next)
         {
             // The piece the next click would make, curving as it would.
@@ -702,6 +723,79 @@ public sealed class CardCanvas : Control
         foreach (var anchor in pen)
         {
             DrawAnchor(context, anchor.At, line, anchor == pen[^1] ? accent : Background ?? Brushes.Black, hot == (anchor.At, false));
+        }
+    }
+
+    // How strongly the other side of a symmetrical path shows: quieter than the side it is worked out from.
+    private const double OtherSide = 0.55;
+
+    // Symmetrical paths: their axes, and the points and handles of the other side, where they can be taken hold of too.
+    private void DrawSymmetry(DrawingContext context, DesignSession session, Pen line, IBrush accent)
+    {
+        var axis = new Pen(accent, 1, new DashStyle([6, 4], 0));
+        foreach (var (from, to) in session.PenAxes)
+        {
+            using (context.PushOpacity(OtherSide))
+            {
+                context.DrawLine(axis, ToScreen(from), ToScreen(to));
+            }
+        }
+
+        foreach (var each in session.SymmetryLines(Reach))
+        {
+            context.DrawLine(axis, ToScreen(each.From), ToScreen(each.To));
+            if (session.Tool == DesignTool.DirectSelect)
+            {
+                DrawGrip(context, ToScreen(each.From), line, accent);
+            }
+        }
+
+        using var quiet = context.PushOpacity(OtherSide);
+        var paths = session.EditablePaths;
+        var picked = session.SelectedAnchors.ToHashSet();
+        foreach (var (layer, reflection) in session.EditableReflections)
+        {
+            foreach (var handle in session.ShownHandles.Where(h => h.Anchor.Layer == layer))
+            {
+                var (from, at) = (reflection.Apply(handle.From), reflection.Apply(handle.At));
+                DrawHandle(context, from, at, line, accent, _under is { IsHandle: true } hot && Same(hot.At, at));
+            }
+
+            var figures = paths.First(p => p.Layer == layer).Figures;
+            for (var f = 0; f < figures.Count; f++)
+            {
+                for (var i = 0; i < figures[f].Anchors.Count; i++)
+                {
+                    var at = reflection.Apply(figures[f].Anchors[i].At);
+                    DrawAnchor(context, at, line, picked.Contains(new AnchorRef(layer, f, i)) ? accent : Background ?? Brushes.Black, _under is { IsHandle: false } hot && Same(hot.At, at));
+                }
+            }
+        }
+
+        static bool Same(PointD a, PointD b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) < 1e-6;
+    }
+
+    // What an axis is dragged by: a diamond at its near end.
+    private void DrawGrip(DrawingContext context, Point at, Pen line, IBrush accent)
+    {
+        var diamond = new StreamGeometry();
+        using (var g = diamond.Open())
+        {
+            g.BeginFigure(new Point(at.X, at.Y - 6), true);
+            g.LineTo(new Point(at.X + 6, at.Y));
+            g.LineTo(new Point(at.X, at.Y + 6));
+            g.LineTo(new Point(at.X - 6, at.Y));
+            g.EndFigure(true);
+        }
+
+        context.DrawGeometry(_axisUnder ? accent : Background ?? Brushes.Black, new Pen(line.Brush, 1.5), diamond);
+    }
+
+    private void DrawReflected(DrawingContext context, IReadOnlyList<Anchor> anchors, Affine reflection, Pen pen)
+    {
+        for (var i = 1; i < anchors.Count; i++)
+        {
+            DrawPiece(context, anchors[i - 1].Map(reflection.Apply), anchors[i].Map(reflection.Apply), pen);
         }
     }
 
@@ -1053,6 +1147,10 @@ public sealed class CardCanvas : Control
             // Over a guide that a press would pick up.
             Cursor = new Cursor(session.Template.Guides[guide].Axis == GuideAxis.Vertical ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth);
         }
+        else if (session.SymmetryLineAt(ToCard(position), Reach) is { } symmetry)
+        {
+            Cursor = new Cursor(symmetry.Axis == MirrorAxes.LeftRight ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth);
+        }
         else if (session.PathPartAt(ToCard(position), Reach) is var part && part != PathPart.None)
         {
             // Direct selection over a path: a point or handle to move, or a piece of it to bend.
@@ -1171,9 +1269,10 @@ public sealed class CardCanvas : Control
     private void LightUp(KeyModifiers modifiers)
     {
         var under = Session is { IsDragging: false } session && _lastPointer is { } at ? session.PartUnder(ToCard(at), Keys(modifiers), Reach) : null;
-        if (under != _under)
+        var axis = Session is { IsDragging: true } ? _axisUnder : Session is { } idle && _lastPointer is { } place && under is null && idle.SymmetryLineAt(ToCard(place), Reach) is not null;
+        if (under != _under || axis != _axisUnder)
         {
-            _under = under;
+            (_under, _axisUnder) = (under, axis);
             InvalidateVisual();
         }
     }

@@ -1,6 +1,6 @@
 # A template for each kind of card
 
-> Status: **built as proposed**, 2026-12-25, for 0.19 (ADR 0054), with the changes listed at the end. Asked for after comparing Hammock with cards from other games: sagas, split cards,
+> Status: **built as proposed**, 2026-12-25, for 0.18 (ADR 0054), with the changes listed at the end. Asked for after comparing Hammock with cards from other games: sagas, split cards,
 > double-faced cards. It also comes before the starting layouts of the [first run](first-run.md).
 
 ## The aim

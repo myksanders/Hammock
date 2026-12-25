@@ -489,6 +489,7 @@ internal static class TemplateValidator
             RectangleLayer r when !Positive(r.Width, r.Height) => "its width and height must be above zero.",
             RectangleLayer r when r.CornerRadius < Length.Zero => "its corner radius can't be negative.",
             EllipseLayer e when !Positive(e.Width, e.Height) => "its width and height must be above zero.",
+            PathLayer { Mirror.Axes: MirrorAxes.None } => "it is symmetrical about no axis.",
             ImageLayer i when !Positive(i.Width, i.Height) => "its width and height must be above zero.",
             ImageLayer i when !IsAssetPath(i.Asset) => $"\"{i.Asset}\" isn't a path inside the project's assets folder.",
             ImageLayer i when !Enum.IsDefined(i.Fit) => "it has an unknown way to fit its picture.",
