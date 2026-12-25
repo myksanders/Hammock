@@ -56,6 +56,8 @@ public static class EditLabels
     public const string EditPath = nameof(EditPath);
     public const string AddAnchor = nameof(AddAnchor);
     public const string DeleteAnchor = nameof(DeleteAnchor);
+    public const string DeleteLine = nameof(DeleteLine);
+    public const string CutPath = nameof(CutPath);
     public const string SetFill = nameof(SetFill);
     public const string SetStroke = nameof(SetStroke);
     public const string SetBlend = nameof(SetBlend);

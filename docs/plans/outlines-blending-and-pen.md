@@ -78,7 +78,7 @@ Each row becomes a test before it is fixed, and the lead tries each step on a re
 3. Text outlines, then the Outline effect.
 4. Blend modes on screen, in print, in soft proof and preflight.
 5. Crisp pixels. Release **0.17**.
-6. The pen, steps 1 to 5. Release **0.18**.
+6. The pen, steps 1 to 5. Release **0.18**. Built as ADR 0052 describes.
 
 Every step brings its tests, golden pictures where drawing changes, and the user guide.
 

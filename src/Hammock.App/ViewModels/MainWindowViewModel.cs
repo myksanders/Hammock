@@ -147,9 +147,12 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
     public string Title => Project is null ? Strings.AppTitle : Wording.Format(Strings.WindowTitle, Project.Name);
 
-    public string UndoText => Project?.Document.UndoLabel is { } l ? Wording.Format(Strings.Menu_UndoWhat, EditLabelText.For(l)) : Strings.Menu_Undo;
+    // The path the pen is drawing in Design, which undo and redo then work on, a point at a time.
+    private DesignViewModel? DrawingPath => IsDesignMode && Project?.Design is { IsDrawingPath: true } design ? design : null;
 
-    public string RedoText => Project?.Document.RedoLabel is { } l ? Wording.Format(Strings.Menu_RedoWhat, EditLabelText.For(l)) : Strings.Menu_Redo;
+    public string UndoText => DrawingPath is not null ? Wording.Format(Strings.Menu_UndoWhat, Strings.Edit_PenPoint) : Project?.Document.UndoLabel is { } l ? Wording.Format(Strings.Menu_UndoWhat, EditLabelText.For(l)) : Strings.Menu_Undo;
+
+    public string RedoText => DrawingPath is { } drawing ? drawing.CanRedoPen ? Wording.Format(Strings.Menu_RedoWhat, Strings.Edit_PenPoint) : Strings.Menu_Redo : Project?.Document.RedoLabel is { } l ? Wording.Format(Strings.Menu_RedoWhat, EditLabelText.For(l)) : Strings.Menu_Redo;
 
     [RelayCommand]
     private async Task NewProjectAsync()
@@ -199,14 +202,28 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     }
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
-    private void Undo() => Project?.Document.Undo();
+    private void Undo()
+    {
+        if (DrawingPath?.Session?.UndoPen() != true)
+        {
+            Project?.Document.Undo();
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
-    private void Redo() => Project?.Document.Redo();
+    private void Redo()
+    {
+        if (DrawingPath?.Session?.RedoPen() != true)
+        {
+            Project?.Document.Redo();
+        }
+    }
 
-    private bool CanUndo() => Project?.Document.CanUndo == true;
+    private bool CanUndo() => DrawingPath is not null || Project?.Document.CanUndo == true;
 
-    private bool CanRedo() => Project?.Document.CanRedo == true;
+    private bool CanRedo() => DrawingPath is { } drawing ? drawing.CanRedoPen : Project?.Document.CanRedo == true;
+
+    partial void OnModeChanged(int value) => RefreshMenus();
 
     [RelayCommand(CanExecute = nameof(HasProject))]
     private async Task EditFieldsAsync()
@@ -398,6 +415,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         DismissMessage();
         var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences, Recipes);
         project.Document.HistoryChanged += (_, _) => RefreshMenus();
+        project.Design.DrawingPathChanged += (_, _) => RefreshMenus();
         project.DesignRequested += (_, _) => Mode = 1;
         project.Document.Changed += (_, _) => OnPropertyChanged(nameof(Title));
         session.Autosaver.StateChanged += (_, state) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowSaveState(state));

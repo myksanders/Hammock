@@ -363,31 +363,6 @@ public sealed class LayersPanelTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Pressing_a_shapes_point_with_direct_selection_asks_once_to_make_it_a_path()
-    {
-        var (window, vm, dialogs) = await OpenAsync();
-        var design = await WithTemplateAsync(vm, dialogs);
-        Draw(design, 10, 10, 40, 30);
-        var first = design.Session!.Selection.Single();
-        Draw(design, 50, 10, 80, 30);
-        var second = design.Session.Selection.Single();
-
-        dialogs.Choices.Enqueue(2); // Cancel: it stays a rectangle
-        Assert.False(await design.ConvertShapeAsync(first));
-        Assert.IsType<RectangleLayer>(design.Session.Template.FindLayer(first));
-
-        dialogs.Choices.Enqueue(1); // Convert, and don't ask again
-        Assert.True(await design.ConvertShapeAsync(first));
-        Assert.IsType<PathLayer>(design.Session.Template.FindLayer(first));
-        Assert.False(vm.Preferences.Current.AskBeforeConvertingShapes);
-
-        Assert.True(await design.ConvertShapeAsync(second)); // no question this time
-        Assert.Empty(dialogs.Choices);
-        Assert.IsType<PathLayer>(design.Session.Template.FindLayer(second));
-        await CloseAsync(window);
-    }
-
-    [AvaloniaFact]
     public async Task Create_outlines_turns_a_frame_of_fixed_words_into_paths_and_refuses_one_showing_card_data()
     {
         var (window, vm, dialogs) = await OpenAsync();
@@ -504,10 +479,9 @@ public sealed class LayersPanelTests : IDisposable
         var preferences = new PreferencesViewModel(vm.Preferences);
 
         preferences.CheckForUpdates = !preferences.CheckForUpdates;
-        preferences.AskBeforeConvertingShapes = false;
 
         Assert.False(vm.Preferences.Current.ShowRulers);
-        Assert.False(vm.Preferences.Current.AskBeforeConvertingShapes);
+        Assert.Equal(preferences.CheckForUpdates, vm.Preferences.Current.CheckForUpdates);
         await CloseAsync(window);
     }
 

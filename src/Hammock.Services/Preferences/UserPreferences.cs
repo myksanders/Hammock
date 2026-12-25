@@ -38,9 +38,6 @@ public enum NumberDrag
 /// <param name="ShowRulers">Whether the design canvas has rulers along its top and left (View menu).</param>
 /// <param name="ShowGuides">Whether templates' ruler guides show, and snap (View menu).</param>
 /// <param name="LockGuides">Whether ruler guides stay put, so clicks go to the layers under them (View menu).</param>
-/// <param name="AskBeforeConvertingShapes">
-/// Whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.
-/// </param>
 /// <param name="ShowNodeEditor">Whether the node panel shows under the design canvas (View menu, Phase 5).</param>
 /// <param name="ShowWirePictures">Whether the node panel shows the picture on each wire between nodes.</param>
 /// <param name="NotKeywords">Words the Keywords panel suggested and was told not to suggest again.</param>
@@ -52,7 +49,6 @@ public sealed record UserPreferences(
     bool ShowRulers = true,
     bool ShowGuides = true,
     bool LockGuides = false,
-    bool AskBeforeConvertingShapes = true,
     bool ShowNodeEditor = false,
     bool ShowWirePictures = true,
     [property: JsonConverter(typeof(WordListConverter))] ValueList<string> NotKeywords = default)

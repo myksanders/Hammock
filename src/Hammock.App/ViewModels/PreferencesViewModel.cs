@@ -58,12 +58,6 @@ internal sealed partial class PreferencesViewModel : ObservableObject
 
     partial void OnCheckForUpdatesChanged(bool value) => Apply();
 
-    /// <summary>Whether direct selection asks before turning a rectangle or ellipse into a path.</summary>
-    [ObservableProperty]
-    private bool _askBeforeConvertingShapes;
-
-    partial void OnAskBeforeConvertingShapesChanged(bool value) => Apply();
-
     partial void OnColourChoiceChanged(int value) => Apply();
 
     /// <summary>Applies the typed colour; text that isn't <c>#RRGGBB</c> is put back.</summary>
@@ -100,7 +94,6 @@ internal sealed partial class PreferencesViewModel : ObservableObject
             ArtboardColour = IsCustomColour && UserPreferences.IsColour(CustomColour) ? CustomColour : null,
             CheckForUpdates = CheckForUpdates,
             NumberDrag = (Hammock.Services.Preferences.NumberDrag)NumberDrag,
-            AskBeforeConvertingShapes = AskBeforeConvertingShapes,
         });
         Refresh();
     }
@@ -114,7 +107,6 @@ internal sealed partial class PreferencesViewModel : ObservableObject
             ArtboardStyle = (int)current.Artboard;
             ColourChoice = current.ArtboardColour is null ? 0 : 1;
             CheckForUpdates = current.CheckForUpdates;
-            AskBeforeConvertingShapes = current.AskBeforeConvertingShapes;
             NumberDrag = (int)current.NumberDrag;
             if (current.ArtboardColour is { } colour)
             {
