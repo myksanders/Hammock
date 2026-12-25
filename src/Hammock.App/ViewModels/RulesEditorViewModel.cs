@@ -729,7 +729,7 @@ internal sealed partial class ChangeRow(RulesEditorViewModel owner, int index) :
 
         if (layer is TextLayer)
         {
-            kinds.Add(ChangeKind.TextColour);
+            kinds.AddRange([ChangeKind.TextColour, ChangeKind.Outline]);
         }
 
         return [.. kinds.Select(k => new ChangeKindChoice(k, RuleText.Of(k)))];
@@ -753,7 +753,7 @@ internal sealed partial class ChangeRow(RulesEditorViewModel owner, int index) :
         ChangeKind.Opacity => new SetOpacity(layer.Id, layer.Opacity),
         ChangeKind.Fill => new SetFill(layer.Id, (layer as ShapeLayer)?.Fill ?? new SolidPaint(Black)),
         ChangeKind.NoFill => new SetFill(layer.Id, null),
-        ChangeKind.Outline => new SetStrokePaint(layer.Id, (layer as ShapeLayer)?.Stroke?.Paint ?? new SolidPaint(Black)),
+        ChangeKind.Outline => new SetStrokePaint(layer.Id, LayerOutline.Of(layer)?.Paint ?? new SolidPaint(Black)),
         ChangeKind.TextColour => new SetTextColour(layer.Id, (layer as TextLayer)?.Paragraphs[0].Style.Colour ?? Black),
         _ => new ShowLayer(layer.Id, false),
     };

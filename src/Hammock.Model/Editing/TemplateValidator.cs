@@ -433,7 +433,7 @@ internal static class TemplateValidator
     {
         SetFill f when layer is not ShapeLayer => $"\"{layer.Name}\" has no fill to change.",
         SetFill f when f.Fill is not null && CheckPaint(f.Fill) is { } p => p,
-        SetStrokePaint s when layer is not ShapeLayer => $"\"{layer.Name}\" has no outline to change.",
+        SetStrokePaint when !LayerOutline.IsPossibleOn(layer) => $"\"{layer.Name}\" has no outline to change.",
         SetStrokePaint s when CheckPaint(s.Paint) is { } p => p,
         SetTextColour t when layer is not TextLayer => $"\"{layer.Name}\" isn't a text frame.",
         SetTextColour t when CheckColour(t.Colour) is { } p => p,
@@ -463,10 +463,21 @@ internal static class TemplateValidator
                 Problem(fill);
             }
 
-            if (shape.Stroke is not null && CheckStroke(shape.Stroke) is { } stroke)
-            {
-                Problem(stroke);
-            }
+        }
+
+        if (LayerOutline.Of(layer) is { } outline && CheckStroke(outline) is { } stroke)
+        {
+            Problem(stroke);
+        }
+
+        if (!Enum.IsDefined(layer.Blend))
+        {
+            Problem("it has an unknown blend mode.");
+        }
+
+        if (layer is ImageLayer { Scaling: var ofPicture } && !Enum.IsDefined(ofPicture) || layer is ArtFrameLayer { Scaling: var ofArt } && !Enum.IsDefined(ofArt))
+        {
+            Problem("it has an unknown way to scale its picture.");
         }
 
         var problem = layer switch

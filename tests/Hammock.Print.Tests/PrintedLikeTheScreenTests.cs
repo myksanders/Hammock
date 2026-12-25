@@ -38,6 +38,12 @@ public sealed class PrintedLikeTheScreenTests : IDisposable
     public void Looks_print_as_they_show_with_their_soft_parts_as_pictures() => Check(ReferenceCards.Looks());
 
     [Fact]
+    public void Blend_modes_print_as_they_show() => Check(ReferenceCards.Blending());
+
+    [Fact]
+    public void Pixel_art_prints_as_it_shows() => Check(ReferenceCards.PixelArt());
+
+    [Fact]
     public void Shapes_made_by_looks_print_as_they_show() => Check(ReferenceCards.ShapeLooks());
 
     [Fact]
@@ -64,7 +70,8 @@ public sealed class PrintedLikeTheScreenTests : IDisposable
         {
             Symbols = [At(Symbol("icons/gem.png", false), 0), At(Symbol("icons/gem.png", true), 30), At(Symbol(null, false), 60), At(Symbol(null, true), 90)],
         };
-        var text = TextOp.Of(Transform.At(Length.Millimetre(5), Length.Millimetre(10)), RichText.Of("★"), TextStyle.Default, Length.Millimetre(50), Length.Millimetre(40));
+        var text = TextOp.Of(Transform.At(Length.Millimetre(5), Length.Millimetre(10)), RichText.Of("★"), TextStyle.Default, Length.Millimetre(50), Length.Millimetre(40))
+            with { Stroke = new Stroke(new SolidPaint(ink), Length.Point(3), LineJoin.Round) };
         var list = new DisplayList(new PhysicalSize(Length.Millimetre(63), Length.Millimetre(88)), Length.Millimetre(3), [text]);
 
         Check(list, new WithText(_sources, laid));

@@ -395,7 +395,7 @@
               <c:NumberBox x:Name="SpacingBox" Step="1" Minimum="0" Text="{Binding Spacing}" />
             </DockPanel>
           </StackPanel>
-          <Grid x:Name="Properties" ColumnDefinitions="Auto,Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
+          <Grid x:Name="Properties" ColumnDefinitions="Auto,Auto,*,10,Auto,*" RowDefinitions="Auto,8,Auto,6,Auto,6,Auto,Auto,6,Auto,Auto" IsVisible="{Binding HasSingleSelection}">
             <TextBlock Grid.Row="0" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Name}" />
             <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="4" Text="{Binding LayerName}" />
 
@@ -418,15 +418,22 @@
             <TextBlock Grid.Row="6" Grid.Column="4" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Opacity}" />
             <c:NumberBox x:Name="OpacityBox" Step="1" Minimum="0" Maximum="100" Grid.Row="6" Grid.Column="5" Text="{Binding Opacity}" />
             <ContentControl Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="5" Margin="0,6,0,0" Content="{Binding Bindings.Opacity}" />
+            <TextBlock Grid.Row="9" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Static res:Strings.Prop_Blend}" />
+            <ComboBox x:Name="BlendBox" Grid.Row="9" Grid.Column="2" Grid.ColumnSpan="4" HorizontalAlignment="Stretch" MaxDropDownHeight="480"
+                      ItemsSource="{Binding Blends}" SelectedIndex="{Binding Blend}" ToolTip.Tip="{x:Static res:Strings.Prop_BlendTip}" />
+            <TextBlock Grid.Row="10" Grid.Column="1" Classes="label" VerticalAlignment="Center" Margin="0,6,8,0" Text="{x:Static res:Strings.Prop_Scaling}" IsVisible="{Binding IsPicture}" />
+            <ComboBox x:Name="ScalingBox" Grid.Row="10" Grid.Column="2" Grid.ColumnSpan="4" Margin="0,6,0,0" HorizontalAlignment="Stretch" IsVisible="{Binding IsPicture}"
+                      ItemsSource="{Binding Scalings}" SelectedIndex="{Binding Scaling}" ToolTip.Tip="{x:Static res:Strings.Prop_ScalingTip}" />
           </Grid>
         </Panel>
       </c:HammockPanel>
 
       <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Appearance_Title}" Padding="10" DataContext="{Binding Appearance}" x:DataType="vm:AppearanceViewModel">
         <Panel>
-          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Appearance_NoShapes}" IsVisible="{Binding !HasShapes}" />
-          <StackPanel Spacing="8" IsVisible="{Binding HasShapes}">
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Appearance_NoShapes}" IsVisible="{Binding !CanOutline}" />
+          <StackPanel Spacing="8" IsVisible="{Binding CanOutline}">
             <!-- Fill -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasShapes}">
             <DockPanel>
               <Button x:Name="FillChipButton" DockPanel.Dock="Left" Classes="chip" Margin="0,0,8,0" Command="{Binding PickFillCommand}" ToolTip.Tip="{x:Static res:Strings.Appearance_PickFill}">
                 <Border Width="22" Height="22" Background="{Binding FillChip}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" CornerRadius="2" />
@@ -466,6 +473,7 @@
             </StackPanel>
 
             <Border Height="1" Background="{StaticResource Hammock.LineSoft}" />
+            </StackPanel>
 
             <!-- Outline -->
             <DockPanel>
@@ -481,9 +489,9 @@
               <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Width}" />
               <c:NumberBox x:Name="OutlineWidthBox" Step="0.25" Minimum="0" Grid.Row="2" Grid.Column="1" Text="{Binding OutlineWidth}" />
               <ComboBox Grid.Row="4" Grid.ColumnSpan="2" ItemsSource="{Binding Joins}" SelectedIndex="{Binding Join}" HorizontalAlignment="Stretch" />
-              <ComboBox Grid.Row="6" Grid.ColumnSpan="2" ItemsSource="{Binding Caps}" SelectedIndex="{Binding Cap}" HorizontalAlignment="Stretch" />
-              <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Dashes}" />
-              <TextBox x:Name="DashesBox" Grid.Row="8" Grid.Column="1" Text="{Binding Dashes}" PlaceholderText="{x:Static res:Strings.Appearance_DashesHint}" />
+              <ComboBox Grid.Row="6" Grid.ColumnSpan="2" ItemsSource="{Binding Caps}" SelectedIndex="{Binding Cap}" HorizontalAlignment="Stretch" IsVisible="{Binding HasShapes}" />
+              <TextBlock Grid.Row="8" Classes="label" VerticalAlignment="Center" Text="{x:Static res:Strings.Appearance_Dashes}" IsVisible="{Binding HasShapes}" />
+              <TextBox x:Name="DashesBox" Grid.Row="8" Grid.Column="1" Text="{Binding Dashes}" PlaceholderText="{x:Static res:Strings.Appearance_DashesHint}" IsVisible="{Binding HasShapes}" />
             </Grid>
 
             <DockPanel IsVisible="{Binding HasRectangle}">

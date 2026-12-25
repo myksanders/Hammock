@@ -50,6 +50,12 @@ public sealed class GoldenImageTests : IDisposable
         Check($"effect-{key}", ReferenceCards.OneEffect(key), withBleed: false);
 
     [Fact]
+    public void Every_blend_mode_over_colour_and_paper_in_groups_and_with_a_look() => Check("blending", ReferenceCards.Blending());
+
+    [Fact]
+    public void Pixel_art_keeps_hard_edges_and_other_pictures_dont() => Check("pixel-art", ReferenceCards.PixelArt());
+
+    [Fact]
     public void Shape_looks_mats_bands_and_rings() => Check("shape-looks", ReferenceCards.ShapeLooks());
 
     [Fact]

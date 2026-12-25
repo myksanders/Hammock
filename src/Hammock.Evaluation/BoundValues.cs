@@ -62,7 +62,7 @@ public static class BoundValues
             {
                 (BoundProperty.Opacity, _, double opacity) => layer with { Opacity = opacity },
                 (BoundProperty.Fill, ShapeLayer shape, Colour colour) => shape with { Fill = new SolidPaint(colour) },
-                (BoundProperty.StrokeColour, ShapeLayer { Stroke: { } stroke } shape, Colour colour) => shape with { Stroke = stroke with { Paint = new SolidPaint(colour) } },
+                (BoundProperty.StrokeColour, _, Colour colour) when LayerOutline.Of(layer) is { } stroke => LayerOutline.With(layer, stroke with { Paint = new SolidPaint(colour) }),
                 (BoundProperty.TextColour, TextLayer text, Colour colour) => text.WithStyles(s => s with { Colour = colour }),
                 _ => layer,
             });

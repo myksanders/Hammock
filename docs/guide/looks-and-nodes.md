@@ -156,6 +156,8 @@ picture editor's layer style panel has them:
 | Colour adjust | Hue, Saturation, Brightness |
 | Colour overlay | Colour, Opacity |
 | Gradient overlay | Start, End, Angle, Opacity |
+| Outline | Colour, Opacity, Size: a solid line around the layer, behind it, following the see-through edge of cut-out art |
+| Inner outline | Colour, Opacity, Size: a solid line just inside the edge, so the layer gets no bigger |
 
 To use one, wire **Layer → Picture** into its **Picture**, and its **Picture** into **Look** (or into the next
 effect, to stack them). Choose the group to change its settings in the side panel.

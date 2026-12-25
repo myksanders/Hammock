@@ -100,6 +100,12 @@ The Card art panel and the Card art window show each picture's **effective resol
 the inches it really prints at in the frame, after your scaling. Below **250 ppi** it's flagged "Low
 resolution for print: may print soft". Aim for 300.
 
+### Pixel art
+
+Select a picture or a card art frame and set **Scaling**, in Properties, to **Pixel art**. Its pixels then stay
+crisp squares however far it is enlarged, on screen and in print, and it gets no low-resolution warning. **Smooth**, the usual
+choice, is right for paintings and photos.
+
 ### Big files and snapshots
 
 - Very large originals are shrunk once for the screen and the shrunk copies kept in the project's

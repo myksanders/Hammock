@@ -202,15 +202,15 @@ public static class CardEvaluator
         (ShowLayer s, _) => layer with { Visible = s.Visible },
         (SetOpacity o, _) => layer with { Opacity = o.Opacity },
         (SetFill f, ShapeLayer shape) => shape with { Fill = f.Fill },
-        (SetStrokePaint s, ShapeLayer { Stroke: { } stroke } shape) => shape with { Stroke = stroke with { Paint = s.Paint } },
+        (SetStrokePaint s, _) when LayerOutline.Of(layer) is { } stroke => LayerOutline.With(layer, stroke with { Paint = s.Paint }),
         (SetTextColour c, TextLayer text) => text.WithStyles(s => s with { Colour = c.Colour }),
         _ => layer,
     };
 
     private static ValueList<DrawOp> Draw(ValueList<Layer> layers, Context context) =>
-        [.. layers.Where(l => l.Visible).Select(l => Looked(l, Draw(l, context), context))];
+        [.. layers.Where(l => l.Visible).Select(l => Looked(l, Draw(l, context), context) with { Blend = l.Blend })];
 
-    // A layer with a look draws through it, worked out for this card (ADR 0044); one that changes nothing draws as it is.
+    // The whole of it blends, look and all: the layer inside its look is plain. A layer with a look draws through it, worked out for this card (ADR 0044); one that changes nothing draws as it is.
     private static DrawOp Looked(Layer layer, DrawOp op, Context context) =>
         context.Looks?.GetValueOrDefault(layer.Id) is { } graph
         && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format) { Light = context.Light, Layer = layer }).Effect is { } effect
@@ -221,16 +221,16 @@ public static class CardEvaluator
     {
         GroupLayer g => Group(g, context),
         ShapeLayer s => Shape(s),
-        ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit),
+        ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit) { Scaling = i.Scaling },
         ArtFrameLayer a => Art(a, context.Card),
-        TextLayer t => new TextOp(t.Transform, t.Opacity, context.Texts?.GetValueOrDefault(t.Id) ?? Split(Paragraphs(t, context)), t.Fit, t.Width, t.Height, t.Id),
+        TextLayer t => new TextOp(t.Transform, t.Opacity, context.Texts?.GetValueOrDefault(t.Id) ?? Split(Paragraphs(t, context)), t.Fit, t.Width, t.Height, t.Id) { Stroke = t.Stroke is { } line && line.Width > Model.Units.Length.Zero ? line : null },
         _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
     };
 
     // The card's own placement, when its art was moved or scaled by hand, wins over the frame's.
-    private static ArtOp Art(ArtFrameLayer frame, Card card) => card.Art?.Crop is { } crop
+    private static ArtOp Art(ArtFrameLayer frame, Card card) => (card.Art?.Crop is { } crop
         ? new ArtOp(frame.Transform, frame.Opacity, card.Id, frame.Width, frame.Height, ImageFit.Manual, crop.Offset, crop.Scale, frame.Id)
-        : new ArtOp(frame.Transform, frame.Opacity, card.Id, frame.Width, frame.Height, frame.Fit, frame.Offset, frame.Scale, frame.Id);
+        : new ArtOp(frame.Transform, frame.Opacity, card.Id, frame.Width, frame.Height, frame.Fit, frame.Offset, frame.Scale, frame.Id)) with { Scaling = frame.Scaling };
 
     private static GroupOp Group(GroupLayer group, Context context)
     {

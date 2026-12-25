@@ -17,8 +17,79 @@ public static class SkiaRenderer
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(sources);
+        if (!list.Ops.Any(o => o.Blends))
+        {
+            Draw(canvas, list.Ops, sources);
+            return;
+        }
+
+        if (sources.InkProof is not var (plain, inks))
+        {
+            // The card mixes with its own paper only, never with whatever the canvas shows around or beneath it.
+            var whole = canvas.SaveLayer();
+            Draw(canvas, list.Ops, sources);
+            canvas.RestoreToCount(whole);
+            return;
+        }
+
+        // Within the bleed, on paper, as it prints; what lies outside isn't printed, so it shows as usual.
+        var bleed = (float)list.Bleed.Points;
+        var card = SKRect.Create(-bleed, -bleed, (float)list.Size.Width.Points + (2 * bleed), (float)list.Size.Height.Points + (2 * bleed));
+        var saved = canvas.Save();
+        canvas.ClipRect(card, SKClipOperation.Difference);
+        canvas.SaveLayer();
         Draw(canvas, list.Ops, sources);
+        canvas.RestoreToCount(saved);
+        saved = canvas.Save();
+        canvas.ClipRect(card);
+        InkProof.Draw(canvas, list.Ops, plain, inks);
+        canvas.RestoreToCount(saved);
     }
+
+    /// <summary>Draws <paramref name="ops"/> so they blend with each other but not with what is already there.</summary>
+    internal static void DrawWhole(SKCanvas canvas, IReadOnlyList<DrawOp> ops, IRenderSources sources)
+    {
+        var saved = canvas.Save();
+        if (ops.Any(o => o.Blends))
+        {
+            canvas.SaveLayer();
+        }
+
+        Draw(canvas, ops, sources);
+        canvas.RestoreToCount(saved);
+    }
+
+    /// <summary>A layer's blend mode as Skia's.</summary>
+    public static SKBlendMode Mode(LayerBlend blend) => blend switch
+    {
+        LayerBlend.Darken => SKBlendMode.Darken,
+        LayerBlend.Multiply => SKBlendMode.Multiply,
+        LayerBlend.ColourBurn => SKBlendMode.ColorBurn,
+        LayerBlend.Lighten => SKBlendMode.Lighten,
+        LayerBlend.Screen => SKBlendMode.Screen,
+        LayerBlend.ColourDodge => SKBlendMode.ColorDodge,
+        LayerBlend.Overlay => SKBlendMode.Overlay,
+        LayerBlend.SoftLight => SKBlendMode.SoftLight,
+        LayerBlend.HardLight => SKBlendMode.HardLight,
+        LayerBlend.Difference => SKBlendMode.Difference,
+        LayerBlend.Exclusion => SKBlendMode.Exclusion,
+        LayerBlend.Hue => SKBlendMode.Hue,
+        LayerBlend.Saturation => SKBlendMode.Saturation,
+        LayerBlend.Colour => SKBlendMode.Color,
+        LayerBlend.Luminosity => SKBlendMode.Luminosity,
+        _ => SKBlendMode.SrcOver,
+    };
+
+    // On the black plate PDF's four colour modes don't mix: hue, saturation and colour leave the black beneath, and
+    // luminosity brings its own (ISO 32000, 11.3.5.3).
+    private static SKBlendMode Mode(LayerBlend blend, IRenderSources sources) =>
+        sources is not PlateSources { Plate: InkPlate.Black } ? Mode(blend)
+        : blend switch
+        {
+            LayerBlend.Hue or LayerBlend.Saturation or LayerBlend.Colour => SKBlendMode.DstOver,
+            LayerBlend.Luminosity => SKBlendMode.SrcOver,
+            _ => Mode(blend),
+        };
 
     /// <summary>Draws <paramref name="ops"/> in the canvas's current space, as <see cref="Draw(SKCanvas, DisplayList, IRenderSources)"/> does.</summary>
     public static void Draw(SKCanvas canvas, IEnumerable<DrawOp> ops, IRenderSources sources)
@@ -42,7 +113,11 @@ public static class SkiaRenderer
     /// Draws <paramref name="ops"/> through <paramref name="effect"/> (ADR 0047): drawn node by node into a picture at
     /// the canvas's resolution, or found among the sources' kept looks, and placed where the layer is.
     /// </summary>
-    public static void DrawThrough(SKCanvas canvas, Evaluation.Looks.Effect effect, IReadOnlyList<DrawOp> ops, IRenderSources sources)
+    public static void DrawThrough(SKCanvas canvas, Evaluation.Looks.Effect effect, IReadOnlyList<DrawOp> ops, IRenderSources sources) =>
+        DrawThrough(canvas, effect, ops, sources, inOwnColours: false);
+
+    // On a plate, a part inOwnColours is worked out in the design's colours and then turned into inks, as a picture.
+    internal static void DrawThrough(SKCanvas canvas, Evaluation.Looks.Effect effect, IReadOnlyList<DrawOp> ops, IRenderSources sources, bool inOwnColours)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(effect);
@@ -99,7 +174,13 @@ public static class SkiaRenderer
 
         var destination = SKRect.Create((float)area.X, (float)area.Y, (float)area.Width, (float)area.Height);
         var options = aligned ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKFilterMode.Linear);
-        if (sources.Looks is { } kept)
+        if (sources is PlateSources plates)
+        {
+            using var part = EffectRaster.Render(effect, ops, area, scale, inOwnColours ? plates.Plain : sources);
+            using var inked = inOwnColours ? plates.Inked(part) : null;
+            canvas.DrawImage(inked ?? part, destination, options, sampling);
+        }
+        else if (sources.Looks is { } kept)
         {
             using var picture = kept.Get(effect, ops, area, scale, sources);
             canvas.DrawImage(picture.Image, destination, options, sampling);
@@ -151,11 +232,10 @@ public static class SkiaRenderer
 
         var saved = canvas.Save();
         Place(canvas, op.Transform);
-        if (op.Opacity < 1)
+        if (op.IsLaidOnWhole)
         {
-            // A layer, not a translucent paint, so a stroke doesn't show the fill beneath it.
-            using var alpha = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(op.Opacity * 255)) };
-            canvas.SaveLayer(alpha);
+            using var laid = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(op.Opacity * 255)), BlendMode = Mode(op.Blend, sources) };
+            canvas.SaveLayer(laid);
         }
 
         switch (op)
@@ -164,20 +244,33 @@ public static class SkiaRenderer
                 DrawGroup(canvas, g, sources);
                 break;
             case EffectOp e:
-                DrawThrough(canvas, e.Effect, e.Children, sources);
+                if (sources is PlateSources plates)
+                {
+                    plates.DrawLook(canvas, e.Effect, e.Children);
+                }
+                else
+                {
+                    DrawThrough(canvas, e.Effect, e.Children, sources);
+                }
+
                 break;
             case ShapeOp s:
                 DrawShape(canvas, s, sources.Proof);
                 break;
             case ImageOp i:
-                Pictures.Draw(canvas, sources.Asset(i.Asset), i.Width, i.Height, i.Fit, default, 1);
+                Pictures.Draw(canvas, sources.Asset(i.Asset), i.Width, i.Height, i.Fit, default, 1, i.Scaling);
                 break;
             case ArtOp a:
-                Pictures.Draw(canvas, sources.Art(a.Card), a.Width, a.Height, a.Fit, a.Offset, a.Scale);
+                Pictures.Draw(canvas, sources.Art(a.Card), a.Width, a.Height, a.Fit, a.Offset, a.Scale, a.Scaling);
                 break;
             case TextOp t:
                 if (sources.Text(t) is { } laid)
                 {
+                    if (laid.Outlined(t.Stroke) is { } around)
+                    {
+                        DrawShape(canvas, around, sources.Proof);
+                    }
+
                     foreach (var piece in laid.Pieces)
                     {
                         DrawShape(canvas, new ShapeOp(Transform.Identity, 1, new PathOutline(piece.Outline), new SolidPaint(piece.Colour), null), sources.Proof);

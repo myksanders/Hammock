@@ -108,7 +108,7 @@ internal sealed partial class SwatchesViewModel(DesignViewModel design, IDialogs
     {
         var shape = design.Session?.SelectedShapes is [var first, ..] ? first : null;
         var text = design.Session?.SelectedText is [var frame, ..] ? frame : null;
-        var paint = ToOutline ? shape?.Stroke?.Paint : shape?.Fill ?? (text is null ? null : new SolidPaint(text.Paragraphs[0].Style.Colour));
+        var paint = ToOutline ? LayerOutline.Of((Layer?)shape ?? text)?.Paint : shape?.Fill ?? (text is null ? null : new SolidPaint(text.Paragraphs[0].Style.Colour));
         Colour colour = paint is SolidPaint s ? s.Colour : NewShapes.Stroke.Paint is SolidPaint k ? k.Colour : RgbColour.Black;
         var name = await dialogs.PromptAsync(Strings.Swatch_NewTitle, Strings.Swatch_Name, Commands.FreeName(Strings.Swatch_DefaultName), CheckName(null));
         if (name is null)

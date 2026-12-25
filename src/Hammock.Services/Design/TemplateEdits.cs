@@ -462,17 +462,13 @@ public static class TemplateEdits
         return Math.Round(degrees, 2);
     }
 
-    /// <summary>Changes the outline of the shapes among <paramref name="ids"/> (and inside selected groups); null for none.</summary>
+    /// <summary>Changes the outline of the shapes and text among <paramref name="ids"/> (and inside selected groups); null for none.</summary>
     public static Template SetStroke(Template template, IEnumerable<LayerId> ids, Func<Stroke?, Stroke?> change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return Shapes(template, ids).Aggregate(template, (t, id) => t.UpdateLayer(id, l => l switch
-        {
-            RectangleLayer r => r with { Stroke = change(r.Stroke) },
-            EllipseLayer e => e with { Stroke = change(e.Stroke) },
-            PathLayer p => p with { Stroke = change(p.Stroke) },
-            _ => l,
-        }));
+        List<LayerId> chosen = [.. ids];
+        return Shapes(template, chosen).Concat(TextFrames(template, chosen))
+            .Aggregate(template, (t, id) => t.UpdateLayer(id, l => LayerOutline.With(l, change(LayerOutline.Of(l)))));
     }
 
     /// <summary>Rounds the corners of the rectangles among <paramref name="ids"/>, no more than half their shorter side.</summary>

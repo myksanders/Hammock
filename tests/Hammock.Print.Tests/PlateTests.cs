@@ -5,7 +5,9 @@ using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
+using Hammock.Rendering;
 using Hammock.Rendering.Tests;
+using SkiaSharp;
 
 namespace Hammock.Print.Tests;
 
@@ -57,6 +59,91 @@ public sealed class PlateTests : IDisposable
         Assert.True(grey is { C: < 8, M: < 8, Y: < 8, K: > 80 }, $"Grey printed as {grey}.");
     }
 
+    /// <summary>
+    /// The soft proof of layers that blend is what the PDF really gives: its plates from Ghostscript, shown through the same
+    /// profile, against Hammock's proof of the same card. A proof that mixed in RGB differs over most of the blends.
+    /// </summary>
+    [Fact]
+    public void Blends_soft_proof_as_their_plates_print()
+    {
+        var list = CardEvaluator.Evaluate(ReferenceCards.Blending(), ReferenceCards.Card("Unit", 1));
+        var plates = Separate(ReferenceCards.Blending());
+        using var proofed = SkiaRenderer.Render(list, Dpi, withBleed: true, new Proofed(_sources, new Inks(_profile)));
+        using var shown = SKBitmap.FromImage(proofed);
+        var printed = new byte[plates.Pixels.Length / 4 * 3];
+        _profile.InksToSrgb(plates.Pixels, printed);
+
+        // Ghostscript may round the page a pixel smaller than Hammock does.
+        var (width, height) = (plates.Width, plates.Pixels.Length / 4 / plates.Width);
+        Assert.InRange(shown.Width - width, 0, 1);
+        Assert.InRange(shown.Height - height, 0, 1);
+        // Ghostscript draws hard edges where Skia smooths them, so only places without an edge are compared: most of the card.
+        var (compared, different) = (0, 0);
+        for (var y = 1; y < height - 1; y++)
+        {
+            for (var x = 1; x < width - 1; x++)
+            {
+                var at = ((y * width) + x) * 3;
+                var around = from dy in Enumerable.Range(-1, 3) from dx in Enumerable.Range(-1, 3) select ((((y + dy) * width) + x + dx) * 3);
+                if (around.Any(j => Apart(printed.AsSpan(at, 3), printed.AsSpan(j, 3)) > 12))
+                {
+                    continue;
+                }
+
+                compared++;
+                var c = shown.GetPixel(x, y);
+                if (Apart(printed.AsSpan(at, 3), [c.Red, c.Green, c.Blue]) > 12)
+                {
+                    different++;
+                }
+            }
+        }
+
+        Assert.True(compared > width * height * 0.85, $"Only {compared} of {width * height} pixels could be compared.");
+        Assert.True(different < compared * 0.005, $"{different / (double)compared:P2} of the card proofs unlike it prints.");
+
+        static int Apart(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b) => Math.Max(Math.Abs(a[0] - b[0]), Math.Max(Math.Abs(a[1] - b[1]), Math.Abs(a[2] - b[2])));
+    }
+
+    private sealed class Inks(OutputProfile profile) : IInks, IColourProof
+    {
+        public (double C, double M, double Y, double K) InksOf(Colour colour)
+        {
+            var ink = colour switch
+            {
+                CmykColour c => new Cmyk((double)c.C / 100, (double)c.M / 100, (double)c.Y / 100, (double)c.K / 100),
+                RgbColour { R: 0, G: 0, B: 0 } => new Cmyk(0, 0, 0, 1),
+                RgbColour c => profile.FromSrgb(c.R / 255.0, c.G / 255.0, c.B / 255.0),
+                _ => throw new NotSupportedException(),
+            };
+            return (ink.C, ink.M, ink.Y, ink.K);
+        }
+
+        public void PictureToInks(ReadOnlySpan<byte> rgb, Span<byte> cmyk) => profile.PicturesToCmyk(rgb, cmyk);
+
+        public void Show(ReadOnlySpan<byte> cmyk, Span<byte> rgb) => profile.InksToSrgb(cmyk, rgb);
+
+        public SKColorF Show(Colour colour, double opacity = 1)
+        {
+            var (c, m, y, k) = InksOf(colour);
+            var (r, g, b) = profile.ToSrgb(new Cmyk(c, m, y, k));
+            return new SKColorF((float)r, (float)g, (float)b, (float)opacity);
+        }
+    }
+
+    private sealed class Proofed(IRenderSources plain, Inks inks) : IRenderSources
+    {
+        public IColourProof Proof => inks;
+
+        public (IRenderSources Plain, IInks Inks)? InkProof => (plain, inks);
+
+        public SourceImage? Asset(string asset) => plain.Asset(asset);
+
+        public SourceImage? Art(CardId card) => plain.Art(card);
+
+        public LaidOutText? Text(TextOp text) => plain.Text(text);
+    }
+
     private Plates Separate(Template template)
     {
         var pdf = Path.Combine(_folder, "card.pdf");
@@ -83,6 +170,10 @@ public sealed class PlateTests : IDisposable
     /// <summary>A Netpbm PAM of CMYK pixels, one byte per ink (255 = solid).</summary>
     private sealed class Plates(int width, byte[] pixels, double bleedMm)
     {
+        public byte[] Pixels => pixels;
+
+        public int Width => width;
+
         public static Plates Read(byte[] file, double bleedMm)
         {
             var end = IndexOf(file, "ENDHDR\n"u8) + "ENDHDR\n".Length;

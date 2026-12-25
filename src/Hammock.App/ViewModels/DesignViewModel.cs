@@ -1129,6 +1129,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         if (Session is not { } session || session.Selection.Count != 1 || session.Template.FindLayer(session.Selection[0]) is not { } layer)
         {
             LayerName = X = Y = Width = Height = Rotation = Opacity = "";
+            IsPicture = false;
             return;
         }
 
@@ -1143,6 +1144,11 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             layer.Transform.Rotation.ToString("0.##", Wording.Culture),
             (layer.Opacity * 100).ToString("0.#", Wording.Culture));
         (LayerName, X, Y, Width, Height, Rotation, Opacity) = _shown;
+        _refreshingLists = true;
+        Blend = (int)layer.Blend;
+        IsPicture = layer is ImageLayer or ArtFrameLayer;
+        Scaling = (int)(layer switch { ImageLayer i => i.Scaling, ArtFrameLayer a => a.Scaling, _ => PictureScaling.Smooth });
+        _refreshingLists = false;
     }
 
     /// <summary>A length as the panel shows it: millimetres to a hundredth, which is finer than print can hold.</summary>
@@ -1710,6 +1716,48 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     private int _referenceIndex = 4;
 
     partial void OnReferenceIndexChanged(int value) => RefreshProperties();
+
+    /// <summary>The blend modes, in the order of <see cref="LayerBlend"/>.</summary>
+    public IReadOnlyList<string> Blends { get; } =
+    [
+        Strings.Blend_Normal, Strings.Blend_Darken, Strings.Blend_Multiply, Strings.Blend_ColourBurn, Strings.Blend_Lighten, Strings.Blend_Screen,
+        Strings.Blend_ColourDodge, Strings.Blend_Overlay, Strings.Blend_SoftLight, Strings.Blend_HardLight, Strings.Blend_Difference,
+        Strings.Blend_Exclusion, Strings.Blend_Hue, Strings.Blend_Saturation, Strings.Blend_Colour, Strings.Blend_Luminosity,
+    ];
+
+    /// <summary>The ways a picture is enlarged, in the order of <see cref="PictureScaling"/>.</summary>
+    public IReadOnlyList<string> Scalings { get; } = [Strings.Scaling_Smooth, Strings.Scaling_Pixels];
+
+    private bool _refreshingLists;
+
+    /// <summary>How the selected layer mixes with what is beneath it.</summary>
+    [ObservableProperty]
+    private int _blend;
+
+    /// <summary>Whether the selected layer is a picture or an art frame, whose pixels can stay hard.</summary>
+    [ObservableProperty]
+    private bool _isPicture;
+
+    [ObservableProperty]
+    private int _scaling;
+
+    partial void OnBlendChanged(int value) => ChangeLayer(EditLabels.SetBlend, l => l with { Blend = (LayerBlend)value });
+
+    partial void OnScalingChanged(int value) => ChangeLayer(EditLabels.SetScaling, l => l switch
+    {
+        ImageLayer i => i with { Scaling = (PictureScaling)value },
+        ArtFrameLayer a => a with { Scaling = (PictureScaling)value },
+        _ => l,
+    });
+
+    private void ChangeLayer(string label, Func<Layer, Layer> change)
+    {
+        // A list without a choice (-1) is one being filled, not a wish.
+        if (!_refreshingLists && Blend >= 0 && Scaling >= 0 && Session is { Selection: [var only] } session)
+        {
+            _project.Try(() => Commands.Apply(label, session.TemplateId, t => t.UpdateLayer(only, change)));
+        }
+    }
 
     private delegate bool Parser(string text, out double value);
 

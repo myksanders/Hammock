@@ -24,6 +24,8 @@ public static class BuiltInRecipes
     public const string ColourAdjust = "colour-adjust";
     public const string ColourOverlay = "colour-overlay";
     public const string GradientOverlay = "gradient-overlay";
+    public const string Outline = "outline";
+    public const string InnerOutline = "inner-outline";
 
     private static readonly RgbColour Glow = new(0xFF, 0xFF, 0xBE);
 
@@ -38,6 +40,8 @@ public static class BuiltInRecipes
         new(ColourAdjust, MakeColourAdjust()),
         new(ColourOverlay, MakeColourOverlay()),
         new(GradientOverlay, MakeGradientOverlay()),
+        new(Outline, MakeOutline()),
+        new(InnerOutline, MakeInnerOutline()),
     ];
 
     /// <summary>
@@ -174,6 +178,37 @@ public static class BuiltInRecipes
         b.Expose("Angle", PortType.Number, new NumberSetting(90), (gradient, "Angle"));
         b.Expose("Opacity", PortType.Number, new NumberSetting(100), (faded, "Opacity"));
         return b.Done(GradientOverlay, blend);
+    }
+
+    /// <summary>
+    /// A solid line around the layer, following what is see-through in it: its coverage grown by the size and filled,
+    /// under it, so the line never covers any of the layer (as around text, ADR 0051).
+    /// </summary>
+    private static LookRecipe MakeOutline()
+    {
+        var b = new Builder();
+        var grown = b.Add("picture.grow", 180, 160, b.Add("picture.alpha", 0, 160, b.Picture, "Picture"), "Picture");
+        var fill = b.Add("picture.fill", 360, 160, grown, "Picture");
+        var blend = b.Blend(fill, b.Picture, 540, "normal");
+        b.Expose("Colour", PortType.Colour, new ColourSetting(RgbColour.Black), (fill, "Colour"));
+        b.Expose("Opacity", PortType.Number, new NumberSetting(100), (fill, "Opacity"));
+        b.Expose("Size", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)), (grown, "Amount"));
+        return b.Done(Outline, blend);
+    }
+
+    /// <summary>A solid line just inside the layer's edge, over it: the layer filled, less itself shrunk by the size.</summary>
+    private static LookRecipe MakeInnerOutline()
+    {
+        var b = new Builder();
+        var shrunk = b.Add("picture.shrink", 0, 320, b.Picture, "Picture");
+        var fill = b.Add("picture.fill", 0, 160, b.Picture, "Picture");
+        var ring = b.Add("picture.mask", 180, 160, fill, "Picture", ("Invert", new YesNoSetting(true)));
+        b.Wire(shrunk, ring, "Mask");
+        var blend = b.Blend(b.Picture, ring, 360, "normal");
+        b.Expose("Colour", PortType.Colour, new ColourSetting(RgbColour.Black), (fill, "Colour"));
+        b.Expose("Opacity", PortType.Number, new NumberSetting(100), (fill, "Opacity"));
+        b.Expose("Size", PortType.Length, new LengthSetting(Length.Millimetre(0.5m)), (shrunk, "Amount"));
+        return b.Done(InnerOutline, blend);
     }
 
     // Builds a recipe's inside: nodes left to right, a group input whose first port is the picture, and the group's

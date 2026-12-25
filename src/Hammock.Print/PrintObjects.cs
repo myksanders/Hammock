@@ -17,7 +17,8 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
     public int Resolution { get; } = resolution;
 
     private readonly Dictionary<SKImage, PdfRef> _images = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<double, PdfRef> _opacities = [];
+    private readonly Dictionary<(double, LayerBlend), PdfRef> _laid = [];
+    private readonly Dictionary<(SKImage Image, int Times), PdfRef> _pixelArt = [];
 
     public PdfFile File { get; } = file;
 
@@ -29,13 +30,59 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
     private PdfRef? _overprint;
 
     /// <summary>A graphics state painting fills and strokes at <paramref name="opacity"/>.</summary>
-    public PdfRef Opacity(double opacity)
+    public PdfRef Opacity(double opacity) => Laid(opacity, LayerBlend.Normal);
+
+    /// <summary>A graphics state painting at <paramref name="opacity"/>, mixed with what is there as <paramref name="blend"/> says (ADR 0051).</summary>
+    public PdfRef Laid(double opacity, LayerBlend blend)
     {
-        var key = Math.Round(opacity, 4);
-        if (!_opacities.TryGetValue(key, out var r))
+        var strength = Math.Round(opacity, 4);
+        if (!_laid.TryGetValue((strength, blend), out var r))
         {
-            r = File.Add($"<< /Type /ExtGState /ca {Num(key)} /CA {Num(key)} >>");
-            _opacities[key] = r;
+            var mode = blend == LayerBlend.Normal ? "" : $" /BM /{ModeName(blend)}";
+            r = File.Add($"<< /Type /ExtGState /ca {Num(strength)} /CA {Num(strength)}{mode} >>");
+            _laid[(strength, blend)] = r;
+        }
+
+        return r;
+    }
+
+    /// <summary>The rest of an isolated group's dictionary: in CMYK its parts mix in ink, as the page does.</summary>
+    public string Isolated => Colours.Profile is null ? " /I true" : " /I true /CS /DeviceCMYK";
+
+    private static string ModeName(LayerBlend blend) => blend switch
+    {
+        LayerBlend.ColourBurn => "ColorBurn",
+        LayerBlend.ColourDodge => "ColorDodge",
+        LayerBlend.Colour => "Color",
+        _ => blend.ToString(), // the rest have PDF's own names
+    };
+
+    /// <summary>The most times over pixel art is enlarged, and the most pixels that may give.</summary>
+    private const int MostTimes = 64;
+
+    private const double MostPixels = 16_000_000;
+
+    /// <summary>
+    /// A picture of hard-edged pixels, printed <paramref name="width"/> points wide in its own space: enlarged a whole number of times,
+    /// to the print's resolution or more, so that nothing between here and the press can soften its edges (ADR 0051).
+    /// </summary>
+    public PdfRef PixelArt(SKImage image, double width)
+    {
+        var wanted = (int)Math.Ceiling(width / 72 * Resolution / image.Width);
+        var room = (int)Math.Sqrt(MostPixels / ((double)image.Width * image.Height));
+        var times = Math.Clamp(Math.Min(wanted, room), 1, MostTimes);
+        if (!_pixelArt.TryGetValue((image, times), out var r))
+        {
+            var info = new SKImageInfo(image.Width * times, image.Height * times, SKColorType.Rgba8888, SKAlphaType.Unpremul, SKColorSpace.CreateSrgb());
+            using var larger = new SKBitmap(info);
+            using var own = new SKBitmap(new SKImageInfo(image.Width, image.Height, info.ColorType, info.AlphaType, info.ColorSpace));
+            if (!image.ReadPixels(own.Info, own.GetPixels(), own.RowBytes, 0, 0) || !own.ScalePixels(larger, new SKSamplingOptions(SKFilterMode.Nearest)))
+            {
+                throw new InvalidOperationException($"Can't enlarge a {image.Width}×{image.Height} picture.");
+            }
+
+            using var enlarged = SKImage.FromBitmap(larger);
+            _pixelArt[(image, times)] = r = Write(enlarged, smooth: false);
         }
 
         return r;
@@ -85,7 +132,7 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
     public PdfRef Gray(ReadOnlySpan<byte> pixels, int width, int height) =>
         File.AddStream(pixels, string.Create(CultureInfo.InvariantCulture, $"/Type /XObject /Subtype /Image /Width {width} /Height {height} /BitsPerComponent 8 /ColorSpace /DeviceGray /Interpolate true"));
 
-    private PdfRef Write(SKImage image)
+    private PdfRef Write(SKImage image, bool smooth = true)
     {
         var (width, height) = (image.Width, image.Height);
         var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
@@ -111,16 +158,17 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
 
         var size = string.Create(CultureInfo.InvariantCulture, $"/Width {width} /Height {height} /BitsPerComponent 8");
         var mask = opaque ? "" : $" /SMask {File.AddStream(alpha, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceGray")}";
+        var between = smooth ? "/Interpolate true" : "/Interpolate false";
         PdfRef r;
         if (Colours.Profile is { } profile)
         {
             var cmyk = new byte[count * 4];
             profile.PicturesToCmyk(rgb, cmyk);
-            r = File.AddStream(cmyk, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceCMYK /Interpolate true{mask}");
+            r = File.AddStream(cmyk, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceCMYK {between}{mask}");
         }
         else
         {
-            r = File.AddStream(rgb, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceRGB /Interpolate true{mask}");
+            r = File.AddStream(rgb, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceRGB {between}{mask}");
         }
 
         return r;

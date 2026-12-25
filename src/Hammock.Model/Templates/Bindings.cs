@@ -30,7 +30,7 @@ public sealed record Binding(LayerId Layer, BoundProperty Property, FieldId Fiel
         return layer switch
         {
             ShapeLayer => [BoundProperty.Opacity, BoundProperty.Fill, BoundProperty.StrokeColour],
-            TextLayer => [BoundProperty.Opacity, BoundProperty.TextColour],
+            TextLayer => [BoundProperty.Opacity, BoundProperty.TextColour, BoundProperty.StrokeColour],
             _ => [BoundProperty.Opacity],
         };
     }

@@ -52,11 +52,12 @@ internal sealed class CardPainter
 
         Content.Save();
         Content.Concat(Affine.Of(op.Transform));
-        if (op.Opacity < 1)
+        if (op.IsLaidOnWhole)
         {
-            // A group, not translucent paint, so a stroke doesn't show the fill beneath it (as on screen).
-            var form = Group(inner => inner.PaintContent(op));
-            Content.State(Resources.State(_objects.Opacity(op.Opacity)));
+            // A group, not translucent paint, so a stroke doesn't show the fill beneath it (as on screen). Isolated: what
+            // blends inside it blends with the rest of it, and only the whole with the card.
+            var form = Group(inner => inner.PaintContent(op), isolated: true);
+            Content.State(Resources.State(_objects.Laid(op.Opacity, op.Blend)));
             Content.Do(Resources.XObject(form));
         }
         else
@@ -81,14 +82,19 @@ internal sealed class CardPainter
                 PaintShape(s.Outline, s.Fill, s.Stroke);
                 break;
             case ImageOp i:
-                PaintPicture(_sources.Asset(i.Asset), i.Width, i.Height, i.Fit, default, 1);
+                PaintPicture(_sources.Asset(i.Asset), i.Width, i.Height, i.Fit, default, 1, i.Scaling);
                 break;
             case ArtOp a:
-                PaintPicture(_sources.Art(a.Card), a.Width, a.Height, a.Fit, a.Offset, a.Scale);
+                PaintPicture(_sources.Art(a.Card), a.Width, a.Height, a.Fit, a.Offset, a.Scale, a.Scaling);
                 break;
             case TextOp t:
                 if (_sources.Text(t) is { } laid)
                 {
+                    if (laid.Outlined(t.Stroke) is { } around)
+                    {
+                        PaintShape(around.Outline, null, around.Stroke);
+                    }
+
                     foreach (var piece in laid.Pieces)
                     {
                         PaintShape(new PathOutline(piece.Outline), new SolidPaint(piece.Colour), null);
@@ -107,13 +113,13 @@ internal sealed class CardPainter
     }
 
     /// <summary>Paints into a transparency group of its own, in the current space, and returns it.</summary>
-    private PdfRef Group(Action<CardPainter> paint, string colourSpace = "")
+    private PdfRef Group(Action<CardPainter> paint, string colourSpace = "", bool isolated = false)
     {
         var inverse = Content.Current.Invert() ?? Affine.Identity;
         var box = Transformed(_bounds, inverse);
         var inner = new CardPainter(_objects, _sources, box, _ink);
         paint(inner);
-        var space = colourSpace.Length > 0 ? $" /CS {colourSpace}" : "";
+        var space = colourSpace.Length > 0 ? $" /CS {colourSpace}" : isolated ? _objects.Isolated : "";
         return _objects.File.AddStream(inner.Content.ToBytes(),
             $"/Type /XObject /Subtype /Form /BBox [{Num(box.X)} {Num(box.Y)} {Num(box.X + box.Width)} {Num(box.Y + box.Height)}] " +
             $"/Group << /S /Transparency{space} >> /Resources {inner.Resources.Dictionary()}");
@@ -146,7 +152,11 @@ internal sealed class CardPainter
             PaintSoft(under, op.Children);
         }
 
-        if (parts.Layer)
+        if (parts.Layer && op.Children.Any(c => c.Blends))
+        {
+            Content.Do(Resources.XObject(Group(inner => inner.Paint(op.Children), isolated: true)));
+        }
+        else if (parts.Layer)
         {
             Paint(op.Children);
         }
@@ -359,7 +369,7 @@ internal sealed class CardPainter
         Content.Restore();
     }
 
-    private void PaintPicture(SourceImage? source, Length width, Length height, ImageFit fit, LengthPoint offset, double scale)
+    private void PaintPicture(SourceImage? source, Length width, Length height, ImageFit fit, LengthPoint offset, double scale, PictureScaling scaling = PictureScaling.Smooth)
     {
         var (w, h) = (width.Points, height.Points);
         if (source is null)
@@ -379,7 +389,7 @@ internal sealed class CardPainter
 
         var image = source.Image;
         var placed = PicturePlacement.Place(image.Width, image.Height, source.PixelsPerInch, w, h, fit, offset, scale);
-        var xobject = Resources.XObject(_objects.Image(image));
+        var xobject = Resources.XObject(scaling == PictureScaling.Pixels ? _objects.PixelArt(image, placed.Width) : _objects.Image(image));
         Content.Save();
         Content.Rect(0, 0, w, h);
         Content.Clip(false);

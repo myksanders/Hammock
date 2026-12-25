@@ -87,7 +87,7 @@ public static class PathEdits
     /// </summary>
     public static PathLayer? ToPathLayer(Layer layer) =>
         layer is ShapeLayer shape && ShapeAnchors(layer) is { } figure
-            ? new PathLayer(shape.Id, shape.Name, shape.Transform, shape.Opacity, shape.Visible, shape.Locked, shape.Fill, shape.Stroke, ToPath([figure]))
+            ? new PathLayer(shape.Id, shape.Name, shape.Transform, shape.Opacity, shape.Visible, shape.Locked, shape.Fill, shape.Stroke, ToPath([figure])) { Blend = shape.Blend }
             : null;
 
     private static AnchorFigure RectangleAnchors(double w, double h, double radius)

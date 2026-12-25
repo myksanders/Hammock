@@ -161,7 +161,7 @@ internal sealed partial class CardArtViewModel : ObservableObject
         {
             var ppi = ArtResolution.Effective(placed, info.PixelWidth, info.PixelHeight, info.PixelsPerInch);
             Resolution = ArtText.Ppi(ppi);
-            IsLowResolution = ArtResolution.IsLow(ppi);
+            IsLowResolution = placed.Art.Scaling == PictureScaling.Smooth && ArtResolution.IsLow(ppi);
         }
     }
 

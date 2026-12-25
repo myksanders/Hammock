@@ -13,7 +13,7 @@ namespace Hammock.App.Drawing;
 /// colorimetric, except pure black, which prints as black ink alone; pictures go through it perceptually. What prints
 /// is then shown in sRGB. Safe to use from several threads: thumbnails draw on worker threads.
 /// </summary>
-public sealed class ScreenProof : IColourProof, IDisposable
+public sealed class ScreenProof : IColourProof, IInks, IDisposable
 {
     private readonly OutputProfile _profile;
     private readonly ConcurrentDictionary<Colour, (float R, float G, float B)> _colours = new();
@@ -45,19 +45,31 @@ public sealed class ScreenProof : IColourProof, IDisposable
         return _pictures.GetValue(picture, Proofed);
     }
 
+    public (double C, double M, double Y, double K) InksOf(Colour colour)
+    {
+        ArgumentNullException.ThrowIfNull(colour);
+        var ink = Ink(colour);
+        return (ink.C, ink.M, ink.Y, ink.K);
+    }
+
+    public void PictureToInks(ReadOnlySpan<byte> rgb, Span<byte> cmyk) => _profile.PicturesToCmyk(rgb, cmyk);
+
+    public void Show(ReadOnlySpan<byte> cmyk, Span<byte> rgb) => _profile.InksToSrgb(cmyk, rgb);
+
     private (float, float, float) Convert(Colour colour)
     {
-        var ink = colour switch
-        {
-            CmykColour c => new Cmyk((double)(c.C / 100), (double)(c.M / 100), (double)(c.Y / 100), (double)(c.K / 100)),
-            RgbColour { R: 0, G: 0, B: 0 } => new Cmyk(0, 0, 0, 1),
-            RgbColour { Space: RgbSpace.AdobeRgb } c => _profile.FromAdobeRgb(c.R / 255.0, c.G / 255.0, c.B / 255.0),
-            RgbColour c => _profile.FromSrgb(c.R / 255.0, c.G / 255.0, c.B / 255.0),
-            _ => throw new NotSupportedException($"No proof colour for {colour.GetType().Name}."),
-        };
-        var (r, g, b) = _profile.ToSrgb(ink);
+        var (r, g, b) = _profile.ToSrgb(Ink(colour));
         return ((float)r, (float)g, (float)b);
     }
+
+    private Cmyk Ink(Colour colour) => colour switch
+    {
+        CmykColour c => new Cmyk((double)(c.C / 100), (double)(c.M / 100), (double)(c.Y / 100), (double)(c.K / 100)),
+        RgbColour { R: 0, G: 0, B: 0 } => new Cmyk(0, 0, 0, 1),
+        RgbColour { Space: RgbSpace.AdobeRgb } c => _profile.FromAdobeRgb(c.R / 255.0, c.G / 255.0, c.B / 255.0),
+        RgbColour c => _profile.FromSrgb(c.R / 255.0, c.G / 255.0, c.B / 255.0),
+        _ => throw new NotSupportedException($"No proof colour for {colour.GetType().Name}."),
+    };
 
     private SourceImage Proofed(SourceImage picture)
     {

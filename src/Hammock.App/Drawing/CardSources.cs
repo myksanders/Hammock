@@ -58,6 +58,7 @@ public sealed class CardSources : IRenderSources
         Looks = plain.Looks;
         Live = plain.Live;
         _proof = proof;
+        _plain = plain;
     }
 
     /// <summary>Drawn looks kept between redraws, shared by every drawing of the project (ADR 0047).</summary>
@@ -95,6 +96,8 @@ public sealed class CardSources : IRenderSources
 
         public IColourProof? Proof => sources.Proof;
 
+        public (IRenderSources Plain, IInks Inks)? InkProof => sources.InkProof;
+
         public LaidOutText? Text(TextOp text) => sources.Text(text);
 
         public SourceImage? Asset(string asset) => sources.Asset(asset);
@@ -103,6 +106,9 @@ public sealed class CardSources : IRenderSources
     }
 
     private readonly ScreenProof? _proof;
+    private readonly CardSources? _plain;
+
+    public (IRenderSources Plain, IInks Inks)? InkProof => _proof is { } proof && _plain is { } plain ? (plain, proof) : null;
 
     public IColourProof? Proof => _proof;
 
