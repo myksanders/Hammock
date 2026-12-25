@@ -2,7 +2,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:Hammock.App.Resources"
         xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.FindReplaceWindow"
+        c:Help.Topic="projects-and-cards.md#find-and-replace"
         x:DataType="vm:FindReplaceViewModel"
         Title="{x:Static res:Strings.Find_Title}"
         Width="780" Height="680" MinWidth="560" MinHeight="460" WindowStartupLocation="CenterOwner" Classes="dialog">

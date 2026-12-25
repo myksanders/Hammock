@@ -40,6 +40,9 @@
   <ItemGroup>
     <!-- The theme's fonts (SIL Open Font License, licenses/ibm-plex-mono.txt and licenses/chakra-petch.txt). -->
     <AvaloniaResource Include="Assets/Fonts/*.ttf" />
+    <!-- The user guide, for Help (ADR 0053): the same files GitHub shows. -->
+    <AvaloniaResource Include="../../docs/guide/*.md" Link="Guide/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../docs/guide/images/*.png" Link="Guide/images/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <!-- Licences that must travel with the app (ADR 0004 amendment, ADR 0015). -->

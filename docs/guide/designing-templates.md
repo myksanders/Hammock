@@ -1,6 +1,6 @@
 # Designing templates
 
-[← User guide](README.md)
+[← Hammock guide](README.md)
 
 The **Design** tab, next to Cards at the top, is where you draw a set's card. It works like an Illustrator
 artboard: you draw layers on the card, and every card of the set is drawn from that design with its own data.
@@ -128,6 +128,8 @@ These work as Illustrator's do, on paths, **rectangles and ellipses** alike. The
 **\*** starts a new path, **o** closes the one you're drawing, **+** and **−** add or remove a point, **/** carries an open
 path on, a small link joins two, and **^** converts a point or bends a line. A point or handle grows when the pointer is on it.
 
+![The pen part way through a path: the thin curve is what the next click will make](images/pen.png)
+
 **Drawing**
 
 - Click to add corner points; press and drag to add a smooth point with handles. The line to the pointer shows the curve
@@ -161,6 +163,8 @@ path on, a small link joins two, and **^** converts a point or bends a line. A p
 - Dragging one handle of a smooth point moves its partner too; hold **Alt** to move it on its own.
 - While points are picked, **Properties** has a **Points** section: type their **X** and **Y** (with several picked, that lines
   them up), or press **To corner**, **To smooth**, **Remove** (keeps the path whole) or **Cut here**.
+
+![Two points of a path picked, and the Points section in Properties](images/points.png)
 
 **The tools under the pen**
 
@@ -197,8 +201,8 @@ The **Layers** panel (left, under Templates) lists the template's layers, top la
   card.
 - **Ctrl+D** duplicates the selected layers: each copy sits just above its original and looks the same on every
   card (it takes the original's colours from fields, Show only when and variant rules).
-- **Right-click** for the layer menu: Rename, Duplicate, Join, Delete, Show only when…, Put in a new folder, Group,
-  Ungroup, Bring to front, Send to back.
+- **Right-click** for the layer menu: Rename, Duplicate, Join, Convert to Path, Create Outlines, Delete,
+  Show only when…, [Edit look…](looks-and-nodes.md), Put in a new folder, Group, Ungroup, Bring to front, Send to back.
 
 #### Folders
 
@@ -574,5 +578,3 @@ Good to know:
 - Words between backticks are never styled. A pattern for words or numbers stops at a symbol; one that takes in a
   tinted symbol gives it its colour.
 - Text rules belong to the project and are kept in snapshots with it.
-
-Still to come in Phase 3: editing text on the card, and find and replace.

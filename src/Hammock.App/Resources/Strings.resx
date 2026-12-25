@@ -5650,4 +5650,60 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>{1} layers blend with others, and will mix in ink with {0}, which can look different. View &gt; Proof Colours shows it.</value>
     <comment>Preflight note. {0} the profile, {1} how many layers.</comment>
   </data>
+  <data name="Menu_Guide" xml:space="preserve">
+    <value>Hammock Guide</value>
+    <comment>Help menu: opens the user guide</comment>
+  </data>
+  <data name="Menu_GettingStarted" xml:space="preserve">
+    <value>Getting Started</value>
+    <comment>Help menu: opens the guide at its Getting started page</comment>
+  </data>
+  <data name="Menu_Shortcuts" xml:space="preserve">
+    <value>Keyboard Shortcuts</value>
+    <comment>Help menu: opens the guide at its list of shortcuts</comment>
+  </data>
+  <data name="Menu_WhatsNew" xml:space="preserve">
+    <value>What's New</value>
+    <comment>Help menu: opens the guide at what each version brought</comment>
+  </data>
+  <data name="Menu_CrashLog" xml:space="preserve">
+    <value>Show Crash Log…</value>
+    <comment>Help menu: shows the folder that holds the crash log</comment>
+  </data>
+  <data name="CrashLog_None" xml:space="preserve">
+    <value>Nothing to show: Hammock has no crashes on record.</value>
+    <comment>Help &gt; Show Crash Log when there is no log file</comment>
+  </data>
+  <data name="Error_ShowFolder" xml:space="preserve">
+    <value>The folder couldn't be opened. It is {0}</value>
+    <comment>{0} is the folder</comment>
+  </data>
+  <data name="Guide_Title" xml:space="preserve">
+    <value>Hammock Guide</value>
+    <comment>The title of the guide window</comment>
+  </data>
+  <data name="Guide_Search" xml:space="preserve">
+    <value>Search the guide</value>
+    <comment>Placeholder in the guide's search box</comment>
+  </data>
+  <data name="Guide_ClearSearch" xml:space="preserve">
+    <value>Clear the search</value>
+    <comment>Tip of the × in the guide's search box</comment>
+  </data>
+  <data name="Guide_Back" xml:space="preserve">
+    <value>Back</value>
+    <comment>Tip of the guide's back button</comment>
+  </data>
+  <data name="Guide_Forward" xml:space="preserve">
+    <value>Forward</value>
+    <comment>Tip of the guide's forward button</comment>
+  </data>
+  <data name="Guide_NothingFound" xml:space="preserve">
+    <value>Nothing in the guide has all of those words. Try fewer, or just one.</value>
+    <comment>Shown when a search of the guide finds nothing</comment>
+  </data>
+  <data name="Start_GettingStarted" xml:space="preserve">
+    <value>New to Hammock? Start here</value>
+    <comment>Start page: a link that opens the guide's Getting started page</comment>
+  </data>
 </root>

@@ -89,7 +89,7 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <c:HammockPanel Header="{x:Static res:Strings.Nodes_Title}" Padding="0">
+  <c:HammockPanel c:Help.Topic="looks-and-nodes.md" Header="{x:Static res:Strings.Nodes_Title}" Padding="0">
     <c:HammockPanel.Tools>
       <StackPanel Orientation="Horizontal" Spacing="4">
         <!-- Where the panel is: the layer, then each group opened inside it. -->

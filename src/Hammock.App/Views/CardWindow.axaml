@@ -5,6 +5,7 @@
         xmlns:c="using:Hammock.App.Controls"
         xmlns:v="using:Hammock.App.Views"
         x:Class="Hammock.App.Views.CardWindow"
+        c:Help.Topic="set-gallery-and-export.md#showing-a-card-large-and-editing-its-words"
         x:DataType="vm:CardWindowViewModel"
         Title="{Binding Label}"
         Width="760" Height="900" MinWidth="420" MinHeight="480" WindowStartupLocation="CenterOwner" Classes="dialog">

@@ -4,6 +4,7 @@
         xmlns:vm="using:Hammock.App.ViewModels"
         xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.ImportWindow"
+        c:Help.Topic="projects-and-cards.md#importing-and-exporting-csv"
         x:DataType="vm:ImportViewModel"
         Title="{Binding FileName}"
         Width="1000" Height="720" WindowStartupLocation="CenterOwner" Classes="dialog">

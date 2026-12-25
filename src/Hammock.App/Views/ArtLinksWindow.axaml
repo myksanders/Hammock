@@ -4,6 +4,7 @@
         xmlns:vm="using:Hammock.App.ViewModels"
         xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.ArtLinksWindow"
+        c:Help.Topic="pictures-and-card-art.md#2-tell-hammock-where-the-art-is"
         x:DataType="vm:ArtLinksViewModel"
         Title="{x:Static res:Strings.Art_Title}"
         Width="820" Height="600" WindowStartupLocation="CenterOwner" Classes="dialog">

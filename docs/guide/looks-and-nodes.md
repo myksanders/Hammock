@@ -1,9 +1,9 @@
 # Looks and the node panel
 
-[← User guide](README.md)
+[← Hammock guide](README.md)
 
-> **Work in progress.** This page describes looks as they stand in Phase 5: every kind of node, the classic
-> ready-made effects, and preflight's notes on looks are in.
+> **In a hurry?** [Adding a drop shadow](#adding-a-drop-shadow) takes four steps, and every other
+> [ready-made effect](#ready-made-effects) is added the same way.
 
 A layer's **look** is how its picture is changed before it lands on the card: a shadow behind it, a glow, a bevel,
 its colours adjusted. Hammock builds a look from small steps called **nodes**, wired together in the **node panel**
@@ -214,7 +214,7 @@ as it can sharp:
 - A look that's the same on several cards (a frame's bevel, say) is drawn and stored in the PDF once, however many
   cards and copies show it, so the file stays small and exports quickly.
 
-Soft proof (View > Soft Proof) shows a look's colours as the print profile will print them.
+Proofing (View > Proof Colours) shows a look's colours as the print profile will print them.
 
 ## Recipes: keeping and sharing looks
 

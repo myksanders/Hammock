@@ -30,7 +30,7 @@
   <Grid ColumnDefinitions="250,6,*,6,320">
     <!-- Templates above, the open template's layers below -->
     <Grid Grid.Column="0" RowDefinitions="Auto,6,*,6,*,6,Auto">
-      <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#templates" Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
         <c:HammockPanel.Tools>
           <Button x:Name="NewTemplateButton" Classes="tool" Command="{Binding NewTemplateCommand}" IsEnabled="{Binding HasSet}"
                   ToolTip.Tip="{x:Static res:Strings.Design_NewTemplate}" Padding="5">
@@ -82,7 +82,7 @@
         </StackPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Design_LayersTitle}" Padding="8">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#layers" Grid.Row="2" Header="{x:Static res:Strings.Design_LayersTitle}" Padding="8">
         <DockPanel>
         <!-- The panel's foot, as in Photoshop and Illustrator: new folder, and delete for whatever is selected. -->
         <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="0,1,0,0" Padding="0,4,0,0" Margin="0,4,0,0">
@@ -193,7 +193,7 @@
       </c:HammockPanel>
 
       <!-- Hidden in a symbol, which looks the same on every card. -->
-      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel"
+      <c:HammockPanel c:Help.Topic="card-data-and-rules.md#the-card-data-panel" Grid.Row="4" Header="{x:Static res:Strings.CardData_Title}" Padding="8" DataContext="{Binding CardData}" x:DataType="vm:CardDataViewModel"
                       IsVisible="{Binding $parent[UserControl].((vm:DesignViewModel)DataContext).CanUseCardTools, FallbackValue=True}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Margin="0,0,0,6"
@@ -215,7 +215,7 @@
         </DockPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Swatches_Title}" Padding="8" DataContext="{Binding Swatches}" x:DataType="vm:SwatchesViewModel">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#swatches" Grid.Row="6" Header="{x:Static res:Strings.Swatches_Title}" Padding="8" DataContext="{Binding Swatches}" x:DataType="vm:SwatchesViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="NewSwatchButton" Classes="tool" Padding="5" Command="{Binding NewSwatchCommand}" ToolTip.Tip="{x:Static res:Strings.Swatches_New}">
             <c:Icon Data="{StaticResource Icon.Add}" />
@@ -259,7 +259,7 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
-    <c:HammockPanel Grid.Row="0" Header="{Binding TemplateLabel}" Padding="0">
+    <c:HammockPanel c:Help.Topic="{Binding GuideTopic}" Grid.Row="0" Header="{Binding TemplateLabel}" Padding="0">
       <c:HammockPanel.Tools>
         <!-- Not in a symbol: it looks the same on every card. -->
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -401,7 +401,7 @@
     <!-- The selected layer, and arranging the selection -->
     <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
     <Grid RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto">
-      <c:HammockPanel Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#properties" Grid.Row="0" Header="{x:Static res:Strings.Design_PropertiesTitle}" Padding="10">
         <StackPanel Spacing="10">
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSelection}" IsVisible="{Binding !HasSelection}" />
           <StackPanel Spacing="10">
@@ -467,7 +467,7 @@
         </StackPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="2" Header="{x:Static res:Strings.Appearance_Title}" Padding="10" DataContext="{Binding Appearance}" x:DataType="vm:AppearanceViewModel">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#fill-and-outline" Grid.Row="2" Header="{x:Static res:Strings.Appearance_Title}" Padding="10" DataContext="{Binding Appearance}" x:DataType="vm:AppearanceViewModel">
         <Panel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Appearance_NoShapes}" IsVisible="{Binding !CanOutline}" />
           <StackPanel Spacing="8" IsVisible="{Binding CanOutline}">
@@ -541,7 +541,7 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="4" Header="{x:Static res:Strings.Text_Title}" Padding="10" DataContext="{Binding Text}" x:DataType="vm:TextViewModel">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#text-frames" Grid.Row="4" Header="{x:Static res:Strings.Text_Title}" Padding="10" DataContext="{Binding Text}" x:DataType="vm:TextViewModel">
         <c:HammockPanel.Tools>
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button x:Name="InsertFieldButton" Classes="tool" Padding="4" IsEnabled="{Binding HasText}" ToolTip.Tip="{x:Static res:Strings.Text_InsertField}">
@@ -660,7 +660,7 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="6" Header="{x:Static res:Strings.Symbols_Title}" Padding="10" DataContext="{Binding Symbols}" x:DataType="vm:SymbolsViewModel">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#symbols-small-pictures-in-the-text" Grid.Row="6" Header="{x:Static res:Strings.Symbols_Title}" Padding="10" DataContext="{Binding Symbols}" x:DataType="vm:SymbolsViewModel">
         <c:HammockPanel.Tools>
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button x:Name="SymbolFromSelectionButton" Classes="tool" Padding="4" Command="{Binding FromSelectionCommand}" ToolTip.Tip="{x:Static res:Strings.Symbols_FromSelection}">
@@ -711,7 +711,7 @@
         </StackPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="8" Header="{x:Static res:Strings.Keywords_Title}" Padding="10" DataContext="{Binding Keywords}" x:DataType="vm:KeywordsViewModel">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#keywords-and-reminder-text" Grid.Row="8" Header="{x:Static res:Strings.Keywords_Title}" Padding="10" DataContext="{Binding Keywords}" x:DataType="vm:KeywordsViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="AddKeywordButton" Classes="tool" Padding="4" Command="{Binding AddCommand}" ToolTip.Tip="{x:Static res:Strings.Keywords_Add}">
             <c:Icon Data="{StaticResource Icon.Add}" />
@@ -786,7 +786,7 @@
         </StackPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="10" Header="{x:Static res:Strings.TextRules_Title}" Padding="10" DataContext="{Binding TextRules}" x:DataType="vm:TextRulesViewModel">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#text-rules-styling-by-pattern" Grid.Row="10" Header="{x:Static res:Strings.TextRules_Title}" Padding="10" DataContext="{Binding TextRules}" x:DataType="vm:TextRulesViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="AddTextRuleButton" Classes="tool" Padding="4" ToolTip.Tip="{x:Static res:Strings.TextRules_Add}">
             <c:Icon Data="{StaticResource Icon.Add}" />
@@ -847,7 +847,7 @@
         </StackPanel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="12" Header="{x:Static res:Strings.Art_PanelTitle}" Padding="10" DataContext="{Binding Art}" x:DataType="vm:CardArtViewModel">
+      <c:HammockPanel c:Help.Topic="pictures-and-card-art.md#card-art" Grid.Row="12" Header="{x:Static res:Strings.Art_PanelTitle}" Padding="10" DataContext="{Binding Art}" x:DataType="vm:CardArtViewModel">
         <c:HammockPanel.Tools>
           <Button x:Name="AllArtButton" Classes="tool" Padding="4" Command="{Binding ShowLinksCommand}" ToolTip.Tip="{x:Static res:Strings.Art_AllCards}">
             <c:Icon Data="{StaticResource Icon.Link}" />
@@ -891,7 +891,7 @@
         </Panel>
       </c:HammockPanel>
 
-      <c:HammockPanel Grid.Row="14" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
+      <c:HammockPanel c:Help.Topic="designing-templates.md#align" Grid.Row="14" Header="{x:Static res:Strings.Design_AlignTitle}" Padding="10" VerticalAlignment="Top">
         <StackPanel Spacing="8" IsEnabled="{Binding HasSelection}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="tool" Padding="6" Command="{Binding AlignCommand}" CommandParameter="{x:Static d:AlignTo.Left}" ToolTip.Tip="{x:Static res:Strings.Align_Left}"><c:Icon Data="{StaticResource Icon.AlignLeft}" /></Button>

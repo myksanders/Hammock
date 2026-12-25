@@ -3,8 +3,8 @@
 **Hammock** is a desktop app for designing, laying out, managing and printing whole sets of cards
 for tabletop card games — any game, at Magic-scale depth.
 
-> **Status:** in development. Version 0.5.0 covers card data, templates, pictures, card art, data-driven
-> looks, the set gallery and PNG export. See the [user guide](docs/guide/README.md) and the [roadmap](docs/roadmap.md).
+> **Status:** in development. Version 0.17 covers card data, templates, card art, data-driven designs, rich text,
+> effects built from nodes, the set gallery, and PNG and print-ready PDF export. See the [user guide](docs/guide/README.md) and the [roadmap](docs/roadmap.md).
 
 ## What it will do
 

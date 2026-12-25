@@ -22,6 +22,7 @@ public sealed class MainWindowTests : IDisposable
 
         Assert.Equal(Strings.AppTitle, window.Title);
         Assert.Equal(Strings.NoProjectHeading, window.FindControl<TextBlock>("EmptyHeading")?.Text);
+        Assert.False(window.FindControl<Border>("ProofLabel")!.IsVisible); // it once showed as an empty box
         await CloseAsync(window);
     }
 

@@ -5,6 +5,7 @@
         xmlns:c="using:Hammock.App.Controls"
         xmlns:v="using:Hammock.App.Views"
         x:Class="Hammock.App.Views.ShowWhenWindow"
+        c:Help.Topic="card-data-and-rules.md#show-only-when"
         x:DataType="vm:ShowWhenViewModel"
         Title="{Binding Title}"
         Width="640" SizeToContent="Height" MinHeight="240" WindowStartupLocation="CenterOwner" Classes="dialog">

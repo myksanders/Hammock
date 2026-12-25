@@ -4,6 +4,7 @@
         xmlns:vm="using:Hammock.App.ViewModels"
         xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.FieldsWindow"
+        c:Help.Topic="projects-and-cards.md#fields-your-card-datas-columns"
         x:DataType="vm:FieldsEditorViewModel"
         Title="{x:Static res:Strings.Fields_WindowTitle}"
         Width="720" Height="520" WindowStartupLocation="CenterOwner" Classes="dialog">
