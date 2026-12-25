@@ -1,0 +1,13 @@
+{
+  "format": 17,
+  "id": "01a2aee8c44f7ec8b867f49a46a28eed",
+  "set": "01a2aee8c44872699a249cd9480f56e6",
+  "values": {
+    "01a2aee8c41f7ce687ec22d1e2638171": "Bottled Storm",
+    "01a2aee8c4207c15998b00c25d709666": 2,
+    "01a2aee8c4207e6f82e33be20d1b885c": "Spell",
+    "01a2aee8c4207e6f82e33be20d1b885d": "Ember",
+    "01a2aee8c4207e6f82e33be20d1b885e": "Deal **3 damage** to a unit.\nIf it was already damaged, draw a card.",
+    "01a2aee8c4207e6f82e33be20d1b885f": "Do not shake."
+  }
+}

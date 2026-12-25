@@ -1,0 +1,14 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4507fdca2e827510b20561e",
+  "set": "01a2aee8c44872699a249cd9480f56e6",
+  "values": {
+    "01a2aee8c41f7ce687ec22d1e2638171": "The River Remembers",
+    "01a2aee8c4207c15998b00c25d709666": 3,
+    "01a2aee8c4207e6f82e33be20d1b885c": "Saga",
+    "01a2aee8c4207e6f82e33be20d1b885d": "Dusk",
+    "01a2aee8c4207e6f82e33be20d1b8862": "Put the top three cards of your deck into your discard.",
+    "01a2aee8c4207e6f82e33be20d1b8863": "Return a unit from your discard to your hand.",
+    "01a2aee8c4207f6386df5844e2b66153": "Every unit in your discard gets a turn: play one for free."
+  }
+}

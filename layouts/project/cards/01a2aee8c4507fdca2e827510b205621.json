@@ -1,0 +1,12 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4507fdca2e827510b205621",
+  "set": "01a2aee8c44872699a249cd9480f56e6",
+  "values": {
+    "01a2aee8c41f7ce687ec22d1e2638171": "Saltmarket Harbour",
+    "01a2aee8c4207c15998b00c25d709666": 1,
+    "01a2aee8c4207e6f82e33be20d1b885c": "Place",
+    "01a2aee8c4207e6f82e33be20d1b885d": "Tide",
+    "01a2aee8c4207e6f82e33be20d1b885e": "Once each turn, trade a card with another player. If both of you agree it was fair, each of you gains 1 light."
+  }
+}

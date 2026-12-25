@@ -1,0 +1,783 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4437e6694a66dc2d882d840",
+  "name": "Saga",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2aee8c4427f3e87a391a7c255e415",
+      "type": "group",
+      "name": "Page",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c4417097adf50abd3c20fd2e",
+          "type": "rectangle",
+          "name": "Page",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "94mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c441780581c1cf509aeb9bf0",
+          "type": "rectangle",
+          "name": "Page shade",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "94mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "radial",
+            "centre": [
+              "34.5mm",
+              "47mm"
+            ],
+            "radius": "62mm",
+            "stops": [
+              {
+                "offset": 0,
+                "colour": {
+                  "rgb": "#B98A4A"
+                },
+                "opacity": 0
+              },
+              {
+                "offset": 0.6,
+                "colour": {
+                  "rgb": "#B98A4A"
+                },
+                "opacity": 0.05
+              },
+              {
+                "offset": 1,
+                "colour": {
+                  "rgb": "#8A5A2A"
+                },
+                "opacity": 0.42
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c4427f3e87a391a7c255e416",
+      "type": "group",
+      "name": "Window",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c442760e951eff9f9cc6dc8b",
+          "type": "group",
+          "name": "Picture in window",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "clips": true,
+          "layers": [
+            {
+              "id": "01a2aee8c44272528625a7e4bfa8c09d",
+              "type": "path",
+              "name": "Window",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M49.5 17 C44.3 19.6 39.6 22.2 39.6 27.6 L39.6 83.4 L49.5 83.4",
+              "fillRule": "nonZero",
+              "mirror": {
+                "x": "49.5mm"
+              },
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+                }
+              }
+            },
+            {
+              "id": "01a2aee8c442760e951eff9f9cc6dc8a",
+              "type": "artFrame",
+              "name": "Art",
+              "x": "39mm",
+              "y": "16.4mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "21mm",
+              "height": "67.6mm",
+              "fit": "fill",
+              "offset": [
+                "0mm",
+                "0mm"
+              ],
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "id": "01a2aee8c44277f3b2ba1fdd8ec0dd02",
+          "type": "path",
+          "name": "Window frame",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M49.5 17 C44.3 19.6 39.6 22.2 39.6 27.6 L39.6 83.4 L49.5 83.4",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "49.5mm"
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+              }
+            },
+            "width": "0.55mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2aee8c44277f3b2ba1fdd8ec0dd03",
+          "type": "path",
+          "name": "Window keyline",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M49.5 15.425 C44.3 18.55 38.55 21.15 38.55 27.6 L38.55 84.45 L49.5 84.45",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "49.5mm"
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c4237ba9b010ee0a51e0b786"
+              }
+            },
+            "width": "0.3mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c441780581c1cf509aeb9bf1",
+      "type": "text",
+      "name": "Name",
+      "x": "5mm",
+      "y": "4.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "38.4mm",
+      "height": "7.4mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c41f7ce687ec22d1e2638171"
+            }
+          ],
+          "style": {
+            "font": "IM FELL English SC",
+            "size": "5.115278mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2aee8c441780581c1cf509aeb9bf2",
+      "type": "text",
+      "name": "Type",
+      "x": "5mm",
+      "y": "11.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "32mm",
+      "height": "4mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c"
+            }
+          ],
+          "style": {
+            "font": "Crimson Text",
+            "italic": true,
+            "size": "2.822222mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2aee8c4427f3e87a391a7c255e417",
+      "type": "group",
+      "name": "Thread line",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c4427f3e87a391a7c255e413",
+          "type": "rectangle",
+          "name": "Thread",
+          "x": "7.35mm",
+          "y": "20mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.5mm",
+          "height": "61.4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c4427f3e87a391a7c255e414",
+          "type": "path",
+          "name": "Knot",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M7.6 80.6 L6.2 82 L7.6 83.4",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "7.6mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c4437c18ad8560481a780d32",
+      "type": "group",
+      "name": "Chapter I",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c44378d58bbf01a242995160",
+          "type": "path",
+          "name": "Pennant",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M7.6 18.4 L4 18.4 L4 28 L7.6 25.8",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "7.6mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c44378d58bbf01a242995161",
+          "type": "text",
+          "name": "Numeral",
+          "x": "3.6mm",
+          "y": "19.1mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8mm",
+          "height": "6mm",
+          "paragraphs": [
+            {
+              "content": [
+                "I"
+              ],
+              "style": {
+                "font": "IM FELL English SC",
+                "size": "3.880556mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2aee8c44378d58bbf01a242995162",
+          "type": "text",
+          "name": "Words",
+          "x": "12.6mm",
+          "y": "17.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "24.2mm",
+          "height": "20.4mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207e6f82e33be20d1b8862"
+                }
+              ],
+              "style": {
+                "font": "Crimson Text",
+                "size": "3.033889mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+                },
+                "align": "left",
+                "leading": 1.08,
+                "spaceBetween": "0.705556mm",
+                "rulesText": true
+              }
+            }
+          ],
+          "fit": {
+            "shrinkTo": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c4437dad9ff04cc94179c945",
+      "type": "group",
+      "name": "Chapter II",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c4437cf4bc1201be3279ce88",
+          "type": "path",
+          "name": "Pennant",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M7.6 40.3 L4 40.3 L4 49.9 L7.6 47.7",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "7.6mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c4437cf4bc1201be3279ce89",
+          "type": "text",
+          "name": "Numeral",
+          "x": "3.6mm",
+          "y": "41mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8mm",
+          "height": "6mm",
+          "paragraphs": [
+            {
+              "content": [
+                "II"
+              ],
+              "style": {
+                "font": "IM FELL English SC",
+                "size": "3.880556mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2aee8c4437dad9ff04cc94179c944",
+          "type": "text",
+          "name": "Words",
+          "x": "12.6mm",
+          "y": "39.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "24.2mm",
+          "height": "20.4mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207e6f82e33be20d1b8863"
+                }
+              ],
+              "style": {
+                "font": "Crimson Text",
+                "size": "3.033889mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+                },
+                "align": "left",
+                "leading": 1.08,
+                "spaceBetween": "0.705556mm",
+                "rulesText": true
+              }
+            }
+          ],
+          "fit": {
+            "shrinkTo": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c4437dad9ff04cc94179c94a",
+      "type": "group",
+      "name": "Chapter III",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c4437dad9ff04cc94179c947",
+          "type": "path",
+          "name": "Pennant",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M7.6 62.2 L4 62.2 L4 71.8 L7.6 69.6",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "7.6mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c4437dad9ff04cc94179c948",
+          "type": "text",
+          "name": "Numeral",
+          "x": "3.6mm",
+          "y": "62.9mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8mm",
+          "height": "6mm",
+          "paragraphs": [
+            {
+              "content": [
+                "III"
+              ],
+              "style": {
+                "font": "IM FELL English SC",
+                "size": "3.880556mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2aee8c4437dad9ff04cc94179c949",
+          "type": "text",
+          "name": "Words",
+          "x": "12.6mm",
+          "y": "61.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "24.2mm",
+          "height": "20.4mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207f6386df5844e2b66153"
+                }
+              ],
+              "style": {
+                "font": "Crimson Text",
+                "size": "3.033889mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+                },
+                "align": "left",
+                "leading": 1.08,
+                "spaceBetween": "0.705556mm",
+                "rulesText": true
+              }
+            }
+          ],
+          "fit": {
+            "shrinkTo": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c4437e6694a66dc2d882d83e",
+      "type": "group",
+      "name": "Cost",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c4437dad9ff04cc94179c94c",
+          "type": "ellipse",
+          "name": "Cost seal",
+          "x": "44.6mm",
+          "y": "4.5mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.8mm",
+          "height": "9.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c4237ba9b010ee0a51e0b786"
+              }
+            },
+            "width": "0.45mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2aee8c4437dad9ff04cc94179c94d",
+          "type": "text",
+          "name": "Cost",
+          "x": "44.5mm",
+          "y": "4.45mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "8.4mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207c15998b00c25d709666"
+                }
+              ],
+              "style": {
+                "font": "IM FELL English SC",
+                "size": "5.291667mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "layer": "01a2aee8c4427f3e87a391a7c255e413",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c4427f3e87a391a7c255e414",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c44378d58bbf01a242995160",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c4437cf4bc1201be3279ce88",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c4437dad9ff04cc94179c947",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c4437dad9ff04cc94179c94c",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    }
+  ],
+  "showWhen": [
+    {
+      "layer": "01a2aee8c4437c18ad8560481a780d32",
+      "when": [
+        {
+          "field": "01a2aee8c4207e6f82e33be20d1b8862",
+          "test": "isNotEmpty"
+        }
+      ]
+    },
+    {
+      "layer": "01a2aee8c4437dad9ff04cc94179c945",
+      "when": [
+        {
+          "field": "01a2aee8c4207e6f82e33be20d1b8863",
+          "test": "isNotEmpty"
+        }
+      ]
+    },
+    {
+      "layer": "01a2aee8c4437dad9ff04cc94179c94a",
+      "when": [
+        {
+          "field": "01a2aee8c4207f6386df5844e2b66153",
+          "test": "isNotEmpty"
+        }
+      ]
+    },
+    {
+      "layer": "01a2aee8c4437e6694a66dc2d882d83e",
+      "when": [
+        {
+          "field": "01a2aee8c4207c15998b00c25d709666",
+          "test": "isNotEmpty"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

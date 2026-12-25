@@ -1,0 +1,12 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4507fdca2e827510b205620",
+  "set": "01a2aee8c44872699a249cd9480f56e6",
+  "values": {
+    "01a2aee8c41f7ce687ec22d1e2638171": "Hollow Pass Viaduct",
+    "01a2aee8c4207c15998b00c25d709666": 2,
+    "01a2aee8c4207e6f82e33be20d1b885c": "Place",
+    "01a2aee8c4207e6f82e33be20d1b885d": "Ember",
+    "01a2aee8c4207e6f82e33be20d1b885e": "Your units may move here from anywhere.\nThe first unit to arrive each turn draws you a card."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "format": 17,
+  "fields": [
+    {
+      "id": "01a2aee8c41f7ce687ec22d1e2638171",
+      "name": "Name",
+      "type": "text"
+    },
+    {
+      "id": "01a2aee8c4207c15998b00c25d709666",
+      "name": "Cost",
+      "type": "number"
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b885c",
+      "name": "Type",
+      "type": "choice",
+      "choices": [
+        "Spell",
+        "Wonder",
+        "Unit",
+        "Saga",
+        "Place"
+      ]
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b885d",
+      "name": "Realm",
+      "type": "choice",
+      "choices": [
+        "Ember",
+        "Tide",
+        "Grove",
+        "Dusk"
+      ]
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b885e",
+      "name": "Rules",
+      "type": "multilineText"
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b885f",
+      "name": "Flavour",
+      "type": "multilineText"
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b8860",
+      "name": "Attack",
+      "type": "number"
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b8861",
+      "name": "Health",
+      "type": "number"
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b8862",
+      "name": "Chapter 1",
+      "type": "multilineText"
+    },
+    {
+      "id": "01a2aee8c4207e6f82e33be20d1b8863",
+      "name": "Chapter 2",
+      "type": "multilineText"
+    },
+    {
+      "id": "01a2aee8c4207f6386df5844e2b66153",
+      "name": "Chapter 3",
+      "type": "multilineText"
+    }
+  ]
+}

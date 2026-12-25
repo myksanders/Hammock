@@ -1,0 +1,12 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4507fdca2e827510b20561b",
+  "set": "01a2aee8c44872699a249cd9480f56e6",
+  "values": {
+    "01a2aee8c41f7ce687ec22d1e2638171": "The Lantern Tree",
+    "01a2aee8c4207c15998b00c25d709666": 4,
+    "01a2aee8c4207e6f82e33be20d1b885c": "Wonder",
+    "01a2aee8c4207e6f82e33be20d1b885d": "Grove",
+    "01a2aee8c4207e6f82e33be20d1b885e": "At the start of your turn, gain 1 light for each other Grove card you control."
+  }
+}
