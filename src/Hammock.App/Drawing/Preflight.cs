@@ -4,6 +4,7 @@ using Hammock.Evaluation.Looks;
 using Hammock.Imaging;
 using Hammock.Model;
 using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Print.Imposition;
 using Hammock.Rendering;
 
@@ -45,11 +46,17 @@ internal enum PreflightKind
     /// </summary>
     LookLowResolution,
 
+    /// <summary>An outline is thinner than a press can be trusted to hold (<see cref="Preflight.ThinnestLine"/>).</summary>
+    OutlineTooThin,
+
     /// <summary>Pictures are RGB and will be converted with the profile: a note, not a problem.</summary>
     PicturesConverted,
 
     /// <summary>A look takes long to draw for print, counting every card it differs on: a note, not a problem.</summary>
     LookSlow,
+
+    /// <summary>Layers blend, and will mix ink by ink with the profile: a note, not a problem (ADR 0051).</summary>
+    BlendsInInk,
 }
 
 /// <summary>
@@ -69,7 +76,7 @@ internal sealed record PreflightItem(PreflightKind Kind, Card? Card, TemplateId?
     public TimeSpan Time { get; init; }
 
     /// <summary>A note to know about, not something wrong: export doesn't warn about it.</summary>
-    public bool IsNote => Kind is PreflightKind.PicturesConverted or PreflightKind.LookSlow;
+    public bool IsNote => Kind is PreflightKind.PicturesConverted or PreflightKind.LookSlow or PreflightKind.BlendsInInk;
 }
 
 /// <summary>
@@ -85,6 +92,9 @@ internal static class Preflight
     /// <summary>A look that takes longer than this to draw for the whole job is noted.</summary>
     public static readonly TimeSpan SlowLook = TimeSpan.FromSeconds(20);
 
+    /// <summary>The thinnest line that prints reliably: a quarter of a point, as printers ask for.</summary>
+    public static readonly Length ThinnestLine = Length.Point(0.25m);
+
     public static async Task<IReadOnlyList<PreflightItem>> RunAsync(ProjectViewModel project, PrintPages pages, TimeProvider? time = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(project);
@@ -98,6 +108,7 @@ internal static class Preflight
         var inspected = new Dictionary<string, PictureInfo?>(StringComparer.Ordinal);
         var seen = new HashSet<CardId>();
         var anyPicture = false;
+        var blending = new HashSet<LayerId>();
 
         TemplateId? front = null;
         void Shared(PreflightKind kind, Card card, TemplateId template, bool back, LayerId? layer, string name, double ppi = 0)
@@ -224,6 +235,11 @@ internal static class Preflight
                         continue;
                     }
 
+                    if (placed.Picture.Scaling == PictureScaling.Pixels)
+                    {
+                        continue; // big pixels are the point
+                    }
+
                     var box = PicturePlacement.Place(info.PixelWidth, info.PixelHeight, info.PixelsPerInch, placed.Picture.Width.Points, placed.Picture.Height.Points, placed.Picture.Fit, default, 1);
                     var ppi = PicturePlacement.EffectivePpi(info.PixelWidth, box, Math.Sqrt(Math.Abs(placed.Placement.Determinant)));
                     if (ppi > 0 && ppi < resolution - 0.5)
@@ -233,6 +249,19 @@ internal static class Preflight
                 }
 
                 await CheckLooksAsync(list, back, templateId, LayerName, card);
+
+                foreach (var (drawn, scale) in Drawn(CardEvaluator.Adapt(template, card, current.Swatches).Layers, 1))
+                {
+                    if (LayerOutline.Of(drawn) is { } line && line.Width > Length.Zero && line.Width.Points * scale < ThinnestLine.Points * 0.999)
+                    {
+                        Shared(PreflightKind.OutlineTooThin, card, templateId, back, drawn.Id, LayerName(drawn.Id));
+                    }
+
+                    if (drawn.Blend != LayerBlend.Normal)
+                    {
+                        blending.Add(drawn.Id);
+                    }
+                }
 
                 var location = project.LocateArt(card);
                 foreach (var placed in list.Arts())
@@ -255,6 +284,11 @@ internal static class Preflight
                     }
 
                     anyPicture = true;
+                    if (art.Scaling == PictureScaling.Pixels)
+                    {
+                        continue;
+                    }
+
                     var box = PicturePlacement.Place(info.PixelWidth, info.PixelHeight, info.PixelsPerInch, art.Width.Points, art.Height.Points, art.Fit, art.Offset, art.Scale);
                     var ppi = PicturePlacement.EffectivePpi(info.PixelWidth, box, Math.Sqrt(Math.Abs(placed.Placement.Determinant)));
                     if (ppi > 0 && ppi < resolution - 0.5)
@@ -278,7 +312,26 @@ internal static class Preflight
             items.Add(new PreflightItem(PreflightKind.PicturesConverted, null, null, false, null, pages.Setup.Profile));
         }
 
+        if (blending.Count > 0 && pages.Setup.Profile is { } mixing)
+        {
+            items.Add(new PreflightItem(PreflightKind.BlendsInInk, null, null, false, null, mixing) { Cards = blending.Count });
+        }
+
         return [.. items.OrderBy(i => i.IsNote).ThenBy(i => i.Kind)];
+    }
+
+    // The layers that will be drawn, in groups too, each with how much its place on the card scales it.
+    private static IEnumerable<(Layer Layer, double Scale)> Drawn(IEnumerable<Layer> layers, double scale)
+    {
+        foreach (var layer in layers.Where(l => l.Visible && l.Opacity > 0))
+        {
+            var own = scale * Math.Sqrt(Math.Abs(layer.Transform.ScaleX * layer.Transform.ScaleY));
+            yield return (layer, own);
+            foreach (var inner in layer is GroupLayer group ? Drawn(group.Layers, own) : [])
+            {
+                yield return inner;
+            }
+        }
     }
 
     // Each soft part of a look, the area it prints and the resolution it prints at there (as CardPainter does).

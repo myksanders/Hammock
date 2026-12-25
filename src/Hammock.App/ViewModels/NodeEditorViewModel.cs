@@ -1014,7 +1014,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
                 var value = LayerValues.Of(shown, name);
                 texts[name] = value switch
                 {
-                    null => name == LayerValues.Fill && shown is ShapeLayer { Fill: not null } or ShapeLayer { Stroke: not null } && name == LayerValues.OutlineColour
+                    null => name == LayerValues.Fill && shown is ShapeLayer { Fill: not null } || name == LayerValues.OutlineColour && LayerOutline.Of(shown) is not null
                         ? Strings.Nodes_LayerGradient
                         : Strings.Nodes_LayerNone,
                     TextFlow t => t.Text,

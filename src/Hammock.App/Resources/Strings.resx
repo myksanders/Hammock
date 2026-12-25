@@ -1317,7 +1317,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>Rounded rectangle corner radius.</comment>
   </data>
   <data name="Appearance_NoShapes" xml:space="preserve">
-    <value>Select a shape to change its fill and outline.</value>
+    <value>Select a shape to change its fill and outline, or text to outline its letters.</value>
   </data>
   <data name="Swatches_Title" xml:space="preserve">
     <value>Swatches</value>
@@ -5471,5 +5471,125 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Nodes_SharedLightMany" xml:space="preserve">
     <value>Changing the light here also moves it on {0} other layers. Untick to give this one its own.</value>
     <comment>Node settings, under Shared light while it is on; {0} = how many other layers' looks use it (2 or more)</comment>
+  </data>
+  <data name="Edit_SetBlend" xml:space="preserve">
+    <value>Change blend mode</value>
+    <comment>Undo label.</comment>
+  </data>
+  <data name="Edit_SetScaling" xml:space="preserve">
+    <value>Change scaling</value>
+    <comment>Undo label: how a picture is enlarged.</comment>
+  </data>
+  <data name="Prop_Blend" xml:space="preserve">
+    <value>Blend</value>
+    <comment>Properties panel: the list of blend modes.</comment>
+  </data>
+  <data name="Prop_BlendTip" xml:space="preserve">
+    <value>How this layer mixes with what is beneath it. Over bare paper it keeps its own colour.</value>
+  </data>
+  <data name="Prop_Scaling" xml:space="preserve">
+    <value>Scaling</value>
+    <comment>Properties panel, for pictures and art frames.</comment>
+  </data>
+  <data name="Prop_ScalingTip" xml:space="preserve">
+    <value>How the picture is enlarged. Pixel art keeps every pixel a hard-edged square, on screen and in print.</value>
+  </data>
+  <data name="Scaling_Smooth" xml:space="preserve">
+    <value>Smooth</value>
+  </data>
+  <data name="Scaling_Pixels" xml:space="preserve">
+    <value>Pixel art</value>
+  </data>
+  <data name="Blend_Normal" xml:space="preserve">
+    <value>Normal</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Darken" xml:space="preserve">
+    <value>Darken</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Multiply" xml:space="preserve">
+    <value>Multiply</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_ColourBurn" xml:space="preserve">
+    <value>Colour burn</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Lighten" xml:space="preserve">
+    <value>Lighten</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Screen" xml:space="preserve">
+    <value>Screen</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_ColourDodge" xml:space="preserve">
+    <value>Colour dodge</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Overlay" xml:space="preserve">
+    <value>Overlay</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_SoftLight" xml:space="preserve">
+    <value>Soft light</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_HardLight" xml:space="preserve">
+    <value>Hard light</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Difference" xml:space="preserve">
+    <value>Difference</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Exclusion" xml:space="preserve">
+    <value>Exclusion</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Hue" xml:space="preserve">
+    <value>Hue</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Saturation" xml:space="preserve">
+    <value>Saturation</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Blend_Luminosity" xml:space="preserve">
+    <value>Luminosity</value>
+    <comment>Blend mode, named as in Illustrator.</comment>
+  </data>
+  <data name="Recipe_outline" xml:space="preserve">
+    <value>Outline</value>
+    <comment>Name of the built-in outline effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="RecipeHelp_outline" xml:space="preserve">
+    <value>A solid line around the layer, following the see-through edge of cut-out art. It sits behind the layer, so it never covers any of it.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="Recipe_inner_outline" xml:space="preserve">
+    <value>Inner outline</value>
+    <comment>Name of the built-in inner outline effect, in Add node and on the group it adds.</comment>
+  </data>
+  <data name="RecipeHelp_inner_outline" xml:space="preserve">
+    <value>A solid line just inside the layer's edge, over it, so the layer gets no bigger.</value>
+    <comment>What this built-in effect does, shown by its “?” and in Add node.</comment>
+  </data>
+  <data name="Preflight_OutlineTooThin" xml:space="preserve">
+    <value>Outline thinner than 0.25 pt, which may not print: {0}, on {1}.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards".</comment>
+  </data>
+  <data name="Preflight_BlendsInInkOne" xml:space="preserve">
+    <value>1 layer blends with others, and will mix in ink with {0}, which can look different. View &gt; Proof Colours shows it.</value>
+    <comment>Preflight note. {0} the profile, {1} is always 1 here.</comment>
+  </data>
+  <data name="Preflight_BlendsInInk" xml:space="preserve">
+    <value>{1} layers blend with others, and will mix in ink with {0}, which can look different. View &gt; Proof Colours shows it.</value>
+    <comment>Preflight note. {0} the profile, {1} how many layers.</comment>
   </data>
 </root>

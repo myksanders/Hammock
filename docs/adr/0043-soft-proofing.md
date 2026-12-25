@@ -25,5 +25,5 @@ pure RGB black prints as black ink alone, flat colours go relative colorimetric 
 
 ## Consequences
 - Proofed blends are worked out in sRGB between proofed stops, and transparency mixes in sRGB, where the press mixes in
-  ink: close, not exact. The PDF stays the reference.
+  ink: close, not exact. The PDF stays the reference. (Since ADR 0051 a card with blend modes is proofed ink by ink.)
 - An out-of-gamut warning (the plan's later option) would need the same per-colour conversion, so it can build on this.

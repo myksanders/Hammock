@@ -77,18 +77,32 @@ public sealed class PlateTests : IDisposable
         var (width, height) = (plates.Width, plates.Pixels.Length / 4 / plates.Width);
         Assert.InRange(shown.Width - width, 0, 1);
         Assert.InRange(shown.Height - height, 0, 1);
-        var different = 0;
-        for (var i = 0; i < printed.Length / 3; i++)
+        // Ghostscript draws hard edges where Skia smooths them, so only places without an edge are compared: most of the card.
+        var (compared, different) = (0, 0);
+        for (var y = 1; y < height - 1; y++)
         {
-            var c = shown.GetPixel(i % width, i / width);
-            if (Math.Max(Math.Abs(c.Red - printed[i * 3]), Math.Max(Math.Abs(c.Green - printed[(i * 3) + 1]), Math.Abs(c.Blue - printed[(i * 3) + 2]))) > 24)
+            for (var x = 1; x < width - 1; x++)
             {
-                different++;
+                var at = ((y * width) + x) * 3;
+                var around = from dy in Enumerable.Range(-1, 3) from dx in Enumerable.Range(-1, 3) select ((((y + dy) * width) + x + dx) * 3);
+                if (around.Any(j => Apart(printed.AsSpan(at, 3), printed.AsSpan(j, 3)) > 12))
+                {
+                    continue;
+                }
+
+                compared++;
+                var c = shown.GetPixel(x, y);
+                if (Apart(printed.AsSpan(at, 3), [c.Red, c.Green, c.Blue]) > 12)
+                {
+                    different++;
+                }
             }
         }
 
-        var share = different / (double)(printed.Length / 3);
-        Assert.True(share < 0.03, $"{share:P1} of the card proofs unlike it prints: more than the edges.");
+        Assert.True(compared > width * height * 0.85, $"Only {compared} of {width * height} pixels could be compared.");
+        Assert.True(different < compared * 0.005, $"{different / (double)compared:P2} of the card proofs unlike it prints.");
+
+        static int Apart(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b) => Math.Max(Math.Abs(a[0] - b[0]), Math.Max(Math.Abs(a[1] - b[1]), Math.Abs(a[2] - b[2])));
     }
 
     private sealed class Inks(OutputProfile profile) : IInks, IColourProof

@@ -58,6 +58,8 @@ public static class EditLabels
     public const string DeleteAnchor = nameof(DeleteAnchor);
     public const string SetFill = nameof(SetFill);
     public const string SetStroke = nameof(SetStroke);
+    public const string SetBlend = nameof(SetBlend);
+    public const string SetScaling = nameof(SetScaling);
     public const string CornerRadius = nameof(CornerRadius);
     public const string EditText = nameof(EditText);
     public const string Font = nameof(Font);

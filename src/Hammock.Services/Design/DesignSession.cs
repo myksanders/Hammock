@@ -527,8 +527,8 @@ public sealed class DesignSession
             return OutlineRefusal.ShowsData;
         }
 
-        var colourFromData = template.Bindings.Any(b => b.Layer == layer && b.Property == BoundProperty.TextColour)
-            || template.Rules.Any(r => r.Changes.Any(c => c is SetTextColour s && s.Layer == layer));
+        var colourFromData = template.Bindings.Any(b => b.Layer == layer && (b.Property == BoundProperty.TextColour || (b.Property == BoundProperty.StrokeColour && text.Stroke is not null)))
+            || template.Rules.Any(r => r.Changes.Any(c => c.Layer == layer && (c is SetTextColour || (c is SetStrokePaint && text.Stroke is not null))));
         return colourFromData ? OutlineRefusal.ColourFromData : null;
     }
 
@@ -1700,7 +1700,7 @@ public sealed class DesignSession
     /// <summary>The selected shapes, and the shapes inside selected groups.</summary>
     public IReadOnlyList<ShapeLayer> SelectedShapes => [.. TemplateEdits.Shapes(Template, Selection).Select(id => (ShapeLayer)Template.FindLayer(id)!)];
 
-    /// <summary>Changes the selected shapes' outlines; <paramref name="change"/> gets each one's outline, or null for none.</summary>
+    /// <summary>Changes the selected shapes' and text frames' outlines; <paramref name="change"/> gets each one's outline, or null for none.</summary>
     public void SetStroke(Func<Stroke?, Stroke?> change) => Act(EditLabels.SetStroke, t => TemplateEdits.SetStroke(t, Selection, change));
 
     /// <summary>The selected text frames, and those inside selected groups.</summary>
@@ -2232,6 +2232,17 @@ public static class NewShapes
     public static Paint Fill { get; } = new SolidPaint(new CmykColour(0, 0, 0, 0));
 
     public static Stroke Stroke { get; } = new(new SolidPaint(new CmykColour(0, 0, 0, 100)), Length.Point(1));
+
+    /// <summary>
+    /// A new outline for words in <paramref name="text"/>, seen as sRGB: white around dark ones, black around light ones, so that it
+    /// shows at once. Its corners are round: sharp ones grow spikes on letters.
+    /// </summary>
+    public static Stroke AroundText(RgbColour text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var isDark = (0.2126 * text.R) + (0.7152 * text.G) + (0.0722 * text.B) < 128;
+        return new Stroke(new SolidPaint(new CmykColour(0, 0, 0, isDark ? 0 : 100)), Length.Point(1), LineJoin.Round);
+    }
 
     /// <summary>A new text frame's style: the model's default, in print black (decision K: new colours are CMYK).</summary>
     public static TextStyle Text { get; } = TextStyle.Default with { Colour = new CmykColour(0, 0, 0, 100) };

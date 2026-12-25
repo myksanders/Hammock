@@ -730,6 +730,8 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             PreflightKind.ArtLowResolution => Wording.Format(Strings.Preflight_ArtLowResolution, where, on, ppi, wanted),
             PreflightKind.TextOutsideSafeArea => Wording.Format(Strings.Preflight_TextOutsideSafeArea, where, on),
             PreflightKind.ArtEndsNearTrim => Wording.Format(Strings.Preflight_ArtEndsNearTrim, where, on),
+            PreflightKind.OutlineTooThin => Wording.Format(Strings.Preflight_OutlineTooThin, where, on),
+            PreflightKind.BlendsInInk => Wording.Format(item.Cards == 1 ? Strings.Preflight_BlendsInInkOne : Strings.Preflight_BlendsInInk, item.Name, item.Cards),
             PreflightKind.PicturesConverted => Wording.Format(Strings.Preflight_PicturesConverted, item.Name),
             PreflightKind.LookLowResolution => Wording.Format(Strings.Preflight_LookLowResolution, where, on, ppi, wanted),
             PreflightKind.LookSlow => Wording.Format(Strings.Preflight_LookSlow, where, Duration(item.Time), Wording.Format(item.Cards == 1 ? Strings.Preflight_LookOnce : Strings.Preflight_LookTimes, item.Cards)),

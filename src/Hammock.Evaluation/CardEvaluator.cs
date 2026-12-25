@@ -223,7 +223,7 @@ public static class CardEvaluator
         ShapeLayer s => Shape(s),
         ImageLayer i => new ImageOp(i.Transform, i.Opacity, i.Asset, i.Width, i.Height, i.Fit) { Scaling = i.Scaling },
         ArtFrameLayer a => Art(a, context.Card),
-        TextLayer t => new TextOp(t.Transform, t.Opacity, context.Texts?.GetValueOrDefault(t.Id) ?? Split(Paragraphs(t, context)), t.Fit, t.Width, t.Height, t.Id) { Stroke = t.Stroke is { } line && line.Width > default(Hammock.Model.Units.Length) ? line : null },
+        TextLayer t => new TextOp(t.Transform, t.Opacity, context.Texts?.GetValueOrDefault(t.Id) ?? Split(Paragraphs(t, context)), t.Fit, t.Width, t.Height, t.Id) { Stroke = t.Stroke is { } line && line.Width > Model.Units.Length.Zero ? line : null },
         _ => throw new NotSupportedException($"No way to draw a {layer.GetType().Name}."),
     };
 

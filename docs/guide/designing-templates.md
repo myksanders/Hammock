@@ -191,6 +191,20 @@ panel. Click a point (or use the arrow keys on it): X and Y then give that point
 of a side or the centre, and a size or angle you type keeps it still. It starts at the centre, so typing an angle
 turns the layer in place.
 
+**Blend** says how the layer mixes with what is beneath it, with the same sixteen modes as Illustrator: Multiply
+darkens (shadows, textures over art), Screen lightens (glows, light), Overlay adds contrast, and so on. It works on every
+layer, group and folder.
+
+- Over bare paper a layer keeps its own colour, as on an empty artboard. Put a background under it to blend with.
+- A group left at Normal and 100 % is only a folder: the layers in it blend with what is under the group. Give the group a mode of
+  its own and it blends as one.
+- A layer with a look blends look and all.
+- Printing with a CMYK profile mixes inks rather than light, so some modes (Difference and Exclusion most) come out
+  differently. **View > Proof Colours** shows how they will print.
+
+Pictures and card art frames also have **Scaling**: see
+[Pixel art](pictures-and-card-art.md#pixel-art).
+
 #### Number boxes
 
 Every number box in Hammock works the same way:
@@ -209,6 +223,11 @@ Edit → Preferences → Panels switches dragging to **left and right** if you p
 - **Outline**: colour, width, dashes (for example `3 2`: 3 pt dash, 2 pt gap), corners (sharp, round,
   bevelled) and ends (flat, round, square).
 - **Corners** rounds a rectangle's corners.
+- **Text** can have an outline too: select a text frame and tick **Outline**. It starts white around dark words and black
+  around light ones. The line sits **behind** the letters and its whole width shows, so a thick one never eats into
+  them. Its colour can come from a card field, like a shape's. Symbols in the text get none.
+- For **cut-out art**, use the **Outline** effect in the node panel instead: it follows the see-through edge (see
+  [Ready-made effects](looks-and-nodes.md#ready-made-effects)).
 - Click any **colour chip** (fill, outline, text colour, a gradient stop) to open the colour picker. You can also
   type a colour in the box beside it: `#RRGGBB`, four CMYK ink percentages such as `0 20 80 10`, or a swatch's
   name.
@@ -284,10 +303,11 @@ plus at its bottom-right corner, as in Illustrator.
 For fixed lettering, such as a logo or a title that is the same on every card, select the text frame and choose
 **Create Outlines** in the layer menu (**Ctrl+Shift+O**), as in Illustrator. The words become shapes, one per
 colour, in a group with the frame's name: they look exactly the same, need no font any more, and their points can
-be edited with direct selection. Make the group a symbol to use it elsewhere.
+be edited with direct selection. An outline becomes a path of its own beneath them. Make the group a symbol to use it
+elsewhere.
 
-A frame can't be outlined when it shows card data (its words change from card to card), when its colour comes
-from card data, when its font is missing (the shapes would be in the wrong font), when some words don't fit the
+A frame can't be outlined when it shows card data (its words change from card to card), when its colour (or
+its outline's) comes from card data, when its font is missing (the shapes would be in the wrong font), when some words don't fit the
 frame, or when it shows symbols. Hammock says which.
 
 ### Typing a card's words on the card

@@ -44,8 +44,8 @@ internal sealed partial class StopRow(AppearanceViewModel owner) : ObservableObj
 
 /// <summary>
 /// The Fill and Outline panel: the selected shapes' fill (none, colour or gradient), outline (colour, width,
-/// corners, ends, dashes) and, for rectangles, rounded corners. It shows the first selected shape; a change
-/// applies to every selected shape.
+/// corners, ends, dashes) and, for rectangles, rounded corners; and the outline around selected text (ADR 0051). It
+/// shows the first selected shape, or text frame when there is no shape; a change applies to all of them.
 /// </summary>
 internal sealed partial class AppearanceViewModel : ObservableObject
 {
@@ -73,6 +73,10 @@ internal sealed partial class AppearanceViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _hasShapes;
+
+    /// <summary>Whether anything selected can have an outline: a shape or text.</summary>
+    [ObservableProperty]
+    private bool _canOutline;
 
     [ObservableProperty]
     private bool _hasRectangle;
@@ -128,10 +132,12 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         {
             var shapes = Session?.SelectedShapes ?? [];
             HasShapes = shapes.Count > 0;
+            CanOutline = Outlined.Count > 0;
             HasRectangle = shapes.Any(s => s is RectangleLayer);
             if (shapes.Count == 0)
             {
                 Stops.Clear();
+                ShowOutline(LayerOutline.Of(FirstOutlined));
                 return;
             }
 
@@ -259,6 +265,26 @@ internal sealed partial class AppearanceViewModel : ObservableObject
 
     public BoundNote OutlineNote => _design.Bindings.Outline;
 
+    /// <summary>The selected layers that can have an outline, the one the panel shows first: shapes, then text.</summary>
+    private IReadOnlyList<Layer> Outlined => Session is { } s ? [.. s.SelectedShapes, .. s.SelectedText] : [];
+
+    private Layer? FirstOutlined => Outlined is [var first, ..] ? first : null;
+
+    /// <summary>The outline something without one gets: the usual one, or for text one that stands out from the words.</summary>
+    private Stroke NewOutline
+    {
+        get
+        {
+            if (FirstOutlined is not TextLayer text)
+            {
+                return NewShapes.Stroke;
+            }
+
+            var colour = ColourBrushes.ToColor(text.Paragraphs[0].Style.Colour, Current);
+            return NewShapes.AroundText(new RgbColour(colour.R, colour.G, colour.B));
+        }
+    }
+
     private IReadOnlyList<LayerId> ShapeIds => Session?.SelectedShapes.Select(s => s.Id).ToList() ?? [];
 
     /// <summary>The fill colour from the colour picker, or from a card field (Colour by field).</summary>
@@ -273,8 +299,8 @@ internal sealed partial class AppearanceViewModel : ObservableObject
     [RelayCommand]
     private Task PickOutlineAsync()
     {
-        var start = Session?.SelectedShapes is [{ Stroke.Paint: SolidPaint s }, ..] ? s.Colour : _lastColour;
-        return _design.PickLayerColourAsync(start, BoundProperty.StrokeColour, ShapeIds, ApplyOutline);
+        var start = (LayerOutline.Of(FirstOutlined) ?? NewOutline).Paint is SolidPaint s ? s.Colour : _lastColour;
+        return _design.PickLayerColourAsync(start, BoundProperty.StrokeColour, [.. Outlined.Select(l => l.Id)], ApplyOutline);
     }
 
     /// <summary>A gradient stop's colour from the colour picker.</summary>
@@ -393,7 +419,8 @@ internal sealed partial class AppearanceViewModel : ObservableObject
     {
         if (!_refreshing)
         {
-            _design.Do(() => Session?.SetStroke(old => value ? old ?? NewShapes.Stroke : null));
+            var added = NewOutline;
+            _design.Do(() => Session?.SetStroke(old => value ? old ?? added : null));
         }
     }
 
@@ -422,9 +449,12 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         ChangeStroke(s => s with { Paint = new SolidPaint(colour), Width = width, Dashes = [.. dashes] });
     }
 
-    /// <summary>Outlines the selected shapes in one colour (a swatch, say), adding an outline where there is none.</summary>
-    public void ApplyOutline(Colour colour) =>
-        _design.Do(() => Session?.SetStroke(old => (old ?? NewShapes.Stroke) with { Paint = new SolidPaint(colour) }));
+    /// <summary>Outlines the selected shapes and text in one colour (a swatch, say), adding an outline where there is none.</summary>
+    public void ApplyOutline(Colour colour)
+    {
+        var added = NewOutline;
+        _design.Do(() => Session?.SetStroke(old => (old ?? added) with { Paint = new SolidPaint(colour) }));
+    }
 
     private void ChangeStroke(Func<Stroke, Stroke> change)
     {

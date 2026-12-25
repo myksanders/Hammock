@@ -1,8 +1,8 @@
 # Outlines, blend modes, crisp pixels, and the pen
 
-> Status: **proposed**, 2026-12-24. The lead compared Hammock with cards saved from other games: outlined words and
+> Status: **approved** by the lead, 2026-12-24, with A, B and C as proposed; parts 1 to 3 are built (ADR 0051). The lead compared Hammock with cards saved from other games: outlined words and
 > layer blend modes come up again and again, crisp pixel art now and then. After those three, the pen: "I literally
-> just want the pen tool from Illustrator, especially when editing shapes." Nothing here is built yet.
+> just want the pen tool from Illustrator, especially when editing shapes."
 
 Two releases: **0.17** (parts 1 to 3, which share one change of project format) and **0.18** (part 4). A template for
 each card type (sagas, split cards) follows; the model can already hold it (`CardSet.TemplateRules`), the app can't
@@ -16,7 +16,8 @@ Two needs, two places:
   - Colour can come from a card field, and from variant rules, as a shape's outline can.
   - Prints as vectors in the colour's own inks. Symbols in the text get no outline at first.
 - **An Outline effect** in Add node, for cut-out art: it follows the picture's see-through edge (Photoshop's Stroke).
-  Settings: Colour, Opacity, Size, Position (outside, inside, centre). Built from existing nodes; in print it is a
+  Settings: Colour, Opacity, Size. Built as two effects, **Outline** (outside, behind the layer) and **Inner outline**, in
+  place of a Position setting. Built from existing nodes; in print it is a
   picture at the setup's resolution, in the colour's own inks where it is one colour.
 - Preflight warns when an outline is too thin to print.
 
@@ -27,7 +28,8 @@ Two needs, two places:
 - A layer with a look blends as a whole, look and all.
 - A group left at Normal and 100 % lets the layers in it blend with what's under the group; any other mode or opacity
   blends the group as one. That is how groups draw today.
-- **On screen:** the card is blended on white by itself, so the pasteboard colour never shows through.
+- **On screen:** the card is blended by itself, so the pasteboard colour never shows through. Over bare paper a layer
+  keeps its colour, as on a PDF page.
 - **In print:** PDF has these modes, so layers stay vectors. The catch: a print PDF mixes in CMYK and the screen in RGB,
   so some modes come out differently (Screen and Difference most). Soft proof should show the printed result; if it
   can't match closely, preflight names the layers. This is measured before the rest is built.

@@ -5,6 +5,7 @@ using Hammock.App.Resources;
 using Hammock.Evaluation;
 using Hammock.Imaging;
 using Hammock.Model;
+using Hammock.Model.Templates;
 using Hammock.Model.Conversion;
 using Hammock.Model.Editing;
 using Hammock.Services.Art;
@@ -126,7 +127,7 @@ internal sealed partial class ArtLinksViewModel : ObservableObject, IDisposable
                     if (picture is not null && CardEvaluator.Evaluate(project, card, ProjectViewModel.ArtNames)?.Arts() is [var placed, ..])
                     {
                         var ppi = ArtResolution.Effective(placed, picture.PixelWidth, picture.PixelHeight, picture.PixelsPerInch);
-                        (resolution, low) = (ArtText.Ppi(ppi), ArtResolution.IsLow(ppi));
+                        (resolution, low) = (ArtText.Ppi(ppi), placed.Art.Scaling == PictureScaling.Smooth && ArtResolution.IsLow(ppi));
                     }
                 }
 

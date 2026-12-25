@@ -72,11 +72,12 @@ Under the preview, **Preflight** checks every card the setup prints and lists wh
   off the card, or stays inside the safe area, is fine).
 - a look (a glow, a bevel) too big to draw at the setup's resolution, with the resolution its soft parts print at
   instead. This only happens at very high resolutions: a look as big as a card prints at up to about 1,000 ppi.
+- an outline thinner than 0.25 pt, which may not print.
 
 Problems that come from a template, like a font or a picture, are listed once with how many cards they affect.
 Problems of one card's own data are listed per card. **Show** closes Print Setup and opens the card in the Design
 tab with the layer selected, front or back. With a CMYK profile, a note (not a problem) says the pictures will be
-converted.
+converted, and another how many layers blend with others, as inks mix differently from light: check them with Proof Colours.
 
 A note also names any look that will take long to draw when exporting (20 seconds or more for the whole PDF), with
 about how long and how many times it's drawn. A look that's the same on every card is drawn once, however many cards
@@ -95,6 +96,7 @@ colours)** to go back.
 
 Proofing only changes what you see: your colours aren't changed, and exports and the PDF are the same either way. It
 follows the PDF's own rules, so CMYK colours you typed show as those inks print, and pure black shows as black ink.
+Layers with a blend mode are mixed ink by ink, as the PDF mixes them.
 
 ## Exporting the PDF
 
