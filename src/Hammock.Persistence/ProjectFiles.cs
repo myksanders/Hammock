@@ -375,3 +375,13 @@ internal sealed class AddBlending : Migration
     {
     }
 }
+
+/// <summary>Format 16 → 17 (ADR 0055): a path may be symmetrical, holding one side and its axes. Older paths hold all of themselves.</summary>
+internal sealed class AddPathSymmetry : Migration
+{
+    public override int FromVersion => 16;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

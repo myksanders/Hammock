@@ -20,7 +20,7 @@ public static class LayerGeometry
             ImageLayer i => new RectD(0, 0, i.Width.Points, i.Height.Points),
             ArtFrameLayer a => new RectD(0, 0, a.Width.Points, a.Height.Points),
             TextLayer t => new RectD(0, 0, t.Width.Points, t.Height.Points),
-            PathLayer p => RectD.Around(PathPoints(p.Path)),
+            PathLayer p => RectD.Around(PathPoints(p.Outline)),
             GroupLayer g => GroupBounds(g),
             _ => default,
         };

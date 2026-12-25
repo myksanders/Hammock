@@ -106,7 +106,7 @@ public static class Reflection
 
         return moved switch
         {
-            PathLayer p => p with { Path = PathEdits.Scale(p.Path, flip.M11, flip.M22) },
+            PathLayer p => PathEdits.Scale(p, flip.M11, flip.M22),
             GroupLayer g => g with { Layers = [.. g.Layers.Select(l => Reflect(l, flip, across, paints))] },
             _ => moved,
         };

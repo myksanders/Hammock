@@ -251,7 +251,21 @@ public static class PathEdits
     /// anchor unless <paramref name="independent"/>. A straight segment becomes a curve.
     /// </summary>
     public static Template BendSegment(Template template, LayerId layer, int figure, int segment, double t, double dx, double dy, bool independent = false) =>
-        Edit(template, layer, figures => figures[figure] = Bend(figures[figure], segment, t, dx, dy, independent));
+        Edit(template, layer, figures =>
+        {
+            var before = figures[figure];
+            var bent = Bend(before, segment, t, dx, dy, independent);
+
+            // Where a symmetrical path runs smoothly through its axis, it still does.
+            var mirror = Path(template, layer).Mirror;
+            figures[figure] = bent with
+            {
+                Anchors = [.. bent.Anchors.Select((a, i) => PathSymmetry.SeamAt(mirror, before, i) is var (axis, _) && !independent
+                    && before.Anchors[i] is { HasHandles: true } was && was.Map(p => PathSymmetry.Square(axis, was.At, p)) == was
+                        ? a.Map(p => PathSymmetry.Square(axis, a.At, p))
+                        : a)],
+            };
+        });
 
     /// <summary>A figure with one segment bent, as <see cref="BendSegment"/> does.</summary>
     public static AnchorFigure Bend(AnchorFigure figure, int segment, double t, double dx, double dy, bool independent = false)
@@ -319,7 +333,8 @@ public static class PathEdits
 
     /// <summary>
     /// Removes several anchors at once, joining what is either side of them, so the path stays whole (Remove Points). A
-    /// figure left with fewer than two anchors goes, and a path left with no figures goes too.
+    /// figure left with fewer than two anchors goes, and a path left with no figures goes too. A symmetrical path without the
+    /// point on its axis runs straight on to its other side.
     /// </summary>
     public static Template DeleteAnchors(Template template, IEnumerable<AnchorRef> anchors)
     {
@@ -329,7 +344,7 @@ public static class PathEdits
         {
             var layer = Path(template, byLayer.Key);
             var figures = Anchors(layer.Path)
-                .Select((figure, f) => figure with { Anchors = [.. figure.Anchors.Where((_, i) => !byLayer.Contains(new AnchorRef(byLayer.Key, f, i)))] })
+                .Select((figure, f) => Left(layer.Mirror, figure, [.. byLayer.Where(a => a.Figure == f).Select(a => a.Index)]))
                 .Where(figure => figure.Anchors.Count >= 2)
                 .ToList();
             template = figures.Count == 0
@@ -338,6 +353,24 @@ public static class PathEdits
         }
 
         return template;
+    }
+
+    // A figure without some of its anchors, still joined to its reflection where it was.
+    private static AnchorFigure Left(PathMirror? mirror, AnchorFigure figure, HashSet<int> gone)
+    {
+        var left = figure with { Anchors = [.. figure.Anchors.Where((_, i) => !gone.Contains(i))] };
+        if (left.Anchors.Count == 0)
+        {
+            return left;
+        }
+
+        var last = figure.Anchors.Count - 1;
+        if (gone.Contains(last) && PathSymmetry.SeamAt(mirror, figure, last) is var (axis, at))
+        {
+            left = PathSymmetry.Reseamed(left, false, axis, at);
+        }
+
+        return gone.Contains(0) && PathSymmetry.SeamAt(mirror, figure, 0) is var (first, place) ? PathSymmetry.Reseamed(left, true, first, place) : left;
     }
 
     /// <summary>
@@ -389,7 +422,7 @@ public static class PathEdits
     }
 
     // What is left of a figure without some of its anchors and segments: itself when nothing goes, otherwise open runs.
-    private static List<AnchorFigure> Without(AnchorFigure figure, HashSet<int> anchors, HashSet<int> segments)
+    internal static List<AnchorFigure> Without(AnchorFigure figure, HashSet<int> anchors, HashSet<int> segments)
     {
         var count = figure.Anchors.Count;
         bool Gone(int segment) => segments.Contains(segment) || anchors.Contains(segment) || anchors.Contains((segment + 1) % count);
@@ -468,23 +501,38 @@ public static class PathEdits
     /// lengths; a lone handle gets a partner opposite; an anchor with none gets a pair along the line between its
     /// neighbours, a third of the way to each.
     /// </summary>
-    public static Template Smooth(Template template, IReadOnlyCollection<AnchorRef> anchors) => EditAnchors(template, anchors, Smoothed);
+    public static Template Smooth(Template template, IReadOnlyCollection<AnchorRef> anchors) =>
+        EditAnchors(template, anchors, (mirror, figure, i) => PathSymmetry.SeamAt(mirror, figure, i) is var (axis, _) ? SmoothSeam(figure, i, axis) : Smoothed(figure, i));
+
+    // A symmetrical path's point on its axis: smooth when its handle is square to that.
+    private static Anchor SmoothSeam(AnchorFigure figure, int index, MirrorAxes axis)
+    {
+        var a = figure.Anchors[index];
+        var ahead = index == 0;
+        var next = figure.Anchors[ahead ? 1 : index - 1].At;
+        var handle = ahead ? a.Out : a.In;
+        var length = handle != a.At ? Distance(a.At, handle) : Distance(a.At, next) / 3;
+        var square = Unit(a.At, PathSymmetry.Square(axis, a.At, next));
+        var to = new PointD(a.At.X + (square.X * length), a.At.Y + (square.Y * length));
+        return ahead ? new Anchor(a.At, a.At, to) : new Anchor(a.At, to, a.At);
+    }
 
     /// <summary>Makes anchors corners: their handles go (Illustrator's Convert to Corner).</summary>
     public static Template Corner(Template template, IReadOnlyCollection<AnchorRef> anchors) =>
-        EditAnchors(template, anchors, (figure, i) => Anchor.Corner(figure.Anchors[i].At));
+        EditAnchors(template, anchors, (_, figure, i) => Anchor.Corner(figure.Anchors[i].At));
 
-    private static Template EditAnchors(Template template, IReadOnlyCollection<AnchorRef> anchors, Func<AnchorFigure, int, Anchor> edit)
+    private static Template EditAnchors(Template template, IReadOnlyCollection<AnchorRef> anchors, Func<PathMirror?, AnchorFigure, int, Anchor> edit)
     {
         ArgumentNullException.ThrowIfNull(anchors);
         foreach (var layer in anchors.Select(a => a.Layer).Distinct())
         {
+            var mirror = Path(template, layer).Mirror;
             template = Edit(template, layer, figures =>
             {
                 for (var f = 0; f < figures.Count; f++)
                 {
                     var (index, figure) = (f, figures[f]);
-                    figures[f] = figure with { Anchors = [.. figure.Anchors.Select((a, i) => anchors.Contains(new AnchorRef(layer, index, i)) ? edit(figure, i) : a)] };
+                    figures[f] = figure with { Anchors = [.. figure.Anchors.Select((a, i) => anchors.Contains(new AnchorRef(layer, index, i)) ? edit(mirror, figure, i) : a)] };
                 }
             });
         }
@@ -577,13 +625,26 @@ public static class PathEdits
 
     /// <summary>
     /// Illustrator's Anchor Point tool: with no <paramref name="handle"/>, the anchor becomes a corner (its handles
-    /// go); with one (in the layer's space), it becomes smooth, the handle ahead there and the one behind opposite.
+    /// go); with one (in the layer's space), it becomes smooth, the handle ahead there and the one behind opposite. On a
+    /// symmetrical path's axis, smooth is square to it, whichever way the handle is pulled.
     /// </summary>
     public static Template Convert(Template template, AnchorRef anchor, PointD? handle) =>
         Edit(template, anchor.Layer, figures =>
         {
             var list = figures[anchor.Figure].Anchors.ToList();
             var at = list[anchor.Index].At;
+            var figure = figures[anchor.Figure];
+            if (handle is { } pulled && PathSymmetry.SeamAt(Path(template, anchor.Layer).Mirror, figure, anchor.Index) is var (axis, place))
+            {
+                var square = PathSymmetry.Square(axis, at, pulled);
+                var ahead = anchor.Index == 0;
+                var side = PathSymmetry.SideOf(figures, axis, place);
+                var toward = axis == MirrorAxes.LeftRight ? new PointD(at.X + (Math.Abs(square.X - at.X) * side), at.Y) : new PointD(at.X, at.Y + (Math.Abs(square.Y - at.Y) * side));
+                list[anchor.Index] = ahead ? new Anchor(at, at, toward) : new Anchor(at, toward, at);
+                figures[anchor.Figure] = figure with { Anchors = list };
+                return;
+            }
+
             list[anchor.Index] = handle is { } h ? new Anchor(at, new PointD((2 * at.X) - h.X, (2 * at.Y) - h.Y), h) : Anchor.Corner(at);
             figures[anchor.Figure] = figures[anchor.Figure] with { Anchors = list };
         });
@@ -653,6 +714,17 @@ public static class PathEdits
             (u * u * u * p0.Y) + (3 * u * u * t * p1.Y) + (3 * u * t * t * p2.Y) + (t * t * t * p3.Y));
     }
 
+    /// <summary>A path layer's points, and its symmetry, scaled about its own origin.</summary>
+    public static PathLayer Scale(PathLayer layer, double sx, double sy)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        return layer with
+        {
+            Path = Scale(layer.Path, sx, sy),
+            Mirror = layer.Mirror is { } mirror ? new PathMirror(mirror.X is { } x ? Pt(x.Points * sx) : null, mirror.Y is { } y ? Pt(y.Points * sy) : null) : null,
+        };
+    }
+
     /// <summary>The path scaled by (<paramref name="sx"/>, <paramref name="sy"/>) about its own origin.</summary>
     public static PathGeometry Scale(PathGeometry path, double sx, double sy)
     {
@@ -678,6 +750,11 @@ public static class PathEdits
         var layer = Path(template, id);
         var figures = Anchors(layer.Path).ToList();
         edit(figures);
+        if (layer.Mirror is { } mirror)
+        {
+            PathSymmetry.Settle(mirror, Anchors(layer.Path), figures);
+        }
+
         return template.UpdateLayer(id, _ => layer with { Path = ToPath(figures, layer.Path.FillRule) });
     }
 
