@@ -466,6 +466,16 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     public DesignTool Tool => Session?.Tool ?? DesignTool.Select;
 
+    /// <summary>What F1 on the canvas opens: how to use the tool in hand.</summary>
+    public string GuideTopic => Tool switch
+    {
+        _ when Tool.EditsPoints() => "designing-templates.md#the-pen-and-direct-selection",
+        DesignTool.Gradient => "designing-templates.md#the-gradient-tool",
+        DesignTool.Text => "designing-templates.md#text-frames",
+        DesignTool.ArtFrame => "pictures-and-card-art.md#card-art",
+        _ => "designing-templates.md#tools",
+    };
+
     public bool IsSelectTool => Tool == DesignTool.Select;
 
     public bool IsRectangleTool => Tool == DesignTool.Rectangle;
@@ -755,6 +765,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         OnPropertyChanged(nameof(Tool));
+        OnPropertyChanged(nameof(GuideTopic));
         OnPropertyChanged(nameof(IsSelectTool));
         OnPropertyChanged(nameof(IsRectangleTool));
         OnPropertyChanged(nameof(IsEllipseTool));

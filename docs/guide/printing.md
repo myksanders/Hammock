@@ -1,5 +1,7 @@
 # Printing: print setups and PDF
 
+[← Hammock guide](README.md)
+
 **File → Print Setup…** (Ctrl+P) lays your cards out on paper and exports a PDF ready to print at home or send to a
 print shop. **File → Export PDF…** opens the same window.
 
@@ -112,7 +114,7 @@ designed.
 When you print cards to play with, **Playtest build…** (beside Export PDF) does two things at once:
 
 1. It takes a snapshot named for the build (it suggests *Playtest 1*, *Playtest 2* and so on), so
-   **Project > History** keeps exactly the cards you printed. After a game, you can look back at, or restore, the
+   **Project > Snapshot history…** keeps exactly the cards you printed. After a game, you can look back at, or restore, the
    version your players saw.
 2. It exports the PDF with the build's name in the slug line in place of the setup's, so every printed sheet says
    which build it is.

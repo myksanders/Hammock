@@ -1,0 +1,67 @@
+# What's new
+
+[← Hammock guide](README.md)
+
+What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
+the older one.
+
+## 0.18: the guide in Hammock
+
+- **The guide is in Hammock.** Help opens it, **F1** opens it at whatever the pointer is on, and it has a search. It works
+  without the internet and stays open beside your work.
+- New pages: [Getting started](getting-started.md) and this one.
+- **Help → Show Crash Log…** opens the folder with Hammock's crash record, to send along when something goes wrong.
+
+## 0.17: outlines, blending, pixel art and the pen
+
+- **[Outlines on text](designing-templates.md#fill-and-outline)**, sharp in print, with a colour that can come from a card field.
+- **[Blend modes](designing-templates.md#properties)** on every layer, group and folder: the sixteen Illustrator has.
+- **[Pixel art](pictures-and-card-art.md#pixel-art)** scaling, which keeps pixels crisp on screen and in print.
+- **[Outline and Inner outline](looks-and-nodes.md#ready-made-effects)** effects, which follow the edge of cut-out art.
+- **[The pen works as Illustrator's does](designing-templates.md#the-pen-and-direct-selection).** It shows the next curve before you
+  click, undoes point by point, and edits rectangles and ellipses directly. **Add point**, **Remove point**, **Anchor point** and
+  **Scissors** sit under it, and picked points have their own section in Properties.
+- **Delete** now takes a picked point out with its lines, which opens the path. **Remove point** (−) keeps it whole.
+- **[Proof Colours](printing.md#proof-colours)** mixes blended layers ink by ink, as the PDF does.
+- The [shared light](looks-and-nodes.md#light-bevels-and-the-shared-light) is marked with a sun, and says how many other layers use it.
+
+## 0.16: a faster canvas and friendlier nodes
+
+- Heavy effects no longer hold up the canvas: they show a rough version while you drag, then sharpen.
+- Nodes are [coloured by what they're for](looks-and-nodes.md#reading-a-node), show how long they take to draw, and explain
+  themselves with a **?**. Add node suggests what usually comes next.
+- The **Layer** node gives a layer's own colour, font and size, so a look can follow them.
+- The Keywords panel lists words [found in your cards](designing-templates.md#keywords-and-reminder-text) that look like keywords.
+
+## 0.15: the classic effects, ready-made
+
+- [Shadows, glows, bevels and overlays](looks-and-nodes.md#ready-made-effects), each with its settings in one place.
+- Shadows and bevels follow the project's one shared light, and saved effects keep their settings.
+
+## 0.14: every kind of node
+
+- [Nodes](looks-and-nodes.md#the-nodes) for masks, noise, light, curves and levels, for shapes that stay sharp in print, and for
+  colours that change card by card.
+
+## 0.13: looks and the node panel
+
+- A layer's [look](looks-and-nodes.md) is built from nodes, starting with a drop shadow.
+- [Recipes](looks-and-nodes.md#recipes-keeping-and-sharing-looks) keep a look for other projects, or share it as a file.
+
+## 0.12: print your cards
+
+- [Print Setup](printing.md) lays cards out on paper, with crop marks, bleed and CMYK for print shops, and exports a PDF.
+- [Card backs](designing-templates.md#card-backs), [preflight](printing.md#preflight), [proof colours](printing.md#proof-colours) and
+  [playtest builds](printing.md#playtest-builds).
+
+## 0.11: a canvas that works like Illustrator
+
+- [Isolation mode](designing-templates.md#working-inside-a-group-isolation-mode),
+  [rulers and guides](designing-templates.md#rulers-and-guides), smart snapping and the
+  [Gradient tool](designing-templates.md#the-gradient-tool).
+- [Create Outlines](designing-templates.md#lettering-create-outlines) turns lettering into shapes.
+
+## 0.10: paragraphs and bullets
+
+- Each line of a card's text is [a paragraph, and a line starting with a dash is a bullet](designing-templates.md#paragraphs-and-bullets-in-your-card-data).
+- The reference point in Properties, as in Illustrator's Transform panel.

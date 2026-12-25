@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-[← User guide](README.md)
+[← Hammock guide](README.md)
 
 On a Mac, use Cmd where this page says Ctrl.
 
@@ -8,6 +8,7 @@ On a Mac, use Cmd where this page says Ctrl.
 
 | Keys | Does |
 |---|---|
+| F1 | Open this guide at whatever the pointer is on |
 | Ctrl+N | New project |
 | Ctrl+O | Open project |
 | Ctrl+Z | Undo |
@@ -44,6 +45,9 @@ On a Mac, use Cmd where this page says Ctrl.
 | A | Direct selection tool |
 | G | Gradient tool |
 | P | Pen |
+| + / − | Add point / Remove point |
+| Shift+C | Anchor point: turn points into corners or curves |
+| C | Scissors: cut a path |
 | M | Rectangle |
 | L | Ellipse |
 | F | Card art frame |
@@ -53,11 +57,12 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+R | Show or hide the rulers |
 | Ctrl+; / Ctrl+Alt+; | Show or hide guides / lock guides |
 | Ctrl (held, with the pen) | Direct selection for a moment |
-| Alt-drag a straight piece (direct selection) | Bend it into a curve |
+| Alt-drag a straight line (pen, direct selection) | Bend it into a curve |
+| Ctrl+Z, Ctrl+Y (while the pen is drawing) | Take back a point, put it back |
 | Esc | Cancel a drag; finish the pen's path; otherwise step out of a group you're working inside |
 | Double-click | Work inside a group or on one shape (isolation mode); type in a text frame |
 | Arrow keys | Nudge 1 pt (with Shift: 10 pt) |
-| Delete, Backspace | Delete the selected layers |
+| Delete, Backspace | Delete the selected layers, or the picked points and lines |
 | Ctrl+A | Select all layers |
 | Ctrl+D | Duplicate the selected layers |
 | Ctrl+J | Join: close the selected open path, or join the nearest ends of two |
@@ -86,6 +91,14 @@ With the focus in the node panel, these keys act on nodes. See [Looks and the no
 | Tab | Open a group, or step back out |
 | M | Mute or unmute |
 | Home | Show every node |
+
+## In the guide
+
+| Keys | Does |
+|---|---|
+| Ctrl+F | Search |
+| Alt+Left / Alt+Right | Back / forward |
+| Esc | Clear the search, then close |
 
 ## Number boxes
 

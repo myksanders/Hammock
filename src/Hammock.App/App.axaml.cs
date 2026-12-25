@@ -24,7 +24,8 @@ public sealed class App : Application
                 new RecentProjects(SettingsFile("recent-projects.json")),
                 preferences: new PreferencesStore(SettingsFile("preferences.json")),
                 updater: new VelopackUpdater(),
-                recipes: new RecipeLibrary(SettingsFile("recipes")));
+                recipes: new RecipeLibrary(SettingsFile("recipes")),
+                crashLog: CrashLog.File);
             window.DataContext = main;
             desktop.MainWindow = window;
 

@@ -22,6 +22,19 @@ internal sealed class FakeDialogs : IDialogs
 
     public List<string> Asked { get; } = [];
 
+    /// <summary>Where the guide was opened, in order.</summary>
+    public List<string?> Guide { get; } = [];
+
+    public void ShowGuide(string? place) => Guide.Add(place);
+
+    public List<string> ShownFolders { get; } = [];
+
+    public Task<bool> ShowFolderAsync(string folder)
+    {
+        ShownFolders.Add(folder);
+        return Task.FromResult(true);
+    }
+
     public Task<string?> PickProjectFolderAsync(string title) => Answer(title, Folders);
 
     public Task<string?> PickCsvToOpenAsync(string title) => Answer(title, Files);

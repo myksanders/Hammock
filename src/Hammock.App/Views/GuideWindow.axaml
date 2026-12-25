@@ -1,0 +1,65 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.GuideWindow"
+        x:DataType="vm:GuideViewModel"
+        Title="{x:Static res:Strings.Guide_Title}"
+        Width="1080" Height="780" MinWidth="620" MinHeight="400" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <!-- The user guide (docs/guide). Not a dialog: it stays open beside the work it explains. -->
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Alt+Left" Command="{Binding BackCommand}" />
+    <KeyBinding Gesture="Alt+Right" Command="{Binding ForwardCommand}" />
+  </Window.KeyBindings>
+  <Grid ColumnDefinitions="300,*">
+    <Border Grid.Column="0" BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="0,0,1,0" Padding="12">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,6,0">
+            <Button x:Name="BackButton" Classes="tool" Padding="5" Command="{Binding BackCommand}" ToolTip.Tip="{x:Static res:Strings.Guide_Back}">
+              <c:Icon Data="{StaticResource Icon.PreviousPage}" />
+            </Button>
+            <Button x:Name="ForwardButton" Classes="tool" Padding="5" Command="{Binding ForwardCommand}" ToolTip.Tip="{x:Static res:Strings.Guide_Forward}">
+              <c:Icon Data="{StaticResource Icon.NextPage}" />
+            </Button>
+          </StackPanel>
+          <TextBox x:Name="SearchBox" Text="{Binding Query}" PlaceholderText="{x:Static res:Strings.Guide_Search}">
+            <TextBox.InnerRightContent>
+              <Button Classes="tool" Padding="4" Margin="0,0,4,0" Command="{Binding ClearSearchCommand}" IsVisible="{Binding HasQuery}" ToolTip.Tip="{x:Static res:Strings.Guide_ClearSearch}">
+                <c:Icon Data="{StaticResource Icon.Close}" />
+              </Button>
+            </TextBox.InnerRightContent>
+          </TextBox>
+        </DockPanel>
+        <Panel>
+          <ListBox x:Name="ContentsList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsVisible="{Binding !IsSearching}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:GuideRow">
+                <Panel>
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{StaticResource Hammock.Text}" IsVisible="{Binding IsPage}" />
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{StaticResource Hammock.TextSoft}" FontSize="12" Margin="14,0,0,0" IsVisible="{Binding IsSection}" />
+                </Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <ListBox x:Name="FoundList" ItemsSource="{Binding Found}" SelectedItem="{Binding SelectedFound}" IsVisible="{Binding IsSearching}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:GuideFound">
+                <StackPanel Spacing="3" Margin="0,3">
+                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" Foreground="{StaticResource Hammock.Text}" />
+                  <TextBlock Text="{Binding Page}" TextWrapping="Wrap" Foreground="{StaticResource Hammock.Info}" FontSize="{StaticResource Hammock.SmallFontSize}" />
+                  <TextBlock Text="{Binding Excerpt}" TextWrapping="Wrap" Foreground="{StaticResource Hammock.TextSoft}" FontSize="{StaticResource Hammock.SmallFontSize}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock x:Name="NothingFound" Classes="dim" Margin="10,4" TextWrapping="Wrap" Text="{x:Static res:Strings.Guide_NothingFound}" IsVisible="{Binding NothingFound}" />
+        </Panel>
+      </DockPanel>
+    </Border>
+    <ScrollViewer x:Name="Scroller" Grid.Column="1" Background="{StaticResource Hammock.Surface}">
+      <c:GuidePageView x:Name="PageView" Spacing="12" MaxWidth="780" Margin="32,24,32,48" HorizontalAlignment="Stretch" />
+    </ScrollViewer>
+  </Grid>
+</Window>

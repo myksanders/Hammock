@@ -1,6 +1,6 @@
 # Pictures and card art
 
-[← User guide](README.md)
+[← Hammock guide](README.md)
 
 Hammock handles two kinds of picture differently:
 
@@ -31,7 +31,7 @@ its own copy.)
 
 - **Photoshop files** need **Maximize Compatibility** turned on when saving (Photoshop asks, or set it in
   Preferences → File Handling). Hammock reads the flattened picture, not the layers.
-- **CMYK pictures** are shown approximately until colour management arrives with print output.
+- **CMYK pictures** are turned into RGB as Hammock reads them, so their colours are approximate.
 - Placing the same file twice doesn't make a second copy. A different file with the same name gets a number,
   such as `emblem (2).png`.
 - Snapshots keep the project's pictures and fonts, and restoring one puts them back.

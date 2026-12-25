@@ -4,6 +4,7 @@
         xmlns:vm="using:Hammock.App.ViewModels"
         xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.ExportWindow"
+        c:Help.Topic="set-gallery-and-export.md#exporting-a-set-as-png"
         x:DataType="vm:ExportViewModel"
         Title="{Binding Title}"
         Width="560" SizeToContent="Height" WindowStartupLocation="CenterOwner" Classes="dialog">

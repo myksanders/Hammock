@@ -14,7 +14,7 @@
   </UserControl.Resources>
   <Grid ColumnDefinitions="250,6,*,6,*,6,360">
     <!-- Sets -->
-    <c:HammockPanel Grid.Column="0" Header="{x:Static res:Strings.Sets_Heading}" Padding="8">
+    <c:HammockPanel c:Help.Topic="projects-and-cards.md#sets" Grid.Column="0" Header="{x:Static res:Strings.Sets_Heading}" Padding="8">
       <c:HammockPanel.Tools>
         <Button Classes="tool" Command="{Binding AddSetCommand}" ToolTip.Tip="{x:Static res:Strings.Sets_Add}" Padding="5">
           <c:Icon Data="{StaticResource Icon.Add}" />
@@ -46,7 +46,7 @@
     <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
     <!-- Cards -->
-    <c:HammockPanel Grid.Column="2" Header="{Binding SelectedSet.Name, FallbackValue={x:Null}}" Padding="0">
+    <c:HammockPanel c:Help.Topic="projects-and-cards.md#the-card-grid" Grid.Column="2" Header="{Binding SelectedSet.Name, FallbackValue={x:Null}}" Padding="0">
       <c:HammockPanel.Tools>
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button x:Name="ProblemsButton" Classes="tool" Padding="6,2" IsVisible="{Binding Problems.HasProblems}"
@@ -169,7 +169,7 @@
     <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
 
     <!-- The set gallery: every card drawn with its template, beside the grid -->
-    <c:HammockPanel Grid.Column="4" Header="{x:Static res:Strings.Gallery_Title}" Padding="0" DataContext="{Binding Gallery}" x:DataType="vm:GalleryViewModel">
+    <c:HammockPanel c:Help.Topic="set-gallery-and-export.md#the-set-gallery" Grid.Column="4" Header="{x:Static res:Strings.Gallery_Title}" Padding="0" DataContext="{Binding Gallery}" x:DataType="vm:GalleryViewModel">
       <c:HammockPanel.Tools>
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:Icon Data="{StaticResource Icon.ZoomFit}" Foreground="{StaticResource Hammock.TextDim}" VerticalAlignment="Center" />
@@ -208,7 +208,7 @@
     <GridSplitter Grid.Column="5" ResizeDirection="Columns" />
 
     <!-- Details of the selected cards -->
-    <c:HammockPanel Grid.Column="6" Header="{x:Static res:Strings.Detail_PanelTitle}" Padding="16,12,8,12">
+    <c:HammockPanel c:Help.Topic="projects-and-cards.md#the-card-grid" Grid.Column="6" Header="{x:Static res:Strings.Detail_PanelTitle}" Padding="16,12,8,12">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" x:Name="DetailHeading" Text="{Binding Detail.Heading}" TextWrapping="Wrap"
                    Classes="label" Margin="0,0,8,14" />

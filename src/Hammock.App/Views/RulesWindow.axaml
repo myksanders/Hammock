@@ -5,6 +5,7 @@
         xmlns:c="using:Hammock.App.Controls"
         xmlns:v="using:Hammock.App.Views"
         x:Class="Hammock.App.Views.RulesWindow"
+        c:Help.Topic="card-data-and-rules.md#variant-rules"
         x:DataType="vm:RulesEditorViewModel"
         Title="{Binding Title}"
         Width="980" Height="620" MinWidth="760" MinHeight="420" WindowStartupLocation="CenterOwner" Classes="dialog">

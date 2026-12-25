@@ -58,3 +58,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0050](0050-live-looks-and-a-node-panel-that-helps.md) | Live looks, and a node panel that helps | Accepted |
 | [0051](0051-outlines-blending-and-pixel-art.md) | Outlines around text, blend modes proofed ink by ink, and pixel art (format 16) | Accepted |
 | [0052](0052-the-pen-as-illustrators.md) | The pen, as Illustrator's: shapes become paths when edited, and Delete opens a path | Accepted |
+| [0053](0053-the-guide-in-the-app.md) | The guide in the app: the pages of docs/guide, opened by Help and F1 | Accepted |

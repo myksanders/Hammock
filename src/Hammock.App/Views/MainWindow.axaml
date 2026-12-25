@@ -111,6 +111,22 @@
             </MenuItem>
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.Menu_Help}">
+            <MenuItem x:Name="GuideMenu" Header="{x:Static res:Strings.Menu_Guide}" Command="{Binding ShowGuideCommand}" InputGesture="F1">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Guide}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="GettingStartedMenu" Header="{x:Static res:Strings.Menu_GettingStarted}" Command="{Binding ShowGuideCommand}" CommandParameter="getting-started.md">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.GettingStarted}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="ShortcutsMenu" Header="{x:Static res:Strings.Menu_Shortcuts}" Command="{Binding ShowGuideCommand}" CommandParameter="shortcuts.md">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Shortcuts}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="WhatsNewMenu" Header="{x:Static res:Strings.Menu_WhatsNew}" Command="{Binding ShowGuideCommand}" CommandParameter="whats-new.md">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Suggest}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem x:Name="CrashLogMenu" Header="{x:Static res:Strings.Menu_CrashLog}" Command="{Binding ShowCrashLogCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.CrashLog}" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem x:Name="CheckForUpdatesMenu" Header="{x:Static res:Strings.Menu_CheckForUpdates}" Command="{Binding Updates.CheckCommand}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Update}" /></MenuItem.Icon>
             </MenuItem>
@@ -143,7 +159,7 @@
                      TextTrimming="CharacterEllipsis" Foreground="{StaticResource Hammock.Text}" FontSize="14" />
           <!-- While soft-proofing: the colours on screen are the profile's, not the design's. -->
           <Border x:Name="ProofLabel" Padding="8,2" VerticalAlignment="Center" BorderBrush="{StaticResource Hammock.Accent}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}"
-                  IsVisible="{Binding Project.ProofLabel, FallbackValue={x:Null}, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  IsVisible="{Binding Project.ProofLabel, FallbackValue=False, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Foreground="{StaticResource Hammock.Accent}" Text="{Binding Project.ProofLabel, FallbackValue={x:Null}}" />
           </Border>
         </StackPanel>
@@ -190,7 +206,7 @@
     <Panel>
       <!-- Start page -->
       <Grid IsVisible="{Binding !HasProject}" ColumnDefinitions="*,Auto,*" RowDefinitions="*,Auto,2*">
-        <c:ChamferBorder Grid.Column="1" Grid.Row="1" Width="480" Padding="28,24" Chamfer="16"
+        <c:ChamferBorder c:Help.Topic="getting-started.md" Grid.Column="1" Grid.Row="1" Width="480" Padding="28,24" Chamfer="16"
                          Background="{StaticResource Hammock.Surface}" BorderBrush="{StaticResource Hammock.Line}">
           <StackPanel Spacing="12">
             <TextBlock x:Name="EmptyHeading" Text="{x:Static res:Strings.NoProjectHeading}" Classes="title" FontSize="22" LetterSpacing="0.5" />
@@ -209,6 +225,12 @@
                 </StackPanel>
               </Button>
             </StackPanel>
+            <Button x:Name="GettingStartedButton" Classes="tool" Margin="-8,0" Padding="8,6" Command="{Binding ShowGuideCommand}" CommandParameter="getting-started.md">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.Guide}" />
+                <TextBlock Text="{x:Static res:Strings.Start_GettingStarted}" />
+              </StackPanel>
+            </Button>
             <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,12,0,4" />
             <TextBlock Text="{Binding Source={x:Static res:Strings.Start_Recent}, Converter={x:Static c:Caps.Converter}}" Classes="label" />
             <TextBlock Text="{x:Static res:Strings.Start_NoRecent}" Classes="dim" IsVisible="{Binding !Recent.Count}" />

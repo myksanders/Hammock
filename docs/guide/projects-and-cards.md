@@ -1,6 +1,6 @@
 # Projects, sets and cards
 
-[← User guide](README.md)
+[← Hammock guide](README.md)
 
 ## Projects
 

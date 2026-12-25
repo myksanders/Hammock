@@ -4,6 +4,7 @@
         xmlns:vm="using:Hammock.App.ViewModels"
         xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.ColourPickerWindow"
+        c:Help.Topic="designing-templates.md#the-colour-picker"
         x:DataType="vm:ColourPickerViewModel"
         Title="{x:Static res:Strings.Picker_Title}"
         Width="560" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner" Classes="dialog">

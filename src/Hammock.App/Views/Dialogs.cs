@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Hammock.App.ViewModels;
+using Hammock.Services.Help;
 
 namespace Hammock.App.Views;
 
@@ -8,7 +9,7 @@ namespace Hammock.App.Views;
 /// The real dialogs. Each one opens over the window on top (the main window, or a dialog such as the fields
 /// editor that asked for it), so a question never hides behind the window that asked it.
 /// </summary>
-internal sealed class Dialogs(Window main) : IDialogs
+internal sealed class Dialogs : IDialogs
 {
     private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
     private static readonly FilePickerFileType RecipeType = new(Resources.Strings.FileType_Recipe) { Patterns = ["*" + Services.Looks.RecipeLibrary.Extension] };
@@ -27,9 +28,17 @@ internal sealed class Dialogs(Window main) : IDialogs
     };
 
     private static readonly FilePickerFileType FontType = new(Resources.Strings.FileType_Fonts) { Patterns = ["*.ttf", "*.otf", "*.ttc"], MimeTypes = ["font/ttf", "font/otf", "font/collection"] };
+    private readonly Window _main;
     private readonly Stack<Window> _open = [];
+    private GuideWindow? _guide;
 
-    private Window Top => _open.Count > 0 ? _open.Peek() : main;
+    public Dialogs(Window main)
+    {
+        _main = main;
+        Controls.Help.Listen(main, ShowGuide);
+    }
+
+    private Window Top => _open.Count > 0 ? _open.Peek() : _main;
 
     public async Task<string?> PickProjectFolderAsync(string title)
     {
@@ -180,7 +189,7 @@ internal sealed class Dialogs(Window main) : IDialogs
         var window = new ColourPickerWindow { DataContext = picker };
 
         // A dialog is a window of its own: it takes the number-drag preference from the main window.
-        Controls.NumberBox.SetDragsAcross(window, Controls.NumberBox.GetDragsAcross(main));
+        Controls.NumberBox.SetDragsAcross(window, Controls.NumberBox.GetDragsAcross(_main));
         return ShowAsync<bool>(window);
     }
 
@@ -198,8 +207,35 @@ internal sealed class Dialogs(Window main) : IDialogs
 
     public Task<bool> ShowImportAsync(ImportViewModel import) => ShowAsync<bool>(new ImportWindow { DataContext = import });
 
+    public void ShowGuide(string? place)
+    {
+        if (_guide is null)
+        {
+            _guide = new GuideWindow { DataContext = new GuideViewModel(GuideWindow.LoadGuide()) };
+            _guide.Closed += (_, _) => _guide = null;
+        }
+
+        if (place is not null)
+        {
+            ((GuideViewModel)_guide.DataContext!).Go(GuideLink.Parse(place));
+        }
+
+        if (_guide.IsVisible)
+        {
+            _guide.Activate();
+        }
+        else
+        {
+            // Of the main window, not a dialog that may be open, so it stays when the dialog closes.
+            _guide.Show(_main);
+        }
+    }
+
+    public async Task<bool> ShowFolderAsync(string folder) => await Top.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+
     private async Task<T> ShowAsync<T>(Window dialog)
     {
+        Controls.Help.Listen(dialog, ShowGuide);
         var owner = Top;
         _open.Push(dialog);
         try

@@ -79,7 +79,7 @@ paragraphs.
 - **Exit**: the lead judges it production-useful for previewing finishes.
 
 ## Phase 9 — Ready for others
-- Onboarding, sample projects, documentation.
+- Onboarding (`docs/plans/first-run.md`), sample projects. (The guide is in the app already: ADR 0053.)
 - UI localization, translatable card fields, per-language output.
 - Code signing (Windows), notarization (macOS). (Installers and in-app updates came early, at the lead's request: ADR 0024.)
 - Role-based workspaces (Designer / Artist / Production).

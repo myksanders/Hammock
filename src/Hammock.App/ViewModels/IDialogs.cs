@@ -77,6 +77,15 @@ internal interface IDialogs
     /// <summary>The Find and Replace window, until it's closed.</summary>
     Task ShowFindReplaceAsync(FindReplaceViewModel find);
 
+    /// <summary>
+    /// Opens the guide beside the work, at a place such as "printing.md#preflight"; null opens it where it was last, or at
+    /// its contents. Returns at once: the guide isn't a dialog.
+    /// </summary>
+    void ShowGuide(string? place);
+
+    /// <summary>Shows a folder in the system's file manager; false when it can't.</summary>
+    Task<bool> ShowFolderAsync(string folder);
+
     /// <summary>Shows a card large, from the gallery, until the window is closed; disposes it then.</summary>
     Task ShowCardAsync(CardWindowViewModel card);
 }

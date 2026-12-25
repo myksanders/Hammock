@@ -24,13 +24,16 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     private readonly IDialogs _dialogs;
     private readonly RecentProjects _recent;
     private readonly TimeProvider _time;
+    private readonly string? _crashLog;
 
     /// <param name="preferences">The person's preferences; kept only in memory when not given.</param>
     /// <param name="updater">What updates Hammock; none (this copy can't update itself) when not given.</param>
     /// <param name="recipes">The person's look recipes; kept only in memory when not given.</param>
+    /// <param name="crashLog">The file crashes are written to, for Help → Show Crash Log.</param>
     public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null, PreferencesStore? preferences = null,
-        IAppUpdater? updater = null, RecipeLibrary? recipes = null)
+        IAppUpdater? updater = null, RecipeLibrary? recipes = null, string? crashLog = null)
     {
+        _crashLog = crashLog;
         Recipes = recipes ?? new RecipeLibrary(null);
         _dialogs = dialogs;
         _recent = recent;
@@ -274,6 +277,24 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
     [RelayCommand]
     private Task ShowPreferencesAsync() => _dialogs.ShowPreferencesAsync(new PreferencesViewModel(Preferences));
+
+    /// <summary>Help: opens the guide at a place in it, or where it was last (null).</summary>
+    [RelayCommand]
+    private void ShowGuide(string? place) => _dialogs.ShowGuide(place);
+
+    /// <summary>Help → Show Crash Log: shows the folder it is in, for sending the file along with a report.</summary>
+    [RelayCommand]
+    private async Task ShowCrashLogAsync()
+    {
+        if (_crashLog is null || !File.Exists(_crashLog))
+        {
+            ShowError(Strings.CrashLog_None);
+        }
+        else if (Path.GetDirectoryName(_crashLog) is { } folder && !await _dialogs.ShowFolderAsync(folder))
+        {
+            ShowError(Wording.Format(Strings.Error_ShowFolder, folder));
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(HasProject))]
     private async Task ShowHistoryAsync()

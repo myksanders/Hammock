@@ -36,6 +36,8 @@
   <StreamGeometry x:Key="Icon.Close">M18 6l-12 12 M6 6l12 12</StreamGeometry>
   <!-- chevron-down -->
   <StreamGeometry x:Key="Icon.Collapse">M6 9l6 6l6 -6</StreamGeometry>
+  <!-- file-alert -->
+  <StreamGeometry x:Key="Icon.CrashLog">M14 3v4a1 1 0 0 0 1 1h4 M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2 M12 17l.01 0 M12 11l0 3</StreamGeometry>
   <!-- trash -->
   <StreamGeometry x:Key="Icon.Delete">M4 7l16 0 M10 11l0 6 M14 11l0 6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3</StreamGeometry>
   <!-- pencil-minus -->
@@ -62,10 +64,14 @@
   <StreamGeometry x:Key="Icon.Folder">M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2</StreamGeometry>
   <!-- arrow-bar-up -->
   <StreamGeometry x:Key="Icon.Forward">M12 4l0 10 M12 4l4 4 M12 4l-4 4 M4 20l16 0</StreamGeometry>
+  <!-- flag -->
+  <StreamGeometry x:Key="Icon.GettingStarted">M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9 M5 21v-7</StreamGeometry>
   <!-- gradienter -->
   <StreamGeometry x:Key="Icon.Gradient">M3.227 14c.917 4 4.497 7 8.773 7c4.277 0 7.858 -3 8.773 -7 M20.78 10a9 9 0 0 0 -8.78 -7a8.985 8.985 0 0 0 -8.782 7 M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0</StreamGeometry>
   <!-- box-multiple -->
   <StreamGeometry x:Key="Icon.Group">M7 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10 M17 17v2a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2</StreamGeometry>
+  <!-- book -->
+  <StreamGeometry x:Key="Icon.Guide">M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0 M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0 M3 6l0 13 M12 6l0 13 M21 6l0 13</StreamGeometry>
   <!-- help-circle -->
   <StreamGeometry x:Key="Icon.Help">M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 16v.01 M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483</StreamGeometry>
   <!-- eye-off -->
@@ -128,6 +134,8 @@
   <StreamGeometry x:Key="Icon.Sets">M12 4l-8 4l8 4l8 -4l-8 -4 M4 12l8 4l8 -4 M4 16l8 4l8 -4</StreamGeometry>
   <!-- settings -->
   <StreamGeometry x:Key="Icon.Settings">M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065 M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0</StreamGeometry>
+  <!-- keyboard -->
+  <StreamGeometry x:Key="Icon.Shortcuts">M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2l0 -8 M6 10l0 .01 M10 10l0 .01 M14 10l0 .01 M18 10l0 .01 M6 14l0 .01 M18 14l0 .01 M10 14l4 .01</StreamGeometry>
   <!-- eye-check -->
   <StreamGeometry x:Key="Icon.ShowWhen">M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M11.102 17.957c-3.204 -.307 -5.904 -2.294 -8.102 -5.957c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6a19.5 19.5 0 0 1 -.663 1.032 M15 19l2 2l4 -4</StreamGeometry>
   <!-- camera -->

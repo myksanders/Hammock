@@ -1,6 +1,6 @@
 # Cards that follow their data
 
-[← User guide](README.md)
+[← Hammock guide](README.md)
 
 One template draws every card of a set. To make cards look different by their data (a red frame for fire
 cards, a gem only on rare ones) you have four tools, from simplest to most specific:

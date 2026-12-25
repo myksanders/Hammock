@@ -1,6 +1,6 @@
 # Install and update
 
-[← User guide](README.md)
+[← Hammock guide](README.md)
 
 ## Which file to download
 
@@ -33,7 +33,7 @@ computer is cautious the first time:
 An installed Hammock keeps itself up to date:
 
 - When Hammock starts, it asks GitHub whether a newer version is out. Nothing is downloaded unless you say so.
-- If there is one, a bar appears under the top bar: "Hammock 0.6.0 is available. You have 0.5.0", with
+- If there is one, a bar appears under the top bar: "Hammock 0.17.0 is available. You have 0.16.0", with
   **Update and Restart** and **Later**.
 - **Update and Restart** downloads the new version, saves your project, installs the update and reopens
   Hammock with the same project. If the project can't be saved (say, the folder was moved), Hammock doesn't
@@ -54,6 +54,16 @@ Good to know:
 - Your projects are never inside the app, so installing, updating or removing Hammock doesn't touch them.
 - A project made or opened by a newer Hammock won't open in an older one (it says "It was saved by a newer
   version of Hammock"). Older projects upgrade by themselves when a newer Hammock opens them.
+
+## If Hammock crashes
+
+Your work is saved as you go, so at most the last few seconds are lost. Hammock also writes down what went wrong:
+
+1. Open Hammock again and choose **Help → Show Crash Log…**. It opens the folder that holds `crash.log`.
+2. Send that file along with a few words on what you were doing.
+
+The log holds the error, the version of Hammock and of your system, and where in Hammock's code it happened. It has none of
+your cards or designs, though an error about a file can name that file.
 
 ## Uninstalling
 
