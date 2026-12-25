@@ -1,0 +1,882 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4407eeea08d0fdad442159e",
+  "name": "Unit",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2aee8c43f7d858751cf76ac0edd7b",
+      "type": "rectangle",
+      "name": "Background",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2aee8c4237ba9b010ee0a51e0b785"
+        }
+      }
+    },
+    {
+      "id": "01a2aee8c43f7d858751cf76ac0edd7c",
+      "type": "artFrame",
+      "name": "Art",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "66mm",
+      "fit": "fill",
+      "offset": [
+        "0mm",
+        "0mm"
+      ],
+      "scale": 1
+    },
+    {
+      "id": "01a2aee8c43f7f18980bb19dc1052b94",
+      "type": "group",
+      "name": "Lower slab",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c43f7d858751cf76ac0edd7d",
+          "type": "path",
+          "name": "Stripe",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M-3 51 L66 45 L66 91 L-3 91 Z",
+          "fillRule": "nonZero",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c421704fa1bbdcdc2c98148e"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b88",
+          "type": "path",
+          "name": "Slab",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M-3 52.8 L66 46.8 L66 91 L-3 91 Z",
+          "fillRule": "nonZero",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b785"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c43f7f18980bb19dc1052b95",
+      "type": "group",
+      "name": "Cost",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b8c",
+          "type": "path",
+          "name": "Cost edge",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M16.2 -3 L18 -3 L14.9 14.8 L-3 14.8 L-3 13.2 L13.4 13.2 Z",
+          "fillRule": "nonZero",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c421704fa1bbdcdc2c98148e"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b8b",
+          "type": "path",
+          "name": "Cost tag",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M0.4 -3 L16.2 -3 L13.4 13.2 L-3 13.2 L-3 -3 Z",
+          "fillRule": "nonZero",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b785"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b8d",
+          "type": "text",
+          "name": "Cost",
+          "x": "2.6mm",
+          "y": "1.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "10mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207c15998b00c25d709666"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "italic": true,
+                "size": "8.819444mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c43f7f18980bb19dc1052b89",
+      "type": "text",
+      "name": "Name",
+      "x": "5.2mm",
+      "y": "52.4mm",
+      "rotation": -4.97,
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "53.5mm",
+      "height": "8.4mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c41f7ce687ec22d1e2638171"
+            }
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 800,
+            "italic": true,
+            "size": "7.408333mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+            },
+            "align": "left",
+            "leading": 1
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2aee8c43f7f18980bb19dc1052b8a",
+      "type": "text",
+      "name": "Rules",
+      "x": "5.2mm",
+      "y": "61mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "52.6mm",
+      "height": "12.2mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885e"
+            }
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.892778mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+            },
+            "align": "left",
+            "leading": 1.2,
+            "spaceBetween": "0.705556mm",
+            "rulesText": true
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.7
+      }
+    },
+    {
+      "id": "01a2aee8c43f7f18980bb19dc1052b93",
+      "type": "text",
+      "name": "Type",
+      "x": "19mm",
+      "y": "77.2mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "25mm",
+      "height": "4.6mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c"
+            }
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.998611mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+            },
+            "align": "centre",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2aee8c43f7f18980bb19dc1052b96",
+      "type": "group",
+      "name": "Attack",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b8f",
+          "type": "path",
+          "name": "Attack badge",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M11 73.4 L3.6 79.3 L11 85.2",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "11mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c421704fa1bbdcdc2c98148e"
+            }
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+              }
+            },
+            "width": "0.6mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b91",
+          "type": "text",
+          "name": "Attack",
+          "x": "5mm",
+          "y": "74.25mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12mm",
+          "height": "8.8mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207e6f82e33be20d1b8860"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "7.055556mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c43f7f18980bb19dc1052b97",
+      "type": "group",
+      "name": "Health",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b90",
+          "type": "path",
+          "name": "Health badge",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M52 73.4 C50.1 74.6 47.9 75.1 45.7 75.1 L45.7 79.4 C45.7 82.3 48.4 84.3 52 85.6",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "52mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+            }
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c421704fa1bbdcdc2c98148e"
+              }
+            },
+            "width": "0.6mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2aee8c43f7f18980bb19dc1052b92",
+          "type": "text",
+          "name": "Health",
+          "x": "46mm",
+          "y": "74.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12mm",
+          "height": "8.8mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207e6f82e33be20d1b8861"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "7.055556mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b785"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "layer": "01a2aee8c43f7d858751cf76ac0edd7d",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c43f7f18980bb19dc1052b8c",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c43f7f18980bb19dc1052b8f",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c43f7f18980bb19dc1052b90",
+      "property": "strokeColour",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    }
+  ],
+  "showWhen": [
+    {
+      "layer": "01a2aee8c43f7f18980bb19dc1052b95",
+      "when": [
+        {
+          "field": "01a2aee8c4207c15998b00c25d709666",
+          "test": "isNotEmpty"
+        }
+      ]
+    },
+    {
+      "layer": "01a2aee8c43f7f18980bb19dc1052b96",
+      "when": [
+        {
+          "field": "01a2aee8c4207e6f82e33be20d1b8860",
+          "test": "isNotEmpty"
+        }
+      ]
+    },
+    {
+      "layer": "01a2aee8c43f7f18980bb19dc1052b97",
+      "when": [
+        {
+          "field": "01a2aee8c4207e6f82e33be20d1b8861",
+          "test": "isNotEmpty"
+        }
+      ]
+    }
+  ],
+  "looks": [
+    {
+      "layer": "01a2aee8c43f7f18980bb19dc1052b88",
+      "nodes": [
+        {
+          "id": "01a2aee8c4407eeea08d0fdad442159c",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a2aee8c4407eeea08d0fdad442159b",
+          "kind": "group",
+          "at": [
+            180,
+            0
+          ],
+          "label": "Drop shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#000000"
+              }
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Spread",
+              "number": 0
+            },
+            {
+              "name": "Opacity",
+              "number": 50
+            },
+            {
+              "name": "Distance",
+              "length": "0mm"
+            },
+            {
+              "name": "Size",
+              "length": "1.6mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a2aee8c431749d8a5f91efb20f4b6f",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c431749d8a5f91efb20f4b70",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c43275bc9fb55193c35d4f77",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c43278d382fb41f1a0db6d70",
+                "kind": "picture.offset",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c43279e7a1951f2079683e8c",
+                "kind": "picture.fill",
+                "at": [
+                  720,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c4327a54b60fe32abc08127d",
+                "kind": "picture.blend",
+                "at": [
+                  900,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a2aee8c4327a54b60fe32abc08127e",
+                "kind": "value.direction",
+                "at": [
+                  540,
+                  320
+                ]
+              },
+              {
+                "id": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a2aee8c43371ee9e4817b1e64ea48d",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a2aee8c43378799b9e16ecef884265",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a2aee8c43378799b9e16ecef884266",
+                "kind": "group.output",
+                "at": [
+                  1080,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Picture",
+                "to": "01a2aee8c431749d8a5f91efb20f4b6f",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6f",
+                "output": "Picture",
+                "to": "01a2aee8c431749d8a5f91efb20f4b70",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b70",
+                "output": "Picture",
+                "to": "01a2aee8c43275bc9fb55193c35d4f77",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c43275bc9fb55193c35d4f77",
+                "output": "Picture",
+                "to": "01a2aee8c43278d382fb41f1a0db6d70",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c43278d382fb41f1a0db6d70",
+                "output": "Picture",
+                "to": "01a2aee8c43279e7a1951f2079683e8c",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c43279e7a1951f2079683e8c",
+                "output": "Picture",
+                "to": "01a2aee8c4327a54b60fe32abc08127d",
+                "input": "Below"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Picture",
+                "to": "01a2aee8c4327a54b60fe32abc08127d",
+                "input": "Above"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Colour",
+                "to": "01a2aee8c43279e7a1951f2079683e8c",
+                "input": "Colour"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Opacity",
+                "to": "01a2aee8c43279e7a1951f2079683e8c",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a2aee8c4327a54b60fe32abc08127e",
+                "output": "X",
+                "to": "01a2aee8c43278d382fb41f1a0db6d70",
+                "input": "X"
+              },
+              {
+                "from": "01a2aee8c4327a54b60fe32abc08127e",
+                "output": "Y",
+                "to": "01a2aee8c43278d382fb41f1a0db6d70",
+                "input": "Y"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Angle",
+                "to": "01a2aee8c4327a54b60fe32abc08127e",
+                "input": "Angle"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Project light",
+                "to": "01a2aee8c4327a54b60fe32abc08127e",
+                "input": "Project light"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Distance",
+                "to": "01a2aee8c4327a54b60fe32abc08127e",
+                "input": "Distance"
+              },
+              {
+                "from": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "output": "Length",
+                "to": "01a2aee8c431749d8a5f91efb20f4b70",
+                "input": "Amount"
+              },
+              {
+                "from": "01a2aee8c43371ee9e4817b1e64ea48d",
+                "output": "Result",
+                "to": "01a2aee8c43378799b9e16ecef884265",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2aee8c43378799b9e16ecef884265",
+                "output": "Length",
+                "to": "01a2aee8c43275bc9fb55193c35d4f77",
+                "input": "Radius"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Spread",
+                "to": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Spread",
+                "to": "01a2aee8c43371ee9e4817b1e64ea48d",
+                "input": "B"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Size",
+                "to": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "input": "Length"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Size",
+                "to": "01a2aee8c43378799b9e16ecef884265",
+                "input": "Length"
+              },
+              {
+                "from": "01a2aee8c4327a54b60fe32abc08127d",
+                "output": "Picture",
+                "to": "01a2aee8c43378799b9e16ecef884266",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a2aee8c4407eeea08d0fdad442159d",
+          "kind": "look.out",
+          "at": [
+            420,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a2aee8c4407eeea08d0fdad442159c",
+          "output": "Picture",
+          "to": "01a2aee8c4407eeea08d0fdad442159b",
+          "input": "Picture"
+        },
+        {
+          "from": "01a2aee8c4407eeea08d0fdad442159b",
+          "output": "Picture",
+          "to": "01a2aee8c4407eeea08d0fdad442159d",
+          "input": "Look"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

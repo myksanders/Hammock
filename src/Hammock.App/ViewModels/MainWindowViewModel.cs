@@ -7,6 +7,7 @@ using Hammock.App.Resources;
 using Hammock.Model.Editing;
 using Hammock.Services;
 using Hammock.Services.Csv;
+using Hammock.Services.Layouts;
 using Hammock.Services.Looks;
 using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
@@ -29,12 +30,14 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     /// <param name="preferences">The person's preferences; kept only in memory when not given.</param>
     /// <param name="updater">What updates Hammock; none (this copy can't update itself) when not given.</param>
     /// <param name="recipes">The person's look recipes; kept only in memory when not given.</param>
+    /// <param name="layouts">The starting layouts; none that come with Hammock, and the person's only in memory, when not given.</param>
     /// <param name="crashLog">The file crashes are written to, for Help → Show Crash Log.</param>
     public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null, PreferencesStore? preferences = null,
-        IAppUpdater? updater = null, RecipeLibrary? recipes = null, string? crashLog = null)
+        IAppUpdater? updater = null, RecipeLibrary? recipes = null, string? crashLog = null, LayoutLibrary? layouts = null)
     {
         _crashLog = crashLog;
         Recipes = recipes ?? new RecipeLibrary(null);
+        Layouts = layouts ?? new LayoutLibrary(null);
         _dialogs = dialogs;
         _recent = recent;
         _time = time ?? TimeProvider.System;
@@ -58,6 +61,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
     /// <summary>The person's own look recipes, the same for every project (ADR 0045).</summary>
     public RecipeLibrary Recipes { get; }
+
+    /// <summary>The starting layouts: Hammock's and the person's own, the same for every project (ADR 0056).</summary>
+    public LayoutLibrary Layouts { get; }
 
     /// <summary>The update bar and Help → Check for Updates.</summary>
     public UpdatesViewModel Updates { get; }
@@ -434,7 +440,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
         await CloseProjectAsync();
         DismissMessage();
-        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences, Recipes);
+        var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences, Recipes, Layouts);
         project.Document.HistoryChanged += (_, _) => RefreshMenus();
         project.Design.DrawingPathChanged += (_, _) => RefreshMenus();
         project.DesignRequested += (_, _) => Mode = 1;

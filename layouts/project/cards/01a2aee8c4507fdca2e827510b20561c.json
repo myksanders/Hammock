@@ -1,0 +1,14 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4507fdca2e827510b20561c",
+  "set": "01a2aee8c44872699a249cd9480f56e6",
+  "values": {
+    "01a2aee8c41f7ce687ec22d1e2638171": "Forge Beetle",
+    "01a2aee8c4207c15998b00c25d709666": 4,
+    "01a2aee8c4207e6f82e33be20d1b885c": "Unit",
+    "01a2aee8c4207e6f82e33be20d1b885d": "Ember",
+    "01a2aee8c4207e6f82e33be20d1b885e": "**Armoured.** When this attacks, it deals 1 damage to each unit beside its target.",
+    "01a2aee8c4207e6f82e33be20d1b8860": 5,
+    "01a2aee8c4207e6f82e33be20d1b8861": 4
+  }
+}

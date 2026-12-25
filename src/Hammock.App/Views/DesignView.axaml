@@ -49,6 +49,7 @@
                 <MenuItem Header="{x:Static res:Strings.Design_UsedFor}" Command="{Binding ChooseTemplatesCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_DuplicateTemplate}" Command="{Binding DuplicateTemplateCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding RenameTemplateCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Design_SaveLayout}" Command="{Binding SaveLayoutCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding DeleteTemplateCommand}" />
               </ContextMenu>
             </ListBox.ContextMenu>
@@ -84,6 +85,7 @@
             <Button Classes="tool" Command="{Binding DuplicateTemplateCommand}" Content="{x:Static res:Strings.Design_DuplicateTemplate}" />
             <Button x:Name="SidewaysButton" Classes="tool" Classes.active="{Binding IsSideways}" Command="{Binding TurnTemplateCommand}" Content="{x:Static res:Strings.Design_Sideways}" ToolTip.Tip="{x:Static res:Strings.Design_SidewaysTip}" />
             <Button Classes="tool" Command="{Binding RenameTemplateCommand}" Content="{x:Static res:Strings.Design_RenameTemplate}" />
+            <Button x:Name="SaveLayoutButton" Classes="tool" Command="{Binding SaveLayoutCommand}" Content="{x:Static res:Strings.Design_SaveLayoutShort}" ToolTip.Tip="{x:Static res:Strings.Design_SaveLayoutTip}" />
             <Button Classes="tool" Command="{Binding DeleteTemplateCommand}" Content="{x:Static res:Strings.Design_DeleteTemplate}" />
           </WrapPanel>
         </StackPanel>

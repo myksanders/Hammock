@@ -38,7 +38,7 @@ set*.
 
 ## Making the next template from one you have
 
-- **New template** (**+**) asks what to start from: an empty card, or a copy of any template.
+- **New template** (**+**) asks what to start from: a [starting layout](starting-layouts.md), an empty card, or a copy of any template.
 - **Duplicate** copies the selected template: layers, looks, rules, fields and guides. The copy shares the original's back until
   you give it its own.
 - **Copy layers from one template to another** with Ctrl+C and Ctrl+V. They land in the same place on the card, with their looks,
@@ -63,7 +63,8 @@ The gallery and exported pictures show the card sideways. On paper, sideways car
 
 ## A saga, step by step
 
-A saga has chapters instead of one rules box, so it needs fields for them and its own frame.
+A saga has chapters instead of one rules box, so it needs fields for them and its own frame. The quick way is the
+[**Saga** starting layout](starting-layouts.md), which can add the three fields for you. To make one from your own frame:
 
 1. In **Project → Edit Fields…**, add **Saga** to the choices of Type, and three fields of several lines: *Chapter I*,
    *Chapter II* and *Chapter III*. Fill them in for your saga.

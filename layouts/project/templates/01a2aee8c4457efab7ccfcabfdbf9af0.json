@@ -1,0 +1,334 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4457efab7ccfcabfdbf9af0",
+  "name": "Sideways",
+  "width": "88mm",
+  "height": "63mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2aee8c4447dfda32650b0b414db6f",
+      "type": "artFrame",
+      "name": "Art",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "94mm",
+      "height": "47.6mm",
+      "fit": "fill",
+      "offset": [
+        "0mm",
+        "0mm"
+      ],
+      "scale": 1
+    },
+    {
+      "id": "01a2aee8c4457efab7ccfcabfdbf9aed",
+      "type": "group",
+      "name": "Panel",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c4447ef78358274d44e18eaa",
+          "type": "path",
+          "name": "Band",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M44 39.4 C28 39.4 12 40.8 -3 43.4 L-3 66 L44 66",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "44mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c421704fa1bbdcdc2c98148e"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c4447ef78358274d44e18ea9",
+          "type": "path",
+          "name": "Panel",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M44 41.6 C28 41.6 12 43 -3 45.6 L-3 66 L44 66",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "44mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c4447ef78358274d44e18ead",
+          "type": "rectangle",
+          "name": "Divider",
+          "x": "38.6mm",
+          "y": "46.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.3mm",
+          "height": "12.4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c421704fa1bbdcdc2c98148e"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c4447ef78358274d44e18eab",
+      "type": "text",
+      "name": "Name",
+      "x": "5mm",
+      "y": "45.2mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "32mm",
+      "height": "11.4mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c41f7ce687ec22d1e2638171"
+            }
+          ],
+          "style": {
+            "font": "Zilla Slab",
+            "weight": 700,
+            "size": "5.115278mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+            },
+            "align": "left",
+            "leading": 0.98
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2aee8c4447ef78358274d44e18eac",
+      "type": "text",
+      "name": "Type",
+      "x": "5mm",
+      "y": "57mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "32mm",
+      "height": "4mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c"
+            }
+          ],
+          "style": {
+            "font": "Zilla Slab",
+            "weight": 500,
+            "size": "2.681111mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2aee8c4447ef78358274d44e18eae",
+      "type": "text",
+      "name": "Rules",
+      "x": "41mm",
+      "y": "45.2mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "42mm",
+      "height": "15mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885e"
+            }
+          ],
+          "style": {
+            "font": "Zilla Slab",
+            "weight": 500,
+            "size": "3.033889mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b783"
+            },
+            "align": "left",
+            "leading": 1.15,
+            "spaceBetween": "0.705556mm",
+            "rulesText": true
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.7
+      }
+    },
+    {
+      "id": "01a2aee8c4457efab7ccfcabfdbf9aee",
+      "type": "group",
+      "name": "Cost",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c4447ef78358274d44e18eaf",
+          "type": "ellipse",
+          "name": "Stamp",
+          "x": "71mm",
+          "y": "4.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "13.2mm",
+          "height": "13.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c421704fa1bbdcdc2c98148e"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c4457efab7ccfcabfdbf9aeb",
+          "type": "ellipse",
+          "name": "Stamp ring",
+          "x": "72.1mm",
+          "y": "5.9mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "11mm",
+          "height": "11mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+              }
+            },
+            "width": "0.35mm",
+            "join": "round",
+            "cap": "round",
+            "dashes": [
+              "0.01mm",
+              "0.82mm"
+            ]
+          }
+        },
+        {
+          "id": "01a2aee8c4457efab7ccfcabfdbf9aec",
+          "type": "text",
+          "name": "Cost",
+          "x": "72.6mm",
+          "y": "6.45mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "9mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207c15998b00c25d709666"
+                }
+              ],
+              "style": {
+                "font": "Zilla Slab",
+                "weight": 700,
+                "size": "6.702778mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "layer": "01a2aee8c4447ef78358274d44e18eaa",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c4447ef78358274d44e18ead",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c4447ef78358274d44e18eaf",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    }
+  ],
+  "showWhen": [
+    {
+      "layer": "01a2aee8c4457efab7ccfcabfdbf9aee",
+      "when": [
+        {
+          "field": "01a2aee8c4207c15998b00c25d709666",
+          "test": "isNotEmpty"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

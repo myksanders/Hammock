@@ -45,8 +45,16 @@
     <AvaloniaResource Include="../../docs/guide/images/*.png" Link="Guide/images/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Hammock's starting layouts (ADR 0056), packed from layouts/project; layouts/README.md says how. -->
+    <AvaloniaResource Include="../../layouts/packed/*.hammock-layout" Link="Layouts/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Licences that must travel with the app (ADR 0004 amendment, ADR 0015). -->
     <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The licence of each font the starting layouts bring along (SIL Open Font License). -->
+    <Content Include="../../layouts/licences/*.txt" Link="licenses/layout-fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Hammock.App.Tests" />

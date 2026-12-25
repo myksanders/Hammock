@@ -36,6 +36,12 @@ internal interface IDialogs
     /// <summary>Asks where a look recipe file goes, to share it; null when cancelled.</summary>
     Task<string?> PickRecipeToSaveAsync(string title, string suggestedName);
 
+    /// <summary>Chooses a starting layout's file to bring in, or null.</summary>
+    Task<string?> PickLayoutToOpenAsync(string title);
+
+    /// <summary>Chooses where to write a starting layout's file, or null.</summary>
+    Task<string?> PickLayoutToSaveAsync(string title, string suggestedName);
+
     /// <summary>Asks for a line of text; <paramref name="validate"/> returns an error to show, or null when the text is fine.</summary>
     Task<string?> PromptAsync(string title, string label, string initial, Func<string, string?> validate);
 

@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Hammock.App.ViewModels;
 using Hammock.App.Views;
+using Hammock.Services.Layouts;
 using Hammock.Services.Looks;
 using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
@@ -25,7 +26,8 @@ public sealed class App : Application
                 preferences: new PreferencesStore(SettingsFile("preferences.json")),
                 updater: new VelopackUpdater(),
                 recipes: new RecipeLibrary(SettingsFile("recipes")),
-                crashLog: CrashLog.File);
+                crashLog: CrashLog.File,
+                layouts: new LayoutLibrary(SettingsFile("layouts"), ShippedLayouts.Read));
             window.DataContext = main;
             desktop.MainWindow = window;
 

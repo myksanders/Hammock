@@ -13,6 +13,7 @@ using Hammock.Imaging;
 using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Editing;
+using Hammock.Services.Layouts;
 using Hammock.Services.Graphics.Svg;
 using Hammock.Services.Projects;
 
@@ -1314,11 +1315,87 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var asked = new NewTemplateViewModel(Templates.Select(t => new TemplateStart(t.Id, t.Name)), Commands.FreeName, CheckName(null));
-        if (await _dialogs.NewTemplateAsync(asked))
+        var cards = Current.FindSet(set.Id)!;
+        var card = PreviewCard is { } shown && Current.Cards.TryGetValue(shown.Id, out var c) && c.Set == set.Id ? c : Current.CardsIn(set.Id).FirstOrDefault();
+        await using var asked = new NewTemplateViewModel(_project, _dialogs, cards, card, Templates.Select(t => (t.Id, t.Name)), CheckName(null));
+        if (!await _dialogs.NewTemplateAsync(asked) || asked.Start is not { } start)
         {
-            Open(() => asked.Start.Id is { } of ? Commands.DuplicateTemplate(of, asked.Name, set.Id) : Commands.NewTemplate(set.Id, asked.Name));
+            return;
         }
+
+        if (start.Layout is { } saved)
+        {
+            OpenLayout(saved.Layout, start.Matches, asked.Name, set.Id);
+        }
+        else
+        {
+            Open(() => start.Id is { } of ? Commands.DuplicateTemplate(of, asked.Name, set.Id) : Commands.NewTemplate(set.Id, asked.Name));
+        }
+    }
+
+    private void OpenLayout(StartingLayout layout, IReadOnlyList<FieldMatch> matches, string name, SetId set)
+    {
+        try
+        {
+            Open(() =>
+            {
+                var added = _project.Session.AddLayout(set, layout, matches, name);
+                if (added.FontsAdded)
+                {
+                    _project.Typesetter.Reload();
+                }
+
+                return added.Template;
+            });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _project.ShowError(Wording.Format(Strings.Layouts_CantAdd, e.Message));
+        }
+    }
+
+    /// <summary>Keeps the selected template as one of the person's own starting layouts, for every project.</summary>
+    [RelayCommand]
+    private async Task SaveLayoutAsync()
+    {
+        if (SelectedTemplate is not { } t || Current.FindTemplate(t.Id) is not { } front)
+        {
+            return;
+        }
+
+        var name = await _dialogs.PromptAsync(Strings.Layouts_SaveTitle, Strings.Layouts_Name, t.Name,
+            text => string.IsNullOrWhiteSpace(text) ? Strings.Layouts_NeedsName : null);
+        if (name is null)
+        {
+            return;
+        }
+
+        // The fonts the project carries go along; one that is only installed on this computer can't.
+        var sides = Current.BackOf(front) is { } back ? new[] { front, back } : [front];
+        var fonts = sides.SelectMany(LayoutUses.FontFamilies).Distinct(StringComparer.OrdinalIgnoreCase).Select(f => (Family: f, Files: _project.Typesetter.Fonts.FilesOf(f))).ToList();
+        StartingLayout? layout = null;
+        try
+        {
+            if (!_project.Try(() => layout = _project.Session.MakeLayout(front.Id, name, fonts.SelectMany(f => f.Files).Distinct(StringComparer.Ordinal))))
+            {
+                return;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _project.ShowError(Wording.Format(Strings.Layouts_CantWrite, e.Message));
+            return;
+        }
+
+        if (await NewTemplateViewModel.SaveAsync(_project, _dialogs, layout!, Strings.Layouts_SaveTitle, _project.ShowError) is null)
+        {
+            return;
+        }
+
+        var left = fonts.Where(f => f.Files.Count == 0).Select(f => f.Family).ToList();
+        _project.ShowError(left.Count == 0
+            ? Wording.Format(Strings.Layouts_Saved, layout!.Name)
+            : Wording.Format(Strings.Layouts_SavedWithoutFonts, layout!.Name, Wording.List(left)));
     }
 
     /// <summary>Copies the selected template, with everything on it, and opens the copy.</summary>

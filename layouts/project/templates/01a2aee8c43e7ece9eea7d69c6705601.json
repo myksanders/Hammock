@@ -1,0 +1,832 @@
+{
+  "format": 17,
+  "id": "01a2aee8c43e7ece9eea7d69c6705601",
+  "name": "Full art",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2aee8c43e7c61b44c1171a2357bc4",
+      "type": "artFrame",
+      "name": "Art",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "fit": "fill",
+      "offset": [
+        "0mm",
+        "0mm"
+      ],
+      "scale": 1
+    },
+    {
+      "id": "01a2aee8c43e7e438a7abd959f8f7744",
+      "type": "group",
+      "name": "Fades",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c43e7c61b44c1171a2357bc6",
+          "type": "rectangle",
+          "name": "Top fade",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "22mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "linear",
+            "start": [
+              "0mm",
+              "0mm"
+            ],
+            "end": [
+              "0mm",
+              "22mm"
+            ],
+            "stops": [
+              {
+                "offset": 0,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0.55
+              },
+              {
+                "offset": 0.6,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0.12
+              },
+              {
+                "offset": 1,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a2aee8c43e7c61b44c1171a2357bc5",
+          "type": "rectangle",
+          "name": "Fade",
+          "x": "-3mm",
+          "y": "36mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "55mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "linear",
+            "start": [
+              "0mm",
+              "0mm"
+            ],
+            "end": [
+              "0mm",
+              "55mm"
+            ],
+            "stops": [
+              {
+                "offset": 0,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0
+              },
+              {
+                "offset": 0.1,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0.1
+              },
+              {
+                "offset": 0.3,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0.62
+              },
+              {
+                "offset": 0.44,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0.82
+              },
+              {
+                "offset": 0.7,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0.92
+              },
+              {
+                "offset": 1,
+                "colour": {
+                  "rgb": "#0A0C1C"
+                },
+                "opacity": 0.98
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c43e7c61b44c1171a2357bc7",
+      "type": "path",
+      "name": "Hairline",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 0.75,
+      "visible": true,
+      "locked": false,
+      "path": "M4 4 L4 84 L59 84 L59 4 Z",
+      "fillRule": "nonZero",
+      "stroke": {
+        "paint": {
+          "type": "solid",
+          "colour": {
+            "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+          }
+        },
+        "width": "0.22mm",
+        "join": "miter",
+        "cap": "butt"
+      }
+    },
+    {
+      "id": "01a2aee8c43e7e438a7abd959f8f7745",
+      "type": "group",
+      "name": "Ornament",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c43e7e438a7abd959f8f7740",
+          "type": "path",
+          "name": "Rule",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M31.5 61.75 L13 61.95 L31.5 62.15",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "31.5mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b786"
+            }
+          }
+        },
+        {
+          "id": "01a2aee8c43e7e438a7abd959f8f7741",
+          "type": "path",
+          "name": "Rule diamond",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M31.5 60.55 L30.1 61.95 L31.5 63.35",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "31.5mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c4237ba9b010ee0a51e0b786"
+              }
+            },
+            "width": "0.25mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2aee8c43e7e438a7abd959f8f773f",
+      "type": "text",
+      "name": "Name",
+      "x": "6mm",
+      "y": "51.2mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "51mm",
+      "height": "8.6mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c41f7ce687ec22d1e2638171"
+            }
+          ],
+          "style": {
+            "font": "Marcellus",
+            "size": "6.702778mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+            },
+            "align": "centre",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "bottom",
+        "shrinkTo": 0.55
+      }
+    },
+    {
+      "id": "01a2aee8c43e7e438a7abd959f8f7742",
+      "type": "text",
+      "name": "Rules",
+      "x": "7.4mm",
+      "y": "64.4mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "48.2mm",
+      "height": "14.4mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885e"
+            }
+          ],
+          "style": {
+            "font": "Alegreya Sans",
+            "size": "3.175mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+            },
+            "align": "centre",
+            "leading": 1.18,
+            "spaceBetween": "0.881944mm",
+            "rulesText": true
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.7
+      }
+    },
+    {
+      "id": "01a2aee8c43e7e438a7abd959f8f7743",
+      "type": "text",
+      "name": "Type",
+      "x": "10mm",
+      "y": "79mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "43mm",
+      "height": "4mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c"
+            }
+          ],
+          "style": {
+            "font": "Alegreya Sans",
+            "weight": 700,
+            "size": "2.54mm",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b786"
+            },
+            "align": "centre",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2aee8c43e7e438a7abd959f8f7746",
+      "type": "group",
+      "name": "Cost",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2aee8c43e7e438a7abd959f8f773d",
+          "type": "path",
+          "name": "Cost gem",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M31.5 0.9 L26.7 5.7 L31.5 10.5",
+          "fillRule": "nonZero",
+          "mirror": {
+            "x": "31.5mm"
+          },
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2aee8c4237ba9b010ee0a51e0b782"
+            }
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2aee8c4237ba9b010ee0a51e0b784"
+              }
+            },
+            "width": "0.35mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2aee8c43e7e438a7abd959f8f773e",
+          "type": "text",
+          "name": "Cost",
+          "x": "27mm",
+          "y": "1.75mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2aee8c4207c15998b00c25d709666"
+                }
+              ],
+              "style": {
+                "font": "Marcellus",
+                "size": "4.938889mm",
+                "colour": {
+                  "swatch": "01a2aee8c4237ba9b010ee0a51e0b787"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "layer": "01a2aee8c43e7e438a7abd959f8f773d",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    },
+    {
+      "layer": "01a2aee8c43e7e438a7abd959f8f7741",
+      "property": "fill",
+      "field": "01a2aee8c4207e6f82e33be20d1b885d"
+    }
+  ],
+  "showWhen": [
+    {
+      "layer": "01a2aee8c43e7e438a7abd959f8f7746",
+      "when": [
+        {
+          "field": "01a2aee8c4207c15998b00c25d709666",
+          "test": "isNotEmpty"
+        }
+      ]
+    }
+  ],
+  "looks": [
+    {
+      "layer": "01a2aee8c43e7e438a7abd959f8f773f",
+      "nodes": [
+        {
+          "id": "01a2aee8c43e7ece9eea7d69c67055ff",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a2aee8c43e7e438a7abd959f8f7748",
+          "kind": "group",
+          "at": [
+            180,
+            0
+          ],
+          "label": "Drop shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#000000"
+              }
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Spread",
+              "number": 0
+            },
+            {
+              "name": "Opacity",
+              "number": 70
+            },
+            {
+              "name": "Distance",
+              "length": "0.25mm"
+            },
+            {
+              "name": "Size",
+              "length": "1mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a2aee8c431749d8a5f91efb20f4b6f",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c431749d8a5f91efb20f4b70",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c43275bc9fb55193c35d4f77",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c43278d382fb41f1a0db6d70",
+                "kind": "picture.offset",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c43279e7a1951f2079683e8c",
+                "kind": "picture.fill",
+                "at": [
+                  720,
+                  160
+                ]
+              },
+              {
+                "id": "01a2aee8c4327a54b60fe32abc08127d",
+                "kind": "picture.blend",
+                "at": [
+                  900,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a2aee8c4327a54b60fe32abc08127e",
+                "kind": "value.direction",
+                "at": [
+                  540,
+                  320
+                ]
+              },
+              {
+                "id": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a2aee8c43371ee9e4817b1e64ea48d",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a2aee8c43378799b9e16ecef884265",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a2aee8c43378799b9e16ecef884266",
+                "kind": "group.output",
+                "at": [
+                  1080,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Picture",
+                "to": "01a2aee8c431749d8a5f91efb20f4b6f",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6f",
+                "output": "Picture",
+                "to": "01a2aee8c431749d8a5f91efb20f4b70",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b70",
+                "output": "Picture",
+                "to": "01a2aee8c43275bc9fb55193c35d4f77",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c43275bc9fb55193c35d4f77",
+                "output": "Picture",
+                "to": "01a2aee8c43278d382fb41f1a0db6d70",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c43278d382fb41f1a0db6d70",
+                "output": "Picture",
+                "to": "01a2aee8c43279e7a1951f2079683e8c",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2aee8c43279e7a1951f2079683e8c",
+                "output": "Picture",
+                "to": "01a2aee8c4327a54b60fe32abc08127d",
+                "input": "Below"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Picture",
+                "to": "01a2aee8c4327a54b60fe32abc08127d",
+                "input": "Above"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Colour",
+                "to": "01a2aee8c43279e7a1951f2079683e8c",
+                "input": "Colour"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Opacity",
+                "to": "01a2aee8c43279e7a1951f2079683e8c",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a2aee8c4327a54b60fe32abc08127e",
+                "output": "X",
+                "to": "01a2aee8c43278d382fb41f1a0db6d70",
+                "input": "X"
+              },
+              {
+                "from": "01a2aee8c4327a54b60fe32abc08127e",
+                "output": "Y",
+                "to": "01a2aee8c43278d382fb41f1a0db6d70",
+                "input": "Y"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Angle",
+                "to": "01a2aee8c4327a54b60fe32abc08127e",
+                "input": "Angle"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Project light",
+                "to": "01a2aee8c4327a54b60fe32abc08127e",
+                "input": "Project light"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Distance",
+                "to": "01a2aee8c4327a54b60fe32abc08127e",
+                "input": "Distance"
+              },
+              {
+                "from": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "output": "Length",
+                "to": "01a2aee8c431749d8a5f91efb20f4b70",
+                "input": "Amount"
+              },
+              {
+                "from": "01a2aee8c43371ee9e4817b1e64ea48d",
+                "output": "Result",
+                "to": "01a2aee8c43378799b9e16ecef884265",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2aee8c43378799b9e16ecef884265",
+                "output": "Length",
+                "to": "01a2aee8c43275bc9fb55193c35d4f77",
+                "input": "Radius"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Spread",
+                "to": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Spread",
+                "to": "01a2aee8c43371ee9e4817b1e64ea48d",
+                "input": "B"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Size",
+                "to": "01a2aee8c43371ee9e4817b1e64ea48c",
+                "input": "Length"
+              },
+              {
+                "from": "01a2aee8c431749d8a5f91efb20f4b6e",
+                "output": "Size",
+                "to": "01a2aee8c43378799b9e16ecef884265",
+                "input": "Length"
+              },
+              {
+                "from": "01a2aee8c4327a54b60fe32abc08127d",
+                "output": "Picture",
+                "to": "01a2aee8c43378799b9e16ecef884266",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a2aee8c43e7ece9eea7d69c6705600",
+          "kind": "look.out",
+          "at": [
+            420,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a2aee8c43e7ece9eea7d69c67055ff",
+          "output": "Picture",
+          "to": "01a2aee8c43e7e438a7abd959f8f7748",
+          "input": "Picture"
+        },
+        {
+          "from": "01a2aee8c43e7e438a7abd959f8f7748",
+          "output": "Picture",
+          "to": "01a2aee8c43e7ece9eea7d69c6705600",
+          "input": "Look"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

@@ -1,0 +1,57 @@
+name: Retry the Mac release
+
+# GitHub cancels a job that no machine has picked up within 15 minutes, which happens often to the Mac ones
+# (0.18.0 and 0.19.0 came out without a Mac package for this reason). Every hour, this looks at the newest release: if
+# its Mac job was cancelled, it starts that job again. A job that really failed is left for a person to look at.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency: release-retry
+
+jobs:
+  retry:
+    name: Start a cancelled Mac build again
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look at the newest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # GitHub allows 50 attempts and 30 days; after two days of trying something else is wrong.
+          MOST_ATTEMPTS: 40
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          if gh api "repos/$REPO/releases/tags/$tag" --jq '.assets[].name' | grep -qx 'releases.osx.json'; then
+            echo "$tag has its Mac package."
+            exit 0
+          fi
+
+          run=$(gh api "repos/$REPO/actions/workflows/release.yml/runs?event=release&per_page=20" \
+            --jq "[.workflow_runs[] | select(.head_branch == \"$tag\")][0] | \"\(.id // \"\") \(.status) \(.run_attempt)\"")
+          read -r id status attempt <<< "$run"
+          if [[ -z "${attempt:-}" || "$status" != completed ]]; then
+            echo "The build of $tag is still running, or there is none."
+            exit 0
+          fi
+
+          if (( attempt >= MOST_ATTEMPTS )); then
+            echo "::warning::$tag has been tried $attempt times without getting a Mac. Not trying again."
+            exit 0
+          fi
+
+          job=$(gh api "repos/$REPO/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name | startswith("macOS")) | select(.conclusion == "cancelled")][0].id // ""')
+          if [[ -z "$job" ]]; then
+            echo "::warning::$tag has no Mac package, but its Mac job wasn't cancelled. Someone should look at run $id."
+            exit 0
+          fi
+
+          echo "Starting the Mac build of $tag again (attempt $((attempt + 1)))."
+          gh api -X POST "repos/$REPO/actions/jobs/$job/rerun"

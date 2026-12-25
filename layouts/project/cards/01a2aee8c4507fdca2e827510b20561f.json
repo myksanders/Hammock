@@ -1,0 +1,14 @@
+{
+  "format": 17,
+  "id": "01a2aee8c4507fdca2e827510b20561f",
+  "set": "01a2aee8c44872699a249cd9480f56e6",
+  "values": {
+    "01a2aee8c41f7ce687ec22d1e2638171": "Three Nights of the Comet",
+    "01a2aee8c4207c15998b00c25d709666": 4,
+    "01a2aee8c4207e6f82e33be20d1b885c": "Saga",
+    "01a2aee8c4207e6f82e33be20d1b885d": "Grove",
+    "01a2aee8c4207e6f82e33be20d1b8862": "Each player draws a card.",
+    "01a2aee8c4207e6f82e33be20d1b8863": "Look at the top card of each deck. You may discard any of them.",
+    "01a2aee8c4207f6386df5844e2b66153": "Deal 4 damage, split as you like."
+  }
+}

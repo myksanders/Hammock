@@ -18,6 +18,7 @@ making design decisions.
   for the App. `tests/Hammock.Architecture.Tests` enforces the direction.
 - `tests/` — one test project per production project that has code worth testing, plus architecture tests.
 - `spikes/` — Phase 0 experiments. Reference only: production code never references them.
+- `layouts/` — the starting layouts that ship with Hammock, as a project and packed (ADR 0056; `layouts/README.md` says how to change one)
 - `docs/` — vision, architecture, roadmap, ADRs, phase plans (`docs/plans/`), and the user guide
   (`docs/guide/`): when a change alters what the lead sees or does, update the guide in the same branch, with a line in
   `whats-new.md`. Help shows these pages in the app (ADR 0053): a new page goes in the table in `docs/guide/README.md`,

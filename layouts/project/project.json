@@ -1,0 +1,135 @@
+{
+  "format": 17,
+  "name": "Starting layouts",
+  "sets": [
+    {
+      "id": "01a2aee8c44872699a249cd9480f56e6",
+      "name": "Starting layouts",
+      "cardWidth": "63mm",
+      "cardHeight": "88mm",
+      "template": "01a2aee8c43b72489dd331eb0e68a6d7",
+      "templateRules": [
+        {
+          "when": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c",
+              "test": "is",
+              "values": [
+                "Wonder"
+              ]
+            }
+          ],
+          "template": "01a2aee8c43e7ece9eea7d69c6705601"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c",
+              "test": "is",
+              "values": [
+                "Unit"
+              ]
+            }
+          ],
+          "template": "01a2aee8c4407eeea08d0fdad442159e"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c",
+              "test": "is",
+              "values": [
+                "Saga"
+              ]
+            }
+          ],
+          "template": "01a2aee8c4437e6694a66dc2d882d840"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2aee8c4207e6f82e33be20d1b885c",
+              "test": "is",
+              "values": [
+                "Place"
+              ]
+            }
+          ],
+          "template": "01a2aee8c4457efab7ccfcabfdbf9af0"
+        }
+      ]
+    }
+  ],
+  "swatches": [
+    {
+      "id": "01a2aee8c421704fa1bbdcdc2c98148e",
+      "name": "Ember",
+      "colour": {
+        "rgb": "#B5402B"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b780",
+      "name": "Tide",
+      "colour": {
+        "rgb": "#1E6274"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b781",
+      "name": "Grove",
+      "colour": {
+        "rgb": "#2F6B45"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b782",
+      "name": "Dusk",
+      "colour": {
+        "rgb": "#59397F"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b783",
+      "name": "Ink",
+      "colour": {
+        "rgb": "#1C1A22"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b784",
+      "name": "Paper",
+      "colour": {
+        "rgb": "#F6EDD9"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b785",
+      "name": "Night",
+      "colour": {
+        "rgb": "#14161F"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b786",
+      "name": "Gold",
+      "colour": {
+        "rgb": "#D9A441"
+      }
+    },
+    {
+      "id": "01a2aee8c4237ba9b010ee0a51e0b787",
+      "name": "White",
+      "colour": {
+        "rgb": "#FFFFFF"
+      }
+    }
+  ],
+  "art": {
+    "pattern": [
+      {
+        "field": "01a2aee8c41f7ce687ec22d1e2638171"
+      }
+    ]
+  }
+}

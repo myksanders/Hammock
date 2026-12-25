@@ -51,15 +51,22 @@ public sealed class ProjectAssets
     public string? Add(string source)
     {
         ArgumentException.ThrowIfNullOrEmpty(source);
-        if (!IsAssetFile(source))
+        return IsAssetFile(source) ? Add(System.IO.Path.GetFileName(source), File.ReadAllBytes(source)) : null;
+    }
+
+    /// <summary>Adds a picture's content under <paramref name="fileName"/>, as <see cref="Add(string)"/> does.</summary>
+    public string? Add(string fileName, byte[] bytes)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(fileName);
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (!IsAssetFile(fileName))
         {
             return null;
         }
 
-        var bytes = File.ReadAllBytes(source);
         Directory.CreateDirectory(_folder);
-        var name = System.IO.Path.GetFileNameWithoutExtension(source);
-        var extension = System.IO.Path.GetExtension(source).ToLowerInvariant();
+        var name = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        var extension = System.IO.Path.GetExtension(fileName).ToLowerInvariant();
         for (var n = 1; ; n++)
         {
             var asset = n == 1 ? name + extension : $"{name} ({n}){extension}";

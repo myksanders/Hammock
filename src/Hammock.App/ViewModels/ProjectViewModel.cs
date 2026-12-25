@@ -12,6 +12,7 @@ using Hammock.Model.Units;
 using Hammock.Imaging;
 using Hammock.Persistence;
 using Hammock.Services.Art;
+using Hammock.Services.Layouts;
 using Hammock.Services.Looks;
 using Hammock.Services.Preferences;
 using Hammock.Services.Projects;
@@ -34,10 +35,14 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     /// <summary>The person's own look recipes, the same for every project (ADR 0045).</summary>
     public RecipeLibrary Recipes { get; }
 
+    /// <summary>The starting layouts, the same for every project (ADR 0056).</summary>
+    public LayoutLibrary Layouts { get; }
+
     public ProjectViewModel(ProjectSession session, IDialogs dialogs, Action<string> showError, Action? fadeMessage = null, PreferencesStore? preferences = null,
-        RecipeLibrary? recipes = null)
+        RecipeLibrary? recipes = null, LayoutLibrary? layouts = null)
     {
         Recipes = recipes ?? new RecipeLibrary(null);
+        Layouts = layouts ?? new LayoutLibrary(null);
         Session = session;
         Preferences = preferences ?? new PreferencesStore(null);
         _dialogs = dialogs;
