@@ -5,7 +5,7 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
-## Next version
+## 0.18: the guide in Hammock
 
 - **The guide is in Hammock.** Help opens it, **F1** opens it at whatever the pointer is on, and it has a search. It works
   without the internet and stays open beside your work.
