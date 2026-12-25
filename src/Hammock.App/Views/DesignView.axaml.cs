@@ -11,7 +11,7 @@ namespace Hammock.App.Views;
 /// <summary>
 /// The Design mode's panels. The keys follow Illustrator (decision J): V, M, L, F and T choose tools, arrows nudge
 /// by a point (ten with Shift), Ctrl+G groups, Ctrl+] and Ctrl+[ arrange, Ctrl+7 makes a clipping mask,
-/// Ctrl+0 fits the card. P and A are the pen and direct selection; Enter or Esc ends a pen path. Ctrl+J joins paths
+/// Ctrl+0 fits the card. P and A are the pen and direct selection, and +, −, Shift+C and C the tools under the pen; Enter or Esc ends a pen path. Ctrl+J joins paths
 /// as Illustrator's (the lead, 2026-12-22), Ctrl+D duplicates and F2 renames the selected layer in the layers panel.
 /// </summary>
 internal sealed partial class DesignView : UserControl
@@ -60,6 +60,20 @@ internal sealed partial class DesignView : UserControl
             }
         }
 
+        foreach (var box in new[] { PointXBox, PointYBox })
+        {
+            box.LostFocus += (_, _) => Model?.CommitPoints();
+            box.Stepped += (_, _) => Model?.CommitPoints();
+            box.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Enter)
+                {
+                    Model?.CommitPoints();
+                    e.Handled = true;
+                }
+            };
+        }
+
         SpacingBox.LostFocus += (_, _) => Model?.CommitSpacing();
         SpacingBox.Stepped += (_, _) => Model?.CommitSpacing();
         SpacingBox.KeyDown += (_, e) =>
@@ -84,7 +98,6 @@ internal sealed partial class DesignView : UserControl
         SizeNodePanel();
 
         Canvas.PointerPressed += (_, _) => Canvas.Focus();
-        Canvas.ConvertShape = layer => Model?.ConvertShapeAsync(layer) ?? Task.FromResult(false);
         Canvas.DoubleClicked += (_, point) =>
         {
             if (Model?.DoubleClickAt(point) == true)
@@ -380,6 +393,10 @@ internal sealed partial class DesignView : UserControl
             case Key.T when !ctrl: model.UseToolCommand.Execute(DesignTool.Text); break;
             case Key.P when ctrl && shift: model.PlaceCommand.Execute(null); break;
             case Key.P when !ctrl: model.UseToolCommand.Execute(DesignTool.Pen); break;
+            case Key.OemPlus or Key.Add when !ctrl: model.UseToolCommand.Execute(DesignTool.AddAnchor); break;
+            case Key.OemMinus or Key.Subtract when !ctrl: model.UseToolCommand.Execute(DesignTool.DeleteAnchor); break;
+            case Key.C when !ctrl && shift: model.UseToolCommand.Execute(DesignTool.AnchorPoint); break;
+            case Key.C when !ctrl: model.UseToolCommand.Execute(DesignTool.Scissors); break;
             case Key.A when !ctrl: model.UseToolCommand.Execute(DesignTool.DirectSelect); break;
             case Key.G when !ctrl: model.UseToolCommand.Execute(DesignTool.Gradient); break;
             case Key.O when ctrl && shift: model.CreateOutlinesCommand.Execute(null); break;

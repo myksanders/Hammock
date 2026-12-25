@@ -108,6 +108,9 @@ public sealed class CardCanvas : Control
     private bool _spaceHeld;
     private Point? _lastPointer;
 
+    // The point or handle of a path under the pointer, which is lit up.
+    private (PointD At, bool IsHandle)? _under;
+
     static CardCanvas()
     {
         AffectsRender<CardCanvas>(DrawingProperty, SourcesProperty, LabelProperty, BackgroundProperty, ArtboardFilledProperty, ArtboardBrushProperty, AccentBrushProperty, ShowsPasteboardProperty, IsolatedDrawingProperty, ShowsRulersProperty, ShowsGuidesProperty, RulerBrushProperty);
@@ -281,21 +284,6 @@ public sealed class CardCanvas : Control
     /// point: a request to edit the text there in place.
     /// </summary>
     public event EventHandler<PointD>? DoubleClicked;
-
-    /// <summary>
-    /// Asked when direct selection presses a point of a rectangle or ellipse: turns it into a path (asking first, as
-    /// the view model decides) and says whether it did.
-    /// </summary>
-    public Func<LayerId, Task<bool>>? ConvertShape { get; set; }
-
-    private async Task ConvertThenPick(DesignSession session, Func<LayerId, Task<bool>> convert, LayerId shape, PointD at)
-    {
-        if (await convert(shape) && ReferenceEquals(Session, session))
-        {
-            session.Press(at, DragKeys.None, Reach);
-            session.Release();
-        }
-    }
 
     private void ViewMoved()
     {
@@ -647,31 +635,43 @@ public sealed class CardCanvas : Control
         var accent = AccentBrush ?? Brushes.Lime;
         var line = new Pen(accent, 1);
         var anchors = session.SelectedAnchors.ToHashSet();
-        // A selected rectangle's or ellipse's points, as Illustrator shows a live shape's: pressing one makes it a path.
-        foreach (var at in session.LiveShapes.SelectMany(s => s.Anchors))
+        var hot = _under;
+
+        // Lines picked with direct selection are drawn over the path, in the accent.
+        var paths = session.EditablePaths;
+        foreach (var picked in session.SelectedLines)
         {
-            DrawAnchor(context, at, line, Background ?? Brushes.Black);
+            if (paths.FirstOrDefault(p => p.Layer == picked.Layer).Figures is { } figures)
+            {
+                var ends = figures[picked.Figure].Anchors;
+                DrawPiece(context, ends[picked.Index], ends[(picked.Index + 1) % ends.Count], new Pen(accent, 2.5));
+            }
         }
 
         foreach (var handle in session.ShownHandles)
         {
-            DrawHandle(context, handle.From, handle.At, line, accent);
+            DrawHandle(context, handle.From, handle.At, line, accent, hot == (handle.At, true));
         }
 
-        foreach (var (layer, figures) in session.EditablePaths)
+        foreach (var (layer, figures) in paths)
         {
             for (var f = 0; f < figures.Count; f++)
             {
                 for (var i = 0; i < figures[f].Anchors.Count; i++)
                 {
                     var picked = anchors.Contains(new AnchorRef(layer, f, i));
-                    DrawAnchor(context, figures[f].Anchors[i].At, line, picked ? accent : Background ?? Brushes.Black);
+                    DrawAnchor(context, figures[f].Anchors[i].At, line, picked ? accent : Background ?? Brushes.Black, hot == (figures[f].Anchors[i].At, false));
                 }
             }
         }
 
         if (session.PenAnchors is not { Count: > 0 } pen)
         {
+            if (hot is { IsHandle: false } && session.Tool.IsPenGroup())
+            {
+                DrawAnchor(context, hot.Value.At, line, Background ?? Brushes.Black, hot: true); // an end of a path that isn't selected
+            }
+
             return;
         }
 
@@ -688,16 +688,34 @@ public sealed class CardCanvas : Control
         }
 
         context.DrawGeometry(null, new Pen(accent, 1.5), outline);
-        if (session.PenHover is { } hover)
+        if (session.PenPreview is { } next)
         {
-            context.DrawLine(new Pen(accent, 1, new DashStyle([3, 3], 0)), ToScreen(pen[^1].At), ToScreen(hover));
+            // The piece the next click would make, curving as it would.
+            DrawPiece(context, next.From, next.To, new Pen(accent, 1));
         }
 
-        DrawHandles(context, pen[^1], line, accent);
+        foreach (var handle in session.PenHandles)
+        {
+            DrawHandle(context, handle.From, handle.At, line, accent, hot == (handle.At, true));
+        }
+
         foreach (var anchor in pen)
         {
-            DrawAnchor(context, anchor.At, line, Background ?? Brushes.Black);
+            DrawAnchor(context, anchor.At, line, anchor == pen[^1] ? accent : Background ?? Brushes.Black, hot == (anchor.At, false));
         }
+    }
+
+    private void DrawPiece(DrawingContext context, Anchor from, Anchor to, Pen pen)
+    {
+        var piece = new StreamGeometry();
+        using (var g = piece.Open())
+        {
+            g.BeginFigure(ToScreen(from.At), false);
+            Segment(g, from, to);
+            g.EndFigure(false);
+        }
+
+        context.DrawGeometry(null, pen, piece);
     }
 
     private void Segment(StreamGeometryContext g, Anchor from, Anchor to)
@@ -712,28 +730,20 @@ public sealed class CardCanvas : Control
         }
     }
 
-    private void DrawHandles(DrawingContext context, Anchor anchor, Pen line, IBrush fill)
-    {
-        foreach (var handle in new[] { anchor.In, anchor.Out })
-        {
-            if (handle != anchor.At)
-            {
-                DrawHandle(context, anchor.At, handle, line, fill);
-            }
-        }
-    }
-
-    private void DrawHandle(DrawingContext context, PointD anchor, PointD handle, Pen line, IBrush fill)
+    // A point or handle under the pointer is drawn larger, so it's plain what a press would take.
+    private void DrawHandle(DrawingContext context, PointD anchor, PointD handle, Pen line, IBrush fill, bool hot)
     {
         var h = ToScreen(handle);
+        var radius = hot ? 4.5 : 3;
         context.DrawLine(line, ToScreen(anchor), h);
-        context.DrawEllipse(fill, null, h, 3, 3);
+        context.DrawEllipse(fill, null, h, radius, radius);
     }
 
-    private void DrawAnchor(DrawingContext context, PointD at, Pen line, IBrush fill)
+    private void DrawAnchor(DrawingContext context, PointD at, Pen line, IBrush fill, bool hot)
     {
         var p = ToScreen(at);
-        context.DrawRectangle(fill, line, new Rect(Snap(p.X) - 3, Snap(p.Y) - 3, 6, 6));
+        var half = hot ? 5 : 3;
+        context.DrawRectangle(fill, hot ? new Pen(line.Brush, 2) : line, new Rect(Snap(p.X) - half, Snap(p.Y) - half, half * 2, half * 2));
     }
 
     private void DrawDots(DrawingContext context, Rect area)
@@ -990,15 +1000,6 @@ public sealed class CardCanvas : Control
             return;
         }
 
-        if (point.Properties.IsLeftButtonPressed && Session is { Tool: DesignTool.DirectSelect } direct && ConvertShape is { } convert
-            && direct.LiveShapeAt(ToCard(point.Position), Reach) is { } shape)
-        {
-            // A rectangle's or ellipse's point: it must become a path first; once it has, the point is picked.
-            e.Handled = true;
-            _ = ConvertThenPick(direct, convert, shape, ToCard(point.Position));
-            return;
-        }
-
         if (point.Properties.IsLeftButtonPressed && Session is { } session)
         {
             session.Press(ToCard(point.Position), Keys(e.KeyModifiers), Reach);
@@ -1025,14 +1026,14 @@ public sealed class CardCanvas : Control
             return;
         }
 
-        if (session.IsDragging || (session.PenAnchors is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed))
+        LightUp(e.KeyModifiers);
+        if (session.IsDragging)
         {
             session.DragTo(ToCard(position), Keys(e.KeyModifiers), Reach);
         }
-        else if (session.Tool == DesignTool.Pen)
+        else if (session.Tool.IsPenGroup())
         {
-            session.Hover(ToCard(position), Keys(e.KeyModifiers), Reach);
-            ShowPenCursor(e.KeyModifiers);
+            ShowPen(e.KeyModifiers);
         }
         else if (OnRuler(position))
         {
@@ -1108,7 +1109,7 @@ public sealed class CardCanvas : Control
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        ShowPenCursor(e.KeyModifiers);
+        ShowPen(e.KeyModifiers);
         if (e.Key == Key.Space)
         {
             _spaceHeld = true;
@@ -1122,7 +1123,7 @@ public sealed class CardCanvas : Control
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
-        ShowPenCursor(e.KeyModifiers);
+        ShowPen(e.KeyModifiers);
         if (e.Key == Key.Space)
         {
             _spaceHeld = false;
@@ -1154,18 +1155,36 @@ public sealed class CardCanvas : Control
         _ => StandardCursorType.Arrow,
     });
 
-    // With the pen, the pointer shows what a click would do where it is, as Illustrator's: Ctrl, Alt and Shift change
-    // that without the pointer moving.
-    private void ShowPenCursor(KeyModifiers modifiers)
+    // With the pen and the tools under it, the pointer shows what a click would do where it is, as Illustrator's, and so does the
+    // line to the next point: Ctrl, Alt and Shift change that without the pointer moving.
+    private void ShowPen(KeyModifiers modifiers)
     {
-        if (Session is { Tool: DesignTool.Pen, IsDragging: false } session && _lastPointer is { } at && !_spaceHeld)
+        if (Session is { IsDragging: false } session && session.Tool.IsPenGroup() && _lastPointer is { } at && !_spaceHeld)
         {
+            session.Hover(ToCard(at), Keys(modifiers), Reach);
             Cursor = PenCursors.Value[session.PenActionAt(ToCard(at), Keys(modifiers), Reach)];
+            LightUp(modifiers);
+        }
+    }
+
+    // Lights up the point or handle under the pointer, except while something is dragged.
+    private void LightUp(KeyModifiers modifiers)
+    {
+        var under = Session is { IsDragging: false } session && _lastPointer is { } at ? session.PartUnder(ToCard(at), Keys(modifiers), Reach) : null;
+        if (under != _under)
+        {
+            _under = under;
+            InvalidateVisual();
         }
     }
 
     private static readonly Lazy<IReadOnlyDictionary<PenAction, Cursor>> PenCursors = new(() =>
-        Enum.GetValues<PenAction>().ToDictionary(a => a, a => a == PenAction.DirectSelect || a == PenAction.End ? new Cursor(StandardCursorType.Arrow) : MakePenCursor(a)));
+        Enum.GetValues<PenAction>().ToDictionary(a => a, a => a switch
+        {
+            PenAction.DirectSelect or PenAction.End or PenAction.Adjust or PenAction.None => new Cursor(StandardCursorType.Arrow),
+            PenAction.Cut => new Cursor(StandardCursorType.Cross),
+            _ => MakePenCursor(a),
+        }));
 
     // A pen nib, its tip the pointer's hot spot, with a mark beside it: + adds a point, − deletes one, o closes the
     // path, / carries an open path on, a link joins two, ^ converts a point, * starts a new path. Black edged with white.
@@ -1214,7 +1233,7 @@ public sealed class CardCanvas : Control
                     mark.LineTo(27, 24);
                     mark.AddCircle(28, 23, 2.2f);
                     break;
-                case PenAction.Convert or PenAction.DropHandle:
+                case PenAction.Convert or PenAction.DropHandle or PenAction.Bend or PenAction.MoveHandle:
                     mark.MoveTo(22, 29);
                     mark.LineTo(26, 23);
                     mark.LineTo(30, 29);

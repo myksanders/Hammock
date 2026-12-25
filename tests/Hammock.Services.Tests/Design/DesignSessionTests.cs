@@ -434,6 +434,7 @@ public sealed class DesignSessionTests
         Assert.Equal(90, anchors[1].At.Y, 2);
         Assert.Equal(200, anchors[0].At.X, 2);
 
+        DragFrom(new PointD(260, 160), new PointD(260, 170));
         _d.DeleteSelection();
         Assert.Equal(2, _d.EditablePaths.Single().Figures[0].Anchors.Count);
     }

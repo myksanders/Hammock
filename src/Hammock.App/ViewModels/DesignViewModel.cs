@@ -476,7 +476,24 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     public bool IsTextTool => Tool == DesignTool.Text;
 
-    public bool IsPenTool => Tool == DesignTool.Pen;
+    /// <summary>The pen, or one of the tools kept under it.</summary>
+    public bool IsPenTool => Tool.IsPenGroup();
+
+    /// <summary>The tool the pen's button shows and picks: the one of its group used last, as in Illustrator.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PenGroupIcon), nameof(PenGroupTip))]
+    private DesignTool _penGroupTool = DesignTool.Pen;
+
+    public string PenGroupIcon => "Icon." + PenGroupTool;
+
+    public string PenGroupTip => PenGroupTool switch
+    {
+        DesignTool.AddAnchor => Strings.Tool_AddAnchor,
+        DesignTool.DeleteAnchor => Strings.Tool_DeleteAnchor,
+        DesignTool.AnchorPoint => Strings.Tool_AnchorPoint,
+        DesignTool.Scissors => Strings.Tool_Scissors,
+        _ => Strings.Tool_Pen,
+    };
 
     public bool IsDirectSelectTool => Tool == DesignTool.DirectSelect;
 
@@ -549,6 +566,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             Session.Changed += OnSessionChanged;
         }
 
+        TellDrawingPath();
         OnPropertyChanged(nameof(HasTemplate));
         OnPropertyChanged(nameof(ShowNoTemplate));
         OnPropertyChanged(nameof(IsEditingSymbol));
@@ -718,6 +736,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
         SyncSelection();
         RefreshProperties();
+        RefreshPoints();
         RefreshSpacing();
         Appearance.Refresh();
         Text.Refresh();
@@ -725,10 +744,16 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         Bindings.Refresh();
         Nodes.RefreshIfLayerChanged();
         ToolChanged();
+        TellDrawingPath();
     }
 
     private void ToolChanged()
     {
+        if (Tool.IsPenGroup())
+        {
+            PenGroupTool = Tool;
+        }
+
         OnPropertyChanged(nameof(Tool));
         OnPropertyChanged(nameof(IsSelectTool));
         OnPropertyChanged(nameof(IsRectangleTool));
@@ -780,6 +805,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshDrawing();
         SyncSelection();
         RefreshProperties();
+        RefreshPoints();
         Appearance.Refresh();
         Text.Refresh();
         Swatches.Refresh();
@@ -1532,35 +1558,81 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ConvertToPath() => Do(s => s.ConvertToPath());
 
-    /// <summary>
-    /// A point of a rectangle or ellipse pressed with direct selection: asks once whether to turn it into a path, as
-    /// Illustrator does (unless told not to ask again), and does so. True when it is now a path.
-    /// </summary>
-    public async Task<bool> ConvertShapeAsync(LayerId layer)
+    // --- Points picked with direct selection ---
+
+    /// <summary>Whether points of a path or shape are picked, so Properties has their controls.</summary>
+    [ObservableProperty]
+    private bool _hasPoints;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CutAtPointsCommand))]
+    private bool _canCutPoints;
+
+    /// <summary>How far across the card the picked points are; empty when they differ. Typing puts them all there.</summary>
+    [ObservableProperty]
+    private string _pointX = "";
+
+    /// <summary>How far down the card the picked points are; empty when they differ.</summary>
+    [ObservableProperty]
+    private string _pointY = "";
+
+    private (string X, string Y) _pointShown = ("", "");
+
+    [RelayCommand]
+    private void MakeCorners() => Do(s => s.MakeCorners());
+
+    [RelayCommand]
+    private void MakeSmooth() => Do(s => s.MakeSmooth());
+
+    [RelayCommand]
+    private void RemovePoints() => Do(s => s.RemovePoints());
+
+    [RelayCommand(CanExecute = nameof(CanCutPoints))]
+    private void CutAtPoints() => Do(s => s.CutAtPoints());
+
+    private void RefreshPoints()
     {
-        var preferences = _project.Preferences;
-        if (preferences.Current.AskBeforeConvertingShapes)
-        {
-            var answer = await _dialogs.ChooseAsync(Strings.Convert_Title, Strings.Convert_Message,
-                [new DialogOption(Strings.Convert_Convert, IsDefault: true), new DialogOption(Strings.Convert_Always), new DialogOption(Strings.Button_Cancel)]);
-            if (answer is not (0 or 1))
-            {
-                return false;
-            }
+        var places = Session is { } session && session.Tool.EditsPoints() && SessionTemplate(session) is not null ? session.PickedPlaces : [];
+        HasPoints = places.Count > 0;
+        CanCutPoints = HasPoints && Session!.CanCutPoints;
+        _pointShown = (Shared(places.Select(p => Mm(p.X))), Shared(places.Select(p => Mm(p.Y))));
+        (PointX, PointY) = _pointShown;
 
-            if (answer == 1)
-            {
-                preferences.Set(preferences.Current with { AskBeforeConvertingShapes = false });
-            }
+        static string Shared(IEnumerable<string> texts) => texts.Distinct().ToList() is [var only] ? only : "";
+    }
+
+    /// <summary>Applies the point boxes: a changed one puts every picked point there; text that isn't a length is put back.</summary>
+    public void CommitPoints()
+    {
+        double? x = PointX != _pointShown.X && TryMm(PointX, out var across) ? across : null;
+        double? y = PointY != _pointShown.Y && TryMm(PointY, out var down) ? down : null;
+        if (x is not null || y is not null)
+        {
+            Do(s => s.PlacePoints(x, y));
         }
 
-        if (Session is not { } session)
-        {
-            return false;
-        }
+        RefreshPoints();
+    }
 
-        _project.Try(() => session.ConvertToPath([layer]));
-        return session.Template.FindLayer(layer) is PathLayer;
+    // --- Undo while the pen draws ---
+
+    /// <summary>Whether the pen is drawing a path, so undo and redo are its own, point by point.</summary>
+    public bool IsDrawingPath => Session?.PenAnchors is not null;
+
+    public bool CanRedoPen => Session?.CanRedoPen == true;
+
+    /// <summary>Raised when the pen starts or ends a path, or has a point to put back or not, for the Edit menu.</summary>
+    public event EventHandler? DrawingPathChanged;
+
+    private (bool, bool) _drawingPath;
+
+    private void TellDrawingPath()
+    {
+        if (_drawingPath != (IsDrawingPath, CanRedoPen))
+        {
+            _drawingPath = (IsDrawingPath, CanRedoPen);
+            DrawingPathChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Ctrl+J: closes the selected open path, or joins the nearest ends of two (Illustrator's Join).</summary>

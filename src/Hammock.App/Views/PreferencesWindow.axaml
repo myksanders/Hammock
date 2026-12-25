@@ -26,7 +26,6 @@
       <ComboBox x:Name="NumberDragBox" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding NumberDrags}" SelectedIndex="{Binding NumberDrag}" />
     </Grid>
     <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_NumberDragHint}" />
-    <CheckBox x:Name="AskBeforeConvertingBox" IsChecked="{Binding AskBeforeConvertingShapes}" Content="{x:Static res:Strings.Prefs_AskBeforeConverting}" />
     <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,4" />
     <TextBlock Text="{x:Static res:Strings.Prefs_UpdatesHeading}" FontWeight="SemiBold" />
     <CheckBox x:Name="CheckForUpdatesBox" IsChecked="{Binding CheckForUpdates}" Content="{x:Static res:Strings.Prefs_CheckForUpdates}" />

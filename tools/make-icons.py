@@ -86,6 +86,10 @@ ICONS = {
     "Icon.Template": "template",
     # Drawing (Phase 2, step 4)
     "Icon.Pen": "vector-bezier",
+    "Icon.AddAnchor": "pencil-plus",
+    "Icon.DeleteAnchor": "pencil-minus",
+    "Icon.AnchorPoint": "vector-bezier-2",
+    "Icon.Scissors": "scissors",
     "Icon.Gradient": "gradienter",
     "Icon.DirectSelect": "pointer-2",
     "Icon.ClipMask": "mask",

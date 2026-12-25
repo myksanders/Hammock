@@ -80,19 +80,72 @@ public sealed class ConvertToPathTests
     }
 
     [Fact]
-    public void Direct_selection_shows_a_selected_live_shapes_points_and_finds_the_one_pressed()
+    public void Moving_a_live_shapes_point_makes_it_a_path_and_one_undo_brings_the_shape_back()
     {
         var id = Draw(DesignTool.Rectangle, 10, 20, 30, 40);
+        var before = T.FindLayer(id);
+        _d.Tool = DesignTool.DirectSelect;
+        Assert.Equal(4, _d.EditablePaths.Single().Figures.Single().Anchors.Count);
+
+        // Picking a point, even with a slight shake, leaves it a live shape.
+        _d.Press(new PointD(40, 60), DragKeys.None, Reach);
+        _d.DragTo(new PointD(40.5, 60), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal(new AnchorRef(id, 0, 2), _d.SelectedAnchor);
+        Assert.Equal(before, T.FindLayer(id));
+
+        _d.Press(new PointD(40, 60), DragKeys.None, Reach);
+        _d.DragTo(new PointD(55, 75), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal([new PointD(10, 20), new PointD(40, 20), new PointD(55, 75), new PointD(10, 60)], CardAnchors(id));
+
+        _s.Document.Undo();
+        Assert.Equal(before, T.FindLayer(id));
+    }
+
+    [Fact]
+    public void The_pen_adds_and_removes_points_straight_on_a_live_shape()
+    {
+        var id = Draw(DesignTool.Rectangle, 10, 20, 30, 40);
+        _d.Tool = DesignTool.Pen;
+
+        _d.Press(new PointD(25, 20), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal([new PointD(10, 20), new PointD(25, 20), new PointD(40, 20), new PointD(40, 60), new PointD(10, 60)], CardAnchors(id));
+
+        _s.Document.Undo();
+        Assert.IsType<RectangleLayer>(T.FindLayer(id));
+
+        _d.Press(new PointD(40, 60), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal([new PointD(10, 20), new PointD(40, 20), new PointD(10, 60)], CardAnchors(id));
+        Assert.Null(_d.PenAnchors);
+    }
+
+    [Fact]
+    public void Moving_all_of_a_live_shapes_points_moves_the_shape_and_keeps_it_live()
+    {
+        var id = Draw(DesignTool.Ellipse, 10, 20, 30, 40);
+        _d.Tool = DesignTool.DirectSelect;
+        _d.Press(new PointD(0, 0), DragKeys.None, Reach);
+        _d.DragTo(new PointD(100, 100), DragKeys.None, Reach);
+        _d.Release();
+        Assert.Equal(4, _d.SelectedAnchors.Count);
+
+        _d.Nudge(5, 0);
+
+        Assert.IsType<EllipseLayer>(T.FindLayer(id));
+        Assert.Equal(15, LayerGeometry.CardBounds(T, id).X, 3);
+    }
+
+    [Fact]
+    public void A_locked_shape_shows_no_points()
+    {
+        var id = Draw(DesignTool.Rectangle, 10, 20, 30, 40);
+        _c.Apply(EditLabels.EditLayer, _d.TemplateId, t => t.UpdateLayer(id, l => l with { Locked = true }));
         _d.Tool = DesignTool.DirectSelect;
 
-        var (layer, anchors) = Assert.Single(_d.LiveShapes);
-        Assert.Equal(id, layer);
-        Assert.Equal(4, anchors.Count);
-        Assert.Equal(id, _d.LiveShapeAt(new PointD(41, 59), Reach));
-        Assert.Null(_d.LiveShapeAt(new PointD(25, 40), Reach));
-
-        _d.Tool = DesignTool.Select;
-        Assert.Empty(_d.LiveShapes);
+        Assert.Empty(_d.EditablePaths);
     }
 
     [Fact]

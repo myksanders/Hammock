@@ -45,6 +45,9 @@ public enum AnchorPart
 /// <summary>An anchor of a path layer: the layer, the figure in its path, and the anchor's place in the figure.</summary>
 public readonly record struct AnchorRef(LayerId Layer, int Figure, int Index);
 
+/// <summary>A line or curve of a path layer: the layer, the figure in its path, and the anchor it runs from (to the next).</summary>
+public readonly record struct SegmentRef(LayerId Layer, int Figure, int Index);
+
 /// <summary>A handle on show: whose it is, where its anchor is and where its end is, on the card.</summary>
 public readonly record struct PathHandle(AnchorRef Anchor, AnchorPart Part, PointD From, PointD At);
 
@@ -61,7 +64,8 @@ public enum PathPart
 
 /// <summary>
 /// Paths as anchors and handles, and the pure edits the pen and direct selection tools make to them. Points
-/// are in the path layer's own space unless a method says otherwise.
+/// are in the path layer's own space unless a method says otherwise. A rectangle or ellipse can be given wherever a path
+/// can: the edit makes it a path that looks the same (ADR 0052), so undoing the edit brings the live shape back.
 /// </summary>
 public static class PathEdits
 {
@@ -89,6 +93,17 @@ public static class PathEdits
         layer is ShapeLayer shape && ShapeAnchors(layer) is { } figure
             ? new PathLayer(shape.Id, shape.Name, shape.Transform, shape.Opacity, shape.Visible, shape.Locked, shape.Fill, shape.Stroke, ToPath([figure])) { Blend = shape.Blend }
             : null;
+
+    /// <summary>
+    /// The figures of a layer whose points can be edited: a path's own, or a rectangle's or ellipse's as the path it would
+    /// become, with the same places for the same anchors. Null for any other layer.
+    /// </summary>
+    public static IReadOnlyList<AnchorFigure>? AnchorsOf(Layer? layer) => layer switch
+    {
+        PathLayer path => Anchors(path.Path),
+        not null when ShapeAnchors(layer) is { } figure => [figure],
+        _ => null,
+    };
 
     private static AnchorFigure RectangleAnchors(double w, double h, double radius)
     {
@@ -217,15 +232,17 @@ public static class PathEdits
         Edit(template, anchor.Layer, figures =>
         {
             var list = figures[anchor.Figure].Anchors.ToList();
-            var a = list[anchor.Index];
-            list[anchor.Index] = part switch
-            {
-                AnchorPart.Point => a.Map(p => p + (to - a.At)),
-                AnchorPart.In => a with { In = to, Out = independent || !a.IsSmooth ? a.Out : Opposite(a.At, to, a.Out) },
-                _ => a with { Out = to, In = independent || !a.IsSmooth ? a.In : Opposite(a.At, to, a.In) },
-            };
+            list[anchor.Index] = Move(list[anchor.Index], part, to, independent);
             figures[anchor.Figure] = figures[anchor.Figure] with { Anchors = list };
         });
+
+    /// <summary>One anchor with a part of it moved, as <see cref="MoveAnchor"/> does.</summary>
+    public static Anchor Move(Anchor a, AnchorPart part, PointD to, bool independent = false) => part switch
+    {
+        AnchorPart.Point => a.Map(p => p + (to - a.At)),
+        AnchorPart.In => a with { In = to, Out = independent || !a.IsSmooth ? a.Out : Opposite(a.At, to, a.Out) },
+        _ => a with { Out = to, In = independent || !a.IsSmooth ? a.In : Opposite(a.At, to, a.In) },
+    };
 
     /// <summary>
     /// Bends segment <paramref name="segment"/> (from anchor <c>segment</c> to the next) so the point at
@@ -234,85 +251,75 @@ public static class PathEdits
     /// anchor unless <paramref name="independent"/>. A straight segment becomes a curve.
     /// </summary>
     public static Template BendSegment(Template template, LayerId layer, int figure, int segment, double t, double dx, double dy, bool independent = false) =>
-        Edit(template, layer, figures =>
+        Edit(template, layer, figures => figures[figure] = Bend(figures[figure], segment, t, dx, dy, independent));
+
+    /// <summary>A figure with one segment bent, as <see cref="BendSegment"/> does.</summary>
+    public static AnchorFigure Bend(AnchorFigure figure, int segment, double t, double dx, double dy, bool independent = false)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+        var list = figure.Anchors.ToList();
+        var next = (segment + 1) % list.Count;
+        var (a, b) = (list[segment], list[next]);
+        var (p1, p2) = a.Out == a.At && b.In == b.At ? (Lerp(a.At, b.At, 1.0 / 3), Lerp(a.At, b.At, 2.0 / 3)) : (a.Out, b.In);
+
+        // How much of the pull the far handle takes: none near this end, all near the other, evenly in the middle.
+        t = Math.Clamp(t, 0.05, 0.95);
+        var far = t switch
         {
-            var list = figures[figure].Anchors.ToList();
-            var next = (segment + 1) % list.Count;
-            var (a, b) = (list[segment], list[next]);
-            var (p1, p2) = a.Out == a.At && b.In == b.At ? (Lerp(a.At, b.At, 1.0 / 3), Lerp(a.At, b.At, 2.0 / 3)) : (a.Out, b.In);
+            <= 1.0 / 6 => 0,
+            <= 0.5 => Math.Pow(((6 * t) - 1) / 2, 3) / 2,
+            <= 5.0 / 6 => ((1 - Math.Pow(((6 * (1 - t)) - 1) / 2, 3)) / 2) + 0.5,
+            _ => 1,
+        };
 
-            // How much of the pull the far handle takes: none near this end, all near the other, evenly in the middle.
-            t = Math.Clamp(t, 0.05, 0.95);
-            var far = t switch
-            {
-                <= 1.0 / 6 => 0,
-                <= 0.5 => Math.Pow(((6 * t) - 1) / 2, 3) / 2,
-                <= 5.0 / 6 => ((1 - Math.Pow(((6 * (1 - t)) - 1) / 2, 3)) / 2) + 0.5,
-                _ => 1,
-            };
-
-            // Together these move the point at t by exactly (dx, dy): the handles' weights there are 3t(1−t)² and 3t²(1−t).
-            var (near, away) = ((1 - far) / (3 * t * (1 - t) * (1 - t)), far / (3 * t * t * (1 - t)));
-            p1 = new PointD(p1.X + (dx * near), p1.Y + (dy * near));
-            p2 = new PointD(p2.X + (dx * away), p2.Y + (dy * away));
-            list[segment] = a with { Out = p1, In = !independent && a.IsSmooth ? Opposite(a.At, p1, a.In) : a.In };
-            list[next] = b with { In = p2, Out = !independent && b.IsSmooth ? Opposite(b.At, p2, b.Out) : b.Out };
-            figures[figure] = figures[figure] with { Anchors = list };
-        });
+        // Together these move the point at t by exactly (dx, dy): the handles' weights there are 3t(1−t)² and 3t²(1−t).
+        var (near, away) = ((1 - far) / (3 * t * (1 - t) * (1 - t)), far / (3 * t * t * (1 - t)));
+        p1 = new PointD(p1.X + (dx * near), p1.Y + (dy * near));
+        p2 = new PointD(p2.X + (dx * away), p2.Y + (dy * away));
+        list[segment] = a with { Out = p1, In = !independent && a.IsSmooth ? Opposite(a.At, p1, a.In) : a.In };
+        list[next] = b with { In = p2, Out = !independent && b.IsSmooth ? Opposite(b.At, p2, b.Out) : b.Out };
+        return figure with { Anchors = list };
+    }
 
     /// <summary>Puts a new anchor on segment <paramref name="segment"/> (from anchor <c>segment</c> to the next) at <paramref name="t"/> (0–1), keeping the shape.</summary>
     public static Template AddAnchor(Template template, LayerId layer, int figure, int segment, double t) =>
-        Edit(template, layer, figures =>
-        {
-            var list = figures[figure].Anchors.ToList();
-            var (a, b) = (list[segment], list[(segment + 1) % list.Count]);
-            Anchor added;
-            if (!a.HasHandles && !b.HasHandles)
-            {
-                added = Anchor.Corner(Lerp(a.At, b.At, t));
-            }
-            else
-            {
-                // De Casteljau: split the curve in two at t.
-                var (p0, p1, p2, p3) = (a.At, a.Out, b.In, b.At);
-                var (q0, q1, q2) = (Lerp(p0, p1, t), Lerp(p1, p2, t), Lerp(p2, p3, t));
-                var (r0, r1) = (Lerp(q0, q1, t), Lerp(q1, q2, t));
-                added = new Anchor(Lerp(r0, r1, t), r0, r1);
-                list[segment] = a with { Out = q0 };
-                list[(segment + 1) % list.Count] = b with { In = q2 };
-            }
+        Edit(template, layer, figures => figures[figure] = Add(figures[figure], segment, t));
 
-            list.Insert(segment + 1, added);
-            figures[figure] = figures[figure] with { Anchors = list };
-        });
-
-    /// <summary>
-    /// Removes an anchor. A figure left with fewer than two anchors goes; a path left with no figures is deleted.
-    /// </summary>
-    public static Template DeleteAnchor(Template template, AnchorRef anchor)
+    /// <summary>A figure with a new anchor on one of its segments, the same shape.</summary>
+    public static AnchorFigure Add(AnchorFigure figure, int segment, double t)
     {
-        ArgumentNullException.ThrowIfNull(template);
-        var layer = Path(template, anchor.Layer);
-        var figures = Anchors(layer.Path).ToList();
-        var list = figures[anchor.Figure].Anchors.ToList();
-        list.RemoveAt(anchor.Index);
-        if (list.Count < 2)
+        ArgumentNullException.ThrowIfNull(figure);
+        var list = figure.Anchors.ToList();
+        var (a, b) = (list[segment], list[(segment + 1) % list.Count]);
+        Anchor added;
+        if (a.Out == a.At && b.In == b.At)
         {
-            figures.RemoveAt(anchor.Figure);
+            added = Anchor.Corner(Lerp(a.At, b.At, t));
         }
         else
         {
-            figures[anchor.Figure] = figures[anchor.Figure] with { Anchors = list };
+            // De Casteljau: split the curve in two at t.
+            var (p0, p1, p2, p3) = (a.At, a.Out, b.In, b.At);
+            var (q0, q1, q2) = (Lerp(p0, p1, t), Lerp(p1, p2, t), Lerp(p2, p3, t));
+            var (r0, r1) = (Lerp(q0, q1, t), Lerp(q1, q2, t));
+            added = new Anchor(Lerp(r0, r1, t), r0, r1);
+            list[segment] = a with { Out = q0 };
+            list[(segment + 1) % list.Count] = b with { In = q2 };
         }
 
-        return figures.Count == 0
-            ? template.RemoveLayer(anchor.Layer)
-            : template.UpdateLayer(anchor.Layer, _ => layer with { Path = ToPath(figures, layer.Path.FillRule) });
+        list.Insert(segment + 1, added);
+        return figure with { Anchors = list };
     }
 
     /// <summary>
-    /// Deletes several anchors at once. A figure left with fewer than two anchors goes, and a path left with no figures
-    /// goes too.
+    /// Removes an anchor, joining its neighbours (the pen's −). A figure left with fewer than two anchors goes; a path left
+    /// with no figures is deleted.
+    /// </summary>
+    public static Template DeleteAnchor(Template template, AnchorRef anchor) => DeleteAnchors(template, [anchor]);
+
+    /// <summary>
+    /// Removes several anchors at once, joining what is either side of them, so the path stays whole (Remove Points). A
+    /// figure left with fewer than two anchors goes, and a path left with no figures goes too.
     /// </summary>
     public static Template DeleteAnchors(Template template, IEnumerable<AnchorRef> anchors)
     {
@@ -331,6 +338,204 @@ public static class PathEdits
         }
 
         return template;
+    }
+
+    /// <summary>
+    /// Deletes anchors with the lines they join, and lines on their own, as Illustrator's Delete: a closed path opens there,
+    /// and an open one falls into pieces. A piece of one anchor goes. The pieces of a path that was one figure become
+    /// layers of their own, as <see cref="Cut"/>'s do.
+    /// </summary>
+    public static Template DeleteParts(Template template, IReadOnlyCollection<AnchorRef> anchors, IReadOnlyCollection<SegmentRef> segments)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(anchors);
+        ArgumentNullException.ThrowIfNull(segments);
+        foreach (var id in anchors.Select(a => a.Layer).Concat(segments.Select(s => s.Layer)).Distinct().ToList())
+        {
+            var layer = Path(template, id);
+            var figures = Anchors(layer.Path);
+            var pieces = figures.SelectMany((figure, f) => Without(
+                figure,
+                [.. anchors.Where(a => a.Layer == id && a.Figure == f).Select(a => a.Index)],
+                [.. segments.Where(s => s.Layer == id && s.Figure == f).Select(s => s.Index)]));
+            template = InPieces(template, layer, [.. pieces], figures.Count == 1);
+        }
+
+        return template;
+    }
+
+    /// <summary>
+    /// Cuts paths at anchors (Illustrator's Scissors): a closed path opens there, and an open one comes apart, each side with
+    /// an end at the cut. The two sides of a path that was one figure become layers of their own, the second just above, with the
+    /// same look, links and rules; a path of several figures, or one that masks a group, keeps its pieces in one layer. An open
+    /// path's own ends can't be cut.
+    /// </summary>
+    public static Template Cut(Template template, IReadOnlyCollection<AnchorRef> anchors)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(anchors);
+        foreach (var id in anchors.Select(a => a.Layer).Distinct().ToList())
+        {
+            var layer = Path(template, id);
+            var figures = Anchors(layer.Path);
+            var pieces = figures.SelectMany((figure, f) => CutAt(figure, [.. anchors.Where(a => a.Layer == id && a.Figure == f).Select(a => a.Index)])).ToList();
+            if (!pieces.SequenceEqual(figures))
+            {
+                template = InPieces(template, layer, pieces, figures.Count == 1);
+            }
+        }
+
+        return template;
+    }
+
+    // What is left of a figure without some of its anchors and segments: itself when nothing goes, otherwise open runs.
+    private static List<AnchorFigure> Without(AnchorFigure figure, HashSet<int> anchors, HashSet<int> segments)
+    {
+        var count = figure.Anchors.Count;
+        bool Gone(int segment) => segments.Contains(segment) || anchors.Contains(segment) || anchors.Contains((segment + 1) % count);
+        var first = Enumerable.Range(0, figure.Closed ? count : count - 1).Where(Gone).Select(s => (int?)s).FirstOrDefault();
+        if (first is null)
+        {
+            return [figure];
+        }
+
+        var start = figure.Closed ? first.Value + 1 : 0;
+        var pieces = new List<AnchorFigure>();
+        var run = new List<Anchor>();
+        for (var k = 0; k < count; k++)
+        {
+            var i = (start + k) % count;
+            if (!anchors.Contains(i))
+            {
+                run.Add(figure.Anchors[i]);
+            }
+
+            if (k == count - 1 || Gone(i))
+            {
+                if (run.Count >= 2)
+                {
+                    pieces.Add(new AnchorFigure(run, false));
+                }
+
+                run = [];
+            }
+        }
+
+        return pieces;
+    }
+
+    private static IReadOnlyList<AnchorFigure> CutAt(AnchorFigure figure, HashSet<int> at)
+    {
+        var count = figure.Anchors.Count;
+        var cuts = at.Where(i => figure.Closed || (i > 0 && i < count - 1)).Order().ToList();
+        if (cuts.Count == 0)
+        {
+            return [figure];
+        }
+
+        // A closed figure is walked from its first cut round to it again; an open one from end to end.
+        var walk = figure.Closed ? [.. figure.Anchors.Skip(cuts[0]), .. figure.Anchors.Take(cuts[0] + 1)] : figure.Anchors;
+        var places = figure.Closed ? [.. cuts.Select(c => c - cuts[0]), count] : (List<int>)[0, .. cuts, count - 1];
+        return [.. places.Zip(places.Skip(1), (from, to) => new AnchorFigure([.. walk.Skip(from).Take(to - from + 1)], false))];
+    }
+
+    // A layer's path in pieces: in the layer, or (apart) the first in it and each other in a copy just above.
+    private static Template InPieces(Template template, PathLayer layer, List<AnchorFigure> pieces, bool apart)
+    {
+        if (pieces.Count == 0)
+        {
+            return template.RemoveLayer(layer.Id);
+        }
+
+        var masks = template.ParentOf(layer.Id) is GroupLayer { Clips: true } group && group.Layers[0].Id == layer.Id;
+        if (!apart || masks || pieces.Count == 1)
+        {
+            return template.UpdateLayer(layer.Id, _ => layer with { Path = ToPath(pieces, layer.Path.FillRule) });
+        }
+
+        template = template.UpdateLayer(layer.Id, _ => layer with { Path = ToPath([pieces[0]], layer.Path.FillRule) });
+        foreach (var piece in pieces.Skip(1).Reverse())
+        {
+            (template, var copies) = LayerPanelEdits.Duplicate(template, [layer.Id], name => name);
+            template = template.UpdateLayer(copies[0], l => (PathLayer)l with { Path = ToPath([piece], layer.Path.FillRule) });
+        }
+
+        return template;
+    }
+
+    /// <summary>
+    /// Makes anchors smooth (Illustrator's Convert to Smooth): handles that go their own ways turn into line, keeping their
+    /// lengths; a lone handle gets a partner opposite; an anchor with none gets a pair along the line between its
+    /// neighbours, a third of the way to each.
+    /// </summary>
+    public static Template Smooth(Template template, IReadOnlyCollection<AnchorRef> anchors) => EditAnchors(template, anchors, Smoothed);
+
+    /// <summary>Makes anchors corners: their handles go (Illustrator's Convert to Corner).</summary>
+    public static Template Corner(Template template, IReadOnlyCollection<AnchorRef> anchors) =>
+        EditAnchors(template, anchors, (figure, i) => Anchor.Corner(figure.Anchors[i].At));
+
+    private static Template EditAnchors(Template template, IReadOnlyCollection<AnchorRef> anchors, Func<AnchorFigure, int, Anchor> edit)
+    {
+        ArgumentNullException.ThrowIfNull(anchors);
+        foreach (var layer in anchors.Select(a => a.Layer).Distinct())
+        {
+            template = Edit(template, layer, figures =>
+            {
+                for (var f = 0; f < figures.Count; f++)
+                {
+                    var (index, figure) = (f, figures[f]);
+                    figures[f] = figure with { Anchors = [.. figure.Anchors.Select((a, i) => anchors.Contains(new AnchorRef(layer, index, i)) ? edit(figure, i) : a)] };
+                }
+            });
+        }
+
+        return template;
+    }
+
+    private static Anchor Smoothed(AnchorFigure figure, int index)
+    {
+        var a = figure.Anchors[index];
+        if (a.IsSmooth)
+        {
+            return a;
+        }
+
+        var (behind, ahead) = (Distance(a.At, a.In), Distance(a.At, a.Out));
+        PointD along;
+        if (behind > 0 && ahead > 0)
+        {
+            along = Unit(a.At, a.Out) - Unit(a.At, a.In);
+        }
+        else if (behind > 0 || ahead > 0)
+        {
+            along = ahead > 0 ? Unit(a.At, a.Out) : Unit(a.In, a.At);
+            behind = ahead = Math.Max(behind, ahead);
+        }
+        else
+        {
+            var count = figure.Anchors.Count;
+            var previous = figure.Closed || index > 0 ? figure.Anchors[(index + count - 1) % count].At : a.At;
+            var next = figure.Closed || index < count - 1 ? figure.Anchors[(index + 1) % count].At : a.At;
+            along = next - previous;
+            (behind, ahead) = (Distance(a.At, previous) / 3, Distance(a.At, next) / 3);
+        }
+
+        var length = Distance(default, along);
+        if (length < 1e-9)
+        {
+            // Handles or neighbours on one side of it, on the same line: the curve turns round square to them.
+            var toward = ahead > 0 && a.Out != a.At ? Unit(a.At, a.Out) : Unit(a.At, figure.Anchors[(index + 1) % figure.Anchors.Count].At);
+            (along, length) = (new PointD(-toward.Y, toward.X), 1);
+        }
+
+        var (x, y) = (along.X / length, along.Y / length);
+        return new Anchor(a.At, new PointD(a.At.X - (x * behind), a.At.Y - (y * behind)), new PointD(a.At.X + (x * ahead), a.At.Y + (y * ahead)));
+    }
+
+    private static PointD Unit(PointD from, PointD to)
+    {
+        var d = Distance(from, to);
+        return d == 0 ? default : new PointD((to.X - from.X) / d, (to.Y - from.Y) / d);
     }
 
     /// <summary>Moves anchors of one path, handles and all, through <paramref name="map"/> (in the layer's space).</summary>
@@ -477,7 +682,12 @@ public static class PathEdits
     }
 
     private static PathLayer Path(Template template, LayerId id) =>
-        template.FindLayer(id) as PathLayer ?? throw new InvalidOperationException($"Layer {id} isn't a path.");
+        template.FindLayer(id) switch
+        {
+            PathLayer path => path,
+            { } layer when ToPathLayer(layer) is { } path => path,
+            _ => throw new InvalidOperationException($"Layer {id} isn't a path."),
+        };
 
     private static PathSegment Segment(Anchor from, Anchor to) =>
         from.Out == from.At && to.In == to.At ? new LineSegment(L(to.At)) : new CubicSegment(L(from.Out), L(to.In), L(to.At));

@@ -68,8 +68,12 @@ The tool strip on the left of the canvas, top to bottom:
 | Tool | Key | What it does |
 |---|---|---|
 | Selection | V | Select, move, resize and turn layers |
-| Direct selection | A | Move a path's anchors and handles, bend its curves; move a card's art inside its frame |
-| Pen | P | Draw paths |
+| Direct selection | A | Move the points, handles and lines of paths and shapes; move a card's art inside its frame |
+| Pen | P | Draw paths, and add or remove points |
+| Add point | + | Click a line to put a point on it |
+| Remove point | − | Click a point to take it out |
+| Anchor point | Shift+C | Turn points into corners or curves, and bend lines |
+| Scissors | C | Cut a path |
 | Rectangle | M | Drag to draw a rectangle |
 | Ellipse | L | Drag to draw an ellipse |
 | Card art frame | F | Drag to draw the box each card's art appears in |
@@ -120,33 +124,60 @@ across the top of the canvas shows where you are, such as *Unit frame › Border
 
 ### The pen and direct selection
 
-The pen works as Illustrator's. Its pointer shows what a click will do: **\*** starts a new path, **o** closes
-the one you're drawing, **+** and **−** add or delete a point, **/** carries an open path on, a small link joins
-two, and **^** converts a point.
+These work as Illustrator's do, on paths, **rectangles and ellipses** alike. Their pointer shows what a click will do:
+**\*** starts a new path, **o** closes the one you're drawing, **+** and **−** add or remove a point, **/** carries an open
+path on, a small link joins two, and **^** converts a point or bends a line. A point or handle grows when the pointer is on it.
 
-- Click to add corner points; press and drag to add a smooth point with handles. Click the first point to close
-  the shape. **Enter** or **Esc** finishes an open path, and so does **Ctrl-click** away from it.
+**Drawing**
+
+- Click to add corner points; press and drag to add a smooth point with handles. The line to the pointer shows the curve
+  the next click will make. Click the first point to close the shape. **Enter** or **Esc** finishes an open path, and so does
+  **Ctrl-click** away from it.
+- **Ctrl+Z** takes back one point at a time, and **Ctrl+Y** puts it back. **Delete** takes back the last point too. Once
+  the path is finished, one Ctrl+Z removes all of it.
+- Hold **Ctrl** to move a point, a handle or a line you've already drawn, then let go and carry on drawing.
 - **Shift** keeps the next point (and a handle you're dragging) on a 45° line: flat, upright or diagonal.
 - While dragging out handles, press **Alt** to turn only the handle ahead, for a sharp turn, or hold **Space** to
   move the point you're placing.
 - Click the point you just placed again to drop its handle ahead, so the next line starts straight.
 - Click an **end of an open path** to carry it on from there. While drawing, click an end of another open path to
   join the two into one.
-- With a path selected, the pen clicks on a line to add a point, or on a point to delete it. **Alt-click** a point
-  to make it a sharp corner; **Alt-drag** one to pull out smooth handles.
-- Hold **Ctrl** with the pen to use direct selection for a moment: drag a point, then carry on drawing.
-- **Join** (**Ctrl+J**) closes the selected open path, or joins two selected open paths at their nearest ends.
-- **Direct selection** (A) drags points and handles. **Shift-click** points to pick several, or drag a box around
-  them (it reaches into any path, selected or not); dragging one picked point moves them all, the arrow keys nudge
-  them and **Delete** deletes them. **Shift** while dragging keeps the move to 45°.
-- **Drag a curve itself** to bend it: it follows the pointer, and its ends stay put. Drag a straight piece to move it, or
-  **Alt-drag** it to bend it into a curve.
-- Picking a point also shows its neighbours' handles on the pieces it joins, and you can drag those too.
+
+**Changing a path or shape with the pen**
+
+- On anything selected, click a line to add a point, or a point to remove it. Hold **Shift** to start a new path there instead.
+- **Alt-click** a point to make it a sharp corner; **Alt-drag** one to pull out smooth handles. **Alt-drag** a line to
+  bend it, or a handle to turn it on its own.
+- Hold **Ctrl** to use direct selection for a moment.
+
+**Direct selection** (A)
+
+- Drag points and handles. **Shift-click** to pick several points, or drag a box around them (it reaches into any path or
+  shape, selected or not). Dragging one picked point moves them all, and the arrow keys nudge them.
+- Click a **line** to pick it. Drag a curve to bend it, and a straight line to move it; **Alt-drag** a straight line to
+  bend it.
+- **Delete** removes the picked points **and the lines they join**, so the path opens there. Picked lines go on their own. If
+  that leaves an open path in two, each piece becomes its own layer. To take out a point and keep the path whole, use **−**.
 - Dragging one handle of a smooth point moves its partner too; hold **Alt** to move it on its own.
-- **Rectangles and ellipses** show their points too, but they stay "live" shapes, with their size and corners set
-  in Properties. Pressing one of their points asks whether to turn the shape into a path; it looks the same and
-  keeps its colours and data links. Choose **Convert, and don't ask again** to stop the question (turn it back on in
-  Preferences). **Convert to Path** in the layer menu does the same for every selected rectangle and ellipse.
+- While points are picked, **Properties** has a **Points** section: type their **X** and **Y** (with several picked, that lines
+  them up), or press **To corner**, **To smooth**, **Remove** (keeps the path whole) or **Cut here**.
+
+**The tools under the pen**
+
+The small arrow under the pen opens the rest of its group; the pen's button then shows the one you used last. They work on
+any path or shape, selected or not.
+
+- **Add point** (+) and **Remove point** (−). **Alt** swaps one for the other.
+- **Anchor point** (Shift+C): click a point for a corner, drag one for handles, drag a handle to turn it alone, or drag a line to
+  bend it.
+- **Scissors** (C): click a line or a point to cut there. A closed shape opens; an open path becomes two layers.
+
+**Join** (**Ctrl+J**) closes the selected open path, or joins two selected open paths at their nearest ends.
+
+**Rectangles and ellipses** stay "live", with their size and corners set in Properties, until you change one of their points
+or lines. Then the shape becomes a path that looks the same and keeps its colours and data links; one **Ctrl+Z** brings the
+live shape back. Moving all of its points together keeps it live. **Convert to Path** in the layer menu changes every
+selected rectangle and ellipse at once.
 
 ## The panels
 

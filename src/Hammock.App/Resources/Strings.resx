@@ -1174,6 +1174,18 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Edit_DeleteAnchor" xml:space="preserve">
     <value>Delete anchor point</value>
   </data>
+  <data name="Edit_DeleteLine" xml:space="preserve">
+    <value>Delete line</value>
+    <comment>Undo label: a line between two points of a path was deleted.</comment>
+  </data>
+  <data name="Edit_CutPath" xml:space="preserve">
+    <value>Cut path</value>
+    <comment>Undo label: a path was cut with the Scissors.</comment>
+  </data>
+  <data name="Edit_PenPoint" xml:space="preserve">
+    <value>Pen point</value>
+    <comment>Undo label while the pen draws: undo takes back its last step.</comment>
+  </data>
   <data name="Edit_SetFill" xml:space="preserve">
     <value>Change fill</value>
   </data>
@@ -1372,6 +1384,72 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Tool_Pen" xml:space="preserve">
     <value>Pen (P)</value>
+  </data>
+  <data name="Tool_AddAnchor" xml:space="preserve">
+    <value>Add point (+): click a line to put a point on it</value>
+  </data>
+  <data name="Tool_DeleteAnchor" xml:space="preserve">
+    <value>Remove point (−): click a point to take it out; its neighbours join up</value>
+  </data>
+  <data name="Tool_AnchorPoint" xml:space="preserve">
+    <value>Anchor point (Shift+C): click a point for a corner, drag one for handles, or drag a line to bend it</value>
+  </data>
+  <data name="Tool_Scissors" xml:space="preserve">
+    <value>Scissors (C): click a line or point to cut the path there</value>
+  </data>
+  <data name="Tool_PenGroup" xml:space="preserve">
+    <value>More pen tools</value>
+  </data>
+  <data name="PenMenu_Pen" xml:space="preserve">
+    <value>Pen</value>
+  </data>
+  <data name="PenMenu_AddAnchor" xml:space="preserve">
+    <value>Add point</value>
+  </data>
+  <data name="PenMenu_DeleteAnchor" xml:space="preserve">
+    <value>Remove point</value>
+  </data>
+  <data name="PenMenu_AnchorPoint" xml:space="preserve">
+    <value>Anchor point</value>
+    <comment>The tool Illustrator calls Anchor Point, which converts points between corner and smooth.</comment>
+  </data>
+  <data name="PenMenu_Scissors" xml:space="preserve">
+    <value>Scissors</value>
+  </data>
+  <data name="Points_Title" xml:space="preserve">
+    <value>Points</value>
+    <comment>Heading in Properties while points of a path are picked.</comment>
+  </data>
+  <data name="Points_XTip" xml:space="preserve">
+    <value>How far the point is from the card's left edge. With several, typing lines them all up there.</value>
+  </data>
+  <data name="Points_YTip" xml:space="preserve">
+    <value>How far the point is from the card's top edge. With several, typing lines them all up there.</value>
+  </data>
+  <data name="Points_Corner" xml:space="preserve">
+    <value>To corner</value>
+  </data>
+  <data name="Points_CornerTip" xml:space="preserve">
+    <value>Take away the handles, for a sharp corner</value>
+  </data>
+  <data name="Points_Smooth" xml:space="preserve">
+    <value>To smooth</value>
+  </data>
+  <data name="Points_SmoothTip" xml:space="preserve">
+    <value>Curve smoothly through the point</value>
+  </data>
+  <data name="Points_Remove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Button: takes picked points out of a path, keeping it whole.</comment>
+  </data>
+  <data name="Points_RemoveTip" xml:space="preserve">
+    <value>Take the point out and keep the path whole. The Delete key removes its lines too.</value>
+  </data>
+  <data name="Points_Cut" xml:space="preserve">
+    <value>Cut here</value>
+  </data>
+  <data name="Points_CutTip" xml:space="preserve">
+    <value>Cut the path at the point: a closed shape opens, an open path becomes two layers</value>
   </data>
   <data name="Tool_DirectSelect" xml:space="preserve">
     <value>Direct selection (A): move a path's points and handles, or drag its curves to bend them</value>
@@ -3279,26 +3357,6 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="LayerMenu_ConvertToPath" xml:space="preserve">
     <value>Convert to Path</value>
     <comment>Layer menu: turns the selected rectangles and ellipses (and those in selected groups) into paths that look the same, so their points can be moved.</comment>
-  </data>
-  <data name="Convert_Title" xml:space="preserve">
-    <value>Convert to path?</value>
-    <comment>Title of the question asked when a rectangle's or ellipse's point is pressed with direct selection.</comment>
-  </data>
-  <data name="Convert_Message" xml:space="preserve">
-    <value>Moving this point turns the shape into a path. It will look the same, and keep its colours and data links, but its size and corners will no longer be set by numbers in Properties.</value>
-    <comment>Body of the Convert to path question (direct selection on a rectangle or ellipse).</comment>
-  </data>
-  <data name="Convert_Convert" xml:space="preserve">
-    <value>Convert</value>
-    <comment>Button: turn this one shape into a path.</comment>
-  </data>
-  <data name="Convert_Always" xml:space="preserve">
-    <value>Convert, and don't ask again</value>
-    <comment>Button: turn the shape into a path and stop asking (it can be turned back on in Preferences).</comment>
-  </data>
-  <data name="Prefs_AskBeforeConverting" xml:space="preserve">
-    <value>Ask before turning a shape into a path</value>
-    <comment>Preferences checkbox: whether direct selection asks before turning a rectangle or ellipse into a path when one of its points is pressed.</comment>
   </data>
   <data name="Edit_CreateOutlines" xml:space="preserve">
     <value>Create outlines</value>
