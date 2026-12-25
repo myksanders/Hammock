@@ -305,16 +305,24 @@ public sealed partial class DesignSession
         Act(EditLabels.EditSymmetry, t => shapes.Aggregate(t, (result, id) => Symmetrical(result, id, axes)));
     }
 
-    /// <summary>Turns left–right symmetry on or off: for the selected shapes, or with none, for the paths the pen draws.</summary>
+    /// <summary>
+    /// Turns symmetry on, left to right, or off: with the pen, for the paths it draws; otherwise for the selected shapes, or with none
+    /// selected by taking up the pen to draw some.
+    /// </summary>
     public void ToggleSymmetry()
     {
-        if (_pen is null && CanBeSymmetrical)
-        {
-            SetSymmetry(Symmetry == MirrorAxes.None ? MirrorAxes.LeftRight : MirrorAxes.None);
-        }
-        else if (Tool == DesignTool.Pen)
+        if (Tool == DesignTool.Pen)
         {
             PenSymmetry = PenSymmetry == MirrorAxes.None ? MirrorAxes.LeftRight : MirrorAxes.None;
+        }
+        else if (CanBeSymmetrical)
+        {
+            SetSymmetry(Symmetry is MirrorAxes.None or null ? MirrorAxes.LeftRight : MirrorAxes.None);
+        }
+        else
+        {
+            Tool = DesignTool.Pen;
+            PenSymmetry = PenSymmetry == MirrorAxes.None ? MirrorAxes.LeftRight : PenSymmetry;
         }
     }
 
@@ -386,9 +394,7 @@ public sealed partial class DesignSession
         {
             var now = toCard.Apply(new PointD(at, at));
             var by = axis == MirrorAxes.LeftRight ? new PointD(middle.X - now.X, 0) : new PointD(0, middle.Y - now.Y);
-            var figures = PathEdits.Anchors(path.Path);
-            var meets = figures.Any(f => PathSymmetry.IsSeam(f, 0, axis, at) || PathSymmetry.IsSeam(f, f.Anchors.Count - 1, axis, at));
-            template = meets
+            template = Meets(path, axis, at)
                 ? TemplateEdits.Move(template, [path.Id], by.X, by.Y)
                 : template.UpdateLayer(path.Id, l => ((PathLayer)l) with
                 {
@@ -409,8 +415,7 @@ public sealed partial class DesignSession
     {
         foreach (var (axis, at) in PathSymmetry.AxesOf(path.Mirror).ToList())
         {
-            var figures = PathEdits.Anchors(path.Path);
-            if (figures.Any(f => PathSymmetry.IsSeam(f, 0, axis, at) || PathSymmetry.IsSeam(f, f.Anchors.Count - 1, axis, at)))
+            if (Meets(path, axis, at))
             {
                 continue;
             }
@@ -425,6 +430,13 @@ public sealed partial class DesignSession
 
         return template.UpdateLayer(path.Id, _ => path);
     });
+
+    /// <summary>Whether a selected symmetrical path lies beside an axis, so that it could be made symmetrical about its own middle instead.</summary>
+    public bool CanCentreSymmetryOnShape => SelectedShapes.OfType<PathLayer>().Any(p => PathSymmetry.AxesOf(p.Mirror).Any(a => !Meets(p, a.Axis, a.At)));
+
+    // Whether a path has an end on an axis, where it meets its reflection.
+    private static bool Meets(PathLayer path, MirrorAxes axis, double at) =>
+        PathEdits.Anchors(path.Path).Any(f => PathSymmetry.IsSeam(f, 0, axis, at) || PathSymmetry.IsSeam(f, f.Anchors.Count - 1, axis, at));
 
     private void EachSymmetrical(Func<Template, PathLayer, Template> edit)
     {

@@ -5,7 +5,7 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
-## 0.19: a template for each kind of card
+## 0.19: a template for each kind of card, and symmetry
 
 - **[A template for each kind of card](templates-for-cards.md).** Units, spells and sagas in one set can each have their own frame.
   **Used for…** under the templates list chooses them by a field such as Type, with exceptions for cards like legendaries. It takes the
@@ -15,6 +15,9 @@ the older one.
 - **[Copy, cut and paste layers](templates-for-cards.md#making-the-next-template-from-one-you-have)** (Ctrl+C, Ctrl+X, Ctrl+V), within a
   template or into another, with their looks, fields and conditions.
 - **[Sideways cards](templates-for-cards.md#sideways-cards)**, turned to fit among the upright ones [in print](printing.md#sideways-cards).
+- **[Mirror mode](designing-templates.md#symmetrical-shapes)** (Shift+M). Draw one side of a shape and the other appears as you go. It
+  stays symmetrical when you edit it later, from either side. Left–right, top–bottom, or all four corners of a frame at once.
+- **[Reflect](designing-templates.md#reflecting)**: flip layers in place, or copy them reflected to the other side of the card.
 
 ## 0.18: the guide in Hammock
 

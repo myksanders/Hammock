@@ -60,3 +60,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0052](0052-the-pen-as-illustrators.md) | The pen, as Illustrator's: shapes become paths when edited, and Delete opens a path | Accepted |
 | [0053](0053-the-guide-in-the-app.md) | The guide in the app: the pages of docs/guide, opened by Help and F1 | Accepted |
 | [0054](0054-a-template-for-each-kind-of-card.md) | A template for each kind of card: rules as a table, copies, Design follows the card, sideways cards turned in print | Accepted |
+| [0055](0055-symmetrical-paths.md) | Symmetrical paths: one side is kept, the other worked out (format 17); reflecting | Accepted |

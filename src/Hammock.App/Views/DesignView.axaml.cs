@@ -74,6 +74,20 @@ internal sealed partial class DesignView : UserControl
             };
         }
 
+        foreach (var box in new[] { AxisXBox, AxisYBox })
+        {
+            box.LostFocus += (_, _) => Model?.CommitAxes();
+            box.Stepped += (_, _) => Model?.CommitAxes();
+            box.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Enter)
+                {
+                    Model?.CommitAxes();
+                    e.Handled = true;
+                }
+            };
+        }
+
         SpacingBox.LostFocus += (_, _) => Model?.CommitSpacing();
         SpacingBox.Stepped += (_, _) => Model?.CommitSpacing();
         SpacingBox.KeyDown += (_, e) =>
@@ -390,6 +404,7 @@ internal sealed partial class DesignView : UserControl
                 (alt ? model.ReflectCopyCommand : model.FlipCommand).Execute(e.Key == Key.H ? ReflectAcross.LeftRight : ReflectAcross.TopBottom);
                 break;
             case Key.V when !ctrl: model.UseToolCommand.Execute(DesignTool.Select); break;
+            case Key.M when !ctrl && shift: model.ToggleSymmetryCommand.Execute(null); break;
             case Key.M when !ctrl: model.UseToolCommand.Execute(DesignTool.Rectangle); break;
             case Key.L when !ctrl: model.UseToolCommand.Execute(DesignTool.Ellipse); break;
             case Key.F when !ctrl: model.UseToolCommand.Execute(DesignTool.ArtFrame); break;

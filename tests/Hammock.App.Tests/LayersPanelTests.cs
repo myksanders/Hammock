@@ -266,7 +266,7 @@ public sealed class LayersPanelTests : IDisposable
         var menu = list.ContextMenu!;
         menu.Open(list);
         Dispatcher.UIThread.RunJobs();
-        Assert.All(menu.Items.OfType<MenuItem>(), item => Assert.NotNull(item.Command));
+        Assert.All(menu.Items.OfType<MenuItem>().SelectMany(i => i.Items.Count > 0 ? i.Items.OfType<MenuItem>() : [i]), item => Assert.NotNull(item.Command));
         menu.Close();
         await CloseAsync(window);
     }
