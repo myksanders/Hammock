@@ -417,6 +417,22 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         DesignRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Open in Design, on a card in Cards or the gallery: the template the first selected card is drawn with.</summary>
+    [RelayCommand]
+    private void OpenInDesign()
+    {
+        if (Grid.Selection is [var first, ..] && Document.Current.Cards.TryGetValue(first, out var card))
+        {
+            Design.Follow([first]);
+            if (Document.Current.FindSet(card.Set)?.TemplateFor(card) is { } template)
+            {
+                Design.Show(template, back: false, null);
+            }
+
+            DesignRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     /// <summary>Print Setup: laying the cards out on paper, previewing the sheets, and Export PDF.</summary>
     [RelayCommand]
     private async Task ShowPrintSetupAsync()

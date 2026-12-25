@@ -53,7 +53,8 @@ printer, a playtest tool or Photoshop.
 
 - **Folder**: where the files go. Files with the same names already there are **replaced**, so use a fresh
   folder if you want to keep an earlier export.
-- **Resolution (ppi)**: 300 to start; anything from 36 to 2,400. The window shows each card's size in pixels.
+- **Resolution (ppi)**: 300 to start; anything from 36 to 2,400. The window shows each card's size in pixels, and both sizes
+  when the set has upright and sideways cards.
 - **Include the bleed**: on by default, since printers want it. Off gives the card at its trimmed size.
 - **Card backs too**: shown when the set's templates have a back (see [Card backs](designing-templates.md#card-backs)). Each card gets a
   second picture of its back, named after the front with " back": `Goblin.png` and `Goblin back.png`.

@@ -29,7 +29,7 @@
   </UserControl.DataTemplates>
   <Grid ColumnDefinitions="250,6,*,6,320">
     <!-- Templates above, the open template's layers below -->
-    <Grid Grid.Column="0" RowDefinitions="Auto,6,*,6,*,6,Auto">
+    <Grid Grid.Column="0" RowDefinitions="Auto,6,3*,6,2*,6,Auto">
       <c:HammockPanel c:Help.Topic="designing-templates.md#templates" Grid.Row="0" Header="{x:Static res:Strings.Design_TemplatesTitle}" Padding="8">
         <c:HammockPanel.Tools>
           <Button x:Name="NewTemplateButton" Classes="tool" Command="{Binding NewTemplateCommand}" IsEnabled="{Binding HasSet}"
@@ -38,22 +38,27 @@
           </Button>
         </c:HammockPanel.Tools>
         <StackPanel Spacing="8">
-          <ListBox x:Name="TemplateList" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" MaxHeight="220">
+          <ListBox x:Name="TemplateList" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" MaxHeight="176">
+            <!-- Close rows, to leave the height to the layers. -->
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8,3" /></Style>
+            </ListBox.Styles>
             <!-- On the list, not its rows: a right-click selects the row, and the menu acts on the selected template. -->
             <ListBox.ContextMenu>
               <ContextMenu>
-                <MenuItem Header="{x:Static res:Strings.Design_UseForSet}" Command="{Binding UseForSetCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Design_UsedFor}" Command="{Binding ChooseTemplatesCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Design_DuplicateTemplate}" Command="{Binding DuplicateTemplateCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding RenameTemplateCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding DeleteTemplateCommand}" />
               </ContextMenu>
             </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:TemplateItem">
-                <DockPanel Background="Transparent">
-                  <c:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Template}" Foreground="{StaticResource Hammock.Accent}"
-                          IsVisible="{Binding IsSetTemplate}" ToolTip.Tip="{x:Static res:Strings.Design_SetTemplateMark}" Margin="8,0,0,0" />
+                <StackPanel Background="Transparent" Spacing="1" ToolTip.Tip="{Binding Use}">
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
+                  <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Use}" TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding Use, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
@@ -75,7 +80,9 @@
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoSet}" IsVisible="{Binding !HasSet}" />
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Design_NoTemplate}" IsVisible="{Binding ShowNoTemplate}" />
           <WrapPanel IsVisible="{Binding HasTemplate}">
-            <Button Classes="tool" Command="{Binding UseForSetCommand}" Content="{x:Static res:Strings.Design_UseForSet}" IsVisible="{Binding !IsShowingBack}" />
+            <Button x:Name="UsedForButton" Classes="tool" Command="{Binding ChooseTemplatesCommand}" Content="{x:Static res:Strings.Design_UsedFor}" ToolTip.Tip="{x:Static res:Strings.Design_UsedForTip}" />
+            <Button Classes="tool" Command="{Binding DuplicateTemplateCommand}" Content="{x:Static res:Strings.Design_DuplicateTemplate}" />
+            <Button x:Name="SidewaysButton" Classes="tool" Classes.active="{Binding IsSideways}" Command="{Binding TurnTemplateCommand}" Content="{x:Static res:Strings.Design_Sideways}" ToolTip.Tip="{x:Static res:Strings.Design_SidewaysTip}" />
             <Button Classes="tool" Command="{Binding RenameTemplateCommand}" Content="{x:Static res:Strings.Design_RenameTemplate}" />
             <Button Classes="tool" Command="{Binding DeleteTemplateCommand}" Content="{x:Static res:Strings.Design_DeleteTemplate}" />
           </WrapPanel>
@@ -118,6 +125,9 @@
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Rename}" Command="{Binding RenameCommand}" InputGesture="F2">
                   <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Rename}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Cut}" Command="{Binding CutLayersCommand}" InputGesture="Ctrl+X" />
+                <MenuItem Header="{x:Static res:Strings.LayerMenu_Copy}" Command="{Binding CopyLayersCommand}" InputGesture="Ctrl+C" />
+                <MenuItem x:Name="PasteMenu" Header="{x:Static res:Strings.LayerMenu_Paste}" Command="{Binding PasteLayersCommand}" IsEnabled="{Binding CanPaste}" InputGesture="Ctrl+V" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+D" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_Join}" Command="{Binding JoinCommand}" InputGesture="Ctrl+J" />
                 <MenuItem Header="{x:Static res:Strings.LayerMenu_ConvertToPath}" Command="{Binding ConvertToPathCommand}" />
@@ -277,6 +287,8 @@
                 <DockPanel>
                   <c:Icon DockPanel.Dock="Right" Margin="6,0,0,0" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}"
                           IsVisible="{Binding Overset}" ToolTip.Tip="{x:Static res:Strings.Grid_OversetTip}" />
+                  <TextBlock DockPanel.Dock="Right" Classes="dim" Margin="8,0,0,0" MaxWidth="130" Text="{Binding Uses}" TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding Uses, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </DataTemplate>

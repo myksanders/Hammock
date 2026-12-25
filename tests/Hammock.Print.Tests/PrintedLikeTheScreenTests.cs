@@ -101,7 +101,23 @@ public sealed class PrintedLikeTheScreenTests : IDisposable
         var setup = PrintSetup.Starting[1] with { Spacing = CardSpacing.Gaps, Backs = BackPrinting.LongEdge };
         var (front, back) = (CardEvaluator.Evaluate(ReferenceCards.Shapes(), ReferenceCards.Card("Unit", 1)),
             CardEvaluator.Evaluate(ReferenceCards.Variants(), ReferenceCards.Card("Spell", 1)));
-        var imposed = Imposer.Impose(setup, [.. Enumerable.Repeat(new ImposedCard(front.Size, front.Bleed, true), 4)]);
+        CheckSheets(Imposer.Impose(setup, [.. Enumerable.Repeat(new ImposedCard(front.Size, front.Bleed, true), 4)]), front, back);
+    }
+
+    [Fact]
+    public void Sideways_cards_turned_to_fit_the_sheet_print_as_the_preview_shows_them()
+    {
+        var setup = PrintSetup.Starting[1] with { Spacing = CardSpacing.Gaps, Backs = BackPrinting.LongEdge };
+        var (front, back) = (CardEvaluator.Evaluate(ReferenceCards.Shapes(), ReferenceCards.Card("Unit", 1)),
+            CardEvaluator.Evaluate(ReferenceCards.Variants(), ReferenceCards.Card("Spell", 1)));
+        var sideways = new PhysicalSize(front.Size.Height, front.Size.Width);
+        var imposed = Imposer.Impose(setup, [.. Enumerable.Repeat(ImposedCard.Of(front, back, sideways), 2)]);
+        Assert.All(imposed.Sheets.SelectMany(s => s.Slots), s => Assert.NotEqual(SlotTurn.None, s.Turn));
+        CheckSheets(imposed, front, back);
+    }
+
+    private void CheckSheets(Imposed imposed, DisplayList front, DisplayList back)
+    {
         DisplayList Side(Sheet sheet) => sheet.Side == SheetSide.Front ? front : back;
 
         foreach (var sheet in imposed.Sheets)

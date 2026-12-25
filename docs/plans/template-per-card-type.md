@@ -1,6 +1,6 @@
 # A template for each kind of card
 
-> Status: **proposed**, 2026-12-25. For 0.19. Asked for after comparing Hammock with cards from other games: sagas, split cards,
+> Status: **built as proposed**, 2026-12-25, for 0.19 (ADR 0054), with the changes listed at the end. Asked for after comparing Hammock with cards from other games: sagas, split cards,
 > double-faced cards. It also comes before the starting layouts of the [first run](first-run.md).
 
 ## The aim
@@ -75,3 +75,13 @@ Tests cover each part, including a set with three templates and a sideways one, 
 - **A. Parts shared by templates.** Copies now, linked parts later. *Proposed*, because the real set will show which parts need it.
 - **B. Selecting a card opens its template in Design.** *Proposed: yes.* The other way keeps the open template until you change it.
 - **C. Sideways cards in this release.** *Proposed: yes, last*, so it can slip without holding up the rest.
+
+**Decided 2026-12-25:** A, B and C as proposed.
+
+## What changed in the building
+- **Sideways cards are turned on the sheet**, where the plan had them start a new one. They share sheets and cuts with the upright cards.
+- **Front and back turn separately**, not together, so a landscape card can keep the upright back of the whole deck.
+- **Cut** (Ctrl+X) came with copy and paste. The right-click item is called **Open in Design**.
+- **Preview with** says beside each other card which template it uses, in place of a divider.
+- The exceptions sit under the rows in the window, since most sets start with the rows. A line says that they come first.
+- The guide's page explains the saga step by step.

@@ -46,4 +46,16 @@ public sealed class SheetGoldenTests : IDisposable
 
     [Fact]
     public void One_card_per_page() => Check("sheet-one-per-page", PrintSetup.Starting[2]);
+
+    [Fact]
+    public void A_sideways_card_turned_among_upright_ones()
+    {
+        var upright = CardEvaluator.Evaluate(ReferenceCards.Shapes(), ReferenceCards.Card("Unit", 1));
+        var turned = ReferenceCards.Variants() with { Size = new PhysicalSize(upright.Size.Height, upright.Size.Width) };
+        var sideways = CardEvaluator.Evaluate(turned, ReferenceCards.Card("Spell", 1));
+        var fronts = new[] { upright, sideways, upright };
+        var imposed = Imposer.Impose(PrintSetup.Starting[1], [.. fronts.Select(f => ImposedCard.Of(f, null, upright.Size))]);
+        using var image = SheetRenderer.Render(Assert.Single(imposed.Sheets), i => fronts[i], _sources, Dpi);
+        GoldenImage.Check("sheet-sideways-card", image);
+    }
 }

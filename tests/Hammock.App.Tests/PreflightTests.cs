@@ -211,7 +211,6 @@ public sealed class PreflightTests : IDisposable
         var design = vm.Project!.Design;
         await design.NewTemplateCommand.ExecuteAsync(null);
         Frame(design, new PointD(20, 20), new PointD(150, 60));
-        design.UseForSetCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         return (window, vm, dialogs);
     }

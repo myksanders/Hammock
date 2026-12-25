@@ -18,8 +18,11 @@ using Hammock.Services.Projects;
 
 namespace Hammock.App.ViewModels;
 
-/// <summary>A template in the designer's list; <see cref="IsSetTemplate"/> marks the selected set's own.</summary>
-internal sealed record TemplateItem(TemplateId Id, string Name, bool IsSetTemplate);
+/// <summary>
+/// A template in the designer's list, with the cards of the selected set it is for (<see cref="Use"/>, e.g. "24 cards · Type
+/// is Spell"); <see cref="IsSetTemplate"/> marks the one for every card without another.
+/// </summary>
+internal sealed record TemplateItem(TemplateId Id, string Name, bool IsSetTemplate, string Use, bool IsUsed);
 
 /// <summary>What the Back list can choose for the selected template (decision X).</summary>
 internal enum BackChoiceKind
@@ -37,18 +40,24 @@ internal enum BackChoiceKind
 /// <summary>One choice in the Back list: no back, a new one, or a back to share (<see cref="Id"/>).</summary>
 internal sealed record BackChoice(BackChoiceKind Kind, TemplateId? Id, string Label);
 
-/// <summary>A card the designer can preview the template with; <see cref="Overset"/> marks one whose text doesn't fit.</summary>
-internal sealed partial class PreviewCard(CardId id, string label) : ObservableObject
+/// <summary>
+/// A card the designer can preview the template with; <see cref="Overset"/> marks one whose text doesn't fit, and
+/// <see cref="Uses"/> one that is drawn with another template.
+/// </summary>
+internal sealed partial class PreviewCard(CardId id, string label, string? uses = null) : ObservableObject
 {
     public CardId Id { get; } = id;
 
     public string Label { get; } = label;
 
+    /// <summary>The template the card is drawn with, when it isn't the one on the canvas, e.g. "uses Spell frame".</summary>
+    public string? Uses { get; } = uses;
+
     [ObservableProperty]
     private bool _overset;
 
     /// <summary>Whether this item shows the same card under the same name, so the list can keep it.</summary>
-    public bool Same(PreviewCard other) => Id == other.Id && Label == other.Label;
+    public bool Same(PreviewCard other) => Id == other.Id && Label == other.Label && Uses == other.Uses;
 }
 
 /// <summary>How a row of the layers panel looks: what <see cref="LayerRow"/> shows, compared to keep the list's place.</summary>
@@ -238,9 +247,19 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         return await _dialogs.PickColourAsync(picker) ? picker.Colour : null;
     }
 
-    /// <summary>The cards this template is previewed with: the ones it is drawn for.</summary>
-    public IReadOnlyList<Card> TemplateCards =>
-        [.. PreviewCards.Select(p => Current.Cards.TryGetValue(p.Id, out var c) ? c : null).OfType<Card>()];
+    /// <summary>The selected set's cards that are drawn with this template, or all of them while none is.</summary>
+    public IReadOnlyList<Card> TemplateCards
+    {
+        get
+        {
+            var set = CurrentSet;
+            var cards = set is null ? [] : Current.CardsIn(set.Id).ToList();
+            var own = cards.Where(c => set!.TemplateFor(c) == SelectedTemplate?.Id).ToList();
+            return own.Count > 0 ? own : cards;
+        }
+    }
+
+    private CardSet? CurrentSet => _project.SelectedSet is { } s ? Current.FindSet(s.Id) : null;
 
     /// <summary>
     /// Opens the colour picker for a colour of the selected layers, offering to take it from a card field. OK applies
@@ -550,6 +569,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         try
         {
             RefreshBacks();
+            RefreshPreviews();
         }
         finally
         {
@@ -557,6 +577,12 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         OpenSession(ShownTemplateId);
+
+        // Chosen in the list: it is shown with a card of its own, if it has one.
+        if (!_following && PreviewCard is { Uses: not null } && PreviewCards.FirstOrDefault(p => p.Uses is null) is { } own)
+        {
+            PreviewCard = own;
+        }
     }
 
     // The design canvas works on one template, or on the view of a drawn symbol (decision Q): a new session for it.
@@ -629,31 +655,52 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// The cards selected in Cards: the canvas previews the first of them, so the card chosen there is the one designed
-    /// with (decision R). A preview that is one of them stays.
+    /// with (decision R), on the template it is drawn with (ADR 0054). A preview that is one of them stays.
     /// </summary>
     public void Follow(IReadOnlyList<CardId> cards)
     {
-        if (cards.Count > 0 && (PreviewCard is not { } shown || !cards.Contains(shown.Id))
-            && PreviewCards.FirstOrDefault(p => p.Id == cards[0]) is { } follow)
+        if (cards.Count == 0)
         {
-            _following = true;
-            try
+            return;
+        }
+
+        var card = PreviewCard is { } shown && cards.Contains(shown.Id) ? shown.Id : cards[0];
+        var isNew = card != _followed;
+        _followed = card;
+        var wasFollowing = _following;
+        _following = true;
+        try
+        {
+            // Only when another card is chosen: a template picked by hand to try with this one stays.
+            if (isNew && Current.Cards.TryGetValue(card, out var c) && CurrentSet?.TemplateFor(c) is { } template
+                && template != SelectedTemplate?.Id && Templates.FirstOrDefault(t => t.Id == template) is { } item)
+            {
+                SelectedTemplate = item;
+            }
+
+            if (PreviewCard?.Id != card && PreviewCards.FirstOrDefault(p => p.Id == card) is { } follow)
             {
                 PreviewCard = follow;
             }
-            finally
-            {
-                _following = false;
-            }
+        }
+        finally
+        {
+            _following = wasFollowing;
         }
     }
+
+    private CardId? _followed;
 
     partial void OnPreviewCardChanged(PreviewCard? value)
     {
         // Chosen in "Preview with": Cards selects it too. Not when the list was rebuilt, or when following Cards.
-        if (value is not null && !_syncing && !_following && !_project.Grid.Selection.Contains(value.Id))
+        if (value is not null && !_syncing && !_following)
         {
-            _project.Grid.Select([value.Id]);
+            _followed = value.Id; // so Cards selecting it doesn't open its template
+            if (!_project.Grid.Selection.Contains(value.Id))
+            {
+                _project.Grid.Select([value.Id]);
+            }
         }
 
         if (TextEditor is { } editor && editor.Card != value?.Id)
@@ -661,9 +708,13 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             editor.Finish();
         }
 
-        RefreshDrawing();
-        Text.Refresh();
-        Nodes.Refresh();
+        // While the lists are rebuilt the open session may be on a template that is gone; everything is refreshed after.
+        if (!_syncing)
+        {
+            RefreshDrawing();
+            Text.Refresh();
+            Nodes.Refresh();
+        }
     }
 
     /// <summary>Opens the variant rules of the open template.</summary>
@@ -684,43 +735,16 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _syncing = true;
         try
         {
-            var set = _project.SelectedSet is { } s ? Current.FindSet(s.Id) : null;
             // Backs (decision X) are reached from their fronts, by the Back side, never chosen on their own.
-            Replace(Templates, [.. Current.Templates.Values
-                .Where(t => !Current.IsBack(t.Id))
-                .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
-                .Select(t => new TemplateItem(t.Id, t.Name, set?.Template == t.Id))]);
-
             var keep = SelectedTemplate?.Id;
+            Replace(Templates, TemplateItems());
+            keep = NewTemplateOfPreview(keep) ?? keep;
             var chosen = Templates.FirstOrDefault(t => t.Id == keep) ?? Templates.FirstOrDefault(t => t.IsSetTemplate) ?? Templates.FirstOrDefault();
             // While a symbol is open the session is on its view, not a template: it stays, unless the template it came from went.
             SelectedTemplate = chosen;
             RefreshBacks();
             var changed = _editingSymbol is not null ? chosen?.Id != keep : ShownTemplateId != Session?.TemplateId;
-
-            var previewId = PreviewCard?.Id;
-            var previews = new List<PreviewCard>();
-            if (set is not null)
-            {
-                var name = Current.Schema.Fields.FirstOrDefault(f => f.Type is FieldType.Text);
-                foreach (var card in Current.Cards.Values.Where(c => c.Set == set.Id))
-                {
-                    var label = name is not null && card.Get(name.Id) is { } v ? Wording.Of(v) : "";
-                    previews.Add(new PreviewCard(card.Id, label.Length > 0 ? label : Wording.Format(Strings.Design_CardNumber, previews.Count + 1)));
-                }
-            }
-
-            if (previews.Count != PreviewCards.Count || !previews.Zip(PreviewCards).All(p => p.First.Same(p.Second)))
-            {
-                foreach (var preview in previews)
-                {
-                    preview.Overset = _project.TextChecks.Overset(preview.Id).Count > 0;
-                }
-
-                Replace(PreviewCards, previews);
-            }
-
-            PreviewCard = PreviewCards.FirstOrDefault(p => p.Id == previewId) ?? PreviewCards.FirstOrDefault();
+            RefreshPreviews();
             _syncing = false;
             if (changed)
             {
@@ -735,6 +759,79 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         {
             _syncing = false;
         }
+    }
+
+    // The project's templates, each with the cards of the selected set it is for.
+    private List<TemplateItem> TemplateItems()
+    {
+        var set = CurrentSet;
+        var use = set is null ? null : TemplateUse.Of(set, Current.Schema);
+        var counts = set is null ? [] : Current.CardsIn(set.Id).GroupBy(set.TemplateFor).Where(g => g.Key is not null).ToDictionary(g => g.Key!.Value, g => g.Count());
+        return [.. Current.Templates.Values
+            .Where(t => !Current.IsBack(t.Id))
+            .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(t => new TemplateItem(t.Id, t.Name, set?.Template == t.Id, use is null ? "" : UseText(use, t.Id, counts.GetValueOrDefault(t.Id)), set?.Templates.Contains(t.Id) == true))];
+    }
+
+    // "24 cards · Type is Spell", "61 cards · Every other card" or "Not used in this set".
+    private string UseText(TemplateUse use, TemplateId template, int cards)
+    {
+        var reasons = use.Exceptions.Where(e => e.Template == template).Select(e => RuleText.When(e.When, Current.Schema)).ToList();
+        if (use.ChooseBy is { } field && use.ByValue.Where(v => v.Template == template).Select(v => v.Value).ToList() is { Count: > 0 } values)
+        {
+            reasons.Add(RuleText.Clause(new Clause(field, Test.Is, [.. values]), Current.Schema));
+        }
+
+        if (use.EveryOther == template)
+        {
+            reasons.Add(use.ByValue.IsEmpty && use.Exceptions.IsEmpty ? Strings.Templates_EveryCard : Strings.Templates_EveryOther);
+        }
+
+        return reasons.Count == 0 ? Strings.Templates_NotUsed : Wording.Format(Strings.Templates_Use, Wording.Cards(cards), string.Join(Strings.Templates_Or, reasons));
+    }
+
+    // The preview card as last shown, with the template it was drawn with.
+    private (Card Card, TemplateId? Template)? _previewed;
+
+    // The card on the canvas was given another template by a change to its data (its Type, say): Design goes with it. A
+    // change to which cards templates are for leaves the open template open.
+    private TemplateId? NewTemplateOfPreview(TemplateId? open) =>
+        _previewed is { } was && was.Template == open && Current.Cards.TryGetValue(was.Card.Id, out var card) && !ReferenceEquals(card, was.Card)
+            && CurrentSet?.Id == card.Set && CurrentSet.TemplateFor(card) is { } now && now != open ? now : null;
+
+    // "Preview with": the cards drawn with the selected template, then the set's others, which it can be tried on.
+    private void RefreshPreviews()
+    {
+        var previewId = PreviewCard?.Id;
+        var set = CurrentSet;
+        var previews = new List<PreviewCard>();
+        if (set is not null)
+        {
+            var name = Current.Schema.Fields.FirstOrDefault(f => f.Type is FieldType.Text);
+            foreach (var card in Current.CardsIn(set.Id))
+            {
+                var label = name is not null && card.Get(name.Id) is { } v ? Wording.Of(v) : "";
+                var uses = set.TemplateFor(card);
+                previews.Add(new PreviewCard(
+                    card.Id,
+                    label.Length > 0 ? label : Wording.Format(Strings.Design_CardNumber, previews.Count + 1),
+                    uses == SelectedTemplate?.Id ? null : uses is { } id && Current.FindTemplate(id) is { } t ? Wording.Format(Strings.Templates_Uses, t.Name) : Strings.Templates_UsesNone));
+            }
+
+            previews = [.. previews.OrderBy(p => p.Uses is not null)];
+        }
+
+        if (previews.Count != PreviewCards.Count || !previews.Zip(PreviewCards).All(p => p.First.Same(p.Second)))
+        {
+            foreach (var preview in previews)
+            {
+                preview.Overset = _project.TextChecks.Overset(preview.Id).Count > 0;
+            }
+
+            Replace(PreviewCards, previews);
+        }
+
+        PreviewCard = PreviewCards.FirstOrDefault(p => p.Id == previewId) ?? PreviewCards.FirstOrDefault();
     }
 
     private void OnSessionChanged(object? sender, EventArgs e)
@@ -785,6 +882,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             return;
         }
 
+        OnPropertyChanged(nameof(IsSideways));
         var rows = new List<LayerRow>();
         if (Session is { } session && SessionTemplate(session) is { } template)
         {
@@ -878,6 +976,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private void RefreshDrawing()
     {
+        _previewed = PreviewCard is { } previewed && Current.Cards.TryGetValue(previewed.Id, out var shown) ? (shown, CurrentSet?.TemplateFor(shown)) : null;
         if (Session is not { } session || SessionTemplate(session) is not { } template)
         {
             Drawing = null;
@@ -1213,14 +1312,43 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var name = await _dialogs.PromptAsync(Strings.Design_NewTemplateTitle, Strings.Design_TemplateName, Commands.FreeName(Strings.Design_DefaultTemplateName), CheckName(null));
-        if (name is not null)
+        var asked = new NewTemplateViewModel(Templates.Select(t => new TemplateStart(t.Id, t.Name)), Commands.FreeName, CheckName(null));
+        if (await _dialogs.NewTemplateAsync(asked))
         {
-            TemplateId? id = null;
-            if (_project.Try(() => id = Commands.NewTemplate(set.Id, name)) && id is { } created)
-            {
-                SelectedTemplate = Templates.FirstOrDefault(t => t.Id == created);
-            }
+            Open(() => asked.Start.Id is { } of ? Commands.DuplicateTemplate(of, asked.Name, set.Id) : Commands.NewTemplate(set.Id, asked.Name));
+        }
+    }
+
+    /// <summary>Copies the selected template, with everything on it, and opens the copy.</summary>
+    [RelayCommand]
+    private void DuplicateTemplate()
+    {
+        if (SelectedTemplate is { } t)
+        {
+            Open(() => Commands.DuplicateTemplate(t.Id, t.Name));
+        }
+    }
+
+    // Makes a template and opens it, keeping the card that shows: there is something to compare with.
+    private void Open(Func<TemplateId> make)
+    {
+        TemplateId? id = null;
+        if (_project.Try(() => id = make()) && id is { } created)
+        {
+            SelectedTemplate = Templates.FirstOrDefault(t => t.Id == created);
+        }
+    }
+
+    /// <summary>Whether the side on the canvas is wider than it is tall.</summary>
+    public bool IsSideways => ShownTemplateId is { } id && Current.FindTemplate(id) is { } t && t.Size.Width > t.Size.Height;
+
+    /// <summary>Turns the side on the canvas on its side, or upright again. Its layers stay where they are.</summary>
+    [RelayCommand]
+    private void TurnTemplate()
+    {
+        if (ShownTemplateId is { } id && !IsEditingSymbol)
+        {
+            _project.Try(() => Commands.Turn(id));
         }
     }
 
@@ -1247,7 +1375,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var answer = await _dialogs.ChooseAsync(Strings.Design_DeleteTemplateTitle, Wording.Format(Strings.Design_DeleteTemplateMessage, t.Name),
+        var answer = await _dialogs.ChooseAsync(Strings.Design_DeleteTemplateTitle, DeleteMessage(t),
             [new DialogOption(Strings.Design_DeleteTemplateConfirm, IsDestructive: true), new DialogOption(Strings.Button_Cancel, IsDefault: true)]);
         if (answer == 0)
         {
@@ -1255,16 +1383,54 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
     }
 
+    // What deleting a template does to the cards drawn with it.
+    private string DeleteMessage(TemplateItem template)
+    {
+        var (moved, none) = (0, 0);
+        foreach (var set in Current.Sets.Where(s => s.Templates.Contains(template.Id)))
+        {
+            var after = set with
+            {
+                Template = set.Template == template.Id ? null : set.Template,
+                TemplateRules = [.. set.TemplateRules.Where(r => r.Template != template.Id)],
+            };
+            foreach (var card in Current.CardsIn(set.Id).Where(c => set.TemplateFor(c) == template.Id))
+            {
+                _ = after.TemplateFor(card) is null ? none++ : moved++;
+            }
+        }
+
+        var parts = new List<string> { Wording.Format(Strings.Design_DeleteTemplateMessage, template.Name) };
+        if (moved > 0)
+        {
+            parts.Add(Wording.Format(Strings.Design_DeleteTemplateMoved, Wording.Cards(moved)));
+        }
+
+        if (none > 0)
+        {
+            parts.Add(Wording.Format(Strings.Design_DeleteTemplateNone, Wording.Cards(none)));
+        }
+
+        return string.Join(" ", [.. parts, Strings.Design_CanUndo]);
+    }
+
     // The template on the canvas, front or back: what Rename and Delete act on.
     private TemplateItem? ShownTemplateItem =>
-        IsShowingBack && BackOfSelected is { } back && Current.FindTemplate(back) is { } b ? new TemplateItem(b.Id, b.Name, false) : SelectedTemplate;
+        IsShowingBack && BackOfSelected is { } back && Current.FindTemplate(back) is { } b ? new TemplateItem(b.Id, b.Name, false, "", false) : SelectedTemplate;
 
+    /// <summary>Used for…: which template each kind of card in the set is drawn with.</summary>
     [RelayCommand]
-    private void UseForSet()
+    private async Task ChooseTemplatesAsync()
     {
-        if (!IsShowingBack && SelectedTemplate is { } t && _project.SelectedSet is { } set)
+        if (CurrentSet is not { } set)
         {
-            _project.Try(() => Commands.UseTemplate(set.Id, t.Id));
+            return;
+        }
+
+        var use = new TemplateUseViewModel(Current, set);
+        if (await _dialogs.ChooseTemplatesAsync(use) && Current.FindSet(set.Id) is { } now && (use.Copies.Count > 0 || use.Result.Apply(now) != now))
+        {
+            _project.Try(() => Commands.ChooseTemplates(set.Id, use.Result, use.Copies));
         }
     }
 
@@ -1659,6 +1825,56 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             s.Select(Commands.Duplicate(s.TemplateId, s.Selection, name => Wording.Format(Strings.Layer_CopyName, name)));
         }
     });
+
+    // What Copy or Cut took, for this project: Paste puts it in whichever template is open.
+    private CopiedLayers? _copied;
+
+    /// <summary>Whether there is something to paste.</summary>
+    public bool CanPaste => _copied is not null;
+
+    /// <summary>Ctrl+C: copies the selected layers, with their looks, fields, conditions and rules.</summary>
+    [RelayCommand]
+    private void CopyLayers() => Refusable(s => Copy(s), Strings.Design_CannotCopy);
+
+    /// <summary>Ctrl+X: copies the selected layers and takes them away.</summary>
+    [RelayCommand]
+    private void CutLayers() => Refusable(s =>
+    {
+        if (Copy(s))
+        {
+            Commands.Cut(s.TemplateId, s.Selection);
+        }
+    }, Strings.Design_CannotCopy);
+
+    private bool Copy(DesignSession session)
+    {
+        if (session.Selection.Count == 0)
+        {
+            return false;
+        }
+
+        _copied = LayerClipboard.Copy(session.Template, session.Selection);
+        OnPropertyChanged(nameof(CanPaste));
+        return true;
+    }
+
+    /// <summary>Ctrl+V: puts copied layers where they were on the card, on top, in the template that is open.</summary>
+    [RelayCommand]
+    private void PasteLayers()
+    {
+        if (_copied is not { } copied)
+        {
+            return;
+        }
+
+        if (IsEditingSymbol && copied.HasCardContent)
+        {
+            _project.ShowError(Strings.Design_CannotPasteInSymbol);
+            return;
+        }
+
+        Do(s => s.Select(Commands.Paste(s.TemplateId, IsEditingSymbol ? copied.Plain() : copied, s.Isolated, name => Wording.Format(Strings.Layer_CopyName, name))));
+    }
 
     /// <summary>Puts the selected layers into a new folder, or adds an empty folder when nothing is selected.</summary>
     [RelayCommand]

@@ -1,6 +1,7 @@
 using Hammock.Model;
 using Hammock.Model.Editing;
 using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Services.Design;
 
 namespace Hammock.Services.Editing;
@@ -72,6 +73,69 @@ public sealed class TemplateCommands(Document document)
         return template.Id;
     }
 
+    /// <summary>
+    /// Copies a template under a free name like <paramref name="name"/>, with everything on it; the copy shares its back, and
+    /// text rules kept to the original apply to it too. A set given as <paramref name="useIn"/> starts using the copy if it
+    /// has no template.
+    /// </summary>
+    public TemplateId DuplicateTemplate(TemplateId id, string name, SetId? useIn = null)
+    {
+        var copy = TemplateId.New();
+        var free = FreeName(name.Trim());
+        Document.Edit(EditLabels.DuplicateTemplate, t =>
+        {
+            AddCopy(t, id, copy, free);
+            if (useIn is { } set && t.Project.FindSet(set) is { Template: null } cards)
+            {
+                t.UpdateSet(cards with { Template = copy });
+            }
+        });
+        return copy;
+    }
+
+    private static void AddCopy(Transaction t, TemplateId of, TemplateId id, string name)
+    {
+        t.AddTemplate(LayerPanelEdits.CopyOf(t.GetTemplate(of), id, name));
+        foreach (var rule in t.Project.TextRules.Where(r => r.Templates?.Contains(of) == true).ToList())
+        {
+            t.UpdateTextRule(rule with { Templates = rule.Templates!.Value.Add(id) });
+        }
+    }
+
+    /// <summary>
+    /// Chooses which template each card of a set is drawn with, first making the templates in <paramref name="copies"/>, as one
+    /// undo step. Their names must be free.
+    /// </summary>
+    public void ChooseTemplates(SetId set, TemplateUse use, IReadOnlyList<TemplateCopy> copies)
+    {
+        ArgumentNullException.ThrowIfNull(use);
+        ArgumentNullException.ThrowIfNull(copies);
+        Document.Edit(EditLabels.UseTemplate, t =>
+        {
+            var cards = t.Project.FindSet(set) ?? throw new KeyNotFoundException($"Set {set} doesn't exist.");
+            foreach (var copy in copies)
+            {
+                if (copy.Of is { } of)
+                {
+                    AddCopy(t, of, copy.Id, copy.Name);
+                }
+                else
+                {
+                    t.AddTemplate(Template.Create(copy.Name, cards.CardSize) with { Id = copy.Id });
+                }
+            }
+
+            t.UpdateSet(use.Apply(cards));
+        });
+    }
+
+    /// <summary>
+    /// Turns a template on its side, or upright again: its width and height change places. Layers stay where they are. A front
+    /// and its back turn one at a time, so a sideways card can have the game's usual upright back.
+    /// </summary>
+    public void Turn(TemplateId id) =>
+        Document.Edit(EditLabels.TurnTemplate, t => t.UpdateTemplate(id, x => x with { Size = new PhysicalSize(x.Size.Height, x.Size.Width) }));
+
     public void RenameTemplate(TemplateId id, string name) =>
         Document.Edit(EditLabels.RenameTemplate, t => t.UpdateTemplate(id, x => x with { Name = name.Trim() }));
 
@@ -96,7 +160,6 @@ public sealed class TemplateCommands(Document document)
         t.RemoveTemplate(id);
     });
 
-    /// <summary>Makes <paramref name="template"/> the set's template (null: none).</summary>
     /// <summary>
     /// Gives <paramref name="front"/> a new, empty back of its size, named <paramref name="name"/> (made free), in one
     /// undoable edit (decision X). A back it had stays for the fronts sharing it, or goes when it was its alone.
@@ -144,6 +207,7 @@ public sealed class TemplateCommands(Document document)
         }
     }
 
+    /// <summary>Makes <paramref name="template"/> the set's template (null: none) for every card no rule gives another.</summary>
     public void UseTemplate(SetId set, TemplateId? template) =>
         Document.Edit(EditLabels.UseTemplate, t => t.UpdateSet(t.Project.FindSet(set)! with { Template = template }));
 
@@ -208,6 +272,25 @@ public sealed class TemplateCommands(Document document)
         });
         return copies;
     }
+
+    /// <summary>
+    /// Pastes copied layers on top, where they were on the card; returns the copies. What no longer fits the project's fields
+    /// (one deleted since the copy) is left out.
+    /// </summary>
+    public IReadOnlyList<LayerId> Paste(TemplateId id, CopiedLayers copied, LayerId? parent, Func<string, string> copyName)
+    {
+        IReadOnlyList<LayerId> pasted = [];
+        Change(EditLabels.PasteLayers, id, x =>
+        {
+            (var result, pasted) = LayerClipboard.Paste(x, copied, parent, copyName);
+            return FieldUses.Repair(result, Current.Schema);
+        });
+        return pasted;
+    }
+
+    /// <summary>Takes layers away once they are copied.</summary>
+    public void Cut(TemplateId id, IReadOnlyCollection<LayerId> layers) =>
+        Change(EditLabels.CutLayers, id, x => layers.Where(l => x.FindLayer(l) is not null).Aggregate(x, (t, l) => t.FindLayer(l) is null ? t : t.RemoveLayer(l)));
 
     /// <summary>Puts layers into a new folder, or adds an empty one when none are given; returns the folder.</summary>
     public LayerId NewFolder(TemplateId id, IReadOnlyCollection<LayerId> layers, string name)

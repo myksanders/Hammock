@@ -14,6 +14,7 @@ bar opens it too, and its search box looks through every page.
 | [Getting started](getting-started.md) | Your first set of cards, from a spreadsheet or from scratch |
 | [Projects, sets and cards](projects-and-cards.md) | Making a project, fields, the card grid, Find and Replace, CSV import and export, undo, saving, snapshots |
 | [Designing templates](designing-templates.md) | The Design tab: tools, layers, shapes, the pen, blending, colours and swatches, text frames and fonts |
+| [A template for each kind of card](templates-for-cards.md) | Different frames for units, spells and sagas in one set, copying layers between templates, and sideways cards |
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, linking each card's own art, pixel art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
 | [Looks and the node panel](looks-and-nodes.md) | Shadows, glows, bevels, outlines and looks of your own, built from nodes |
@@ -29,8 +30,8 @@ bar opens it too, and its search box looks through every page.
   fonts. Hammock saves it by itself as you work; there is no Save command.
 - **Fields** are the columns of your card data (Name, Cost, Type…). You define them for your game.
 - A **set** is a group of cards with one card size, such as "Core set".
-- A **template** is the design of a card: frames, panels, text and art, laid out like an Illustrator artboard. Each set uses
-  one template, and every card in the set is drawn from it with its own data.
+- A **template** is the design of a card: frames, panels, text and art, laid out like an Illustrator artboard. Every card
+  in a set is drawn from it with its own data. A set can use one template, or a different one for each kind of card.
 - **Card art** is linked from a folder outside the project, not copied in, so your art stays where you keep it.
 - **Colour by field**, **Show only when** and **variant rules** make the template change per card: a red frame for fire
   cards, a gem only on rare ones.
@@ -39,7 +40,7 @@ bar opens it too, and its search box looks through every page.
 
 ## What isn't there yet
 
-- A different template per card type within one set. For now a set uses one template, and variant rules change its look per
-  card.
+- Parts shared by several templates. A copied border or cost badge is separate from the original, so a change to one is a
+  change to make in each.
 - Signed installers. Windows and macOS warn the first time you open Hammock (see
   [Install and update](install-and-update.md#the-first-time-you-open-it)).

@@ -38,7 +38,8 @@ public static class SheetRenderer
             var shown = slot.Printed;
             var saved = canvas.Save();
             canvas.ClipRect(SKRect.Create((float)shown.X.Points, (float)shown.Y.Points, (float)shown.Width.Points, (float)shown.Height.Points), antialias: true);
-            canvas.Translate((float)slot.Trim.X.Points, (float)slot.Trim.Y.Points);
+            var m = slot.Placement;
+            canvas.Concat(new SKMatrix((float)m.M11, (float)m.M21, (float)m.Dx, (float)m.M12, (float)m.M22, (float)m.Dy, 0, 0, 1));
             SkiaRenderer.Draw(canvas, card, sources);
             canvas.RestoreToCount(saved);
         }
