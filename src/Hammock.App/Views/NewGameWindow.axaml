@@ -1,0 +1,231 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.NewGameWindow"
+        c:Help.Topic="getting-started.md"
+        x:DataType="vm:NewGameViewModel"
+        Title="{x:Static res:Strings.NewGame_Title}"
+        Width="1080" Height="740" MinWidth="760" MinHeight="480" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <Window.Styles>
+    <Style Selector="Button.big">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="20,18" />
+    </Style>
+  </Window.Styles>
+  <Grid Margin="24,20,24,16" ColumnDefinitions="*,24,Auto" RowDefinitions="Auto,*,Auto">
+    <StackPanel Spacing="6" Margin="0,0,0,18">
+      <TextBlock x:Name="PageTitle" Classes="title" FontSize="22" LetterSpacing="0.5" Text="{Binding Title}" />
+      <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding Hint}" />
+      <TextBlock x:Name="MessageText" Classes="problem" TextWrapping="Wrap" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <Panel Grid.Row="1">
+      <!-- What have you got? -->
+      <StackPanel x:Name="StartPage" Spacing="12" IsVisible="{Binding IsStart}">
+        <Button x:Name="SheetButton" Classes="big" Command="{Binding ChooseSheetCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <c:Icon Data="{StaticResource Icon.Import}" Width="28" Height="28" Foreground="{StaticResource Hammock.Accent}" />
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.NewGame_FromSheet}" FontSize="16" />
+              <TextBlock Classes="dim" Width="560" TextWrapping="Wrap" Text="{x:Static res:Strings.NewGame_FromSheetHint}" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button x:Name="IdeaButton" Classes="big" Command="{Binding StartWithCommand}" CommandParameter="{x:Static vm:NewGameRoute.Idea}">
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <c:Icon Data="{StaticResource Icon.Suggest}" Width="28" Height="28" Foreground="{StaticResource Hammock.Accent}" />
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.NewGame_FromIdea}" FontSize="16" />
+              <TextBlock Classes="dim" Width="560" TextWrapping="Wrap" Text="{x:Static res:Strings.NewGame_FromIdeaHint}" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button x:Name="ExampleButton" Classes="big" Command="{Binding StartWithCommand}" CommandParameter="{x:Static vm:NewGameRoute.Example}">
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <c:Icon Data="{StaticResource Icon.Cards}" Width="28" Height="28" Foreground="{StaticResource Hammock.Accent}" />
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.NewGame_FromExample}" FontSize="16" />
+              <TextBlock Classes="dim" Width="560" TextWrapping="Wrap" Text="{x:Static res:Strings.NewGame_FromExampleHint}" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+        <Button x:Name="EmptyButton" Classes="tool" Margin="0,6,0,0" Command="{Binding StartWithCommand}" CommandParameter="{x:Static vm:NewGameRoute.Empty}"
+                Content="{x:Static res:Strings.NewGame_FromNothing}" />
+      </StackPanel>
+
+      <!-- The columns of the sheet -->
+      <DockPanel x:Name="SheetPage" IsVisible="{Binding IsSheet}">
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+          <TextBlock Text="{x:Static res:Strings.NewGame_NameColumn}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <ComboBox x:Name="NameColumn" ItemsSource="{Binding NameColumns}" SelectedItem="{Binding NameColumn}" MinWidth="180" Margin="0,0,16,0" />
+          <Button Classes="tool" Command="{Binding ChooseSheetCommand}" Content="{x:Static res:Strings.NewGame_OtherSheet}" />
+        </WrapPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,12,0,0">
+          <TextBlock x:Name="SheetSummary" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding SheetSummary}" />
+          <TextBlock Classes="dim" TextWrapping="Wrap" MaxLines="4" Text="{Binding Sheet.Warnings, FallbackValue={x:Null}}" />
+        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="ColumnList" ItemsSource="{Binding Columns}" Margin="0,0,14,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SheetColumn">
+                <Border BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="0,0,0,1" Padding="0,6">
+                  <Grid ColumnDefinitions="150,12,*,12,190">
+                    <TextBlock Text="{Binding Header}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="dim" Text="{Binding Sample}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="4" ItemsSource="{x:Static vm:SheetKind.All}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SheetKind"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- What a card has, and the first few -->
+      <ScrollViewer x:Name="IdeaPage" IsVisible="{Binding IsIdea}" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="6" Margin="0,0,14,0">
+          <ItemsControl x:Name="IdeaFieldList" ItemsSource="{Binding IdeaFields}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:IdeaField">
+                <Grid ColumnDefinitions="180,12,*" MinHeight="36">
+                  <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" IsEnabled="{Binding CanTurnOff}" VerticalAlignment="Center" />
+                  <DockPanel Grid.Column="2">
+                    <TextBox DockPanel.Dock="Right" Width="240" Text="{Binding Choices}" IsVisible="{Binding ShowsChoices}" VerticalAlignment="Center" />
+                    <TextBlock Classes="dim" Text="{Binding Hint}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                  </DockPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="label" Margin="0,14,0,2" Text="{Binding Source={x:Static res:Strings.NewGame_FirstCards}, Converter={x:Static c:Caps.Converter}}" />
+          <ItemsControl x:Name="IdeaCardList" ItemsSource="{Binding IdeaCards}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:IdeaCard">
+                <Border BorderBrush="{StaticResource Hammock.LineSoft}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}" Padding="12,10,8,4" Margin="0,0,0,10">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" ToolTip.Tip="{x:Static res:Strings.NewGame_RemoveCard}"
+                            Command="{Binding $parent[Window].((vm:NewGameViewModel)DataContext).RemoveIdeaCardCommand}" CommandParameter="{Binding}">
+                      <c:Icon Data="{StaticResource Icon.Close}" />
+                    </Button>
+                    <ItemsControl ItemsSource="{Binding Cells}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IdeaCell">
+                          <StackPanel Width="{Binding Width}" Spacing="3" Margin="0,0,10,8">
+                            <TextBlock Classes="dim" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Label}" />
+                            <TextBox Text="{Binding Text}" IsVisible="{Binding IsShort}" />
+                            <TextBox Text="{Binding Text}" IsVisible="{Binding IsLong}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" MaxHeight="110" />
+                            <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Text}" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="AddCardButton" Command="{Binding AddIdeaCardCommand}" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.Add}" />
+              <TextBlock Text="{x:Static res:Strings.NewGame_AddCard}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- The card's size and layout -->
+      <ScrollViewer x:Name="DesignPage" IsVisible="{Binding IsDesign}" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="10" Margin="0,0,14,0">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.NewGame_CardSize}" VerticalAlignment="Center" />
+            <ComboBox x:Name="SizeList" ItemsSource="{x:Static vm:NewGameViewModel.CardSizes}" SelectedItem="{Binding CardSize}" MinWidth="260" />
+          </StackPanel>
+          <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SizeNote}" IsVisible="{Binding SizeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ListBox x:Name="LayoutList" ItemsSource="{Binding Starts}" SelectedItem="{Binding Start}" Background="Transparent" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:TemplateStart">
+                <StackPanel Width="92" Spacing="4" Margin="0,4">
+                  <Panel Height="130">
+                    <Border IsVisible="{Binding IsEmpty}" BorderBrush="{StaticResource Hammock.TextFaint}" BorderThickness="1" CornerRadius="6">
+                      <c:Icon Data="{StaticResource Icon.Add}" Foreground="{StaticResource Hammock.TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Image Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" IsVisible="{Binding !IsEmpty}" />
+                  </Panel>
+                  <TextBlock Text="{Binding Label}" FontSize="{StaticResource Hammock.SmallFontSize}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Spacing="6" IsVisible="{Binding HasRows}">
+            <TextBlock Classes="label" Text="{Binding Source={x:Static res:Strings.NewTemplate_Fields}, Converter={x:Static c:Caps.Converter}}" />
+            <ItemsControl x:Name="FieldList" ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MatchRow">
+                  <Grid ColumnDefinitions="90,8,210" Margin="0,0,24,6">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.dim="{Binding IsLeftOut}" />
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LayoutFieldChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Its name and folder -->
+      <StackPanel x:Name="PlacePage" Spacing="8" IsVisible="{Binding IsPlace}" MaxWidth="560" HorizontalAlignment="Left">
+        <TextBlock Classes="label" Text="{Binding Source={x:Static res:Strings.NewGame_Name}, Converter={x:Static c:Caps.Converter}}" />
+        <TextBox x:Name="NameBox" Width="420" HorizontalAlignment="Left" Text="{Binding Name}" />
+        <TextBlock Classes="problem" Text="{Binding NameProblem}" IsVisible="{Binding NameProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="label" Margin="0,16,0,0" Text="{Binding Source={x:Static res:Strings.NewGame_Folder}, Converter={x:Static c:Caps.Converter}}" />
+        <TextBlock x:Name="FolderText" Text="{Binding Folder}" TextWrapping="Wrap" />
+        <Button x:Name="FolderButton" HorizontalAlignment="Left" Command="{Binding ChooseFolderCommand}" Content="{x:Static res:Strings.NewGame_ChooseFolder}" />
+      </StackPanel>
+    </Panel>
+
+    <!-- A card, beside every page -->
+    <StackPanel x:Name="CardPane" Grid.Column="2" Grid.RowSpan="2" Width="300" Spacing="10" IsVisible="{Binding ShowsCard}">
+      <Panel Height="440">
+        <Image x:Name="CardImage" Source="{Binding Shown.Picture, FallbackValue={x:Null}}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Panel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+        <Button Classes="tool" Command="{Binding TurnCommand}" CommandParameter="-1" IsVisible="{Binding HasSeveralCards}" ToolTip.Tip="{x:Static res:Strings.NewGame_Previous}">
+          <c:Icon Data="{StaticResource Icon.PreviousPage}" />
+        </Button>
+        <TextBlock x:Name="CardCaption" Classes="dim" Text="{Binding CardCaption}" VerticalAlignment="Center" />
+        <Button Classes="tool" Command="{Binding TurnCommand}" CommandParameter="1" IsVisible="{Binding HasSeveralCards}" ToolTip.Tip="{x:Static res:Strings.NewGame_Following}">
+          <c:Icon Data="{StaticResource Icon.NextPage}" />
+        </Button>
+      </StackPanel>
+    </StackPanel>
+
+    <DockPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,14,0,0">
+      <Button x:Name="BackButton" DockPanel.Dock="Left" Command="{Binding BackCommand}" Content="{x:Static res:Strings.NewGame_Back}" IsVisible="{Binding CanGoBack}" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button x:Name="NextButton" Classes="accent" Command="{Binding NextCommand}" Content="{x:Static res:Strings.NewGame_Next}" IsVisible="{Binding ShowsNext}" />
+        <Button x:Name="CreateButton" Classes="accent" Content="{x:Static res:Strings.NewGame_Create}" IsVisible="{Binding IsPlace}" IsEnabled="{Binding CanCreate}" IsDefault="{Binding IsPlace}" />
+        <Button x:Name="CancelButton" Content="{x:Static res:Strings.Button_Cancel}" IsCancel="True" />
+      </StackPanel>
+    </DockPanel>
+  </Grid>
+</Window>

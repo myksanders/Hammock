@@ -37,7 +37,7 @@ window shows sample cards until you have your own, and the new template looks em
 
 | Part | What it does |
 |---|---|
-| Realm | Colours the frame. Fill it with a Choice field, and make a swatch named like each choice (see [Colour by field](card-data-and-rules.md)) |
+| Realm | Colours the frame. Fill it with a Choice field, such as an element, a faction or the type. Each choice gets a swatch with its name, yours to change (see [Colour by field](card-data-and-rules.md)) |
 | Chapter I, II, III | The Saga layout's chapters. Without them it has nowhere to show rules, so choose **New field** for each |
 | Attack, Health | The blade and the shield on the Unit layout |
 

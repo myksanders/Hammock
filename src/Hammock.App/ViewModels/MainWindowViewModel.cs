@@ -24,6 +24,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 {
     private readonly IDialogs _dialogs;
     private readonly RecentProjects _recent;
+    private readonly string _projects;
     private readonly TimeProvider _time;
     private readonly string? _crashLog;
 
@@ -31,13 +32,15 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     /// <param name="updater">What updates Hammock; none (this copy can't update itself) when not given.</param>
     /// <param name="recipes">The person's look recipes; kept only in memory when not given.</param>
     /// <param name="layouts">The starting layouts; none that come with Hammock, and the person's only in memory, when not given.</param>
+    /// <param name="projects">The folder new projects are made in unless another is chosen; Hammock in the person's documents when not given.</param>
     /// <param name="crashLog">The file crashes are written to, for Help → Show Crash Log.</param>
     public MainWindowViewModel(IDialogs dialogs, RecentProjects recent, TimeProvider? time = null, PreferencesStore? preferences = null,
-        IAppUpdater? updater = null, RecipeLibrary? recipes = null, string? crashLog = null, LayoutLibrary? layouts = null)
+        IAppUpdater? updater = null, RecipeLibrary? recipes = null, string? crashLog = null, LayoutLibrary? layouts = null, string? projects = null)
     {
         _crashLog = crashLog;
         Recipes = recipes ?? new RecipeLibrary(null);
         Layouts = layouts ?? new LayoutLibrary(null);
+        _projects = projects ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Strings.AppTitle);
         _dialogs = dialogs;
         _recent = recent;
         _time = time ?? TimeProvider.System;
@@ -166,22 +169,52 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     [RelayCommand]
     private async Task NewProjectAsync()
     {
-        var folder = await _dialogs.PickProjectFolderAsync(Strings.Dialog_NewProjectFolder);
-        if (folder is null)
+        await using var game = new NewGameViewModel(_dialogs, Layouts, () => new ExampleGame(ExampleFiles.Read(), Strings.DefaultSetName), _projects);
+        while (await _dialogs.NewGameAsync(game))
         {
+            ProjectSession session;
+            try
+            {
+                session = await game.CreateAsync(_time);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Back to the window, with everything as it was: another folder may do.
+                game.Message = Wording.Format(Strings.Error_CreateFailed, e.Message);
+                continue;
+            }
+
+            await ShowAsync(session);
+            Mode = game.Route == NewGameRoute.Empty ? 0 : 1;
+            ShowsNextSteps = game.Route != NewGameRoute.Empty;
             return;
         }
-
-        var name = await _dialogs.PromptAsync(Strings.Dialog_NewProjectTitle, Strings.Dialog_ProjectName,
-            Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
-            n => string.IsNullOrWhiteSpace(n) ? Strings.Name_Empty : null);
-        if (name is null)
-        {
-            return;
-        }
-
-        await RunAsync(() => ProjectSession.Create(folder, name, Strings.DefaultSetName, _time));
     }
+
+    // --- What to try in a project just made ---
+
+    /// <summary>The bar with three things to try next is showing: after New Project, until it is closed.</summary>
+    [ObservableProperty]
+    private bool _showsNextSteps;
+
+    /// <summary>Selects the layer that colours the card's frame, so its colour is there to change.</summary>
+    [RelayCommand]
+    private void TryColours()
+    {
+        Mode = 1;
+        if (Project?.Design is { Session.Template: { } template } design)
+        {
+            var frame = template.Bindings.FirstOrDefault(b => b.Property == Model.Templates.BoundProperty.Fill)?.Layer
+                ?? template.AllLayers().FirstOrDefault(l => l is Model.Templates.RectangleLayer)?.Id;
+            if (frame is { } id)
+            {
+                design.SelectLayers([id]);
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void DismissNextSteps() => ShowsNextSteps = false;
 
     [RelayCommand]
     private async Task OpenProjectAsync()
@@ -207,6 +240,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
 
         SaveStatus = "";
+        ShowsNextSteps = false;
         RefreshMenus();
     }
 
@@ -438,6 +472,12 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
             return;
         }
 
+        await ShowAsync(session);
+    }
+
+    // Shows a project in place of the one that is open.
+    private async Task ShowAsync(ProjectSession session)
+    {
         await CloseProjectAsync();
         DismissMessage();
         var project = new ProjectViewModel(session, _dialogs, ShowError, FadeMessage, Preferences, Recipes, Layouts);
