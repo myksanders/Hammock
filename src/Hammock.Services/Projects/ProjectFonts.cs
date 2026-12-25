@@ -51,15 +51,22 @@ public sealed class ProjectFonts
     public AddFontResult Add(string source)
     {
         ArgumentException.ThrowIfNullOrEmpty(source);
-        if (!IsFontFile(source))
+        return IsFontFile(source) ? Add(System.IO.Path.GetFileName(source), File.ReadAllBytes(source)) : AddFontResult.NotAFontFile;
+    }
+
+    /// <summary>Adds a font file's content under <paramref name="fileName"/>, as <see cref="Add(string)"/> does.</summary>
+    public AddFontResult Add(string fileName, byte[] bytes)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(fileName);
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (!IsFontFile(fileName))
         {
             return AddFontResult.NotAFontFile;
         }
 
-        var bytes = File.ReadAllBytes(source);
         Directory.CreateDirectory(_folder);
-        var name = System.IO.Path.GetFileNameWithoutExtension(source);
-        var extension = System.IO.Path.GetExtension(source).ToLowerInvariant();
+        var name = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        var extension = System.IO.Path.GetExtension(fileName).ToLowerInvariant();
         for (var n = 1; ; n++)
         {
             var target = System.IO.Path.Combine(_folder, n == 1 ? name + extension : $"{name} ({n}){extension}");

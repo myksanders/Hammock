@@ -3,9 +3,13 @@ using Hammock.Model.Editing;
 using Hammock.Persistence;
 using Hammock.Services.Art;
 using Hammock.Services.Editing;
+using Hammock.Services.Layouts;
 using Hammock.Services.Snapshots;
 
 namespace Hammock.Services.Projects;
+
+/// <summary>A template made from a starting layout, and whether fonts were added to the project with it.</summary>
+public sealed record AddedLayout(TemplateId Template, bool FontsAdded);
 
 /// <summary>
 /// One open project: its folder, its document and undo history, its commands and its autosaver. Create and
@@ -96,6 +100,44 @@ public sealed class ProjectSession : IAsyncDisposable
     /// <summary>Creates a new project, with one empty set, in a new or empty folder.</summary>
     public static ProjectSession Create(string path, string name, string firstSetName, TimeProvider? time = null) =>
         new(ProjectFolder.Create(path, Project.Create(name.Trim(), firstSetName.Trim())), time);
+
+    /// <summary>
+    /// Makes a template from a starting layout (ADR 0056) for a set. The fonts and pictures it uses are copied into the project
+    /// first; the template, with the fields and swatches it needs, is one undoable edit. Undoing it leaves the files, as
+    /// undoing any placed picture does. Throws <see cref="IOException"/> when the files can't be written.
+    /// </summary>
+    public AddedLayout AddLayout(SetId set, StartingLayout layout, IReadOnlyList<FieldMatch> matches, string name)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        var cards = Document.Current.FindSet(set) ?? throw new KeyNotFoundException($"Set {set} doesn't exist.");
+        var fonts = false;
+        var pictures = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (path, bytes) in layout.Files)
+        {
+            if (path.StartsWith(ProjectFormat.FontsFolder + "/", StringComparison.Ordinal))
+            {
+                fonts |= Fonts.Add(System.IO.Path.GetFileName(path), bytes) == AddFontResult.Added;
+            }
+            else if (path.StartsWith(ProjectFormat.AssetsFolder + "/", StringComparison.Ordinal) && Assets.Add(System.IO.Path.GetFileName(path), bytes) is { } asset)
+            {
+                pictures[path[(ProjectFormat.AssetsFolder.Length + 1)..]] = asset;
+            }
+        }
+
+        var fitted = LayoutFit.Fit(Document.Current, cards, layout, matches, Templates.FreeName(name.Trim()), pictures);
+        Document.Edit(EditLabels.NewTemplate, t => fitted.AddTo(t, set));
+        return new AddedLayout(fitted.Front.Id, fonts);
+    }
+
+    /// <summary>
+    /// A starting layout of one of the project's templates, carrying <paramref name="fontFiles"/> (the project's files its text
+    /// is set in) and the pictures it shows. None of the project's cards go into it.
+    /// </summary>
+    public StartingLayout MakeLayout(TemplateId template, string name, IEnumerable<string> fontFiles) =>
+        StartingLayout.Make(
+            Document.Current, template, name,
+            fontFiles.Select(f => KeyValuePair.Create(System.IO.Path.GetFileName(f), File.ReadAllBytes(f))),
+            asset => Assets.PathOf(asset) is { } path && File.Exists(path) ? File.ReadAllBytes(path) : null);
 
     /// <summary>
     /// What changed since the latest snapshot, worked out off the UI thread; null when there is no snapshot yet.
