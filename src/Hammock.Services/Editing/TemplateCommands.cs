@@ -273,6 +273,18 @@ public sealed class TemplateCommands(Document document)
         return copies;
     }
 
+    /// <summary>Copies layers and reflects the copies to the other side of the card, as one edit; returns the copies.</summary>
+    public IReadOnlyList<LayerId> ReflectCopy(TemplateId id, IReadOnlyCollection<LayerId> layers, ReflectAcross across, Func<string, string> copyName)
+    {
+        IReadOnlyList<LayerId> copies = [];
+        Change(EditLabels.ReflectCopy, id, x =>
+        {
+            (var result, copies) = Reflection.Copy(x, layers, across, copyName);
+            return result;
+        });
+        return copies;
+    }
+
     /// <summary>
     /// Pastes copied layers on top, where they were on the card; returns the copies. What no longer fits the project's fields
     /// (one deleted since the copy) is left out.

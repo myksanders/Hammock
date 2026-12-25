@@ -1826,6 +1826,20 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
     });
 
+    /// <summary>Shift+H, Shift+V: flips the selected layers where they are.</summary>
+    [RelayCommand]
+    private void Flip(ReflectAcross across) => Refusable(s => s.Flip(across), Strings.Design_CannotReflect);
+
+    /// <summary>Alt+Shift+H, Alt+Shift+V: reflects a copy of the selected layers to the other side of the card, and selects it.</summary>
+    [RelayCommand]
+    private void ReflectCopy(ReflectAcross across) => Refusable(s =>
+    {
+        if (s.Selection.Count > 0)
+        {
+            s.Select(Commands.ReflectCopy(s.TemplateId, s.Selection, across, name => Wording.Format(Strings.Layer_CopyName, name)));
+        }
+    }, Strings.Design_CannotReflect);
+
     // What Copy or Cut took, for this project: Paste puts it in whichever template is open.
     private CopiedLayers? _copied;
 

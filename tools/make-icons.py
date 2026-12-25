@@ -84,6 +84,8 @@ ICONS = {
     "Icon.AlignTop": "layout-align-top",
     "Icon.AlignMiddle": "layout-align-middle",
     "Icon.AlignBottom": "layout-align-bottom",
+    "Icon.FlipAcross": "flip-vertical",
+    "Icon.FlipDown": "flip-horizontal",
     "Icon.DistributeHorizontal": "layout-distribute-vertical",
     "Icon.DistributeVertical": "layout-distribute-horizontal",
     "Icon.ZoomFit": "zoom-scan",

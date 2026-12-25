@@ -386,6 +386,9 @@ internal sealed partial class DesignView : UserControl
         e.Handled = true;
         switch (e.Key)
         {
+            case Key.H or Key.V when !ctrl && shift:
+                (alt ? model.ReflectCopyCommand : model.FlipCommand).Execute(e.Key == Key.H ? ReflectAcross.LeftRight : ReflectAcross.TopBottom);
+                break;
             case Key.V when !ctrl: model.UseToolCommand.Execute(DesignTool.Select); break;
             case Key.M when !ctrl: model.UseToolCommand.Execute(DesignTool.Rectangle); break;
             case Key.L when !ctrl: model.UseToolCommand.Execute(DesignTool.Ellipse); break;

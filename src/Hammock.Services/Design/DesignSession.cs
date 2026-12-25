@@ -2225,6 +2225,15 @@ public sealed class DesignSession
         Act(EditLabels.AlignLayers, t => TemplateEdits.Align(t, Selection, edge, card));
     }
 
+    /// <summary>Flips the selection where it is, about the middle of all of it.</summary>
+    public void Flip(ReflectAcross across)
+    {
+        if (Selection.Count > 0)
+        {
+            Act(EditLabels.ReflectLayers, t => Reflection.Reflect(t, Selection, across, Reflection.CentreOf(t, Selection)));
+        }
+    }
+
     public void Distribute(bool horizontally) => Act(EditLabels.DistributeLayers, t => TemplateEdits.Distribute(t, Selection, horizontally));
 
     /// <summary>Moves the selection up (positive) or down among its siblings.</summary>
