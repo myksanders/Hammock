@@ -47,6 +47,9 @@
   <ItemGroup>
     <!-- Hammock's starting layouts (ADR 0056), packed from layouts/project; layouts/README.md says how. -->
     <AvaloniaResource Include="../../layouts/packed/*.hammock-layout" Link="Layouts/%(Filename)%(Extension)" />
+    <!-- The example game (ADR 0057) is the layouts' own project, with its cards' pictures. -->
+    <AvaloniaResource Include="../../layouts/project/**/*.*" Link="Example/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../layouts/art/*.jpg" Link="Example/art/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <!-- Licences that must travel with the app (ADR 0004 amendment, ADR 0015). -->

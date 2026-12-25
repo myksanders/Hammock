@@ -4,14 +4,14 @@ Hammock makes card games: you keep the cards' words and numbers in a table, desi
 set from it, ready to export or print.
 
 New here? Start with [Getting started](getting-started.md). It takes you from nothing to a set of cards you can see, either
-from a spreadsheet you already have or from scratch.
+from a spreadsheet you already have or from an idea.
 
 **In Hammock, press F1** and this guide opens at whatever the pointer is on: a panel, a tool, a window. **Help** in the menu
 bar opens it too, and its search box looks through every page.
 
 | Page | What's in it |
 |---|---|
-| [Getting started](getting-started.md) | Your first set of cards, from a spreadsheet or from scratch |
+| [Getting started](getting-started.md) | Your first set of cards, from a spreadsheet, an idea or the example |
 | [Projects, sets and cards](projects-and-cards.md) | Making a project, fields, the card grid, Find and Replace, CSV import and export, undo, saving, snapshots |
 | [Designing templates](designing-templates.md) | The Design tab: tools, layers, shapes, the pen, blending, colours and swatches, text frames and fonts |
 | [Starting layouts](starting-layouts.md) | Beginning from a finished design, matching it to your fields, and keeping layouts of your own |

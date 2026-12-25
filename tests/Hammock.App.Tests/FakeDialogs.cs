@@ -160,6 +160,26 @@ internal sealed class FakeDialogs : IDialogs
         await Preferences(preferences);
     }
 
+    /// <summary>
+    /// What to do in the New project window: true for Create. Unless set, it makes an empty project, in a folder from
+    /// <see cref="Folders"/> with a name from <see cref="Prompts"/>.
+    /// </summary>
+    public Func<NewGameViewModel, Task<bool>>? NewGame { get; set; }
+
+    public async Task<bool> NewGameAsync(NewGameViewModel game)
+    {
+        Asked.Add(nameof(NewGameAsync));
+        if (NewGame is { } answer)
+        {
+            return await answer(game);
+        }
+
+        game.StartWithCommand.Execute(NewGameRoute.Empty);
+        await game.ChooseFolderCommand.ExecuteAsync(null);
+        game.Name = Prompts.Dequeue()!;
+        return game.CanCreate;
+    }
+
     public Task<bool> ShowImportAsync(ImportViewModel import)
     {
         Asked.Add(nameof(ShowImportAsync));

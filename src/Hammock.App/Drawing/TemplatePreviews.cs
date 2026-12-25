@@ -6,10 +6,28 @@ using Hammock.Model.Editing;
 using Hammock.Model.Templates;
 using Hammock.Persistence;
 using Hammock.Rendering;
+using Hammock.Services.Editing;
 using Hammock.Services.Layouts;
 using Hammock.Text;
 
 namespace Hammock.App.Drawing;
+
+/// <summary>
+/// What previews are drawn from: an open project, or one still being made in the New project window.
+/// </summary>
+/// <param name="Project">The project as it is now.</param>
+/// <param name="Set">The set the template is for.</param>
+/// <param name="Card">The person's card to show; null when there is none.</param>
+/// <param name="PictureOf">Where a placed picture of the project's is.</param>
+/// <param name="ArtOf">Where a card's own art is; null when it has none.</param>
+internal sealed record PreviewSource(Func<Project> Project, SetId Set, Func<Card?> Card, Func<string, string?> PictureOf, Func<Card, string?> ArtOf)
+{
+    /// <summary>The project's font files, full paths.</summary>
+    public IReadOnlyList<string> FontFiles { get; init; } = [];
+
+    /// <summary>Fonts of the project's that aren't files yet: a name and the content.</summary>
+    public IReadOnlyList<KeyValuePair<string, byte[]>> Fonts { get; init; } = [];
+}
 
 /// <summary>
 /// Draws what each choice of the New template window would look like (ADR 0056). A starting layout is really fitted to the
@@ -23,12 +41,8 @@ namespace Hammock.App.Drawing;
 /// </remarks>
 internal sealed class TemplatePreviews : IAsyncDisposable
 {
-    /// <summary>How wide a preview is drawn, in pixels: twice its width in the window, for sharp screens.</summary>
-    public const int Width = 352;
-
-    private readonly ProjectViewModel _project;
-    private readonly CardSet _set;
-    private readonly Card? _card;
+    private readonly PreviewSource _source;
+    private readonly int _width;
     private readonly string _pictures = Path.Combine(Path.GetTempPath(), "hammock-previews-" + Guid.NewGuid().ToString("N"));
     private readonly Dictionary<StartingLayout, string> _folders = [];
     private readonly Dictionary<TemplateStart, int> _latest = [];
@@ -38,11 +52,12 @@ internal sealed class TemplatePreviews : IAsyncDisposable
     private TextEngine? _text;
     private HashSet<StartingLayout> _fontsOf = [];
 
-    public TemplatePreviews(ProjectViewModel project, CardSet set, Card? card)
+    /// <param name="source">What to draw from.</param>
+    /// <param name="width">How wide a preview is drawn, in pixels: twice its width in the window, for sharp screens.</param>
+    public TemplatePreviews(PreviewSource source, int width)
     {
-        _project = project;
-        _set = set;
-        _card = card;
+        _source = source;
+        _width = width;
     }
 
     /// <summary>Every preview asked for so far has been drawn, or given up on.</summary>
@@ -74,7 +89,7 @@ internal sealed class TemplatePreviews : IAsyncDisposable
         _fontsOf = [.. _fontsOf, .. needed];
         var fonts = _fontsOf.SelectMany(l => l.Files).Where(f => f.Key.StartsWith(ProjectFormat.FontsFolder + "/", StringComparison.Ordinal)).DistinctBy(f => f.Key);
         var old = _text;
-        _text = new TextEngine(new FontLibrary(_project.Session.Fonts.Files(), fonts));
+        _text = new TextEngine(new FontLibrary(_source.FontFiles, _source.Fonts.Concat(fonts).DistinctBy(f => Path.GetFileName(f.Key))));
         old?.Fonts.Dispose();
     }
 
@@ -88,7 +103,7 @@ internal sealed class TemplatePreviews : IAsyncDisposable
             await _one.WaitAsync(_closed.Token);
             try
             {
-                if (_latest[start] == turn && await Task.Run(() => Render(drawing, frames, art, pictureOf), _closed.Token) is var bitmap)
+                if (_latest[start] == turn && await Task.Run(() => Render(drawing, frames, art, pictureOf, _width), _closed.Token) is var bitmap)
                 {
                     start.Picture = bitmap;
                 }
@@ -110,35 +125,32 @@ internal sealed class TemplatePreviews : IAsyncDisposable
 
     private (DisplayList Drawing, string? Art, Func<string, string?> PictureOf) Prepare(TemplateStart start)
     {
-        var project = _project.Document.Current;
+        var project = _source.Project();
+        var own = _source.Card();
         if (start.Layout?.Layout is not { } layout)
         {
             var template = project.FindTemplate(start.Id!.Value) ?? throw new InvalidOperationException("The template is gone.");
-            var card = _card ?? StandIn(project.Schema, template);
-            return (Evaluate(project, template, card), ArtOf(card), _project.Session.Assets.PathOf);
+            var card = own ?? StandIn(project.Schema, template);
+            return (Evaluate(project, template, card), own is null ? null : _source.ArtOf(own), _source.PictureOf);
         }
 
-        var fitted = LayoutFit.Fit(project, _set, layout, start.Matches, _project.Session.Templates.FreeName(layout.Name));
         var copy = new Document(project);
+        var fitted = LayoutFit.Fit(project, project.FindSet(_source.Set)!, layout, start.Matches, new TemplateCommands(copy).FreeName(layout.Name));
         copy.Edit("Preview", t => fitted.AddTo(t));
-        var shown = _card ?? fitted.Sample(layout, _set.Id) ?? StandIn(copy.Current.Schema, fitted.Front);
+        var shown = own ?? fitted.Sample(layout, _source.Set) ?? StandIn(copy.Current.Schema, fitted.Front);
         var folder = FolderOf(layout);
         return (
             Evaluate(copy.Current, fitted.Front, shown),
-            ArtOf(shown) ?? (layout.SampleArt is { } sample ? Path.Combine(folder, sample) : null),
+            (own is null ? null : _source.ArtOf(own)) ?? (layout.SampleArt is { } sample ? Path.Combine(folder, sample) : null),
             asset => Path.Combine([folder, ProjectFormat.AssetsFolder, .. asset.Split('/')]));
     }
 
     private static DisplayList Evaluate(Project project, Template template, Card card) =>
         CardEvaluator.Evaluate(project, template, card, ProjectViewModel.ArtNames);
 
-    // The card's own art, when it is there. A layout shows its sample picture otherwise: a card that has no art yet, or one
-    // that isn't the person's.
-    private string? ArtOf(Card card) => ReferenceEquals(card, _card) ? _project.LocateArt(card).Path : null;
-
     // A card with something in every field the template reads, for a set that has none: words show what goes where.
     private Card StandIn(Schema schema, Template template) =>
-        LayoutUses.Fields(template).Select(schema.Find).OfType<FieldDef>().Aggregate(Card.Create(_set.Id), (card, field) => card.With(field.Id, field.Type switch
+        LayoutUses.Fields(template).Select(schema.Find).OfType<FieldDef>().Aggregate(Card.Create(_source.Set), (card, field) => card.With(field.Id, field.Type switch
         {
             FieldType.Number => new NumberValue(3),
             FieldType.YesNo => new YesNoValue(true),
@@ -166,9 +178,9 @@ internal sealed class TemplatePreviews : IAsyncDisposable
         return folder;
     }
 
-    private static Bitmap Render(DisplayList drawing, IReadOnlyList<Typesetting.SetFrame> frames, string? artFile, Func<string, string?> pictureOf)
+    private static Bitmap Render(DisplayList drawing, IReadOnlyList<Typesetting.SetFrame> frames, string? artFile, Func<string, string?> pictureOf, int width)
     {
-        var dpi = Width / drawing.Size.Width.Inches;
+        var dpi = width / drawing.Size.Width.Inches;
         var pictures = new Dictionary<string, SourceImage>(StringComparer.Ordinal);
         var art = new Dictionary<CardId, SourceImage>();
         try

@@ -1,6 +1,6 @@
 # First run: from nothing to a set of cards
 
-**Status:** proposed, not started. The lead asked for it as an eventual goal (2026-12-25): a flow that helps a new person
+**Status:** built for 0.21 (ADR 0057). The lead asked for it as an eventual goal, and to start on it once 0.20 merged (2026-12-25): a flow that helps a new person
 either make a card set from scratch or import a CSV.
 
 ## The aim
@@ -34,6 +34,6 @@ One window with a preview of the cards beside every step. **Back** always works,
 3. The example game.
 4. The flow, shown on the start page and as **File → New Project…**.
 
-## For the lead to decide, when we get there
-- Which four or five layouts to start with. These should be designed, not generic.
-- Whether **New Project…** always opens the flow, or offers a plain empty project beside it.
+## Decided while building
+- The layouts are the five of 0.20.
+- **New Project…** always opens the flow, and an empty project is a quieter choice on its first page.

@@ -5,6 +5,15 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.21: from nothing to cards
+
+- **[New Project](getting-started.md)** now leads to a set of cards, with one drawn beside every page. Start from a spreadsheet, from an
+  idea, or from an example game. Nothing is saved until the end.
+- **The example game**: ten finished cards with their art, on five frames, to take apart.
+- **A folder is suggested** for each new project, in your documents. You can still choose another.
+- **Frames in several colours.** When a [starting layout](starting-layouts.md#what-fills-it) takes its colour from one of your fields, each choice gets a
+  swatch, with a fitting colour for words like Fire or Forest.
+
 ## 0.20: starting layouts
 
 - **[Five designed layouts](starting-layouts.md)** to begin a template from: Classic, Full art, Unit, Saga and Sideways. **+** in the

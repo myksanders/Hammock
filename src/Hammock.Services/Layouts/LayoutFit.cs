@@ -111,7 +111,7 @@ public static class LayoutFit
 
         // Paragraph styles first, since they bring swatches of their own. The project's style of the same name is used when it
         // looks the same; one that looks different leaves the paragraph with the layout's look, unlinked.
-        var swatches = new Swatches(project, layout, made);
+        var swatches = new Swatches(project, schema, layout, made);
         var styles = new List<ParagraphStyle>();
         var styleOf = new Dictionary<ParagraphStyleId, ParagraphStyleId?>();
         foreach (var id in made.SelectMany(t => t.Paragraphs()).Select(p => p.Linked).OfType<ParagraphStyleId>().Distinct().ToList())
@@ -177,10 +177,13 @@ public static class LayoutFit
     {
         private readonly Dictionary<SwatchId, Swatch> _to = [];
 
-        public Swatches(Project project, StartingLayout layout, IReadOnlyList<Template> made)
+        public Swatches(Project project, Schema schema, StartingLayout layout, IReadOnlyList<Template> made)
         {
-            // Swatches nothing names any more, once a colour field has no match, aren't worth adding.
-            var byName = made.Any(t => t.Bindings.Any(b => LayoutUses.IsColour(b.Property)));
+            // The fields that colour something now, whose choices find a swatch by name. The layout's swatches for the choices of
+            // its own field aren't worth adding when another took its place; choices without a swatch get one below.
+            var colouring = made.SelectMany(t => t.Bindings).Where(b => LayoutUses.IsColour(b.Property)).Select(b => b.Field).Distinct()
+                .Select(schema.Find).OfType<FieldDef>().ToList();
+            var choices = colouring.SelectMany(f => f.Choices).Select(c => c.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var used = made.SelectMany(t => t.Colours())
                 .Concat(made.SelectMany(t => t.Paragraphs()).Select(p => p.Linked).OfType<ParagraphStyleId>().Distinct()
                     .Select(layout.Project.FindParagraphStyle).OfType<ParagraphStyle>().SelectMany(LayoutUses.Colours))
@@ -192,7 +195,7 @@ public static class LayoutFit
                 {
                     _to[swatch.Id] = own;
                 }
-                else if (byName || used.Contains(swatch.Id))
+                else if (choices.Contains(swatch.Name.Trim()) || used.Contains(swatch.Id))
                 {
                     var fresh = swatch with { Id = SwatchId.New() };
                     _to[swatch.Id] = fresh;
@@ -200,6 +203,7 @@ public static class LayoutFit
                 }
             }
 
+            added.AddRange(ChoiceColours.Missing(colouring, [.. project.Swatches, .. added]));
             Added = added;
         }
 
