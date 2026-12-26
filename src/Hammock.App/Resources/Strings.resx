@@ -265,15 +265,6 @@
   <data name="Start_NoRecent" xml:space="preserve">
     <value>Projects you open will be listed here.</value>
   </data>
-  <data name="Dialog_NewProjectFolder" xml:space="preserve">
-    <value>Choose an empty folder for the new project</value>
-  </data>
-  <data name="Dialog_NewProjectTitle" xml:space="preserve">
-    <value>New project</value>
-  </data>
-  <data name="Dialog_ProjectName" xml:space="preserve">
-    <value>Project name</value>
-  </data>
   <data name="Dialog_OpenProjectFolder" xml:space="preserve">
     <value>Open a project folder</value>
   </data>
@@ -6135,5 +6126,232 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Layouts_CantAdd" xml:space="preserve">
     <value>The layout's fonts and pictures couldn't be added to the project: {0}</value>
     <comment>Message; {0} says why.</comment>
+  </data>
+  <data name="NewGame_Title" xml:space="preserve">
+    <value>New project</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="NewGame_DefaultName" xml:space="preserve">
+    <value>My game</value>
+    <comment>A new project's name until another is typed.</comment>
+  </data>
+  <data name="NewGame_ExampleName" xml:space="preserve">
+    <value>Example game</value>
+    <comment>The example project's name until another is typed.</comment>
+  </data>
+  <data name="NewGame_StartTitle" xml:space="preserve">
+    <value>What have you got?</value>
+    <comment>First page of the New project window.</comment>
+  </data>
+  <data name="NewGame_StartHint" xml:space="preserve">
+    <value>Any of these gives you cards on screen in a few minutes. Nothing is saved until the end, and Back always works.</value>
+  </data>
+  <data name="NewGame_FromSheet" xml:space="preserve">
+    <value>A spreadsheet of cards</value>
+    <comment>Choice on the first page.</comment>
+  </data>
+  <data name="NewGame_FromSheetHint" xml:space="preserve">
+    <value>From Google Sheets, Excel or anything else that saves a CSV file. Each row becomes a card.</value>
+  </data>
+  <data name="NewGame_FromIdea" xml:space="preserve">
+    <value>Just an idea</value>
+    <comment>Choice on the first page.</comment>
+  </data>
+  <data name="NewGame_FromIdeaHint" xml:space="preserve">
+    <value>Say what your cards have, such as a cost or rules, and type the first one or two.</value>
+  </data>
+  <data name="NewGame_FromExample" xml:space="preserve">
+    <value>Show me an example</value>
+    <comment>Choice on the first page.</comment>
+  </data>
+  <data name="NewGame_FromExampleHint" xml:space="preserve">
+    <value>A small finished game of ten cards, to look through and take apart.</value>
+  </data>
+  <data name="NewGame_FromNothing" xml:space="preserve">
+    <value>Start with an empty project</value>
+    <comment>A quiet choice under the three others.</comment>
+  </data>
+  <data name="NewGame_SheetTitle" xml:space="preserve">
+    <value>Check your columns</value>
+    <comment>Page title.</comment>
+  </data>
+  <data name="NewGame_SheetHint" xml:space="preserve">
+    <value>Hammock guessed what each column holds. Words that repeat, like a type or a rarity, work best as a Choice: they can colour the card.</value>
+  </data>
+  <data name="NewGame_NameColumn" xml:space="preserve">
+    <value>The card's name is in</value>
+    <comment>Label before a list of columns.</comment>
+  </data>
+  <data name="NewGame_OtherSheet" xml:space="preserve">
+    <value>Choose another file…</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="NewGame_IdeaTitle" xml:space="preserve">
+    <value>What does a card have?</value>
+    <comment>Page title.</comment>
+  </data>
+  <data name="NewGame_IdeaHint" xml:space="preserve">
+    <value>Tick what your game needs. You can add, rename and remove these at any time.</value>
+  </data>
+  <data name="NewGame_FirstCards" xml:space="preserve">
+    <value>Your first cards</value>
+    <comment>Heading over the cards typed in the window.</comment>
+  </data>
+  <data name="NewGame_AddCard" xml:space="preserve">
+    <value>Add another card</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="NewGame_RemoveCard" xml:space="preserve">
+    <value>Remove this card</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="NewGame_DesignTitle" xml:space="preserve">
+    <value>Pick a look</value>
+    <comment>Page title.</comment>
+  </data>
+  <data name="NewGame_DesignHint" xml:space="preserve">
+    <value>A layout to begin from, drawn with your cards. Everything in it can be changed later. The pictures are samples until you add your own art.</value>
+  </data>
+  <data name="NewGame_CardSize" xml:space="preserve">
+    <value>Card size</value>
+    <comment>Label.</comment>
+  </data>
+  <data name="NewGame_Scaled" xml:space="preserve">
+    <value>This layout was made for poker-size cards and is scaled to fit yours.</value>
+  </data>
+  <data name="NewGame_PlaceTitle" xml:space="preserve">
+    <value>Name your project</value>
+    <comment>Page title.</comment>
+  </data>
+  <data name="NewGame_PlaceHint" xml:space="preserve">
+    <value>A project is a folder on your computer. Hammock saves into it by itself as you work.</value>
+  </data>
+  <data name="NewGame_ExampleHint" xml:space="preserve">
+    <value>You get a copy of the example to keep, change or throw away. Its art is in a folder of its own inside the project.</value>
+  </data>
+  <data name="NewGame_Name" xml:space="preserve">
+    <value>Project name</value>
+    <comment>Label.</comment>
+  </data>
+  <data name="NewGame_Folder" xml:space="preserve">
+    <value>It will be kept in</value>
+    <comment>Label before a folder's path.</comment>
+  </data>
+  <data name="NewGame_ChooseFolder" xml:space="preserve">
+    <value>Choose another place…</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="NewGame_FolderTitle" xml:space="preserve">
+    <value>Choose where to keep the project</value>
+    <comment>Title of the folder window.</comment>
+  </data>
+  <data name="NewGame_Back" xml:space="preserve">
+    <value>Back</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="NewGame_Next" xml:space="preserve">
+    <value>Next</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="NewGame_Create" xml:space="preserve">
+    <value>Create project</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="NewGame_CardOf" xml:space="preserve">
+    <value>Card {0} of {1}</value>
+    <comment>Under the card drawn beside the pages.</comment>
+  </data>
+  <data name="NewGame_SampleCard" xml:space="preserve">
+    <value>A sample card</value>
+    <comment>Under the card drawn beside the pages, before there are any.</comment>
+  </data>
+  <data name="NewGame_Previous" xml:space="preserve">
+    <value>The card before</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="NewGame_Following" xml:space="preserve">
+    <value>The next card</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Idea_Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>A field's name, and its label.</comment>
+  </data>
+  <data name="Idea_NameHint" xml:space="preserve">
+    <value>What the card is called</value>
+  </data>
+  <data name="Idea_Cost" xml:space="preserve">
+    <value>Cost</value>
+    <comment>A field's name, and its label.</comment>
+  </data>
+  <data name="Idea_CostHint" xml:space="preserve">
+    <value>What it takes to play it</value>
+  </data>
+  <data name="Idea_Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>A field's name, and its label.</comment>
+  </data>
+  <data name="Idea_TypeHint" xml:space="preserve">
+    <value>Kinds of card, with commas between them</value>
+  </data>
+  <data name="Idea_TypeChoices" xml:space="preserve">
+    <value>Unit, Spell</value>
+    <comment>The choices of Type to begin with, with commas between them.</comment>
+  </data>
+  <data name="Idea_Faction" xml:space="preserve">
+    <value>Faction</value>
+    <comment>A field's name, and its label.</comment>
+  </data>
+  <data name="Idea_FactionHint" xml:space="preserve">
+    <value>Sides, elements or colours: each gets its own frame colour</value>
+  </data>
+  <data name="Idea_FactionChoices" xml:space="preserve">
+    <value>Fire, Water, Earth</value>
+    <comment>The choices of Faction to begin with, with commas between them.</comment>
+  </data>
+  <data name="Idea_Rules" xml:space="preserve">
+    <value>Rules</value>
+    <comment>A field's name, and its label.</comment>
+  </data>
+  <data name="Idea_RulesHint" xml:space="preserve">
+    <value>What the card does</value>
+  </data>
+  <data name="Idea_Flavour" xml:space="preserve">
+    <value>Flavour</value>
+    <comment>A field's name, and its label.</comment>
+  </data>
+  <data name="Idea_FlavourHint" xml:space="preserve">
+    <value>A line of story, in italics</value>
+  </data>
+  <data name="Idea_Stats" xml:space="preserve">
+    <value>Attack and health</value>
+    <comment>Label for two fields.</comment>
+  </data>
+  <data name="Idea_StatsHint" xml:space="preserve">
+    <value>Two numbers for cards that fight</value>
+  </data>
+  <data name="Idea_Attack" xml:space="preserve">
+    <value>Attack</value>
+    <comment>A field's name.</comment>
+  </data>
+  <data name="Idea_Health" xml:space="preserve">
+    <value>Health</value>
+    <comment>A field's name.</comment>
+  </data>
+  <data name="NextSteps_Text" xml:space="preserve">
+    <value>Your cards are ready. Three things to try:</value>
+    <comment>The bar shown after making a project.</comment>
+  </data>
+  <data name="NextSteps_Colours" xml:space="preserve">
+    <value>Change the colours</value>
+    <comment>Button in that bar: selects the frame.</comment>
+  </data>
+  <data name="NextSteps_Art" xml:space="preserve">
+    <value>Add your art…</value>
+    <comment>Button in that bar: opens the Card art window.</comment>
+  </data>
+  <data name="NextSteps_Print" xml:space="preserve">
+    <value>Print a page…</value>
+    <comment>Button in that bar: opens Print Setup.</comment>
   </data>
 </root>

@@ -99,7 +99,10 @@ public sealed class ProjectSession : IAsyncDisposable
 
     /// <summary>Creates a new project, with one empty set, in a new or empty folder.</summary>
     public static ProjectSession Create(string path, string name, string firstSetName, TimeProvider? time = null) =>
-        new(ProjectFolder.Create(path, Project.Create(name.Trim(), firstSetName.Trim())), time);
+        Create(path, Project.Create(name.Trim(), firstSetName.Trim()), time);
+
+    /// <summary>Creates a project that has something in it already, in a new or empty folder.</summary>
+    public static ProjectSession Create(string path, Project project, TimeProvider? time = null) => new(ProjectFolder.Create(path, project), time);
 
     /// <summary>
     /// Makes a template from a starting layout (ADR 0056) for a set. The fonts and pictures it uses are copied into the project

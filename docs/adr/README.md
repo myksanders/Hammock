@@ -62,3 +62,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0054](0054-a-template-for-each-kind-of-card.md) | A template for each kind of card: rules as a table, copies, Design follows the card, sideways cards turned in print | Accepted |
 | [0055](0055-symmetrical-paths.md) | Symmetrical paths: one side is kept, the other worked out (format 17); reflecting | Accepted |
 | [0056](0056-starting-layouts.md) | Starting layouts: a one-template project in a file, fitted to the project it joins | Accepted |
+| [0057](0057-a-first-run-that-ends-in-cards.md) | New Project leads to a set of cards, from a draft that isn't saved until the end | Accepted |

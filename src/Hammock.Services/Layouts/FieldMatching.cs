@@ -82,6 +82,29 @@ public static class FieldMatching
     }
 
     /// <summary>
+    /// <see cref="Suggest"/> for a game being made, where there is nothing to spoil and an all-one-colour set would be a dull start:
+    /// <paramref name="name"/> is the field the person said names the cards, and a colour nothing was found for follows
+    /// the type, or another field with a few choices.
+    /// </summary>
+    public static IReadOnlyList<FieldMatch> SuggestForNew(StartingLayout layout, Schema schema, FieldId? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        var matches = Suggest(layout, schema).ToList();
+        if (name is { } named && schema.Find(named) is { } title && matches.FindIndex(m => IsWord(m.Field, 0)) is >= 0 and var at && Accepts(layout, matches[at].Field.Id, title.Type))
+        {
+            matches = [.. matches.Select((m, i) => i == at ? m with { Kind = MatchKind.Existing, To = named } : m.To == named ? new FieldMatch(m.Field, MatchKind.LeftOut) : m)];
+        }
+
+        var colours = layout.Project.Templates.Values.SelectMany(t => t.Bindings).Where(b => LayoutUses.IsColour(b.Property)).Select(b => b.Field).ToHashSet();
+        var telling = schema.Fields.Where(f => f.Type is FieldType.Choice && f.Choices.Count is > 1 and <= ChoiceColours.Most)
+            .OrderByDescending(f => SameMeaning[2].Contains(Plain(f.Name))).FirstOrDefault();
+        return telling is null
+            ? matches
+            : [.. matches.Select(m => m.Kind == MatchKind.LeftOut && colours.Contains(m.Field.Id) && Accepts(layout, m.Field.Id, telling.Type)
+                ? new FieldMatch(m.Field, MatchKind.Existing, telling.Id) : m)];
+    }
+
+    /// <summary>
     /// Whether a field of this type can take the place of one of the layout's: text shows any field, but one that also
     /// colours a layer must hold words, and one that sets an opacity must hold numbers.
     /// </summary>

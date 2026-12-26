@@ -68,6 +68,9 @@ internal interface IDialogs
     /// <summary>Shows a template's variant rules editor until it is closed.</summary>
     Task ShowRulesEditorAsync(RulesEditorViewModel rules);
 
+    /// <summary>The New project window; true when the person pressed Create.</summary>
+    Task<bool> NewGameAsync(NewGameViewModel game);
+
     Task<bool> ShowImportAsync(ImportViewModel import);
 
     Task ShowHistoryAsync(HistoryViewModel history);

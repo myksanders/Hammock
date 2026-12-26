@@ -6,7 +6,8 @@
 
 A Hammock project is a **folder**. Keep each game in its own folder, wherever you like (a synced drive works).
 
-- **File → New Project…** (Ctrl+N) asks for an empty folder and a name.
+- **File → New Project…** (Ctrl+N) starts one from a spreadsheet, an idea, an example, or nothing. See
+  [Getting started](getting-started.md).
 - **File → Open Project…** (Ctrl+O) opens a project folder. The start screen also lists your recent projects.
 - **File → Close Project** closes it.
 

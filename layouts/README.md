@@ -8,6 +8,8 @@ How they work: [ADR 0056](../docs/adr/0056-starting-layouts.md).
 - `art/` — the sample cards' art, drawn by `tools/draw-layout-art.py`. It belongs to Hammock and is under its licence.
 - `licences/` — the SIL Open Font License of each font in `project/fonts`.
 
+The project and `art/` are also the example game that New Project offers (ADR 0057).
+
 After changing the project, pack the layouts again and look at the pictures the tests make of them:
 
 ```bash

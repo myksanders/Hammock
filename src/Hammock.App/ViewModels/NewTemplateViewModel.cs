@@ -66,7 +66,16 @@ internal sealed partial class TemplateStart : ObservableObject
     private Bitmap? _picture;
 
     /// <summary>The layout's fields and what each is matched with.</summary>
-    public IReadOnlyList<MatchRow> Rows { get; set; } = [];
+    public IReadOnlyList<MatchRow> Rows { get; private set; } = [];
+
+    /// <summary>Matches a layout's fields with a project's, by <paramref name="suggest"/>; <paramref name="changed"/> is called when one is changed.</summary>
+    public void Suggest(Schema schema, Func<StartingLayout, IReadOnlyList<FieldMatch>> suggest, Action changed)
+    {
+        if (Layout?.Layout is { } layout)
+        {
+            Rows = [.. suggest(layout).Select(m => new MatchRow(m, schema.Fields.Where(f => FieldMatching.Accepts(layout, m.Field.Id, f.Type)), changed))];
+        }
+    }
 
     public IReadOnlyList<FieldMatch> Matches => [.. Rows.Select(r => r.Match)];
 }
@@ -120,6 +129,9 @@ internal sealed partial class MatchRow : ObservableObject
 /// </summary>
 internal sealed partial class NewTemplateViewModel : ObservableObject, IAsyncDisposable
 {
+    /// <summary>How wide each picture is drawn, in pixels: twice its width in the window.</summary>
+    private const int PictureWidth = 352;
+
     private readonly ProjectViewModel _project;
     private readonly CardSet _set;
     private readonly IDialogs _dialogs;
@@ -142,7 +154,9 @@ internal sealed partial class NewTemplateViewModel : ObservableObject, IAsyncDis
         _set = set;
         _check = check;
         _freeName = project.Session.Templates.FreeName;
-        _previews = new TemplatePreviews(project, set, card);
+        _previews = new TemplatePreviews(
+            new PreviewSource(() => project.Document.Current, set.Id, () => card, project.Session.Assets.PathOf, c => project.LocateArt(c).Path) { FontFiles = [.. project.Session.Fonts.Files()] },
+            PictureWidth);
         HasCards = card is not null;
         Starts =
         [
@@ -203,8 +217,7 @@ internal sealed partial class NewTemplateViewModel : ObservableObject, IAsyncDis
     {
         var start = TemplateStart.From(saved);
         var schema = _project.Document.Current.Schema;
-        start.Rows = [.. FieldMatching.Suggest(saved.Layout, schema).Select(m => new MatchRow(
-            m, schema.Fields.Where(f => FieldMatching.Accepts(saved.Layout, m.Field.Id, f.Type)), () => _previews.Draw([start])))];
+        start.Suggest(schema, layout => FieldMatching.Suggest(layout, schema), () => _previews.Draw([start]));
         return start;
     }
 

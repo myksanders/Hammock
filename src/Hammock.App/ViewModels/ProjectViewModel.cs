@@ -621,6 +621,17 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         }
     }
 
+    /// <summary>The card sizes with names of their own, the usual one first.</summary>
+    internal static IReadOnlyList<(string Name, PhysicalSize Size)> CardSizes { get; } =
+    [
+        (Strings.Size_Poker, PhysicalSize.Cards.Poker),
+        (Strings.Size_Bridge, PhysicalSize.Cards.Bridge),
+        (Strings.Size_Japanese, PhysicalSize.Cards.Japanese),
+        (Strings.Size_Tarot, PhysicalSize.Cards.Tarot),
+        (Strings.Size_MiniAmerican, PhysicalSize.Cards.MiniAmerican),
+        (Strings.Size_MiniEuropean, PhysicalSize.Cards.MiniEuropean),
+    ];
+
     [RelayCommand]
     private async Task ChangeCardSizeAsync(SetItem? set)
     {
@@ -629,15 +640,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             return;
         }
 
-        (string Name, PhysicalSize Size)[] presets =
-        [
-            (Strings.Size_Poker, PhysicalSize.Cards.Poker),
-            (Strings.Size_Bridge, PhysicalSize.Cards.Bridge),
-            (Strings.Size_Japanese, PhysicalSize.Cards.Japanese),
-            (Strings.Size_Tarot, PhysicalSize.Cards.Tarot),
-            (Strings.Size_MiniAmerican, PhysicalSize.Cards.MiniAmerican),
-            (Strings.Size_MiniEuropean, PhysicalSize.Cards.MiniEuropean),
-        ];
+        var presets = CardSizes;
         var options = presets.Select(p => new DialogOption(Wording.Format(Strings.Size_Preset, p.Name, SizeText(p.Size))))
             .Append(new DialogOption(Strings.Size_Custom)).ToList();
         var chosen = await _dialogs.ChooseAsync(Strings.Dialog_CardSizeTitle, Wording.Format(Strings.Dialog_CardSizeMessage, s.Name, s.CardSize), options);
@@ -646,7 +649,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             return;
         }
 
-        var size = index < presets.Length ? presets[index].Size : await AskCustomSizeAsync(Document.Current.FindSet(s.Id)!.CardSize);
+        var size = index < presets.Count ? presets[index].Size : await AskCustomSizeAsync(Document.Current.FindSet(s.Id)!.CardSize);
         if (size is { } newSize)
         {
             Try(() => Session.Commands.ChangeCardSize(s.Id, newSize));
