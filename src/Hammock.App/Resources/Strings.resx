@@ -6378,4 +6378,8 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Too much ink: {0}, on {1}. It prints with {2} %, and this setup allows {3} %.</value>
     <comment>Preflight line. {0} where, {1} "12 cards", {2} the ink the colour takes, {3} the limit, both in percent.</comment>
   </data>
+  <data name="Design_KeepTemplateTip" xml:space="preserve">
+    <value>Keep this template open, to try other templates’ cards on it</value>
+    <comment>Tooltip of the lock beside Preview with.</comment>
+  </data>
 </root>

@@ -16,7 +16,11 @@ The plan is `docs/plans/template-per-card-type.md`.
 - **A new template is a copy, not a link.** Parts shared by several templates would need their own idea of overrides. Real sets
   should show which parts need it first.
 - **Design follows the card, not the other way round.** Selecting another card opens the template it is drawn with, and so does
-  changing the shown card's data. A card chosen in Preview with, or a change to the rules, leaves the open template open.
+  changing the shown card's data. A change to the rules leaves the open template open.
+- **Preview with follows the card too** (changed 2026-12-26). At first a card chosen there was tried on the open template. In a set with
+  a template for each card, that drew one card's words on another's design, and looked broken. Now it opens the card's template. A lock beside
+  the list keeps the open one, for trying it on other cards, and a template no card uses yet is always kept. The list groups the
+  cards by template in an order that never changes, so the mouse wheel walks through all of them.
 - **Copied layers carry what the template says about them**: field links, show conditions, looks and variant rules. They live in the open
   project, not on the system clipboard, since they refer to its fields, pictures and swatches. Pasted into a drawn symbol they come without
   any of that, and text and card art are refused, as a symbol looks the same on every card.

@@ -50,8 +50,9 @@ A copy is separate from the moment you make it: changing the unit frame's border
 
 - **Select a card** in Cards or the gallery and Design shows it on its own template. **Open in Design**, when you right-click the
   card, goes straight there.
-- **Preview with** lists the template's own cards first. The others follow, each with the template it uses. Choose one of those to
-  try it on the template that is open; the card itself isn't changed.
+- **Preview with**, above the canvas, does the same: choose a card there and its template opens.
+- **To try a card on another template**, press the lock beside Preview with. The open template then stays while you choose cards, and the list
+  says which template each one really uses. The cards aren't changed. A template that no card uses yet stays open without the lock.
 
 ## Sideways cards
 

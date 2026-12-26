@@ -227,9 +227,9 @@ internal sealed partial class RulesEditorViewModel : ObservableObject, IDisposab
     [RelayCommand]
     private void ShowCard(MatchedCard? card)
     {
-        if (card is not null && _design.PreviewCards.FirstOrDefault(p => p.Id == card.Id) is { } preview)
+        if (card is not null)
         {
-            _design.PreviewCard = preview;
+            _design.TryOnTemplate(card.Id);
         }
     }
 

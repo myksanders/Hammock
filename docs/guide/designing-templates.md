@@ -22,7 +22,8 @@ The **Templates** panel (top left) lists the project's templates.
 - **Preview with** (above the canvas) picks which card's data the canvas shows while you design. Switch it to
   check a design against short and long names, different types, and so on. It is always the card selected in
   **Cards**: choose a card there (in the grid or the gallery, found with Find cards or not) and Design shows it
-  on its own template; choose one here and Cards selects it, while the template stays. A red ⚠ beside a card's name
+  on its own template; choose one here and Cards selects it, and its template opens. The lock beside the list
+  [keeps the template](templates-for-cards.md#going-from-a-card-to-its-template) instead. A red ⚠ beside a card's name
   means some of its text doesn't fit.
 
 ### Card backs

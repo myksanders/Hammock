@@ -304,6 +304,10 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
+          <ToggleButton x:Name="KeepTemplateButton" Classes="tool" Padding="5" IsVisible="{Binding CanKeepTemplate}" IsChecked="{Binding KeepsTemplate}"
+                        ToolTip.Tip="{x:Static res:Strings.Design_KeepTemplateTip}">
+            <c:Icon Data="{StaticResource Icon.Locked}" />
+          </ToggleButton>
         </StackPanel>
       </c:HammockPanel.Tools>
       <DockPanel>
