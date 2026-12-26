@@ -433,6 +433,18 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private PreviewCard? _previewCard;
 
+    /// <summary>
+    /// Whether a card chosen in "Preview with" is tried on the open template, rather than opening its own (ADR 0054).
+    /// </summary>
+    [ObservableProperty]
+    private bool _keepsTemplate;
+
+    /// <summary>
+    /// Whether there is a choice to make: the open template has cards of its own, and others are drawn with another. One
+    /// that no card uses yet is always kept, as it can only be seen with other templates' cards.
+    /// </summary>
+    public bool CanKeepTemplate => PreviewCards.Any(p => p.Uses is null) && PreviewCards.Any(p => p.Uses is not null);
+
     [ObservableProperty]
     private DesignSession? _session;
 
@@ -692,15 +704,48 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private CardId? _followed;
 
+    /// <summary>Shows a card on the open template, whichever its own is: a card its variant rules match, say.</summary>
+    public void TryOnTemplate(CardId card)
+    {
+        var kept = KeepsTemplate;
+        KeepsTemplate = true;
+        PreviewCard = PreviewCards.FirstOrDefault(p => p.Id == card) ?? PreviewCard;
+        KeepsTemplate = kept;
+    }
+
+    // A card chosen in "Preview with" brings its own template with it.
+    private void OpenTemplateOf(CardId card)
+    {
+        if (Current.Cards.TryGetValue(card, out var chosen) && CurrentSet?.TemplateFor(chosen) is { } template
+            && Templates.FirstOrDefault(t => t.Id == template) is { } item)
+        {
+            _following = true;
+            try
+            {
+                SelectedTemplate = item;
+            }
+            finally
+            {
+                _following = false;
+            }
+        }
+    }
+
     partial void OnPreviewCardChanged(PreviewCard? value)
     {
+        var chosen = !_syncing && !_following;
         // Chosen in "Preview with": Cards selects it too. Not when the list was rebuilt, or when following Cards.
-        if (value is not null && !_syncing && !_following)
+        if (value is not null && chosen)
         {
             _followed = value.Id; // so Cards selecting it doesn't open its template
             if (!_project.Grid.Selection.Contains(value.Id))
             {
                 _project.Grid.Select([value.Id]);
+            }
+
+            if (value.Uses is not null && CanKeepTemplate && !KeepsTemplate)
+            {
+                OpenTemplateOf(value.Id);
             }
         }
 
@@ -800,26 +845,30 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _previewed is { } was && was.Template == open && Current.Cards.TryGetValue(was.Card.Id, out var card) && !ReferenceEquals(card, was.Card)
             && CurrentSet?.Id == card.Set && CurrentSet.TemplateFor(card) is { } now && now != open ? now : null;
 
-    // "Preview with": the cards drawn with the selected template, then the set's others, which it can be tried on.
+    // "Preview with": the set's cards, those of one template together, in the order of the templates list. The order is the
+    // same whichever template is open, so the wheel walks through every card.
     private void RefreshPreviews()
     {
         var previewId = PreviewCard?.Id;
         var set = CurrentSet;
         var previews = new List<PreviewCard>();
+        var order = new List<int>();
         if (set is not null)
         {
+            var places = Templates.Select((t, i) => (t.Id, i)).ToDictionary(t => t.Id, t => t.i);
             var name = Current.Schema.Fields.FirstOrDefault(f => f.Type is FieldType.Text);
             foreach (var card in Current.CardsIn(set.Id))
             {
                 var label = name is not null && card.Get(name.Id) is { } v ? Wording.Of(v) : "";
                 var uses = set.TemplateFor(card);
+                order.Add(uses is { } used && places.TryGetValue(used, out var place) ? place : int.MaxValue);
                 previews.Add(new PreviewCard(
                     card.Id,
                     label.Length > 0 ? label : Wording.Format(Strings.Design_CardNumber, previews.Count + 1),
                     uses == SelectedTemplate?.Id ? null : uses is { } id && Current.FindTemplate(id) is { } t ? Wording.Format(Strings.Templates_Uses, t.Name) : Strings.Templates_UsesNone));
             }
 
-            previews = [.. previews.OrderBy(p => p.Uses is not null)];
+            previews = [.. previews.Zip(order).OrderBy(p => p.Second).Select(p => p.First)];
         }
 
         if (previews.Count != PreviewCards.Count || !previews.Zip(PreviewCards).All(p => p.First.Same(p.Second)))
@@ -830,6 +879,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
             }
 
             Replace(PreviewCards, previews);
+            OnPropertyChanged(nameof(CanKeepTemplate));
         }
 
         PreviewCard = PreviewCards.FirstOrDefault(p => p.Id == previewId) ?? PreviewCards.FirstOrDefault();

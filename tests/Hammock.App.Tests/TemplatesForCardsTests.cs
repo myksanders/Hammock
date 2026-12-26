@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -99,7 +100,7 @@ public sealed class TemplatesForCardsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Selecting_a_card_opens_its_template_and_preview_with_can_try_another_card_on_it()
+    public async Task Selecting_a_card_opens_its_template_and_a_kept_template_can_try_another_card()
     {
         var (window, vm, dialogs) = await OpenAsync();
         var design = await FirstTemplateAsync(vm, dialogs, "Unit frame");
@@ -112,9 +113,10 @@ public sealed class TemplatesForCardsTests : IDisposable
         grid.Select([CardNamed(vm, "Card 0")]);
         Assert.Equal("Unit frame", design.SelectedTemplate!.Name);
 
-        // Its own cards come first; the others say what they use, and don't take the canvas away.
-        Assert.Equal([null, null, "uses Spell"], design.PreviewCards.Select(p => p.Uses));
-        design.PreviewCard = design.PreviewCards[2];
+        // The others say what they use, and don't take a kept template away.
+        design.KeepsTemplate = true;
+        Assert.Equal(["uses Spell", null, null], design.PreviewCards.Select(p => p.Uses));
+        design.PreviewCard = design.PreviewCards[0];
         Assert.Equal("Unit frame", design.SelectedTemplate!.Name);
         Assert.Equal([CardNamed(vm, "Card 1")], grid.Selection);
 
@@ -124,6 +126,60 @@ public sealed class TemplatesForCardsTests : IDisposable
         Assert.Equal("Card 1", design.PreviewCard!.Label);
         design.SelectedTemplate = design.Templates.Single(t => t.Name == "Unit frame");
         Assert.Null(design.PreviewCard!.Uses);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Choosing_a_card_in_preview_with_opens_its_template_from_the_list_or_with_the_wheel()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await FirstTemplateAsync(vm, dialogs, "Unit frame");
+        await SpellFrameAsync(design, dialogs);
+        vm.Project!.Grid.Select([CardNamed(vm, "Card 0")]);
+        vm.Mode = 1;
+        Dispatcher.UIThread.RunJobs();
+        var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "PreviewPicker");
+        (string, string, string) Shown() => (design.SelectedTemplate!.Name, design.PreviewCard!.Label, ((PreviewCard)picker.SelectedItem!).Label);
+
+        picker.SelectedItem = design.PreviewCards.Single(p => p.Label == "Card 1");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(("Spell", "Card 1", "Card 1"), Shown());
+        Assert.Equal(design.SelectedTemplate!.Id, design.Session!.TemplateId);
+        Assert.Null(design.PreviewCard!.Uses);
+        Assert.Equal([CardNamed(vm, "Card 1")], vm.Project.Grid.Selection);
+
+        // The list keeps its order, so the wheel walks through every card and back.
+        var order = design.PreviewCards.Select(p => p.Label).ToList();
+        picker.Focus();
+        var over = picker.TranslatePoint(new Point(20, 10), window)!.Value;
+        var walked = new List<string> { design.PreviewCard.Label };
+        foreach (var turn in new[] { -1, -1, 1, 1 })
+        {
+            window.MouseWheel(over, new Vector(0, turn));
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(design.PreviewCard!.Label, ((PreviewCard)picker.SelectedItem!).Label);
+            Assert.Null(design.PreviewCard.Uses);
+            walked.Add(design.PreviewCard.Label);
+        }
+
+        Assert.Equal(["Card 1", "Card 0", "Card 2", "Card 0", "Card 1"], walked);
+        Assert.Equal(order, design.PreviewCards.Select(p => p.Label));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_template_no_card_uses_yet_stays_open_whichever_card_it_is_tried_with()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var design = await FirstTemplateAsync(vm, dialogs, "Unit frame");
+        dialogs.Prompts.Enqueue("Draft");
+        await design.NewTemplateCommand.ExecuteAsync(null);
+        Assert.Equal("Draft", design.SelectedTemplate!.Name);
+        Assert.False(design.CanKeepTemplate);
+
+        design.PreviewCard = design.PreviewCards.Single(p => p.Label == "Card 2");
+
+        Assert.Equal(("Draft", "Card 2"), (design.SelectedTemplate!.Name, design.PreviewCard!.Label));
         await CloseAsync(window);
     }
 
@@ -153,7 +209,9 @@ public sealed class TemplatesForCardsTests : IDisposable
         var design = await FirstTemplateAsync(vm, dialogs, "Unit frame");
         await SpellFrameAsync(design, dialogs);
         vm.Project!.Grid.Select([CardNamed(vm, "Card 0")]);
+        design.KeepsTemplate = true;
         design.PreviewCard = design.PreviewCards.Single(p => p.Label == "Card 1");
+        Assert.Equal("Unit frame", design.SelectedTemplate!.Name);
         vm.Mode = 0;
 
         vm.Project.OpenInDesignCommand.Execute(null);

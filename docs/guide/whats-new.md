@@ -5,6 +5,11 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.21.1
+
+- **Preview with** opens the template of the card you choose. It used to draw that card's words on the template that was open. To do that on
+  purpose, press the [lock beside it](templates-for-cards.md#going-from-a-card-to-its-template).
+
 ## 0.21: from nothing to cards
 
 - **[New Project](getting-started.md)** now leads to a set of cards, with one drawn beside every page. Start from a spreadsheet, from an
