@@ -67,6 +67,7 @@ public sealed class PrintSetupTests
     [InlineData("margins")]
     [InlineData("columns")]
     [InlineData("resolution")]
+    [InlineData("ink")]
     [InlineData("profile")]
     [InlineData("copies")]
     public void A_setup_that_cant_print_is_refused(string broken)
@@ -77,6 +78,7 @@ public sealed class PrintSetupTests
             "margins" => good with { Margins = PageMargins.All(Length.Millimetre(110)) },
             "columns" => good with { Columns = 0 },
             "resolution" => good with { PictureResolution = 10 },
+            "ink" => good with { InkLimit = 401 },
             "profile" => good with { Profile = "../elsewhere/x.icc" },
             _ => good with { Copies = _sample.Name.Id },
         };

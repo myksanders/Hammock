@@ -625,6 +625,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     internal static IReadOnlyList<(string Name, PhysicalSize Size)> CardSizes { get; } =
     [
         (Strings.Size_Poker, PhysicalSize.Cards.Poker),
+        (Strings.Size_UsPoker, PhysicalSize.Cards.UsPoker),
         (Strings.Size_Bridge, PhysicalSize.Cards.Bridge),
         (Strings.Size_Japanese, PhysicalSize.Cards.Japanese),
         (Strings.Size_Tarot, PhysicalSize.Cards.Tarot),

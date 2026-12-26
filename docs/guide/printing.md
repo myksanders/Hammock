@@ -53,6 +53,8 @@ you leave its box. If something doesn't read, a red line at the bottom says whic
 - **Colour**: **RGB (no profile)** for home printers. For a print shop, **Add profile…** and choose the CMYK colour
   profile (.icc) they gave you; it's copied into the project. The PDF is then CMYK, PDF/X-4, with the profile
   embedded, as print shops expect. Pure black text prints in black ink only.
+- **Most ink (%)**, shown once a profile is chosen: the most ink your print shop allows in one place, with the four inks added up. Ask
+  them; most allow about 300 on coated card. [Preflight](#preflight) warns above it. Leave it empty for no check.
 - **Pictures at (ppi)**: the resolution pictures are embedded at. 300 suits most printing.
 - **Which cards**: tick the sets to print (none ticked prints every set). **Only cards where…** narrows it to the
   cards meeting conditions you choose, in the same window as a layer's Show only when (for example *Status is not
@@ -80,7 +82,11 @@ Under the preview, **Preflight** checks every card the setup prints and lists wh
   off the card, or stays inside the safe area, is fine).
 - a look (a glow, a bevel) too big to draw at the setup's resolution, with the resolution its soft parts print at
   instead. This only happens at very high resolutions: a look as big as a card prints at up to about 1,000 ppi.
-- an outline thinner than 0.25 pt, which may not print.
+- an outline thinner than 0.25 pt, which may not print;
+- with a profile, a colour that takes more ink than the setup's **Most ink**, with how much it takes. Too much ink smears, or the shop refuses
+  the file. It is nearly always a colour typed in CMYK, such as a rich black: lower the inks under the black. The colours of shapes, outlines, text,
+  shadows and fills are checked one by one. Pictures aren't, because the profile keeps them within its own limit; nor is the ink that adds up where
+  see-through or blended layers lie over each other.
 
 Problems that come from a template, like a font or a picture, are listed once with how many cards they affect.
 Problems of one card's own data are listed per card. **Show** closes Print Setup and opens the card in the Design

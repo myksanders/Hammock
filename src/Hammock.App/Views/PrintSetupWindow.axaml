@@ -162,6 +162,11 @@
               <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_Resolution}" />
               <TextBox x:Name="ResolutionBox" Width="84" Text="{Binding Resolution, UpdateSourceTrigger=LostFocus}" />
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding PrintsInInks}">
+              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.PrintSetup_InkLimit}" />
+              <TextBox x:Name="InkLimitBox" Width="120" Text="{Binding InkLimit, UpdateSourceTrigger=LostFocus}" PlaceholderText="{x:Static res:Strings.PrintSetup_InkLimitHint}"
+                       ToolTip.Tip="{x:Static res:Strings.PrintSetup_InkLimitTip}" />
+            </StackPanel>
 
             <TextBlock Classes="heading" Text="{x:Static res:Strings.PrintSetup_Which}" />
             <ItemsControl x:Name="SetList" ItemsSource="{Binding Sets}">

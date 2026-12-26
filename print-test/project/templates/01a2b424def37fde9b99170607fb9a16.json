@@ -1,0 +1,1940 @@
+{
+  "format": 18,
+  "id": "01a2b424def37fde9b99170607fb9a16",
+  "name": "9 Looks",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2b424def37fde9b99170607fb9a10",
+      "type": "rectangle",
+      "name": "Paper",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+        }
+      }
+    },
+    {
+      "id": "01a2b424def37fde9b99170607fb9a14",
+      "type": "group",
+      "name": "Heading",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424def37fde9b99170607fb9a11",
+          "type": "rectangle",
+          "name": "Band",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "13.6mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a12",
+          "type": "text",
+          "name": "Number",
+          "x": "4.2mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0793e9e9fad1019c956d3"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "6.702778mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a13",
+          "type": "text",
+          "name": "Name",
+          "x": "9.6mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49.4mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0714cb3019cb898dc0119"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "4.409722mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424def37e1e93eea9d207e8f2fd",
+      "type": "group",
+      "name": "Shadow",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f2fb",
+          "type": "rectangle",
+          "name": "Ground",
+          "x": "4.2mm",
+          "y": "12.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "17mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b4"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee67ca184f439ebabb005d4",
+          "type": "rectangle",
+          "name": "Raised card",
+          "x": "9.2mm",
+          "y": "16mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "16.4mm",
+          "height": "9.4mm",
+          "cornerRadius": "1mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc38"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f2fc",
+          "type": "text",
+          "name": "Words",
+          "x": "4.2mm",
+          "y": "29.247806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Shadow"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424def37e1e93eea9d207e8f304",
+      "type": "group",
+      "name": "Glow",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f302",
+          "type": "rectangle",
+          "name": "Ground",
+          "x": "32.4mm",
+          "y": "12.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "17mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f2fe",
+          "type": "ellipse",
+          "name": "Glowing disc",
+          "x": "42mm",
+          "y": "17.3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "7.2mm",
+          "height": "7.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f303",
+          "type": "text",
+          "name": "Words",
+          "x": "32.4mm",
+          "y": "29.247806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Glow"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424def37ed09c94c9040d5dea2c",
+      "type": "group",
+      "name": "Bevel",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424def37ed09c94c9040d5dea2a",
+          "type": "rectangle",
+          "name": "Ground",
+          "x": "4.2mm",
+          "y": "33.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "17mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b4"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f305",
+          "type": "rectangle",
+          "name": "Bevelled plate",
+          "x": "9.2mm",
+          "y": "36.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "16.4mm",
+          "height": "9.8mm",
+          "cornerRadius": "1.4mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc3b"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37ed09c94c9040d5dea2b",
+          "type": "text",
+          "name": "Words",
+          "x": "4.2mm",
+          "y": "50.047806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Bevel"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424def37fde9b99170607fb9a02",
+      "type": "group",
+      "name": "Outlined words",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424def37fde9b99170607fb9a00",
+          "type": "rectangle",
+          "name": "Ground",
+          "x": "32.4mm",
+          "y": "33.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "17mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb99ff",
+          "type": "text",
+          "name": "Words outlined",
+          "x": "32.4mm",
+          "y": "34.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "15mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Outline"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "8.113889mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          },
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded1778d8c24d5025582513c"
+              }
+            },
+            "width": "0.5mm",
+            "join": "round",
+            "cap": "round"
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a01",
+          "type": "text",
+          "name": "Words",
+          "x": "32.4mm",
+          "y": "50.047806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Outlined words"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424def37fde9b99170607fb9a08",
+      "type": "group",
+      "name": "Multiply",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424def37fde9b99170607fb9a06",
+          "type": "rectangle",
+          "name": "Ground",
+          "x": "4.2mm",
+          "y": "54mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "17mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a03",
+          "type": "ellipse",
+          "name": "One",
+          "x": "9mm",
+          "y": "55.6mm",
+          "opacity": 1,
+          "blend": "multiply",
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "10mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#35B6D6"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a04",
+          "type": "ellipse",
+          "name": "Two",
+          "x": "15.8mm",
+          "y": "55.6mm",
+          "opacity": 1,
+          "blend": "multiply",
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "10mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E2549A"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a05",
+          "type": "ellipse",
+          "name": "Three",
+          "x": "12.4mm",
+          "y": "60mm",
+          "opacity": 1,
+          "blend": "multiply",
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "10mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#F2CF3B"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a07",
+          "type": "text",
+          "name": "Words",
+          "x": "4.2mm",
+          "y": "70.847806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Multiply"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424def37fde9b99170607fb9a0e",
+      "type": "group",
+      "name": "Screen",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424def37fde9b99170607fb9a0c",
+          "type": "rectangle",
+          "name": "Ground",
+          "x": "32.4mm",
+          "y": "54mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "17mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a09",
+          "type": "ellipse",
+          "name": "One",
+          "x": "37.2mm",
+          "y": "55.6mm",
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "10mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#C8402B"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a0a",
+          "type": "ellipse",
+          "name": "Two",
+          "x": "44mm",
+          "y": "55.6mm",
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "10mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#2F9A55"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a0b",
+          "type": "ellipse",
+          "name": "Three",
+          "x": "40.6mm",
+          "y": "60mm",
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "10mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#3A4FC8"
+            }
+          }
+        },
+        {
+          "id": "01a2b424def37fde9b99170607fb9a0d",
+          "type": "text",
+          "name": "Words",
+          "x": "32.4mm",
+          "y": "70.847806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.4mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Screen"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424def37fde9b99170607fb9a0f",
+      "type": "text",
+      "name": "Symbols",
+      "x": "4.2mm",
+      "y": "75mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "54.6mm",
+      "height": "3.8mm",
+      "paragraphs": [
+        {
+          "content": [
+            "Symbols: pay {Coin}{Coin}, gain {Leaf} and draw a card."
+          ],
+          "style": {
+            "font": "Spectral",
+            "size": "2.822222mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle",
+        "shrinkTo": 0.5
+      }
+    },
+    {
+      "id": "01a2b424def37fde9b99170607fb9a15",
+      "type": "text",
+      "name": "Look for",
+      "x": "4.2mm",
+      "y": "78.8mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "54.6mm",
+      "height": "5.6mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2b424ded07971b3bcb8dbb6f64810"
+            }
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.610556mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.16
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "bottom",
+        "shrinkTo": 0.85
+      }
+    }
+  ],
+  "back": "01a2b424dedc7de089b12a29e942e885",
+  "looks": [
+    {
+      "layer": "01a2b424dee67ca184f439ebabb005d4",
+      "nodes": [
+        {
+          "id": "01a2b424def274a8bf27941230583193",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a2b424def07cdaab52f526994ea880",
+          "kind": "group",
+          "at": [
+            180,
+            0
+          ],
+          "label": "Drop shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#000000"
+              }
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Spread",
+              "number": 0
+            },
+            {
+              "name": "Opacity",
+              "number": 60
+            },
+            {
+              "name": "Distance",
+              "length": "0.9mm"
+            },
+            {
+              "name": "Size",
+              "length": "1.8mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a2b424dee870f48e0578eb2ed21f30",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a2b424dee97d9b9ce957139b046e14",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424dee97d9b9ce957139b046e15",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424dee97d9b9ce957139b046e16",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424dee97f7e80b20e654ac3a10a",
+                "kind": "picture.offset",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424dee97f7e80b20e654ac3a10b",
+                "kind": "picture.fill",
+                "at": [
+                  720,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424dee97f7e80b20e654ac3a10c",
+                "kind": "picture.blend",
+                "at": [
+                  900,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deea79248b247b1b30d2c67f",
+                "kind": "value.direction",
+                "at": [
+                  540,
+                  320
+                ]
+              },
+              {
+                "id": "01a2b424deea79248b247b1b30d2c680",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a2b424deea79248b247b1b30d2c681",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deea7ea5ac1c30ca210bfdc9",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a2b424deeb7a9f8e828063da238b89",
+                "kind": "group.output",
+                "at": [
+                  1080,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Picture",
+                "to": "01a2b424dee97d9b9ce957139b046e14",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424dee97d9b9ce957139b046e14",
+                "output": "Picture",
+                "to": "01a2b424dee97d9b9ce957139b046e15",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424dee97d9b9ce957139b046e15",
+                "output": "Picture",
+                "to": "01a2b424dee97d9b9ce957139b046e16",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424dee97d9b9ce957139b046e16",
+                "output": "Picture",
+                "to": "01a2b424dee97f7e80b20e654ac3a10a",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424dee97f7e80b20e654ac3a10a",
+                "output": "Picture",
+                "to": "01a2b424dee97f7e80b20e654ac3a10b",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424dee97f7e80b20e654ac3a10b",
+                "output": "Picture",
+                "to": "01a2b424dee97f7e80b20e654ac3a10c",
+                "input": "Below"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Picture",
+                "to": "01a2b424dee97f7e80b20e654ac3a10c",
+                "input": "Above"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Colour",
+                "to": "01a2b424dee97f7e80b20e654ac3a10b",
+                "input": "Colour"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Opacity",
+                "to": "01a2b424dee97f7e80b20e654ac3a10b",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a2b424deea79248b247b1b30d2c67f",
+                "output": "X",
+                "to": "01a2b424dee97f7e80b20e654ac3a10a",
+                "input": "X"
+              },
+              {
+                "from": "01a2b424deea79248b247b1b30d2c67f",
+                "output": "Y",
+                "to": "01a2b424dee97f7e80b20e654ac3a10a",
+                "input": "Y"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Angle",
+                "to": "01a2b424deea79248b247b1b30d2c67f",
+                "input": "Angle"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Project light",
+                "to": "01a2b424deea79248b247b1b30d2c67f",
+                "input": "Project light"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Distance",
+                "to": "01a2b424deea79248b247b1b30d2c67f",
+                "input": "Distance"
+              },
+              {
+                "from": "01a2b424deea79248b247b1b30d2c680",
+                "output": "Length",
+                "to": "01a2b424dee97d9b9ce957139b046e15",
+                "input": "Amount"
+              },
+              {
+                "from": "01a2b424deea79248b247b1b30d2c681",
+                "output": "Result",
+                "to": "01a2b424deea7ea5ac1c30ca210bfdc9",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2b424deea7ea5ac1c30ca210bfdc9",
+                "output": "Length",
+                "to": "01a2b424dee97d9b9ce957139b046e16",
+                "input": "Radius"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Spread",
+                "to": "01a2b424deea79248b247b1b30d2c680",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Spread",
+                "to": "01a2b424deea79248b247b1b30d2c681",
+                "input": "B"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Size",
+                "to": "01a2b424deea79248b247b1b30d2c680",
+                "input": "Length"
+              },
+              {
+                "from": "01a2b424dee870f48e0578eb2ed21f30",
+                "output": "Size",
+                "to": "01a2b424deea7ea5ac1c30ca210bfdc9",
+                "input": "Length"
+              },
+              {
+                "from": "01a2b424dee97f7e80b20e654ac3a10c",
+                "output": "Picture",
+                "to": "01a2b424deeb7a9f8e828063da238b89",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a2b424def27ffcaa772e688146c6e6",
+          "kind": "look.out",
+          "at": [
+            420,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a2b424def274a8bf27941230583193",
+          "output": "Picture",
+          "to": "01a2b424def07cdaab52f526994ea880",
+          "input": "Picture"
+        },
+        {
+          "from": "01a2b424def07cdaab52f526994ea880",
+          "output": "Picture",
+          "to": "01a2b424def27ffcaa772e688146c6e6",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a2b424def37e1e93eea9d207e8f2fe",
+      "nodes": [
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f300",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f2ff",
+          "kind": "group",
+          "at": [
+            180,
+            0
+          ],
+          "label": "outer-glow",
+          "settings": [
+            {
+              "name": "Spread",
+              "number": 0
+            },
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFB347"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 90
+            },
+            {
+              "name": "Size",
+              "length": "4mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c76929",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c7692a",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c7692b",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c7692c",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c7692d",
+                "kind": "picture.fill",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c7692e",
+                "kind": "picture.blend",
+                "at": [
+                  720,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c7692f",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c76930",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c76931",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a2b424deec7fbaa56fd8b872c76932",
+                "kind": "group.output",
+                "at": [
+                  900,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Picture",
+                "to": "01a2b424deec7fbaa56fd8b872c7692a",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c7692a",
+                "output": "Picture",
+                "to": "01a2b424deec7fbaa56fd8b872c7692b",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c7692b",
+                "output": "Picture",
+                "to": "01a2b424deec7fbaa56fd8b872c7692c",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c7692c",
+                "output": "Picture",
+                "to": "01a2b424deec7fbaa56fd8b872c7692d",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c7692d",
+                "output": "Picture",
+                "to": "01a2b424deec7fbaa56fd8b872c7692e",
+                "input": "Below"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Picture",
+                "to": "01a2b424deec7fbaa56fd8b872c7692e",
+                "input": "Above"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Colour",
+                "to": "01a2b424deec7fbaa56fd8b872c7692d",
+                "input": "Colour"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Opacity",
+                "to": "01a2b424deec7fbaa56fd8b872c7692d",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c7692f",
+                "output": "Length",
+                "to": "01a2b424deec7fbaa56fd8b872c7692b",
+                "input": "Amount"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76930",
+                "output": "Result",
+                "to": "01a2b424deec7fbaa56fd8b872c76931",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76931",
+                "output": "Length",
+                "to": "01a2b424deec7fbaa56fd8b872c7692c",
+                "input": "Radius"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Spread",
+                "to": "01a2b424deec7fbaa56fd8b872c7692f",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Spread",
+                "to": "01a2b424deec7fbaa56fd8b872c76930",
+                "input": "B"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Size",
+                "to": "01a2b424deec7fbaa56fd8b872c7692f",
+                "input": "Length"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c76929",
+                "output": "Size",
+                "to": "01a2b424deec7fbaa56fd8b872c76931",
+                "input": "Length"
+              },
+              {
+                "from": "01a2b424deec7fbaa56fd8b872c7692e",
+                "output": "Picture",
+                "to": "01a2b424deec7fbaa56fd8b872c76932",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a2b424def37e1e93eea9d207e8f301",
+          "kind": "look.out",
+          "at": [
+            420,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a2b424def37e1e93eea9d207e8f300",
+          "output": "Picture",
+          "to": "01a2b424def37e1e93eea9d207e8f2ff",
+          "input": "Picture"
+        },
+        {
+          "from": "01a2b424def37e1e93eea9d207e8f2ff",
+          "output": "Picture",
+          "to": "01a2b424def37e1e93eea9d207e8f301",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a2b424def37e1e93eea9d207e8f305",
+      "nodes": [
+        {
+          "id": "01a2b424def37ed09c94c9040d5dea28",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a2b424def37ed09c94c9040d5dea27",
+          "kind": "group",
+          "at": [
+            180,
+            0
+          ],
+          "label": "Bevel",
+          "settings": [
+            {
+              "name": "Depth",
+              "number": 100
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Altitude",
+              "number": 30
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Highlight colour",
+              "colour": {
+                "rgb": "#FFFFFF"
+              }
+            },
+            {
+              "name": "Highlight opacity",
+              "number": 75
+            },
+            {
+              "name": "Shadow colour",
+              "colour": {
+                "rgb": "#000000"
+              }
+            },
+            {
+              "name": "Shadow opacity",
+              "number": 75
+            },
+            {
+              "name": "Size",
+              "length": "1.4mm"
+            },
+            {
+              "name": "Soften",
+              "length": "0.3mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Depth",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Soften",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Altitude",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Highlight colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Highlight opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Shadow colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Shadow opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a2b424deed7cee86e91cf2be5c26bd",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a2b424deee7f74ac767140b64d7005",
+                "kind": "picture.distance",
+                "at": [
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Side",
+                    "choice": "inside"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deee7f74ac767140b64d7006",
+                "kind": "picture.blur",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e954",
+                "kind": "picture.mask",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e955",
+                "kind": "picture.height-to-normal",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e956",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e957",
+                "kind": "picture.light",
+                "at": [
+                  720,
+                  80
+                ],
+                "settings": [
+                  {
+                    "name": "Part",
+                    "choice": "highlights"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e958",
+                "kind": "picture.light",
+                "at": [
+                  720,
+                  300
+                ],
+                "settings": [
+                  {
+                    "name": "Part",
+                    "choice": "shadows"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e959",
+                "kind": "picture.opacity",
+                "at": [
+                  900,
+                  80
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e95a",
+                "kind": "picture.opacity",
+                "at": [
+                  900,
+                  300
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e95b",
+                "kind": "picture.blend",
+                "at": [
+                  1080,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "screen"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e95c",
+                "kind": "picture.blend",
+                "at": [
+                  1260,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "multiply"
+                  }
+                ]
+              },
+              {
+                "id": "01a2b424deee7ff0b6ae6fc62370e95d",
+                "kind": "group.output",
+                "at": [
+                  1440,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Picture",
+                "to": "01a2b424deee7f74ac767140b64d7005",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deee7f74ac767140b64d7005",
+                "output": "Picture",
+                "to": "01a2b424deee7f74ac767140b64d7006",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deee7f74ac767140b64d7006",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e954",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e954",
+                "input": "Mask"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e954",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e955",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e956",
+                "output": "Length",
+                "to": "01a2b424deee7ff0b6ae6fc62370e955",
+                "input": "Depth"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e955",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e957",
+                "input": "Normals"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e955",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e958",
+                "input": "Normals"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e957",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e959",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e958",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e95a",
+                "input": "Picture"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e95b",
+                "input": "Below"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e959",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e95b",
+                "input": "Above"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e95b",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e95c",
+                "input": "Below"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e95a",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e95c",
+                "input": "Above"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Depth",
+                "to": "01a2b424deee7ff0b6ae6fc62370e956",
+                "input": "Percent"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Size",
+                "to": "01a2b424deee7f74ac767140b64d7005",
+                "input": "Range"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Size",
+                "to": "01a2b424deee7ff0b6ae6fc62370e956",
+                "input": "Length"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Soften",
+                "to": "01a2b424deee7f74ac767140b64d7006",
+                "input": "Radius"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Angle",
+                "to": "01a2b424deee7ff0b6ae6fc62370e957",
+                "input": "Angle"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Angle",
+                "to": "01a2b424deee7ff0b6ae6fc62370e958",
+                "input": "Angle"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Altitude",
+                "to": "01a2b424deee7ff0b6ae6fc62370e957",
+                "input": "Altitude"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Altitude",
+                "to": "01a2b424deee7ff0b6ae6fc62370e958",
+                "input": "Altitude"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Project light",
+                "to": "01a2b424deee7ff0b6ae6fc62370e957",
+                "input": "Project light"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Project light",
+                "to": "01a2b424deee7ff0b6ae6fc62370e958",
+                "input": "Project light"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Highlight colour",
+                "to": "01a2b424deee7ff0b6ae6fc62370e957",
+                "input": "Colour"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Highlight opacity",
+                "to": "01a2b424deee7ff0b6ae6fc62370e959",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Shadow colour",
+                "to": "01a2b424deee7ff0b6ae6fc62370e958",
+                "input": "Colour"
+              },
+              {
+                "from": "01a2b424deed7cee86e91cf2be5c26bd",
+                "output": "Shadow opacity",
+                "to": "01a2b424deee7ff0b6ae6fc62370e95a",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a2b424deee7ff0b6ae6fc62370e95c",
+                "output": "Picture",
+                "to": "01a2b424deee7ff0b6ae6fc62370e95d",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a2b424def37ed09c94c9040d5dea29",
+          "kind": "look.out",
+          "at": [
+            420,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a2b424def37ed09c94c9040d5dea28",
+          "output": "Picture",
+          "to": "01a2b424def37ed09c94c9040d5dea27",
+          "input": "Picture"
+        },
+        {
+          "from": "01a2b424def37ed09c94c9040d5dea27",
+          "output": "Picture",
+          "to": "01a2b424def37ed09c94c9040d5dea29",
+          "input": "Look"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

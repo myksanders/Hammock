@@ -1,0 +1,36 @@
+{
+  "format": 18,
+  "fields": [
+    {
+      "id": "01a2b424ded0793e9e9fad1019c956d3",
+      "name": "Number",
+      "type": "number"
+    },
+    {
+      "id": "01a2b424ded0714cb3019cb898dc0119",
+      "name": "Name",
+      "type": "text"
+    },
+    {
+      "id": "01a2b424ded07ad590728b253173dc62",
+      "name": "Test",
+      "type": "choice",
+      "choices": [
+        "Ruler",
+        "Target",
+        "Small text, dark on light",
+        "Small text, light on dark",
+        "Lines",
+        "Colours",
+        "Greys and blacks",
+        "Pictures",
+        "Looks"
+      ]
+    },
+    {
+      "id": "01a2b424ded07971b3bcb8dbb6f64810",
+      "name": "Look for",
+      "type": "multilineText"
+    }
+  ]
+}

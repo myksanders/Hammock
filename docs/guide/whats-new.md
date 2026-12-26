@@ -13,6 +13,8 @@ the older one.
 - **A folder is suggested** for each new project, in your documents. You can still choose another.
 - **Frames in several colours.** When a [starting layout](starting-layouts.md#what-fills-it) takes its colour from one of your fields, each choice gets a
   swatch, with a fitting colour for words like Fire or Forest.
+- **[US poker](projects-and-cards.md#sets)**, 2.5 × 3.5 in, among the card sizes, with the bleed American card printers ask for.
+- **[Too much ink](printing.md#preflight)** is one of the things preflight finds before you send a PDF to a print shop.
 
 ## 0.20: starting layouts
 

@@ -28,6 +28,9 @@ public readonly record struct PhysicalSize
         /// <summary>63 × 88 mm: Magic, Pokémon and most collectible and board games ("poker").</summary>
         public static PhysicalSize Poker { get; } = Mm(63, 88);
 
+        /// <summary>2.5 × 3.5 in (63.5 × 88.9 mm): what American card printers call poker size.</summary>
+        public static PhysicalSize UsPoker { get; } = new(Length.Inch(2.5m), Length.Inch(3.5m));
+
         /// <summary>56 × 87 mm: "bridge" size.</summary>
         public static PhysicalSize Bridge { get; } = Mm(56, 87);
 

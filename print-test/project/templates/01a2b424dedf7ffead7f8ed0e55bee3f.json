@@ -1,0 +1,3576 @@
+{
+  "format": 18,
+  "id": "01a2b424dedf7ffead7f8ed0e55bee3f",
+  "name": "1 Ruler",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee30",
+      "type": "rectangle",
+      "name": "Paper",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+        }
+      }
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee34",
+      "type": "group",
+      "name": "Heading",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee31",
+          "type": "rectangle",
+          "name": "Band",
+          "x": "15.5mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "50.5mm",
+          "height": "13.6mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee32",
+          "type": "text",
+          "name": "Number",
+          "x": "19mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0793e9e9fad1019c956d3"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "6.702778mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee33",
+          "type": "text",
+          "name": "Name",
+          "x": "24.4mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "34.6mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0714cb3019cb898dc0119"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "4.409722mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee35",
+      "type": "text",
+      "name": "Down",
+      "x": "17.5mm",
+      "y": "11.755806mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "41mm",
+      "height": "14.288389mm",
+      "paragraphs": [
+        {
+          "content": [
+            "80 mm"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 800,
+            "size": "9.525mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee36",
+      "type": "text",
+      "name": "Down words",
+      "x": "17.5mm",
+      "y": "23.2mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "41mm",
+      "height": "4mm",
+      "paragraphs": [
+        {
+          "content": [
+            "from top to bottom, along the left"
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.54mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee37",
+      "type": "text",
+      "name": "Across",
+      "x": "17.5mm",
+      "y": "26.955806mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "41mm",
+      "height": "14.288389mm",
+      "paragraphs": [
+        {
+          "content": [
+            "50 mm"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 800,
+            "size": "9.525mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee38",
+      "type": "text",
+      "name": "Across words",
+      "x": "17.5mm",
+      "y": "38.4mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "41mm",
+      "height": "4mm",
+      "paragraphs": [
+        {
+          "content": [
+            "along the bottom"
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.54mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee39",
+      "type": "text",
+      "name": "Inches words",
+      "x": "17.5mm",
+      "y": "44.750889mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "41mm",
+      "height": "4.498194mm",
+      "paragraphs": [
+        {
+          "content": [
+            "1½ inches"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.998611mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee3a",
+      "type": "group",
+      "name": "Inches",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee22",
+          "type": "rectangle",
+          "name": "1½ in",
+          "x": "17.5mm",
+          "y": "54mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "38.1mm",
+          "height": "0.25mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee23",
+          "type": "rectangle",
+          "name": "0/8",
+          "x": "17.5mm",
+          "y": "50mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.25mm",
+          "height": "4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee24",
+          "type": "rectangle",
+          "name": "1/8",
+          "x": "20.675mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee25",
+          "type": "rectangle",
+          "name": "2/8",
+          "x": "23.85mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee26",
+          "type": "rectangle",
+          "name": "3/8",
+          "x": "27.025mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee27",
+          "type": "rectangle",
+          "name": "4/8",
+          "x": "30.2mm",
+          "y": "51mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "3mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee28",
+          "type": "rectangle",
+          "name": "5/8",
+          "x": "33.375mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee29",
+          "type": "rectangle",
+          "name": "6/8",
+          "x": "36.55mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee2a",
+          "type": "rectangle",
+          "name": "7/8",
+          "x": "39.725mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee2b",
+          "type": "rectangle",
+          "name": "8/8",
+          "x": "42.9mm",
+          "y": "50mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee2c",
+          "type": "rectangle",
+          "name": "9/8",
+          "x": "46.075mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee2d",
+          "type": "rectangle",
+          "name": "10/8",
+          "x": "49.25mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee2e",
+          "type": "rectangle",
+          "name": "11/8",
+          "x": "52.425mm",
+          "y": "52.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee2f",
+          "type": "rectangle",
+          "name": "12/8",
+          "x": "55.35mm",
+          "y": "50mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.25mm",
+          "height": "4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee3b",
+      "type": "group",
+      "name": "Down",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dede7a7fba0f52fddf7a51d9",
+          "type": "rectangle",
+          "name": "80 mm",
+          "x": "6mm",
+          "y": "4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.25mm",
+          "height": "80mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f4a",
+          "type": "rectangle",
+          "name": "1",
+          "x": "6mm",
+          "y": "83mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f4b",
+          "type": "rectangle",
+          "name": "2",
+          "x": "6mm",
+          "y": "82mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f4c",
+          "type": "rectangle",
+          "name": "3",
+          "x": "6mm",
+          "y": "81mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f4d",
+          "type": "rectangle",
+          "name": "4",
+          "x": "6mm",
+          "y": "80mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f4e",
+          "type": "rectangle",
+          "name": "5",
+          "x": "6mm",
+          "y": "79mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f4f",
+          "type": "rectangle",
+          "name": "6",
+          "x": "6mm",
+          "y": "78mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f50",
+          "type": "rectangle",
+          "name": "7",
+          "x": "6mm",
+          "y": "77mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f51",
+          "type": "rectangle",
+          "name": "8",
+          "x": "6mm",
+          "y": "76mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f52",
+          "type": "rectangle",
+          "name": "9",
+          "x": "6mm",
+          "y": "75mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f53",
+          "type": "rectangle",
+          "name": "10",
+          "x": "6mm",
+          "y": "74mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f54",
+          "type": "rectangle",
+          "name": "11",
+          "x": "6mm",
+          "y": "73mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7dd2993b832996efaee6",
+          "type": "rectangle",
+          "name": "12",
+          "x": "6mm",
+          "y": "72mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7dd2993b832996efaee7",
+          "type": "rectangle",
+          "name": "13",
+          "x": "6mm",
+          "y": "71mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10d9a",
+          "type": "rectangle",
+          "name": "14",
+          "x": "6mm",
+          "y": "70mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10d9b",
+          "type": "rectangle",
+          "name": "15",
+          "x": "6mm",
+          "y": "69mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10d9c",
+          "type": "rectangle",
+          "name": "16",
+          "x": "6mm",
+          "y": "68mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10d9d",
+          "type": "rectangle",
+          "name": "17",
+          "x": "6mm",
+          "y": "67mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10d9e",
+          "type": "rectangle",
+          "name": "18",
+          "x": "6mm",
+          "y": "66mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10d9f",
+          "type": "rectangle",
+          "name": "19",
+          "x": "6mm",
+          "y": "65mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da0",
+          "type": "rectangle",
+          "name": "20",
+          "x": "6mm",
+          "y": "64mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da1",
+          "type": "rectangle",
+          "name": "21",
+          "x": "6mm",
+          "y": "63mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da2",
+          "type": "rectangle",
+          "name": "22",
+          "x": "6mm",
+          "y": "62mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da3",
+          "type": "rectangle",
+          "name": "23",
+          "x": "6mm",
+          "y": "61mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da4",
+          "type": "rectangle",
+          "name": "24",
+          "x": "6mm",
+          "y": "60mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da5",
+          "type": "rectangle",
+          "name": "25",
+          "x": "6mm",
+          "y": "59mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da6",
+          "type": "rectangle",
+          "name": "26",
+          "x": "6mm",
+          "y": "58mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da7",
+          "type": "rectangle",
+          "name": "27",
+          "x": "6mm",
+          "y": "57mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7f66b040c64038d10da8",
+          "type": "rectangle",
+          "name": "28",
+          "x": "6mm",
+          "y": "56mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3af",
+          "type": "rectangle",
+          "name": "29",
+          "x": "6mm",
+          "y": "55mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b0",
+          "type": "rectangle",
+          "name": "30",
+          "x": "6mm",
+          "y": "54mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b1",
+          "type": "rectangle",
+          "name": "31",
+          "x": "6mm",
+          "y": "53mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b2",
+          "type": "rectangle",
+          "name": "32",
+          "x": "6mm",
+          "y": "52mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b3",
+          "type": "rectangle",
+          "name": "33",
+          "x": "6mm",
+          "y": "51mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b4",
+          "type": "rectangle",
+          "name": "34",
+          "x": "6mm",
+          "y": "50mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b5",
+          "type": "rectangle",
+          "name": "35",
+          "x": "6mm",
+          "y": "49mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b6",
+          "type": "rectangle",
+          "name": "36",
+          "x": "6mm",
+          "y": "48mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b7",
+          "type": "rectangle",
+          "name": "37",
+          "x": "6mm",
+          "y": "47mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b8",
+          "type": "rectangle",
+          "name": "38",
+          "x": "6mm",
+          "y": "46mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3b9",
+          "type": "rectangle",
+          "name": "39",
+          "x": "6mm",
+          "y": "45mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3ba",
+          "type": "rectangle",
+          "name": "40",
+          "x": "6mm",
+          "y": "44mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3bb",
+          "type": "rectangle",
+          "name": "41",
+          "x": "6mm",
+          "y": "43mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3bc",
+          "type": "rectangle",
+          "name": "42",
+          "x": "6mm",
+          "y": "42mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3bd",
+          "type": "rectangle",
+          "name": "43",
+          "x": "6mm",
+          "y": "41mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3be",
+          "type": "rectangle",
+          "name": "44",
+          "x": "6mm",
+          "y": "40mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3bf",
+          "type": "rectangle",
+          "name": "45",
+          "x": "6mm",
+          "y": "39mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c0",
+          "type": "rectangle",
+          "name": "46",
+          "x": "6mm",
+          "y": "38mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c1",
+          "type": "rectangle",
+          "name": "47",
+          "x": "6mm",
+          "y": "37mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c2",
+          "type": "rectangle",
+          "name": "48",
+          "x": "6mm",
+          "y": "36mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c3",
+          "type": "rectangle",
+          "name": "49",
+          "x": "6mm",
+          "y": "35mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c4",
+          "type": "rectangle",
+          "name": "50",
+          "x": "6mm",
+          "y": "34mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c5",
+          "type": "rectangle",
+          "name": "51",
+          "x": "6mm",
+          "y": "33mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c6",
+          "type": "rectangle",
+          "name": "52",
+          "x": "6mm",
+          "y": "32mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c7",
+          "type": "rectangle",
+          "name": "53",
+          "x": "6mm",
+          "y": "31mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c8",
+          "type": "rectangle",
+          "name": "54",
+          "x": "6mm",
+          "y": "30mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3c9",
+          "type": "rectangle",
+          "name": "55",
+          "x": "6mm",
+          "y": "29mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3ca",
+          "type": "rectangle",
+          "name": "56",
+          "x": "6mm",
+          "y": "28mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3cb",
+          "type": "rectangle",
+          "name": "57",
+          "x": "6mm",
+          "y": "27mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3cc",
+          "type": "rectangle",
+          "name": "58",
+          "x": "6mm",
+          "y": "26mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3cd",
+          "type": "rectangle",
+          "name": "59",
+          "x": "6mm",
+          "y": "25mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3ce",
+          "type": "rectangle",
+          "name": "60",
+          "x": "6mm",
+          "y": "24mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3cf",
+          "type": "rectangle",
+          "name": "61",
+          "x": "6mm",
+          "y": "23mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d0",
+          "type": "rectangle",
+          "name": "62",
+          "x": "6mm",
+          "y": "22mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d1",
+          "type": "rectangle",
+          "name": "63",
+          "x": "6mm",
+          "y": "21mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d2",
+          "type": "rectangle",
+          "name": "64",
+          "x": "6mm",
+          "y": "20mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d3",
+          "type": "rectangle",
+          "name": "65",
+          "x": "6mm",
+          "y": "19mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d4",
+          "type": "rectangle",
+          "name": "66",
+          "x": "6mm",
+          "y": "18mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d5",
+          "type": "rectangle",
+          "name": "67",
+          "x": "6mm",
+          "y": "17mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d6",
+          "type": "rectangle",
+          "name": "68",
+          "x": "6mm",
+          "y": "16mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d7",
+          "type": "rectangle",
+          "name": "69",
+          "x": "6mm",
+          "y": "15mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d8",
+          "type": "rectangle",
+          "name": "70",
+          "x": "6mm",
+          "y": "14mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3d9",
+          "type": "rectangle",
+          "name": "71",
+          "x": "6mm",
+          "y": "13mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3da",
+          "type": "rectangle",
+          "name": "72",
+          "x": "6mm",
+          "y": "12mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3db",
+          "type": "rectangle",
+          "name": "73",
+          "x": "6mm",
+          "y": "11mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3dc",
+          "type": "rectangle",
+          "name": "74",
+          "x": "6mm",
+          "y": "10mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3dd",
+          "type": "rectangle",
+          "name": "75",
+          "x": "6mm",
+          "y": "9mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "3mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3de",
+          "type": "rectangle",
+          "name": "76",
+          "x": "6mm",
+          "y": "8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3df",
+          "type": "rectangle",
+          "name": "77",
+          "x": "6mm",
+          "y": "7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3e0",
+          "type": "rectangle",
+          "name": "78",
+          "x": "6mm",
+          "y": "6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dede7ff89bd2a2f66a53e3e1",
+          "type": "rectangle",
+          "name": "79",
+          "x": "6mm",
+          "y": "5mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "1.8mm",
+          "height": "0.1mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7cd38bac2f3e642a23dc",
+          "type": "rectangle",
+          "name": "80",
+          "x": "6mm",
+          "y": "4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.4mm",
+          "height": "0.25mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee3c",
+      "type": "group",
+      "name": "Across",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dede7c5b9e595427c0100f49",
+          "type": "rectangle",
+          "name": "50 mm",
+          "x": "6mm",
+          "y": "83.75mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "50mm",
+          "height": "0.25mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7cd38bac2f3e642a23dd",
+          "type": "rectangle",
+          "name": "1",
+          "x": "6.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7d1896264ac1ea9dff08",
+          "type": "rectangle",
+          "name": "2",
+          "x": "7.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7d1896264ac1ea9dff09",
+          "type": "rectangle",
+          "name": "3",
+          "x": "8.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7d1896264ac1ea9dff0a",
+          "type": "rectangle",
+          "name": "4",
+          "x": "9.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7d1896264ac1ea9dff0b",
+          "type": "rectangle",
+          "name": "5",
+          "x": "10.9mm",
+          "y": "81mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "3mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646c9",
+          "type": "rectangle",
+          "name": "6",
+          "x": "11.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646ca",
+          "type": "rectangle",
+          "name": "7",
+          "x": "12.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646cb",
+          "type": "rectangle",
+          "name": "8",
+          "x": "13.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646cc",
+          "type": "rectangle",
+          "name": "9",
+          "x": "14.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646cd",
+          "type": "rectangle",
+          "name": "10",
+          "x": "15.9mm",
+          "y": "79.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "4.4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646ce",
+          "type": "rectangle",
+          "name": "11",
+          "x": "16.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646cf",
+          "type": "rectangle",
+          "name": "12",
+          "x": "17.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d0",
+          "type": "rectangle",
+          "name": "13",
+          "x": "18.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d1",
+          "type": "rectangle",
+          "name": "14",
+          "x": "19.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d2",
+          "type": "rectangle",
+          "name": "15",
+          "x": "20.9mm",
+          "y": "81mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "3mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d3",
+          "type": "rectangle",
+          "name": "16",
+          "x": "21.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d4",
+          "type": "rectangle",
+          "name": "17",
+          "x": "22.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d5",
+          "type": "rectangle",
+          "name": "18",
+          "x": "23.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d6",
+          "type": "rectangle",
+          "name": "19",
+          "x": "24.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d7",
+          "type": "rectangle",
+          "name": "20",
+          "x": "25.9mm",
+          "y": "79.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "4.4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7f2e8a51c7ef956646d8",
+          "type": "rectangle",
+          "name": "21",
+          "x": "26.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedf8",
+          "type": "rectangle",
+          "name": "22",
+          "x": "27.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedf9",
+          "type": "rectangle",
+          "name": "23",
+          "x": "28.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedfa",
+          "type": "rectangle",
+          "name": "24",
+          "x": "29.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedfb",
+          "type": "rectangle",
+          "name": "25",
+          "x": "30.9mm",
+          "y": "81mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "3mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedfc",
+          "type": "rectangle",
+          "name": "26",
+          "x": "31.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedfd",
+          "type": "rectangle",
+          "name": "27",
+          "x": "32.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedfe",
+          "type": "rectangle",
+          "name": "28",
+          "x": "33.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bedff",
+          "type": "rectangle",
+          "name": "29",
+          "x": "34.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee00",
+          "type": "rectangle",
+          "name": "30",
+          "x": "35.9mm",
+          "y": "79.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "4.4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee01",
+          "type": "rectangle",
+          "name": "31",
+          "x": "36.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee02",
+          "type": "rectangle",
+          "name": "32",
+          "x": "37.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee03",
+          "type": "rectangle",
+          "name": "33",
+          "x": "38.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee04",
+          "type": "rectangle",
+          "name": "34",
+          "x": "39.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee05",
+          "type": "rectangle",
+          "name": "35",
+          "x": "40.9mm",
+          "y": "81mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "3mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee06",
+          "type": "rectangle",
+          "name": "36",
+          "x": "41.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee07",
+          "type": "rectangle",
+          "name": "37",
+          "x": "42.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee08",
+          "type": "rectangle",
+          "name": "38",
+          "x": "43.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee09",
+          "type": "rectangle",
+          "name": "39",
+          "x": "44.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee0a",
+          "type": "rectangle",
+          "name": "40",
+          "x": "45.9mm",
+          "y": "79.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "4.4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee0b",
+          "type": "rectangle",
+          "name": "41",
+          "x": "46.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee0c",
+          "type": "rectangle",
+          "name": "42",
+          "x": "47.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee0d",
+          "type": "rectangle",
+          "name": "43",
+          "x": "48.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee0e",
+          "type": "rectangle",
+          "name": "44",
+          "x": "49.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee0f",
+          "type": "rectangle",
+          "name": "45",
+          "x": "50.9mm",
+          "y": "81mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "3mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee10",
+          "type": "rectangle",
+          "name": "46",
+          "x": "51.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee11",
+          "type": "rectangle",
+          "name": "47",
+          "x": "52.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee12",
+          "type": "rectangle",
+          "name": "48",
+          "x": "53.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee13",
+          "type": "rectangle",
+          "name": "49",
+          "x": "54.9mm",
+          "y": "82.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.1mm",
+          "height": "1.8mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee14",
+          "type": "rectangle",
+          "name": "50",
+          "x": "55.75mm",
+          "y": "79.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "0.25mm",
+          "height": "4.4mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee3d",
+      "type": "group",
+      "name": "Numbers",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee15",
+          "type": "text",
+          "name": "10 down",
+          "x": "10.9mm",
+          "y": "72.147806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "10"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee16",
+          "type": "text",
+          "name": "20 down",
+          "x": "10.9mm",
+          "y": "62.147806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "20"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee17",
+          "type": "text",
+          "name": "30 down",
+          "x": "10.9mm",
+          "y": "52.147806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "30"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee18",
+          "type": "text",
+          "name": "40 down",
+          "x": "10.9mm",
+          "y": "42.147806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "40"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee19",
+          "type": "text",
+          "name": "50 down",
+          "x": "10.9mm",
+          "y": "32.147806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "50"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee1a",
+          "type": "text",
+          "name": "60 down",
+          "x": "10.9mm",
+          "y": "22.147806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "60"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee1b",
+          "type": "text",
+          "name": "70 down",
+          "x": "10.9mm",
+          "y": "12.147806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "70"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee1c",
+          "type": "text",
+          "name": "80 down",
+          "x": "10.9mm",
+          "y": "3.447806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "80"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee1d",
+          "type": "text",
+          "name": "10 across",
+          "x": "13mm",
+          "y": "75.947806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "10"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee1e",
+          "type": "text",
+          "name": "20 across",
+          "x": "23mm",
+          "y": "75.947806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "20"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee1f",
+          "type": "text",
+          "name": "30 across",
+          "x": "33mm",
+          "y": "75.947806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "30"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee20",
+          "type": "text",
+          "name": "40 across",
+          "x": "43mm",
+          "y": "75.947806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "40"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dedf7ffead7f8ed0e55bee21",
+          "type": "text",
+          "name": "50 across",
+          "x": "51.8mm",
+          "y": "75.947806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "50"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dedf7ffead7f8ed0e55bee3e",
+      "type": "text",
+      "name": "Look for",
+      "x": "17.5mm",
+      "y": "60mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "41mm",
+      "height": "14mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2b424ded07971b3bcb8dbb6f64810"
+            }
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.610556mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.16
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "bottom",
+        "shrinkTo": 0.85
+      }
+    }
+  ],
+  "back": "01a2b424dedc7de089b12a29e942e885",
+  "rules": []
+}

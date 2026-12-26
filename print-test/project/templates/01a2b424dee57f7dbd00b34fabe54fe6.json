@@ -1,0 +1,502 @@
+{
+  "format": 18,
+  "id": "01a2b424dee57f7dbd00b34fabe54fe6",
+  "name": "8 Pictures",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2b424dee57f7dbd00b34fabe54fe0",
+      "type": "rectangle",
+      "name": "Paper",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+        }
+      }
+    },
+    {
+      "id": "01a2b424dee57f7dbd00b34fabe54fe4",
+      "type": "group",
+      "name": "Heading",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fe1",
+          "type": "rectangle",
+          "name": "Band",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "13.6mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fe2",
+          "type": "text",
+          "name": "Number",
+          "x": "4.2mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0793e9e9fad1019c956d3"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "6.702778mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fe3",
+          "type": "text",
+          "name": "Name",
+          "x": "9.6mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49.4mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0714cb3019cb898dc0119"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "4.409722mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee5753abce5dc06dea66a32",
+      "type": "group",
+      "name": "100 ppi",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee572f59fd087a4e0dd70eb",
+          "type": "image",
+          "name": "Picture",
+          "x": "4.2mm",
+          "y": "12.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "asset": "100 ppi.png",
+          "width": "25mm",
+          "height": "17mm",
+          "fit": "fill"
+        },
+        {
+          "id": "01a2b424dee5753abce5dc06dea66a31",
+          "type": "text",
+          "name": "Resolution",
+          "x": "4.2mm",
+          "y": "28.983194mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "25mm",
+          "height": "4.233611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "100"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "2.822222mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee57e549c64ce2c82d6fd3d",
+      "type": "group",
+      "name": "150 ppi",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee57e549c64ce2c82d6fd3b",
+          "type": "image",
+          "name": "Picture",
+          "x": "33.8mm",
+          "y": "12.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "asset": "150 ppi.png",
+          "width": "25mm",
+          "height": "17mm",
+          "fit": "fill"
+        },
+        {
+          "id": "01a2b424dee57e549c64ce2c82d6fd3c",
+          "type": "text",
+          "name": "Resolution",
+          "x": "33.8mm",
+          "y": "28.983194mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "25mm",
+          "height": "4.233611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "150"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "2.822222mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee57f7dbd00b34fabe54fd8",
+      "type": "group",
+      "name": "200 ppi",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee57e549c64ce2c82d6fd3e",
+          "type": "image",
+          "name": "Picture",
+          "x": "4.2mm",
+          "y": "33.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "asset": "200 ppi.png",
+          "width": "25mm",
+          "height": "17mm",
+          "fit": "fill"
+        },
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fd7",
+          "type": "text",
+          "name": "Resolution",
+          "x": "4.2mm",
+          "y": "49.783194mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "25mm",
+          "height": "4.233611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "200"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "2.822222mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee57f7dbd00b34fabe54fdb",
+      "type": "group",
+      "name": "300 ppi",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fd9",
+          "type": "image",
+          "name": "Picture",
+          "x": "33.8mm",
+          "y": "33.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "asset": "300 ppi.png",
+          "width": "25mm",
+          "height": "17mm",
+          "fit": "fill"
+        },
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fda",
+          "type": "text",
+          "name": "Resolution",
+          "x": "33.8mm",
+          "y": "49.783194mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "25mm",
+          "height": "4.233611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "300"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "2.822222mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee57f7dbd00b34fabe54fde",
+      "type": "group",
+      "name": "600 ppi",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fdc",
+          "type": "image",
+          "name": "Picture",
+          "x": "4.2mm",
+          "y": "54mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "asset": "600 ppi.png",
+          "width": "25mm",
+          "height": "17mm",
+          "fit": "fill"
+        },
+        {
+          "id": "01a2b424dee57f7dbd00b34fabe54fdd",
+          "type": "text",
+          "name": "Resolution",
+          "x": "4.2mm",
+          "y": "70.583194mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "25mm",
+          "height": "4.233611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "600"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "2.822222mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee57f7dbd00b34fabe54fdf",
+      "type": "text",
+      "name": "Pixels",
+      "x": "33.8mm",
+      "y": "54mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "25mm",
+      "height": "17mm",
+      "paragraphs": [
+        {
+          "content": [
+            "The same picture five times. The number is its pixels per inch."
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.469444mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.16
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dee57f7dbd00b34fabe54fe5",
+      "type": "text",
+      "name": "Look for",
+      "x": "4.2mm",
+      "y": "74.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "54.6mm",
+      "height": "9.8mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2b424ded07971b3bcb8dbb6f64810"
+            }
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.610556mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.16
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "bottom",
+        "shrinkTo": 0.85
+      }
+    }
+  ],
+  "back": "01a2b424dedc7de089b12a29e942e885",
+  "rules": []
+}

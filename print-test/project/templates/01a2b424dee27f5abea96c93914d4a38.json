@@ -1,0 +1,1560 @@
+{
+  "format": 18,
+  "id": "01a2b424dee27f5abea96c93914d4a38",
+  "name": "6 Colours",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfdc",
+      "type": "rectangle",
+      "name": "Paper",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+        }
+      }
+    },
+    {
+      "id": "01a2b424dee27f5abea96c93914d4a36",
+      "type": "group",
+      "name": "Heading",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f5abea96c93914d4a33",
+          "type": "rectangle",
+          "name": "Band",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "13.6mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f5abea96c93914d4a34",
+          "type": "text",
+          "name": "Number",
+          "x": "4.2mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0793e9e9fad1019c956d3"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "6.702778mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2b424dee27f5abea96c93914d4a35",
+          "type": "text",
+          "name": "Name",
+          "x": "9.6mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49.4mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0714cb3019cb898dc0119"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "4.409722mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27baa8493364568f56255",
+      "type": "group",
+      "name": "Ember",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27baa8493364568f56252",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "4.2mm",
+          "y": "13.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27baa8493364568f56253",
+          "type": "text",
+          "name": "Name",
+          "x": "4.2mm",
+          "y": "24.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Ember"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27baa8493364568f56254",
+          "type": "text",
+          "name": "Code",
+          "x": "4.2mm",
+          "y": "26.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#B5402B"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27d7db36fef220b341575",
+      "type": "group",
+      "name": "Tide",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27baa8493364568f56256",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "18.1mm",
+          "y": "13.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc3b"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27baa8493364568f56257",
+          "type": "text",
+          "name": "Name",
+          "x": "18.1mm",
+          "y": "24.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Tide"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27d7db36fef220b341574",
+          "type": "text",
+          "name": "Code",
+          "x": "18.1mm",
+          "y": "26.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#1E6274"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27d7db36fef220b341579",
+      "type": "group",
+      "name": "Grove",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27d7db36fef220b341576",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "32mm",
+          "y": "13.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087af"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27d7db36fef220b341577",
+          "type": "text",
+          "name": "Name",
+          "x": "32mm",
+          "y": "24.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Grove"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27d7db36fef220b341578",
+          "type": "text",
+          "name": "Code",
+          "x": "32mm",
+          "y": "26.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#2F6B45"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27e4faa5d2bb4086a5fae",
+      "type": "group",
+      "name": "Dusk",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27d7db36fef220b34157a",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "45.9mm",
+          "y": "13.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b0"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27e4faa5d2bb4086a5fac",
+          "type": "text",
+          "name": "Name",
+          "x": "45.9mm",
+          "y": "24.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Dusk"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27e4faa5d2bb4086a5fad",
+          "type": "text",
+          "name": "Code",
+          "x": "45.9mm",
+          "y": "26.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#59397F"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27e4faa5d2bb4086a5fb2",
+      "type": "group",
+      "name": "Ink",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27e4faa5d2bb4086a5faf",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "4.2mm",
+          "y": "30.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27e4faa5d2bb4086a5fb0",
+          "type": "text",
+          "name": "Name",
+          "x": "4.2mm",
+          "y": "41.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Ink"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27e4faa5d2bb4086a5fb1",
+          "type": "text",
+          "name": "Code",
+          "x": "4.2mm",
+          "y": "43.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#1C1A22"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfba",
+      "type": "group",
+      "name": "Night",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27e4faa5d2bb4086a5fb3",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "18.1mm",
+          "y": "30.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfb8",
+          "type": "text",
+          "name": "Name",
+          "x": "18.1mm",
+          "y": "41.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Night"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfb9",
+          "type": "text",
+          "name": "Code",
+          "x": "18.1mm",
+          "y": "43.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#14161F"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfbe",
+      "type": "group",
+      "name": "Gold",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfbb",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "32mm",
+          "y": "30.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfbc",
+          "type": "text",
+          "name": "Name",
+          "x": "32mm",
+          "y": "41.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Gold"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfbd",
+          "type": "text",
+          "name": "Code",
+          "x": "32mm",
+          "y": "43.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#D9A441"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfc2",
+      "type": "group",
+      "name": "Paper",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfbf",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "45.9mm",
+          "y": "30.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "11mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc38"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfc0",
+          "type": "text",
+          "name": "Name",
+          "x": "45.9mm",
+          "y": "41.097806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Paper"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfc1",
+          "type": "text",
+          "name": "Code",
+          "x": "45.9mm",
+          "y": "43.821167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "12.9mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#F6EDD9"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfc3",
+      "type": "text",
+      "name": "Vivid",
+      "x": "4.2mm",
+      "y": "48.750889mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "54.6mm",
+      "height": "4.498194mm",
+      "paragraphs": [
+        {
+          "content": [
+            "Brighter than ink on paper can be"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.998611mm",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfc7",
+      "type": "group",
+      "name": "Cyan",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfc4",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "4.2mm",
+          "y": "53.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "13mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#00E5FF"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfc5",
+          "type": "text",
+          "name": "Name",
+          "x": "4.2mm",
+          "y": "66.297806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Cyan"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfc6",
+          "type": "text",
+          "name": "Code",
+          "x": "4.2mm",
+          "y": "69.021167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#00E5FF"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfcb",
+      "type": "group",
+      "name": "Pink",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfc8",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "13.466667mm",
+          "y": "53.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "13mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#FF00C8"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfc9",
+          "type": "text",
+          "name": "Name",
+          "x": "13.466667mm",
+          "y": "66.297806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Pink"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfca",
+          "type": "text",
+          "name": "Code",
+          "x": "13.466667mm",
+          "y": "69.021167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#FF00C8"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfcf",
+      "type": "group",
+      "name": "Green",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfcc",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "22.733333mm",
+          "y": "53.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "13mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#39FF14"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfcd",
+          "type": "text",
+          "name": "Name",
+          "x": "22.733333mm",
+          "y": "66.297806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Green"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfce",
+          "type": "text",
+          "name": "Code",
+          "x": "22.733333mm",
+          "y": "69.021167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#39FF14"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfd3",
+      "type": "group",
+      "name": "Orange",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd0",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "32mm",
+          "y": "53.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "13mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#FF6A00"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd1",
+          "type": "text",
+          "name": "Name",
+          "x": "32mm",
+          "y": "66.297806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Orange"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd2",
+          "type": "text",
+          "name": "Code",
+          "x": "32mm",
+          "y": "69.021167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#FF6A00"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfd7",
+      "type": "group",
+      "name": "Blue",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd4",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "41.266667mm",
+          "y": "53.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "13mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#2B2BFF"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd5",
+          "type": "text",
+          "name": "Name",
+          "x": "41.266667mm",
+          "y": "66.297806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Blue"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd6",
+          "type": "text",
+          "name": "Code",
+          "x": "41.266667mm",
+          "y": "69.021167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#2B2BFF"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f12a61a6508263ccfdb",
+      "type": "group",
+      "name": "Violet",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd8",
+          "type": "rectangle",
+          "name": "Colour",
+          "x": "50.533333mm",
+          "y": "53.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "13mm",
+          "cornerRadius": "0.8mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#8A2BFF"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfd9",
+          "type": "text",
+          "name": "Name",
+          "x": "50.533333mm",
+          "y": "66.297806mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Violet"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee27f12a61a6508263ccfda",
+          "type": "text",
+          "name": "Code",
+          "x": "50.533333mm",
+          "y": "69.021167mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "8.266667mm",
+          "height": "2.857667mm",
+          "paragraphs": [
+            {
+              "content": [
+                "#8A2BFF"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "1.905mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee27f5abea96c93914d4a37",
+      "type": "text",
+      "name": "Look for",
+      "x": "4.2mm",
+      "y": "74.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "54.6mm",
+      "height": "9.8mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2b424ded07971b3bcb8dbb6f64810"
+            }
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.610556mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.16
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "bottom",
+        "shrinkTo": 0.85
+      }
+    }
+  ],
+  "back": "01a2b424dedc7de089b12a29e942e885",
+  "rules": []
+}

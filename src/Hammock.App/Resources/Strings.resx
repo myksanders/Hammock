@@ -6354,4 +6354,28 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Print a page…</value>
     <comment>Button in that bar: opens Print Setup.</comment>
   </data>
+  <data name="Size_UsPoker" xml:space="preserve">
+    <value>US poker</value>
+    <comment>Card size preset: 2.5 × 3.5 in, what American card printers call poker size.</comment>
+  </data>
+  <data name="PrintSetup_InkLimit" xml:space="preserve">
+    <value>Most ink (%)</value>
+    <comment>Label: the most ink the print shop allows in one place, all four inks added up.</comment>
+  </data>
+  <data name="PrintSetup_InkLimitHint" xml:space="preserve">
+    <value>Any amount</value>
+    <comment>Placeholder in the Most ink box when it is empty: nothing is checked.</comment>
+  </data>
+  <data name="PrintSetup_InkLimitTip" xml:space="preserve">
+    <value>The four inks added up. Ask the print shop: most allow about 300 on coated card.</value>
+    <comment>Tooltip of the Most ink box.</comment>
+  </data>
+  <data name="PrintSetup_BadInkLimit" xml:space="preserve">
+    <value>Most ink is a number from {0} to {1}, or empty for any amount.</value>
+    <comment>Shown when the ink limit is out of range.</comment>
+  </data>
+  <data name="Preflight_TooMuchInk" xml:space="preserve">
+    <value>Too much ink: {0}, on {1}. It prints with {2} %, and this setup allows {3} %.</value>
+    <comment>Preflight line. {0} where, {1} "12 cards", {2} the ink the colour takes, {3} the limit, both in percent.</comment>
+  </data>
 </root>

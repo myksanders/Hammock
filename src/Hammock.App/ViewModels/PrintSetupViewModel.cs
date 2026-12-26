@@ -208,7 +208,15 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
     private string _backOffsetY = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PrintsInInks))]
     private Labelled<string?>? _profile;
+
+    /// <summary>A profile is chosen, so the PDF is in CMYK and its ink can add up to too much.</summary>
+    public bool PrintsInInks => Profile?.Value is not null;
+
+    /// <summary>The most ink the shop allows, in percent; empty for no check.</summary>
+    [ObservableProperty]
+    private string _inkLimit = "";
 
     [ObservableProperty]
     private string _resolution = "";
@@ -411,6 +419,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             BackOffsetX = Mm(setup.BackOffsetX);
             BackOffsetY = Mm(setup.BackOffsetY);
             Resolution = setup.PictureResolution.ToString(Culture);
+            InkLimit = setup.InkLimit?.ToString(Culture) ?? "";
             Slug = setup.Slug;
 
             Profiles.Clear();
@@ -461,7 +470,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             or nameof(MarginTop) or nameof(MarginRight) or nameof(MarginBottom) or nameof(MarginLeft) or nameof(Columns) or nameof(Rows)
             or nameof(Spacing) or nameof(Gutter) or nameof(Bleed) or nameof(ShowMarks) or nameof(MarkLength) or nameof(MarkOffset)
             or nameof(MarkWeight) or nameof(Backs) or nameof(BackOffsetX) or nameof(BackOffsetY) or nameof(Profile) or nameof(Resolution)
-            or nameof(Copies) or nameof(Slug))
+            or nameof(InkLimit) or nameof(Copies) or nameof(Slug))
         {
             Apply();
         }
@@ -540,6 +549,8 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
         var margins = new PageMargins(Len(MarginTop, Strings.PrintSetup_Top), Len(MarginRight, Strings.PrintSetup_Right), Len(MarginBottom, Strings.PrintSetup_Bottom), Len(MarginLeft, Strings.PrintSetup_Left));
         var resolutionOk = int.TryParse(Resolution.Trim(), NumberStyles.Integer, Culture, out var resolution)
             && resolution is >= PrintSetup.MinPictureResolution and <= PrintSetup.MaxPictureResolution;
+        int? ink = int.TryParse(InkLimit.Trim().TrimEnd('%').TrimEnd(), NumberStyles.Integer, Culture, out var most) ? most : null;
+        var inkOk = string.IsNullOrWhiteSpace(InkLimit) || ink is >= PrintSetup.MinInkLimit and <= PrintSetup.MaxInkLimit;
         var result = setup with
         {
             Paper = paper,
@@ -556,6 +567,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             BackOffsetY = Offset(BackOffsetY, Strings.PrintSetup_BackOffsetY),
             Profile = Profile?.Value,
             PictureResolution = resolutionOk ? resolution : setup.PictureResolution,
+            InkLimit = inkOk ? ink : setup.InkLimit,
             Sets = [.. Sets.Where(s => s.IsChecked).Select(s => s.Id)],
             Copies = Copies?.Value,
             Slug = Slug,
@@ -569,6 +581,12 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
         if (!resolutionOk)
         {
             problem = Wording.Format(Strings.PrintSetup_BadResolution, PrintSetup.MinPictureResolution, PrintSetup.MaxPictureResolution);
+            return null;
+        }
+
+        if (!inkOk)
+        {
+            problem = Wording.Format(Strings.PrintSetup_BadInkLimit, PrintSetup.MinInkLimit, PrintSetup.MaxInkLimit);
             return null;
         }
 
@@ -730,6 +748,7 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
             PreflightKind.ArtLowResolution => Wording.Format(Strings.Preflight_ArtLowResolution, where, on, ppi, wanted),
             PreflightKind.TextOutsideSafeArea => Wording.Format(Strings.Preflight_TextOutsideSafeArea, where, on),
             PreflightKind.ArtEndsNearTrim => Wording.Format(Strings.Preflight_ArtEndsNearTrim, where, on),
+            PreflightKind.TooMuchInk => Wording.Format(Strings.Preflight_TooMuchInk, where, on, Math.Round(item.Ink), SelectedSetup?.InkLimit ?? 0),
             PreflightKind.OutlineTooThin => Wording.Format(Strings.Preflight_OutlineTooThin, where, on),
             PreflightKind.BlendsInInk => Wording.Format(item.Cards == 1 ? Strings.Preflight_BlendsInInkOne : Strings.Preflight_BlendsInInk, item.Name, item.Cards),
             PreflightKind.PicturesConverted => Wording.Format(Strings.Preflight_PicturesConverted, item.Name),

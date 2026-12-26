@@ -1,0 +1,11 @@
+{
+  "format": 18,
+  "id": "01a2b424defc72aea78d03f877a67ee0",
+  "set": "01a2b424def57f8fb4f3e95e52f8c6d0",
+  "values": {
+    "01a2b424ded0714cb3019cb898dc0119": "Target",
+    "01a2b424ded0793e9e9fad1019c956d3": 2,
+    "01a2b424ded07971b3bcb8dbb6f64810": "The red line is where the cut belongs, and the lines beside it are 0.5 mm apart. Count the lines left on each side: the same number means a straight cut.",
+    "01a2b424ded07ad590728b253173dc62": "Target"
+  }
+}

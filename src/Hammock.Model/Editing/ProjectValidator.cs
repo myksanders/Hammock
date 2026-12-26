@@ -280,6 +280,11 @@ public static class ProjectValidator
             yield return $"its picture resolution must be {PrintSetup.MinPictureResolution}–{PrintSetup.MaxPictureResolution} ppi.";
         }
 
+        if (setup.InkLimit is < PrintSetup.MinInkLimit or > PrintSetup.MaxInkLimit)
+        {
+            yield return $"its ink limit must be {PrintSetup.MinInkLimit}–{PrintSetup.MaxInkLimit} %.";
+        }
+
         if (setup.Profile is { } profile && (profile.Length == 0 || profile.IndexOfAny(['/', '\\', '\0']) >= 0 || profile != profile.Trim() || profile.StartsWith('.')))
         {
             yield return $"its profile \"{profile}\" should be a file name in the project's profiles folder.";
