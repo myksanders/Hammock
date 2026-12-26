@@ -403,7 +403,7 @@ internal sealed class AddInkLimits : Migration
         {
             foreach (var setup in setups.OfType<JsonObject>())
             {
-                setup["inkLimit"] = Usual;
+                setup.TryAdd("inkLimit", Usual);
             }
         }
     }

@@ -63,8 +63,9 @@ The **Sets** panel on the left of the **Cards** tab lists your sets with their c
 
 - **Add set…**, **Rename…**, **Delete…** (when it has cards, you choose: move them to another set, or delete
   them too).
-- **Card size…** offers the common sizes (Poker 63 × 88 mm, Bridge, Japanese, Tarot, Mini American, Mini
-  European) or a custom size. Type millimetres, or a number with a unit such as `2.5in`.
+- **Card size…** offers the common sizes (Poker 63 × 88 mm, US poker 2.5 × 3.5 in, Bridge, Japanese, Tarot, Mini
+  American, Mini European) or a custom size. Type millimetres, or a number with a unit such as `2.5in`. **US poker** is what American card
+  printers cut. New templates for it have ⅛ in of bleed, so a picture exported at 300 ppi with bleed is 825 × 1125 pixels.
 
 ## The card grid
 

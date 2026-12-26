@@ -1,0 +1,1431 @@
+{
+  "format": 18,
+  "id": "01a2b424dee17ff4ac0029ef5922848d",
+  "name": "5 Lines",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2b424dee17ff4ac0029ef59228487",
+      "type": "rectangle",
+      "name": "Paper",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+        }
+      }
+    },
+    {
+      "id": "01a2b424dee17f13b0c52df69770051f",
+      "type": "rectangle",
+      "name": "Dark half",
+      "x": "36.6mm",
+      "y": "10.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "29.4mm",
+      "height": "62.4mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2b424ded1778d8c24d5025582513c"
+        }
+      }
+    },
+    {
+      "id": "01a2b424dee17f13b0c52df697700525",
+      "type": "group",
+      "name": "2 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17f13b0c52df697700520",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "15mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "2 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df697700521",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 17 L18 17",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.705556mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df697700522",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "14.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.705556mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df697700523",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 17 L59.2 17",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.705556mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df697700524",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "14.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.705556mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17f13b0c52df69770052b",
+      "type": "group",
+      "name": "1.5 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17f13b0c52df697700526",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "21.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "1.5 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df697700527",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 23.4 L18 23.4",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.529167mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df697700528",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "21.1mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.529167mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df697700529",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 23.4 L59.2 23.4",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.529167mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df69770052a",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "21.1mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.529167mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef59228462",
+      "type": "group",
+      "name": "1 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17f13b0c52df69770052c",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "27.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "1 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df69770052d",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 29.8 L18 29.8",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.352778mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17f13b0c52df69770052e",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "27.5mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.352778mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228460",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 29.8 L59.2 29.8",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.352778mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228461",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "27.5mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.352778mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef59228468",
+      "type": "group",
+      "name": "0.75 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228463",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "34.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "0.75 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228464",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 36.2 L18 36.2",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.264583mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228465",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "33.9mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.264583mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228466",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 36.2 L59.2 36.2",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.264583mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228467",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "33.9mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.264583mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef5922846e",
+      "type": "group",
+      "name": "0.5 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228469",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "40.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "0.5 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922846a",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 42.6 L18 42.6",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.176389mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922846b",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "40.3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.176389mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922846c",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 42.6 L59.2 42.6",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.176389mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922846d",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "40.3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.176389mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef59228474",
+      "type": "group",
+      "name": "0.35 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922846f",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "47mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "0.35 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228470",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 49 L18 49",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.123472mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228471",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "46.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.123472mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228472",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 49 L59.2 49",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.123472mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228473",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "46.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.123472mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef5922847a",
+      "type": "group",
+      "name": "0.25 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228475",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "53.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "0.25 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228476",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 55.4 L18 55.4",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.088194mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228477",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "53.1mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.088194mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228478",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 55.4 L59.2 55.4",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.088194mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228479",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "53.1mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.088194mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef59228480",
+      "type": "group",
+      "name": "0.15 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922847b",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "59.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "0.15 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922847c",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 61.8 L18 61.8",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.052917mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922847d",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "59.5mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.052917mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922847e",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 61.8 L59.2 61.8",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.052917mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922847f",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "59.5mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.052917mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef59228486",
+      "type": "group",
+      "name": "0.1 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228481",
+          "type": "text",
+          "name": "Weight",
+          "x": "26.4mm",
+          "y": "66.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "9.6mm",
+          "height": "4mm",
+          "paragraphs": [
+            {
+              "content": [
+                "0.1 pt"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "2.54mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "centre",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228482",
+          "type": "path",
+          "name": "Dark line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M4.2 68.2 L18 68.2",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.035278mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228483",
+          "type": "ellipse",
+          "name": "Dark ring",
+          "x": "20.7mm",
+          "y": "65.9mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+              }
+            },
+            "width": "0.035278mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228484",
+          "type": "path",
+          "name": "Light line",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M45.4 68.2 L59.2 68.2",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.035278mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228485",
+          "type": "ellipse",
+          "name": "Light ring",
+          "x": "38.7mm",
+          "y": "65.9mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4.6mm",
+          "height": "4.6mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+              }
+            },
+            "width": "0.035278mm",
+            "join": "round",
+            "cap": "butt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef5922848b",
+      "type": "group",
+      "name": "Heading",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228488",
+          "type": "rectangle",
+          "name": "Band",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "13.6mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef59228489",
+          "type": "text",
+          "name": "Number",
+          "x": "4.2mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0793e9e9fad1019c956d3"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "6.702778mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2b424dee17ff4ac0029ef5922848a",
+          "type": "text",
+          "name": "Name",
+          "x": "9.6mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49.4mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0714cb3019cb898dc0119"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "4.409722mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee17ff4ac0029ef5922848c",
+      "type": "text",
+      "name": "Look for",
+      "x": "4.2mm",
+      "y": "74.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "54.6mm",
+      "height": "9.8mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2b424ded07971b3bcb8dbb6f64810"
+            }
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.610556mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.16
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "bottom",
+        "shrinkTo": 0.85
+      }
+    }
+  ],
+  "back": "01a2b424dedc7de089b12a29e942e885",
+  "rules": []
+}

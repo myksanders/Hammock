@@ -1,0 +1,888 @@
+{
+  "format": 18,
+  "id": "01a2b424dee17b8dacf7d9200293ee14",
+  "name": "3 Small text, dark on light",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a2b424dee07ffb8337208c0f497729",
+      "type": "rectangle",
+      "name": "Paper",
+      "x": "-3mm",
+      "y": "-3mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "69mm",
+      "height": "94mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+        }
+      }
+    },
+    {
+      "id": "01a2b424dee1713fb8636ff62c4de5fc",
+      "type": "group",
+      "name": "Heading",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee07ffb8337208c0f49772a",
+          "type": "rectangle",
+          "name": "Band",
+          "x": "-3mm",
+          "y": "-3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "69mm",
+          "height": "13.6mm",
+          "cornerRadius": "0mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "swatch": "01a2b424ded1778d8c24d5025582513c"
+            }
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f49772b",
+          "type": "text",
+          "name": "Number",
+          "x": "4.2mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "6mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0793e9e9fad1019c956d3"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "6.702778mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc39"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f49772c",
+          "type": "text",
+          "name": "Name",
+          "x": "9.6mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49.4mm",
+          "height": "7mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a2b424ded0714cb3019cb898dc0119"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 600,
+                "size": "4.409722mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b2"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle",
+            "shrinkTo": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f497712",
+      "type": "group",
+      "name": "9 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee07ffb8337208c0f49770f",
+          "type": "text",
+          "name": "Size",
+          "x": "4.2mm",
+          "y": "13.003111mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "9"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497710",
+          "type": "text",
+          "name": "Serif",
+          "x": "9.6mm",
+          "y": "13.003111mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Spectral",
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497711",
+          "type": "text",
+          "name": "Sans",
+          "x": "9.6mm",
+          "y": "16.972111mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Barlow",
+                "weight": 500,
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f497716",
+      "type": "group",
+      "name": "8 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee07ffb8337208c0f497713",
+          "type": "text",
+          "name": "Size",
+          "x": "4.2mm",
+          "y": "23.820611mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "8"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497714",
+          "type": "text",
+          "name": "Serif",
+          "x": "9.6mm",
+          "y": "24.085194mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "4.233611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Spectral",
+                "size": "2.822222mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497715",
+          "type": "text",
+          "name": "Sans",
+          "x": "9.6mm",
+          "y": "27.613194mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "4.233611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Barlow",
+                "weight": 500,
+                "size": "2.822222mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f49771a",
+      "type": "group",
+      "name": "7 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee07ffb8337208c0f497717",
+          "type": "text",
+          "name": "Size",
+          "x": "4.2mm",
+          "y": "33.756111mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "7"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497718",
+          "type": "text",
+          "name": "Serif",
+          "x": "9.6mm",
+          "y": "34.285306mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Spectral",
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497719",
+          "type": "text",
+          "name": "Sans",
+          "x": "9.6mm",
+          "y": "37.372306mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "3.704389mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Barlow",
+                "weight": 500,
+                "size": "2.469444mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f49771e",
+      "type": "group",
+      "name": "6 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee07ffb8337208c0f49771b",
+          "type": "text",
+          "name": "Size",
+          "x": "4.2mm",
+          "y": "42.809611mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "6"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f49771c",
+          "type": "text",
+          "name": "Serif",
+          "x": "9.6mm",
+          "y": "43.603389mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "3.175194mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Spectral",
+                "size": "2.116667mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f49771d",
+          "type": "text",
+          "name": "Sans",
+          "x": "9.6mm",
+          "y": "46.249389mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "3.175194mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Barlow",
+                "weight": 500,
+                "size": "2.116667mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f497722",
+      "type": "group",
+      "name": "5 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee07ffb8337208c0f49771f",
+          "type": "text",
+          "name": "Size",
+          "x": "4.2mm",
+          "y": "50.981111mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "5"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497720",
+          "type": "text",
+          "name": "Serif",
+          "x": "9.6mm",
+          "y": "52.0395mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "2.646mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Spectral",
+                "size": "1.763889mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497721",
+          "type": "text",
+          "name": "Sans",
+          "x": "9.6mm",
+          "y": "54.2445mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "2.646mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Barlow",
+                "weight": 500,
+                "size": "1.763889mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f497726",
+      "type": "group",
+      "name": "4 pt",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "folder": true,
+      "layers": [
+        {
+          "id": "01a2b424dee07ffb8337208c0f497723",
+          "type": "text",
+          "name": "Size",
+          "x": "4.2mm",
+          "y": "58.270611mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "5mm",
+          "height": "4.762806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "4"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "3.175mm",
+                "colour": {
+                  "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497724",
+          "type": "text",
+          "name": "Serif",
+          "x": "9.6mm",
+          "y": "59.593611mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "2.116806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Spectral",
+                "size": "1.411111mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        },
+        {
+          "id": "01a2b424dee07ffb8337208c0f497725",
+          "type": "text",
+          "name": "Sans",
+          "x": "9.6mm",
+          "y": "61.357611mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "49mm",
+          "height": "2.116806mm",
+          "paragraphs": [
+            {
+              "content": [
+                "Draw two cards, then discard one."
+              ],
+              "style": {
+                "font": "Barlow",
+                "weight": 500,
+                "size": "1.411111mm",
+                "colour": {
+                  "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+                },
+                "align": "left",
+                "leading": 1.2
+              }
+            }
+          ],
+          "fit": {
+            "verticalAlign": "middle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f497727",
+      "type": "text",
+      "name": "Italic",
+      "x": "9.6mm",
+      "y": "66.310389mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "49mm",
+      "height": "3.175194mm",
+      "paragraphs": [
+        {
+          "content": [
+            "If you did, it isn’t your turn any more."
+          ],
+          "style": {
+            "font": "Spectral",
+            "italic": true,
+            "size": "2.116667mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dee07ffb8337208c0f497728",
+      "type": "text",
+      "name": "Size",
+      "x": "4.2mm",
+      "y": "65.516611mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "5mm",
+      "height": "4.762806mm",
+      "paragraphs": [
+        {
+          "content": [
+            "6"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 800,
+            "size": "3.175mm",
+            "colour": {
+              "swatch": "01a2b424ded17bd0884ede30ab16cc3a"
+            },
+            "align": "left",
+            "leading": 1.2
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "01a2b424dee17b8dacf7d9200293ee13",
+      "type": "text",
+      "name": "Look for",
+      "x": "4.2mm",
+      "y": "74.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "54.6mm",
+      "height": "9.8mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a2b424ded07971b3bcb8dbb6f64810"
+            }
+          ],
+          "style": {
+            "font": "Barlow",
+            "weight": 500,
+            "size": "2.610556mm",
+            "colour": {
+              "swatch": "01a2b424ded17f99902e88f6e5e087b1"
+            },
+            "align": "left",
+            "leading": 1.16
+          }
+        }
+      ],
+      "fit": {
+        "verticalAlign": "bottom",
+        "shrinkTo": 0.85
+      }
+    }
+  ],
+  "back": "01a2b424dedc7de089b12a29e942e885",
+  "rules": []
+}

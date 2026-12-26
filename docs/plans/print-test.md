@@ -1,6 +1,7 @@
 # Print test plan
 
-> **Status:** proposed (2026-12-26). The lead chose it as the next piece of work. This is the last step of [Phase 4](phase-4.md): "a full set
+> **Status:** in progress (2026-12-26). Step 1 is built: the deck and the result sheet are in [print-test](../../print-test/README.md). Round 1, printing at
+> home, is next. This is the last step of [Phase 4](phase-4.md): "a full set
 > printed by a real print shop, and as home print-and-play".
 
 ## Goal

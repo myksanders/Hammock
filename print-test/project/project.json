@@ -1,0 +1,483 @@
+{
+  "format": 18,
+  "name": "Print test",
+  "sets": [
+    {
+      "id": "01a2b424def57f8fb4f3e95e52f8c6d0",
+      "name": "Print test",
+      "cardWidth": "63mm",
+      "cardHeight": "88mm",
+      "template": "01a2b424dedf7ffead7f8ed0e55bee3f",
+      "templateRules": [
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Target"
+              ]
+            }
+          ],
+          "template": "01a2b424dee07ffb8337208c0f49770e"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Small text, dark on light"
+              ]
+            }
+          ],
+          "template": "01a2b424dee17b8dacf7d9200293ee14"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Small text, light on dark"
+              ]
+            }
+          ],
+          "template": "01a2b424dee17f13b0c52df69770051e"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Lines"
+              ]
+            }
+          ],
+          "template": "01a2b424dee17ff4ac0029ef5922848d"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Colours"
+              ]
+            }
+          ],
+          "template": "01a2b424dee27f5abea96c93914d4a38"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Greys and blacks"
+              ]
+            }
+          ],
+          "template": "01a2b424dee47facbb04fd66be853e58"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Pictures"
+              ]
+            }
+          ],
+          "template": "01a2b424dee57f7dbd00b34fabe54fe6"
+        },
+        {
+          "when": [
+            {
+              "field": "01a2b424ded07ad590728b253173dc62",
+              "test": "is",
+              "values": [
+                "Looks"
+              ]
+            }
+          ],
+          "template": "01a2b424def37fde9b99170607fb9a16"
+        }
+      ]
+    }
+  ],
+  "swatches": [
+    {
+      "id": "01a2b424ded1778d8c24d5025582513c",
+      "name": "Night",
+      "colour": {
+        "rgb": "#14161F"
+      }
+    },
+    {
+      "id": "01a2b424ded17bd0884ede30ab16cc38",
+      "name": "Paper",
+      "colour": {
+        "rgb": "#F6EDD9"
+      }
+    },
+    {
+      "id": "01a2b424ded17bd0884ede30ab16cc39",
+      "name": "Gold",
+      "colour": {
+        "rgb": "#D9A441"
+      }
+    },
+    {
+      "id": "01a2b424ded17bd0884ede30ab16cc3a",
+      "name": "Ember",
+      "colour": {
+        "rgb": "#B5402B"
+      }
+    },
+    {
+      "id": "01a2b424ded17bd0884ede30ab16cc3b",
+      "name": "Tide",
+      "colour": {
+        "rgb": "#1E6274"
+      }
+    },
+    {
+      "id": "01a2b424ded17f99902e88f6e5e087af",
+      "name": "Grove",
+      "colour": {
+        "rgb": "#2F6B45"
+      }
+    },
+    {
+      "id": "01a2b424ded17f99902e88f6e5e087b0",
+      "name": "Dusk",
+      "colour": {
+        "rgb": "#59397F"
+      }
+    },
+    {
+      "id": "01a2b424ded17f99902e88f6e5e087b1",
+      "name": "Ink",
+      "colour": {
+        "rgb": "#1C1A22"
+      }
+    },
+    {
+      "id": "01a2b424ded17f99902e88f6e5e087b2",
+      "name": "White",
+      "colour": {
+        "rgb": "#FFFFFF"
+      }
+    },
+    {
+      "id": "01a2b424ded17f99902e88f6e5e087b3",
+      "name": "Black",
+      "colour": {
+        "rgb": "#000000"
+      }
+    },
+    {
+      "id": "01a2b424ded17f99902e88f6e5e087b4",
+      "name": "Mist",
+      "colour": {
+        "rgb": "#DCE3E6"
+      }
+    },
+    {
+      "id": "01a2b424ded17f99902e88f6e5e087b5",
+      "name": "Rich black",
+      "colour": {
+        "cmyk": [
+          60,
+          40,
+          40,
+          100
+        ]
+      }
+    }
+  ],
+  "symbols": [
+    {
+      "id": "01a2b424ded57f45999881ab377cb31d",
+      "name": "Coin",
+      "width": "10mm",
+      "height": "10mm",
+      "placement": "centred",
+      "scale": 1.05,
+      "layers": [
+        {
+          "id": "01a2b424ded3768c8f79e01ea6ec0454",
+          "type": "ellipse",
+          "name": "Disc",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "10mm",
+          "height": "10mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#D9A441"
+            }
+          }
+        },
+        {
+          "id": "01a2b424ded575a1abafea05447143e1",
+          "type": "ellipse",
+          "name": "Heart",
+          "x": "3mm",
+          "y": "3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "4mm",
+          "height": "4mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#FFFFFF"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a2b424ded67d6983a9d79dcd461dc1",
+      "name": "Leaf",
+      "width": "10mm",
+      "height": "10mm",
+      "placement": "centred",
+      "layers": [
+        {
+          "id": "01a2b424ded67d6983a9d79dcd461dc0",
+          "type": "path",
+          "name": "Leaf",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M0 10 C0 3 4 0 10 0 C10 7 6 10 0 10 Z",
+          "fillRule": "nonZero",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#2F6B45"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "printSetups": [
+    {
+      "id": "01a2b424defc7dbcb8073b5b14222b0d",
+      "name": "Letter, cards touching",
+      "paperWidth": "215.9mm",
+      "paperHeight": "279.4mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": true,
+        "length": "3mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 600,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    },
+    {
+      "id": "01a2b424defe7d04b91aae2bcd7e084c",
+      "name": "Letter, shorter marks",
+      "paperWidth": "215.9mm",
+      "paperHeight": "279.4mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": "1mm",
+      "cropMarks": {
+        "show": true,
+        "length": "2mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 600,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    },
+    {
+      "id": "01a2b424defe7d04b91aae2bcd7e084d",
+      "name": "Letter, with gaps",
+      "paperWidth": "215.9mm",
+      "paperHeight": "279.4mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "gaps",
+      "gutter": "2mm",
+      "bleed": "1mm",
+      "cropMarks": {
+        "show": true,
+        "length": "2mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 600,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    },
+    {
+      "id": "01a2b424defe7d04b91aae2bcd7e084e",
+      "name": "A4, cards touching",
+      "paperWidth": "210mm",
+      "paperHeight": "297mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": true,
+        "length": "3mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 600,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    },
+    {
+      "id": "01a2b424defe7d04b91aae2bcd7e084f",
+      "name": "A4, with gaps",
+      "paperWidth": "210mm",
+      "paperHeight": "297mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "gaps",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": true,
+        "length": "3mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 600,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    },
+    {
+      "id": "01a2b424defe7d04b91aae2bcd7e0850",
+      "name": "Print shop, one card per page",
+      "paperWidth": null,
+      "paperHeight": null,
+      "orientation": "portrait",
+      "margins": {
+        "top": "0mm",
+        "right": "0mm",
+        "bottom": "0mm",
+        "left": "0mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": false,
+        "length": "5mm",
+        "offset": "3mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "followingPage",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 600,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    }
+  ]
+}
