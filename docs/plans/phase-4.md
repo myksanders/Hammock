@@ -141,3 +141,4 @@ when the setup prints a slug. With nothing changed since the last snapshot, the 
 
 ### 9. The exit test
 - A full set printed by a real shop from a Hammock PDF, and printed at home on Letter or A4.
+  Planned in [print-test.md](print-test.md).
