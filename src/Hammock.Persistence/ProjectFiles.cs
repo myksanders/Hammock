@@ -385,3 +385,26 @@ internal sealed class AddPathSymmetry : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 17 → 18 (ADR 0058): a print setup says how much ink its shop allows. Older setups get the usual limit, which only
+/// adds a warning.
+/// </summary>
+internal sealed class AddInkLimits : Migration
+{
+    private const int Usual = 300; // as PrintSetup.StandardInkLimit was then; migrations never change
+
+    public override int FromVersion => 17;
+
+    public override void Apply(ProjectFiles files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        if (files.Project["printSetups"] is JsonArray setups)
+        {
+            foreach (var setup in setups.OfType<JsonObject>())
+            {
+                setup["inkLimit"] = Usual;
+            }
+        }
+    }
+}

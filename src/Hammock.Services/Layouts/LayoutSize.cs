@@ -29,6 +29,7 @@ internal static class LayoutSize
         var result = template with
         {
             Size = size,
+            Bleed = Length.Max(template.Bleed, Template.BleedFor(size)),
             Layers = [.. template.Layers.Select(l => Scale(l, scale)).Select(l => l with { Transform = Shift(l.Transform, dx, dy) })],
             Rules = [.. template.Rules.Select(r => r with { Changes = [.. r.Changes.Select(c => Scale(c, scale))] })],
             Looks = [.. template.Looks.Select(l => l with { Graph = l.Graph.MapSettings(v => v is LengthSetting s ? new LengthSetting(By(s.Length, scale)) : v) })],
@@ -71,11 +72,12 @@ internal static class LayoutSize
         var was = LayerGeometry.CardBounds(before, layer.Id);
         var now = LayerGeometry.CardBounds(result, layer.Id);
         var (cardWidth, cardHeight) = (result.Size.Width.Points, result.Size.Height.Points);
+        double Past(double was) => was >= before.Bleed.Points - Touching ? Math.Max(was, result.Bleed.Points) : was; // what filled the bleed fills the new one
         var box = RectD.FromCorners(
-            edges.Left ? Math.Min(now.X, was.X) : now.X,
-            edges.Top ? Math.Min(now.Y, was.Y) : now.Y,
-            edges.Right ? Math.Max(now.Right, cardWidth + was.Right - before.Size.Width.Points) : now.Right,
-            edges.Bottom ? Math.Max(now.Bottom, cardHeight + was.Bottom - before.Size.Height.Points) : now.Bottom);
+            edges.Left ? Math.Min(now.X, -Past(-was.X)) : now.X,
+            edges.Top ? Math.Min(now.Y, -Past(-was.Y)) : now.Y,
+            edges.Right ? Math.Max(now.Right, cardWidth + Past(was.Right - before.Size.Width.Points)) : now.Right,
+            edges.Bottom ? Math.Max(now.Bottom, cardHeight + Past(was.Bottom - before.Size.Height.Points)) : now.Bottom);
         var own = RectD.Around([back.Apply(new PointD(box.X, box.Y)), back.Apply(new PointD(box.Right, box.Bottom))]);
         var old = LayerGeometry.LocalBounds(result.FindLayer(layer.Id)!);
         var (sx, sy) = (old.Width > 0 ? own.Width / old.Width : 1, old.Height > 0 ? own.Height / old.Height : 1);
@@ -84,10 +86,12 @@ internal static class LayoutSize
             : l);
     }
 
+    // How near an edge, in points, counts as on it.
+    private const double Touching = 0.05;
+
     // The card's edges a layer touches or runs past.
     private static Edges Reached(Template template, Layer layer)
     {
-        const double Touching = 0.05;
         var box = LayerGeometry.CardBounds(template, layer.Id);
         return new Edges(
             box.X <= Touching, box.Y <= Touching, box.Right >= template.Size.Width.Points - Touching, box.Bottom >= template.Size.Height.Points - Touching);

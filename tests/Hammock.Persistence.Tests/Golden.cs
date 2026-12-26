@@ -21,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v17");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v18");
+
+    public static string FolderV17 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v17");
 
     public static string FolderV16 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v16");
 
@@ -100,10 +102,20 @@ internal static class Golden
     public static readonly NodeId Future = new(Id(119));
 
     /// <summary>
-    /// The current golden project: format 16's, with symmetrical paths on the back: half a gem, half a banner about a level
-    /// axis, and a quarter of a frame (format 17).
+    /// The current golden project: format 17's, with a shop that allows less ink than usual, and a setup that isn't checked for
+    /// it (format 18).
     /// </summary>
     public static Project Project()
+    {
+        var v17 = ProjectV17();
+        return v17 with { PrintSetups = [v17.PrintSetups[0] with { InkLimit = 280 }, v17.PrintSetups[1] with { InkLimit = null }] };
+    }
+
+    /// <summary>
+    /// The format 17 golden project: format 16's, with symmetrical paths on the back: half a gem, half a banner about a level
+    /// axis, and a quarter of a frame (format 17).
+    /// </summary>
+    public static Project ProjectV17()
     {
         var v16 = ProjectV16();
         var back = v16.Templates[new TemplateId(Id(31))];

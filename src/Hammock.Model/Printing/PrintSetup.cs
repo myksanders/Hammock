@@ -97,6 +97,12 @@ public sealed record PrintSetup(PrintSetupId Id, string Name)
     /// <summary>The resolution pictures should have at their printed size, in pixels per inch; preflight warns below it.</summary>
     public int PictureResolution { get; init; } = 300;
 
+    /// <summary>
+    /// The most ink the print shop allows in one place, all four inks added up in percent; preflight warns above it when
+    /// printing in CMYK. Null when nobody needs to be warned.
+    /// </summary>
+    public int? InkLimit { get; init; } = StandardInkLimit;
+
     /// <summary>The sets to print, in the project's order; empty for all of them.</summary>
     public ValueList<SetId> Sets { get; init; } = [];
 
@@ -113,6 +119,15 @@ public sealed record PrintSetup(PrintSetupId Id, string Name)
     public PhysicalSize? Sheet => Paper is { } paper
         ? (Orientation == SheetOrientation.Landscape) == paper.IsPortrait ? paper.Rotated : paper
         : null;
+
+    /// <summary>What most shops allow on coated card.</summary>
+    public const int StandardInkLimit = 300;
+
+    /// <summary>The lowest ink limit a setup can have: one ink, solid.</summary>
+    public const int MinInkLimit = 100;
+
+    /// <summary>The highest ink limit a setup can have: every ink, solid.</summary>
+    public const int MaxInkLimit = 400;
 
     /// <summary>The highest picture resolution a setup can ask for.</summary>
     public const int MaxPictureResolution = 2400;

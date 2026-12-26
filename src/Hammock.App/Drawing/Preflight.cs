@@ -5,6 +5,7 @@ using Hammock.Imaging;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
+using Hammock.Print;
 using Hammock.Print.Imposition;
 using Hammock.Rendering;
 
@@ -49,6 +50,9 @@ internal enum PreflightKind
     /// <summary>An outline is thinner than a press can be trusted to hold (<see cref="Preflight.ThinnestLine"/>).</summary>
     OutlineTooThin,
 
+    /// <summary>A colour takes more ink than the setup's shop allows (ADR 0058).</summary>
+    TooMuchInk,
+
     /// <summary>Pictures are RGB and will be converted with the profile: a note, not a problem.</summary>
     PicturesConverted,
 
@@ -71,6 +75,9 @@ internal sealed record PreflightItem(PreflightKind Kind, Card? Card, TemplateId?
     public int Cards { get; init; } = 1;
 
     public double Ppi { get; init; }
+
+    /// <summary>For too much ink, the most found, all four inks added up in percent.</summary>
+    public double Ink { get; init; }
 
     /// <summary>For a slow look, about how long drawing it for every card it differs on takes.</summary>
     public TimeSpan Time { get; init; }
@@ -110,6 +117,11 @@ internal static class Preflight
         var anyPicture = false;
         var blending = new HashSet<LayerId>();
 
+        // Ink adds up only in CMYK, so without a profile there is nothing to check.
+        using var profile = pages.Setup is { Profile: { } named, InkLimit: not null } ? project.Session.Profiles.Load(named) : null;
+        var inks = profile is null ? null : new InkUse(profile);
+        var inkLimit = pages.Setup.InkLimit ?? double.MaxValue;
+
         TemplateId? front = null;
         void Shared(PreflightKind kind, Card card, TemplateId template, bool back, LayerId? layer, string name, double ppi = 0)
         {
@@ -117,6 +129,18 @@ internal static class Preflight
             shared[key] = shared.TryGetValue(key, out var found)
                 ? found with { Cards = found.Cards + 1, Ppi = Math.Min(found.Ppi, ppi) }
                 : new PreflightItem(kind, card, template, back, layer, name) { Ppi = ppi, Front = front };
+        }
+
+        void Inked(double ink, Card card, TemplateId template, bool back, LayerId? layer, string name)
+        {
+            if (ink <= inkLimit + 0.5)
+            {
+                return;
+            }
+
+            Shared(PreflightKind.TooMuchInk, card, template, back, layer, name);
+            var key = (PreflightKind.TooMuchInk, template, back, layer?.ToString() ?? name);
+            shared[key] = shared[key] with { Ink = Math.Max(shared[key].Ink, ink) };
         }
 
         PictureInfo? Inspect(string? path)
@@ -218,6 +242,11 @@ internal static class Preflight
                         Own(new PreflightItem(PreflightKind.UnknownSymbol, card, templateId, back, layer, LayerName(layer)));
                     }
 
+                    if (inks is not null)
+                    {
+                        Inked(inks.Of(frame.Set, frame.Frame.Text.Stroke), card, templateId, back, layer, LayerName(layer));
+                    }
+
                     if (Outside(frame.Frame.Placement, frame.Frame.Text.Width, frame.Frame.Text.Height, list, template.SafeMargin))
                     {
                         Shared(PreflightKind.TextOutsideSafeArea, card, templateId, back, layer, LayerName(layer));
@@ -250,8 +279,19 @@ internal static class Preflight
 
                 await CheckLooksAsync(list, back, templateId, LayerName, card);
 
-                foreach (var (drawn, scale) in Drawn(CardEvaluator.Adapt(template, card, current.Swatches).Layers, 1))
+                foreach (var (look, _) in inks is null ? [] : list.Looks())
                 {
+                    Inked(inks!.Of(look.Effect) * look.Opacity, card, templateId, back, look.Layer, LayerName(look.Layer));
+                }
+
+                foreach (var (drawn, scale, opacity) in Drawn(CardEvaluator.Adapt(template, card, current.Swatches).Layers, 1, 1))
+                {
+                    if (inks is not null && drawn is ShapeLayer shape)
+                    {
+                        var resolved = (ShapeLayer)TemplateColours.Map(shape, current.Resolve);
+                        Inked(Math.Max(inks.Of(resolved.Fill), inks.Of(resolved.Stroke)) * opacity, card, templateId, back, drawn.Id, LayerName(drawn.Id));
+                    }
+
                     if (LayerOutline.Of(drawn) is { } line && line.Width > Length.Zero && line.Width.Points * scale < ThinnestLine.Points * 0.999)
                     {
                         Shared(PreflightKind.OutlineTooThin, card, templateId, back, drawn.Id, LayerName(drawn.Id));
@@ -320,14 +360,14 @@ internal static class Preflight
         return [.. items.OrderBy(i => i.IsNote).ThenBy(i => i.Kind)];
     }
 
-    // The layers that will be drawn, in groups too, each with how much its place on the card scales it.
-    private static IEnumerable<(Layer Layer, double Scale)> Drawn(IEnumerable<Layer> layers, double scale)
+    // The layers that will be drawn, in groups too, each with how much its place on the card scales it and how opaque it is.
+    private static IEnumerable<(Layer Layer, double Scale, double Opacity)> Drawn(IEnumerable<Layer> layers, double scale, double opacity)
     {
         foreach (var layer in layers.Where(l => l.Visible && l.Opacity > 0))
         {
             var own = scale * Math.Sqrt(Math.Abs(layer.Transform.ScaleX * layer.Transform.ScaleY));
-            yield return (layer, own);
-            foreach (var inner in layer is GroupLayer group ? Drawn(group.Layers, own) : [])
+            yield return (layer, own, opacity * layer.Opacity);
+            foreach (var inner in layer is GroupLayer group ? Drawn(group.Layers, own, opacity * layer.Opacity) : [])
             {
                 yield return inner;
             }

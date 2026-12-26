@@ -45,11 +45,18 @@ public sealed record Template(
     /// <summary>3 mm, the usual bleed print shops ask for.</summary>
     public static Length StandardBleed { get; } = Length.Millimetre(3);
 
+    /// <summary>
+    /// The bleed a new template of this size starts with: an eighth of an inch for the American size, which its printers ask for
+    /// to the pixel, and <see cref="StandardBleed"/> for every other.
+    /// </summary>
+    public static Length BleedFor(PhysicalSize size) =>
+        size == PhysicalSize.Cards.UsPoker || size.Rotated == PhysicalSize.Cards.UsPoker ? Length.Inch(0.125m) : StandardBleed;
+
     /// <summary>3 mm inside the trim, a common safe area.</summary>
     public static Length StandardSafeMargin { get; } = Length.Millimetre(3);
 
     public static Template Create(string name, PhysicalSize size) =>
-        new(TemplateId.New(), name, size, StandardBleed, StandardSafeMargin, [], []);
+        new(TemplateId.New(), name, size, BleedFor(size), StandardSafeMargin, [], []);
 
     /// <summary>The field a layer's property is bound to, or null when it keeps the template's own value.</summary>
     public FieldId? BindingOf(LayerId layer, BoundProperty property) =>

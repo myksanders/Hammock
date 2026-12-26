@@ -86,6 +86,7 @@ internal static class PrintSetupJson
         }
 
         w.WriteNumber("pictureResolution", setup.PictureResolution);
+        WriteCount(w, "inkLimit", setup.InkLimit); // format 18
         w.WriteStartArray("sets");
         foreach (var set in setup.Sets)
         {
@@ -140,6 +141,7 @@ internal static class PrintSetupJson
             BackOffsetY = r.AnyLength("backOffsetY"),
             Profile = IsNull(r, "profile") ? null : r.String("profile"),
             PictureResolution = r.Int("pictureResolution"),
+            InkLimit = Count(r, "inkLimit"),
             Sets = [.. r.Array("sets").Select((node, i) => new SetId(System.Guid.ParseExact(r.StringValue(node, $"sets[{i}]"), "N")))],
             Only = IsNull(r, "only") ? null : TemplateJson.ReadCondition(r.Object(r.Json["only"], "only"), schema),
             Copies = IsNull(r, "copies") ? null : r.FieldId("copies"),

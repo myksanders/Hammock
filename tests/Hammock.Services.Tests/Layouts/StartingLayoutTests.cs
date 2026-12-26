@@ -244,6 +244,17 @@ public sealed class StartingLayoutTests : IDisposable
     }
 
     [Fact]
+    public void On_a_US_poker_card_the_background_fills_the_eighth_of_an_inch_its_printers_ask_for()
+    {
+        var fitted = Fit(Other(_name, _cost, _realm, _rules), Make(), PhysicalSize.Cards.UsPoker);
+
+        Assert.Equal(Length.Inch(0.125m), fitted.Bleed);
+        var mount = LayerGeometry.CardBounds(fitted, fitted.Layers.Single(l => l.Name == "Mount").Id);
+        Assert.True(mount.X <= -9 + 0.01 && mount.Y <= -9 + 0.01 && mount.Right >= 180 + 9 - 0.01 && mount.Bottom >= 252 + 9 - 0.01, $"{mount}");
+        Assert.Equal(Template.StandardBleed, Fit(Other(_name), Make(), PhysicalSize.Cards.Tarot).Bleed);
+    }
+
+    [Fact]
     public void A_sideways_layout_stays_sideways_in_an_upright_set()
     {
         var layout = Make(t => t with { Size = t.Size.Rotated });

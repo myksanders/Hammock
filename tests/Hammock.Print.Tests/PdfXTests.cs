@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Hammock.ColourManagement;
 using Hammock.Evaluation;
+using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
@@ -49,6 +50,26 @@ public sealed class PdfXTests : IDisposable
         var xmp = pdf.Streams.Single(s => pdf.Objects[s.Key].Contains("/Subtype /XML", StringComparison.Ordinal)).Value;
         Assert.Contains("<pdfxid:GTS_PDFXVersion>PDF/X-4</pdfxid:GTS_PDFXVersion>", System.Text.Encoding.UTF8.GetString(xmp), StringComparison.Ordinal);
         Assert.All(pdf.Pages, p => Assert.Contains("/Group << /S /Transparency /CS /DeviceCMYK >>", p, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Ink_adds_up_as_the_pdf_prints_it()
+    {
+        var inks = new InkUse(_profile);
+        var rich = new CmykColour(80, 70, 70, 100);
+        Assert.Equal(320, inks.Of(rich), 3);
+        Assert.Equal(100, inks.Of(RgbColour.Black), 3); // black ink alone
+        var red = _profile.FromSrgb(1, 0, 0);
+        Assert.Equal((red.C + red.M + red.Y + red.K) * 100, inks.Of(new RgbColour(255, 0, 0)), 0.5);
+
+        // The heaviest stop counts, for as much of it as shows.
+        var end = LengthPoint.Mm(10, 0);
+        Assert.Equal(320, inks.Of(new LinearGradient(default, end, [new GradientStop(0, RgbColour.White), new GradientStop(1, rich)])), 3);
+        Assert.Equal(160, inks.Of(new LinearGradient(default, end, [new GradientStop(0, RgbColour.White), new GradientStop(1, rich, 0.5)])), 3);
+        Assert.Equal(0, inks.Of((Paint?)null));
+
+        // A shadow prints in its own ink, at its strength.
+        Assert.Equal(128, inks.Of(new BlendEffect(new FillEffect(LayerPicture.Instance, rich, 0.4), LayerPicture.Instance, LookBlend.Normal, 1)), 3);
     }
 
     [Fact]

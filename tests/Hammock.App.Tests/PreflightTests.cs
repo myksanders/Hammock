@@ -9,6 +9,7 @@ using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Services.Design;
+using Hammock.Services.Editing;
 using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
 
@@ -163,6 +164,63 @@ public sealed class PreflightTests : IDisposable
 
         await project.ShowPrintSetupCommand.ExecuteAsync(null);
         Assert.NotNull(shown);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Preflight_warns_of_more_ink_than_the_shop_allows_only_when_printing_in_CMYK()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var project = vm.Project!;
+        var design = project.Design;
+
+        // A panel in a swatch of 340 % ink.
+        design.UseToolCommand.Execute(DesignTool.Rectangle);
+        design.Session!.Press(new PointD(20, 80), default, 1);
+        design.Session.DragTo(new PointD(100, 160), default, 1);
+        design.Session.Release();
+        Dispatcher.UIThread.RunJobs();
+        var panel = design.Session.Selection.Single();
+        var heavy = Swatch.Create("Heavy", new CmykColour(90, 80, 70, 100));
+        project.Document.Edit(EditLabels.NewTemplate, t =>
+        {
+            t.AddSwatch(heavy);
+            t.UpdateTemplate(t.Project.Templates[design.Session.Template.Id].UpdateLayer(panel, l => (RectangleLayer)l with { Fill = new SolidPaint(new SwatchColour(heavy.Id)) }));
+        });
+
+        var ran = false;
+        dialogs.PrintSetup = async setup =>
+        {
+            setup.CopyCommand.Execute(null);
+            await setup.Checking;
+            Assert.False(setup.PrintsInInks);
+            Assert.DoesNotContain(setup.Checks, c => c.Item.Kind == PreflightKind.TooMuchInk); // RGB: no inks to add up
+
+            dialogs.Files.Enqueue(Path.Combine(AppContext.BaseDirectory, "TestData", "hammock-test-cmyk.icc"));
+            await setup.AddProfileCommand.ExecuteAsync(null);
+            Assert.True(setup.PrintsInInks);
+            Assert.Equal("300", setup.InkLimit);
+            await setup.Checking;
+            var ink = setup.Checks.Single(c => c.Item.Kind == PreflightKind.TooMuchInk);
+            Assert.Equal((panel, 3, 340), (ink.Item.Layer!.Value, ink.Item.Cards, (int)Math.Round(ink.Item.Ink)));
+            Assert.False(ink.IsNote);
+            Assert.Contains("340 %", ink.Text, StringComparison.Ordinal);
+
+            setup.InkLimit = "90";
+            Assert.Equal(Wording.Format(Strings.PrintSetup_BadInkLimit, 100, 400), setup.Problem);
+            setup.InkLimit = "340 %";
+            await setup.Checking;
+            Assert.Null(setup.Problem);
+            Assert.Equal(340, setup.SelectedSetup!.InkLimit);
+            Assert.DoesNotContain(setup.Checks, c => c.Item.Kind == PreflightKind.TooMuchInk);
+
+            setup.InkLimit = "";
+            Assert.Null(setup.SelectedSetup!.InkLimit);
+            ran = true;
+        };
+
+        await project.ShowPrintSetupCommand.ExecuteAsync(null);
+        Assert.True(ran);
         await CloseAsync(window);
     }
 
