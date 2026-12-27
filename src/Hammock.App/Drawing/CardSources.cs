@@ -1,6 +1,7 @@
 using Hammock.App.Typesetting;
 using Hammock.Evaluation;
 using Hammock.Model;
+using Hammock.Model.Templates;
 using Hammock.Rendering;
 
 namespace Hammock.App.Drawing;
@@ -37,7 +38,7 @@ public sealed class CardSources : IRenderSources
         Frames = frames;
         foreach (var f in frames)
         {
-            _byFrame.TryAdd(f.Frame.Text, f.Set);
+            _byFrame.TryAdd(Words(f.Frame.Text), f.Set);
         }
 
         _pictures = new Dictionary<string, SourceImage>(pictures, StringComparer.Ordinal);
@@ -129,7 +130,10 @@ public sealed class CardSources : IRenderSources
     public IReadOnlyList<PlacedArt> MissingArt { get; }
 
     // By content, not identity: a frame equal to one laid out here looks the same, whichever list it came from.
-    public LaidOutText? Text(TextOp text) => _byFrame.GetValueOrDefault(text);
+    public LaidOutText? Text(TextOp text) => _byFrame.GetValueOrDefault(Words(text));
+
+    // What is laid out: how the frame is laid on the card doesn't matter, and a card's finishes ask for it plain and at full strength (ADR 0062).
+    private static TextOp Words(TextOp text) => text with { Opacity = 1, Blend = LayerBlend.Normal, Finish = null };
 
     public SourceImage? Asset(string asset) => Shown(_pictures.GetValueOrDefault(asset));
 

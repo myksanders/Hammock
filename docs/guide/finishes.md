@@ -21,6 +21,8 @@ A card is more than its colours. Hammock knows three **finishes**, and works the
 
 Select one or more layers. The **Finish** panel, under Fill and outline, has three buttons that work together, so a title can be raised foil:
 
+![A title as raised gold foil on the canvas, and the Finish panel with Foil and Raised turned on](images/finish-panel.png)
+
 - **Foil** makes the layer metal. Its colours are ink over the metal: **white shows bare foil, and a colour tints it**. Black hides it.
 - **Gloss** varnishes it.
 - **Raised** makes it stand up, rounded off at its edges. A raised layer on another raised layer stands higher.

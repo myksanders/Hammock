@@ -18,7 +18,10 @@ public sealed record SourceImage(SKImage Image, double PixelsPerInch = SourceIma
 /// </summary>
 public interface IRenderSources
 {
-    /// <summary>The text frame laid out into glyph outlines, or null when there is nothing to lay it out with.</summary>
+    /// <summary>
+    /// The text frame laid out into glyph outlines, or null when there is nothing to lay it out with. The same whatever the step's
+    /// opacity, blend mode and finish: they say how it is laid on the card, and a look or a finish asks for it without them.
+    /// </summary>
     LaidOutText? Text(TextOp text);
 
     /// <summary>The project picture at <paramref name="asset"/>, or null when it can't be found.</summary>

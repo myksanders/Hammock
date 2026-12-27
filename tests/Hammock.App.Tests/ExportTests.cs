@@ -295,6 +295,44 @@ public sealed class ExportTests : IDisposable
         static IEnumerable<string?> Names(string[] paths) => paths.Select(Path.GetFileName).Order(StringComparer.Ordinal);
     }
 
+    [AvaloniaTheory]
+    [InlineData(100)]
+    [InlineData(50)]
+    public async Task Words_can_be_foil_and_raised(int opacity)
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs, DesignTool.Text);
+        var project = vm.Project!;
+        project.Design.Session!.SetFinish(LayerFinish.Foil, true);
+        project.Design.Session.SetFinish(LayerFinish.Raised, true);
+        project.Design.Opacity = $"{opacity}";
+        project.Design.CommitProperties();
+        project.Grid.Select([project.Grid.Rows[1].Id]);
+        dialogs.Folders.Enqueue(Out);
+        dialogs.Export3D = async export =>
+        {
+            await export.ChooseFolderCommand.ExecuteAsync(null);
+            export.Dpi = "150";
+            export.Objects = false;
+            await export.ExportCommand.ExecuteAsync(null);
+            Assert.Null(export.Problem);
+        };
+
+        await project.ShowExport3DCommand.ExecuteAsync(null);
+
+        // Half see-through words bring half as much. Raised is half the height to begin with, and strokes as thin as these don't reach it: their shoulders meet.
+        var full = 255 * opacity / 100.0;
+        Assert.Equal(full, Most("Metallic"), 2.0);
+        Assert.InRange(Most("Height"), full * 0.2, full * 0.51);
+        await CloseAsync(window);
+
+        int Most(string map)
+        {
+            using var picture = SKBitmap.Decode(Path.Combine(Out, "Card 1", $"Card 1_Front_{map}.png"));
+            return picture.Pixels.Max(p => p.Red);
+        }
+    }
+
     [AvaloniaFact]
     public async Task Only_the_selected_cards_go_to_3D_with_normals_for_the_program_chosen_and_the_corners_are_remembered()
     {
