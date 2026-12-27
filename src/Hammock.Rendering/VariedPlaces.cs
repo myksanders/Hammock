@@ -25,11 +25,11 @@ internal static class VariedPlaces
         {
             double Part(int which) => v.How switch
             {
-                LookVary.ByChance => Seeds.Part(v.Seed, i, which),
+                LookVary.ByChance => Seeds.Part(v.Seed, i, Seeds.Varied + which),
                 LookVary.InOrder => places.Count < 2 ? 0 : i / (places.Count - 1.0),
                 _ => brightness?[i] ?? 0,
             };
-            var way = (v.How == LookVary.ByChance ? 360 * Seeds.Part(v.Seed, i, 3) : p.Turn) * Math.PI / 180;
+            var way = (v.How == LookVary.ByChance ? 360 * Seeds.Part(v.Seed, i, Seeds.Varied + 3) : p.Turn) * Math.PI / 180;
             var move = v.Move.At(Part(2));
             return new LookPlace(p.X - (Math.Sin(way) * move), p.Y - (Math.Cos(way) * move), p.Turn + v.Turn.At(Part(1)), p.Size * Math.Max(0, v.Size.At(Part(0))));
         })];

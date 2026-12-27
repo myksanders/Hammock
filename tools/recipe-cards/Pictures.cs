@@ -17,7 +17,7 @@ internal static class Pictures
         var names = only.Select(NodeText.Recipe).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var title = session.Document.Current.Schema.Fields[0].Id;
         var cards = session.Document.Current.Cards.Values.Where(c => names.Count == 0 || names.Contains(((TextValue)c.Get(title)!).Text)).ToList();
-        var files = cards.Select(c => ((TextValue)c.Get(title)!).Text.ToLowerInvariant().Replace(' ', '-') + ".png").ToList();
+        var files = cards.Select(c => $"{((TextValue)c.Get(title)!).Text.ToLowerInvariant().Replace(' ', '-')}{(c.Get(Deck.Number) is NumberValue n ? $"-{n.Number}" : "")}.png").ToList();
         var result = await SetExporter.ExportAsync(open, cards, files, new ExportOptions(folder, dpi, WithBleed: false, Backs: true));
         if (result.FontsMissing.Count > 0)
         {
@@ -38,7 +38,7 @@ internal static class Pictures
 
     private static void Sheet(string folder, string name, List<string> files, double dpi)
     {
-        var columns = files.Count <= 8 ? Math.Min(files.Count, 3) : 6;
+        var columns = files.Count <= 9 ? Math.Min(files.Count, 3) : files.Count % 5 == 0 ? 5 : 6;
         var gap = (int)(dpi * 4 / 25.4);
         var pictures = files.Select(f => SKBitmap.Decode(Path.Combine(folder, f))).ToList();
         var (width, height) = (pictures[0].Width, pictures[0].Height);

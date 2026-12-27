@@ -83,40 +83,36 @@ internal static class ShadowsAndGlows
         ],
         ("Glass", [new Effect(BuiltInRecipes.OuterGlow, ("Colour", Effect.Rgb("#FFAE34")), ("Size", Effect.Mm(26)), ("Spread", Effect.Number(18)), ("Opacity", Effect.Number(100)))]));
 
-    private static readonly string[] Crystals = ["Leaning crystal", "Right crystal", "Great crystal", "Small crystal", "Low crystal"];
-
-    /// <summary>Crystals with a light in them, in a cave.</summary>
-    public static Illustration Crystal()
+    /// <summary>A jellyfish in the deep sea, that shines at its own edge.</summary>
+    public static Illustration Jellyfish()
     {
-        // A crystal: its foot's middle, how wide and how tall it is, and how far it leans.
-        static string Shard(string name, double x, double y, double width, double height, double lean, string dark, string mid, string light)
-        {
-            var (w, tip) = (width / 2, width * 0.85);
-            return $"""
-                <g id="{name}" transform="rotate({N(lean)} {N(x)} {N(y)})">
-                <path id="Left side" d="M{P(x - w, y)} L{P(x - w, y - height + tip)} L{P(x - (w * 0.1), y - height)} L{P(x - (w * 0.35), y - height + (tip * 1.25))} L{P(x - (w * 0.35), y)}Z" fill="{mid}"/>
-                <path id="Front" d="M{P(x - (w * 0.35), y)} L{P(x - (w * 0.35), y - height + (tip * 1.25))} L{P(x - (w * 0.1), y - height)} L{P(x + (w * 0.5), y - height + (tip * 1.2))} L{P(x + (w * 0.5), y)}Z" fill="{light}"/>
-                <path id="Right side" d="M{P(x + (w * 0.5), y)} L{P(x + (w * 0.5), y - height + (tip * 1.2))} L{P(x - (w * 0.1), y - height)} L{P(x + w, y - height + tip)} L{P(x + w, y)}Z" fill="{dark}"/>
-                </g>
-                """;
-        }
-
-        Effect[] lit = [new Effect(BuiltInRecipes.InnerGlow, ("Colour", Effect.Rgb("#D8F6FF")), ("Size", Effect.Mm(3.4)), ("Choke", Effect.Number(8)), ("Opacity", Effect.Number(90)))];
+        // The bell and what hangs from it, drawn about the middle of the bell's foot.
+        static string Bell(string name, string fill) => $"""
+            <path id="{name}" d="M-15.4,1.6 C-17.4,-13 -9.6,-23 0,-23 C9.6,-23 17.4,-13 15.4,1.6 C14,4.4 11.8,4 10.2,1.8 C8.4,4.8 5.4,4.8 3.6,2.2 C1.8,4.8 -1.8,4.8 -3.6,2.2 C-5.4,4.8 -8.4,4.8 -10.2,1.8 C-11.8,4 -14,4.4 -15.4,1.6Z" fill="{fill}"/>
+            """;
+        static string Arms(string name, string fill) => $"""
+            <path id="{name}" d="M-8.6,-2 C-10,6 -4.4,10 -7.4,17 C-9.4,22 -5.6,25 -8,31 C-3.6,27 -5,22 -3.6,17.6 C-1.8,12 -3.8,7 -2.4,1Z M-2.4,-2 C-3.4,8 2.6,12 -0.6,20 C-3,26 1.6,30 -1,37 C4.4,32 3.4,26 3.4,21 C3.4,14 1.6,8 2.8,1Z M4,-2 C3,6 8.8,9 7,16 C5.8,21 9.6,24 7.6,29.6 C12,25 11,20 10.8,15 C10.6,9 8,6 9,0Z" fill="{fill}"/>
+            """;
+        const string tentacles = "M-13.4,2 C-16,9 -10.4,14 -13.6,22 S-11,31 -13.6,36 M-10.6,2 C-12.6,11 -7.4,17 -10.8,25 S-7.6,34 -9.6,40 M12.8,2 C16,9 10,14 13.4,21 S10.4,30 13,35 M10.4,2 C13,10 8,17 10.6,25 S7.6,33 9.4,39 M0.6,4 C2,14 -3.6,22 0.4,31 S-1.6,38 0,42";
+        const string far = "#2B3F86";
         return new Illustration(
             [
-                .. Ground("#1D1633", "Cave"),
-                .. Svg("""
-                    <path id="Back rocks" d="M-5,-5 H68 V12 L60,24 L54,9 L47,18 L40,4 L30,10 L22,3 L15,20 L8,8 L2,26 L-5,18Z M-5,93 V52 L4,46 L12,56 L24,50 L40,54 L52,46 L60,54 L68,48 V93Z" fill="#2A2047"/>
+                .. Ground("url(#deep)", "Sea", """<defs><linearGradient id="deep" gradientUnits="userSpaceOnUse" x1="0" y1="-5" x2="0" y2="93"><stop offset="0" stop-color="#174A7E"/><stop offset="0.55" stop-color="#0C2350"/><stop offset="1" stop-color="#070F2A"/></linearGradient></defs>"""),
+                .. Svg($"""
+                    <g id="Specks" fill="#5C86C4"><circle cx="7" cy="30" r="0.5"/><circle cx="55" cy="34" r="0.6"/><circle cx="50" cy="8" r="0.4"/><circle cx="12" cy="9" r="0.4"/><circle cx="58" cy="58" r="0.5"/><circle cx="6" cy="60" r="0.4"/><circle cx="52" cy="71" r="0.4"/><circle cx="10" cy="46" r="0.3"/></g>
+                    <g transform="translate(9.4 22) rotate(-12) scale(0.27)">{Arms("Far arms", far)}{Bell("Far bell", far)}</g>
+                    <g transform="translate(55 57) rotate(10) scale(0.22)">{Arms("Farther arms", far)}{Bell("Farther bell", far)}</g>
                     """),
-                .. Svg(Shard("Leaning crystal", 17, 64, 9.6, 33, -24, "#4A3A9E", "#6C5BC8", "#8F80E4")),
-                .. Svg(Shard("Right crystal", 46.4, 64, 10.4, 37, 21, "#3D4FA8", "#5673CE", "#7FA0EA")),
-                .. Svg(Shard("Great crystal", 31.4, 67, 15.6, 60, -2, "#4F3AA6", "#7A5FD6", "#A38CF2")),
-                .. Svg(Shard("Small crystal", 23.4, 68, 7, 21, -10, "#3D4FA8", "#5C7BD6", "#8DB0F2")),
-                .. Svg(Shard("Low crystal", 40.4, 68.4, 7.4, 19, 12, "#4A3A9E", "#7462CF", "#9C8CEB")),
-                .. Svg("""
-                    <path id="Front rocks" d="M-5,93 V66 L6,60 L16,66.6 L27,63.4 L36,67 L48,62.6 L57,67 L68,60 V93Z" fill="#130E24"/>
-                    """),
+                .. Group("Jellyfish", Svg($"""
+                    <g transform="translate(32.6 32) rotate(7)">
+                    <path id="Tentacles" d="{tentacles}" fill="none" stroke="#7C6BE0" stroke-width="0.5" stroke-linecap="round"/>
+                    {Arms("Arms", "#5B2A9A")}
+                    {Bell("Bell", "#43207F")}
+                    <g id="Spots" fill="#FFB6EE"><circle cx="-5" cy="-14" r="1"/><circle cx="1.6" cy="-17" r="1.2"/><circle cx="6.4" cy="-12" r="0.8"/><circle cx="-1.6" cy="-10" r="0.7"/></g>
+                    </g>
+                    """)),
             ],
-            [.. Crystals.Select(c => (c, lit))]);
+            ("Bell", [new Effect(BuiltInRecipes.InnerGlow, ("Colour", Effect.Rgb("#FF8FE3")), ("Size", Effect.Mm(7)), ("Choke", Effect.Number(22)), ("Opacity", Effect.Number(100)))]),
+            ("Arms", [new Effect(BuiltInRecipes.InnerGlow, ("Colour", Effect.Rgb("#8FE6FF")), ("Size", Effect.Mm(2.2)), ("Choke", Effect.Number(14)), ("Opacity", Effect.Number(100)))]));
     }
 }

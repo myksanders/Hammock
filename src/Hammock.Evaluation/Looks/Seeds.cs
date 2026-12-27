@@ -22,10 +22,14 @@ public static class Seeds
         return hash;
     }
 
+    /// <summary>Where the numbers for varied points and for colours begin; scattered places have the ones before.</summary>
+    public const int Varied = 1000, Coloured = 2000;
+
     /// <summary>
     /// A number from 0 up to 1 for the <paramref name="index"/>th of many things sharing a seed, a different one for each
     /// <paramref name="which"/>. It takes no notice of how many things there are.
     /// </summary>
+    /// <remarks>One seed often lays out places, sizes and colours alike, so each has its own <paramref name="which"/>: or all small leaves would be red.</remarks>
     public static double Part(uint seed, int index, int which)
     {
         unchecked

@@ -7174,4 +7174,80 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>{0} points</value>
     <comment>Node panel: what a wire with points carries; {0} is how many</comment>
   </data>
+  <data name="Recipe_studs" xml:space="preserve">
+    <value>Studs</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_studs" xml:space="preserve">
+    <value>Round studs along the layer’s edge, lit by the project’s light. They print as sharp shapes, each in its own ink.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_sunburst" xml:space="preserve">
+    <value>Sunburst</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_sunburst" xml:space="preserve">
+    <value>Rays from the layer’s middle to its edge, whatever its shape. Spread is how much of the circle the rays take up.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_scatter" xml:space="preserve">
+    <value>Scatter</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_scatter" xml:space="preserve">
+    <value>Strews leaves, dots, stars or confetti inside the layer, each in one of the colours. Turn Show layer off to keep only what is strewn.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_count" xml:space="preserve">
+    <value>Count</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_count" xml:space="preserve">
+    <value>As many marks as Number says, in a ring or a row. Wire a card field into Number and every card shows its own.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_rough_edge" xml:space="preserve">
+    <value>Rough edge</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_rough_edge" xml:space="preserve">
+    <value>Tears the layer along its edge, with a paler rim of paper fibres. The torn outline goes on to the next effect, and the layer stays sharp in print.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_dashes" xml:space="preserve">
+    <value>Dashes</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_dashes" xml:space="preserve">
+    <value>The layer’s outline in dashes: stitches inside a frame, or a path in place of a plain line. For a line, turn Show layer off.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="NodePort_Rays" xml:space="preserve">
+    <value>Rays</value>
+    <comment>Ready-made effect Sunburst: how many rays</comment>
+  </data>
+  <data name="NodePort_Layout" xml:space="preserve">
+    <value>Layout</value>
+    <comment>Ready-made effect Count: in a ring or a row</comment>
+  </data>
+  <data name="NodePort_Mark" xml:space="preserve">
+    <value>Mark</value>
+    <comment>Ready-made effects Scatter and Count: what is repeated, chosen from a few words</comment>
+  </data>
+  <data name="NodePort_Smallest" xml:space="preserve">
+    <value>Smallest</value>
+    <comment>Ready-made effect Scatter: the smallest size, in percent of the size</comment>
+  </data>
+  <data name="NodePort_Showlayer" xml:space="preserve">
+    <value>Show layer</value>
+    <comment>Ready-made effects Scatter and Dashes: whether the layer itself is still drawn</comment>
+  </data>
+  <data name="NodePort_Rim" xml:space="preserve">
+    <value>Rim</value>
+    <comment>Ready-made effect Rough edge: how wide the paler rim is</comment>
+  </data>
+  <data name="NodePort_Rimcolour" xml:space="preserve">
+    <value>Rim colour</value>
+    <comment>Ready-made effect Rough edge: the colour of the paler rim</comment>
+  </data>
 </root>

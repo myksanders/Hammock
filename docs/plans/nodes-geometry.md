@@ -52,12 +52,12 @@ through as ever. Wire **Card field → Number** into **Count**, and that's a car
 ## The ready-made effects and their recipe cards
 | Effect | On the group | Its card shows |
 |---|---|---|
-| **Studs** | Size, Spacing, Inset, Colour, Shared light | A shield with studs round its rim |
-| **Sunburst** | Rays, Colour, Spread, Turn | A compass rose |
-| **Scatter** | Count, Size from–to, Colours, Seed, Per card | A tree in autumn |
-| **Count** | Number (wire a card field), Size, Radius, Colour, layout | Three cards in one picture, with 3, 7 and 12 stars |
-| **Rough edge** | Amount, Size, Seed, Per card | A treasure map |
-| **Dashes** | Dash, Gap, Width, Colour | A flight path to an X |
+| **Studs** | Size, Spacing, Inset, On corners, Colour, Shared light | A shield with studs round its rim |
+| **Sunburst** | Rays, Colour, Opacity, Spread, Turn | A compass rose |
+| **Scatter** | Mark, Count, Size and the smallest, Colours, Seed, Per card, Show layer | A tree in autumn |
+| **Count** | Number (wire a card field), Mark, Layout, Size, Radius, Colour | Three cards in one picture, with 3, 7 and 12 stars |
+| **Rough edge** | Amount, Size, Rim and its colour, Seed, Per card | A treasure map |
+| **Dashes** | Dash, Gap, Width, Inset, Colour, Show layer | A flight path to an X |
 
 The cards follow the rules of the [recipe cards](nodes-materials.md#the-recipe-cards): show, don't tell; the recipe step by step on
 the back. **Count** should appear on more than one real card with different values of a field, so that stepping through
@@ -79,7 +79,11 @@ the back. **Count** should appear on more than one real card with different valu
    right inks and no picture, and compare the PDF with the screen.
    *Done. A copied outline is in the file once, however many copies and cards use it. A layer cut to a shape is now cut in vectors as well, which Rough edge needs:
    before, any mask made the whole layer a picture. 2,000 copies take 30 to 130 ms at 300 ppi; 2,000 large copies of a picture take a second and a half.*
-6. **The six effects and their cards**, compared with the sketches.
+6. ✅ **The six effects and their cards**, compared with the sketches.
+   *Done. All six print as vectors in their colour's ink. An effect that follows the layer's outline is wired to it by itself when it is added, or to the torn edge before it.
+   Grown on the way: Studs also puts one on each corner; Scatter and Count have a choice of mark; Rough edge has a paler rim, as torn paper does, and passes its outline on;
+   Scatter and Dashes can leave the layer out. Count comes on three real cards, with 7, 5 and 10 stars in front. The Inner glow card is now a jellyfish, for the
+   crystals looked flat; its glow is there at a glance.*
 7. **The guide**, *What's new* and the recipe cards page. Then the pull request, for both parts.
 
 ## Watch for

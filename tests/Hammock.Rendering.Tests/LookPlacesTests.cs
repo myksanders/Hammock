@@ -16,6 +16,10 @@ public sealed class LookPlacesTests
     private static readonly DrawOp[] Box =
         [new ShapeOp(Transform.At(Pt(10), Pt(10)), 1, new RectangleOutline(Pt(40), Pt(20), Length.Zero), new SolidPaint(RgbColour.Black), null)];
 
+    // 40 across, open.
+    private static readonly DrawOp Line = new ShapeOp(Transform.Identity, 1, new PathOutline(new PathGeometry(
+        [new PathFigure(new LengthPoint(Pt(0), Pt(5)), [new LineSegment(new LengthPoint(Pt(40), Pt(5)))], false)], FillRule.NonZero)), null, null);
+
     private static IReadOnlyList<LookPlace> Places(LookPoints points) => LookPlaces.Of(points, Box, NoSources.Instance).Places;
 
     private static SKPath Path(LookShape shape) => LookShapes.Path(shape, Box, NoSources.Instance);
@@ -226,12 +230,20 @@ public sealed class LookPlacesTests
     [Fact]
     public void Along_an_open_line_the_first_and_last_dash_are_at_its_ends()
     {
-        var line = new ShapeOp(Transform.Identity, 1, new PathOutline(new PathGeometry(
-            [new PathFigure(new LengthPoint(Pt(0), Pt(5)), [new LineSegment(new LengthPoint(Pt(40), Pt(5)))], false)], FillRule.NonZero)), null, null);
-        using var path = LookShapes.Path(new DashShape(LayerShape.Instance, Pt(4), Pt(4), Pt(2), false), [line], NoSources.Instance);
+        using var path = LookShapes.Path(new DashShape(LayerShape.Instance, Pt(4), Pt(4), Pt(2), false), [Line], NoSources.Instance);
         var b = path.TightBounds;
         Assert.Equal((0, 4, 40, 6), (Math.Round(b.Left, 2), Math.Round(b.Top, 2), Math.Round(b.Right, 2), Math.Round(b.Bottom, 2)));
         Assert.Equal(6, Track.Of(path).Count); // 6 dashes and 5 gaps: 44, made to fit 40
+    }
+
+    /// <summary>The Dashes effect comes with an Inset for frames, which mustn't make a route on a map vanish.</summary>
+    [Fact]
+    public void Moving_the_outline_in_leaves_an_open_line_where_it_is()
+    {
+        using var plain = LookShapes.Path(new DashShape(LayerShape.Instance, Pt(4), Pt(4), Pt(2), false), [Line], NoSources.Instance);
+        using var moved = LookShapes.Path(new DashShape(new OffsetShape(LayerShape.Instance, Pt(-3)), Pt(4), Pt(4), Pt(2), false), [Line], NoSources.Instance);
+        Assert.Equal(plain.ToSvgPathData(), moved.ToSvgPathData());
+        Assert.False(plain.IsEmpty);
     }
 
     [Fact]

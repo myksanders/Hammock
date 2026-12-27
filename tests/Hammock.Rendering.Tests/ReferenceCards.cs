@@ -330,7 +330,12 @@ internal static class ReferenceCards
 
         group = group with { Settings = [.. group.Settings.Where(s => settings.All(o => o.Name != s.Name)), .. settings.Select(s => new NodeSetting(s.Name, s.Value))] };
         var (input, output) = (Node("layer.in"), Node("look.out"));
-        var look = new LookGraph([input, group, output], [new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look")]);
+        var takesShape = group.Inner!.Ports.Any(p => p is { Direction: PortDirection.Input, Type: PortType.Shape });
+        var look = new LookGraph([input, group, output],
+        [
+            new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look"),
+            .. takesShape ? [new LookLink(input.Id, "Shape", group.Id, "Shape")] : Array.Empty<LookLink>(),
+        ]);
         return (Card(background, star) with { Size = new PhysicalSize(Mm(size), Mm(size)) }).SetLook(star.Id, look);
     }
 

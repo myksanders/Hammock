@@ -157,6 +157,27 @@ public sealed class PrintDocumentTests : IDisposable
 
     private static LookNode Node(string kind) => new(Model.NodeId.New(), kind, default, []);
 
+    [Theory]
+    [InlineData(BuiltInRecipes.Studs)]
+    [InlineData(BuiltInRecipes.Sunburst)]
+    [InlineData(BuiltInRecipes.Scatter)]
+    [InlineData(BuiltInRecipes.Count)]
+    [InlineData(BuiltInRecipes.RoughEdge)]
+    [InlineData(BuiltInRecipes.Dashes)]
+    public void The_ready_made_effects_that_make_many_print_as_vectors_in_the_ink_of_their_colour(string key)
+    {
+        var ink = new CmykColour(0, 20, 60, 10);
+        var recipe = BuiltInRecipes.All.Single(r => r.Key == key).Recipe;
+        (string, LookValue) colour = recipe.Settings.Any(s => s.Name == "Colours")
+            ? ("Colours", new ColoursSetting([new PlacedColour(0, ink)]))
+            : (key == BuiltInRecipes.RoughEdge ? "Rim colour" : "Colour", new ColourSetting(ink));
+        var pdf = Print(ReferenceCards.OneEffect(key, 11, colour));
+
+        Assert.False(HasPictures(pdf));
+        Assert.Contains("0 0.2 0.6 0.1 k", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/PatternType 2", StringComparison.Ordinal)); // the star under it, with its own gradient
+    }
+
     [Fact]
     public void Two_thousand_copies_on_many_cards_make_a_small_file()
     {

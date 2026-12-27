@@ -165,6 +165,8 @@ public sealed class LookGeometry
                 return lines;
             }
 
+            case OffsetShape o when Math.Abs(o.Amount.Points) < 1e-4 || HasOpen(o.Shape):
+                return Line(o.Shape); // beside a line there is no in or out
             case TransformShape t:
                 return Moved(Line(t.Shape), t);
             case RoughShape r:
@@ -198,6 +200,15 @@ public sealed class LookGeometry
         path.Transform(LookShapes.Matrix(t.MatrixAbout(Middle)));
         return path;
     }
+
+    private bool HasOpen(LookShape shape) => shape switch
+    {
+        LayerShape => _layer.Any(IsOpen),
+        OffsetShape o => HasOpen(o.Shape),
+        TransformShape t => HasOpen(t.Shape),
+        RoughShape r => HasOpen(r.Shape),
+        _ => false,
+    };
 
     private static bool IsOpen(DrawOp op) => op is ShapeOp { Outline: PathOutline path } && path.Path.Figures.Any(f => !f.Closed);
 }

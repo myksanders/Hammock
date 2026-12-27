@@ -61,8 +61,28 @@ public sealed class RecipeCardsTests : IAsyncLifetime
             var parts = card.Steps[^1].Split(':');
             var last = recipe.Graph.Nodes.Where(n => n.Kind == parts[0]).ElementAt(parts.Length > 1 ? int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture) - 1 : 0);
             var output = recipe.Graph.Nodes.Single(n => n.Kind == LookGraph.GroupOutputKind);
-            var gives = recipe.Graph.Links.Single(l => l.To == output.Id).From;
+            var gives = recipe.Graph.Links.Single(l => l.To == output.Id && l.Input == "Picture").From;
             Assert.True(last.Id == gives, $"{card.Key} ends with {card.Steps[^1]}, not with {recipe.Graph.Nodes.Where(n => n.Kind == parts[0]).ToList().FindIndex(n => n.Id == gives) + 1}.");
+        }
+    }
+
+    /// <summary>The plan's exit: a card field sets a count. The same card with another number shows another picture.</summary>
+    [AvaloniaFact]
+    public void The_cards_about_counting_each_show_as_many_as_their_field_says()
+    {
+        var project = new ExampleGame(ShippedProjects.RecipeCards()).Project;
+        var numbers = AllCards.List.Single(c => c.Key == BuiltInRecipes.Count).Numbers;
+        var cards = project.Cards.Values.Where(c => c.Get(Deck.Number) is NumberValue).ToList();
+        Assert.Equal(numbers.Select(n => (decimal)n), cards.Select(c => ((NumberValue)c.Get(Deck.Number)!).Number));
+
+        var front = project.Templates.Values.Single(t => t.Name == Hammock.App.ViewModels.NodeText.Recipe(BuiltInRecipes.Count));
+        var counted = Assert.Single(front.Looks, l => l.Graph.Nodes.Any(n => n.Kind == "card.field"));
+        foreach (var (card, number) in cards.Zip(numbers))
+        {
+            var result = LookEngine.Evaluate(counted.Graph, new LookContext(card, project.Schema, v => v.ToString()!));
+            Assert.Empty(result.Problems);
+            var stars = Assert.IsType<ShapeFillEffect>(Assert.IsType<BlendEffect>(result.Effect).Above);
+            Assert.Equal(number, Assert.IsType<CirclePoints>(Assert.IsType<CopiesShape>(stars.Shape).Points).Count);
         }
     }
 
@@ -76,11 +96,12 @@ public sealed class RecipeCardsTests : IAsyncLifetime
         Assert.True(_vm.IsDesignMode);
         Assert.Contains(project.Session.Path, _vm.Message, StringComparison.Ordinal);
         Assert.True(_vm.MessageIsNews);
-        Assert.Equal(AllCards.List.Count, project.Document.Current.Cards.Count);
+        var count = AllCards.List.Sum(c => Math.Max(1, c.Numbers.Count));
+        Assert.Equal(count, project.Document.Current.Cards.Count);
         foreach (var setup in project.Document.Current.PrintSetups)
         {
             using var pages = new PrintPages(project, setup);
-            Assert.Equal(AllCards.List.Count, pages.CardCount);
+            Assert.Equal(count, pages.CardCount);
             Assert.Empty(pages.Imposed.Problems);
             var found = await Preflight.RunAsync(project, pages, cancel: TestContext.Current.CancellationToken);
             Assert.True(found.Count == 0, string.Join("\n", found.Select(f => $"{f.Kind} {f.Name} on card {f.Card?.Id} {(f.Back ? "back" : "front")}: {f.Ppi} {f.Ink} {f.Time}")));

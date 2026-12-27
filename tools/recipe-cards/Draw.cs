@@ -38,11 +38,24 @@ internal static class Draw
     /// <summary>One line of text in a box, turned about its top-left corner.</summary>
     public static Layer[] Words(
         string text, double x, double y, double width, double size, string colour, string font = Condensed, int weight = 800, bool italic = false,
-        TextAlignment align = TextAlignment.Centre, double turn = 0, string? name = null)
+        TextAlignment align = TextAlignment.Centre, double turn = 0, string? name = null) =>
+        Words(new LiteralText(text), x, y, width, size, colour, name ?? text, font, weight, italic, align, turn);
+
+    /// <summary>The same for any one part of a text, such as what a card's field says.</summary>
+    public static Layer[] Words(
+        TextPart text, double x, double y, double width, double size, string colour, string name, string font = Condensed, int weight = 800, bool italic = false,
+        TextAlignment align = TextAlignment.Centre, double turn = 0)
     {
         var style = new TextStyle(font, Length.Point((decimal)size), Colour(colour), align, 1, weight, italic);
-        var layer = TextLayer.Create(name ?? text, Mm(x), Mm(y), Mm(width), Length.Point((decimal)(size * 1.35)), [new LiteralText(text)], style);
+        var layer = TextLayer.Create(name, Mm(x), Mm(y), Mm(width), Length.Point((decimal)(size * 1.35)), [text], style);
         return [layer with { Transform = layer.Transform with { Rotation = turn } }];
+    }
+
+    /// <summary>A layer turned about a point on the card, in degrees.</summary>
+    public static Transform About(double x, double y, double turn)
+    {
+        var (sin, cos) = Math.SinCos(turn * Math.PI / 180);
+        return new Transform(Mm(x - (x * cos) + (y * sin)), Mm(y - (x * sin) - (y * cos)), turn, 1, 1);
     }
 
     /// <summary>The markup, and the same mirrored about the vertical line at <paramref name="middle"/>.</summary>

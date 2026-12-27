@@ -107,6 +107,7 @@ public sealed class LookCommands(TemplateCommands templates)
             return graph;
         }
 
+        graph = wire.FromOther ? WithShape(graph, added, wire.Other) : graph;
         var link = wire.FromOther ? new LookLink(wire.Other, wire.OtherPort, added, wire.Port) : new LookLink(added, wire.Port, wire.Other, wire.OtherPort);
         if (!NodeCatalogue.CanConnect(graph, link))
         {
@@ -121,6 +122,33 @@ public sealed class LookCommands(TemplateCommands templates)
         }
 
         return graph.Connect(link);
+    }
+
+    // An effect that follows its layer's outline takes that beside the picture (ADR 0061): from what it is put after, or the nearest before that which has one,
+    // so that studs follow an edge torn before them.
+    private static LookGraph WithShape(LookGraph graph, NodeId added, NodeId after)
+    {
+        if (graph.Find(added) is not { Kind: LookGraph.GroupKind, Inner: { } inner }
+            || inner.Ports.FirstOrDefault(p => p is { Direction: PortDirection.Input, Type: PortType.Shape }) is not { } port)
+        {
+            return graph;
+        }
+
+        var (seen, next) = (new HashSet<NodeId> { after }, new Queue<NodeId>([after]));
+        while (next.TryDequeue(out var id))
+        {
+            if (OutputOf(graph, id, PortType.Shape) is { } shape && new LookLink(id, shape, added, port.Name) is var link && NodeCatalogue.CanConnect(graph, link))
+            {
+                return graph.Connect(link);
+            }
+
+            foreach (var before in graph.Links.Where(l => l.To == id).Select(l => l.From).Where(seen.Add))
+            {
+                next.Enqueue(before);
+            }
+        }
+
+        return graph;
     }
 
     // Moves everything after a node right, together, until its nearest is clear of it.

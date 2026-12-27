@@ -1,0 +1,3200 @@
+{
+  "format": 19,
+  "id": "01a3000000047000800000000000002d",
+  "name": "Count",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a30000012d70008000000000000001",
+      "type": "rectangle",
+      "name": "Table",
+      "x": "-5mm",
+      "y": "-5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "73mm",
+      "height": "98mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#221C38"
+        }
+      }
+    },
+    {
+      "id": "01a30000012d70008000000000000002",
+      "type": "group",
+      "name": "Left card",
+      "x": "-3.411mm",
+      "y": "3.371mm",
+      "rotation": -11,
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a30000012d70008000000000000003",
+          "type": "rectangle",
+          "name": "Left card paper",
+          "x": "2.4mm",
+          "y": "6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.8mm",
+          "height": "38mm",
+          "cornerRadius": "2.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#F8EDD3"
+            }
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000004",
+          "type": "rectangle",
+          "name": "Left card edge",
+          "x": "3.6mm",
+          "y": "7.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "24.4mm",
+          "height": "35.6mm",
+          "cornerRadius": "1.3mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#E0C79A"
+              }
+            },
+            "width": "0.5mm",
+            "join": "miter",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000005",
+          "type": "ellipse",
+          "name": "Left card disc",
+          "x": "5.2mm",
+          "y": "8.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "21.2mm",
+          "height": "21.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#3B2F6B"
+            }
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000006",
+          "type": "path",
+          "name": "Left card words",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M8.8 33.6 L22.8 33.6 M7.2 36.4 L24.4 36.4 M10.8 39.2 L20.8 39.2",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#D3B98A"
+              }
+            },
+            "width": "0.9mm",
+            "join": "miter",
+            "cap": "round"
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000007",
+          "type": "text",
+          "name": "Left card number",
+          "x": "7.8mm",
+          "y": "14.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "16mm",
+          "height": "10.4775mm",
+          "paragraphs": [
+            {
+              "content": [
+                "3"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "7.761111mm",
+                "colour": {
+                  "rgb": "#FFC93C"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a30000012d70008000000000000008",
+      "type": "group",
+      "name": "Right card",
+      "x": "4.569mm",
+      "y": "-8.65mm",
+      "rotation": 11,
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a30000012d70008000000000000009",
+          "type": "rectangle",
+          "name": "Right card paper",
+          "x": "33.8mm",
+          "y": "6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.8mm",
+          "height": "38mm",
+          "cornerRadius": "2.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#F8EDD3"
+            }
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000000a",
+          "type": "rectangle",
+          "name": "Right card edge",
+          "x": "35mm",
+          "y": "7.2mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "24.4mm",
+          "height": "35.6mm",
+          "cornerRadius": "1.3mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#E0C79A"
+              }
+            },
+            "width": "0.5mm",
+            "join": "miter",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000000b",
+          "type": "ellipse",
+          "name": "Right card disc",
+          "x": "36.6mm",
+          "y": "8.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "21.2mm",
+          "height": "21.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#3B2F6B"
+            }
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000000c",
+          "type": "path",
+          "name": "Right card words",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M40.2 33.6 L54.2 33.6 M38.6 36.4 L55.8 36.4 M42.2 39.2 L52.2 39.2",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#D3B98A"
+              }
+            },
+            "width": "0.9mm",
+            "join": "miter",
+            "cap": "round"
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000000d",
+          "type": "text",
+          "name": "Right card number",
+          "x": "39.2mm",
+          "y": "14.7mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "16mm",
+          "height": "10.4775mm",
+          "paragraphs": [
+            {
+              "content": [
+                "12"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "7.761111mm",
+                "colour": {
+                  "rgb": "#FFC93C"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a30000012d7000800000000000000e",
+      "type": "group",
+      "name": "Front card",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a30000012d7000800000000000000f",
+          "type": "rectangle",
+          "name": "Front card paper",
+          "x": "18.1mm",
+          "y": "31.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "26.8mm",
+          "height": "38mm",
+          "cornerRadius": "2.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#F8EDD3"
+            }
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000010",
+          "type": "rectangle",
+          "name": "Front card edge",
+          "x": "19.3mm",
+          "y": "32.8mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "24.4mm",
+          "height": "35.6mm",
+          "cornerRadius": "1.3mm",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#E0C79A"
+              }
+            },
+            "width": "0.5mm",
+            "join": "miter",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000011",
+          "type": "ellipse",
+          "name": "Front card disc",
+          "x": "20.9mm",
+          "y": "34.4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "21.2mm",
+          "height": "21.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#3B2F6B"
+            }
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000012",
+          "type": "path",
+          "name": "Front card words",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M24.5 59.2 L38.5 59.2 M22.9 62 L40.1 62 M26.5 64.8 L36.5 64.8",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#D3B98A"
+              }
+            },
+            "width": "0.9mm",
+            "join": "miter",
+            "cap": "round"
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000013",
+          "type": "text",
+          "name": "Front card number",
+          "x": "23.5mm",
+          "y": "40.3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "16mm",
+          "height": "10.4775mm",
+          "paragraphs": [
+            {
+              "content": [
+                {
+                  "field": "01a30000000170008000000000000002"
+                }
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "7.761111mm",
+                "colour": {
+                  "rgb": "#FFC93C"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a30000012d70008000000000000014",
+      "type": "text",
+      "name": "Name",
+      "x": "5mm",
+      "y": "74.5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "53mm",
+      "height": "9.5mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a30000000170008000000000000001"
+            }
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 800,
+            "size": "7.408333mm",
+            "colour": {
+              "rgb": "#FFC93C"
+            },
+            "align": "left",
+            "leading": 1
+          }
+        }
+      ]
+    }
+  ],
+  "back": "01a3000000047000800000000000002e",
+  "looks": [
+    {
+      "layer": "01a30000012d70008000000000000005",
+      "nodes": [
+        {
+          "id": "01a30000012d70008000000000000015",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000012d70008000000000000016",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Count",
+          "settings": [
+            {
+              "name": "Number",
+              "number": 3
+            },
+            {
+              "name": "Mark",
+              "text": "star"
+            },
+            {
+              "name": "Layout",
+              "text": "ring"
+            },
+            {
+              "name": "Size",
+              "length": "3.5mm"
+            },
+            {
+              "name": "Radius",
+              "length": "8mm"
+            },
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFC93C"
+              }
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Number",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Mark",
+                "type": "text",
+                "direction": "input"
+              },
+              {
+                "name": "Layout",
+                "type": "text",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Radius",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000012d70008000000000000017",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000018",
+                "kind": "logic.compare",
+                "at": [
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "B",
+                    "number": 1.5
+                  },
+                  {
+                    "name": "Test",
+                    "choice": "less"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000019",
+                "kind": "logic.switch-length",
+                "at": [
+                  200,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000001a",
+                "kind": "points.circle",
+                "at": [
+                  400,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000001b",
+                "kind": "value.scale-length",
+                "at": [
+                  200,
+                  460
+                ],
+                "settings": [
+                  {
+                    "name": "Percent",
+                    "number": 125
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000001c",
+                "kind": "points.grid",
+                "at": [
+                  400,
+                  460
+                ],
+                "settings": [
+                  {
+                    "name": "Down",
+                    "number": 1
+                  },
+                  {
+                    "name": "Spread",
+                    "choice": "apart"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000001d",
+                "kind": "logic.choose-points",
+                "at": [
+                  600,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "When 1",
+                    "text": "ring"
+                  },
+                  {
+                    "name": "When 2",
+                    "text": "row"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000001e",
+                "kind": "logic.choose-shape",
+                "at": [
+                  400,
+                  760
+                ],
+                "settings": [
+                  {
+                    "name": "When 1",
+                    "text": "star"
+                  },
+                  {
+                    "name": "When 2",
+                    "text": "dot"
+                  },
+                  {
+                    "name": "When 3",
+                    "text": "diamond"
+                  },
+                  {
+                    "name": "When 4",
+                    "text": "drop"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000001f",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  760
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "star"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 45
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000020",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1000
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "circle"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 50
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000021",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1240
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "polygon"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 4
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 50
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000022",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1480
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "drop"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 62
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000023",
+                "kind": "shape.copies",
+                "at": [
+                  800,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000024",
+                "kind": "shape.fill",
+                "at": [
+                  1000,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000025",
+                "kind": "picture.blend",
+                "at": [
+                  1200,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000026",
+                "kind": "group.output",
+                "at": [
+                  1380,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000012d70008000000000000018",
+                "output": "Yes/No",
+                "to": "01a30000012d70008000000000000019",
+                "input": "If"
+              },
+              {
+                "from": "01a30000012d70008000000000000019",
+                "output": "Result",
+                "to": "01a30000012d7000800000000000001a",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000012d7000800000000000001b",
+                "output": "Length",
+                "to": "01a30000012d7000800000000000001c",
+                "input": "Apart"
+              },
+              {
+                "from": "01a30000012d7000800000000000001a",
+                "output": "Points",
+                "to": "01a30000012d7000800000000000001d",
+                "input": "Value 1"
+              },
+              {
+                "from": "01a30000012d7000800000000000001c",
+                "output": "Points",
+                "to": "01a30000012d7000800000000000001d",
+                "input": "Value 2"
+              },
+              {
+                "from": "01a30000012d7000800000000000001a",
+                "output": "Points",
+                "to": "01a30000012d7000800000000000001d",
+                "input": "Otherwise"
+              },
+              {
+                "from": "01a30000012d7000800000000000001f",
+                "output": "Shape",
+                "to": "01a30000012d7000800000000000001e",
+                "input": "Value 1"
+              },
+              {
+                "from": "01a30000012d70008000000000000020",
+                "output": "Shape",
+                "to": "01a30000012d7000800000000000001e",
+                "input": "Value 2"
+              },
+              {
+                "from": "01a30000012d70008000000000000021",
+                "output": "Shape",
+                "to": "01a30000012d7000800000000000001e",
+                "input": "Value 3"
+              },
+              {
+                "from": "01a30000012d70008000000000000022",
+                "output": "Shape",
+                "to": "01a30000012d7000800000000000001e",
+                "input": "Value 4"
+              },
+              {
+                "from": "01a30000012d7000800000000000001f",
+                "output": "Shape",
+                "to": "01a30000012d7000800000000000001e",
+                "input": "Otherwise"
+              },
+              {
+                "from": "01a30000012d7000800000000000001e",
+                "output": "Result",
+                "to": "01a30000012d70008000000000000023",
+                "input": "Shape"
+              },
+              {
+                "from": "01a30000012d7000800000000000001d",
+                "output": "Result",
+                "to": "01a30000012d70008000000000000023",
+                "input": "Points"
+              },
+              {
+                "from": "01a30000012d70008000000000000023",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000024",
+                "input": "Shape"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000025",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000012d70008000000000000024",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000025",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Number",
+                "to": "01a30000012d70008000000000000018",
+                "input": "A"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Number",
+                "to": "01a30000012d7000800000000000001a",
+                "input": "Count"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Number",
+                "to": "01a30000012d7000800000000000001c",
+                "input": "Across"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Mark",
+                "to": "01a30000012d7000800000000000001e",
+                "input": "Key"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Layout",
+                "to": "01a30000012d7000800000000000001d",
+                "input": "Key"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Size",
+                "to": "01a30000012d7000800000000000001f",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000020",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000021",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000022",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Size",
+                "to": "01a30000012d7000800000000000001b",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Radius",
+                "to": "01a30000012d70008000000000000019",
+                "input": "Else"
+              },
+              {
+                "from": "01a30000012d70008000000000000017",
+                "output": "Colour",
+                "to": "01a30000012d70008000000000000024",
+                "input": "Colour"
+              },
+              {
+                "from": "01a30000012d70008000000000000025",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000026",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000012d70008000000000000027",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000012d70008000000000000015",
+          "output": "Picture",
+          "to": "01a30000012d70008000000000000016",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000012d70008000000000000016",
+          "output": "Picture",
+          "to": "01a30000012d70008000000000000027",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000012d7000800000000000000b",
+      "nodes": [
+        {
+          "id": "01a30000012d70008000000000000028",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000012d70008000000000000029",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Count",
+          "settings": [
+            {
+              "name": "Number",
+              "number": 12
+            },
+            {
+              "name": "Mark",
+              "text": "star"
+            },
+            {
+              "name": "Layout",
+              "text": "ring"
+            },
+            {
+              "name": "Size",
+              "length": "3.5mm"
+            },
+            {
+              "name": "Radius",
+              "length": "8mm"
+            },
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFC93C"
+              }
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Number",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Mark",
+                "type": "text",
+                "direction": "input"
+              },
+              {
+                "name": "Layout",
+                "type": "text",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Radius",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000012d7000800000000000002a",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000002b",
+                "kind": "logic.compare",
+                "at": [
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "B",
+                    "number": 1.5
+                  },
+                  {
+                    "name": "Test",
+                    "choice": "less"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000002c",
+                "kind": "logic.switch-length",
+                "at": [
+                  200,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000002d",
+                "kind": "points.circle",
+                "at": [
+                  400,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000002e",
+                "kind": "value.scale-length",
+                "at": [
+                  200,
+                  460
+                ],
+                "settings": [
+                  {
+                    "name": "Percent",
+                    "number": 125
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000002f",
+                "kind": "points.grid",
+                "at": [
+                  400,
+                  460
+                ],
+                "settings": [
+                  {
+                    "name": "Down",
+                    "number": 1
+                  },
+                  {
+                    "name": "Spread",
+                    "choice": "apart"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000030",
+                "kind": "logic.choose-points",
+                "at": [
+                  600,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "When 1",
+                    "text": "ring"
+                  },
+                  {
+                    "name": "When 2",
+                    "text": "row"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000031",
+                "kind": "logic.choose-shape",
+                "at": [
+                  400,
+                  760
+                ],
+                "settings": [
+                  {
+                    "name": "When 1",
+                    "text": "star"
+                  },
+                  {
+                    "name": "When 2",
+                    "text": "dot"
+                  },
+                  {
+                    "name": "When 3",
+                    "text": "diamond"
+                  },
+                  {
+                    "name": "When 4",
+                    "text": "drop"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000032",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  760
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "star"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 45
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000033",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1000
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "circle"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 50
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000034",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1240
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "polygon"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 4
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 50
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000035",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1480
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "drop"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 62
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000036",
+                "kind": "shape.copies",
+                "at": [
+                  800,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000037",
+                "kind": "shape.fill",
+                "at": [
+                  1000,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000038",
+                "kind": "picture.blend",
+                "at": [
+                  1200,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000039",
+                "kind": "group.output",
+                "at": [
+                  1380,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000012d7000800000000000002b",
+                "output": "Yes/No",
+                "to": "01a30000012d7000800000000000002c",
+                "input": "If"
+              },
+              {
+                "from": "01a30000012d7000800000000000002c",
+                "output": "Result",
+                "to": "01a30000012d7000800000000000002d",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000012d7000800000000000002e",
+                "output": "Length",
+                "to": "01a30000012d7000800000000000002f",
+                "input": "Apart"
+              },
+              {
+                "from": "01a30000012d7000800000000000002d",
+                "output": "Points",
+                "to": "01a30000012d70008000000000000030",
+                "input": "Value 1"
+              },
+              {
+                "from": "01a30000012d7000800000000000002f",
+                "output": "Points",
+                "to": "01a30000012d70008000000000000030",
+                "input": "Value 2"
+              },
+              {
+                "from": "01a30000012d7000800000000000002d",
+                "output": "Points",
+                "to": "01a30000012d70008000000000000030",
+                "input": "Otherwise"
+              },
+              {
+                "from": "01a30000012d70008000000000000032",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000031",
+                "input": "Value 1"
+              },
+              {
+                "from": "01a30000012d70008000000000000033",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000031",
+                "input": "Value 2"
+              },
+              {
+                "from": "01a30000012d70008000000000000034",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000031",
+                "input": "Value 3"
+              },
+              {
+                "from": "01a30000012d70008000000000000035",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000031",
+                "input": "Value 4"
+              },
+              {
+                "from": "01a30000012d70008000000000000032",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000031",
+                "input": "Otherwise"
+              },
+              {
+                "from": "01a30000012d70008000000000000031",
+                "output": "Result",
+                "to": "01a30000012d70008000000000000036",
+                "input": "Shape"
+              },
+              {
+                "from": "01a30000012d70008000000000000030",
+                "output": "Result",
+                "to": "01a30000012d70008000000000000036",
+                "input": "Points"
+              },
+              {
+                "from": "01a30000012d70008000000000000036",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000037",
+                "input": "Shape"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000038",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000012d70008000000000000037",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000038",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Number",
+                "to": "01a30000012d7000800000000000002b",
+                "input": "A"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Number",
+                "to": "01a30000012d7000800000000000002d",
+                "input": "Count"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Number",
+                "to": "01a30000012d7000800000000000002f",
+                "input": "Across"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Mark",
+                "to": "01a30000012d70008000000000000031",
+                "input": "Key"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Layout",
+                "to": "01a30000012d70008000000000000030",
+                "input": "Key"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000032",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000033",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000034",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000035",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Size",
+                "to": "01a30000012d7000800000000000002e",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Radius",
+                "to": "01a30000012d7000800000000000002c",
+                "input": "Else"
+              },
+              {
+                "from": "01a30000012d7000800000000000002a",
+                "output": "Colour",
+                "to": "01a30000012d70008000000000000037",
+                "input": "Colour"
+              },
+              {
+                "from": "01a30000012d70008000000000000038",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000039",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000003a",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000012d70008000000000000028",
+          "output": "Picture",
+          "to": "01a30000012d70008000000000000029",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000012d70008000000000000029",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000003a",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000012d70008000000000000011",
+      "nodes": [
+        {
+          "id": "01a30000012d7000800000000000003b",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000012d7000800000000000003c",
+          "kind": "card.field",
+          "at": [
+            0,
+            240
+          ],
+          "settings": [
+            {
+              "name": "Field",
+              "field": "01a30000000170008000000000000002"
+            }
+          ]
+        },
+        {
+          "id": "01a30000012d7000800000000000003d",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Count",
+          "settings": [
+            {
+              "name": "Number",
+              "number": 5
+            },
+            {
+              "name": "Mark",
+              "text": "star"
+            },
+            {
+              "name": "Layout",
+              "text": "ring"
+            },
+            {
+              "name": "Size",
+              "length": "3.5mm"
+            },
+            {
+              "name": "Radius",
+              "length": "8mm"
+            },
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFC93C"
+              }
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Number",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Mark",
+                "type": "text",
+                "direction": "input"
+              },
+              {
+                "name": "Layout",
+                "type": "text",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Radius",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000012d7000800000000000003e",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000003f",
+                "kind": "logic.compare",
+                "at": [
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "B",
+                    "number": 1.5
+                  },
+                  {
+                    "name": "Test",
+                    "choice": "less"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000040",
+                "kind": "logic.switch-length",
+                "at": [
+                  200,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000041",
+                "kind": "points.circle",
+                "at": [
+                  400,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000042",
+                "kind": "value.scale-length",
+                "at": [
+                  200,
+                  460
+                ],
+                "settings": [
+                  {
+                    "name": "Percent",
+                    "number": 125
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000043",
+                "kind": "points.grid",
+                "at": [
+                  400,
+                  460
+                ],
+                "settings": [
+                  {
+                    "name": "Down",
+                    "number": 1
+                  },
+                  {
+                    "name": "Spread",
+                    "choice": "apart"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000044",
+                "kind": "logic.choose-points",
+                "at": [
+                  600,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "When 1",
+                    "text": "ring"
+                  },
+                  {
+                    "name": "When 2",
+                    "text": "row"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000045",
+                "kind": "logic.choose-shape",
+                "at": [
+                  400,
+                  760
+                ],
+                "settings": [
+                  {
+                    "name": "When 1",
+                    "text": "star"
+                  },
+                  {
+                    "name": "When 2",
+                    "text": "dot"
+                  },
+                  {
+                    "name": "When 3",
+                    "text": "diamond"
+                  },
+                  {
+                    "name": "When 4",
+                    "text": "drop"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000046",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  760
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "star"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 45
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000047",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1000
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "circle"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 50
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000048",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1240
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "polygon"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 4
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 50
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000049",
+                "kind": "shape.make",
+                "at": [
+                  200,
+                  1480
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "drop"
+                  },
+                  {
+                    "name": "Sides",
+                    "number": 5
+                  },
+                  {
+                    "name": "Inner",
+                    "number": 62
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000004a",
+                "kind": "shape.copies",
+                "at": [
+                  800,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000004b",
+                "kind": "shape.fill",
+                "at": [
+                  1000,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000004c",
+                "kind": "picture.blend",
+                "at": [
+                  1200,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000004d",
+                "kind": "group.output",
+                "at": [
+                  1380,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000012d7000800000000000003f",
+                "output": "Yes/No",
+                "to": "01a30000012d70008000000000000040",
+                "input": "If"
+              },
+              {
+                "from": "01a30000012d70008000000000000040",
+                "output": "Result",
+                "to": "01a30000012d70008000000000000041",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000012d70008000000000000042",
+                "output": "Length",
+                "to": "01a30000012d70008000000000000043",
+                "input": "Apart"
+              },
+              {
+                "from": "01a30000012d70008000000000000041",
+                "output": "Points",
+                "to": "01a30000012d70008000000000000044",
+                "input": "Value 1"
+              },
+              {
+                "from": "01a30000012d70008000000000000043",
+                "output": "Points",
+                "to": "01a30000012d70008000000000000044",
+                "input": "Value 2"
+              },
+              {
+                "from": "01a30000012d70008000000000000041",
+                "output": "Points",
+                "to": "01a30000012d70008000000000000044",
+                "input": "Otherwise"
+              },
+              {
+                "from": "01a30000012d70008000000000000046",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000045",
+                "input": "Value 1"
+              },
+              {
+                "from": "01a30000012d70008000000000000047",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000045",
+                "input": "Value 2"
+              },
+              {
+                "from": "01a30000012d70008000000000000048",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000045",
+                "input": "Value 3"
+              },
+              {
+                "from": "01a30000012d70008000000000000049",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000045",
+                "input": "Value 4"
+              },
+              {
+                "from": "01a30000012d70008000000000000046",
+                "output": "Shape",
+                "to": "01a30000012d70008000000000000045",
+                "input": "Otherwise"
+              },
+              {
+                "from": "01a30000012d70008000000000000045",
+                "output": "Result",
+                "to": "01a30000012d7000800000000000004a",
+                "input": "Shape"
+              },
+              {
+                "from": "01a30000012d70008000000000000044",
+                "output": "Result",
+                "to": "01a30000012d7000800000000000004a",
+                "input": "Points"
+              },
+              {
+                "from": "01a30000012d7000800000000000004a",
+                "output": "Shape",
+                "to": "01a30000012d7000800000000000004b",
+                "input": "Shape"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Picture",
+                "to": "01a30000012d7000800000000000004c",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000012d7000800000000000004b",
+                "output": "Picture",
+                "to": "01a30000012d7000800000000000004c",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Number",
+                "to": "01a30000012d7000800000000000003f",
+                "input": "A"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Number",
+                "to": "01a30000012d70008000000000000041",
+                "input": "Count"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Number",
+                "to": "01a30000012d70008000000000000043",
+                "input": "Across"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Mark",
+                "to": "01a30000012d70008000000000000045",
+                "input": "Key"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Layout",
+                "to": "01a30000012d70008000000000000044",
+                "input": "Key"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000046",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000047",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000048",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000049",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000042",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Radius",
+                "to": "01a30000012d70008000000000000040",
+                "input": "Else"
+              },
+              {
+                "from": "01a30000012d7000800000000000003e",
+                "output": "Colour",
+                "to": "01a30000012d7000800000000000004b",
+                "input": "Colour"
+              },
+              {
+                "from": "01a30000012d7000800000000000004c",
+                "output": "Picture",
+                "to": "01a30000012d7000800000000000004d",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000004e",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000012d7000800000000000003c",
+          "output": "Number",
+          "to": "01a30000012d7000800000000000003d",
+          "input": "Number"
+        },
+        {
+          "from": "01a30000012d7000800000000000003b",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000003d",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000012d7000800000000000003d",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000004e",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000012d70008000000000000002",
+      "nodes": [
+        {
+          "id": "01a30000012d7000800000000000004f",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000012d70008000000000000050",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Drop shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#000000"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 60
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Distance",
+              "length": "1.2mm"
+            },
+            {
+              "name": "Spread",
+              "number": 0
+            },
+            {
+              "name": "Size",
+              "length": "2mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000012d70008000000000000051",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000052",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000053",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000054",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000055",
+                "kind": "picture.offset",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000056",
+                "kind": "picture.fill",
+                "at": [
+                  720,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000057",
+                "kind": "picture.blend",
+                "at": [
+                  900,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000058",
+                "kind": "value.direction",
+                "at": [
+                  540,
+                  320
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000059",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000005a",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000005b",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000005c",
+                "kind": "group.output",
+                "at": [
+                  1080,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000052",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000052",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000053",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000053",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000054",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000054",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000055",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000055",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000056",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000056",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000057",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000057",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Colour",
+                "to": "01a30000012d70008000000000000056",
+                "input": "Colour"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Opacity",
+                "to": "01a30000012d70008000000000000056",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a30000012d70008000000000000058",
+                "output": "X",
+                "to": "01a30000012d70008000000000000055",
+                "input": "X"
+              },
+              {
+                "from": "01a30000012d70008000000000000058",
+                "output": "Y",
+                "to": "01a30000012d70008000000000000055",
+                "input": "Y"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Angle",
+                "to": "01a30000012d70008000000000000058",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Project light",
+                "to": "01a30000012d70008000000000000058",
+                "input": "Project light"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Distance",
+                "to": "01a30000012d70008000000000000058",
+                "input": "Distance"
+              },
+              {
+                "from": "01a30000012d70008000000000000059",
+                "output": "Length",
+                "to": "01a30000012d70008000000000000053",
+                "input": "Amount"
+              },
+              {
+                "from": "01a30000012d7000800000000000005a",
+                "output": "Result",
+                "to": "01a30000012d7000800000000000005b",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000012d7000800000000000005b",
+                "output": "Length",
+                "to": "01a30000012d70008000000000000054",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Spread",
+                "to": "01a30000012d70008000000000000059",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Spread",
+                "to": "01a30000012d7000800000000000005a",
+                "input": "B"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000059",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d70008000000000000051",
+                "output": "Size",
+                "to": "01a30000012d7000800000000000005b",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d70008000000000000057",
+                "output": "Picture",
+                "to": "01a30000012d7000800000000000005c",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000005d",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000012d7000800000000000004f",
+          "output": "Picture",
+          "to": "01a30000012d70008000000000000050",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000012d70008000000000000050",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000005d",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000012d70008000000000000008",
+      "nodes": [
+        {
+          "id": "01a30000012d7000800000000000005e",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000012d7000800000000000005f",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Drop shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#000000"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 60
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Distance",
+              "length": "1.2mm"
+            },
+            {
+              "name": "Spread",
+              "number": 0
+            },
+            {
+              "name": "Size",
+              "length": "2mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000012d70008000000000000060",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000061",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000062",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000063",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000064",
+                "kind": "picture.offset",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000065",
+                "kind": "picture.fill",
+                "at": [
+                  720,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000066",
+                "kind": "picture.blend",
+                "at": [
+                  900,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000067",
+                "kind": "value.direction",
+                "at": [
+                  540,
+                  320
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000068",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000069",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000006a",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000006b",
+                "kind": "group.output",
+                "at": [
+                  1080,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000061",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000061",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000062",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000062",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000063",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000063",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000064",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000064",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000065",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000065",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000066",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000066",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Colour",
+                "to": "01a30000012d70008000000000000065",
+                "input": "Colour"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Opacity",
+                "to": "01a30000012d70008000000000000065",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a30000012d70008000000000000067",
+                "output": "X",
+                "to": "01a30000012d70008000000000000064",
+                "input": "X"
+              },
+              {
+                "from": "01a30000012d70008000000000000067",
+                "output": "Y",
+                "to": "01a30000012d70008000000000000064",
+                "input": "Y"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Angle",
+                "to": "01a30000012d70008000000000000067",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Project light",
+                "to": "01a30000012d70008000000000000067",
+                "input": "Project light"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Distance",
+                "to": "01a30000012d70008000000000000067",
+                "input": "Distance"
+              },
+              {
+                "from": "01a30000012d70008000000000000068",
+                "output": "Length",
+                "to": "01a30000012d70008000000000000062",
+                "input": "Amount"
+              },
+              {
+                "from": "01a30000012d70008000000000000069",
+                "output": "Result",
+                "to": "01a30000012d7000800000000000006a",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000012d7000800000000000006a",
+                "output": "Length",
+                "to": "01a30000012d70008000000000000063",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Spread",
+                "to": "01a30000012d70008000000000000068",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Spread",
+                "to": "01a30000012d70008000000000000069",
+                "input": "B"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000068",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d70008000000000000060",
+                "output": "Size",
+                "to": "01a30000012d7000800000000000006a",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d70008000000000000066",
+                "output": "Picture",
+                "to": "01a30000012d7000800000000000006b",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000006c",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000012d7000800000000000005e",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000005f",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000012d7000800000000000005f",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000006c",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000012d7000800000000000000e",
+      "nodes": [
+        {
+          "id": "01a30000012d7000800000000000006d",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000012d7000800000000000006e",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Drop shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#000000"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 60
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Distance",
+              "length": "1.2mm"
+            },
+            {
+              "name": "Spread",
+              "number": 0
+            },
+            {
+              "name": "Size",
+              "length": "2mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000012d7000800000000000006f",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000070",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000071",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000072",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000073",
+                "kind": "picture.offset",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000074",
+                "kind": "picture.fill",
+                "at": [
+                  720,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000075",
+                "kind": "picture.blend",
+                "at": [
+                  900,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000076",
+                "kind": "value.direction",
+                "at": [
+                  540,
+                  320
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000077",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000078",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000012d70008000000000000079",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000012d7000800000000000007a",
+                "kind": "group.output",
+                "at": [
+                  1080,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000070",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000070",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000071",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000071",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000072",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000072",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000073",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000073",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000074",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000012d70008000000000000074",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000075",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Picture",
+                "to": "01a30000012d70008000000000000075",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Colour",
+                "to": "01a30000012d70008000000000000074",
+                "input": "Colour"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Opacity",
+                "to": "01a30000012d70008000000000000074",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a30000012d70008000000000000076",
+                "output": "X",
+                "to": "01a30000012d70008000000000000073",
+                "input": "X"
+              },
+              {
+                "from": "01a30000012d70008000000000000076",
+                "output": "Y",
+                "to": "01a30000012d70008000000000000073",
+                "input": "Y"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Angle",
+                "to": "01a30000012d70008000000000000076",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Project light",
+                "to": "01a30000012d70008000000000000076",
+                "input": "Project light"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Distance",
+                "to": "01a30000012d70008000000000000076",
+                "input": "Distance"
+              },
+              {
+                "from": "01a30000012d70008000000000000077",
+                "output": "Length",
+                "to": "01a30000012d70008000000000000071",
+                "input": "Amount"
+              },
+              {
+                "from": "01a30000012d70008000000000000078",
+                "output": "Result",
+                "to": "01a30000012d70008000000000000079",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000012d70008000000000000079",
+                "output": "Length",
+                "to": "01a30000012d70008000000000000072",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Spread",
+                "to": "01a30000012d70008000000000000077",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Spread",
+                "to": "01a30000012d70008000000000000078",
+                "input": "B"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000077",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d7000800000000000006f",
+                "output": "Size",
+                "to": "01a30000012d70008000000000000079",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000012d70008000000000000075",
+                "output": "Picture",
+                "to": "01a30000012d7000800000000000007a",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000012d7000800000000000007b",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000012d7000800000000000006d",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000006e",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000012d7000800000000000006e",
+          "output": "Picture",
+          "to": "01a30000012d7000800000000000007b",
+          "input": "Look"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

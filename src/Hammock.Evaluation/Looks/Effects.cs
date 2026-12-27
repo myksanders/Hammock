@@ -334,7 +334,7 @@ public sealed record FillCopiesEffect(LookShape Shape, LookPoints Points, ValueL
 
         return Way switch
         {
-            LookColouring.ByChance => Colours[(int)(Seeds.Part(Seed, index, 0) * Colours.Count)].Colour,
+            LookColouring.ByChance => Colours[(int)(Seeds.Part(Seed, index, Seeds.Coloured) * Colours.Count)].Colour,
             LookColouring.Blended => ColourMix.Along(Colours, count < 2 ? 0 : index / (count - 1.0)),
             _ => Colours[index % Colours.Count].Colour,
         };
@@ -685,6 +685,11 @@ public sealed record EffectParts(ValueList<Effect> Under, bool Layer, ValueList<
         if (effect is LayerPicture)
         {
             return new EffectParts([], true, []);
+        }
+
+        if (effect is EmptyPicture)
+        {
+            return new EffectParts([], false, []);
         }
 
         if (effect is MaskEffect { Picture: LayerPicture, Mask: ShapeFillEffect { Opacity: >= 1 } cut, Brightness: false, Invert: false })

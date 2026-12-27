@@ -11,7 +11,7 @@ public sealed record BuiltInRecipe(string Key, LookRecipe Recipe);
 /// The classic effects (decision B), built only from the catalogue's nodes as groups anyone can open and change
 /// (ADR 0045, ADR 0048). Each shows a picture editor's familiar settings on the group itself (colour, opacity, angle,
 /// distance, spread, size…) so adding one feels like a panel; what isn't on the group, such as a blend mode, is a
-/// node inside it. They are code, as the catalogue is; their names are keys the app shows in the user's language.
+/// node inside it. Those that follow the layer's outline also take its shape (ADR 0061). They are code, as the catalogue is; their names are keys the app shows in the user's language.
 /// </summary>
 public static class BuiltInRecipes
 {
@@ -32,6 +32,12 @@ public static class BuiltInRecipes
     public const string Letterpress = "letterpress";
     public const string BrushedMetal = "brushed-metal";
     public const string Cloth = "cloth";
+    public const string Studs = "studs";
+    public const string Sunburst = "sunburst";
+    public const string Scatter = "scatter";
+    public const string Count = "count";
+    public const string RoughEdge = "rough-edge";
+    public const string Dashes = "dashes";
 
     private static readonly RgbColour Glow = new(0xFF, 0xFF, 0xBE);
 
@@ -54,6 +60,12 @@ public static class BuiltInRecipes
         new(Letterpress, MakeLetterpress()),
         new(BrushedMetal, MakeBrushedMetal()),
         new(Cloth, MakeCloth()),
+        new(Studs, MakeStuds()),
+        new(Sunburst, MakeSunburst()),
+        new(Scatter, MakeScatter()),
+        new(Count, MakeCount()),
+        new(RoughEdge, MakeRoughEdge()),
+        new(Dashes, MakeDashes()),
     ];
 
     /// <summary>
@@ -462,6 +474,217 @@ public static class BuiltInRecipes
         return b.Done(Cloth, last);
     }
 
+    /// <summary>
+    /// Round studs along the layer's edge (plan: nodes-geometry), lit by the project's light. Each is four discs at one point: a shadow moved away
+    /// from the light, a dark rim, the stud a little towards the light, and a shine further towards it. All stay sharp shapes in print.
+    /// </summary>
+    private static LookRecipe MakeStuds()
+    {
+        var b = new Builder();
+        var edge = b.Add("points.edge", 0, 160, null, null, ("Space by", new ChoiceSetting("spacing")), ("Facing", new ChoiceSetting("upright")));
+        b.Wire(b.Picture, "Shape", edge, "Shape");
+        var disc = b.Add("shape.make", 0, 520, null, null);
+        var rim = b.Add("value.mix-colours", 0, 760, null, null, ("B", Rgb(0x2E1200)), ("Amount", new NumberSetting(72)));
+        var (away, direction) = (new List<LookNode>(), new List<LookNode>());
+
+        // One of the discs at every point, a share of the stud's size across and moved by a share of it.
+        LookNode Discs(int row, int size, int distance, LookValue? colour, int opacity)
+        {
+            var (y, from) = (160m + (row * 260), disc);
+            if (size != 100 || distance != 0)
+            {
+                away.Add(b.Add("value.scale-length", 200, y, null, null, ("Percent", new NumberSetting(distance))));
+                direction.Add(b.Add(NodeCatalogue.Direction, 400, y, null, null));
+                b.Wire(away[^1], "Length", direction[^1], "Distance");
+                from = b.Add("shape.transform", 600, y, null, null, ("Scale across", new NumberSetting(size)), ("Scale down", new NumberSetting(size)));
+                b.Wire(disc, "Shape", from, "Shape");
+                b.Wire(direction[^1], "X", from, "X");
+                b.Wire(direction[^1], "Y", from, "Y");
+            }
+
+            var copies = b.Add("shape.copies", 800, y, null, null);
+            b.Wire(from, "Shape", copies, "Shape");
+            b.Wire(edge, "Points", copies, "Points");
+            var fill = b.Add("shape.fill", 1000, y, null, null, [.. colour is null ? [] : new[] { ("Colour", colour) }, ("Opacity", new NumberSetting(opacity))]);
+            b.Wire(copies, "Shape", fill, "Shape");
+            return fill;
+        }
+
+        var shadow = Discs(0, 112, 15, Rgb(0x000000), 38);
+        var rims = Discs(1, 100, 0, null, 100);
+        var tops = Discs(2, 84, -7, null, 100);
+        var shine = Discs(3, 26, -21, Rgb(0xFFFFFF), 92);
+        b.Wire(rim, "Colour", rims, "Colour");
+        var last = b.Blend(b.Picture, shadow, 1200, "normal");
+        last = b.Blend(last, rims, 1400, "normal");
+        last = b.Blend(last, tops, 1600, "normal");
+        last = b.Blend(last, shine, 1800, "normal");
+        b.ShapeInput();
+        b.Expose("Size", PortType.Length, new LengthSetting(Length.Millimetre(2)), [(disc, "Size"), .. away.Select(a => (a, "Length"))]);
+        b.Expose("Spacing", PortType.Length, new LengthSetting(Length.Millimetre(4)), (edge, "Spacing"));
+        b.Expose("Inset", PortType.Length, new LengthSetting(Length.Millimetre(1.8m)), (edge, "Inset"));
+        b.Expose("On corners", PortType.YesNo, new YesNoSetting(true), (edge, "On corners"));
+        b.Expose("Colour", PortType.Colour, new ColourSetting(new RgbColour(0xF3, 0xD4, 0x7C)), (tops, "Colour"), (rim, "A"));
+        b.Expose("Angle", PortType.Number, new NumberSetting(120), [.. direction.Select(d => (d, "Angle"))]);
+        b.Expose("Project light", PortType.YesNo, new YesNoSetting(true), [.. direction.Select(d => (d, "Project light"))]);
+        return b.Done(Studs, last);
+    }
+
+    /// <summary>Rays from the layer's middle to its edge: one ray, copied round a point, and what of them lies in the layer's shape.</summary>
+    private static LookRecipe MakeSunburst()
+    {
+        var b = new Builder();
+        var ray = b.Add("shape.make", 0, 160, null, null, ("Kind", new ChoiceSetting("ray")), ("Size", new LengthSetting(Length.Millimetre(500)))); // past any card's edge
+        var round = b.Add("points.circle", 0, 420, null, null, ("Radius", new LengthSetting(Length.Zero)));
+        var rays = b.Add("shape.copies", 200, 160, null, null);
+        b.Wire(ray, "Shape", rays, "Shape");
+        b.Wire(round, "Points", rays, "Points");
+        var turned = b.Add("shape.transform", 400, 160, null, null);
+        b.Wire(rays, "Shape", turned, "Shape");
+        var inside = b.Add("shape.combine", 600, 160, null, null, ("Mode", new ChoiceSetting("intersect")));
+        b.Wire(turned, "Shape", inside, "First");
+        b.Wire(b.Picture, "Shape", inside, "Second");
+        var fill = b.Add("shape.fill", 800, 160, null, null);
+        b.Wire(inside, "Shape", fill, "Shape");
+        var blend = b.Blend(b.Picture, fill, 1000, "normal");
+        b.ShapeInput();
+        b.Expose("Rays", PortType.Number, new NumberSetting(24), (ray, "Sides"), (round, "Count"));
+        b.Expose("Colour", PortType.Colour, new ColourSetting(RgbColour.White), (fill, "Colour"));
+        b.Expose("Opacity", PortType.Number, new NumberSetting(30), (fill, "Opacity"));
+        b.Expose("Spread", PortType.Number, new NumberSetting(50), (ray, "Inner"));
+        b.Expose("Turn", PortType.Number, new NumberSetting(0), (turned, "Turn"));
+        return b.Done(Sunburst, blend);
+    }
+
+    /// <summary>
+    /// Leaves, dots, stars or confetti strewn over the layer, each in a colour from a row and turned any way. With Show layer off they stand in for the
+    /// layer: a tree's crown that is nothing but its leaves.
+    /// </summary>
+    private static LookRecipe MakeScatter()
+    {
+        var b = new Builder();
+        var places = b.Add("points.scatter", 0, 160, null, null);
+        b.Wire(b.Picture, "Shape", places, "Shape");
+        var varied = b.Add("points.vary", 200, 160, null, null, ("Turn to", new NumberSetting(360)));
+        b.Wire(places, "Points", varied, "Points");
+        var marks = b.Marks(0, 480, ("leaf", "leaf", 5, 48), ("dot", "circle", 5, 50), ("star", "star", 5, 45), ("confetti", "rectangle", 5, 55));
+        var copies = b.Add("shape.fill-copies", 400, 160, null, null, ("Colour by", new ChoiceSetting("by-chance")));
+        b.Wire(marks.Shape, "Result", copies, "Shape");
+        b.Wire(varied, "Points", copies, "Points");
+        var layer = b.Add("logic.switch-picture", 400, 0, b.Picture, "Then");
+        var blend = b.Add("picture.blend", 600, 0, copies, "Above");
+        b.Wire(layer, "Result", blend, "Below");
+        b.ShapeInput();
+        b.Expose("Mark", PortType.Text, new TextSetting("leaf"), (marks.Shape, "Key"));
+        b.Expose("Count", PortType.Number, new NumberSetting(60), (places, "Count"));
+        b.Expose("Size", PortType.Length, new LengthSetting(Length.Millimetre(3)), [.. marks.Made.Select(m => (m, "Size"))]);
+        b.Expose("Smallest", PortType.Number, new NumberSetting(60), (varied, "Size from"));
+        b.Expose("Colours", PortType.Colours, new ColoursSetting(
+            [new(0, Rgb(0xD9402B).Colour), new(0.25, Rgb(0xF07F2A).Colour), new(0.5, Rgb(0xF5B83D).Colour), new(0.75, Rgb(0xA8B23C).Colour), new(1, Rgb(0xA3243B).Colour)]), (copies, "Colours"));
+        b.Expose("Seed", PortType.Number, new NumberSetting(0), (places, "Seed"), (varied, "Seed"), (copies, "Seed"));
+        b.Expose("Per card", PortType.YesNo, new YesNoSetting(true), (places, "Per card"), (varied, "Per card"), (copies, "Per card"));
+        b.Expose("Show layer", PortType.YesNo, new YesNoSetting(true), (layer, "If"));
+        return b.Done(Scatter, blend);
+    }
+
+    /// <summary>
+    /// As many marks as a number says, a card's cost in stars: in a ring about the layer's middle, or in a row. A single one is in the middle itself.
+    /// </summary>
+    private static LookRecipe MakeCount()
+    {
+        var b = new Builder();
+        var one = b.Add("logic.compare", 0, 160, null, null, ("B", new NumberSetting(1.5m)), ("Test", new ChoiceSetting("less")));
+        var radius = b.Add("logic.switch-length", 200, 160, null, null);
+        b.Wire(one, "Yes/No", radius, "If");
+        var ring = b.Add("points.circle", 400, 160, null, null);
+        b.Wire(radius, "Result", ring, "Radius");
+        var apart = b.Add("value.scale-length", 200, 460, null, null, ("Percent", new NumberSetting(125)));
+        var row = b.Add("points.grid", 400, 460, null, null, ("Down", new NumberSetting(1)), ("Spread", new ChoiceSetting("apart")));
+        b.Wire(apart, "Length", row, "Apart");
+        var layout = b.Add("logic.choose-points", 600, 160, null, null, ("When 1", new TextSetting("ring")), ("When 2", new TextSetting("row")));
+        b.Wire(ring, "Points", layout, "Value 1");
+        b.Wire(row, "Points", layout, "Value 2");
+        b.Wire(ring, "Points", layout, "Otherwise");
+        var marks = b.Marks(200, 760, ("star", "star", 5, 45), ("dot", "circle", 5, 50), ("diamond", "polygon", 4, 50), ("drop", "drop", 5, 62));
+        var copies = b.Add("shape.copies", 800, 160, null, null);
+        b.Wire(marks.Shape, "Result", copies, "Shape");
+        b.Wire(layout, "Result", copies, "Points");
+        var fill = b.Add("shape.fill", 1000, 160, null, null);
+        b.Wire(copies, "Shape", fill, "Shape");
+        var blend = b.Blend(b.Picture, fill, 1200, "normal");
+        b.Expose("Number", PortType.Number, new NumberSetting(5), (one, "A"), (ring, "Count"), (row, "Across"));
+        b.Expose("Mark", PortType.Text, new TextSetting("star"), (marks.Shape, "Key"));
+        b.Expose("Layout", PortType.Text, new TextSetting("ring"), (layout, "Key"));
+        b.Expose("Size", PortType.Length, new LengthSetting(Length.Millimetre(4)), [.. marks.Made.Select(m => (m, "Size")), (apart, "Length")]);
+        b.Expose("Radius", PortType.Length, new LengthSetting(Length.Millimetre(6)), (radius, "Else"));
+        b.Expose("Colour", PortType.Colour, new ColourSetting(new RgbColour(0xFF, 0xCB, 0x3D)), (fill, "Colour"));
+        return b.Done(Count, blend);
+    }
+
+    /// <summary>
+    /// The layer torn along its edge: cut to its own outline, drawn in and made ragged. Under it a little more of a paler sheet shows, uneven in width, as the
+    /// fibres of torn paper do. The layer stays in vectors, and the torn outline goes on to the next effect.
+    /// </summary>
+    private static LookRecipe MakeRoughEdge()
+    {
+        var b = new Builder();
+        var room = b.Add("value.scale-length", 0, 420, null, null, ("Percent", new NumberSetting(-100)));
+        var smaller = b.Add("shape.offset", 200, 160, null, null);
+        b.Wire(b.Picture, "Shape", smaller, "Shape");
+        b.Wire(room, "Length", smaller, "Amount");
+        var torn = b.Add("shape.roughen", 400, 160, null, null);
+        b.Wire(smaller, "Shape", torn, "Shape");
+        var paper = b.Add("shape.fill", 1000, 160, null, null);
+        b.Wire(torn, "Shape", paper, "Shape");
+
+        var within = b.Add("value.scale-length", 200, 680, null, null, ("Percent", new NumberSetting(-100)));
+        var top = b.Add("shape.offset", 400, 460, null, null);
+        b.Wire(smaller, "Shape", top, "Shape");
+        b.Wire(within, "Length", top, "Amount");
+        var tornToo = b.Add("shape.roughen", 600, 460, null, null);
+        b.Wire(top, "Shape", tornToo, "Shape");
+        var uneven = b.Add("shape.roughen", 800, 460, null, null, ("Size", new LengthSetting(Length.Millimetre(1.3m))));
+        b.Wire(tornToo, "Shape", uneven, "Shape");
+        var cover = b.Add("shape.fill", 1000, 460, null, null);
+        b.Wire(uneven, "Shape", cover, "Shape");
+        var cut = b.Add("picture.mask", 1200, 160, b.Picture, "Picture");
+        b.Wire(cover, cut, "Mask");
+        var blend = b.Blend(paper, cut, 1400, "normal");
+        b.ShapeInput();
+        b.Expose("Amount", PortType.Length, new LengthSetting(Length.Millimetre(0.6m)), (room, "Length"), (torn, "Amount"), (tornToo, "Amount"));
+        b.Expose("Size", PortType.Length, new LengthSetting(Length.Millimetre(4)), (torn, "Size"), (tornToo, "Size"));
+        b.Expose("Rim", PortType.Length, new LengthSetting(Length.Millimetre(0.35m)), (within, "Length"), (uneven, "Amount"));
+        b.Expose("Rim colour", PortType.Colour, new ColourSetting(new RgbColour(0xFF, 0xFA, 0xEE)), (paper, "Colour"));
+        b.Expose("Seed", PortType.Number, new NumberSetting(0), (torn, "Seed"), (tornToo, "Seed"), (uneven, "Seed"));
+        b.Expose("Per card", PortType.YesNo, new YesNoSetting(true), (torn, "Per card"), (tornToo, "Per card"), (uneven, "Per card"));
+        return b.Done(RoughEdge, blend, torn);
+    }
+
+    /// <summary>The layer's outline as dashes with round ends: stitches inside a frame, or a path in place of a plain line.</summary>
+    private static LookRecipe MakeDashes()
+    {
+        var b = new Builder();
+        var inwards = b.Add("value.scale-length", 0, 420, null, null, ("Percent", new NumberSetting(-100)));
+        var moved = b.Add("shape.offset", 200, 160, null, null);
+        b.Wire(b.Picture, "Shape", moved, "Shape");
+        b.Wire(inwards, "Length", moved, "Amount");
+        var dashes = b.Add("shape.dashes", 400, 160, null, null, ("Ends", new ChoiceSetting("round")));
+        b.Wire(moved, "Shape", dashes, "Shape");
+        var fill = b.Add("shape.fill", 600, 160, null, null);
+        b.Wire(dashes, "Shape", fill, "Shape");
+        var layer = b.Add("logic.switch-picture", 600, 0, b.Picture, "Then");
+        var blend = b.Add("picture.blend", 800, 0, fill, "Above");
+        b.Wire(layer, "Result", blend, "Below");
+        b.ShapeInput();
+        b.Expose("Dash", PortType.Length, new LengthSetting(Length.Millimetre(2)), (dashes, "Dash"));
+        b.Expose("Gap", PortType.Length, new LengthSetting(Length.Millimetre(1.2m)), (dashes, "Gap"));
+        b.Expose("Width", PortType.Length, new LengthSetting(Length.Millimetre(0.6m)), (dashes, "Width"));
+        b.Expose("Inset", PortType.Length, new LengthSetting(Length.Millimetre(1.5m)), (inwards, "Length"));
+        b.Expose("Colour", PortType.Colour, new ColourSetting(RgbColour.White), (fill, "Colour"));
+        b.Expose("Show layer", PortType.YesNo, new YesNoSetting(true), (layer, "If"));
+        return b.Done(Dashes, blend);
+    }
+
     private static ColourSetting Rgb(int hex) => new(new RgbColour((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex));
 
     // Builds a recipe's inside: nodes left to right, a group input whose first port is the picture, and the group's
@@ -506,6 +729,29 @@ public static class BuiltInRecipes
             Wire(above, blend, "Above");
             return blend;
         }
+
+        /// <summary>
+        /// Shapes to copy, chosen by a word: each a word, what is made for it, its sides and its inner size. Returns what is chosen, and the shapes that are made.
+        /// The first is also for any other word.
+        /// </summary>
+        public (LookNode Shape, LookNode[] Made) Marks(decimal x, decimal y, params (string Word, string Kind, int Sides, int Inner)[] marks)
+        {
+            var chosen = Add("logic.choose-shape", x + 200, y, null, null, [.. marks.Select((m, i) => ($"When {i + 1}", (LookValue)new TextSetting(m.Word)))]);
+            var made = marks.Select((m, i) => Add(
+                "shape.make", x, y + (i * 240), null, null, ("Kind", new ChoiceSetting(m.Kind)), ("Sides", new NumberSetting(m.Sides)), ("Inner", new NumberSetting(m.Inner)))).ToArray();
+            for (var i = 0; i < made.Length; i++)
+            {
+                Wire(made[i], "Shape", chosen, $"Value {i + 1}");
+            }
+
+            Wire(made[0], "Shape", chosen, "Otherwise");
+            return (chosen, made);
+        }
+
+        /// <summary>
+        /// A port for the layer's shape, which its outline follows. Whoever adds the effect wires it from the same layer; it has no setting of its own.
+        /// </summary>
+        public void ShapeInput() => _ports.Add(new GroupPort("Shape", PortType.Shape, PortDirection.Input));
 
         /// <summary>A port on the group, set to <paramref name="value"/>, wired inside to each of <paramref name="to"/>.</summary>
         public void Expose(string name, PortType type, LookValue value, params (LookNode Node, string Input)[] to)
@@ -564,10 +810,17 @@ public static class BuiltInRecipes
             Expose("Project light", PortType.YesNo, new YesNoSetting(true), [.. lights.Select(l => (l, "Project light"))]);
         }
 
-        public LookRecipe Done(string key, LookNode last)
+        /// <summary>The recipe that gives the picture of <paramref name="last"/>, and the outline of <paramref name="shape"/> if there is one.</summary>
+        public LookRecipe Done(string key, LookNode last, LookNode? shape = null)
         {
-            Add(LookGraph.GroupOutputKind, _nodes.Max(n => n.Position.X) + 180, 0, last, "Picture");
+            var output = Add(LookGraph.GroupOutputKind, _nodes.Max(n => n.Position.X) + 180, 0, last, "Picture");
             _ports.Add(new GroupPort("Picture", PortType.Picture, PortDirection.Output));
+            if (shape is not null)
+            {
+                _ports.Add(new GroupPort("Shape", PortType.Shape, PortDirection.Output));
+                Wire(shape, "Shape", output, "Shape");
+            }
+
             return new LookRecipe(key, new LookGraph([.. _nodes], [.. _links]) { Ports = [.. _ports] }) { Settings = [.. _settings] };
         }
     }

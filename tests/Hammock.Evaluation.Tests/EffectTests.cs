@@ -97,7 +97,12 @@ public sealed class EffectTests
         var group = recipe.AsGroup(default);
         group = group with { Settings = [.. group.Settings.Where(s => settings.All(o => o.Name != s.Name)), .. settings.Select(s => new NodeSetting(s.Name, s.Value))] };
         var (input, output) = (new LookNode(NodeId.New(), NodeCatalogue.LayerIn, default), new LookNode(NodeId.New(), NodeCatalogue.LookOut, default));
-        var look = new LookGraph([input, group, output], [new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look")]);
+        var takesShape = recipe.Graph.Ports.Any(p => p is { Direction: PortDirection.Input, Type: PortType.Shape });
+        var look = new LookGraph([input, group, output],
+        [
+            new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look"),
+            .. takesShape ? [new LookLink(input.Id, "Shape", group.Id, "Shape")] : Array.Empty<LookLink>(),
+        ]);
         var context = new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!) { Light = light ?? GlobalLight.Default };
         var result = LookEngine.Evaluate(look, context);
         Assert.Empty(result.Problems);
@@ -111,7 +116,7 @@ public sealed class EffectTests
         {
             Assert.Empty(recipe.Problems());
             Assert.Equal(
-                recipe.Graph.Ports.Where(p => p.Direction == PortDirection.Input && p.Type != PortType.Picture).Select(p => p.Name),
+                recipe.Graph.Ports.Where(p => p.Direction == PortDirection.Input && p.Type is not (PortType.Picture or PortType.Shape)).Select(p => p.Name),
                 recipe.Settings.Select(s => s.Name));
             Assert.IsNotType<LayerPicture>(ThroughRecipe(key));
         }
@@ -137,6 +142,7 @@ public sealed class EffectTests
                     ColourSetting => new ColourSetting(new RgbColour(1, 2, 3)),
                     YesNoSetting b => new YesNoSetting(!b.Value),
                     TextSetting t => new TextSetting(words.First(w => w != t.Text)),
+                    ColoursSetting => new ColoursSetting([new PlacedColour(0, new RgbColour(1, 2, 3))]),
                     _ => throw new InvalidOperationException($"{key} has a {name} that can't be tried."),
                 };
                 if (value is TextSetting text)

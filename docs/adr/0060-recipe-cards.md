@@ -17,5 +17,5 @@ The ready-made effects were names in a list. The lead asked for a printable set 
 - **App tests may refer to the tool**, to compare. Production code never does.
 
 ## Consequences
-- The deck adds about 3.5 MB to the app and the repository, nearly all of it paths and nodes as text.
+- The deck adds about 5 MB to the app and the repository, nearly all of it paths and nodes as text.
 - Changing a ready-made effect means running the tool and looking at one card.

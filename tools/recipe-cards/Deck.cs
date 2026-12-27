@@ -22,6 +22,9 @@ internal static class Deck
     private const string Paper = "#F4F0E6";
     private const string Ink = "#171A2B";
 
+    /// <summary>The field with each card's own number, for the effects that count.</summary>
+    public static FieldId Number { get; } = new(Fixed(1, 2));
+
     /// <summary>The project's files by path, without its fonts: the same each time.</summary>
     public static SortedDictionary<string, byte[]> Files(IReadOnlyList<RecipeCard> cards)
     {
@@ -59,6 +62,7 @@ internal static class Deck
     private static Project Make(IReadOnlyList<RecipeCard> cards)
     {
         var name = FieldDef.Create("Name", FieldType.Text) with { Id = new FieldId(Fixed(1, 1)) };
+        var number = FieldDef.Create("Stars", FieldType.Number) with { Id = Number };
         var set = new CardSet(new SetId(Fixed(2, 1)), "Recipe cards", PhysicalSize.Cards.Poker);
         var templates = new List<Template>();
         var rules = new List<TemplateRule>();
@@ -70,7 +74,10 @@ internal static class Deck
             var front = Front(cards[i], title, name.Id) with { Id = new TemplateId(Fixed(4, (2 * i) + 1)), Back = back.Id };
             templates.AddRange([front, back]);
             rules.Add(new TemplateRule(Condition.Where(Clause.Is(name.Id, new TextValue(title))), front.Id));
-            made.Add(new Card(new CardId(Fixed(3, i + 1)), set.Id, ImmutableDictionary<FieldId, FieldValue>.Empty).With(name.Id, new TextValue(title)));
+            Card Real(int id) => new Card(new CardId(Fixed(3, id)), set.Id, ImmutableDictionary<FieldId, FieldValue>.Empty).With(name.Id, new TextValue(title));
+
+            // More cards of one effect come after the deck, so that the next effect's card has the number it would have had.
+            made.AddRange(cards[i].Numbers.Count == 0 ? [Real(i + 1)] : cards[i].Numbers.Select((n, j) => Real(j == 0 ? i + 1 : (0x100 * (i + 1)) + j).With(number.Id, new NumberValue(n))));
         }
 
         PrintSetup Home(int number, string name, PhysicalSize paper) => PrintSetup.Starting[0] with
@@ -83,7 +90,7 @@ internal static class Deck
 
         return new Project(
             "Recipe cards",
-            new Schema([name]),
+            new Schema([name, number]),
             [set with { Template = templates[0].Id, TemplateRules = [.. rules.Skip(1)] }],
             made.ToImmutableSortedDictionary(c => c.Id, c => c)) with
         {
@@ -118,7 +125,7 @@ internal static class Deck
             }
             else if (step != "")
             {
-                looks.Add(new LayerLook(found.Id, Steps.Until(effects, card.Key, step)));
+                looks.Add(new LayerLook(found.Id, Steps.Until(effects, card, step)));
             }
         }
 

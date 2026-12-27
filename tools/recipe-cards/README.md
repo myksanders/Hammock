@@ -20,7 +20,9 @@ A test fails until every effect in `BuiltInRecipes` has a card.
    Paint past the edge with `Draw.Ground`, and keep text 3 mm inside it.
 2. **Add a line** at the end of `Cards/AllCards.cs`: the effect, the drawing, the name's colour, and the nodes to show on the back. A step is
    a node's kind, with `:2` for the second of that kind. The last step is the node that gives the effect's picture (a test checks).
-   Show two to four, each one looking different from the one before. `Frame` is the square of the card that the back shows.
+   Show two to four, each one looking different from the one before. `Frame` is the square of the card that the back shows. A step that gives a shape is
+   shown filled with the card's `Accent`, and one that gives points with marks of that colour (`Mark` is their size).
+   An effect that takes a number from the card (`FromCard`) gets several real cards, one for each of its `Numbers`; they come after the deck.
 3. **Run the tool with `pictures`**, look, and commit the deck with the drawing.
 
 The place in the list is the card's identity, and noise starts from it. So new cards go at the end, and the deck's files change only where a card did.
