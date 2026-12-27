@@ -28,7 +28,7 @@ renders it in their own 3D program without touching a map.
   any picture. So noise, patterns and scattered shapes make foil, and card fields drive it. For the simple case, the
   layer's panel gets a **Finish** row (None, Foil, Gloss, Raised) that covers what the layer covers, with no graph to open.
 - **C. Layers above cover the foil beneath.** Text on a foil banner is plain and readable unless told otherwise. A layer can be set to
-  **Let finishes through**, which is ink printed over foil: it tints it, as on real foil stock.
+  **Let finishes through**, which is ink printed over foil: it tints it, as on real foil stock. *The lead's decision, 2026-12-27:* a new layer covers.
 - **D. The project chooses its foil:** silver, gold, holographic, or a colour, with a few holographic patterns (plain, sparkle, rays, cracked). It is
   what the 3D window shows. It is one per project, as it is one sheet of stock.
 - **E. The 3D window uses no 3D engine.** A card is a thin slab, so one shader can draw it exactly, in the same graphics library as the canvas, with no new

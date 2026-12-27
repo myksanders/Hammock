@@ -15,7 +15,7 @@ everything else does.
 - **Two ways to set one.** A layer has a **Finish** row (`LayerFinish`: foil, gloss, raised, in any mix) that covers what the layer covers. The Look node has three
   more inputs, *Foil*, *Gloss* and *Height*, that take any picture. What is wired wins over the row, for that finish only. A rule can change the row (`SetFinish`).
 - **Layers above cover foil and gloss** (decision C of the plan), by as much as they show. They let it through if the layer says so (**Let finishes through**), if it blends (Multiply
-  tints what is beneath, so it can't be opaque), or if its look draws nothing: then it is a finish without ink.
+  tints what is beneath, so it can't be opaque), or if its look draws nothing: then it is a finish without ink. That a new layer covers is the lead's decision (2026-12-27).
 - **Heights add up and are never covered.** The plan said a layer above would flatten what is beneath. It doesn't: ink has no thickness, and a die presses the whole
   sheet after printing. With flattening, plain text on a raised panel would have cut its letters out of the panel. The sum is held between flat and full.
 - **The row's Raised is half the full height**, rounded off at the layer's edges. At full height a raised title on a raised panel would vanish into it, as both would be at the top.
