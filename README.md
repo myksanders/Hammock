@@ -75,7 +75,7 @@ The [roadmap](docs/roadmap.md) has the rest.
 
 ## More to read
 
-| | |
+| Page | What's in it |
 |---|---|
 | [User guide](docs/guide/README.md) | How to use every part of Hammock. Press F1 in the app for the same pages |
 | [Vision](docs/vision.md) | What Hammock is, who it's for, and what it won't be |
