@@ -35,13 +35,15 @@ to an input. The colour of a port says what it carries:
 | Pink | A colour |
 | Orange | Yes or no |
 | Purple | Text |
+| Green, a diamond | [Points](#points-and-copies): places to put something |
+| Pale pink, a square | A [row of colours](#rows-of-colours) |
 
 - **Drag from a port** to another to wire them. Only ports that fit join; the wire snaps to them.
 - **Drag from an input that has a wire** to pick the wire up: drop it on another input, or let go in empty space to
   remove it. An input can have one wire; wiring it again replaces the old one.
 - A wire carrying a value shows it at its middle, worked out for the card chosen in **Preview with**. A picture wire
-  shows a small picture of the layer as it is at that point, on a checkerboard where it is see-through. Spread the
-  nodes apart if a wire is too short for its picture.
+  shows a small picture of the layer as it is at that point, on a checkerboard where it is see-through; a shape wire
+  shows the shape, and a points wire its points over the faint layer. Spread the nodes apart if a wire is too short for its picture.
 - To quieten a busy graph, turn the wire pictures off with the picture button in the panel's bar. Hammock remembers it,
   and doesn't draw them at all while they are off.
 - **Let a new wire go over empty space** to be offered only the nodes that fit it, the likeliest first. The one you pick
@@ -77,6 +79,9 @@ look you have, choose a layer without one, and press Ctrl+V in the panel.
 - **Click** the bar to add a colour there, and **drag** a colour along it to move it.
 - **Drag it off** the bar, or press Delete, to remove it.
 - The boxes under the bar set the chosen colour and its place exactly.
+
+A row can also stand by itself, such as the **Colours** of [Scatter](#making-many): there every colour is used as it is, and the bar shows them side by
+side. The **Colours** node holds a row for several nodes to share.
 
 ### Settings that choose
 
@@ -148,7 +153,8 @@ map** (darks, middles and lights onto three colours, or onto [as many as you lik
 **Shape** nodes work on outlines. **Layer** gives the layer's outline on its cyan **Shape** output: a shape's own
 path, a text's letters, a picture's frame. **Offset outline** moves it out (or in), **Round corners** rounds it,
 **Combine shapes** joins two (union, subtract, intersect), and **Outline to shape** makes the band along an edge a
-shape of its own. **Fill shape** turns a shape into a picture in a colour: a mat behind a panel, a ring, an outer
+shape of its own. **Transform shape** scales, turns, mirrors or moves it, **Roughen** tears or cuts its edge unevenly, and **Dashes** makes its outline a
+row of dashes. **Make shape** makes one from nothing: a circle, rectangle, polygon, star, drop, leaf or ray. **Fill shape** turns a shape into a picture in a colour: a mat behind a panel, a ring, an outer
 stroke. Filled shapes stay sharp vectors in print.
 
 **Value** nodes give numbers, lengths, colours, text and yes/no: constants, **Maths**, **Map range** (a cost of 1 to 10 into 0 to 100, say), **Number to length**, **Scale
@@ -160,10 +166,37 @@ is drawn. **Card field** reads a field of the card.
 **Logic** nodes decide card by card:
 
 - **Compare** and **Compare text** answer yes or no (equal, less than, contains…; text ignores capitals).
-- **Switch** gives one of two values (pictures, shapes, numbers, lengths, colours or text) by a yes or no.
+- **Switch** gives one of two values (pictures, shapes, points, numbers, lengths, colours or text) by a yes or no.
 - **Choose** gives the value whose **When** text matches a **Key**, such as a card's faction, or **Otherwise**:
   wire the Faction field into Key, type *Fire* and *Water* into When 1 and When 2, and set their colours. For more
   than four cases, wire another Choose into Otherwise.
+
+### Points and copies
+
+To make many from one, Hammock splits the job in two: one node says **where**, giving points, and another puts something **there**. Any where goes with any
+what, so studs on a frame, rays round a sun and leaves on a tree are all the same few nodes.
+
+![The front and the back of the Studs card: points along the shield's rim, a disc at each, and the finished studs](images/recipe-card-studs.png)
+
+| Where | Gives points |
+|---|---|
+| Along an edge | Along a shape's outline, by **Count** or by **Spacing** (evened out, so there is never a short gap at the end). **Inset** moves them in, **Shift** moves them on by part of a gap, **On corners** puts one on every corner, and they can face *outwards* or stay *upright*. |
+| Around a circle | Round the layer's middle, or part of the way with **Sweep**. |
+| Grid | In rows, over the whole layer or a set distance apart. **Shift rows** moves every other row by half, as bricks are laid. |
+| Scatter | By chance inside a shape, at least **Apart** from each other if you like. |
+| Vary points | Makes points differ in size, turn and place: *by chance*, *in order* from the first to the last, or *by brightness* of a picture wired into **By**. |
+
+| What | Puts there |
+|---|---|
+| Copy shape | A shape at every point, all as one shape: fill it, or cut something with it. |
+| Fill copies | A shape at every point, each in a colour from a row: *in turn*, *by chance*, or *blended* from the first to the last. |
+| Copy picture | A picture at every point, such as the layer itself. |
+
+- **A card can set the count.** Every Count can be wired, so a **Card field** makes as many as the card says ([below](#as-many-as-the-card-says)). It is
+  rounded to a whole number, and zero gives none.
+- When a count goes up, the points that were there stay where they are.
+- Copies of shapes stay sharp in print, each in its own ink. Copies of pictures are printed as pictures.
+- A node gives **2,000 points** at most, and says so when you ask for more.
 
 ## Ready-made effects
 
@@ -185,7 +218,8 @@ picture editor's layer style panel has them:
 | Inner outline | Colour, Opacity, Size: a solid line just inside the edge, so the layer gets no bigger |
 
 To use one, wire **Layer → Picture** into its **Picture**, and its **Picture** into **Look** (or into the next
-effect, to stack them). Choose the group to change its settings in the side panel.
+effect, to stack them). Choose the group to change its settings in the side panel. Quicker: choose the **Layer** node first, press Shift+A, and the
+effect goes straight into the wire.
 
 - **Spread** (or **Choke**) is the share of the **Size** that grows the edge before the rest softens it: 0 % is all
   soft, 100 % a hard edge.
@@ -215,18 +249,48 @@ resolution, and differ from card to card where they should.
 - **Relief** (Faux foil), **Depth** (Letterpress) and **Edge** (Brushed metal) are lengths: try about a tenth of the layer's size for faux foil.
 - Text under a material is printed as a picture, not as sharp letters, so keep small rules text plain. Worn ink stays readable from about 7 pt.
 
+### Making many
+
+Six effects put many of something on a layer, or follow its outline. They are shapes, not pictures, so they print sharp at any size.
+
+| Effect | Makes | Settings |
+|---|---|---|
+| Studs | Round studs along the edge, lit from the side | Size, Spacing, Inset, On corners, Colour, and the light |
+| Sunburst | Rays from the middle to the edge | Rays, Colour, Opacity, Spread (how much of the circle they take up), Turn |
+| Scatter | Leaves, dots, stars or confetti strewn over the layer | Mark, Count, Size, Smallest (the smallest, in percent), Colours, Seed, Per card, Show layer |
+| Count | As many marks as a number says, in a ring or a row | Number, Mark (*star*, *dot*, *diamond*, *drop*), Layout (*ring*, *row*), Size, Radius, Colour |
+| Rough edge | The layer torn along its edge, with a paler rim of paper | Amount, Size (of the bumps), Rim, Rim colour, Seed, Per card |
+| Dashes | The outline in dashes: stitches in a frame, or a route on a map | Dash, Gap, Width, Inset, Colour, Show layer |
+
+- Some follow the layer's outline, so they also take its **Shape**. Hammock wires it for you when you add one after a node. Studs added after a Rough edge
+  follow the torn edge.
+- **Show layer** off leaves only what the effect makes: a tree's crown that is nothing but leaves, or dashes in place of a plain line.
+- An effect after Rough edge sees the torn layer, so a drop shadow is torn too.
+
+### As many as the card says
+
+![The Count card in Hammock: the Stars field wired into Number, and seven stars on the card](images/count-nodes.png)
+
+1. Choose the layer the marks go on, such as a round badge, and open its look (Ctrl+Alt+N).
+2. Choose the **Layer** node, press Shift+A and add **Count**.
+3. Drag from Count's **Number** into empty space, and choose **Card field**. Pick your number field, such as Cost.
+4. Go through your cards with **Preview with**, and watch the stars change.
+
+A single mark sits in the middle of the ring, and zero shows none.
+
 ### The recipe cards
 
 **Help > Recipe Cards** opens a deck with a card for every ready-made effect. The front shows what the effect is good at. The back shows
 how it's made, node by node, from the plain layer to the finished one.
 
-![The seventeen recipe cards](images/recipe-cards.png)
+![The recipe cards](images/recipe-cards.png)
 
 ![The front and the back of the Faux foil card](images/recipe-card-faux-foil.png)
 
 - It's **your own copy**, made in your Hammock folder each time you choose it, so nothing you do to it can go wrong.
 - Every look is **live**. Pick the layer on a card, open the node panel, double-click the effect, and there are its nodes. Copy them to a card of
   your own with Ctrl+C, in the same project, or [save them as a recipe](#recipes-keeping-and-sharing-looks) for another.
+- **Count** is on three cards with one template. Go through them with **Preview with**: the front card's stars follow the card's own **Stars** field.
 - **Print it** as it is: the deck has print setups for Letter and A4, fronts and backs ([Printing](printing.md)).
 
 ## Light, bevels and the shared light
@@ -268,8 +332,8 @@ as it can sharp:
 - A shadow or glow in one colour prints in exactly that colour's inks: a shadow in 0 0 0 100 is black ink only, a
   swatch in CMYK keeps its numbers. Other soft parts go through the print profile like photos.
 - A look that changes the layer itself (blurring it, say) prints the whole layer as a picture.
-- A **filled shape** under or over the layer (a mat, a ring, an outer stroke) prints as a sharp vector in its own
-  inks, not as a picture.
+- A **filled shape** under or over the layer (a mat, a ring, an outer stroke, studs, scattered leaves) prints as a sharp vector in its own
+  inks, not as a picture. A layer cut to a shape, as Rough edge does, stays sharp as well.
 - A look that's the same on several cards (a frame's bevel, say) is drawn and stored in the PDF once, however many
   cards and copies show it, so the file stays small and exports quickly.
 

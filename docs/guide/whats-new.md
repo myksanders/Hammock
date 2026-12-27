@@ -5,16 +5,22 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
-## 0.22: materials
+## 0.22: materials, and many from one
 
+- **[Six effects that make many from one](looks-and-nodes.md#making-many)**: studs, sunburst, scatter, count, rough edge and dashes. They stay sharp
+  shapes in print.
+- **[As many stars as the card says](looks-and-nodes.md#as-many-as-the-card-says)**: wire a number field into Count, and each card shows its own.
 - **[Six new ready-made effects](looks-and-nodes.md#materials)**: faux foil in gold, silver or rainbow, halftone, worn ink, letterpress, brushed metal
   and cloth. They are worked out, not photographed, so they fit any size and add nothing to your files.
 - **[Recipe cards](looks-and-nodes.md#the-recipe-cards)**: a printable card for every ready-made effect. The front shows it, the back shows how its nodes
   make it. **Help > Recipe Cards** opens your own copy to take apart.
 - **[New nodes](looks-and-nodes.md#the-nodes)**: Picture file, Card art, Warp, Transform, Pattern, Streak blur and Map range. Noise makes paper fibres
   and scratches, gradients take as many colours as you like, and Blend has every mode that layers have.
+- **[Points and copies](looks-and-nodes.md#points-and-copies)**: say where, along an edge, round a circle, in a grid or scattered, and what goes there.
+  New shapes to copy, and nodes to turn, tear and dash them.
 - **[Copy, cut and paste nodes](looks-and-nodes.md#copying-nodes-and-looks)** (Ctrl+C, X, V) between layers, groups and templates.
 - **Fixed:** an inner shadow moved far was cut off in a straight line. Light art with holes in it no longer prints with grey specks along its edges.
+  The small pictures on the wires were wrong for a layer inside a group with a look of its own.
 
 ## 0.21.1
 

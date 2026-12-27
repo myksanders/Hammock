@@ -1,7 +1,7 @@
 # Nodes 2 of 2: geometry
 
-> Status: **agreed**, 2026-12-27, for the same pull request as [materials and the recipe cards](nodes-materials.md), which
-> is built first. This is the vision's §5.4, "geometry nodes".
+> Status: **built**, 2026-12-27, in the same pull request as [materials and the recipe cards](nodes-materials.md), which
+> came first. This is the vision's §5.4, "geometry nodes".
 
 ![Studs along an edge, a compass rose, scattered leaves, stars counted by a card, a steered grid, a rough edge with dashes](nodes-geometry.png)
 
@@ -84,7 +84,9 @@ the back. **Count** should appear on more than one real card with different valu
    Grown on the way: Studs also puts one on each corner; Scatter and Count have a choice of mark; Rough edge has a paler rim, as torn paper does, and passes its outline on;
    Scatter and Dashes can leave the layer out. Count comes on three real cards, with 7, 5 and 10 stars in front. The Inner glow card is now a jellyfish, for the
    crystals looked flat; its glow is there at a glance.*
-7. **The guide**, *What's new* and the recipe cards page. Then the pull request, for both parts.
+7. ✅ **The guide**, *What's new* and the recipe cards page. Then the pull request, for both parts.
+   *Done, with a section on points and copies and one on letting a card set the count. Taking its pictures from the app showed that the previews on the wires were
+   wrong for a layer inside a group with a look; that is fixed.*
 
 ## Watch for
 - **Speed:** don't join 2,000 copies with path operations; draw or write them as they are. Overlapping copies in one see-through colour must still look like
