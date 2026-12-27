@@ -52,15 +52,28 @@ public enum FoilPattern
 
 /// <summary>
 /// The stock every card of the project is finished with (ADR 0062): one foil, as it is one sheet of stock, and how high
-/// what is fully raised stands.
+/// what is fully raised stands; and the card as an object (ADR 0063): how round its corners are cut and how thick it is.
 /// </summary>
 public sealed record ProjectFinishes(FoilKind Foil, RgbColour FoilColour, FoilPattern Pattern, Length Height)
 {
     /// <summary>The highest anything can be raised: about what thick card takes from an embossing die, and room to exaggerate for a render.</summary>
     public static Length MaxHeight { get; } = Length.Millimetre(3);
 
+    /// <summary>The roundest corners: more than any card has, and still less than half of a mini card.</summary>
+    public static Length MaxCorners { get; } = Length.Millimetre(20);
+
+    /// <summary>The thickest card: a tile of board.</summary>
+    public static Length MaxThickness { get; } = Length.Millimetre(5);
+
+    /// <summary>The radius the corners are cut to, zero for square ones. Three millimetres is what playing cards have.</summary>
+    public Length Corners { get; init; } = Length.Millimetre(3);
+
+    /// <summary>How thick the card is: 0.3 mm is about 300 g/m² stock.</summary>
+    public Length Thickness { get; init; } = Length.Millimetre(0.3m);
+
     public static ProjectFinishes Default { get; } =
         new(FoilKind.Silver, RgbColour.FromHex("#C8553D"), FoilPattern.Plain, Length.Millimetre(0.3m));
 
-    public bool IsValid => Enum.IsDefined(Foil) && Enum.IsDefined(Pattern) && Height > Length.Zero && Height <= MaxHeight;
+    public bool IsValid => Enum.IsDefined(Foil) && Enum.IsDefined(Pattern) && Height > Length.Zero && Height <= MaxHeight
+        && Corners >= Length.Zero && Corners <= MaxCorners && Thickness > Length.Zero && Thickness <= MaxThickness;
 }

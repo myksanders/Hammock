@@ -59,7 +59,7 @@ draft of this diagram). Evaluation needs only the model, not persistence; the Sk
 text frames out into glyph outlines, so the backends draw text without fonts (ADR 0021). Picture files are read by
 `Hammock.Imaging` (on Model and Rendering), which only the App uses (ADR 0022). The PDF backend is `Hammock.Print`
 (on Model, Evaluation and Rendering): it shares the screen's shapes, pictures and laid-out text, so a card prints as it
-shows (ADR 0039). Colour management is `Hammock.ColourManagement` (on nothing): LittleCMS, built from source, behind
+shows (ADR 0039). Cards for 3D programs are written by `Hammock.Gltf` (on Model and Rendering), with Hammock's own glTF writer (ADR 0063). Colour management is `Hammock.ColourManagement` (on nothing): LittleCMS, built from source, behind
 Hammock's own small binding, converting colours and pictures through the user's print profile (ADR 0040). The App drives both to export print
 PDFs and to preview sheets (ADR 0042).
 
@@ -175,13 +175,13 @@ Requirements:
 
 ## 7a. Special finishes and 3D preview
 
-- **Finish layers** (foil, spot UV, white ink, emboss height) are part of the template model from the
-  start: each is a mask channel in the display list, alongside the colour artwork.
-- PDF backend writes each finish as a named spot-colour separation (overprinting), as print shops expect.
-- **3D preview** (late phase) consumes the same display list: colour → albedo, foil → metallic/anisotropic
-  mask, varnish → roughness, emboss → height/normal map. Rendered with a GPU PBR viewer embedded in the app
-  (Avalonia hosts an OpenGL/Vulkan surface, e.g. via Silk.NET). Because finishes are data from day one,
-  this becomes an additive feature, not a rewrite.
+- **Finishes** (foil, gloss, height) come from the same steps as the colours: each `DrawOp` says what it brings
+  (`StepFinish`), and Rendering draws one as a picture in grey, white being more (ADR 0062). Screens show them as a sheen; print and
+  plain exports leave them out.
+- **For 3D** (ADR 0063) `CardMaps` turns a side of a card into a material: colour, metal, roughness, height and normals. `GlbFile` writes
+  the card as an object with it. A 3D preview draws from the same maps.
+- *Later:* the PDF backend writes each finish as a named spot-colour separation (overprinting), as print shops expect, and a
+  window shows the card in 3D ([finishes plan](plans/finishes.md)).
 
 ## 8. Project format on disk
 

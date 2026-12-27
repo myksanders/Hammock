@@ -187,8 +187,8 @@ internal sealed class PrintPages : IDisposable
                     continue;
                 }
 
-                var side = SetExporter.Pixels(placed.Placement, placed.Art.Width, placed.Art.Height, dpi);
-                if (await Task.Run(() => SetExporter.Read(location.Path, side), cancel) is { } image)
+                var side = CardBatch.Pixels(placed.Placement, placed.Art.Width, placed.Art.Height, dpi);
+                if (await Task.Run(() => CardBatch.Read(location.Path, side), cancel) is { } image)
                 {
                     art[placed.Art.Card] = image;
                 }
@@ -223,7 +223,7 @@ internal sealed class PrintPages : IDisposable
         var wanted = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var placed in lists.SelectMany(l => l.Pictures().Concat(l.SymbolPictures())))
         {
-            var side = SetExporter.Pixels(placed.Placement, placed.Picture.Width, placed.Picture.Height, dpi);
+            var side = CardBatch.Pixels(placed.Placement, placed.Picture.Width, placed.Picture.Height, dpi);
             wanted[placed.Picture.Asset] = Math.Max(side, wanted.GetValueOrDefault(placed.Picture.Asset));
         }
 
@@ -232,7 +232,7 @@ internal sealed class PrintPages : IDisposable
             if (!_pictures.TryGetValue(asset, out var known) || (known.Image is not null && known.Side < side))
             {
                 var path = _project.Session.Assets.PathOf(asset);
-                var read = await Task.Run(() => SetExporter.Read(path, side), cancel);
+                var read = await Task.Run(() => CardBatch.Read(path, side), cancel);
                 if (read is null && known.Image is not null)
                 {
                     read = known.Image; // keep the smaller copy rather than nothing

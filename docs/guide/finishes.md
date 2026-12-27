@@ -83,3 +83,7 @@ Nothing wired into **Look** itself means the layer prints no ink and is only a f
 
 PDFs hold a card's **colours only**, and so do PNG files unless you turn on **Show foil, gloss and height**. A foil card printed at home, or by a shop without a foil plate, shows its ink: white where the foil would be bare. Look at it with
 **View > Finish > Colours only** before you print.
+
+## Showing them off
+
+[Export for 3D](cards-in-3d.md) writes a card as an object with its foil, gloss and height, for a render in Blender or another 3D program.

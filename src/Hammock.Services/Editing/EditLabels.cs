@@ -71,6 +71,7 @@ public static class EditLabels
     public const string SetFinish = nameof(SetFinish);
     public const string LetFinishesThrough = nameof(LetFinishesThrough);
     public const string ProjectFinishes = nameof(ProjectFinishes);
+    public const string CardShape = nameof(CardShape);
     public const string SetScaling = nameof(SetScaling);
     public const string CornerRadius = nameof(CornerRadius);
     public const string EditText = nameof(EditText);

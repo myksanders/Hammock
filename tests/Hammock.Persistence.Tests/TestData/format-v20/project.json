@@ -336,6 +336,8 @@
       "rgb": "#B87333"
     },
     "pattern": "cracked",
-    "height": "0.45mm"
+    "height": "0.45mm",
+    "corners": "2.5mm",
+    "thickness": "0.32mm"
   }
 }

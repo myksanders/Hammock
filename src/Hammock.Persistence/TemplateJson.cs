@@ -1144,7 +1144,7 @@ internal static class TemplateJson
         return c.Has("opacity") ? new SetOpacity(layer, c.Double("opacity")) : throw c.Fail("A rule's change says nothing to change.");
     }
 
-    /// <summary>The project's foil and height, as the project file holds them (format 20).</summary>
+    /// <summary>The project's foil, height, corners and thickness, as the project file holds them (format 20).</summary>
     public static void WriteFinishes(Utf8JsonWriter w, ProjectFinishes finishes)
     {
         w.WriteStartObject("finishes");
@@ -1153,6 +1153,8 @@ internal static class TemplateJson
         WriteColour(w, finishes.FoilColour);
         w.WriteString("pattern", FoilPatterns.Name(finishes.Pattern));
         w.WriteString("height", LengthText.FormatExact(finishes.Height));
+        w.WriteString("corners", LengthText.FormatExact(finishes.Corners));
+        w.WriteString("thickness", LengthText.FormatExact(finishes.Thickness));
         w.WriteEndObject();
     }
 
@@ -1163,7 +1165,12 @@ internal static class TemplateJson
             r.Name("foil", Foils.Values),
             ReadColour(r, r.Json["foilColour"], "foilColour") as RgbColour ?? throw r.Fail("\"foilColour\" should be an RGB colour."),
             r.Name("pattern", FoilPatterns.Values),
-            r.AnyLength("height"));
+            r.AnyLength("height"))
+        {
+            // Trial builds of format 20 didn't write these yet.
+            Corners = r.Has("corners") ? r.AnyLength("corners") : ProjectFinishes.Default.Corners,
+            Thickness = r.Has("thickness") ? r.AnyLength("thickness") : ProjectFinishes.Default.Thickness,
+        };
     }
 
     /// <summary>Two-way names for an enum, as the file writes them.</summary>

@@ -132,7 +132,11 @@ internal static class Golden
         return v19 with
         {
             Templates = v19.Templates.SetItem(unit.Id, unit),
-            Finishes = new ProjectFinishes(FoilKind.Holographic, new RgbColour(0xB8, 0x73, 0x33), FoilPattern.Cracked, Length.Millimetre(0.45m)),
+            Finishes = new ProjectFinishes(FoilKind.Holographic, new RgbColour(0xB8, 0x73, 0x33), FoilPattern.Cracked, Length.Millimetre(0.45m))
+            {
+                Corners = Length.Millimetre(2.5m),
+                Thickness = Length.Millimetre(0.32m),
+            },
         };
     }
 

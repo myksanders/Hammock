@@ -68,3 +68,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0060](0060-recipe-cards.md) | Every ready-made effect has a recipe card, in a deck a tool makes | Accepted |
 | [0061](0061-points-in-looks.md) | Points and copies in looks: where things go is a description, worked out when drawn | Accepted |
 | [0062](0062-finishes-beside-the-colour.md) | Finishes: foil, gloss and height beside a card's colours, worked out from the same steps (format 20) | Accepted |
+| [0063](0063-cards-for-3d.md) | Cards for 3D: maps and glTF, written by Hammock | Accepted |

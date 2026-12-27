@@ -46,7 +46,8 @@ renders it in their own 3D program without touching a map.
 **File > Export for 3D…** for the cards selected, or the set. Two ways, both on by default:
 
 - **A folder of maps a card**, trimmed to the cut size and lined up to the pixel, front and back:
-  `Colour`, `Metallic`, `Roughness`, `Height` (16-bit, so slopes don't step) and `Normal`, with a mask of the rounded corners.
+  `BaseColor`, `Metallic`, `Roughness`, `Height` (16-bit, so slopes don't step) and `NormalGL` or `NormalDX`, with a mask of the rounded corners (`Opacity`), the gloss alone
+  (`Clearcoat`) and the rainbow of holographic foil (`FoilPattern`). *Changed while building it:* the names are the ones 3D programs look for, so Blender connects the maps by itself.
   A choice of normals for **OpenGL** (Blender, Maya) or **DirectX** (Unreal), as the green channel is reversed between them.
 - **One `.glb` file a card**: the card as a real object at real size, with rounded corners, thickness, front, back and edge, and the
   materials already connected. Drop it into Blender and it's ready to render. Hammock writes this itself; the format is
@@ -85,7 +86,7 @@ four processor cores draws the shader in about 13 ms at 800 × 800, in the same 
    - *Done:* finishes in the model, looks, rules and files (format 20), the Finish panel, the project's foil, the sheen and View > Finish (ADR 0062), the guide's page.
    - *Done:* Foil edge, Foil sparkle and Raised with their recipe cards (the deck is on holographic foil), and the exports' word on finishes: a PNG can show them, a PDF
      says it holds the colours alone.
-3. Export for 3D (part 2).
+3. Export for 3D (part 2). *Done* (ADR 0063), and checked with the Khronos validator and in Blender 5.3 here. The lead still has to open one in their own program.
 4. The 3D window (part 3), with the recipe cards shown in it.
 5. Guide, *What's new*, release. Print plates are a batch of their own.
 

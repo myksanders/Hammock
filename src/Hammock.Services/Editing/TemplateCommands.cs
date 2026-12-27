@@ -36,13 +36,14 @@ public sealed class TemplateCommands(Document document)
         }
     }
 
-    /// <summary>Changes the foil and height all of the project's cards are finished with.</summary>
+    /// <summary>Changes the foil and height all of the project's cards are finished with, or how round and thick they are cut.</summary>
     public void SetFinishes(ProjectFinishes finishes)
     {
         ArgumentNullException.ThrowIfNull(finishes);
         if (finishes != Current.Finishes)
         {
-            Document.Edit(EditLabels.ProjectFinishes, t => t.SetFinishes(finishes));
+            var foil = Current.Finishes with { Corners = finishes.Corners, Thickness = finishes.Thickness } != finishes;
+            Document.Edit(foil ? EditLabels.ProjectFinishes : EditLabels.CardShape, t => t.SetFinishes(finishes));
         }
     }
 

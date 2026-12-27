@@ -388,6 +388,8 @@
       "rgb": "#C8553D"
     },
     "pattern": "plain",
-    "height": "0.3mm"
+    "height": "0.3mm",
+    "corners": "3mm",
+    "thickness": "0.3mm"
   }
 }

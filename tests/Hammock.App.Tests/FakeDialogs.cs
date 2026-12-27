@@ -115,6 +115,18 @@ internal sealed class FakeDialogs : IDialogs
         }
     }
 
+    /// <summary>What to do in the Export for 3D window before it closes.</summary>
+    public Func<Export3DViewModel, Task> Export3D { get; set; } = _ => Task.CompletedTask;
+
+    public async Task ShowExport3DAsync(Export3DViewModel export)
+    {
+        Asked.Add(nameof(ShowExport3DAsync));
+        using (export)
+        {
+            await Export3D(export);
+        }
+    }
+
     /// <summary>What to do in the Print Setup window before it closes.</summary>
     public Func<PrintSetupViewModel, Task> PrintSetup { get; set; } = _ => Task.CompletedTask;
 

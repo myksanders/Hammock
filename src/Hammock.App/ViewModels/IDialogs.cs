@@ -56,6 +56,9 @@ internal interface IDialogs
     /// <summary>Shows the Export set as PNG window until it is closed.</summary>
     Task ShowExportAsync(ExportViewModel export);
 
+    /// <summary>Shows the Export for 3D window until it is closed.</summary>
+    Task ShowExport3DAsync(Export3DViewModel export);
+
     /// <summary>Shows the Print Setup window until it is closed.</summary>
     Task ShowPrintSetupAsync(PrintSetupViewModel setup);
 

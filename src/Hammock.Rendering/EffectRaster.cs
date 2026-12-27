@@ -122,9 +122,9 @@ public sealed class EffectRaster : IDisposable
         }
 
         // Pictures between nodes are half floats, so slopes, blurs and levels don't band; the result is bytes again,
-        // as every other picture drawn is.
+        // as every other picture drawn is, unless someone asked for the finer steps.
         var image = Image(effect);
-        var info = new SKImageInfo(Width, Height, SKColorType.Rgba8888, SKAlphaType.Premul, Srgb);
+        var info = new SKImageInfo(Width, Height, sources.InHalfFloats ? SKColorType.RgbaF16 : SKColorType.Rgba8888, SKAlphaType.Premul, Srgb);
         using var surface = SKSurface.Create(info) ?? throw new InvalidOperationException($"Can't make a {Width}×{Height} picture.");
         surface.Canvas.Clear(SKColors.Transparent);
         surface.Canvas.DrawImage(image, 0, 0);

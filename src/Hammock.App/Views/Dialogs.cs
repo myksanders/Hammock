@@ -152,6 +152,14 @@ internal sealed class Dialogs : IDialogs
         }
     }
 
+    public async Task ShowExport3DAsync(Export3DViewModel export)
+    {
+        using (export)
+        {
+            await ShowAsync<object?>(new Export3DWindow { DataContext = export });
+        }
+    }
+
     public async Task ShowPrintSetupAsync(PrintSetupViewModel setup)
     {
         using (setup)

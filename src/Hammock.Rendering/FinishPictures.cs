@@ -35,12 +35,16 @@ internal static class FinishPictures
         ArgumentNullException.ThrowIfNull(sources);
         using var filter = ColourShaders.BrightnessAsWhite();
         using var amount = new SKPaint { ColorFilter = filter };
-        var saved = canvas.SaveLayer(amount);
-        canvas.DrawColor(SKColors.Black);
-        var bare = true;
-        Steps(canvas, ops, finish, sources, ref bare);
-        canvas.RestoreToCount(saved);
+        Layer(canvas, canvas.LocalClipBounds, amount, sources, on =>
+        {
+            on.DrawColor(SKColors.Black);
+            var bare = true;
+            Steps(on, ops, finish, sources, ref bare);
+        });
     }
+
+    /// <summary>Whether any of <paramref name="ops"/> has some of <paramref name="finish"/>.</summary>
+    public static bool Brings(IEnumerable<DrawOp> ops, Finish finish) => ops.Any(o => Brings(o, finish));
 
     // While bare, no step before has brought any, so those that only cover have nothing to cover.
     private static void Steps(SKCanvas canvas, IReadOnlyList<DrawOp> ops, Finish finish, IRenderSources sources, ref bool bare)
@@ -101,25 +105,47 @@ internal static class FinishPictures
     {
         using var filter = SKColorFilter.CreateBlendMode(colour, SKBlendMode.SrcIn);
         using var paint = new SKPaint { ColorFilter = filter, BlendMode = mode };
-        var saved = canvas.Save();
-        if (Open(canvas, ops, paint, sources))
-        {
-            SkiaRenderer.Draw(canvas, ops, sources);
-        }
-
-        canvas.RestoreToCount(saved);
+        Layer(canvas, ops, paint, sources, on => SkiaRenderer.Draw(on, ops, sources));
     }
 
-    // Starts a layer only as large as what is drawn in it, which most of a card's steps are much smaller than; false when that is nothing.
-    private static bool Open(SKCanvas canvas, IReadOnlyList<DrawOp> ops, SKPaint paint, IRenderSources sources)
+    // Draws on a layer only as large as the steps, which most of a card's are much smaller than; nothing when they draw nothing.
+    private static void Layer(SKCanvas canvas, IReadOnlyList<DrawOp> ops, SKPaint paint, IRenderSources sources, Action<SKCanvas> draw)
     {
-        if (EffectPictures.Bounds(ops, sources) is not { } box)
+        if (EffectPictures.Bounds(ops, sources) is { } box)
         {
-            return false;
+            Layer(canvas, SKRect.Create((float)box.X - 1, (float)box.Y - 1, (float)box.Width + 2, (float)box.Height + 2), paint, sources, draw);
+        }
+    }
+
+    // Skia's own layers are bytes whatever they are drawn on, so where finer steps are wanted the layer is a picture of its own.
+    private static void Layer(SKCanvas canvas, SKRect area, SKPaint paint, IRenderSources sources, Action<SKCanvas> draw)
+    {
+        if (!sources.InHalfFloats)
+        {
+            var saved = canvas.SaveLayer(area, paint);
+            draw(canvas);
+            canvas.RestoreToCount(saved);
+            return;
         }
 
-        canvas.SaveLayer(SKRect.Create((float)box.X - 1, (float)box.Y - 1, (float)box.Width + 2, (float)box.Height + 2), paint);
-        return true;
+        var pixels = SKRectI.Ceiling(canvas.TotalMatrix.MapRect(area), outwards: true);
+        if (!pixels.IntersectsWith(canvas.DeviceClipBounds))
+        {
+            return;
+        }
+
+        pixels.Intersect(canvas.DeviceClipBounds);
+        using var surface = SKSurface.Create(new SKImageInfo(pixels.Width, pixels.Height, SKColorType.RgbaF16, SKAlphaType.Premul, SKColorSpace.CreateSrgb()))
+            ?? throw new InvalidOperationException($"Can't make a {pixels.Width}×{pixels.Height} picture.");
+        surface.Canvas.Clear(SKColors.Transparent);
+        surface.Canvas.Translate(-pixels.Left, -pixels.Top);
+        surface.Canvas.Concat(canvas.TotalMatrix);
+        draw(surface.Canvas);
+        using var picture = surface.Snapshot();
+        var before = canvas.Save();
+        canvas.ResetMatrix();
+        canvas.DrawImage(picture, pixels.Left, pixels.Top, paint);
+        canvas.RestoreToCount(before);
     }
 
     private static void Step(SKCanvas canvas, DrawOp op, Finish finish, IRenderSources sources, ref bool bare)
@@ -136,10 +162,10 @@ internal static class FinishPictures
             return;
         }
 
-        var saved = canvas.Save();
         if (mask is null && op is GroupOp { Opacity: >= 1 } open && (adds || !through))
         {
             // Its steps are laid one by one on what is beneath the group, as their colours are.
+            var saved = canvas.Save();
             SkiaRenderer.Place(canvas, op.Transform);
             SkiaRenderer.Clip(canvas, open);
             Steps(canvas, open.Children, finish, sources, ref bare);
@@ -155,46 +181,40 @@ internal static class FinishPictures
             BlendMode = adds ? SKBlendMode.Plus : SKBlendMode.SrcOver,
             ColorFilter = tinting,
         };
-        if (!Open(canvas, noInk ? ((EffectOp)op).Children : [op], whole, sources))
+        Layer(canvas, noInk ? ((EffectOp)op).Children : [op], whole, sources, on =>
         {
-            canvas.RestoreToCount(saved);
-            return;
-        }
-
-        var solid = op with { Opacity = 1, Blend = LayerBlend.Normal };
-        var brings = Inside(op, finish);
-        if (mask is null && op is GroupOp)
-        {
-            Within(canvas, op, finish, sources);
-        }
-        else
-        {
-            // With no ink, the layer the look is of says where its finish goes.
-            Coverage(canvas, noInk ? ((EffectOp)op).Children : [solid], SKColors.Black, SKBlendMode.SrcOver, sources);
-            if (brings && !noInk && mask != StepFinish.Everywhere)
+            var solid = op with { Opacity = 1, Blend = LayerBlend.Normal };
+            var brings = Inside(op, finish);
+            if (mask is null && op is GroupOp)
             {
-                using var kept = new SKPaint { BlendMode = SKBlendMode.SrcATop };
-                var inside = canvas.Save();
-                Open(canvas, [op], kept, sources);
-                Within(canvas, op, finish, sources);
-                canvas.RestoreToCount(inside);
+                Within(on, op, finish, sources);
             }
-        }
+            else
+            {
+                // With no ink, the layer the look is of says where its finish goes.
+                Coverage(on, noInk ? ((EffectOp)op).Children : [solid], SKColors.Black, SKBlendMode.SrcOver, sources);
+                if (brings && !noInk && mask != StepFinish.Everywhere)
+                {
+                    using var kept = new SKPaint { BlendMode = SKBlendMode.SrcATop };
+                    Layer(on, [op], kept, sources, inside => Within(inside, op, finish, sources));
+                }
+            }
 
-        if (mask is not null && adds && brings)
-        {
-            // On top of the heights inside it: laid by itself first, where the step covers.
-            using var more = new SKPaint { BlendMode = SKBlendMode.Plus };
-            Open(canvas, [op], more, sources);
-            Coverage(canvas, [solid], SKColors.Black, SKBlendMode.SrcOver, sources);
-            Bring(canvas, op, mask, sources);
-        }
-        else if (mask is not null)
-        {
-            Bring(canvas, op, mask, sources);
-        }
-
-        canvas.RestoreToCount(saved);
+            if (mask is not null && adds && brings)
+            {
+                // On top of the heights inside it: laid by itself first, where the step covers.
+                using var more = new SKPaint { BlendMode = SKBlendMode.Plus };
+                Layer(on, [op], more, sources, own =>
+                {
+                    Coverage(own, [solid], SKColors.Black, SKBlendMode.SrcOver, sources);
+                    Bring(own, op, mask, sources);
+                });
+            }
+            else if (mask is not null)
+            {
+                Bring(on, op, mask, sources);
+            }
+        });
     }
 
     // What the steps inside a group or a looked layer bring, on nothing: what covers there covers what is beneath the whole.
@@ -246,10 +266,7 @@ internal static class FinishPictures
 
         using var filter = ColourShaders.BrightnessAsWhite();
         using var over = new SKPaint { BlendMode = SKBlendMode.SrcATop, ColorFilter = filter };
-        var saved = canvas.Save();
-        Open(canvas, [op], over, sources);
-        SkiaRenderer.DrawThrough(canvas, mask, layer, sources);
-        canvas.RestoreToCount(saved);
+        Layer(canvas, [op], over, sources, on => SkiaRenderer.DrawThrough(on, mask, layer, sources));
     }
 
     private static DrawOp Plain(DrawOp op) => op with { Opacity = 1, Blend = LayerBlend.Normal, Finish = null };

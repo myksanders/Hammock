@@ -7,6 +7,7 @@ using Hammock.App.Views;
 using Hammock.Evaluation;
 using Hammock.Model;
 using Hammock.Model.Templates;
+using Hammock.Model.Units;
 using Hammock.Services.Design;
 using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
@@ -225,7 +226,7 @@ public sealed class ExportTests : IDisposable
             export.Dpi = "5000";
             Assert.Equal("", export.SizeText);
             await export.ExportCommand.ExecuteAsync(null);
-            Assert.Equal(Strings.Export_BadDpi, export.Problem);
+            Assert.Equal(Wording.Format(Strings.Export_BadDpi, 2400), export.Problem);
 
             export.Dpi = "300";
             export.Pattern = "{Artwork}";
@@ -236,6 +237,116 @@ public sealed class ExportTests : IDisposable
         await vm.Project!.ShowExportCommand.ExecuteAsync(null);
 
         Assert.False(Directory.Exists(Out) && Directory.GetFiles(Out).Length > 0);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Cards_for_3D_are_an_object_each_and_a_folder_with_the_same_maps_for_every_card()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs, DesignTool.Rectangle);
+        var project = vm.Project!;
+        project.Design.Session!.SetFinish(LayerFinish.Foil, true);
+        project.Session.Templates.NewBack(project.Document.Current.Templates.Values.Single().Id, "Back");
+        project.Grid.Select([]);
+        dialogs.Folders.Enqueue(Out);
+        dialogs.Export3D = async export =>
+        {
+            Assert.False(export.HasSelection);
+            Assert.True(export.WholeSet && export.HasBacks && export.WithBacks && export.Objects && export.Maps);
+            Assert.Equal("600", export.Dpi);
+            await export.ChooseFolderCommand.ExecuteAsync(null);
+            export.Dpi = "60";
+            await export.ExportCommand.ExecuteAsync(null);
+            Assert.Null(export.Problem);
+            Assert.StartsWith(Wording.Format(Strings.Export_Done, Wording.Cards(3), Out), export.Result, StringComparison.Ordinal);
+        };
+
+        await project.ShowExport3DCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Card 0.glb", "Card 1.glb", "Card 2.glb"], Names(Directory.GetFiles(Out)));
+        Assert.Equal(["Card 0", "Card 1", "Card 2"], Names(Directory.GetDirectories(Out)));
+        string[] maps = ["BaseColor", "Clearcoat", "Height", "Metallic", "NormalGL", "Opacity", "Roughness"];
+        var template = project.Document.Current.Templates.Values.First(t => t.Name == "Frame");
+        foreach (var card in (string[])["Card 0", "Card 1", "Card 2"])
+        {
+            var files = Directory.GetFiles(Path.Combine(Out, card));
+            Assert.Equal([.. maps.Select(m => $"{card}_Back_{m}.png"), .. maps.Select(m => $"{card}_Front_{m}.png")], Names(files));
+            Assert.All(files, file =>
+            {
+                using var picture = SKBitmap.Decode(file);
+                Assert.Equal((Pixels(template.Size.Width.Inches * 60), Pixels(template.Size.Height.Inches * 60)), (picture.Width, picture.Height));
+                Assert.Equal(60, PixelsPerInch(File.ReadAllBytes(file)), 1);
+            });
+        }
+
+        using (var metal = SKBitmap.Decode(Path.Combine(Out, "Card 1", "Card 1_Front_Metallic.png")))
+        {
+            Assert.Contains(metal.Pixels, p => p.Red == 255);
+        }
+
+        using (var metal = SKBitmap.Decode(Path.Combine(Out, "Card 1", "Card 1_Back_Metallic.png")))
+        {
+            Assert.All(metal.Pixels, p => Assert.Equal(0, p.Red));
+        }
+
+        await CloseAsync(window);
+
+        static IEnumerable<string?> Names(string[] paths) => paths.Select(Path.GetFileName).Order(StringComparer.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public async Task Only_the_selected_cards_go_to_3D_with_normals_for_the_program_chosen_and_the_corners_are_remembered()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs, DesignTool.Text);
+        var project = vm.Project!;
+        project.Session.Templates.SetFinishes(ProjectFinishes.Default with { Foil = FoilKind.Holographic });
+        project.Grid.Select([project.Grid.Rows[1].Id]);
+        dialogs.Folders.Enqueue(Out);
+        dialogs.Export3D = async export =>
+        {
+            Assert.True(export.HasSelection && export.OnlySelected);
+            Assert.Equal(Strings.Export3D_SelectedOne, export.SelectedText);
+            Assert.Equal(Wording.Format(Strings.Export3D_All, project.SelectedSet!.Name, 3), export.AllText);
+            await export.ChooseFolderCommand.ExecuteAsync(null);
+            export.Dpi = "1201";
+            await export.ExportCommand.ExecuteAsync(null);
+            Assert.Equal(Wording.Format(Strings.Export_BadDpi, 1200), export.Problem);
+            export.Dpi = "40";
+            export.Normals = (int)Rendering.NormalStyle.DirectX;
+            export.Objects = false;
+
+            export.Corners = "round";
+            await export.ExportCommand.ExecuteAsync(null);
+            Assert.Equal(Wording.Format(Strings.Export3D_BadCorners, "20 mm"), export.Problem);
+            export.Corners = "0";
+            export.Thickness = "0";
+            await export.ExportCommand.ExecuteAsync(null);
+            Assert.Equal(Wording.Format(Strings.Export3D_BadThickness, "5 mm"), export.Problem);
+            Assert.False(Directory.Exists(Out));
+
+            export.Corners = "2.5";
+            export.Thickness = "0.4 mm";
+            await export.ExportCommand.ExecuteAsync(null);
+            Assert.Null(export.Problem);
+
+            export.Maps = false;
+            Assert.False(export.ExportCommand.CanExecute(null)); // nothing to write
+        };
+
+        await project.ShowExport3DCommand.ExecuteAsync(null);
+
+        Assert.Empty(Directory.GetFiles(Out));
+        var files = Directory.GetFiles(Path.Combine(Out, "Card 1")).Select(Path.GetFileName).ToList();
+        Assert.Equal([Path.Combine(Out, "Card 1")], Directory.GetDirectories(Out));
+        Assert.Contains("Card 1_Front_NormalDX.png", files);
+        Assert.Contains("Card 1_Front_FoilPattern.png", files);
+        var stock = project.Document.Current.Finishes;
+        Assert.Equal((Length.Millimetre(2.5m), Length.Millimetre(0.4m), FoilKind.Holographic), (stock.Corners, stock.Thickness, stock.Foil));
+
+        project.Document.Undo();
+        Assert.Equal(ProjectFinishes.Default.Corners, project.Document.Current.Finishes.Corners);
         await CloseAsync(window);
     }
 

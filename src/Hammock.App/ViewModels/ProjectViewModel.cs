@@ -403,6 +403,16 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         }
     }
 
+    /// <summary>Export for 3D: the selected cards, or the set, as objects and maps for a 3D program.</summary>
+    [RelayCommand]
+    private async Task ShowExport3DAsync()
+    {
+        if (SelectedSet is not null)
+        {
+            await _dialogs.ShowExport3DAsync(new Export3DViewModel(this, _dialogs));
+        }
+    }
+
     /// <summary>Asks the main window to show the Design tab, after <see cref="ShowInDesign"/> has set it up.</summary>
     public event EventHandler? DesignRequested;
 

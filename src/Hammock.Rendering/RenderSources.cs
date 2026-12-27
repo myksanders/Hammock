@@ -53,6 +53,12 @@ public interface IRenderSources
     /// draw a card as it prints without a foil plate.
     /// </summary>
     FinishView Finishes => FinishView.InkOnly;
+
+    /// <summary>
+    /// Whether looks are drawn into half floats rather than bytes: for a height someone lights (ADR 0063), where the 256 steps of a byte
+    /// show as terraces. Several times as slow, and no difference to a colour.
+    /// </summary>
+    bool InHalfFloats => false;
 }
 
 /// <summary>What a drawing of a card shows of its finishes.</summary>
@@ -93,6 +99,8 @@ internal sealed class SettledSources(IRenderSources sources) : IRenderSources
     public LookPictures? Looks => sources.Looks;
 
     public FinishView Finishes => sources.Finishes;
+
+    public bool InHalfFloats => sources.InHalfFloats;
 }
 
 /// <summary>Colours as they will print, shown on screen: soft-proofing through a print profile (Phase 4, step 7).</summary>

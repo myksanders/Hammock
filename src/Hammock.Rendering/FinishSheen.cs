@@ -41,12 +41,12 @@ internal static class FinishSheen
         }
 
         var (stock, light) = list.Finishes!;
-        if (Brings(list.Ops, Finish.Foil))
+        if (FinishPictures.Brings(list.Ops, Finish.Foil))
         {
             Mirror(Finish.Foil);
         }
 
-        if (Brings(list.Ops, Finish.Height))
+        if (FinishPictures.Brings(list.Ops, Finish.Height))
         {
             // Lit as a bevel is, and steeper than it stands, as it would hardly show from straight above. On flat grey ground, so the slope up from nothing is as strong at its foot.
             var height = new BlendEffect(new SolidEffect(RgbColour.Black), new FinishPicture(Finish.Height), LookBlend.Normal, 1);
@@ -59,7 +59,7 @@ internal static class FinishSheen
                 1));
         }
 
-        if (Brings(list.Ops, Finish.Gloss))
+        if (FinishPictures.Brings(list.Ops, Finish.Gloss))
         {
             Mirror(Finish.Gloss);
         }
@@ -72,12 +72,4 @@ internal static class FinishSheen
 
         void Lay(Effect effect, SKBlender? blender = null) => SkiaRenderer.DrawThrough(canvas, effect, steps, sources, inOwnColours: false, blender);
     }
-
-    private static bool Brings(IEnumerable<DrawOp> ops, Finish finish) =>
-        ops.Any(o => o.Opacity > 0 && (o.Finish?.Of(finish) is not null || o switch
-        {
-            GroupOp g => Brings(g.Children, finish),
-            EffectOp e => Brings(e.Children, finish),
-            _ => false,
-        }));
 }

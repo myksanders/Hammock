@@ -39,6 +39,7 @@ ICONS = {
     "Icon.Fields": "forms",
     "Icon.Import": "file-import",
     "Icon.Export": "file-export",
+    "Icon.Object": "cube",
     "Icon.Print": "printer",
     "Icon.PreviousPage": "chevron-left",
     "Icon.NextPage": "chevron-right",

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Gltf tests: the solid a card becomes, and what the file says about it. -->
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Hammock.Rendering.Tests/FinishedCards.cs" Link="Shared/FinishedCards.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.Gltf/Hammock.Gltf.csproj" />
+  </ItemGroup>
+</Project>

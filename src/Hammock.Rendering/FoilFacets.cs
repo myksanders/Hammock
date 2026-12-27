@@ -17,6 +17,14 @@ internal static class FoilFacets
     /// <summary>How large the finest glitter is, in millimetres.</summary>
     public const float Grain = 0.36f;
 
+    /// <summary>
+    /// How many points across and down a pixel to average, at so many pixels a millimetre: what is finer than a few pixels then fades to a
+    /// shimmer on a small card instead of turning to noise.
+    /// </summary>
+    public static int Samples(FoilPattern pattern, double pixelsPerMillimetre) => pattern is FoilPattern.Sparkle or FoilPattern.Cracked
+        ? (int)Math.Clamp(Math.Ceiling(3.2 / (pixelsPerMillimetre * Grain)), 1, 4)
+        : 1;
+
     public static Facet At(FoilPattern pattern, float x, float y) => pattern switch
     {
         FoilPattern.Sparkle => Sparkle(x, y),

@@ -56,6 +56,9 @@
             <MenuItem x:Name="ExportPngMenu" Header="{x:Static res:Strings.Menu_ExportPng}" Command="{Binding Project.ShowExportCommand, FallbackValue={x:Null}}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Export}" /></MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="Export3DMenu" Header="{x:Static res:Strings.Menu_Export3D}" Command="{Binding Project.ShowExport3DCommand, FallbackValue={x:Null}}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Object}" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem x:Name="ExportPdfMenu" Header="{x:Static res:Strings.Menu_ExportPdf}" Command="{Binding Project.ShowPrintSetupCommand, FallbackValue={x:Null}}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Pdf}" /></MenuItem.Icon>
             </MenuItem>

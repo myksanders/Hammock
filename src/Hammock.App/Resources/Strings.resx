@@ -2158,7 +2158,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>{0} of {1}</value>
   </data>
   <data name="Export_BadDpi" xml:space="preserve">
-    <value>Type a resolution between 36 and 2400 ppi.</value>
+    <value>Type a resolution between 36 and {0} ppi.</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
     <value>Wrote {0} to {1}.</value>
@@ -7461,5 +7461,109 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="NodePort_Gloss" xml:space="preserve">
     <value>Gloss</value>
     <comment>Input of the Look node: a picture of where the card is varnished</comment>
+  </data>
+  <data name="Edit_CardShape" xml:space="preserve">
+    <value>Change the cards' corners and thickness</value>
+    <comment>Undo label: set in Export for 3D</comment>
+  </data>
+  <data name="Menu_Export3D" xml:space="preserve">
+    <value>Export for _3D…</value>
+    <comment>File menu: writes cards as 3D objects and as maps for a material</comment>
+  </data>
+  <data name="Export3D_Title" xml:space="preserve">
+    <value>Export for 3D</value>
+  </data>
+  <data name="Export3D_Intro" xml:space="preserve">
+    <value>Cards for Blender and other 3D programs, with their foil, gloss and height. Files with the same names in the folder are replaced.</value>
+  </data>
+  <data name="Export3D_ChooseFolder" xml:space="preserve">
+    <value>Choose a folder for the 3D files</value>
+  </data>
+  <data name="Export3D_Cards" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+  <data name="Export3D_SelectedOne" xml:space="preserve">
+    <value>The card selected</value>
+  </data>
+  <data name="Export3D_Selected" xml:space="preserve">
+    <value>The {0} cards selected</value>
+    <comment>{0}: how many, two or more</comment>
+  </data>
+  <data name="Export3D_All" xml:space="preserve">
+    <value>All of “{0}” ({1})</value>
+    <comment>{0}: the set’s name; {1}: how many cards it has</comment>
+  </data>
+  <data name="Export3D_Write" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="Export3D_Objects" xml:space="preserve">
+    <value>A 3D object for each card (.glb)</value>
+  </data>
+  <data name="Export3D_ObjectsTip" xml:space="preserve">
+    <value>The card at its real size, with rounded corners, front, back and edge, and its materials connected. Open it and render.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Maps" xml:space="preserve">
+    <value>A folder of maps for each card (.png)</value>
+  </data>
+  <data name="Export3D_MapsTip" xml:space="preserve">
+    <value>Base colour, metallic, roughness, height, normals, clear coat and the rounded corners as pictures that line up, to build your own material from.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Normals" xml:space="preserve">
+    <value>Normals for</value>
+  </data>
+  <data name="Export3D_NormalsGl" xml:space="preserve">
+    <value>OpenGL (Blender, Maya, Cinema 4D)</value>
+    <comment>The two ways normal maps are written; the names in brackets are 3D programs</comment>
+  </data>
+  <data name="Export3D_NormalsDx" xml:space="preserve">
+    <value>DirectX (Unreal, 3ds Max)</value>
+    <comment>The two ways normal maps are written; the names in brackets are 3D programs</comment>
+  </data>
+  <data name="Export3D_NormalsTip" xml:space="preserve">
+    <value>Which way green points in the normal map. If raised parts look sunk in, it is the other one.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Backs" xml:space="preserve">
+    <value>Card backs too</value>
+  </data>
+  <data name="Export3D_BacksTip" xml:space="preserve">
+    <value>Without, the back of a 3D object is blank paper</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Card" xml:space="preserve">
+    <value>The card</value>
+  </data>
+  <data name="Export3D_Corners" xml:space="preserve">
+    <value>corners</value>
+    <comment>After the box with the corners’ radius in millimetres</comment>
+  </data>
+  <data name="Export3D_CornersTip" xml:space="preserve">
+    <value>The radius the corners are cut to, in millimetres. 0 is square; playing cards have 3.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Thickness" xml:space="preserve">
+    <value>thick</value>
+    <comment>After the box with the card’s thickness in millimetres</comment>
+  </data>
+  <data name="Export3D_ThicknessTip" xml:space="preserve">
+    <value>How thick the card is, in millimetres. 0.3 is ordinary card.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Height" xml:space="preserve">
+    <value>White in a height map is {0} above the card.</value>
+    <comment>{0}: a length such as 0.3 mm</comment>
+  </data>
+  <data name="Export3D_NamesHint" xml:space="preserve">
+    <value>Fields in braces, e.g. {Name}</value>
+  </data>
+  <data name="Export3D_BadCorners" xml:space="preserve">
+    <value>Type corners between 0 and {0}.</value>
+    <comment>{0}: a length such as 20 mm</comment>
+  </data>
+  <data name="Export3D_BadThickness" xml:space="preserve">
+    <value>Type a thickness above 0 and up to {0}.</value>
+    <comment>{0}: a length such as 5 mm</comment>
   </data>
 </root>

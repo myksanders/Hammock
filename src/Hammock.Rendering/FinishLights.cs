@@ -26,9 +26,7 @@ internal static class FinishLights
         var middle = new Vector2((float)light.Size.Width.Points, (float)light.Size.Height.Points) / 2;
         var reach = middle.Length() / PointsPerMillimetre;
 
-        // What is finer than a few pixels is averaged, so glitter on a small card fades to a shimmer instead of turning to noise.
-        var fine = light.Stock is { Foil: FoilKind.Holographic, Pattern: FoilPattern.Sparkle or FoilPattern.Cracked } && light.Finish == Finish.Foil;
-        var steps = fine ? (int)Math.Clamp(Math.Ceiling(3.2 / (r.Scale * PointsPerMillimetre * FoilFacets.Grain)), 1, 4) : 1;
+        var steps = light.Stock.Foil == FoilKind.Holographic && light.Finish == Finish.Foil ? FoilFacets.Samples(light.Stock.Pattern, r.Scale * PointsPerMillimetre) : 1;
         Parallel.For(0, height, y =>
         {
             for (var x = 0; x < width; x++)
@@ -63,17 +61,12 @@ internal static class FinishLights
         var holographic = stock.Foil == FoilKind.Holographic;
         var facet = holographic ? FoilFacets.At(stock.Pattern, mm.X, mm.Y) : default;
         var at = mm / reach; // the corners are 1 from the middle
-        var across = Vector2.Dot(at, new Vector2(0.86f, 0.51f)) + (0.05f * MathF.Sin((at.Y * 3.1f) + (at.X * 1.7f)));
+        var across = Across(at);
         var leaning = across + (1.9f * facet.LeanX) + (1.2f * facet.LeanY);
         var bright = Studio(leaning);
         if (!holographic)
         {
-            var metal = stock.Foil switch
-            {
-                FoilKind.Gold => Gold,
-                FoilKind.Coloured => Metal(stock.FoilColour),
-                _ => Silver,
-            };
+            var metal = Metal(stock);
 
             // A bright light is nearer its own white than the metal's colour.
             // Coloured metals are lit up less, or their strongest colour would run into white first and turn their hue.
@@ -82,7 +75,7 @@ internal static class FinishLights
             return lit * Vector3.Lerp(metal, Vector3.One, 0.4f * glare * glare);
         }
 
-        var rainbow = Rainbow(facet.Phase + (across * 1.1f) + (0.25f * at.Y));
+        var rainbow = Rainbow(Turn(facet, at));
         var (soft, strength) = stock.Pattern switch
         {
             FoilPattern.Sparkle => (0.5f, 0.1f + (0.45f * MathF.Pow(Math.Clamp(bright - 0.7f, 0, 0.6f) / 0.6f, 2))),
@@ -92,6 +85,27 @@ internal static class FinishLights
         var level = 1 + (soft * (bright - 1));
         return (level * Vector3.Lerp(Silver, 1.35f * rainbow, strength)) + new Vector3(0.22f * facet.Edge);
     }
+
+    /// <summary>
+    /// The colours holographic foil breaks white into, where they are on the canvas: a picture to tint metal with, for programs that don't
+    /// know what holographic foil is. <paramref name="mm"/> is from the card's middle, whose corners are <paramref name="reach"/> away.
+    /// </summary>
+    public static Vector3 Holographic(FoilPattern pattern, Facet facet, Vector2 mm, float reach) =>
+        Vector3.Clamp(Vector3.Lerp(Silver, 1.35f * Rainbow(Turn(facet, mm / reach)), pattern == FoilPattern.Sparkle ? 0.6f : 0.45f), Vector3.Zero, Vector3.One);
+
+    /// <summary>The colour of the project's foil with nothing printed over it: what it mirrors is tinted by this.</summary>
+    public static Vector3 Metal(ProjectFinishes stock) => stock.Foil switch
+    {
+        FoilKind.Gold => Gold,
+        FoilKind.Coloured => Metal(stock.FoilColour),
+        _ => Silver,
+    };
+
+    // How far along the light a point lies, a little wavy, as no sheet of foil is quite flat.
+    private static float Across(Vector2 at) => Vector2.Dot(at, new Vector2(0.86f, 0.51f)) + (0.05f * MathF.Sin((at.Y * 3.1f) + (at.X * 1.7f)));
+
+    // How far round the rainbow a point is.
+    private static float Turn(Facet facet, Vector2 at) => facet.Phase + (Across(at) * 1.1f) + (0.25f * at.Y);
 
     // How much white varnish mirrors over whatever ink is under it, black too. Windows lie across it: one wide, and others near enough
     // together that a button a centimetre across always catches one, or its gloss couldn't be seen.
