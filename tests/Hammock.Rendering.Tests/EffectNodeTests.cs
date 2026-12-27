@@ -72,6 +72,129 @@ public sealed class EffectNodeTests
         Assert.Equal(255, At(shrunk, 12.6, 20).Alpha); // 2.6 pt in
     }
 
+    // How high the top edge of a wide box stands, in pixels, in each column well away from its corners: the coverage of
+    // the column added up, from inside the box to past its edge. The box is turned a little about the middle of that edge,
+    // at the middle of the picture. Upright, it is stood on its side as well, its top to the right.
+    private static double[] EdgeHeights(Func<Effect, Effect> look, double turn, bool upright = false, double blur = 0)
+    {
+        LengthPoint P(int x, int y) => new(Pt(x), Pt(y));
+        var box = new PathOutline(new PathGeometry(
+            [new PathFigure(P(-35, 0), [new LineSegment(P(35, 0)), new LineSegment(P(35, 40)), new LineSegment(P(-35, 40))], true)]));
+        var shape = new ShapeOp(new Transform(Pt(40.03m), Pt(40.02m), turn + (upright ? 90 : 0)), 1, box, new SolidPaint(RgbColour.Black), null);
+        Effect input = blur > 0 ? new BlurEffect(Layer, Pt((decimal)blur)) : Layer;
+        using var image = EffectRaster.Render(look(input), [shape], new RectD(0, 0, 80, 80), Scale, NoSources.Instance);
+        using var bitmap = SKBitmap.FromImage(image);
+
+        byte Coverage(int along, int up) => upright ? bitmap.GetPixel(up, along).Alpha : bitmap.GetPixel(along, 319 - up).Alpha;
+        return [.. Enumerable.Range(100, 120).Select(along => Enumerable.Range(80, 160).Sum(up => Coverage(along, up) / 255.0))];
+    }
+
+    public static TheoryData<double, double, bool, double> SlantedEdges
+    {
+        get
+        {
+            var data = new TheoryData<double, double, bool, double>();
+            foreach (var turn in new[] { 0.5, 1.4, 3 })
+            {
+                foreach (var amount in new[] { 0.05, 0.6, 3 })
+                {
+                    data.Add(turn, amount, false, 0);
+                    data.Add(turn, amount, true, 0);
+                }
+            }
+
+            data.Add(1.4, 2, false, 1); // a soft edge, as enlarged art has
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(SlantedEdges))]
+    public void A_slightly_slanted_edge_grown_or_shrunk_stays_a_straight_line_without_jumps(double turn, double amount, bool upright, double blur)
+    {
+        var before = EdgeHeights(p => p, turn, upright, blur);
+        foreach (var by in new[] { amount, -amount })
+        {
+            var after = EdgeHeights(p => new GrowEffect(p, Pt((decimal)by)), turn, upright, blur);
+
+            // Everywhere along the edge, it has moved by the same: the amount.
+            var moved = after.Zip(before, (a, b) => a - b).ToArray();
+            var expected = by * Scale / Math.Cos(turn * Math.PI / 180);
+            Assert.All(moved, m => Assert.InRange(m, expected - 0.15, expected + 0.15));
+
+            // From one column to the next it rises or falls by the slant alone: no steps.
+            var slant = Math.Tan(turn * Math.PI / 180);
+            Assert.All(after.Skip(1).Zip(after, (b, a) => Math.Abs(b - a)), step => Assert.InRange(step, 0, slant + 0.05));
+        }
+    }
+
+    [Fact]
+    public void The_distance_from_a_slightly_slanted_edge_is_as_smooth_as_the_edge()
+    {
+        // 5 pt up from the edge the distance is a grey, which changes by the slant alone from one column to the next.
+        const double Turn = 1.4;
+        var shape = new ShapeOp(new Transform(Pt(5), Pt(30), Turn), 1, new RectangleOutline(Pt(70), Pt(40), Length.Zero), new SolidPaint(RgbColour.Black), null);
+        using var image = EffectRaster.Render(new DistanceEffect(Layer, Pt(10), LookSide.Outside), [shape], new RectD(0, 0, 80, 80), Scale, NoSources.Instance);
+        using var bitmap = SKBitmap.FromImage(image);
+        var row = Enumerable.Range(100, 120).Select(x => (int)bitmap.GetPixel(x, 100).Alpha).ToArray();
+
+        // The range is 40 pixels, 6.4 levels each: a jump of half a pixel would be 3.
+        Assert.InRange(row[0], 40, 215);
+        Assert.All(row.Skip(1).Zip(row, (b, a) => Math.Abs(b - a)), step => Assert.InRange(step, 0, 1));
+    }
+
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(-0.5)]
+    [InlineData(2)]
+    [InlineData(-2)]
+    public void A_level_or_upright_edge_on_a_line_of_pixels_lands_exactly_its_amount_away(double amount)
+    {
+        // The square's edges are at 10 and 30 pt, on lines between pixels, and half a point is two pixels.
+        using var image = EffectRaster.Render(new GrowEffect(Layer, Pt((decimal)amount)), [Square(RgbColour.Black)], new RectD(0, 0, 40, 40), Scale, NoSources.Instance);
+        using var bitmap = SKBitmap.FromImage(image);
+        var (near, far) = ((int)((10 - amount) * Scale), (int)((30 + amount) * Scale));
+        for (var i = 0; i < 160; i++)
+        {
+            var expected = i >= near && i < far ? 255 : 0;
+            Assert.Equal(expected, bitmap.GetPixel(i, 80).Alpha);
+            Assert.Equal(expected, bitmap.GetPixel(80, i).Alpha);
+        }
+    }
+
+    [Fact]
+    public void Growing_or_shrinking_by_nothing_gives_the_picture_as_it_was()
+    {
+        var slanted = new ShapeOp(new Transform(Pt(12), Pt(8), 7), 0.8, new RectangleOutline(Pt(20), Pt(20), Length.Zero), new SolidPaint(new RgbColour(200, 40, 40)), null);
+        using var plain = EffectRaster.Render(Layer, [slanted], new RectD(0, 0, 40, 40), Scale, NoSources.Instance);
+        using var grown = EffectRaster.Render(new GrowEffect(Layer, Length.Zero), [slanted], new RectD(0, 0, 40, 40), Scale, NoSources.Instance);
+        using var a = SKBitmap.FromImage(plain);
+        using var b = SKBitmap.FromImage(grown);
+
+        Assert.Equal(a.Pixels, b.Pixels);
+    }
+
+    [Fact]
+    public void Grow_takes_the_colour_of_the_nearest_covered_pixel_not_of_a_faint_one_beside_it()
+    {
+        // Red on the left and blue on the right, with a row of faint green pixels along their top.
+        static ShapeOp Box(decimal x, decimal y, decimal width, decimal height, Colour colour, double opacity = 1) =>
+            new(Transform.At(Pt(x), Pt(y)), opacity, new RectangleOutline(Pt(width), Pt(height), Length.Zero), new SolidPaint(colour), null);
+        DrawOp[] layer =
+        [
+            Box(5, 20, 15, 15, new RgbColour(255, 0, 0)), Box(20, 20, 15, 15, new RgbColour(0, 0, 255)),
+            Box(5, 19.75m, 30, 0.25m, new RgbColour(0, 255, 0), 0.3),
+        ];
+        using var image = EffectRaster.Render(new GrowEffect(Layer, Pt(4)), layer, new RectD(0, 0, 40, 40), Scale, NoSources.Instance);
+        using var bitmap = SKBitmap.FromImage(image);
+
+        for (var y = 67; y < 80; y++)
+        {
+            Near(new SKColor(255, 0, 0), bitmap.GetPixel(40, y));
+            Near(new SKColor(0, 0, 255), bitmap.GetPixel(120, y));
+        }
+    }
+
     [Fact]
     public void Distance_inside_is_black_at_the_edge_and_white_at_its_range()
     {
