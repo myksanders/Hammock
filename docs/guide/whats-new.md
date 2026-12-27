@@ -5,6 +5,11 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.22.1
+
+- **Fixed:** an edge that is almost level or upright had small steps in it after Grow or Shrink, and so in Outline and Inner outline. It is
+  smooth now, and so is the light on Bevel, Emboss and Faux foil. Cards you already have change by less than a pixel.
+
 ## 0.22: materials, and many from one
 
 - **[Six effects that make many from one](looks-and-nodes.md#making-many)**: studs, sunburst, scatter, count, rough edge and dashes. They stay sharp
