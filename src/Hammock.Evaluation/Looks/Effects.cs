@@ -23,6 +23,20 @@ public sealed record EmptyPicture : Effect
     public static EmptyPicture Instance { get; } = new();
 }
 
+/// <summary>
+/// One of the finishes of the layer's drawing (ADR 0062): how much of it there is at each point, as white with that coverage. No node gives it;
+/// it is how a card's own finishes are drawn, kept and measured as looks are.
+/// </summary>
+public sealed record FinishPicture(Finish Finish) : Effect;
+
+/// <summary>
+/// The light a finished card of <see cref="Size"/> mirrors, for showing foil or gloss on a flat screen (ADR 0062). For foil it is what the
+/// colours under it are multiplied by, half as bright, so middle grey leaves them as they are and white doubles them; for gloss, the white
+/// that lies over them. Endless, and lies the same on the
+/// card whatever is foil.
+/// </summary>
+public sealed record FinishLight(Finish Finish, ProjectFinishes Stock, PhysicalSize Size) : Effect;
+
 /// <summary>The picture softened by a blur of <paramref name="Radius"/> (a Gaussian whose spread is half the radius).</summary>
 public sealed record BlurEffect(Effect Picture, Length Radius) : Effect;
 
@@ -544,7 +558,7 @@ public static class EffectMeasure
     /// </summary>
     public static bool IsEndless(Effect effect) => effect switch
     {
-        SolidEffect or GradientEffect or NoiseEffect or PatternEffect or AssetEffect or ArtEffect => true,
+        SolidEffect or GradientEffect or NoiseEffect or PatternEffect or AssetEffect or ArtEffect or FinishLight => true,
         DistanceEffect { Side: LookSide.Across } => true, // black out to nowhere
         BlendEffect b => IsEndless(b.Below) || IsEndless(b.Above),
         MaskEffect m => IsEndless(m.Picture) && (m.Invert || IsEndless(m.Mask)),

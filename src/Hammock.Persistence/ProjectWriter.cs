@@ -195,6 +195,12 @@ public static class ProjectWriter
             w.WriteNumber("altitude", project.Light.Altitude);
             w.WriteEndObject();
         }
+
+        // Left out while it is the foil every project starts with.
+        if (project.Finishes != Model.Templates.ProjectFinishes.Default)
+        {
+            TemplateJson.WriteFinishes(w, project.Finishes);
+        }
     });
 
     public static byte[] SchemaFile(Schema schema) => Write(w =>

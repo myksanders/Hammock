@@ -5,6 +5,13 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.23: foil, gloss and height
+
+- **[Real finishes](finishes.md)**: foil, gloss and raised, from three buttons in the new **Finish** panel or from nodes. Layers above cover foil, unless you let it through.
+- **[Your project's foil](finishes.md#the-projects-foil)**: silver, gold, a colour of your own, or holographic with sparkle, rays or cracked ice.
+- **[View > Finish](finishes.md#seeing-one-finish-alone)** shows the foil, gloss or height alone in grey, as Photoshop shows a channel.
+- **[Foil on rare cards only](finishes.md#foil-on-some-cards-only)**, with a variant rule.
+
 ## 0.22: materials, and many from one
 
 - **[Six effects that make many from one](looks-and-nodes.md#making-many)**: studs, sunburst, scatter, count, rough edge and dashes. They stay sharp

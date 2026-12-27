@@ -33,7 +33,7 @@ public sealed class EffectRaster : IDisposable
     {
         _layer = layer;
         _area = area;
-        _sources = sources;
+        _sources = SettledSources.Of(sources);
         Geometry = new LookGeometry(layer, sources);
         (Width, Height) = EffectPictures.Pixels(area, pixelsPerPoint);
 
@@ -103,7 +103,7 @@ public sealed class EffectRaster : IDisposable
     /// </remarks>
     internal SKImage Render(Effect effect, IRenderSources sources, CancellationToken cancel = default)
     {
-        _sources = sources;
+        _sources = SettledSources.Of(sources);
         Geometry.Sources = sources;
         _cancel = cancel;
         if (_done.Count > 0)
@@ -225,6 +225,17 @@ public sealed class EffectRaster : IDisposable
         ArgumentNullException.ThrowIfNull(draw);
         var info = new SKImageInfo(Width, Height, SKColorType.RgbaF16, SKAlphaType.Premul, Srgb);
         using var surface = SKSurface.Create(info) ?? throw new InvalidOperationException($"Can't make a {Width}×{Height} picture.");
+        surface.Canvas.Clear(SKColors.Transparent);
+        draw(surface.Canvas);
+        return surface.Snapshot();
+    }
+
+    /// <summary>As <see cref="Paint"/>, in bytes: several times as fast for much drawing that later nodes don't take apart.</summary>
+    public SKImage PaintBytes(Action<SKCanvas> draw)
+    {
+        ArgumentNullException.ThrowIfNull(draw);
+        using var surface = SKSurface.Create(new SKImageInfo(Width, Height, SKColorType.Rgba8888, SKAlphaType.Premul, Srgb))
+            ?? throw new InvalidOperationException($"Can't make a {Width}×{Height} picture.");
         surface.Canvas.Clear(SKColors.Transparent);
         draw(surface.Canvas);
         return surface.Snapshot();

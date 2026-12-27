@@ -57,6 +57,7 @@ public sealed class CardSources : IRenderSources
         MissingArt = plain.MissingArt;
         Looks = plain.Looks;
         Live = plain.Live;
+        Finishes = plain.Finishes;
         _proof = proof;
         _plain = plain;
     }
@@ -72,14 +73,17 @@ public sealed class CardSources : IRenderSources
 
     LiveLooks.Pass? IRenderSources.Live => null;
 
+    /// <summary>Which finishes show: only the ink, as exports and print need, unless the project's views say otherwise.</summary>
+    public FinishView Finishes { get; init; } = FinishView.InkOnly;
+
     /// <summary>These sources for one painting of a canvas that mustn't wait for slow looks.</summary>
     public IRenderSources OnCanvas(LiveLooks.Pass pass) => new Painting(this, pass);
 
-    /// <summary>Whether <paramref name="other"/> has the same text layouts, pictures and proof, so the same drawing looks the same.</summary>
+    /// <summary>Whether <paramref name="other"/> has the same text layouts, pictures, proof and finishes, so the same drawing looks the same.</summary>
     public bool GivesTheSameAs(CardSources other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return ReferenceEquals(_proof, other._proof)
+        return ReferenceEquals(_proof, other._proof) && Finishes == other.Finishes
             && Same(_byFrame, other._byFrame) && Same(_pictures, other._pictures) && Same(_art, other._art);
 
         static bool Same<TKey, TValue>(Dictionary<TKey, TValue> a, Dictionary<TKey, TValue> b)
@@ -95,6 +99,8 @@ public sealed class CardSources : IRenderSources
         public LiveLooks.Pass? Live => pass;
 
         public IColourProof? Proof => sources.Proof;
+
+        public FinishView Finishes => sources.Finishes;
 
         public (IRenderSources Plain, IInks Inks)? InkProof => sources.InkProof;
 

@@ -82,13 +82,16 @@ four processor cores draws the shader in about 13 ms at 800 × 800, in the same 
 1. **Try the 3D window on real graphics cards** first: a hidden test window in a build for the lead, measuring frames on their computer, and on CI's Mac if it has a graphics card.
    If it is too slow or differs between systems, decision E is reconsidered before anything is built on it.
 2. Finishes on cards (part 1), with a thin slice first: one foil layer, seen on the canvas and as a mask.
+   - *Done:* finishes in the model, looks, rules and files (format 20), the Finish panel, the project's foil, the sheen and View > Finish (ADR 0062), the guide's page.
+   - *To do:* the ready-made effects Foil edge, Foil sparkle and Raised with their recipe cards; the exports' word on finishes.
 3. Export for 3D (part 2).
 4. The 3D window (part 3), with the recipe cards shown in it.
 5. Guide, *What's new*, release. Print plates are a batch of their own.
 
 ## Watch for
 - **Foil and the printed preview:** without a foil plate, a home print of a foil card shows only its ink. The export says so.
-- **Height from several layers** adds up, held between flat and full; a layer above that covers finishes also flattens what is beneath.
+- **Height from several layers** adds up, held between flat and full. *Changed while building it:* a layer above doesn't flatten what is beneath, as this said. Ink has no
+  thickness, and plain text on a raised panel would have cut its letters out of the panel.
 - **Memory:** five maps a side at 600 ppi for a 300-card set must be written card by card, never kept together.
 - **The look of holographic foil** can only be judged moving, so the lead judges it in the window, not from pictures.
 

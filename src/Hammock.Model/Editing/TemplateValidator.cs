@@ -438,9 +438,12 @@ internal static class TemplateValidator
         SetStrokePaint s when CheckPaint(s.Paint) is { } p => p,
         SetTextColour t when layer is not TextLayer => $"\"{layer.Name}\" isn't a text frame.",
         SetTextColour t when CheckColour(t.Colour) is { } p => p,
+        SetFinish f when !IsFinish(f.Finish) => "it gives an unknown finish.",
         SetOpacity o when !IsFraction(o.Opacity) => "an opacity must be between 0 and 1.",
         _ => null,
     };
+
+    private static bool IsFinish(LayerFinish finish) => (finish & ~(LayerFinish.Foil | LayerFinish.Gloss | LayerFinish.Raised)) == 0;
 
     private static void CheckLayer(Schema schema, Layer layer, string where, List<string> problems)
     {
@@ -474,6 +477,11 @@ internal static class TemplateValidator
         if (!Enum.IsDefined(layer.Blend))
         {
             Problem("it has an unknown blend mode.");
+        }
+
+        if (!IsFinish(layer.Finish))
+        {
+            Problem("it has an unknown finish.");
         }
 
         if (layer is ImageLayer { Scaling: var ofPicture } && !Enum.IsDefined(ofPicture) || layer is ArtFrameLayer { Scaling: var ofArt } && !Enum.IsDefined(ofArt))

@@ -36,6 +36,16 @@ public sealed class TemplateCommands(Document document)
         }
     }
 
+    /// <summary>Changes the foil and height all of the project's cards are finished with.</summary>
+    public void SetFinishes(ProjectFinishes finishes)
+    {
+        ArgumentNullException.ThrowIfNull(finishes);
+        if (finishes != Current.Finishes)
+        {
+            Document.Edit(EditLabels.ProjectFinishes, t => t.SetFinishes(finishes));
+        }
+    }
+
     /// <summary>A free template name: <paramref name="wanted"/>, or with a number after it.</summary>
     public string FreeName(string wanted)
     {

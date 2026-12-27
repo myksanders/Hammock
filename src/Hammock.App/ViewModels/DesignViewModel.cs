@@ -169,6 +169,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _project = project;
         _dialogs = dialogs;
         Appearance = new AppearanceViewModel(this);
+        Finish = new FinishViewModel(this);
         Swatches = new SwatchesViewModel(this, dialogs);
         Text = new TextViewModel(this, dialogs);
         Symbols = new SymbolsViewModel(this, dialogs);
@@ -183,7 +184,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _project.Pictures.Changed += OnPicturesChanged;
         _project.ArtPictures.Changed += OnPicturesChanged;
         _project.ArtFilesChanged += OnPicturesChanged;
-        _project.ProofChanged += OnPicturesChanged;
+        _project.ShownAsChanged += OnPicturesChanged;
         Names = new LayerNames(Strings.Layer_Rectangle, Strings.Layer_Ellipse, Strings.Layer_ArtFrame, Strings.Layer_Group, Strings.Layer_Path, Strings.Layer_ClipGroup, Strings.Layer_Text);
         Refresh();
     }
@@ -195,6 +196,9 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>The Fill and Outline panel.</summary>
     public AppearanceViewModel Appearance { get; }
+
+    /// <summary>The Finish panel: foil, gloss and height.</summary>
+    public FinishViewModel Finish { get; }
 
     /// <summary>The Swatches panel.</summary>
     public SwatchesViewModel Swatches { get; }
@@ -898,6 +902,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshSymmetry();
         RefreshSpacing();
         Appearance.Refresh();
+        Finish.Refresh();
         Text.Refresh();
         Art.Refresh();
         Bindings.Refresh();
@@ -969,6 +974,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         RefreshPoints();
         RefreshSymmetry();
         Appearance.Refresh();
+        Finish.Refresh();
         Text.Refresh();
         Swatches.Refresh();
         Symbols.Refresh();
@@ -1244,7 +1250,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         _project.Pictures.Changed -= OnPicturesChanged;
         _project.ArtPictures.Changed -= OnPicturesChanged;
         _project.ArtFilesChanged -= OnPicturesChanged;
-        _project.ProofChanged -= OnPicturesChanged;
+        _project.ShownAsChanged -= OnPicturesChanged;
     }
 
     private void SyncSelection()

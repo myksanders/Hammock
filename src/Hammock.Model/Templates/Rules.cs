@@ -15,6 +15,9 @@ public sealed record SetStrokePaint(LayerId Layer, Paint Paint) : LayerChange(La
 /// <summary>Gives a text frame another text colour.</summary>
 public sealed record SetTextColour(LayerId Layer, Colour Colour) : LayerChange(Layer);
 
+/// <summary>Gives the layer other finishes than its own: foil on rare cards, say.</summary>
+public sealed record SetFinish(LayerId Layer, LayerFinish Finish) : LayerChange(Layer);
+
 /// <summary>Gives the layer another opacity, from 0 to 1.</summary>
 public sealed record SetOpacity(LayerId Layer, double Opacity) : LayerChange(Layer);
 

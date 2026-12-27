@@ -86,7 +86,7 @@ public sealed class SoftProofTests : IDisposable
         Assert.True(project.ProofChoices[0].IsChecked);
 
         var changed = 0;
-        project.ProofChanged += (_, _) => changed++;
+        project.ShownAsChanged += (_, _) => changed++;
         project.ProofChoices[1].Choose.Execute(null);
 
         Assert.Equal(1, changed);

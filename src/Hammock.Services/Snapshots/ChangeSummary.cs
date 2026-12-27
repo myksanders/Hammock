@@ -42,7 +42,8 @@ public sealed record ChangeSummary(
     bool KeywordsChanged = false,
     bool TextRulesChanged = false,
     bool PrintSetupsChanged = false,
-    bool LightChanged = false)
+    bool LightChanged = false,
+    bool FinishesChanged = false)
 {
     public bool IsEmpty =>
         CardsAdded + CardsEdited + CardsRemoved == 0 && FieldsAdded.IsEmpty && FieldsRemoved.IsEmpty && FieldsRenamed.IsEmpty
@@ -50,7 +51,7 @@ public sealed record ChangeSummary(
         && SetsResized.IsEmpty && SetsRetemplated.IsEmpty && TemplatesAdded.IsEmpty && TemplatesRemoved.IsEmpty
         && TemplatesRenamed.IsEmpty && TemplatesEdited.IsEmpty && SwatchesAdded.IsEmpty && SwatchesRemoved.IsEmpty
         && SwatchesRenamed.IsEmpty && SwatchesRecoloured.IsEmpty && !SwatchesReordered && ProjectRenamed is null
-        && !ArtFolderChanged && !ArtPatternChanged && !ParagraphStylesChanged && !SymbolsChanged && !KeywordsChanged && !TextRulesChanged && !PrintSetupsChanged && !LightChanged;
+        && !ArtFolderChanged && !ArtPatternChanged && !ParagraphStylesChanged && !SymbolsChanged && !KeywordsChanged && !TextRulesChanged && !PrintSetupsChanged && !LightChanged && !FinishesChanged;
 
     /// <summary>
     /// Summarizes the difference between <paramref name="before"/> and <paramref name="after"/>. Cards that only
@@ -169,7 +170,8 @@ public sealed record ChangeSummary(
             changes.KeywordsChanged,
             changes.TextRulesChanged,
             changes.PrintSetupsChanged,
-            changes.LightChanged);
+            changes.LightChanged,
+            changes.FinishesChanged);
     }
 
     private static bool OnlyLostRemovedFields(Card before, Card after, HashSet<FieldId> removed) =>

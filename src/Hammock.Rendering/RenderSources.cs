@@ -47,6 +47,52 @@ public interface IRenderSources
     /// (ADR 0050). Null draws every look in full before going on, as exports, print and thumbnails need.
     /// </summary>
     LiveLooks.Pass? Live => null;
+
+    /// <summary>
+    /// Which of a card's finishes show (ADR 0062). Only the ink, unless a view for someone to look at says otherwise: exports and print
+    /// draw a card as it prints without a foil plate.
+    /// </summary>
+    FinishView Finishes => FinishView.InkOnly;
+}
+
+/// <summary>What a drawing of a card shows of its finishes.</summary>
+public enum FinishView
+{
+    /// <summary>Its colours alone.</summary>
+    InkOnly,
+
+    /// <summary>Its colours with foil as metal, gloss as a shine and raised parts lit from the project's light.</summary>
+    All,
+
+    /// <summary>Its foil alone, in grey: white is all foil.</summary>
+    Foil,
+
+    /// <summary>Its gloss alone, in grey.</summary>
+    Gloss,
+
+    /// <summary>Its height alone, in grey: white is fully raised.</summary>
+    Height,
+}
+
+/// <summary>Sources whose looks are all drawn in full: for a picture that is kept, which mustn't hold another's stand-in.</summary>
+internal sealed class SettledSources(IRenderSources sources) : IRenderSources
+{
+    /// <summary><paramref name="sources"/>, waiting for every look.</summary>
+    public static IRenderSources Of(IRenderSources sources) => sources.Live is null ? sources : new SettledSources(sources);
+
+    public LaidOutText? Text(TextOp text) => sources.Text(text);
+
+    public SourceImage? Asset(string asset) => sources.Asset(asset);
+
+    public SourceImage? Art(CardId card) => sources.Art(card);
+
+    public IColourProof? Proof => sources.Proof;
+
+    public (IRenderSources Plain, IInks Inks)? InkProof => sources.InkProof;
+
+    public LookPictures? Looks => sources.Looks;
+
+    public FinishView Finishes => sources.Finishes;
 }
 
 /// <summary>Colours as they will print, shown on screen: soft-proofing through a print profile (Phase 4, step 7).</summary>

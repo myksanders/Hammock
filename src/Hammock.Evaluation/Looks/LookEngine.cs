@@ -25,6 +25,15 @@ public sealed record LookContext(Card Card, Schema Schema, ValueFormatter Format
 /// </summary>
 public sealed record LookResult(Effect? Effect, ValueList<LookProblem> Problems)
 {
+    /// <summary>What is wired into the look's Foil (ADR 0062): null when nothing is, <see cref="EmptyPicture"/> when what is gives nothing.</summary>
+    public Effect? Foil { get; init; }
+
+    /// <summary>As <see cref="Foil"/>, for Gloss.</summary>
+    public Effect? Gloss { get; init; }
+
+    /// <summary>As <see cref="Foil"/>, for Height.</summary>
+    public Effect? Height { get; init; }
+
     public static LookResult Plain { get; } = new(null, []);
 }
 
@@ -48,7 +57,11 @@ public static class LookEngine
         var run = new Run(context);
         var top = new Frame(graph, [], null, null);
         var picture = ((PictureFlow)run.Input(top, output, "Look", PortType.Picture)).Picture;
-        return new LookResult(picture is LayerPicture ? null : picture, [.. run.Problems]);
+        var (foil, gloss, height) = (Finish("Foil"), Finish("Gloss"), Finish("Height"));
+        return new LookResult(picture is LayerPicture ? null : picture, [.. run.Problems]) { Foil = foil, Gloss = gloss, Height = height };
+
+        Effect? Finish(string input) =>
+            graph.LinkInto(output.Id, input) is null ? null : ((PictureFlow)run.Input(top, output, input, PortType.Picture)).Picture;
     }
 
     /// <summary>

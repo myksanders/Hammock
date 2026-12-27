@@ -61,17 +61,18 @@ public sealed record ChangeSet(
     bool KeywordsChanged = false,
     bool TextRulesChanged = false,
     bool PrintSetupsChanged = false,
-    bool LightChanged = false)
+    bool LightChanged = false,
+    bool FinishesChanged = false)
 {
     /// <summary>The document's revision after this change; 0 until the document publishes it.</summary>
     public long Revision { get; init; }
 
     public bool IsEmpty =>
-        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && Templates.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged && !SwatchesChanged && !ArtSourceChanged && !ParagraphStylesChanged && !SymbolsChanged && !KeywordsChanged && !TextRulesChanged && !PrintSetupsChanged && !LightChanged;
+        Cards.IsEmpty && Fields.IsEmpty && Sets.IsEmpty && Templates.IsEmpty && !FieldOrderChanged && !SetOrderChanged && !ProjectChanged && !SwatchesChanged && !ArtSourceChanged && !ParagraphStylesChanged && !SymbolsChanged && !KeywordsChanged && !TextRulesChanged && !PrintSetupsChanged && !LightChanged && !FinishesChanged;
 
     /// <summary>The change that takes <see cref="After"/> back to <see cref="Before"/>.</summary>
     public ChangeSet Inverse(ChangeKind kind) => new(
-        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), Templates.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged, SwatchesChanged, ArtSourceChanged, ParagraphStylesChanged, SymbolsChanged, KeywordsChanged, TextRulesChanged, PrintSetupsChanged, LightChanged);
+        Label, kind, After, Before, Cards.Inverse(), Fields.Inverse(), Sets.Inverse(), Templates.Inverse(), FieldOrderChanged, SetOrderChanged, ProjectChanged, SwatchesChanged, ArtSourceChanged, ParagraphStylesChanged, SymbolsChanged, KeywordsChanged, TextRulesChanged, PrintSetupsChanged, LightChanged, FinishesChanged);
 
     /// <summary>Compares <paramref name="before"/> and <paramref name="after"/> at the keys in <paramref name="touched"/>.</summary>
     public static ChangeSet Between(string label, ChangeKind kind, Project before, Project after, Touched touched)
@@ -93,7 +94,8 @@ public sealed record ChangeSet(
             (!ReferenceEquals(before.Keywords, after.Keywords) && !before.Keywords.SequenceEqual(after.Keywords)) || !before.ReminderStyle.Equals(after.ReminderStyle),
             !ReferenceEquals(before.TextRules, after.TextRules) && !before.TextRules.SequenceEqual(after.TextRules),
             !ReferenceEquals(before.PrintSetups, after.PrintSetups) && !before.PrintSetups.SequenceEqual(after.PrintSetups),
-            before.Light != after.Light);
+            before.Light != after.Light,
+            before.Finishes != after.Finishes);
     }
 
     /// <summary>Everything that differs between two whole projects (e.g. a snapshot and the current project).</summary>

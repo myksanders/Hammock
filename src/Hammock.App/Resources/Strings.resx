@@ -4783,6 +4783,10 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>moved the shared light</value>
     <comment>Snapshot summary part: the project-wide light that light nodes use was moved.</comment>
   </data>
+  <data name="Sum_FinishesChanged" xml:space="preserve">
+    <value>changed the foil</value>
+    <comment>Snapshot summary part: the project's foil stock, or how high raised parts stand, was changed.</comment>
+  </data>
   <data name="Node_shape_offset" xml:space="preserve">
     <value>Offset outline</value>
     <comment>Node kind: moves a shape's outline out evenly (or in, for a negative amount)</comment>
@@ -5160,7 +5164,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_look_out" xml:space="preserve">
-    <value>What the card shows in place of the layer. Whatever picture reaches this node is the layer's look.</value>
+    <value>What the card shows in place of the layer. Whatever picture reaches this node is the layer's look. Wire a picture into Foil, Gloss or Height to finish the layer with it: white brings all of it, black none.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_alpha" xml:space="preserve">
@@ -5417,7 +5421,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="NodePort_Height" xml:space="preserve">
     <value>Height</value>
-    <comment>A value of the layer node: how tall the layer is.</comment>
+    <comment>A value of the layer node: how tall the layer is. Also the input of the Look node that says how far the card stands up.</comment>
   </data>
   <data name="Nodes_LayerNone" xml:space="preserve">
     <value>None</value>
@@ -7249,5 +7253,173 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="NodePort_Rimcolour" xml:space="preserve">
     <value>Rim colour</value>
     <comment>Ready-made effect Rough edge: the colour of the paler rim</comment>
+  </data>
+  <data name="Menu_Finish" xml:space="preserve">
+    <value>Fini_sh</value>
+    <comment>View menu: which of a card's finishes (foil, gloss, height) show on screen. Has a submenu.</comment>
+  </data>
+  <data name="Finish_ViewAll" xml:space="preserve">
+    <value>_All, over the colours</value>
+    <comment>View &gt; Finish: foil, gloss and height show on the coloured card</comment>
+  </data>
+  <data name="Finish_ViewInk" xml:space="preserve">
+    <value>_Colours only</value>
+    <comment>View &gt; Finish: no finishes show</comment>
+  </data>
+  <data name="Finish_ViewFoil" xml:space="preserve">
+    <value>_Foil alone</value>
+    <comment>View &gt; Finish: the foil as a picture in grey, as Photoshop shows a channel</comment>
+  </data>
+  <data name="Finish_ViewGloss" xml:space="preserve">
+    <value>_Gloss alone</value>
+    <comment>View &gt; Finish: the gloss as a picture in grey</comment>
+  </data>
+  <data name="Finish_ViewHeight" xml:space="preserve">
+    <value>_Height alone</value>
+    <comment>View &gt; Finish: the height as a picture in grey</comment>
+  </data>
+  <data name="Finish_ShowingFoil" xml:space="preserve">
+    <value>Showing foil: white is foil</value>
+    <comment>Beside the project's name while View &gt; Finish shows the foil alone</comment>
+  </data>
+  <data name="Finish_ShowingGloss" xml:space="preserve">
+    <value>Showing gloss: white is full gloss</value>
+    <comment>Beside the project's name while View &gt; Finish shows the gloss alone</comment>
+  </data>
+  <data name="Finish_ShowingHeight" xml:space="preserve">
+    <value>Showing height: white is fully raised</value>
+    <comment>Beside the project's name while View &gt; Finish shows the height alone</comment>
+  </data>
+  <data name="Finish_Title" xml:space="preserve">
+    <value>Finish</value>
+    <comment>Panel: foil, gloss and raised for the selected layers</comment>
+  </data>
+  <data name="Finish_NoSelection" xml:space="preserve">
+    <value>Select a layer to finish it with foil, gloss or height.</value>
+    <comment>Finish panel, with nothing selected</comment>
+  </data>
+  <data name="Finish_NotForSymbols" xml:space="preserve">
+    <value>Symbols take the finish of the text they are in.</value>
+    <comment>Finish panel, while a symbol is being drawn</comment>
+  </data>
+  <data name="Finish_None" xml:space="preserve">
+    <value>None</value>
+    <comment>A layer without a finish</comment>
+  </data>
+  <data name="Finish_Foil" xml:space="preserve">
+    <value>Foil</value>
+    <comment>A finish: real metal foil. (The printed effect that only looks like it is "Faux foil".)</comment>
+  </data>
+  <data name="Finish_Gloss" xml:space="preserve">
+    <value>Gloss</value>
+    <comment>A finish: clear, shiny varnish (spot UV)</comment>
+  </data>
+  <data name="Finish_Raised" xml:space="preserve">
+    <value>Raised</value>
+    <comment>A finish: standing up from the card (embossed)</comment>
+  </data>
+  <data name="Finish_FoilTip" xml:space="preserve">
+    <value>Metal foil wherever this layer is, with the layer's colours as ink over it: white shows bare foil, and a colour tints it</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_GlossTip" xml:space="preserve">
+    <value>A clear, shiny varnish wherever this layer is</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_RaisedTip" xml:space="preserve">
+    <value>This layer stands up from the card, rounded off at its edges</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_LetsThrough" xml:space="preserve">
+    <value>Let finishes through</value>
+    <comment>Check box: the layer is printed over the foil and gloss beneath it instead of covering them</comment>
+  </data>
+  <data name="Finish_LetsThroughTip" xml:space="preserve">
+    <value>Print this layer over the foil and gloss beneath it, so it tints them. Otherwise it covers them.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_LookDecides" xml:space="preserve">
+    <value>Its look decides its {0}.</value>
+    <comment>Finish panel: {0} is one or more of Foil, Gloss, Height, which something is wired into in the layer's look</comment>
+  </data>
+  <data name="Finish_Stock" xml:space="preserve">
+    <value>For the whole project</value>
+    <comment>Finish panel: heading over the kind of foil and the height, which every card shares</comment>
+  </data>
+  <data name="Finish_StockTip" xml:space="preserve">
+    <value>Every card is made with the same foil and the same height, as they come from one sheet of foil and one press</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_Pattern" xml:space="preserve">
+    <value>Pattern</value>
+    <comment>Finish panel: the pattern of holographic foil</comment>
+  </data>
+  <data name="Finish_Height" xml:space="preserve">
+    <value>Height</value>
+    <comment>Finish panel: how high something fully raised stands</comment>
+  </data>
+  <data name="Finish_HeightTip" xml:space="preserve">
+    <value>How high something fully raised stands, in millimetres. Real embossing is about 0.3; more shows off better in a render.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_PickColour" xml:space="preserve">
+    <value>Choose the colour of the foil</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Foil_Silver" xml:space="preserve">
+    <value>Silver</value>
+    <comment>A kind of foil</comment>
+  </data>
+  <data name="Foil_Gold" xml:space="preserve">
+    <value>Gold</value>
+    <comment>A kind of foil</comment>
+  </data>
+  <data name="Foil_Holographic" xml:space="preserve">
+    <value>Holographic</value>
+    <comment>A kind of foil</comment>
+  </data>
+  <data name="Foil_Coloured" xml:space="preserve">
+    <value>A colour</value>
+    <comment>A kind of foil: metal in a colour of your choice</comment>
+  </data>
+  <data name="FoilPattern_Plain" xml:space="preserve">
+    <value>Plain</value>
+    <comment>Holographic foil: wide, smooth rainbows</comment>
+  </data>
+  <data name="FoilPattern_Sparkle" xml:space="preserve">
+    <value>Sparkle</value>
+    <comment>Holographic foil: fine glitter</comment>
+  </data>
+  <data name="FoilPattern_Rays" xml:space="preserve">
+    <value>Rays</value>
+    <comment>Holographic foil: beams from the middle of the card</comment>
+  </data>
+  <data name="FoilPattern_Cracked" xml:space="preserve">
+    <value>Cracked ice</value>
+    <comment>Holographic foil: large broken facets</comment>
+  </data>
+  <data name="Rules_SetFinish" xml:space="preserve">
+    <value>Finish</value>
+    <comment>A rule's change: gives the layer another finish</comment>
+  </data>
+  <data name="Edit_SetFinish" xml:space="preserve">
+    <value>Change finish</value>
+    <comment>Undo label: foil, gloss or raised was turned on or off for a layer</comment>
+  </data>
+  <data name="Edit_LetFinishesThrough" xml:space="preserve">
+    <value>Change what lets finishes through</value>
+    <comment>Undo label: a layer was set to cover or let through the foil and gloss beneath it</comment>
+  </data>
+  <data name="Edit_ProjectFinishes" xml:space="preserve">
+    <value>Change the project's foil</value>
+    <comment>Undo label: the kind of foil, its pattern or its height was changed</comment>
+  </data>
+  <data name="NodePort_Foil" xml:space="preserve">
+    <value>Foil</value>
+    <comment>Input of the Look node, and of effects that make foil: a picture of where the card is metal</comment>
+  </data>
+  <data name="NodePort_Gloss" xml:space="preserve">
+    <value>Gloss</value>
+    <comment>Input of the Look node: a picture of where the card is varnished</comment>
   </data>
 </root>

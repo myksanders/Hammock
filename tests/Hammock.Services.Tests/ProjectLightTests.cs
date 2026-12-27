@@ -10,6 +10,24 @@ namespace Hammock.Services.Tests;
 public sealed class ProjectLightTests
 {
     [Fact]
+    public void Changing_the_projects_foil_is_one_undoable_step_and_a_height_of_nothing_is_refused()
+    {
+        var document = new Document(Project.Create("Game", "Base"));
+        var templates = new TemplateCommands(document);
+        var gold = ProjectFinishes.Default with { Foil = FoilKind.Gold };
+
+        templates.SetFinishes(gold);
+        templates.SetFinishes(gold); // nothing changed, so nothing to undo
+        Assert.Equal(gold, document.Current.Finishes);
+        Assert.ThrowsAny<Exception>(() => templates.SetFinishes(gold with { Height = Length.Zero }));
+        Assert.Equal(gold, document.Current.Finishes);
+
+        document.Undo();
+        Assert.Equal(ProjectFinishes.Default, document.Current.Finishes);
+        Assert.False(document.CanUndo);
+    }
+
+    [Fact]
     public void Moving_the_project_light_is_one_undoable_step_kept_within_its_range()
     {
         var document = new Document(Project.Create("Game", "Base"));

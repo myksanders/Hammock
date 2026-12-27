@@ -91,7 +91,7 @@ public static class PathEdits
     /// </summary>
     public static PathLayer? ToPathLayer(Layer layer) =>
         layer is ShapeLayer shape && ShapeAnchors(layer) is { } figure
-            ? new PathLayer(shape.Id, shape.Name, shape.Transform, shape.Opacity, shape.Visible, shape.Locked, shape.Fill, shape.Stroke, ToPath([figure])) { Blend = shape.Blend }
+            ? new PathLayer(shape.Id, shape.Name, shape.Transform, shape.Opacity, shape.Visible, shape.Locked, shape.Fill, shape.Stroke, ToPath([figure])) { Blend = shape.Blend, Finish = shape.Finish, LetsFinishesThrough = shape.LetsFinishesThrough }
             : null;
 
     /// <summary>

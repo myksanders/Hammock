@@ -67,3 +67,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0059](0059-rows-of-colours-and-pictures-in-looks.md) | Looks hold rows of colours and the project's pictures (format 19, recipe format 3) | Accepted |
 | [0060](0060-recipe-cards.md) | Every ready-made effect has a recipe card, in a deck a tool makes | Accepted |
 | [0061](0061-points-in-looks.md) | Points and copies in looks: where things go is a description, worked out when drawn | Accepted |
+| [0062](0062-finishes-beside-the-colour.md) | Finishes: foil, gloss and height beside a card's colours, worked out from the same steps (format 20) | Accepted |

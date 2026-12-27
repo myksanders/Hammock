@@ -301,12 +301,17 @@ public sealed record LookKey
 
                     break;
                 case EffectOp e:
-                    foreach (var used in TakenFrom(e.Children, sources))
+                    foreach (var used in TakenFrom(e.Children, sources).Concat(TakenBy(e.Effect, sources)))
                     {
                         yield return used;
                     }
 
                     break;
+            }
+
+            foreach (var used in op.Finish?.All.SelectMany(f => TakenBy(f, sources)) ?? [])
+            {
+                yield return used;
             }
         }
     }

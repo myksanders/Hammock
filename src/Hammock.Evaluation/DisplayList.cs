@@ -13,6 +13,9 @@ namespace Hammock.Evaluation;
 /// </summary>
 public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<DrawOp> Ops)
 {
+    /// <summary>What the card is finished with (ADR 0062); null for a card with no finishes at all.</summary>
+    public CardFinishes? Finishes { get; init; }
+
     /// <summary>
     /// Every text frame that will be drawn, in drawing order, with where it sits on the card (from its top-left to
     /// card points). Frames in groups are included; invisible ones (opacity 0, or in an invisible group) are not.
@@ -87,10 +90,26 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
     /// <summary>Every layer drawn through a look, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
     public IReadOnlyList<(EffectOp Look, Affine Placement)> Looks() => Placed<EffectOp>();
 
-    // Every picture of a kind that looks lay over their layers, each once a look.
+    // Every picture of a kind that looks lay over their layers, for the colours or a finish, each once a look.
     private IEnumerable<(T Effect, EffectOp Look, Affine Placement)> InLooks<T>()
-        where T : Effect =>
-        Looks().SelectMany(l => EffectTree.All(l.Look.Effect).OfType<T>().Select(e => (e, l.Look, l.Placement)));
+        where T : Effect
+    {
+        foreach (var (op, placement) in Placed<DrawOp>())
+        {
+            var effects = op is EffectOp e ? [e.Effect, .. op.Finish?.All ?? []] : op.Finish?.All.ToArray() ?? [];
+            if (effects.Length == 0)
+            {
+                continue;
+            }
+
+            // A step with no look of its own is what its finishes are laid over.
+            var look = op as EffectOp ?? new EffectOp(Transform.Identity, 1, [op with { Transform = Transform.Identity }], LayerPicture.Instance) { Layer = op.Finish?.Layer };
+            foreach (var used in effects.SelectMany(EffectTree.All).OfType<T>().Distinct())
+            {
+                yield return (used, look, placement);
+            }
+        }
+    }
 
     // The box a look's picture is drawn at, for its resolution: about the layer's own (exactly where it lies takes laying out
     // its text), or one tile's width, with room for one up to three times as tall, so that is read sharp enough too.
@@ -161,6 +180,17 @@ public abstract record DrawOp(Transform Transform, double Opacity)
 {
     /// <summary>How the whole step mixes with what is drawn before it.</summary>
     public LayerBlend Blend { get; init; }
+
+    /// <summary>What the step does to the card's foil, gloss and height (ADR 0062); null when it only covers what is beneath it.</summary>
+    public StepFinish? Finish { get; init; }
+
+    /// <summary>Whether this step, or any inside it, brings a finish.</summary>
+    public bool HasFinish => Opacity > 0 && (Finish is { BringsAny: true } || this switch
+    {
+        GroupOp g => g.Children.Any(c => c.HasFinish),
+        EffectOp e => e.Children.Any(c => c.HasFinish),
+        _ => false,
+    });
 
     /// <summary>
     /// Whether the step must be drawn by itself first and then laid on what is there: translucent, so a stroke doesn't

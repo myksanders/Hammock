@@ -202,7 +202,7 @@ internal sealed class TemplatePreviews : IAsyncDisposable
                 }
             }
 
-            using var image = SkiaRenderer.Render(drawing, dpi, withBleed: false, new CardSources(frames, pictures, [], art, []));
+            using var image = SkiaRenderer.Render(drawing, dpi, withBleed: false, new CardSources(frames, pictures, [], art, []) { Finishes = FinishView.All });
             using var data = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
             using var stream = data.AsStream();
             return new Bitmap(stream);

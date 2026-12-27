@@ -258,6 +258,7 @@ public static class ProjectReader
             Light = project.Has("light") && project.Object(project.Json["light"], "light") is var light
                 ? new Model.Templates.GlobalLight(light.DecimalValue(light.Json["angle"], "light.angle"), light.DecimalValue(light.Json["altitude"], "light.altitude"))
                 : Model.Templates.GlobalLight.Default,
+            Finishes = project.Has("finishes") ? TemplateJson.ReadFinishes(project) : Model.Templates.ProjectFinishes.Default,
         };
     }
 

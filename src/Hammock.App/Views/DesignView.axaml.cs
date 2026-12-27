@@ -132,6 +132,17 @@ internal sealed partial class DesignView : UserControl
         Commit(DashesBox, a => a.CommitOutline());
         Commit(CornerBox, a => a.CommitCornerRadius());
 
+        FinishHeightBox.LostFocus += (_, _) => Model?.Finish.CommitHeight();
+        FinishHeightBox.Stepped += (_, _) => Model?.Finish.CommitHeight();
+        FinishHeightBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.Enter)
+            {
+                Model?.Finish.CommitHeight();
+                e.Handled = true;
+            }
+        };
+
         // The text boxes too; the words box takes Enter as a new line, so its words apply when it's left (or on Ctrl+Enter).
         CommitText(SizeBox, t => t.CommitSize());
         CommitText(TextColourBox, t => t.CommitColour());

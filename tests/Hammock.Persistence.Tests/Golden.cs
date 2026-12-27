@@ -21,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v19");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v20");
+
+    public static string FolderV19 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v19");
 
     public static string FolderV18 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v18");
 
@@ -104,11 +106,42 @@ internal static class Golden
     public static readonly NodeId Future = new(Id(119));
 
     /// <summary>
-    /// The current golden project: format 18's, with a look on the unit frame's header art: one of the project's pictures, and a
+    /// The current golden project: format 19's, with raised gold foil on the unit frame's swirl, varnish on its header, a title that lets
+    /// finishes through, a rule that takes the swirl's foil away again, foil and height wired in the header art's look, and holographic foil of its own
+    /// (format 20).
+    /// </summary>
+    public static Project Project()
+    {
+        var v19 = ProjectV19();
+        var unit = v19.Templates[new TemplateId(Id(30))];
+        var look = unit.LookOf(new LayerId(Id(43)))!;
+        var output = look.Nodes.Single(n => n.Kind == "look.out").Id;
+        unit = unit
+            .UpdateLayer(Swirl, l => l with { Finish = LayerFinish.Foil | LayerFinish.Raised })
+            .UpdateLayer(Header, l => l with { Finish = LayerFinish.Gloss })
+            .UpdateLayer(Title, l => l with { LetsFinishesThrough = true })
+            .SetLook(new LayerId(Id(43)), look with
+            {
+                Links = [.. look.Links, new LookLink(new NodeId(Id(174)), "Studs", output, "Foil"), new LookLink(new NodeId(Id(171)), "Picture", output, "Height")],
+            });
+        unit = unit with
+        {
+            Rules = unit.Rules.Add(new VariantRule(Condition.Where(Clause.Is(Rare.Id, new YesNoValue(false))),
+                [new SetFinish(Swirl, LayerFinish.None), new SetFinish(Background, LayerFinish.Foil | LayerFinish.Gloss)])),
+        };
+        return v19 with
+        {
+            Templates = v19.Templates.SetItem(unit.Id, unit),
+            Finishes = new ProjectFinishes(FoilKind.Holographic, new RgbColour(0xB8, 0x73, 0x33), FoilPattern.Cracked, Length.Millimetre(0.45m)),
+        };
+    }
+
+    /// <summary>
+    /// The format 19 golden project: format 18's, with a look on the unit frame's header art: one of the project's pictures, and a
     /// gradient map with a row of colours between its ends, a swatch among them; and a group that takes points and a row of colours on
     /// wires, one of them with its own (format 19).
     /// </summary>
-    public static Project Project()
+    public static Project ProjectV19()
     {
         var v18 = ProjectV18();
         var unit = v18.Templates[new TemplateId(Id(30))];

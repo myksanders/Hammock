@@ -21,6 +21,12 @@ internal static class EffectNodes
     {
         LayerPicture => r.Layer(),
         EmptyPicture => r.Paint(_ => { }),
+        FinishPicture f => r.PaintBytes(c =>
+        {
+            r.ToPoints(c);
+            FinishPictures.Draw(c, r.LayerOps, f.Finish, r.Sources);
+        }),
+        FinishLight l => FinishLights.Draw(r, l),
         BlurEffect b => Blur(r, b),
         OffsetEffect o => Offset(r, o),
         AlphaEffect a => Filtered(r, a.Picture, SKColorFilter.CreateColorMatrix(AlphaOnly)),

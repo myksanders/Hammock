@@ -72,6 +72,7 @@
                     </ComboBox.ItemTemplate>
                   </ComboBox>
                   <TextBox Grid.Column="4" Text="{Binding Text}" PlaceholderText="{x:Static res:Strings.Appearance_ColourHint}" IsVisible="{Binding TypesValue}" />
+                  <ComboBox Grid.Column="4" Classes="finish" ItemsSource="{Binding Finishes}" SelectedIndex="{Binding Finish}" IsVisible="{Binding SetsFinish}" HorizontalAlignment="Stretch" />
                   <Button Grid.Column="6" Classes="tool" Padding="5" Command="{Binding $parent[Window].((vm:RulesEditorViewModel)DataContext).RemoveChangeCommand}" CommandParameter="{Binding}"
                           ToolTip.Tip="{x:Static res:Strings.Rules_RemoveTip}">
                     <c:Icon Data="{StaticResource Icon.Delete}" />
