@@ -56,6 +56,9 @@ internal interface IDialogs
     /// <summary>Shows the Export set as PNG window until it is closed.</summary>
     Task ShowExportAsync(ExportViewModel export);
 
+    /// <summary>Opens the window with a card in 3D, or brings it to the front. It stays beside the work, and stops <paramref name="card"/> when it closes.</summary>
+    void ShowCard3D(Card3DViewModel card);
+
     /// <summary>Shows the Export for 3D window until it is closed.</summary>
     Task ShowExport3DAsync(Export3DViewModel export);
 

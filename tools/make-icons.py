@@ -117,6 +117,12 @@ ICONS = {
     "Icon.MoveUp": "arrow-up",
     "Icon.MoveDown": "arrow-down",
     "Icon.Remove": "minus",
+    # The 3D window (ADR 0064)
+    "Icon.In3D": "3d-rotate",
+    "Icon.TurnOver": "rotate-360",
+    "Icon.Straighten": "focus-centered",
+    "Icon.SavePicture": "photo-down",
+    "Icon.SaveTurning": "movie",
 }
 
 SVG = "{http://www.w3.org/2000/svg}"

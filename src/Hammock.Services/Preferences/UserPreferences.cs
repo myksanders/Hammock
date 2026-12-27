@@ -25,6 +25,16 @@ public enum NumberDrag
     LeftRight,
 }
 
+/// <summary>Which way a card tips in the 3D window when it is dragged up or down.</summary>
+public enum TiltDrag
+{
+    /// <summary>The side that shows goes with the pointer: dragged down, it faces down.</summary>
+    WithPointer,
+
+    /// <summary>Dragged down, it faces up.</summary>
+    AgainstPointer,
+}
+
 /// <summary>
 /// The person's own settings for Hammock, the same for every project. They change how Hammock looks while
 /// working, never what a card looks like, so they live outside projects and are not undone.
@@ -40,6 +50,8 @@ public enum NumberDrag
 /// <param name="LockGuides">Whether ruler guides stay put, so clicks go to the layers under them (View menu).</param>
 /// <param name="ShowNodeEditor">Whether the node panel shows under the design canvas (View menu, Phase 5).</param>
 /// <param name="ShowWirePictures">Whether the node panel shows the picture on each wire between nodes.</param>
+/// <param name="TiltDrag">Which way a card tips in the 3D window when it is dragged up or down.</param>
+/// <param name="CardSways">Whether the card in the 3D window sways when it is left alone.</param>
 /// <param name="NotKeywords">Words the Keywords panel suggested and was told not to suggest again.</param>
 public sealed record UserPreferences(
     ArtboardStyle Artboard = ArtboardStyle.Outline,
@@ -51,6 +63,8 @@ public sealed record UserPreferences(
     bool LockGuides = false,
     bool ShowNodeEditor = false,
     bool ShowWirePictures = true,
+    TiltDrag TiltDrag = TiltDrag.WithPointer,
+    bool CardSways = true,
     [property: JsonConverter(typeof(WordListConverter))] ValueList<string> NotKeywords = default)
 {
     public static UserPreferences Default { get; } = new();
@@ -104,6 +118,7 @@ public sealed class PreferencesStore
         Artboard = Enum.IsDefined(p.Artboard) ? p.Artboard : ArtboardStyle.Outline,
         ArtboardColour = UserPreferences.IsColour(p.ArtboardColour) ? p.ArtboardColour!.ToUpperInvariant() : null,
         NumberDrag = Enum.IsDefined(p.NumberDrag) ? p.NumberDrag : NumberDrag.UpDown,
+        TiltDrag = Enum.IsDefined(p.TiltDrag) ? p.TiltDrag : TiltDrag.WithPointer,
     };
 
     private static UserPreferences Load(string file)

@@ -7566,4 +7566,86 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Type a thickness above 0 and up to {0}.</value>
     <comment>{0}: a length such as 5 mm</comment>
   </data>
+  <data name="Menu_Card3D" xml:space="preserve">
+    <value>Card in _3D</value>
+    <comment>View menu: opens a window with the current card as a 3D object to turn</comment>
+  </data>
+  <data name="Card3D_Title" xml:space="preserve">
+    <value>Card in 3D</value>
+    <comment>Title of the 3D window with no card</comment>
+  </data>
+  <data name="Card3D_TitleOf" xml:space="preserve">
+    <value>{0} in 3D</value>
+    <comment>Title of the 3D window. {0}: the card's name</comment>
+  </data>
+  <data name="Card3D_Hint" xml:space="preserve">
+    <value>Drag to turn the card. Drag with the right button to move the light. Scroll to zoom. Double-click to turn it over.</value>
+  </data>
+  <data name="Card3D_NoTemplate" xml:space="preserve">
+    <value>This card has no template to draw it with yet.</value>
+    <comment>In the 3D window</comment>
+  </data>
+  <data name="Card3D_OnProcessor" xml:space="preserve">
+    <value>Hammock can't use a graphics card on this computer, so the card is drawn small while it moves and in full once you let go.</value>
+  </data>
+  <data name="Card3D_Light" xml:space="preserve">
+    <value>Light</value>
+    <comment>Label before the three lightings</comment>
+  </data>
+  <data name="Card3D_Studio" xml:space="preserve">
+    <value>Studio</value>
+    <comment>A lighting</comment>
+  </data>
+  <data name="Card3D_StudioTip" xml:space="preserve">
+    <value>A large soft light, before a grey wall</value>
+  </data>
+  <data name="Card3D_Window" xml:space="preserve">
+    <value>Window</value>
+    <comment>A lighting: daylight from a window</comment>
+  </data>
+  <data name="Card3D_WindowTip" xml:space="preserve">
+    <value>Daylight from a tall window</value>
+  </data>
+  <data name="Card3D_Lamp" xml:space="preserve">
+    <value>Lamp</value>
+    <comment>A lighting</comment>
+  </data>
+  <data name="Card3D_LampTip" xml:space="preserve">
+    <value>One warm lamp over a dark table</value>
+  </data>
+  <data name="Card3D_Sway" xml:space="preserve">
+    <value>Sway</value>
+    <comment>The card moves slowly by itself when it is left alone</comment>
+  </data>
+  <data name="Card3D_SwayTip" xml:space="preserve">
+    <value>Rock the card slowly when you leave it alone, so its foil plays in the light</value>
+  </data>
+  <data name="Card3D_TurnOver" xml:space="preserve">
+    <value>Turn the card over (Space)</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Card3D_Straighten" xml:space="preserve">
+    <value>Straighten the card and put the light back (Home)</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="CardWindow_In3D" xml:space="preserve">
+    <value>View in 3D</value>
+    <comment>Button in a card's own window</comment>
+  </data>
+  <data name="Prefs_3DHeading" xml:space="preserve">
+    <value>Card in 3D</value>
+  </data>
+  <data name="Prefs_TiltDrag" xml:space="preserve">
+    <value>Drag up and down</value>
+    <comment>What dragging up and down does to the card in the 3D window</comment>
+  </data>
+  <data name="Prefs_TiltDragWith" xml:space="preserve">
+    <value>The card follows the pointer</value>
+  </data>
+  <data name="Prefs_TiltDragAgainst" xml:space="preserve">
+    <value>The other way round</value>
+  </data>
+  <data name="Prefs_TiltDragHint" xml:space="preserve">
+    <value>Following the pointer, the card's face looks down when you drag down, as if you held it by its front.</value>
+  </data>
 </root>

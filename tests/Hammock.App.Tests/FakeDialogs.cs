@@ -260,6 +260,19 @@ internal sealed class FakeDialogs : IDialogs
 
     public Func<CardWindowViewModel, Task> Card { get; set; } = _ => Task.CompletedTask;
 
+    /// <summary>The cards shown in 3D whose window is still open.</summary>
+    public List<Card3DViewModel> In3D { get; } = [];
+
+    public void ShowCard3D(Card3DViewModel card)
+    {
+        Asked.Add(nameof(ShowCard3D));
+        if (!In3D.Contains(card))
+        {
+            In3D.Add(card);
+            card.Gone += (_, _) => In3D.Remove(card);
+        }
+    }
+
     public async Task ShowCardAsync(CardWindowViewModel card)
     {
         Asked.Add(nameof(ShowCardAsync));

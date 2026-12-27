@@ -368,6 +368,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Typesetter.Changed -= OnSourcesChanged;
         ArtFilesChanged -= OnSourcesChanged;
 
+        foreach (var card in _in3D.ToList())
+        {
+            await card.StopAsync();
+        }
+
         // The gallery's worker may be drawing a card with the proof's profile and the kept looks: they are freed only
         // once it has finished, never under it.
         await Gallery.StopAsync();
@@ -412,6 +417,34 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             await _dialogs.ShowExport3DAsync(new Export3DViewModel(this, _dialogs));
         }
     }
+
+    /// <summary>View &gt; Card in 3D: the current card as an object to turn in the hand, in a window that stays beside the work.</summary>
+    [RelayCommand]
+    private void ShowIn3D()
+    {
+        if (_in3D.FirstOrDefault(c => !c.IsOfCardWindow) is { } open)
+        {
+            _dialogs.ShowCard3D(open);
+            return;
+        }
+
+        ShowIn3D(null);
+    }
+
+    /// <summary>Shows the card of <paramref name="window"/>, or the current one, in 3D.</summary>
+    public void ShowIn3D(CardWindowViewModel? window)
+    {
+        var card = new Card3DViewModel(this, window);
+        _in3D.Add(card);
+        _dialogs.ShowCard3D(card);
+    }
+
+    private readonly List<Card3DViewModel> _in3D = [];
+
+    /// <summary>The lighting last chosen in the 3D window, for the next time it opens.</summary>
+    public int Lighting3D { get; set; }
+
+    internal void Closed3D(Card3DViewModel card) => _in3D.Remove(card);
 
     /// <summary>Asks the main window to show the Design tab, after <see cref="ShowInDesign"/> has set it up.</summary>
     public event EventHandler? DesignRequested;

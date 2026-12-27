@@ -36,6 +36,7 @@ public sealed class CardMaps
     public const float GlossRoughness = 0.06f;
 
     private const float PointsPerMillimetre = 72 / 25.4f;
+    private const float Rounding = 0.0002f;
 
     private readonly byte[] _colour;
     private readonly byte[]? _foil;
@@ -69,6 +70,9 @@ public sealed class CardMaps
 
     /// <summary>Whether the foil is one that breaks the light up, so <see cref="FoilPattern"/> and leaning normals say how.</summary>
     public bool HasPattern => HasFoil && Stock.Foil == FoilKind.Holographic;
+
+    /// <summary>Its colours as printed, before any metal tints them.</summary>
+    internal byte[] Ink => _colour;
 
     /// <summary>Draws <paramref name="list"/> at <paramref name="dpi"/> as an export of the card without its bleed is.</summary>
     public static CardMaps Draw(DisplayList list, double dpi, IRenderSources sources)
@@ -218,7 +222,7 @@ public sealed class CardMaps
         var steep = (float)(Stock.Height.Millimetres * Dpi / 25.4); // a full rise from one pixel to the next, as a slope
         EachPixel((i, mm, _) =>
         {
-            var lean = _relief is null ? Vector2.Zero : steep * Slope(i % Width, i / Width);
+            var lean = _relief is null ? Vector2.Zero : steep * Slope(_relief, i % Width, i / Width);
             if (facets && _foil![i] > 0)
             {
                 var facet = FacetAt(mm);
@@ -233,6 +237,49 @@ public sealed class CardMaps
             }
         });
         return normals;
+    }
+
+    /// <summary>
+    /// How steeply the relief rises to the right and upwards at each point, exact enough for varnish to mirror: red and green of four numbers a pixel.
+    /// The relief is softened by <paramref name="softness"/> first, as no die presses a perfectly sharp edge; a mirror would show every step of the drawing.
+    /// </summary>
+    internal Half[] Slopes(Length softness)
+    {
+        var slopes = new Half[Width * Height * 4];
+        var relief = _relief is null ? null : Softened(_relief, softness.Millimetres * Dpi / 25.4);
+        var steep = (float)(Stock.Height.Millimetres * Dpi / 25.4);
+        EachPixel((i, _, _) =>
+        {
+            // Heights come in steps of a two-thousandth. A slope no steeper than those is a flat place, not a scratch.
+            var rise = relief is null ? Vector2.Zero : Slope(relief, i % Width, i / Width);
+            var lean = steep * new Vector2(MathF.CopySign(MathF.Max(MathF.Abs(rise.X) - Rounding, 0), rise.X), MathF.CopySign(MathF.Max(MathF.Abs(rise.Y) - Rounding, 0), rise.Y));
+            (slopes[i * 4], slopes[(i * 4) + 1], slopes[(i * 4) + 3]) = ((Half)lean.X, (Half)(-lean.Y), Half.One);
+        });
+        return slopes;
+    }
+
+    private float[] Softened(float[] relief, double sigma)
+    {
+        if (sigma < 0.3)
+        {
+            return relief;
+        }
+
+        // What lies outside the card counts for nothing, rather than as flat: the second number is how much was inside.
+        var pixels = new Vector4[relief.Length];
+        for (var i = 0; i < pixels.Length; i++)
+        {
+            pixels[i] = new Vector4(relief[i], 1, 0, 0);
+        }
+
+        FineBlur.Apply(pixels, Width, Height, sigma, sigma);
+        var soft = new float[relief.Length];
+        for (var i = 0; i < soft.Length; i++)
+        {
+            soft[i] = pixels[i].X / pixels[i].Y;
+        }
+
+        return soft;
     }
 
     /// <summary>The rainbow of holographic foil, three bytes a pixel: what to tint its metal with.</summary>
@@ -274,13 +321,13 @@ public sealed class CardMaps
     }
 
     // How much higher the next pixel is, right and down.
-    private Vector2 Slope(int x, int y)
+    private Vector2 Slope(float[] relief, int x, int y)
     {
         var (left, right) = (Math.Max(x - 1, 0), Math.Min(x + 1, Width - 1));
         var (up, down) = (Math.Max(y - 1, 0), Math.Min(y + 1, Height - 1));
         return new Vector2(
-            right > left ? (_relief![(y * Width) + right] - _relief[(y * Width) + left]) / (right - left) : 0,
-            down > up ? (_relief![(down * Width) + x] - _relief[(up * Width) + x]) / (down - up) : 0);
+            right > left ? (relief[(y * Width) + right] - relief[(y * Width) + left]) / (right - left) : 0,
+            down > up ? (relief[(down * Width) + x] - relief[(up * Width) + x]) / (down - up) : 0);
     }
 
     // The foil at a point, in millimetres from the card's middle: averaged over its pixel when it is finer.

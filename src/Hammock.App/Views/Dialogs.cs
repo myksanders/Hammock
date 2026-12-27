@@ -222,6 +222,29 @@ internal sealed class Dialogs : IDialogs
         }
     }
 
+    public void ShowCard3D(Card3DViewModel card)
+    {
+        if (_in3D.TryGetValue(card, out var open))
+        {
+            open.Activate();
+            return;
+        }
+
+        var window = new Card3DWindow { DataContext = card };
+        _in3D.Add(card, window);
+        card.Gone += (_, _) => window.Close();
+        window.Closed += (_, _) =>
+        {
+            _in3D.Remove(card);
+            _ = card.StopAsync();
+        };
+
+        // Of a card's own window when it was opened there, so that it goes with it.
+        window.Show(card.IsOfCardWindow ? Top : _main);
+    }
+
+    private readonly Dictionary<Card3DViewModel, Card3DWindow> _in3D = [];
+
     public Task<bool> ShowWhenAsync(ShowWhenViewModel showWhen) => ShowAsync<bool>(new ShowWhenWindow { DataContext = showWhen });
 
     public Task<bool> NewTemplateAsync(NewTemplateViewModel template) => ShowAsync<bool>(new NewTemplateWindow { DataContext = template });

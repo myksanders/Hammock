@@ -29,6 +29,13 @@
     </Grid>
     <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_NumberDragHint}" />
     <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,4" />
+    <TextBlock Text="{x:Static res:Strings.Prefs_3DHeading}" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="Auto,12,*">
+      <TextBlock VerticalAlignment="Center" Classes="dim" Text="{x:Static res:Strings.Prefs_TiltDrag}" />
+      <ComboBox x:Name="TiltDragBox" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding TiltDrags}" SelectedIndex="{Binding TiltDrag}" />
+    </Grid>
+    <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_TiltDragHint}" />
+    <Border Height="1" Background="{StaticResource Hammock.LineSoft}" Margin="0,4" />
     <TextBlock Text="{x:Static res:Strings.Prefs_UpdatesHeading}" FontWeight="SemiBold" />
     <CheckBox x:Name="CheckForUpdatesBox" IsChecked="{Binding CheckForUpdates}" Content="{x:Static res:Strings.Prefs_CheckForUpdates}" />
     <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Prefs_UpdatesHint}" />

@@ -26,6 +26,7 @@
     <KeyBinding Gesture="Ctrl+OemSemicolon" Command="{Binding ToggleGuidesCommand}" />
     <KeyBinding Gesture="Ctrl+Alt+OemSemicolon" Command="{Binding ToggleLockGuidesCommand}" />
     <KeyBinding Gesture="Ctrl+Alt+N" Command="{Binding ToggleNodeEditorCommand}" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding Project.ShowIn3DCommand, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
   <DockPanel>
     <!--
@@ -86,6 +87,9 @@
             <MenuItem Header="{x:Static res:Strings.Menu_LockGuides}" ToggleType="CheckBox" IsChecked="{Binding LockGuides, Mode=OneWay}" Command="{Binding ToggleLockGuidesCommand}" InputGesture="Ctrl+Alt+OemSemicolon" />
             <MenuItem x:Name="NodeEditorMenu" Header="{x:Static res:Strings.Menu_NodeEditor}" ToggleType="CheckBox" IsChecked="{Binding ShowNodeEditor, Mode=OneWay}" Command="{Binding ToggleNodeEditorCommand}" InputGesture="Ctrl+Alt+N" />
             <Separator />
+            <MenuItem x:Name="Card3DMenu" Header="{x:Static res:Strings.Menu_Card3D}" Command="{Binding Project.ShowIn3DCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+D3">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.In3D}" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem x:Name="FinishMenu" Header="{x:Static res:Strings.Menu_Finish}" IsEnabled="{Binding HasProject}" ItemsSource="{Binding Project.FinishChoices, FallbackValue={x:Null}}">
               <MenuItem.ItemContainerTheme>
                 <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FinishChoice">

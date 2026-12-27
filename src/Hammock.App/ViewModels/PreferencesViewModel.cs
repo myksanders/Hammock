@@ -31,6 +31,14 @@ internal sealed partial class PreferencesViewModel : ObservableObject
 
     partial void OnNumberDragChanged(int value) => Apply();
 
+    public IReadOnlyList<string> TiltDrags { get; } = [Strings.Prefs_TiltDragWith, Strings.Prefs_TiltDragAgainst];
+
+    /// <summary>The index of the <see cref="Hammock.Services.Preferences.TiltDrag"/> in <see cref="TiltDrags"/>.</summary>
+    [ObservableProperty]
+    private int _tiltDrag;
+
+    partial void OnTiltDragChanged(int value) => Apply();
+
     public IReadOnlyList<string> ColourChoices { get; } = [Strings.Prefs_ColourAccent, Strings.Prefs_ColourCustom];
 
     /// <summary>The index of the <see cref="ArtboardStyle"/> in <see cref="ArtboardStyles"/>.</summary>
@@ -94,6 +102,7 @@ internal sealed partial class PreferencesViewModel : ObservableObject
             ArtboardColour = IsCustomColour && UserPreferences.IsColour(CustomColour) ? CustomColour : null,
             CheckForUpdates = CheckForUpdates,
             NumberDrag = (Hammock.Services.Preferences.NumberDrag)NumberDrag,
+            TiltDrag = (Hammock.Services.Preferences.TiltDrag)TiltDrag,
         });
         Refresh();
     }
@@ -108,6 +117,7 @@ internal sealed partial class PreferencesViewModel : ObservableObject
             ColourChoice = current.ArtboardColour is null ? 0 : 1;
             CheckForUpdates = current.CheckForUpdates;
             NumberDrag = (int)current.NumberDrag;
+            TiltDrag = (int)current.TiltDrag;
             if (current.ArtboardColour is { } colour)
             {
                 CustomColour = colour;
