@@ -147,30 +147,48 @@ internal sealed class CardPainter
     private void PaintEffect(EffectOp op)
     {
         var parts = EffectParts.Of(op.Effect);
+        var geometry = new LookGeometry(op.Children, _sources);
         foreach (var under in parts.Under)
         {
-            PaintSoft(under, op.Children);
+            PaintSoft(under, op.Children, geometry);
         }
 
-        if (parts.Layer && op.Children.Any(c => c.Blends))
+        if (parts is { Layer: true, Clip: { } cut })
         {
-            Content.Do(Resources.XObject(Group(inner => inner.Paint(op.Children), isolated: true)));
+            using var path = geometry.Path(cut);
+            Content.Save();
+            Content.Path(path);
+            Content.Clip(path.FillType == SKPathFillType.EvenOdd);
+            PaintLayer(op);
+            Content.Restore();
         }
         else if (parts.Layer)
         {
-            Paint(op.Children);
+            PaintLayer(op);
         }
 
         foreach (var over in parts.Over)
         {
-            PaintSoft(over, op.Children);
+            PaintSoft(over, op.Children, geometry);
+        }
+    }
+
+    private void PaintLayer(EffectOp op)
+    {
+        if (op.Children.Any(c => c.Blends))
+        {
+            Content.Do(Resources.XObject(Group(inner => inner.Paint(op.Children), isolated: true)));
+        }
+        else
+        {
+            Paint(op.Children);
         }
     }
 
     // A filled shape stays a vector: its outline in the colour's own ink, as a shape layer prints (decision D).
-    private void PaintFilledShape(ShapeFillEffect fill, IReadOnlyList<DrawOp> layer)
+    private void PaintFilledShape(ShapeFillEffect fill, LookGeometry geometry)
     {
-        using var path = LookShapes.Path(fill.Shape, layer, _sources);
+        using var path = geometry.Path(fill.Shape);
         if (path.IsEmpty || fill.Opacity <= 0)
         {
             return;
@@ -190,15 +208,95 @@ internal sealed class CardPainter
         Content.Restore();
     }
 
+    // Copies of a shape, each in its own colour's ink. See-through, they are faded as one, so that where two overlap the later one covers
+    // the earlier, as on screen.
+    private void PaintCopies(FillCopiesEffect fill, LookGeometry geometry)
+    {
+        if (fill.Opacity <= 0)
+        {
+            return;
+        }
+
+        if (fill.Opacity < 1)
+        {
+            var whole = Group(inner => inner.PaintCopies(fill with { Opacity = 1 }, geometry), isolated: true);
+            Content.Save();
+            Content.State(Resources.State(_objects.Opacity(fill.Opacity)));
+            Content.Do(Resources.XObject(whole));
+            Content.Restore();
+            return;
+        }
+
+        // The outline about the point it is held by, drawn once for all the places: the file has it once however many copies and cards there are.
+        var places = geometry.Places(fill.Points).Places;
+        using var one = geometry.Master(fill.Shape);
+        one.Transform(SKMatrix.CreateTranslation((float)-geometry.Middle.X, (float)-geometry.Middle.Y));
+        if (one.IsEmpty || places.Count == 0)
+        {
+            return;
+        }
+
+        var outline = new PdfContent();
+        outline.Path(one);
+        outline.Fill(one.FillType == SKPathFillType.EvenOdd);
+        var form = Resources.XObject(_objects.Form(outline, one.TightBounds));
+        Colour? last = null;
+        for (var i = 0; i < places.Count; i++)
+        {
+            if (places[i].Size <= 0)
+            {
+                continue;
+            }
+
+            // Only a change of colour is written; pure black prints over what is there.
+            var colour = _ink ?? fill.ColourOf(i, places.Count);
+            var isNew = last is null || colour != last;
+            if (isNew)
+            {
+                if (last is not null)
+                {
+                    Content.Restore();
+                }
+
+                Content.Save();
+                var ink = _objects.Colours.Of(colour);
+                if (_objects.Colours.IsPureBlack(ink))
+                {
+                    Content.State(Resources.State(_objects.Overprint));
+                }
+
+                Content.Op(ink.FillOp);
+                last = colour;
+            }
+
+            Content.Save();
+            Content.Concat(places[i].From(default));
+            Content.Do(form);
+            Content.Restore();
+        }
+
+        if (last is not null)
+        {
+            Content.Restore();
+        }
+    }
+
     // A soft part as a picture of just the area it can reach, cut to what shows. One filled with a single colour prints
     // in that exact ink through a grey mask of its coverage, as the shape's own colour would; anything else is drawn in
     // full and converted like any picture.
-    private void PaintSoft(Effect effect, IReadOnlyList<DrawOp> layer)
+    private void PaintSoft(Effect effect, IReadOnlyList<DrawOp> layer, LookGeometry geometry)
     {
-        if (effect is ShapeFillEffect shape)
+        switch (effect)
         {
-            PaintFilledShape(shape, layer);
-            return;
+            case ShapeFillEffect { Shape: CopiesShape copies } shape:
+                PaintCopies(new FillCopiesEffect(copies.Shape, copies.Points, [new PlacedColour(0, shape.Colour)], LookColouring.InTurn, shape.Opacity, 0), geometry);
+                return;
+            case ShapeFillEffect shape:
+                PaintFilledShape(shape, geometry);
+                return;
+            case FillCopiesEffect copies:
+                PaintCopies(copies, geometry);
+                return;
         }
 
         var current = Content.Current;

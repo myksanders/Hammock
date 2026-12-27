@@ -182,11 +182,20 @@ internal static class ReferenceCards
         // Nodes that change nothing at their defaults are set to show what they do.
         (string, LookValue)[] showing = kind switch
         {
+            "shape.make" => [("Kind", new ChoiceSetting("star")), ("Size", new LengthSetting(Mm(16)))],
             "shape.combine" => [("Mode", new ChoiceSetting("subtract"))],
+            "shape.transform" => [("Scale across", new NumberSetting(60)), ("Turn", new NumberSetting(25)), ("Y", new LengthSetting(Mm(-2)))],
+            "shape.roughen" => [("Amount", new LengthSetting(Mm(0.8m))), ("Per card", new YesNoSetting(false))],
+            "points.grid" => [("Shift rows", new YesNoSetting(true))],
+            "points.scatter" => [("Per card", new YesNoSetting(false))],
+            "points.vary" => [("Vary", new ChoiceSetting("in-order")), ("Size from", new NumberSetting(40)), ("Size to", new NumberSetting(180)), ("Move to", new LengthSetting(Mm(2)))],
             "colour.curves" => [("Shadows", new NumberSetting(-40)), ("Midtones", new NumberSetting(60))],
             "colour.hue-saturation" => [("Hue", new NumberSetting(150)), ("Saturation", new NumberSetting(30))],
             "colour.levels" => [("Black", new NumberSetting(25)), ("White", new NumberSetting(75))],
             "picture.opacity" => [("Opacity", new NumberSetting(40))],
+            "picture.file" => [("File", new AssetSetting("icons/gem.png")), ("Fit", new ChoiceSetting("tile")), ("Size", new LengthSetting(Mm(5))), ("Angle", new NumberSetting(20))],
+            "picture.transform" => [("Scale across", new NumberSetting(70)), ("Turn", new NumberSetting(25)), ("Mirror", new ChoiceSetting("across"))],
+            "picture.warp" => [("Amount", new LengthSetting(Mm(2)))],
             _ => [],
         };
         node = node with { Settings = [.. showing.Select(s => new NodeSetting(s.Item1, s.Item2))] };
@@ -200,6 +209,30 @@ internal static class ReferenceCards
 
         (NodeId From, string Output) Feed(PortType type, int index)
         {
+            if (type == PortType.Points && index == 1)
+            {
+                return (Add(Node("points.circle")).Id, "Points");
+            }
+
+            if (type == PortType.Points)
+            {
+                var edge = Add(Node("points.edge", ("Count", new NumberSetting(10))));
+                links.Add(new(input.Id, "Shape", edge.Id, "Shape"));
+                return (edge.Id, "Points");
+            }
+
+            if (kind.EndsWith("copies", StringComparison.Ordinal) && type == PortType.Shape)
+            {
+                return (Add(Node("shape.make", ("Kind", new ChoiceSetting("drop")), ("Size", new LengthSetting(Mm(4))), ("Inner", new NumberSetting(60)))).Id, "Shape");
+            }
+
+            if (kind == "picture.copies")
+            {
+                var small = Add(Node("picture.transform", ("Scale across", new NumberSetting(25)), ("Scale down", new NumberSetting(25))));
+                links.Add(new(input.Id, "Picture", small.Id, "Picture"));
+                return (small.Id, "Picture");
+            }
+
             if (type == PortType.Shape)
             {
                 if (index == 0)
@@ -231,6 +264,11 @@ internal static class ReferenceCards
                 return (input.Id, "Picture");
             }
 
+            if (kind == "picture.warp")
+            {
+                return (Add(Node("picture.noise", ("Per card", new YesNoSetting(false)))).Id, "Picture");
+            }
+
             var moved = Add(Node("picture.offset", ("X", new LengthSetting(Mm(4))), ("Y", new LengthSetting(Mm(3)))));
             var blue = Add(Node("picture.fill", ("Colour", new ColourSetting(Hex("#2D6CDF")))));
             links.Add(new(input.Id, "Picture", moved.Id, "Picture"));
@@ -239,7 +277,7 @@ internal static class ReferenceCards
         }
 
         var counts = new Dictionary<PortType, int>();
-        foreach (var port in found.Inputs.Where(p => p.Type is PortType.Picture or PortType.Shape))
+        foreach (var port in found.Inputs.Where(p => p.Type is PortType.Picture or PortType.Shape or PortType.Points))
         {
             var index = counts[port.Type] = counts.GetValueOrDefault(port.Type, -1) + 1;
             var (from, fromPort) = Feed(port.Type, kind == "picture.blend" ? 1 - index : index); // a blend's moved copy goes below
@@ -252,6 +290,17 @@ internal static class ReferenceCards
             var fill = Add(Node("shape.fill", ("Colour", new ColourSetting(Hex("#1B2A49")))));
             links.Add(new(node.Id, result.Name, fill.Id, "Shape"));
             links.Add(new(fill.Id, "Picture", output.Id, "Look"));
+        }
+        else if (result.Type == PortType.Points)
+        {
+            // A leaf at each point, over the star made faint.
+            var leaf = Add(Node("shape.make", ("Kind", new ChoiceSetting("leaf")), ("Size", new LengthSetting(Mm(2.5m)))));
+            var (copies, fill, faint, both) = (Add(Node("shape.copies")), Add(Node("shape.fill", ("Colour", new ColourSetting(Hex("#1B2A49"))))), Add(Node("picture.opacity", ("Opacity", new NumberSetting(30)))), Add(Node("picture.blend")));
+            links.AddRange(
+            [
+                new(leaf.Id, "Shape", copies.Id, "Shape"), new(node.Id, result.Name, copies.Id, "Points"), new(copies.Id, "Shape", fill.Id, "Shape"),
+                new(input.Id, "Picture", faint.Id, "Picture"), new(faint.Id, "Picture", both.Id, "Below"), new(fill.Id, "Picture", both.Id, "Above"), new(both.Id, "Picture", output.Id, "Look"),
+            ]);
         }
         else
         {
@@ -266,7 +315,7 @@ internal static class ReferenceCards
     /// A built-in effect (decision B) at its own settings on the gradient star, on grey: what adding it gives. Colour
     /// adjust changes nothing at its settings, so it is set to turn the hues round.
     /// </summary>
-    public static Template OneEffect(string key, decimal radius = 11)
+    public static Template OneEffect(string key, decimal radius = 11, params (string Name, LookValue Value)[] settings)
     {
         var size = (2 * radius) + 8;
         var background = Rect(1, -3, -3, size + 6, size + 6, new SolidPaint(Hex("#C9CDD3")));
@@ -279,15 +328,74 @@ internal static class ReferenceCards
             group = group with { Settings = [.. group.Settings.Where(s => s.Name != "Hue"), new NodeSetting("Hue", new NumberSetting(150))] };
         }
 
+        group = group with { Settings = [.. group.Settings.Where(s => settings.All(o => o.Name != s.Name)), .. settings.Select(s => new NodeSetting(s.Name, s.Value))] };
         var (input, output) = (Node("layer.in"), Node("look.out"));
-        var look = new LookGraph([input, group, output], [new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look")]);
+        var takesShape = group.Inner!.Ports.Any(p => p is { Direction: PortDirection.Input, Type: PortType.Shape });
+        var look = new LookGraph([input, group, output],
+        [
+            new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look"),
+            .. takesShape ? [new LookLink(input.Id, "Shape", group.Id, "Shape")] : Array.Empty<LookLink>(),
+        ]);
         return (Card(background, star) with { Size = new PhysicalSize(Mm(size), Mm(size)) }).SetLook(star.Id, look);
     }
 
-    /// <summary>Every kind of node that gives a picture or a shape: each has a golden picture of its own.</summary>
+    /// <summary>
+    /// Every way the nodes that make or move textures have (Phase 5, materials): patterns, crisp and rounded, noises, gradients
+    /// with more colours, warps and streaks, a square each.
+    /// </summary>
+    public static Template Materials()
+    {
+        const int Across = 6;
+        static IEnumerable<string> Choices(string kind, string option) => Evaluation.Looks.NodeCatalogue.Find(kind)!.Options.Single(o => o.Name == option).Choices;
+        var none = new YesNoSetting(false);
+        var rainbow = (Evaluation.Looks.NodeCatalogue.MoreColours, (LookValue)new ColoursSetting(
+            [new PlacedColour(0.25, Hex("#F2C94C")), new PlacedColour(0.5, Hex("#27AE60")), new PlacedColour(0.75, Hex("#2D6CDF"))]));
+        (string, LookValue)[] ends = [("Start", new ColourSetting(Hex("#C0392B"))), ("End", new ColourSetting(Hex("#C0392B"))), rainbow];
+        var makers = new List<LookNode[]>();
+        makers.AddRange(Choices("picture.pattern", "Kind").Select(k => new[] { Node("picture.pattern", ("Kind", new ChoiceSetting(k))) }));
+        makers.AddRange(Choices("picture.pattern", "Kind").Select(k =>
+            new[] { Node("picture.pattern", ("Kind", new ChoiceSetting(k)), ("Edge", new ChoiceSetting("rounded")), ("Angle", new NumberSetting(20)), ("Size", new LengthSetting(Mm(2.5m))), ("Thickness", new NumberSetting(80))) }));
+        makers.AddRange(new (string, decimal, decimal)[] { ("value", 1, 8), ("cellular", 2, 3), ("fibres", 4, 1), ("fibres", 4, 8), ("scratches", 6, 1), ("scratches", 6, 20) }.Select(n =>
+            new[] { Node("picture.noise", ("Kind", new ChoiceSetting(n.Item1)), ("Size", new LengthSetting(Mm(n.Item2))), ("Stretch", new NumberSetting(n.Item3)), ("Angle", new NumberSetting(30)), ("Per card", none)) }));
+        makers.AddRange(Choices("picture.gradient", "Style").Select(s => new[] { Node("picture.gradient", [("Style", new ChoiceSetting(s)), ("Repeat", new NumberSetting(2)), ("Angle", new NumberSetting(30)), .. ends]) }));
+        var soft = Node("picture.noise", ("Size", new LengthSetting(Mm(4))), ("Per card", none));
+        makers.Add([soft, Node("colour.gradient-map", ("Shadows", new ColourSetting(Hex("#C0392B"))), ("Highlights", new ColourSetting(Hex("#C0392B"))), rainbow, ("Repeat", new NumberSetting(3)))]);
+        makers.Add([soft, Node("colour.gradient-map", ("Repeat", new NumberSetting(4)), ("Shift", new NumberSetting(25)))]);
+        var checks = Node("picture.pattern", ("Kind", new ChoiceSetting("checks")), ("Size", new LengthSetting(Mm(2))), ("Angle", new NumberSetting(0)));
+        makers.AddRange(Choices("picture.warp", "Way").Select(w => new[] { checks, Node("picture.warp", ("Way", new ChoiceSetting(w)), ("Amount", new LengthSetting(Mm(2)))), soft }));
+        var fine = Node("picture.noise", ("Size", new LengthSetting(Mm(0.6m))), ("Per card", none));
+        makers.AddRange(Choices("picture.streak-blur", "Way").Select(w => new[] { fine, Node("picture.streak-blur", ("Way", new ChoiceSetting(w)), ("Length", new LengthSetting(Mm(6))), ("Angle", new NumberSetting(30))) }));
+
+        var rows = (makers.Count + Across - 1) / Across;
+        var template = Card(Rect(1, -3, -3, 72, 94, new SolidPaint(Hex("#C9CDD3")))) with { Size = new PhysicalSize(Mm((Across * 11) + 1), Mm((rows * 11) + 1)) };
+        for (var i = 0; i < makers.Count; i++)
+        {
+            var square = Rect(2 + i, 1 + (i % Across * 11), 1 + (i / Across * 11), 10, 10, new SolidPaint(RgbColour.Black));
+            var (nodes, output) = (makers[i].Select(n => n with { Id = NodeId.New() }).ToList(), Node("look.out"));
+            var links = new List<LookLink>();
+            var last = nodes[0];
+            foreach (var next in nodes.Skip(1).Where(n => n.Kind != "picture.noise"))
+            {
+                links.Add(new LookLink(last.Id, "Picture", next.Id, "Picture"));
+                last = next;
+            }
+
+            if (last.Kind == "picture.warp")
+            {
+                links.Add(new LookLink(nodes[^1].Id, "Picture", last.Id, "By"));
+            }
+
+            links.Add(new LookLink(last.Id, "Picture", output.Id, "Look"));
+            template = (template with { Layers = [.. template.Layers, square] }).SetLook(square.Id, new LookGraph([.. nodes, output], [.. links]));
+        }
+
+        return template;
+    }
+
+    /// <summary>Every kind of node that gives a picture, a shape or points: each has a golden picture of its own.</summary>
     public static IEnumerable<string> PictureKinds() =>
         Evaluation.Looks.NodeCatalogue.All
-            .Where(k => k.Kind is not ("layer.in" or "look.out") && k.Outputs.Count > 0 && k.Outputs[0].Type is PortType.Picture or PortType.Shape)
+            .Where(k => k.Kind is not ("layer.in" or "look.out") && k.Outputs is [{ Type: PortType.Picture or PortType.Shape or PortType.Points }, ..])
             .Select(k => k.Kind);
 
     // Layer in → one node → look out.

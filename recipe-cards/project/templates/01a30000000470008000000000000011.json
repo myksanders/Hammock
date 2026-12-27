@@ -1,0 +1,1027 @@
+{
+  "format": 19,
+  "id": "01a30000000470008000000000000011",
+  "name": "Gradient overlay",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a30000011170008000000000000001",
+      "type": "rectangle",
+      "name": "Sky",
+      "x": "-5mm",
+      "y": "-5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "73mm",
+      "height": "98mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#F2A07B"
+        }
+      }
+    },
+    {
+      "id": "01a30000011170008000000000000002",
+      "type": "ellipse",
+      "name": "Sun",
+      "x": "32.6mm",
+      "y": "18.6mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "16.8mm",
+      "height": "16.8mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#FFF2C4"
+        }
+      }
+    },
+    {
+      "id": "01a30000011170008000000000000003",
+      "type": "path",
+      "name": "Far range",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M-5 44 L4 34 L11 39 L20 25 L27 33.6 L33 28 L43 40 L50 33 L58 40.6 L68 30 L68 93 L-5 93 Z",
+      "fillRule": "nonZero",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#C98BA0"
+        }
+      }
+    },
+    {
+      "id": "01a30000011170008000000000000004",
+      "type": "path",
+      "name": "Great range",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M-5 56 L3 49 L9 53 L22 36 L25.6 40 L29 37.4 L41 54 L47 48.4 L56 58 L68 47 L68 93 L-5 93 Z",
+      "fillRule": "nonZero",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#8E5E8E"
+        }
+      }
+    },
+    {
+      "id": "01a30000011170008000000000000005",
+      "type": "path",
+      "name": "Near range",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M-5 60 L8 66 L18 58.6 L30 67.4 L44 59 L55 66 L68 57 L68 93 L-5 93 Z",
+      "fillRule": "nonZero",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#4B3668"
+        }
+      }
+    },
+    {
+      "id": "01a30000011170008000000000000006",
+      "type": "path",
+      "name": "Pines",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "path": "M6 67.3 L8.6 71.98 L7.56 71.98 L9.9 75.88 L8.34 75.88 L10.94 80.3 L1.06 80.3 L3.66 75.88 L2.1 75.88 L4.44 71.98 L3.4 71.98 Z M13 71.45 L14.9 74.87 L14.14 74.87 L15.85 77.72 L14.71 77.72 L16.61 80.95 L9.39 80.95 L11.29 77.72 L10.15 77.72 L11.86 74.87 L11.1 74.87 Z M50 69.55 L52.1 73.33 L51.26 73.33 L53.15 76.48 L51.89 76.48 L53.99 80.05 L46.01 80.05 L48.11 76.48 L46.85 76.48 L48.74 73.33 L47.9 73.33 Z M58 65.1 L61 70.5 L59.8 70.5 L62.5 75 L60.7 75 L63.7 80.1 L52.3 80.1 L55.3 75 L53.5 75 L56.2 70.5 L55 70.5 Z M-5 79 C14 74 40 82 68 77 L68 93 L-5 93 Z",
+      "fillRule": "nonZero",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#1E1B38"
+        }
+      }
+    },
+    {
+      "id": "01a30000011170008000000000000007",
+      "type": "text",
+      "name": "Name",
+      "x": "5mm",
+      "y": "74.5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "53mm",
+      "height": "9.5mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a30000000170008000000000000001"
+            }
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 800,
+            "size": "7.408333mm",
+            "colour": {
+              "rgb": "#FFD9A8"
+            },
+            "align": "left",
+            "leading": 1
+          }
+        }
+      ]
+    }
+  ],
+  "back": "01a30000000470008000000000000012",
+  "looks": [
+    {
+      "layer": "01a30000011170008000000000000001",
+      "nodes": [
+        {
+          "id": "01a30000011170008000000000000008",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000011170008000000000000009",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Gradient overlay",
+          "settings": [
+            {
+              "name": "Start",
+              "colour": {
+                "rgb": "#FFC07A"
+              }
+            },
+            {
+              "name": "End",
+              "colour": {
+                "rgb": "#5B4B9A"
+              }
+            },
+            {
+              "name": "Angle",
+              "number": 90
+            },
+            {
+              "name": "Opacity",
+              "number": 85
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Start",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "End",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a3000001117000800000000000000a",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000000b",
+                "kind": "picture.gradient",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000000c",
+                "kind": "picture.mask",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000000d",
+                "kind": "picture.opacity",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000000e",
+                "kind": "picture.blend",
+                "at": [
+                  540,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000000f",
+                "kind": "group.output",
+                "at": [
+                  720,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a3000001117000800000000000000b",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000000c",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001117000800000000000000a",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000000c",
+                "input": "Mask"
+              },
+              {
+                "from": "01a3000001117000800000000000000c",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000000d",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001117000800000000000000a",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000000e",
+                "input": "Below"
+              },
+              {
+                "from": "01a3000001117000800000000000000d",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000000e",
+                "input": "Above"
+              },
+              {
+                "from": "01a3000001117000800000000000000a",
+                "output": "Start",
+                "to": "01a3000001117000800000000000000b",
+                "input": "Start"
+              },
+              {
+                "from": "01a3000001117000800000000000000a",
+                "output": "End",
+                "to": "01a3000001117000800000000000000b",
+                "input": "End"
+              },
+              {
+                "from": "01a3000001117000800000000000000a",
+                "output": "Angle",
+                "to": "01a3000001117000800000000000000b",
+                "input": "Angle"
+              },
+              {
+                "from": "01a3000001117000800000000000000a",
+                "output": "Opacity",
+                "to": "01a3000001117000800000000000000d",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a3000001117000800000000000000e",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000000f",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000011170008000000000000010",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000011170008000000000000008",
+          "output": "Picture",
+          "to": "01a30000011170008000000000000009",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000011170008000000000000009",
+          "output": "Picture",
+          "to": "01a30000011170008000000000000010",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000011170008000000000000003",
+      "nodes": [
+        {
+          "id": "01a30000011170008000000000000011",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000011170008000000000000012",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Gradient overlay",
+          "settings": [
+            {
+              "name": "Start",
+              "colour": {
+                "rgb": "#B0679C"
+              }
+            },
+            {
+              "name": "End",
+              "colour": {
+                "rgb": "#FFB59A"
+              }
+            },
+            {
+              "name": "Angle",
+              "number": 90
+            },
+            {
+              "name": "Opacity",
+              "number": 85
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Start",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "End",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000011170008000000000000013",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000014",
+                "kind": "picture.gradient",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000015",
+                "kind": "picture.mask",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000016",
+                "kind": "picture.opacity",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000017",
+                "kind": "picture.blend",
+                "at": [
+                  540,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000018",
+                "kind": "group.output",
+                "at": [
+                  720,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000011170008000000000000014",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000015",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011170008000000000000013",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000015",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000011170008000000000000015",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000016",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011170008000000000000013",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000017",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000011170008000000000000016",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000017",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000011170008000000000000013",
+                "output": "Start",
+                "to": "01a30000011170008000000000000014",
+                "input": "Start"
+              },
+              {
+                "from": "01a30000011170008000000000000013",
+                "output": "End",
+                "to": "01a30000011170008000000000000014",
+                "input": "End"
+              },
+              {
+                "from": "01a30000011170008000000000000013",
+                "output": "Angle",
+                "to": "01a30000011170008000000000000014",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000011170008000000000000013",
+                "output": "Opacity",
+                "to": "01a30000011170008000000000000016",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a30000011170008000000000000017",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000018",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000011170008000000000000019",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000011170008000000000000011",
+          "output": "Picture",
+          "to": "01a30000011170008000000000000012",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000011170008000000000000012",
+          "output": "Picture",
+          "to": "01a30000011170008000000000000019",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000011170008000000000000004",
+      "nodes": [
+        {
+          "id": "01a3000001117000800000000000001a",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a3000001117000800000000000001b",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Gradient overlay",
+          "settings": [
+            {
+              "name": "Start",
+              "colour": {
+                "rgb": "#5A3A86"
+              }
+            },
+            {
+              "name": "End",
+              "colour": {
+                "rgb": "#FF8E72"
+              }
+            },
+            {
+              "name": "Angle",
+              "number": 90
+            },
+            {
+              "name": "Opacity",
+              "number": 85
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Start",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "End",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a3000001117000800000000000001c",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000001d",
+                "kind": "picture.gradient",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000001e",
+                "kind": "picture.mask",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000001f",
+                "kind": "picture.opacity",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000020",
+                "kind": "picture.blend",
+                "at": [
+                  540,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000021",
+                "kind": "group.output",
+                "at": [
+                  720,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a3000001117000800000000000001d",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000001e",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001117000800000000000001c",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000001e",
+                "input": "Mask"
+              },
+              {
+                "from": "01a3000001117000800000000000001e",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000001f",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001117000800000000000001c",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000020",
+                "input": "Below"
+              },
+              {
+                "from": "01a3000001117000800000000000001f",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000020",
+                "input": "Above"
+              },
+              {
+                "from": "01a3000001117000800000000000001c",
+                "output": "Start",
+                "to": "01a3000001117000800000000000001d",
+                "input": "Start"
+              },
+              {
+                "from": "01a3000001117000800000000000001c",
+                "output": "End",
+                "to": "01a3000001117000800000000000001d",
+                "input": "End"
+              },
+              {
+                "from": "01a3000001117000800000000000001c",
+                "output": "Angle",
+                "to": "01a3000001117000800000000000001d",
+                "input": "Angle"
+              },
+              {
+                "from": "01a3000001117000800000000000001c",
+                "output": "Opacity",
+                "to": "01a3000001117000800000000000001f",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a30000011170008000000000000020",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000021",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000011170008000000000000022",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a3000001117000800000000000001a",
+          "output": "Picture",
+          "to": "01a3000001117000800000000000001b",
+          "input": "Picture"
+        },
+        {
+          "from": "01a3000001117000800000000000001b",
+          "output": "Picture",
+          "to": "01a30000011170008000000000000022",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000011170008000000000000005",
+      "nodes": [
+        {
+          "id": "01a30000011170008000000000000023",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000011170008000000000000024",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Gradient overlay",
+          "settings": [
+            {
+              "name": "Start",
+              "colour": {
+                "rgb": "#241C48"
+              }
+            },
+            {
+              "name": "End",
+              "colour": {
+                "rgb": "#B2487E"
+              }
+            },
+            {
+              "name": "Angle",
+              "number": 90
+            },
+            {
+              "name": "Opacity",
+              "number": 85
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Start",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "End",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000011170008000000000000025",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000026",
+                "kind": "picture.gradient",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000027",
+                "kind": "picture.mask",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000028",
+                "kind": "picture.opacity",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000011170008000000000000029",
+                "kind": "picture.blend",
+                "at": [
+                  540,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a3000001117000800000000000002a",
+                "kind": "group.output",
+                "at": [
+                  720,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000011170008000000000000026",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000027",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011170008000000000000025",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000027",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000011170008000000000000027",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000028",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011170008000000000000025",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000029",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000011170008000000000000028",
+                "output": "Picture",
+                "to": "01a30000011170008000000000000029",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000011170008000000000000025",
+                "output": "Start",
+                "to": "01a30000011170008000000000000026",
+                "input": "Start"
+              },
+              {
+                "from": "01a30000011170008000000000000025",
+                "output": "End",
+                "to": "01a30000011170008000000000000026",
+                "input": "End"
+              },
+              {
+                "from": "01a30000011170008000000000000025",
+                "output": "Angle",
+                "to": "01a30000011170008000000000000026",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000011170008000000000000025",
+                "output": "Opacity",
+                "to": "01a30000011170008000000000000028",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a30000011170008000000000000029",
+                "output": "Picture",
+                "to": "01a3000001117000800000000000002a",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a3000001117000800000000000002b",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000011170008000000000000023",
+          "output": "Picture",
+          "to": "01a30000011170008000000000000024",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000011170008000000000000024",
+          "output": "Picture",
+          "to": "01a3000001117000800000000000002b",
+          "input": "Look"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

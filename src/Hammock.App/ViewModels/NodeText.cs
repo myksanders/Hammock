@@ -59,6 +59,7 @@ internal static class NodeText
         "picture" => "Picture",
         "colour" => "Colour",
         "shape" => "Shape",
+        "points" => "Points",
         "logic" => "Logic",
         "value" => "Value",
         "card" => "Card",

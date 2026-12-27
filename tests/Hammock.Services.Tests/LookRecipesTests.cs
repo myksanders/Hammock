@@ -159,7 +159,7 @@ public sealed class LookRecipesTests : IDisposable
     }
 
     [Theory]
-    [InlineData("{\"hammockRecipe\": 3, \"name\": \"From the future\", \"group\": {\"nodes\": [], \"links\": []}}", LoadProblem.NewerFormat)]
+    [InlineData("{\"hammockRecipe\": 4, \"name\": \"From the future\", \"group\": {\"nodes\": [], \"links\": []}}", LoadProblem.NewerFormat)]
     [InlineData("{\"name\": \"No version\", \"group\": {\"nodes\": [], \"links\": []}}", LoadProblem.NotAProject)]
     [InlineData("[1, 2, 3]", LoadProblem.Corrupt)]
     [InlineData("{\"hammockRecipe\": 1, \"name\": \"No group\"}", LoadProblem.Corrupt)]

@@ -18,11 +18,11 @@ public static class LayoutUses
             .Distinct();
     }
 
-    /// <summary>The project's pictures the template shows, by the names templates give them.</summary>
+    /// <summary>The project's pictures the template shows, in layers and in looks, by the names templates give them.</summary>
     public static IEnumerable<string> Pictures(Template template)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return template.AllLayers().OfType<ImageLayer>().Select(i => i.Asset).Distinct(StringComparer.Ordinal);
+        return template.AllLayers().OfType<ImageLayer>().Select(i => i.Asset).Concat(template.Looks.SelectMany(l => l.Graph.Assets())).Distinct(StringComparer.Ordinal);
     }
 
     /// <summary>The font families the template's text is set in.</summary>

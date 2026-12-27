@@ -9,7 +9,7 @@ namespace Hammock.Services.Looks;
 /// Moving look recipes in and out of projects (ADR 0045). A recipe leaves a project carrying the swatches and card
 /// fields its nodes point at, and fits into another by name: a swatch of the same name there is used, or else the
 /// swatch's colour as a plain colour; a field of the same name is read, or else the setting is cleared, so the node
-/// asks for a field.
+/// asks for a field. A picture doesn't travel (ADR 0059): its name does, so the node finds one of that name or says which is missing.
 /// </summary>
 public static class LookRecipes
 {
@@ -55,9 +55,9 @@ public static class LookRecipes
         // What the nodes point at travels with them; anything already gone is left behind.
         var kept = new LookRecipe(named.Trim(), inside) { Settings = own }
             .KeepSettings(s => s.Value is not FieldSetting f || project.Schema.Find(f.Field) is not null)
-            .MapSettings(v => v is ColourSetting { Colour: SwatchColour s } && project.FindSwatch(s.Swatch) is null ? new ColourSetting(RgbColour.Black) : v);
+            .MapSettings(v => v.MapColours(c => c is SwatchColour s && project.FindSwatch(s.Swatch) is null ? RgbColour.Black : c));
         var values = kept.Values().ToList();
-        var swatches = values.OfType<ColourSetting>().Select(c => c.Colour).OfType<SwatchColour>()
+        var swatches = values.SelectMany(v => v.Colours()).OfType<SwatchColour>()
             .Select(s => s.Swatch).Distinct().Select(id => project.FindSwatch(id)!);
         var fields = values.OfType<FieldSetting>().Select(f => f.Field).Distinct()
             .Select(id => project.Schema.Find(id)!).Select(f => new RecipeField(f.Id, f.Name, f.Type));
@@ -84,9 +84,8 @@ public static class LookRecipes
             .KeepSettings(s => s.Value is not FieldSetting f || fields.GetValueOrDefault(f.Field) is not null)
             .MapSettings(v => v switch
             {
-                ColourSetting { Colour: SwatchColour s } => new ColourSetting(swatches.GetValueOrDefault(s.Swatch, RgbColour.Black)),
                 FieldSetting f => new FieldSetting(fields[f.Field]!.Value),
-                _ => v,
+                _ => v.MapColours(c => c is SwatchColour s ? swatches.GetValueOrDefault(s.Swatch, RgbColour.Black) : c),
             })
             .AsGroup(at);
     }

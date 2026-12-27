@@ -107,6 +107,7 @@ public sealed class LookCommands(TemplateCommands templates)
             return graph;
         }
 
+        graph = wire.FromOther ? WithShape(graph, added, wire.Other) : graph;
         var link = wire.FromOther ? new LookLink(wire.Other, wire.OtherPort, added, wire.Port) : new LookLink(added, wire.Port, wire.Other, wire.OtherPort);
         if (!NodeCatalogue.CanConnect(graph, link))
         {
@@ -121,6 +122,33 @@ public sealed class LookCommands(TemplateCommands templates)
         }
 
         return graph.Connect(link);
+    }
+
+    // An effect that follows its layer's outline takes that beside the picture (ADR 0061): from what it is put after, or the nearest before that which has one,
+    // so that studs follow an edge torn before them.
+    private static LookGraph WithShape(LookGraph graph, NodeId added, NodeId after)
+    {
+        if (graph.Find(added) is not { Kind: LookGraph.GroupKind, Inner: { } inner }
+            || inner.Ports.FirstOrDefault(p => p is { Direction: PortDirection.Input, Type: PortType.Shape }) is not { } port)
+        {
+            return graph;
+        }
+
+        var (seen, next) = (new HashSet<NodeId> { after }, new Queue<NodeId>([after]));
+        while (next.TryDequeue(out var id))
+        {
+            if (OutputOf(graph, id, PortType.Shape) is { } shape && new LookLink(id, shape, added, port.Name) is var link && NodeCatalogue.CanConnect(graph, link))
+            {
+                return graph.Connect(link);
+            }
+
+            foreach (var before in graph.Links.Where(l => l.To == id).Select(l => l.From).Where(seen.Add))
+            {
+                next.Enqueue(before);
+            }
+        }
+
+        return graph;
     }
 
     // Moves everything after a node right, together, until its nearest is clear of it.
@@ -176,6 +204,26 @@ public sealed class LookCommands(TemplateCommands templates)
         });
         return [.. copies.Values];
     }
+
+    /// <summary>
+    /// Pastes nodes copied with <see cref="Design.NodeClipboard"/> with their top left at <paramref name="at"/> and returns the
+    /// pasted ones' IDs. A layer without a look gets one, in the same undoable step.
+    /// </summary>
+    public IReadOnlyList<NodeId> Paste(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, LookGraph copied, PanelPoint at)
+    {
+        var fitted = Design.NodeClipboard.Fit(_templates.Document.Current, copied);
+        IReadOnlyList<NodeId> pasted = [];
+        _templates.Apply(EditLabels.PasteNodes, template, t => InGraph(t.LookOf(layer) is null ? t.SetLook(layer, Starting()) : t, layer, path, g =>
+        {
+            (var graph, pasted) = Design.NodeClipboard.Paste(g, fitted, at);
+            return graph;
+        }));
+        return pasted;
+    }
+
+    /// <summary>Removes nodes that were copied to be pasted elsewhere.</summary>
+    public void CutNodes(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, IReadOnlyCollection<NodeId> nodes) =>
+        Change(EditLabels.CutNodes, template, layer, path, g => g.RemoveNodes(nodes));
 
     /// <summary>How far a copy sits from its original, right and down, in panel units.</summary>
     public const decimal DuplicateOffset = 40;

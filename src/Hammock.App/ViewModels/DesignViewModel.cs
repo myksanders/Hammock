@@ -1066,6 +1066,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     {
         RefreshDrawing();
         Symbols.PicturesChanged();
+        Nodes.PicturesChanged();
     }
 
     /// <summary>The preview card's text being edited in place on the canvas, or null.</summary>
@@ -1677,12 +1678,20 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     private async Task PlacePictureAsync(string file, string name)
     {
+        if (await AddPictureAsync(file) is { } added)
+        {
+            Do(s => s.PlacePicture(added.Asset, name, added.Info.Width, added.Info.Height));
+        }
+    }
+
+    /// <summary>Copies a picture into the project; null, having said why, when it can't be read.</summary>
+    internal async Task<(string Asset, PictureInfo Info)?> AddPictureAsync(string file)
+    {
         var assets = _project.Session.Assets;
-        (string Asset, PictureInfo Info)? placed;
         try
         {
             // Read first, so a damaged file is never copied in.
-            placed = await Task.Run(() =>
+            return await Task.Run(() =>
             {
                 var info = PictureFiles.Inspect(file);
                 return (assets.Add(file)!, info);
@@ -1691,11 +1700,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         catch (Exception e) when (e is UnreadablePictureException or IOException or UnauthorizedAccessException)
         {
             _project.ShowError(Wording.Format(Strings.Design_CannotReadGraphic, Path.GetFileName(file)));
-            return;
+            return null;
         }
-
-        var (asset, info) = placed.Value;
-        Do(s => s.PlacePicture(asset, name, info.Width, info.Height));
     }
 
     private async Task PlaceDrawingAsync(string file, string name)

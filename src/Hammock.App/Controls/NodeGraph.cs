@@ -250,7 +250,9 @@ internal sealed class NodeGraph : Control
             g.EndFigure(false);
         }
 
-        context.DrawGeometry(null, new Pen(PortBrush(type), lit ? 3 : 2) { LineCap = PenLineCap.Round }, geometry);
+        // Points go along a dotted wire, so that nobody has to tell them by their colour.
+        var pen = new Pen(PortBrush(type), lit ? 3 : 2) { LineCap = PenLineCap.Round, DashStyle = type == PortType.Points ? new DashStyle([0.01, 2.5], 0) : null };
+        context.DrawGeometry(null, pen, geometry);
     }
 
     // The picture flowing along a wire, on a checkerboard so what is see-through reads as such.
@@ -454,7 +456,11 @@ internal sealed class NodeGraph : Control
                 {
                     var label = Text(NodeText.Port(row.Name), Brush("Hammock.TextSoft"), small: true);
                     context.DrawText(label, new Point(row.Bounds.X + 12, middle - (label.Height / 2)));
-                    if (graph.LinkInto(node.Id, row.Name) is null && OwnValue(graph, node, row) is { } value)
+                    if (row.Type == PortType.Colours && graph.LinkInto(node.Id, row.Name) is null && Value(node, row) is ColoursSetting { Row.IsEmpty: false } colours && Editor is { } of)
+                    {
+                        DrawRow(context, Services.Design.ColourRow.Only(colours.Row), row.Bounds.Right - 10, middle, NodeCatalogue.UsesColoursOneByOne(node));
+                    }
+                    else if (graph.LinkInto(node.Id, row.Name) is null && OwnValue(graph, node, row) is { } value)
                     {
                         var right = row.Bounds.Right - 10;
                         if (SharedLight.Follows(graph, node, row.Name))
@@ -477,6 +483,12 @@ internal sealed class NodeGraph : Control
                 {
                     var label = Text(NodeText.Port(row.Name), Brush("Hammock.TextDim"), small: true);
                     context.DrawText(label, new Point(row.Bounds.X + 12, middle - (label.Height / 2)));
+                    if (node.SettingOf(row.Name) is ColoursSetting { Row.IsEmpty: false } && Editor is { } its)
+                    {
+                        DrawRow(context, its.RowOf(graph, node, row.Name), row.Bounds.Right - 10, middle);
+                        break;
+                    }
+
                     var value = Text(OptionValue(node, row.Name), Brush("Hammock.TextSoft"), small: true, maxWidth: row.Bounds.Width - label.Width - 30);
                     context.DrawText(value, new Point(row.Bounds.Right - 10 - value.Width, middle - (value.Height / 2)));
                     break;
@@ -487,8 +499,31 @@ internal sealed class NodeGraph : Control
         if (row.Kind != NodeRowKind.Option)
         {
             var fill = PortBrush(row.Type);
-            context.DrawEllipse(row.Type is null ? null : fill, new Pen(row.Type is null ? fill : Brush("Hammock.Surface"), 1.5), row.Port, PortRadius, PortRadius);
+            var line = new Pen(row.Type is null ? fill : Brush("Hammock.Surface"), 1.5);
+            if (row.Type == PortType.Points)
+            {
+                context.DrawGeometry(fill, line, Diamond(row.Port, PortRadius + 1.5));
+            }
+            else if (row.Type == PortType.Colours)
+            {
+                // Square: a row of colours isn't one colour, however alike their wires look.
+                context.DrawRectangle(fill, line, new Rect(row.Port.X - PortRadius + 0.5, row.Port.Y - PortRadius + 0.5, (2 * PortRadius) - 1, (2 * PortRadius) - 1), 1, 1);
+            }
+            else
+            {
+                context.DrawEllipse(row.Type is null ? null : fill, line, row.Port, PortRadius, PortRadius);
+            }
         }
+    }
+
+    // A gradient's colours as a strip.
+    private void DrawRow(DrawingContext context, Services.Design.ColourRow row, double right, double middle, bool isBanded = false)
+    {
+        var project = Editor!.Current;
+        var brush = GradientBar.Fill(
+            [.. row.All.Select(c => new BarColour(c.Place, ColourBrushes.ToColor(c.Colour, project)))],
+            isBanded ? [.. row.Bands().Select(b => (b.From, b.To, ColourBrushes.ToColor(b.Colour, project)))] : []);
+        context.DrawRectangle(brush, new Pen(Brush("Hammock.Line"), 1), new Rect(right - 64, middle - 5, 64, 10), 2, 2);
     }
 
     private static LookValue? Value(LookNode node, NodeRow row) => node.SettingOf(row.Name) ?? NodeCatalogue.Find(node.Kind)?.Input(row.Name)?.Default;
@@ -516,6 +551,7 @@ internal sealed class NodeGraph : Control
         {
             ChoiceSetting c => NodeText.Choice(c.Choice),
             FieldSetting f => Editor?.Current.Schema.Find(f.Field)?.Name ?? "—",
+            AssetSetting a => a.Asset,
             _ => option?.Default is { } d ? NodeText.Choice(d) : "—",
         };
     }
@@ -538,6 +574,18 @@ internal sealed class NodeGraph : Control
     }
 
     private IBrush Brush(string key) => this.TryFindResource(key, out var value) && value is IBrush brush ? brush : Brushes.Gray;
+
+    private static StreamGeometry Diamond(Point middle, double radius)
+    {
+        var diamond = new StreamGeometry();
+        using var g = diamond.Open();
+        g.BeginFigure(new Point(middle.X, middle.Y - radius), true);
+        g.LineTo(new Point(middle.X + radius, middle.Y));
+        g.LineTo(new Point(middle.X, middle.Y + radius));
+        g.LineTo(new Point(middle.X - radius, middle.Y));
+        g.EndFigure(true);
+        return diamond;
+    }
 
     private IBrush PortBrush(PortType? type) => type is { } t ? Brush("Hammock.Port." + t) : Brush("Hammock.TextDim");
 
@@ -839,6 +887,9 @@ internal sealed class NodeGraph : Control
 
             case Key.A when ctrl: editor.SelectAll(); break;
             case Key.D when shift && !ctrl: editor.DuplicateSelectedCommand.Execute(null); break;
+            case Key.C when ctrl: editor.CopySelectedCommand.Execute(null); break;
+            case Key.X when ctrl: editor.CutSelectedCommand.Execute(null); break;
+            case Key.V when ctrl: editor.Paste(ToPanel(Bounds.Contains(_pointer) ? _pointer : new Point(Bounds.Width / 2, Bounds.Height / 2))); break;
             case Key.G when ctrl && shift: editor.UngroupSelectedCommand.Execute(null); break;
             case Key.G when ctrl: editor.GroupSelectedCommand.Execute(null); break;
             case Key.Tab when editor.Selected.Count == 1 && editor.Graph?.Find(editor.Selected.First())?.Inner is not null: editor.OpenGroupCommand.Execute(null); break;

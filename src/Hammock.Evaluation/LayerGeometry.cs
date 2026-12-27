@@ -179,6 +179,33 @@ public static class LayerGeometry
         return total ?? default;
     }
 
+    /// <summary>The box drawing steps fill in their parent's space, without laying out text: a frame's text counts as the frame.</summary>
+    internal static RectD Bounds(IEnumerable<DrawOp> ops)
+    {
+        RectD? all = null;
+        foreach (var op in ops)
+        {
+            var own = op switch
+            {
+                ShapeOp { Outline: RectangleOutline r } => new RectD(0, 0, r.Width.Points, r.Height.Points),
+                ShapeOp { Outline: EllipseOutline e } => new RectD(0, 0, e.Width.Points, e.Height.Points),
+                ShapeOp { Outline: PathOutline p } => RectD.Around(PathPoints(p.Path)),
+                ImageOp i => new RectD(0, 0, i.Width.Points, i.Height.Points),
+                ArtOp a => new RectD(0, 0, a.Width.Points, a.Height.Points),
+                TextOp t => new RectD(0, 0, t.Width.Points, t.Height.Points),
+                GroupOp { Clip: { } clip } => Bounds([clip]),
+                GroupOp g => Bounds(g.Children),
+                EffectOp e => Bounds(e.Children),
+                _ => default,
+            };
+            var m = Affine.Of(op.Transform);
+            var placed = RectD.Around([m.Apply(new(own.X, own.Y)), m.Apply(new(own.Right, own.Y)), m.Apply(new(own.X, own.Bottom)), m.Apply(new(own.Right, own.Bottom))]);
+            all = all?.Union(placed) ?? placed;
+        }
+
+        return all ?? default;
+    }
+
     private static IEnumerable<PointD> PathPoints(PathGeometry path)
     {
         static PointD P(LengthPoint p) => new(p.X.Points, p.Y.Points);

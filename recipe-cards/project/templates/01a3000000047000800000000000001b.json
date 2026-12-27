@@ -1,0 +1,1281 @@
+{
+  "format": 19,
+  "id": "01a3000000047000800000000000001b",
+  "name": "Worn ink",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a30000011b70008000000000000001",
+      "type": "rectangle",
+      "name": "Paper",
+      "x": "-5mm",
+      "y": "-5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "73mm",
+      "height": "98mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#E9DDBF"
+        }
+      }
+    },
+    {
+      "id": "01a30000011b70008000000000000002",
+      "type": "group",
+      "name": "Stamp",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "blend": "multiply",
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a30000011b70008000000000000003",
+          "type": "group",
+          "name": "Group",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "clips": false,
+          "layers": [
+            {
+              "id": "01a30000011b70008000000000000004",
+              "type": "ellipse",
+              "name": "Outer ring",
+              "x": "3.627611mm",
+              "y": "18.899444mm",
+              "rotation": -11.999999999999998,
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "47mm",
+              "height": "47mm",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#B3352B"
+                  }
+                },
+                "width": "2mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000011b70008000000000000005",
+              "type": "ellipse",
+              "name": "Inner ring",
+              "x": "7.067167mm",
+              "y": "21.133139mm",
+              "rotation": -11.999999999999998,
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "41.2mm",
+              "height": "41.2mm",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#B3352B"
+                  }
+                },
+                "width": "0.7mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000011b70008000000000000006",
+              "type": "path",
+              "name": "Stars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M27.861556 19.882417 L28.581028 21.0115 L29.902056 20.791028 L29.050333 21.824694 L29.668722 23.012083 L28.4225 22.521472 L27.483556 23.476556 L27.565528 22.140306 L26.367028 21.542417 L27.663528 21.206528 Z M22.527083 23.163194 L23.019472 23.935722 L23.922778 23.784611 L23.340167 24.492194 L23.763389 25.304972 L22.910889 24.968861 L22.268806 25.622667 L22.324861 24.708 L21.504806 24.298556 L22.3915 24.069194 Z M34.069222 20.709861 L34.561611 21.482361 L35.464917 21.33125 L34.882306 22.038833 L35.305556 22.851611 L34.453028 22.5155 L33.810944 23.169306 L33.867 22.254667 L33.046944 21.845194 L33.933639 21.615833 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#B3352B"
+                }
+              }
+            },
+            {
+              "id": "01a30000011b70008000000000000007",
+              "type": "rectangle",
+              "name": "Band",
+              "x": "3.717806mm",
+              "y": "36.157833mm",
+              "rotation": -11.999999999999998,
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "54mm",
+              "height": "13.2mm",
+              "cornerRadius": "0mm",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#B3352B"
+                }
+              }
+            },
+            {
+              "id": "01a30000011b70008000000000000008",
+              "type": "path",
+              "name": "Band lines",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M5.022472 37.005111 L55.6905 26.235278 M7.3095 47.764722 L57.977528 36.994889",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#FFFFFF"
+                  }
+                },
+                "width": "0.5mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            }
+          ]
+        },
+        {
+          "id": "01a30000011b70008000000000000009",
+          "type": "text",
+          "name": "NIGHT MAIL",
+          "x": "6.425mm",
+          "y": "29.653mm",
+          "rotation": -12,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "46mm",
+          "height": "5.000611mm",
+          "paragraphs": [
+            {
+              "content": [
+                "NIGHT MAIL"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 700,
+                "size": "3.704167mm",
+                "colour": {
+                  "rgb": "#B3352B"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "01a30000011b7000800000000000000a",
+          "type": "text",
+          "name": "EXPRESS",
+          "x": "7.755mm",
+          "y": "35.913mm",
+          "rotation": -12,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "46mm",
+          "height": "15.71625mm",
+          "paragraphs": [
+            {
+              "content": [
+                "EXPRESS"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 800,
+                "size": "11.641667mm",
+                "colour": {
+                  "rgb": "#FFFFFF"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "01a30000011b7000800000000000000b",
+          "type": "text",
+          "name": "No. 27",
+          "x": "10.749mm",
+          "y": "49.998mm",
+          "rotation": -12,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "46mm",
+          "height": "6.6675mm",
+          "paragraphs": [
+            {
+              "content": [
+                "No. 27"
+              ],
+              "style": {
+                "font": "Barlow Condensed",
+                "weight": 700,
+                "size": "4.938889mm",
+                "colour": {
+                  "rgb": "#B3352B"
+                },
+                "align": "centre",
+                "leading": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a30000011b7000800000000000000c",
+      "type": "text",
+      "name": "Name",
+      "x": "5mm",
+      "y": "74.5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "53mm",
+      "height": "9.5mm",
+      "paragraphs": [
+        {
+          "content": [
+            {
+              "field": "01a30000000170008000000000000001"
+            }
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 800,
+            "size": "7.408333mm",
+            "colour": {
+              "rgb": "#8C2A22"
+            },
+            "align": "left",
+            "leading": 1
+          }
+        }
+      ]
+    }
+  ],
+  "back": "01a3000000047000800000000000001c",
+  "looks": [
+    {
+      "layer": "01a30000011b70008000000000000001",
+      "nodes": [
+        {
+          "id": "01a30000011b7000800000000000000d",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000011b7000800000000000000e",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Letterpress",
+          "settings": [
+            {
+              "name": "Depth",
+              "length": "0.4mm"
+            },
+            {
+              "name": "Paper grain",
+              "number": 35
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Altitude",
+              "number": 45
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Depth",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Paper grain",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Altitude",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000011b7000800000000000000f",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000010",
+                "kind": "picture.noise",
+                "at": [
+                  0,
+                  420
+                ],
+                "settings": [
+                  {
+                    "name": "Kind",
+                    "choice": "fibres"
+                  },
+                  {
+                    "name": "Size",
+                    "length": "1.2mm"
+                  },
+                  {
+                    "name": "Detail",
+                    "number": 3
+                  },
+                  {
+                    "name": "Per card",
+                    "yesNo": false
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000011",
+                "kind": "picture.height-to-normal",
+                "at": [
+                  180,
+                  420
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000012",
+                "kind": "value.scale-length",
+                "at": [
+                  0,
+                  640
+                ],
+                "settings": [
+                  {
+                    "name": "Length",
+                    "length": "0.1mm"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000013",
+                "kind": "picture.light",
+                "at": [
+                  360,
+                  420
+                ],
+                "settings": [
+                  {
+                    "name": "Part",
+                    "choice": "highlights"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000014",
+                "kind": "picture.light",
+                "at": [
+                  360,
+                  640
+                ],
+                "settings": [
+                  {
+                    "name": "Part",
+                    "choice": "shadows"
+                  },
+                  {
+                    "name": "Colour",
+                    "colour": {
+                      "rgb": "#2A1C10"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000015",
+                "kind": "picture.mask",
+                "at": [
+                  540,
+                  420
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000016",
+                "kind": "picture.mask",
+                "at": [
+                  540,
+                  640
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000017",
+                "kind": "picture.fill",
+                "at": [
+                  0,
+                  900
+                ],
+                "settings": [
+                  {
+                    "name": "Colour",
+                    "colour": {
+                      "rgb": "#FFFFFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000018",
+                "kind": "picture.blur",
+                "at": [
+                  180,
+                  900
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000019",
+                "kind": "picture.height-to-normal",
+                "at": [
+                  360,
+                  900
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000001a",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  1120
+                ],
+                "settings": [
+                  {
+                    "name": "Percent",
+                    "number": -150
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000001b",
+                "kind": "picture.light",
+                "at": [
+                  540,
+                  900
+                ],
+                "settings": [
+                  {
+                    "name": "Part",
+                    "choice": "highlights"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000001c",
+                "kind": "picture.light",
+                "at": [
+                  540,
+                  1120
+                ],
+                "settings": [
+                  {
+                    "name": "Part",
+                    "choice": "shadows"
+                  },
+                  {
+                    "name": "Colour",
+                    "colour": {
+                      "rgb": "#120C08"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000001d",
+                "kind": "picture.blend",
+                "at": [
+                  720,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "multiply"
+                  },
+                  {
+                    "name": "Opacity",
+                    "number": 60
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000001e",
+                "kind": "picture.blend",
+                "at": [
+                  900,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "screen"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000001f",
+                "kind": "picture.mask",
+                "at": [
+                  720,
+                  1120
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000020",
+                "kind": "picture.mask",
+                "at": [
+                  720,
+                  900
+                ],
+                "settings": [
+                  {
+                    "name": "Invert",
+                    "yesNo": true
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000021",
+                "kind": "picture.blend",
+                "at": [
+                  1080,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "multiply"
+                  },
+                  {
+                    "name": "Opacity",
+                    "number": 60
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000022",
+                "kind": "picture.blend",
+                "at": [
+                  1260,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000023",
+                "kind": "group.output",
+                "at": [
+                  1440,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000011b70008000000000000010",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000011",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b70008000000000000012",
+                "output": "Length",
+                "to": "01a30000011b70008000000000000011",
+                "input": "Depth"
+              },
+              {
+                "from": "01a30000011b70008000000000000011",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000013",
+                "input": "Normals"
+              },
+              {
+                "from": "01a30000011b70008000000000000011",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000014",
+                "input": "Normals"
+              },
+              {
+                "from": "01a30000011b70008000000000000013",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000015",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000015",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000011b70008000000000000014",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000016",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000016",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000017",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b70008000000000000017",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000018",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b70008000000000000018",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000019",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b7000800000000000001a",
+                "output": "Length",
+                "to": "01a30000011b70008000000000000019",
+                "input": "Depth"
+              },
+              {
+                "from": "01a30000011b70008000000000000019",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001b",
+                "input": "Normals"
+              },
+              {
+                "from": "01a30000011b70008000000000000019",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001c",
+                "input": "Normals"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001d",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000011b70008000000000000016",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001d",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000011b7000800000000000001d",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001e",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000011b70008000000000000015",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001e",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000011b7000800000000000001c",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001f",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000001f",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000011b7000800000000000001b",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000020",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000020",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000011b7000800000000000001e",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000021",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000011b7000800000000000001f",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000021",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000011b70008000000000000021",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000022",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000011b70008000000000000020",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000022",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Depth",
+                "to": "01a30000011b70008000000000000018",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Depth",
+                "to": "01a30000011b7000800000000000001a",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Paper grain",
+                "to": "01a30000011b70008000000000000012",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Angle",
+                "to": "01a30000011b70008000000000000013",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Angle",
+                "to": "01a30000011b70008000000000000014",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Angle",
+                "to": "01a30000011b7000800000000000001b",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Angle",
+                "to": "01a30000011b7000800000000000001c",
+                "input": "Angle"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Altitude",
+                "to": "01a30000011b70008000000000000013",
+                "input": "Altitude"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Altitude",
+                "to": "01a30000011b70008000000000000014",
+                "input": "Altitude"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Altitude",
+                "to": "01a30000011b7000800000000000001b",
+                "input": "Altitude"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Altitude",
+                "to": "01a30000011b7000800000000000001c",
+                "input": "Altitude"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Project light",
+                "to": "01a30000011b70008000000000000013",
+                "input": "Project light"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Project light",
+                "to": "01a30000011b70008000000000000014",
+                "input": "Project light"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Project light",
+                "to": "01a30000011b7000800000000000001b",
+                "input": "Project light"
+              },
+              {
+                "from": "01a30000011b7000800000000000000f",
+                "output": "Project light",
+                "to": "01a30000011b7000800000000000001c",
+                "input": "Project light"
+              },
+              {
+                "from": "01a30000011b70008000000000000022",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000023",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000011b70008000000000000024",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000011b7000800000000000000d",
+          "output": "Picture",
+          "to": "01a30000011b7000800000000000000e",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000011b7000800000000000000e",
+          "output": "Picture",
+          "to": "01a30000011b70008000000000000024",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000011b70008000000000000002",
+      "nodes": [
+        {
+          "id": "01a30000011b70008000000000000025",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000011b70008000000000000026",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Worn ink",
+          "settings": [
+            {
+              "name": "Wear",
+              "number": 30
+            },
+            {
+              "name": "Roughness",
+              "length": "0.12mm"
+            },
+            {
+              "name": "Grain",
+              "length": "0.3mm"
+            },
+            {
+              "name": "Seed",
+              "number": 2
+            },
+            {
+              "name": "Per card",
+              "yesNo": true
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Wear",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Roughness",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Grain",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Seed",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Per card",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000011b70008000000000000027",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000028",
+                "kind": "picture.noise",
+                "at": [
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Size",
+                    "length": "0.5mm"
+                  },
+                  {
+                    "name": "Detail",
+                    "number": 2
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000029",
+                "kind": "picture.warp",
+                "at": [
+                  180,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000002a",
+                "kind": "picture.noise",
+                "at": [
+                  0,
+                  420
+                ],
+                "settings": [
+                  {
+                    "name": "Size",
+                    "length": "6mm"
+                  },
+                  {
+                    "name": "Detail",
+                    "number": 2
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000002b",
+                "kind": "picture.noise",
+                "at": [
+                  180,
+                  420
+                ],
+                "settings": [
+                  {
+                    "name": "Detail",
+                    "number": 2
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000002c",
+                "kind": "picture.blend",
+                "at": [
+                  360,
+                  420
+                ],
+                "settings": [
+                  {
+                    "name": "Opacity",
+                    "number": 62
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000002d",
+                "kind": "colour.threshold",
+                "at": [
+                  540,
+                  420
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000002e",
+                "kind": "picture.mask",
+                "at": [
+                  720,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Use",
+                    "choice": "brightness"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b7000800000000000002f",
+                "kind": "value.map-range",
+                "at": [
+                  360,
+                  640
+                ],
+                "settings": [
+                  {
+                    "name": "From high",
+                    "number": 100
+                  },
+                  {
+                    "name": "To low",
+                    "number": 15
+                  },
+                  {
+                    "name": "To high",
+                    "number": 75
+                  }
+                ]
+              },
+              {
+                "id": "01a30000011b70008000000000000030",
+                "kind": "group.output",
+                "at": [
+                  900,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000029",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b70008000000000000028",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000029",
+                "input": "By"
+              },
+              {
+                "from": "01a30000011b7000800000000000002a",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000002c",
+                "input": "Below"
+              },
+              {
+                "from": "01a30000011b7000800000000000002b",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000002c",
+                "input": "Above"
+              },
+              {
+                "from": "01a30000011b7000800000000000002c",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000002d",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b70008000000000000029",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000002e",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000011b7000800000000000002d",
+                "output": "Picture",
+                "to": "01a30000011b7000800000000000002e",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000011b7000800000000000002f",
+                "output": "Number",
+                "to": "01a30000011b7000800000000000002d",
+                "input": "Level"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Wear",
+                "to": "01a30000011b7000800000000000002f",
+                "input": "Number"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Roughness",
+                "to": "01a30000011b70008000000000000029",
+                "input": "Amount"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Grain",
+                "to": "01a30000011b7000800000000000002b",
+                "input": "Size"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Seed",
+                "to": "01a30000011b70008000000000000028",
+                "input": "Seed"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Seed",
+                "to": "01a30000011b7000800000000000002a",
+                "input": "Seed"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Seed",
+                "to": "01a30000011b7000800000000000002b",
+                "input": "Seed"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Per card",
+                "to": "01a30000011b70008000000000000028",
+                "input": "Per card"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Per card",
+                "to": "01a30000011b7000800000000000002a",
+                "input": "Per card"
+              },
+              {
+                "from": "01a30000011b70008000000000000027",
+                "output": "Per card",
+                "to": "01a30000011b7000800000000000002b",
+                "input": "Per card"
+              },
+              {
+                "from": "01a30000011b7000800000000000002e",
+                "output": "Picture",
+                "to": "01a30000011b70008000000000000030",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000011b70008000000000000031",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000011b70008000000000000025",
+          "output": "Picture",
+          "to": "01a30000011b70008000000000000026",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000011b70008000000000000026",
+          "output": "Picture",
+          "to": "01a30000011b70008000000000000031",
+          "input": "Look"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

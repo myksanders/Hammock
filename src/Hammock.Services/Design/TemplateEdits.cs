@@ -47,6 +47,21 @@ public static class TemplateEdits
     }
 
     /// <summary>
+    /// As <see cref="ShowingOnly"/>, and without the looks of the groups around the layer, so that the first look met on the way in is its own:
+    /// what the node panel's pictures are made from.
+    /// </summary>
+    public static Template OnItsOwn(Template template, LayerId layer)
+    {
+        var alone = ShowingOnly(template, layer);
+        for (var parent = template.ParentOf(layer); parent is not null; parent = template.ParentOf(parent.Id))
+        {
+            alone = alone.SetLook(parent.Id, null);
+        }
+
+        return alone;
+    }
+
+    /// <summary>
     /// Adds a layer drawn on the card inside <paramref name="parent"/> (the group being worked in, in isolation mode),
     /// on top, keeping its place on the card whatever the group's own move, turn or scale; at the top level when
     /// <paramref name="parent"/> is null. A group skewed so the layer couldn't keep its shape there gets it at the top

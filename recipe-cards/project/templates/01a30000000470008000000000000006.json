@@ -1,0 +1,3408 @@
+{
+  "format": 19,
+  "id": "01a30000000470008000000000000006",
+  "name": "Outer glow back",
+  "width": "63mm",
+  "height": "88mm",
+  "bleed": "3mm",
+  "safeMargin": "3mm",
+  "layers": [
+    {
+      "id": "01a30000010670008000000000000001",
+      "type": "rectangle",
+      "name": "Background",
+      "x": "-5mm",
+      "y": "-5mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "73mm",
+      "height": "98mm",
+      "cornerRadius": "0mm",
+      "fill": {
+        "type": "solid",
+        "colour": {
+          "rgb": "#F4F0E6"
+        }
+      }
+    },
+    {
+      "id": "01a30000010670008000000000000002",
+      "type": "group",
+      "name": "Wire 1",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a30000010670008000000000000003",
+          "type": "path",
+          "name": "Shape",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M27.4 20.128 C31.5 20.128 31.5 23.922 35.6 23.922",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#E0912A"
+              }
+            },
+            "width": "0.7mm",
+            "join": "miter",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000004",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "26.4mm",
+          "y": "19.128mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000005",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "34.6mm",
+          "y": "22.922mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000006",
+      "type": "group",
+      "name": "Wire 2",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a30000010670008000000000000007",
+          "type": "path",
+          "name": "Shape",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M35.6 33.778 C31.5 33.778 31.5 37.572 27.4 37.572",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#E0912A"
+              }
+            },
+            "width": "0.7mm",
+            "join": "miter",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000008",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "34.6mm",
+          "y": "32.778mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000009",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "26.4mm",
+          "y": "36.572mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a3000001067000800000000000000a",
+      "type": "group",
+      "name": "Wire 3",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a3000001067000800000000000000b",
+          "type": "path",
+          "name": "Shape",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M27.4 47.428 C31.5 47.428 31.5 51.222 35.6 51.222",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#E0912A"
+              }
+            },
+            "width": "0.7mm",
+            "join": "miter",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a3000001067000800000000000000c",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "26.4mm",
+          "y": "46.428mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        },
+        {
+          "id": "01a3000001067000800000000000000d",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "34.6mm",
+          "y": "50.222mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a3000001067000800000000000000e",
+      "type": "group",
+      "name": "Wire 4",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": false,
+      "layers": [
+        {
+          "id": "01a3000001067000800000000000000f",
+          "type": "path",
+          "name": "Shape",
+          "x": "0mm",
+          "y": "0mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "path": "M35.6 61.078 C31.5 61.078 31.5 64.872 27.4 64.872",
+          "fillRule": "nonZero",
+          "stroke": {
+            "paint": {
+              "type": "solid",
+              "colour": {
+                "rgb": "#E0912A"
+              }
+            },
+            "width": "0.7mm",
+            "join": "miter",
+            "cap": "butt"
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000010",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "34.6mm",
+          "y": "60.078mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000011",
+          "type": "ellipse",
+          "name": "Ellipse",
+          "x": "26.4mm",
+          "y": "63.872mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "2mm",
+          "height": "2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#E0912A"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000012",
+      "type": "group",
+      "name": "Step 1",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": true,
+      "layers": [
+        {
+          "id": "01a30000010670008000000000000013",
+          "type": "rectangle",
+          "name": "Frame",
+          "x": "5mm",
+          "y": "4mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "22.4mm",
+          "height": "22.4mm",
+          "cornerRadius": "1.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#171A2B"
+            }
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000014",
+          "type": "group",
+          "name": "Picture",
+          "x": "4.819mm",
+          "y": "1.832mm",
+          "scaleX": 0.36129032258064514,
+          "scaleY": 0.36129032258064514,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "clips": false,
+          "layers": [
+            {
+              "id": "01a30000010670008000000000000015",
+              "type": "rectangle",
+              "name": "Night",
+              "x": "-5mm",
+              "y": "-5mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "73mm",
+              "height": "98mm",
+              "cornerRadius": "0mm",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1B2340"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000016",
+              "type": "group",
+              "name": "Stars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a30000010670008000000000000017",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "7.5mm",
+                  "y": "13.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000018",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "53.4mm",
+                  "y": "21.4mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1.2mm",
+                  "height": "1.2mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000019",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "13.6mm",
+                  "y": "33.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000001a",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "56.5mm",
+                  "y": "45.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000001b",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "5.5mm",
+                  "y": "55.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000001c",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "49.6mm",
+                  "y": "65.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000001d",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "45.6mm",
+                  "y": "9.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a3000001067000800000000000001e",
+              "type": "path",
+              "name": "Branch",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M-5 2 C14 8 30 3.6 46 8.4 C54 10.8 60 9 68 6 L68 -0.4 C58 4 50 2.4 40 0.6 C26 -1.6 8 1 -5 -4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#0E1326"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000001f",
+              "type": "path",
+              "name": "Handle",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 5.4 L31.5 10 M22.6 22.6 C21 8.4 42 8.4 40.4 22.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#0E1326"
+                  }
+                },
+                "width": "1.2mm",
+                "join": "miter",
+                "cap": "round"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000020",
+              "type": "path",
+              "name": "Glass",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L41.6 27.4 L44.4 56.6 L18.6 56.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFC24A"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000021",
+              "type": "path",
+              "name": "Flame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 34.6 C35.6 40.6 37.4 44 36.6 48 C36 51.4 33.8 53 31.5 53 C29.2 53 27 51.4 26.4 48 C25.6 44 27.4 40.6 31.5 34.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFF4CF"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000022",
+              "type": "path",
+              "name": "Bars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M27.6 27 L26.4 57 M35.4 27 L36.6 57",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "0.8mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000023",
+              "type": "path",
+              "name": "Frame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L18.6 56.6 M41.6 27.4 L44.4 56.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "1.5mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000024",
+              "type": "path",
+              "name": "Roof",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 17.6 C36 18.4 40.6 21.4 44.4 26.4 L44.4 28.2 L18.6 28.2 L18.6 26.4 C22.4 21.4 27 18.4 31.5 17.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000025",
+              "type": "path",
+              "name": "Foot",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M16.6 56 L46.4 56 L46.4 59 L43.6 62.6 L19.4 62.6 L16.6 59 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000026",
+              "type": "path",
+              "name": "Moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M52 36.4 C49.6 33 47 33.6 47.6 36.2 C48 38 50 38.2 52 36.8 C54 38.2 56 38 56.4 36.2 C57 33.6 54.4 33 52 36.4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#F4DFA6"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000027",
+              "type": "path",
+              "name": "Little moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M10.6 45 C9 42.8 7.2 43.2 7.6 45 C7.9 46.2 9.2 46.3 10.6 45.4 C12 46.3 13.3 46.2 13.6 45 C14 43.2 12.2 42.8 10.6 45 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#CDBB8D"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000028",
+      "type": "text",
+      "name": "Step 1 name",
+      "x": "5mm",
+      "y": "26.8mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "22.4mm",
+      "height": "3.33375mm",
+      "paragraphs": [
+        {
+          "content": [
+            "Layer"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.469444mm",
+            "colour": {
+              "rgb": "#171A2B"
+            },
+            "align": "centre",
+            "leading": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000029",
+      "type": "group",
+      "name": "Step 2",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": true,
+      "layers": [
+        {
+          "id": "01a3000001067000800000000000002a",
+          "type": "rectangle",
+          "name": "Frame",
+          "x": "35.6mm",
+          "y": "17.65mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "22.4mm",
+          "height": "22.4mm",
+          "cornerRadius": "1.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#171A2B"
+            }
+          }
+        },
+        {
+          "id": "01a3000001067000800000000000002b",
+          "type": "group",
+          "name": "Picture",
+          "x": "35.419mm",
+          "y": "15.482mm",
+          "scaleX": 0.36129032258064514,
+          "scaleY": 0.36129032258064514,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "clips": false,
+          "layers": [
+            {
+              "id": "01a3000001067000800000000000002c",
+              "type": "rectangle",
+              "name": "Night",
+              "x": "-5mm",
+              "y": "-5mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "73mm",
+              "height": "98mm",
+              "cornerRadius": "0mm",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1B2340"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000002d",
+              "type": "group",
+              "name": "Stars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a3000001067000800000000000002e",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "7.5mm",
+                  "y": "13.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000002f",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "53.4mm",
+                  "y": "21.4mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1.2mm",
+                  "height": "1.2mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000030",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "13.6mm",
+                  "y": "33.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000031",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "56.5mm",
+                  "y": "45.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000032",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "5.5mm",
+                  "y": "55.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000033",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "49.6mm",
+                  "y": "65.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000034",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "45.6mm",
+                  "y": "9.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a30000010670008000000000000035",
+              "type": "path",
+              "name": "Branch",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M-5 2 C14 8 30 3.6 46 8.4 C54 10.8 60 9 68 6 L68 -0.4 C58 4 50 2.4 40 0.6 C26 -1.6 8 1 -5 -4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#0E1326"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000036",
+              "type": "path",
+              "name": "Handle",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 5.4 L31.5 10 M22.6 22.6 C21 8.4 42 8.4 40.4 22.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#0E1326"
+                  }
+                },
+                "width": "1.2mm",
+                "join": "miter",
+                "cap": "round"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000037",
+              "type": "path",
+              "name": "Glass",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L41.6 27.4 L44.4 56.6 L18.6 56.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFC24A"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000038",
+              "type": "path",
+              "name": "Flame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 34.6 C35.6 40.6 37.4 44 36.6 48 C36 51.4 33.8 53 31.5 53 C29.2 53 27 51.4 26.4 48 C25.6 44 27.4 40.6 31.5 34.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFF4CF"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000039",
+              "type": "path",
+              "name": "Bars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M27.6 27 L26.4 57 M35.4 27 L36.6 57",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "0.8mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000003a",
+              "type": "path",
+              "name": "Frame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L18.6 56.6 M41.6 27.4 L44.4 56.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "1.5mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000003b",
+              "type": "path",
+              "name": "Roof",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 17.6 C36 18.4 40.6 21.4 44.4 26.4 L44.4 28.2 L18.6 28.2 L18.6 26.4 C22.4 21.4 27 18.4 31.5 17.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000003c",
+              "type": "path",
+              "name": "Foot",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M16.6 56 L46.4 56 L46.4 59 L43.6 62.6 L19.4 62.6 L16.6 59 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000003d",
+              "type": "path",
+              "name": "Moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M52 36.4 C49.6 33 47 33.6 47.6 36.2 C48 38 50 38.2 52 36.8 C54 38.2 56 38 56.4 36.2 C57 33.6 54.4 33 52 36.4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#F4DFA6"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000003e",
+              "type": "path",
+              "name": "Little moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M10.6 45 C9 42.8 7.2 43.2 7.6 45 C7.9 46.2 9.2 46.3 10.6 45.4 C12 46.3 13.3 46.2 13.6 45 C14 43.2 12.2 42.8 10.6 45 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#CDBB8D"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a3000001067000800000000000003f",
+      "type": "text",
+      "name": "Step 2 name",
+      "x": "35.6mm",
+      "y": "40.45mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "22.4mm",
+      "height": "3.33375mm",
+      "paragraphs": [
+        {
+          "content": [
+            "Alpha"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.469444mm",
+            "colour": {
+              "rgb": "#171A2B"
+            },
+            "align": "centre",
+            "leading": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000040",
+      "type": "group",
+      "name": "Step 3",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": true,
+      "layers": [
+        {
+          "id": "01a30000010670008000000000000041",
+          "type": "rectangle",
+          "name": "Frame",
+          "x": "5mm",
+          "y": "31.3mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "22.4mm",
+          "height": "22.4mm",
+          "cornerRadius": "1.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#171A2B"
+            }
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000042",
+          "type": "group",
+          "name": "Picture",
+          "x": "4.819mm",
+          "y": "29.132mm",
+          "scaleX": 0.36129032258064514,
+          "scaleY": 0.36129032258064514,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "clips": false,
+          "layers": [
+            {
+              "id": "01a30000010670008000000000000043",
+              "type": "rectangle",
+              "name": "Night",
+              "x": "-5mm",
+              "y": "-5mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "73mm",
+              "height": "98mm",
+              "cornerRadius": "0mm",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1B2340"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000044",
+              "type": "group",
+              "name": "Stars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a30000010670008000000000000045",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "7.5mm",
+                  "y": "13.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000046",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "53.4mm",
+                  "y": "21.4mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1.2mm",
+                  "height": "1.2mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000047",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "13.6mm",
+                  "y": "33.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000048",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "56.5mm",
+                  "y": "45.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000049",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "5.5mm",
+                  "y": "55.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000004a",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "49.6mm",
+                  "y": "65.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000004b",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "45.6mm",
+                  "y": "9.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a3000001067000800000000000004c",
+              "type": "path",
+              "name": "Branch",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M-5 2 C14 8 30 3.6 46 8.4 C54 10.8 60 9 68 6 L68 -0.4 C58 4 50 2.4 40 0.6 C26 -1.6 8 1 -5 -4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#0E1326"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000004d",
+              "type": "path",
+              "name": "Handle",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 5.4 L31.5 10 M22.6 22.6 C21 8.4 42 8.4 40.4 22.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#0E1326"
+                  }
+                },
+                "width": "1.2mm",
+                "join": "miter",
+                "cap": "round"
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000004e",
+              "type": "path",
+              "name": "Glass",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L41.6 27.4 L44.4 56.6 L18.6 56.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFC24A"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000004f",
+              "type": "path",
+              "name": "Flame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 34.6 C35.6 40.6 37.4 44 36.6 48 C36 51.4 33.8 53 31.5 53 C29.2 53 27 51.4 26.4 48 C25.6 44 27.4 40.6 31.5 34.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFF4CF"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000050",
+              "type": "path",
+              "name": "Bars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M27.6 27 L26.4 57 M35.4 27 L36.6 57",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "0.8mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000051",
+              "type": "path",
+              "name": "Frame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L18.6 56.6 M41.6 27.4 L44.4 56.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "1.5mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000052",
+              "type": "path",
+              "name": "Roof",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 17.6 C36 18.4 40.6 21.4 44.4 26.4 L44.4 28.2 L18.6 28.2 L18.6 26.4 C22.4 21.4 27 18.4 31.5 17.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000053",
+              "type": "path",
+              "name": "Foot",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M16.6 56 L46.4 56 L46.4 59 L43.6 62.6 L19.4 62.6 L16.6 59 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000054",
+              "type": "path",
+              "name": "Moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M52 36.4 C49.6 33 47 33.6 47.6 36.2 C48 38 50 38.2 52 36.8 C54 38.2 56 38 56.4 36.2 C57 33.6 54.4 33 52 36.4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#F4DFA6"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000055",
+              "type": "path",
+              "name": "Little moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M10.6 45 C9 42.8 7.2 43.2 7.6 45 C7.9 46.2 9.2 46.3 10.6 45.4 C12 46.3 13.3 46.2 13.6 45 C14 43.2 12.2 42.8 10.6 45 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#CDBB8D"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000056",
+      "type": "text",
+      "name": "Step 3 name",
+      "x": "5mm",
+      "y": "54.1mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "22.4mm",
+      "height": "3.33375mm",
+      "paragraphs": [
+        {
+          "content": [
+            "Blur"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.469444mm",
+            "colour": {
+              "rgb": "#171A2B"
+            },
+            "align": "centre",
+            "leading": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000057",
+      "type": "group",
+      "name": "Step 4",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": true,
+      "layers": [
+        {
+          "id": "01a30000010670008000000000000058",
+          "type": "rectangle",
+          "name": "Frame",
+          "x": "35.6mm",
+          "y": "44.95mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "22.4mm",
+          "height": "22.4mm",
+          "cornerRadius": "1.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#171A2B"
+            }
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000059",
+          "type": "group",
+          "name": "Picture",
+          "x": "35.419mm",
+          "y": "42.782mm",
+          "scaleX": 0.36129032258064514,
+          "scaleY": 0.36129032258064514,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "clips": false,
+          "layers": [
+            {
+              "id": "01a3000001067000800000000000005a",
+              "type": "rectangle",
+              "name": "Night",
+              "x": "-5mm",
+              "y": "-5mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "73mm",
+              "height": "98mm",
+              "cornerRadius": "0mm",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1B2340"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000005b",
+              "type": "group",
+              "name": "Stars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a3000001067000800000000000005c",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "7.5mm",
+                  "y": "13.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000005d",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "53.4mm",
+                  "y": "21.4mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1.2mm",
+                  "height": "1.2mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000005e",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "13.6mm",
+                  "y": "33.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001067000800000000000005f",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "56.5mm",
+                  "y": "45.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000060",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "5.5mm",
+                  "y": "55.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000061",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "49.6mm",
+                  "y": "65.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000062",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "45.6mm",
+                  "y": "9.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a30000010670008000000000000063",
+              "type": "path",
+              "name": "Branch",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M-5 2 C14 8 30 3.6 46 8.4 C54 10.8 60 9 68 6 L68 -0.4 C58 4 50 2.4 40 0.6 C26 -1.6 8 1 -5 -4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#0E1326"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000064",
+              "type": "path",
+              "name": "Handle",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 5.4 L31.5 10 M22.6 22.6 C21 8.4 42 8.4 40.4 22.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#0E1326"
+                  }
+                },
+                "width": "1.2mm",
+                "join": "miter",
+                "cap": "round"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000065",
+              "type": "path",
+              "name": "Glass",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L41.6 27.4 L44.4 56.6 L18.6 56.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFC24A"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000066",
+              "type": "path",
+              "name": "Flame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 34.6 C35.6 40.6 37.4 44 36.6 48 C36 51.4 33.8 53 31.5 53 C29.2 53 27 51.4 26.4 48 C25.6 44 27.4 40.6 31.5 34.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFF4CF"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000067",
+              "type": "path",
+              "name": "Bars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M27.6 27 L26.4 57 M35.4 27 L36.6 57",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "0.8mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000068",
+              "type": "path",
+              "name": "Frame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L18.6 56.6 M41.6 27.4 L44.4 56.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "1.5mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000069",
+              "type": "path",
+              "name": "Roof",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 17.6 C36 18.4 40.6 21.4 44.4 26.4 L44.4 28.2 L18.6 28.2 L18.6 26.4 C22.4 21.4 27 18.4 31.5 17.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000006a",
+              "type": "path",
+              "name": "Foot",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M16.6 56 L46.4 56 L46.4 59 L43.6 62.6 L19.4 62.6 L16.6 59 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000006b",
+              "type": "path",
+              "name": "Moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M52 36.4 C49.6 33 47 33.6 47.6 36.2 C48 38 50 38.2 52 36.8 C54 38.2 56 38 56.4 36.2 C57 33.6 54.4 33 52 36.4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#F4DFA6"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000006c",
+              "type": "path",
+              "name": "Little moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M10.6 45 C9 42.8 7.2 43.2 7.6 45 C7.9 46.2 9.2 46.3 10.6 45.4 C12 46.3 13.3 46.2 13.6 45 C14 43.2 12.2 42.8 10.6 45 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#CDBB8D"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a3000001067000800000000000006d",
+      "type": "text",
+      "name": "Step 4 name",
+      "x": "35.6mm",
+      "y": "67.75mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "22.4mm",
+      "height": "3.33375mm",
+      "paragraphs": [
+        {
+          "content": [
+            "Fill"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.469444mm",
+            "colour": {
+              "rgb": "#171A2B"
+            },
+            "align": "centre",
+            "leading": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "01a3000001067000800000000000006e",
+      "type": "group",
+      "name": "Step 5",
+      "x": "0mm",
+      "y": "0mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "clips": true,
+      "layers": [
+        {
+          "id": "01a3000001067000800000000000006f",
+          "type": "rectangle",
+          "name": "Frame",
+          "x": "5mm",
+          "y": "58.6mm",
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "width": "22.4mm",
+          "height": "22.4mm",
+          "cornerRadius": "1.2mm",
+          "fill": {
+            "type": "solid",
+            "colour": {
+              "rgb": "#171A2B"
+            }
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000070",
+          "type": "group",
+          "name": "Picture",
+          "x": "4.819mm",
+          "y": "56.432mm",
+          "scaleX": 0.36129032258064514,
+          "scaleY": 0.36129032258064514,
+          "opacity": 1,
+          "visible": true,
+          "locked": false,
+          "clips": false,
+          "layers": [
+            {
+              "id": "01a30000010670008000000000000071",
+              "type": "rectangle",
+              "name": "Night",
+              "x": "-5mm",
+              "y": "-5mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "width": "73mm",
+              "height": "98mm",
+              "cornerRadius": "0mm",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1B2340"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000072",
+              "type": "group",
+              "name": "Stars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a30000010670008000000000000073",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "7.5mm",
+                  "y": "13.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000074",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "53.4mm",
+                  "y": "21.4mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1.2mm",
+                  "height": "1.2mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000075",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "13.6mm",
+                  "y": "33.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000076",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "56.5mm",
+                  "y": "45.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000077",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "5.5mm",
+                  "y": "55.5mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "1mm",
+                  "height": "1mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000078",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "49.6mm",
+                  "y": "65.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010670008000000000000079",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "45.6mm",
+                  "y": "9.6mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "0.8mm",
+                  "height": "0.8mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#7E88B4"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a3000001067000800000000000007a",
+              "type": "path",
+              "name": "Branch",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M-5 2 C14 8 30 3.6 46 8.4 C54 10.8 60 9 68 6 L68 -0.4 C58 4 50 2.4 40 0.6 C26 -1.6 8 1 -5 -4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#0E1326"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000007b",
+              "type": "path",
+              "name": "Handle",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 5.4 L31.5 10 M22.6 22.6 C21 8.4 42 8.4 40.4 22.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#0E1326"
+                  }
+                },
+                "width": "1.2mm",
+                "join": "miter",
+                "cap": "round"
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000007c",
+              "type": "path",
+              "name": "Glass",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L41.6 27.4 L44.4 56.6 L18.6 56.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFC24A"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000007d",
+              "type": "path",
+              "name": "Flame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 34.6 C35.6 40.6 37.4 44 36.6 48 C36 51.4 33.8 53 31.5 53 C29.2 53 27 51.4 26.4 48 C25.6 44 27.4 40.6 31.5 34.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#FFF4CF"
+                }
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000007e",
+              "type": "path",
+              "name": "Bars",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M27.6 27 L26.4 57 M35.4 27 L36.6 57",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "0.8mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a3000001067000800000000000007f",
+              "type": "path",
+              "name": "Frame",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M21.4 27.4 L18.6 56.6 M41.6 27.4 L44.4 56.6",
+              "fillRule": "nonZero",
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#2C2A3E"
+                  }
+                },
+                "width": "1.5mm",
+                "join": "miter",
+                "cap": "butt"
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000080",
+              "type": "path",
+              "name": "Roof",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 17.6 C36 18.4 40.6 21.4 44.4 26.4 L44.4 28.2 L18.6 28.2 L18.6 26.4 C22.4 21.4 27 18.4 31.5 17.6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000081",
+              "type": "path",
+              "name": "Foot",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M16.6 56 L46.4 56 L46.4 59 L43.6 62.6 L19.4 62.6 L16.6 59 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#2C2A3E"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000082",
+              "type": "path",
+              "name": "Moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M52 36.4 C49.6 33 47 33.6 47.6 36.2 C48 38 50 38.2 52 36.8 C54 38.2 56 38 56.4 36.2 C57 33.6 54.4 33 52 36.4 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#F4DFA6"
+                }
+              }
+            },
+            {
+              "id": "01a30000010670008000000000000083",
+              "type": "path",
+              "name": "Little moth",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M10.6 45 C9 42.8 7.2 43.2 7.6 45 C7.9 46.2 9.2 46.3 10.6 45.4 C12 46.3 13.3 46.2 13.6 45 C14 43.2 12.2 42.8 10.6 45 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#CDBB8D"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01a30000010670008000000000000084",
+      "type": "text",
+      "name": "Step 5 name",
+      "x": "5mm",
+      "y": "81.4mm",
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "width": "22.4mm",
+      "height": "3.33375mm",
+      "paragraphs": [
+        {
+          "content": [
+            "Blend"
+          ],
+          "style": {
+            "font": "Barlow Condensed",
+            "weight": 600,
+            "size": "2.469444mm",
+            "colour": {
+              "rgb": "#171A2B"
+            },
+            "align": "centre",
+            "leading": 1
+          }
+        }
+      ]
+    }
+  ],
+  "looks": [
+    {
+      "layer": "01a30000010670008000000000000037",
+      "nodes": [
+        {
+          "id": "01a30000010670008000000000000085",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000010670008000000000000086",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Outer glow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFAE34"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 100
+            },
+            {
+              "name": "Spread",
+              "number": 18
+            },
+            {
+              "name": "Size",
+              "length": "26mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000010670008000000000000087",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000088",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000089",
+                "kind": "group.output",
+                "at": [
+                  900,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000010670008000000000000087",
+                "output": "Picture",
+                "to": "01a30000010670008000000000000088",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010670008000000000000088",
+                "output": "Picture",
+                "to": "01a30000010670008000000000000089",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a3000001067000800000000000008a",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000010670008000000000000085",
+          "output": "Picture",
+          "to": "01a30000010670008000000000000086",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000010670008000000000000086",
+          "output": "Picture",
+          "to": "01a3000001067000800000000000008a",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a3000001067000800000000000004e",
+      "nodes": [
+        {
+          "id": "01a3000001067000800000000000008b",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a3000001067000800000000000008c",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Outer glow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFAE34"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 100
+            },
+            {
+              "name": "Spread",
+              "number": 18
+            },
+            {
+              "name": "Size",
+              "length": "26mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a3000001067000800000000000008d",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000008e",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000008f",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000090",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000091",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000092",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000093",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000094",
+                "kind": "group.output",
+                "at": [
+                  900,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a3000001067000800000000000008d",
+                "output": "Picture",
+                "to": "01a3000001067000800000000000008e",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001067000800000000000008e",
+                "output": "Picture",
+                "to": "01a3000001067000800000000000008f",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001067000800000000000008f",
+                "output": "Picture",
+                "to": "01a30000010670008000000000000090",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010670008000000000000091",
+                "output": "Length",
+                "to": "01a3000001067000800000000000008f",
+                "input": "Amount"
+              },
+              {
+                "from": "01a30000010670008000000000000092",
+                "output": "Result",
+                "to": "01a30000010670008000000000000093",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000010670008000000000000093",
+                "output": "Length",
+                "to": "01a30000010670008000000000000090",
+                "input": "Radius"
+              },
+              {
+                "from": "01a3000001067000800000000000008d",
+                "output": "Spread",
+                "to": "01a30000010670008000000000000091",
+                "input": "Percent"
+              },
+              {
+                "from": "01a3000001067000800000000000008d",
+                "output": "Spread",
+                "to": "01a30000010670008000000000000092",
+                "input": "B"
+              },
+              {
+                "from": "01a3000001067000800000000000008d",
+                "output": "Size",
+                "to": "01a30000010670008000000000000091",
+                "input": "Length"
+              },
+              {
+                "from": "01a3000001067000800000000000008d",
+                "output": "Size",
+                "to": "01a30000010670008000000000000093",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000010670008000000000000090",
+                "output": "Picture",
+                "to": "01a30000010670008000000000000094",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000010670008000000000000095",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a3000001067000800000000000008b",
+          "output": "Picture",
+          "to": "01a3000001067000800000000000008c",
+          "input": "Picture"
+        },
+        {
+          "from": "01a3000001067000800000000000008c",
+          "output": "Picture",
+          "to": "01a30000010670008000000000000095",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000010670008000000000000065",
+      "nodes": [
+        {
+          "id": "01a30000010670008000000000000096",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a30000010670008000000000000097",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Outer glow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFAE34"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 100
+            },
+            {
+              "name": "Spread",
+              "number": 18
+            },
+            {
+              "name": "Size",
+              "length": "26mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a30000010670008000000000000098",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000010670008000000000000099",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000009a",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000009b",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000009c",
+                "kind": "picture.fill",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000009d",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000009e",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a3000001067000800000000000009f",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000a0",
+                "kind": "group.output",
+                "at": [
+                  900,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000010670008000000000000098",
+                "output": "Picture",
+                "to": "01a30000010670008000000000000099",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010670008000000000000099",
+                "output": "Picture",
+                "to": "01a3000001067000800000000000009a",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001067000800000000000009a",
+                "output": "Picture",
+                "to": "01a3000001067000800000000000009b",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001067000800000000000009b",
+                "output": "Picture",
+                "to": "01a3000001067000800000000000009c",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010670008000000000000098",
+                "output": "Colour",
+                "to": "01a3000001067000800000000000009c",
+                "input": "Colour"
+              },
+              {
+                "from": "01a30000010670008000000000000098",
+                "output": "Opacity",
+                "to": "01a3000001067000800000000000009c",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a3000001067000800000000000009d",
+                "output": "Length",
+                "to": "01a3000001067000800000000000009a",
+                "input": "Amount"
+              },
+              {
+                "from": "01a3000001067000800000000000009e",
+                "output": "Result",
+                "to": "01a3000001067000800000000000009f",
+                "input": "Percent"
+              },
+              {
+                "from": "01a3000001067000800000000000009f",
+                "output": "Length",
+                "to": "01a3000001067000800000000000009b",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000010670008000000000000098",
+                "output": "Spread",
+                "to": "01a3000001067000800000000000009d",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000010670008000000000000098",
+                "output": "Spread",
+                "to": "01a3000001067000800000000000009e",
+                "input": "B"
+              },
+              {
+                "from": "01a30000010670008000000000000098",
+                "output": "Size",
+                "to": "01a3000001067000800000000000009d",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000010670008000000000000098",
+                "output": "Size",
+                "to": "01a3000001067000800000000000009f",
+                "input": "Length"
+              },
+              {
+                "from": "01a3000001067000800000000000009c",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000a0",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a300000106700080000000000000a1",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a30000010670008000000000000096",
+          "output": "Picture",
+          "to": "01a30000010670008000000000000097",
+          "input": "Picture"
+        },
+        {
+          "from": "01a30000010670008000000000000097",
+          "output": "Picture",
+          "to": "01a300000106700080000000000000a1",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a3000001067000800000000000007c",
+      "nodes": [
+        {
+          "id": "01a300000106700080000000000000a2",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a300000106700080000000000000a3",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Outer glow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#FFAE34"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 100
+            },
+            {
+              "name": "Spread",
+              "number": 18
+            },
+            {
+              "name": "Size",
+              "length": "26mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Spread",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a300000106700080000000000000a4",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000a5",
+                "kind": "picture.alpha",
+                "at": [
+                  0,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000a6",
+                "kind": "picture.grow",
+                "at": [
+                  180,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000a7",
+                "kind": "picture.blur",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000a8",
+                "kind": "picture.fill",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000a9",
+                "kind": "picture.blend",
+                "at": [
+                  720,
+                  0
+                ],
+                "settings": [
+                  {
+                    "name": "Mode",
+                    "choice": "normal"
+                  }
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000aa",
+                "kind": "value.scale-length",
+                "at": [
+                  180,
+                  360
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000ab",
+                "kind": "value.math",
+                "at": [
+                  270,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000ac",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a300000106700080000000000000ad",
+                "kind": "group.output",
+                "at": [
+                  900,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000a5",
+                "input": "Picture"
+              },
+              {
+                "from": "01a300000106700080000000000000a5",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000a6",
+                "input": "Picture"
+              },
+              {
+                "from": "01a300000106700080000000000000a6",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000a7",
+                "input": "Picture"
+              },
+              {
+                "from": "01a300000106700080000000000000a7",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000a8",
+                "input": "Picture"
+              },
+              {
+                "from": "01a300000106700080000000000000a8",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000a9",
+                "input": "Below"
+              },
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000a9",
+                "input": "Above"
+              },
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Colour",
+                "to": "01a300000106700080000000000000a8",
+                "input": "Colour"
+              },
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Opacity",
+                "to": "01a300000106700080000000000000a8",
+                "input": "Opacity"
+              },
+              {
+                "from": "01a300000106700080000000000000aa",
+                "output": "Length",
+                "to": "01a300000106700080000000000000a6",
+                "input": "Amount"
+              },
+              {
+                "from": "01a300000106700080000000000000ab",
+                "output": "Result",
+                "to": "01a300000106700080000000000000ac",
+                "input": "Percent"
+              },
+              {
+                "from": "01a300000106700080000000000000ac",
+                "output": "Length",
+                "to": "01a300000106700080000000000000a7",
+                "input": "Radius"
+              },
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Spread",
+                "to": "01a300000106700080000000000000aa",
+                "input": "Percent"
+              },
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Spread",
+                "to": "01a300000106700080000000000000ab",
+                "input": "B"
+              },
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Size",
+                "to": "01a300000106700080000000000000aa",
+                "input": "Length"
+              },
+              {
+                "from": "01a300000106700080000000000000a4",
+                "output": "Size",
+                "to": "01a300000106700080000000000000ac",
+                "input": "Length"
+              },
+              {
+                "from": "01a300000106700080000000000000a9",
+                "output": "Picture",
+                "to": "01a300000106700080000000000000ad",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a300000106700080000000000000ae",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a300000106700080000000000000a2",
+          "output": "Picture",
+          "to": "01a300000106700080000000000000a3",
+          "input": "Picture"
+        },
+        {
+          "from": "01a300000106700080000000000000a3",
+          "output": "Picture",
+          "to": "01a300000106700080000000000000ae",
+          "input": "Look"
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

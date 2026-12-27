@@ -6,75 +6,123 @@ namespace Hammock.Rendering;
 
 /// <summary>
 /// A look's shapes as Skia paths in the layer's points (ADR 0047): the same outline is drawn on screen and written into
-/// the PDF as a vector. Offsets and outlines are strokes turned into fills; combining is Skia's path operations.
+/// the PDF as a vector. Offsets and outlines are strokes turned into fills; combining is Skia's path operations. Copies are
+/// only laid side by side (ADR 0061): joining thousands would take seconds, and filled together they look joined.
 /// </summary>
 public static class LookShapes
 {
     /// <summary>The outline <paramref name="shape"/> makes of <paramref name="layer"/>; the caller disposes it.</summary>
-    public static SKPath Path(LookShape shape, IReadOnlyList<DrawOp> layer, IRenderSources sources)
+    public static SKPath Path(LookShape shape, IReadOnlyList<DrawOp> layer, IRenderSources sources) => new LookGeometry(layer, sources).Path(shape);
+
+    // A copy at every place, one after another in one path. All go the same way round, so where they overlap is filled too.
+    internal static SKPath Copies(SKPath one, IReadOnlyList<LookPlace> places, PointD middle)
     {
-        ArgumentNullException.ThrowIfNull(shape);
+        var all = new SKPath { FillType = SKPathFillType.Winding };
+        foreach (var place in places.Where(p => p.Size > 0))
+        {
+            var matrix = Matrix(place.From(middle));
+            all.AddPath(one, in matrix);
+        }
+
+        return all;
+    }
+
+    // The outline with nothing crossing itself, every edge drawn with what it fills on its right: clockwise, and holes the other way. Filled
+    // by winding it looks the same, and so does any number of them laid over each other.
+    internal static SKPath Forward(SKPath path)
+    {
+        using var simple = path.Simplify() ?? new SKPath(path);
+        var forward = new SKPath { FillType = SKPathFillType.Winding };
+        foreach (var piece in Pieces(simple))
+        {
+            using (piece)
+            {
+                if (Track.Of(piece) is not [var track])
+                {
+                    continue;
+                }
+
+                if (track.FillsRight(simple) != track.WasBackwards)
+                {
+                    forward.AddPath(piece);
+                }
+                else
+                {
+                    forward.AddPathReverse(piece);
+                }
+            }
+        }
+
+        return forward;
+    }
+
+    private static List<SKPath> Pieces(SKPath path)
+    {
+        var pieces = new List<SKPath>();
+        using var it = path.CreateRawIterator();
+        Span<SKPoint> p = stackalloc SKPoint[4];
+        SKPathVerb verb;
+        while ((verb = it.Next(p)) != SKPathVerb.Done)
+        {
+            switch (verb)
+            {
+                case SKPathVerb.Move:
+                    pieces.Add(new SKPath());
+                    pieces[^1].MoveTo(p[0]);
+                    break;
+                case SKPathVerb.Line:
+                    pieces[^1].LineTo(p[1]);
+                    break;
+                case SKPathVerb.Quad:
+                    pieces[^1].QuadTo(p[1], p[2]);
+                    break;
+                case SKPathVerb.Conic:
+                    pieces[^1].ConicTo(p[1], p[2], it.ConicWeight());
+                    break;
+                case SKPathVerb.Cubic:
+                    pieces[^1].CubicTo(p[1], p[2], p[3]);
+                    break;
+                case SKPathVerb.Close:
+                    pieces[^1].Close();
+                    break;
+            }
+        }
+
+        return pieces;
+    }
+
+    /// <summary>
+    /// The box of the layer's own outline, without joining its parts into one: exact for a layer that isn't a clipped group, and
+    /// quick enough to ask at every painting. Null for a layer without an outline.
+    /// </summary>
+    public static RectD? Box(IReadOnlyList<DrawOp> layer, IRenderSources sources)
+    {
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(sources);
-        switch (shape)
+        SKRect? all = null;
+        foreach (var op in layer)
         {
-            case LayerShape:
-                return Layer(layer, sources);
-            case OffsetShape o:
+            if (Own(op, sources) is not { } own)
             {
-                using var inner = Path(o.Shape, layer, sources);
-                var amount = (float)o.Amount.Points;
-                if (Math.Abs(amount) < 1e-4)
+                continue;
+            }
+
+            using (own)
+            {
+                own.Transform(Matrix(Affine.Of(op.Transform)));
+                if (!own.IsEmpty)
                 {
-                    return new SKPath(inner);
+                    var box = own.TightBounds;
+                    all = all is { } others ? SKRect.Union(others, box) : box;
                 }
-
-                using var band = Stroked(inner, Math.Abs(amount) * 2, SKStrokeJoin.Round);
-                return Op(inner, band, amount > 0 ? SKPathOp.Union : SKPathOp.Difference);
             }
-
-            case RoundShape r:
-            {
-                using var inner = Path(r.Shape, layer, sources);
-                if (r.Radius.Points <= 0)
-                {
-                    return new SKPath(inner);
-                }
-
-                using var corners = SKPathEffect.CreateCorner((float)r.Radius.Points);
-                using var paint = new SKPaint { Style = SKPaintStyle.Fill, PathEffect = corners };
-                var rounded = new SKPath();
-                paint.GetFillPath(inner, rounded);
-                rounded.FillType = inner.FillType;
-                return rounded;
-            }
-
-            case CombineShape c:
-            {
-                using var first = Path(c.First, layer, sources);
-                using var second = Path(c.Second, layer, sources);
-                return Op(first, second, c.Mode switch
-                {
-                    LookCombine.Subtract => SKPathOp.Difference,
-                    LookCombine.Intersect => SKPathOp.Intersect,
-                    _ => SKPathOp.Union,
-                });
-            }
-
-            case OutlineShape o:
-            {
-                using var inner = Path(o.Shape, layer, sources);
-                using var band = Stroked(inner, (float)o.Width.Points, SKStrokeJoin.Miter);
-                return band.Simplify() ?? new SKPath(band);
-            }
-
-            default:
-                return new SKPath();
         }
+
+        return all is { } r ? new RectD(r.Left, r.Top, r.Width, r.Height) : null;
     }
 
     // Everything the layer draws, each outline placed by its transform, made one.
-    private static SKPath Layer(IReadOnlyList<DrawOp> ops, IRenderSources sources)
+    internal static SKPath Layer(IReadOnlyList<DrawOp> ops, IRenderSources sources)
     {
         var result = new SKPath();
         foreach (var op in ops)
@@ -94,7 +142,7 @@ public static class LookShapes
         return result;
     }
 
-    private static SKPath? Own(DrawOp op, IRenderSources sources)
+    internal static SKPath? Own(DrawOp op, IRenderSources sources)
     {
         switch (op)
         {
@@ -135,16 +183,16 @@ public static class LookShapes
         return path;
     }
 
-    private static SKPath Stroked(SKPath path, float width, SKStrokeJoin join)
+    internal static SKPath Stroked(SKPath path, float width, SKStrokeJoin join, SKStrokeCap cap = SKStrokeCap.Butt)
     {
-        using var paint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = width, StrokeJoin = join, StrokeMiter = 4 };
+        using var paint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = width, StrokeJoin = join, StrokeMiter = 4, StrokeCap = cap };
         var band = new SKPath();
         paint.GetFillPath(path, band);
         return band;
     }
 
     // Skia's path operations, which give nothing for two empty paths rather than failing.
-    private static SKPath Op(SKPath a, SKPath b, SKPathOp op) =>
+    internal static SKPath Op(SKPath a, SKPath b, SKPathOp op) =>
         a.Op(b, op) ?? (op == SKPathOp.Union && a.IsEmpty ? new SKPath(b) : new SKPath(a));
 
     /// <summary>A layout transform as a Skia matrix.</summary>

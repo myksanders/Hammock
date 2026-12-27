@@ -14,6 +14,9 @@ public sealed record LookContext(Card Card, Schema Schema, ValueFormatter Format
     /// property outputs give. Null gives none.
     /// </summary>
     public Layer? Layer { get; init; }
+
+    /// <summary>Whether the project has the picture of a name, for a node that uses one to say when it's missing; null when nobody asks.</summary>
+    public Func<string, bool>? HasPicture { get; init; }
 }
 
 /// <summary>
@@ -290,12 +293,16 @@ public static class LookEngine
 
             public Layer? Layer => context.Layer;
 
+            public bool HasPicture(string asset) => context.HasPicture?.Invoke(asset) ?? true;
+
             public Flow Input(string name) =>
                 kind.Input(name) is { } port
                     ? run.Input(frame, node, name, port.Type)
                     : throw new InvalidOperationException($"Node kind {kind.Kind} has no input \"{name}\".");
 
             public LookValue? Setting(string name) => node.SettingOf(name);
+
+            public void Note(LookProblemKind kind) => run.Problem(frame, node, kind);
 
             public string Choice(string name)
             {

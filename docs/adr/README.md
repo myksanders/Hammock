@@ -64,3 +64,6 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0056](0056-starting-layouts.md) | Starting layouts: a one-template project in a file, fitted to the project it joins | Accepted |
 | [0057](0057-a-first-run-that-ends-in-cards.md) | New Project leads to a set of cards, from a draft that isn't saved until the end | Accepted |
 | [0058](0058-ink-limit-and-us-poker.md) | A print setup knows its shop's ink limit (format 18); US poker has its own bleed | Accepted |
+| [0059](0059-rows-of-colours-and-pictures-in-looks.md) | Looks hold rows of colours and the project's pictures (format 19, recipe format 3) | Accepted |
+| [0060](0060-recipe-cards.md) | Every ready-made effect has a recipe card, in a deck a tool makes | Accepted |
+| [0061](0061-points-in-looks.md) | Points and copies in looks: where things go is a description, worked out when drawn | Accepted |

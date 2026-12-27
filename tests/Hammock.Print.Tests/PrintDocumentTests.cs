@@ -86,6 +86,111 @@ public sealed class PrintDocumentTests : IDisposable
     }
 
     [Fact]
+    public void Copies_of_a_shape_print_as_vectors_in_the_ink_they_are_filled_with()
+    {
+        var template = ReferenceCards.OneNode("shape.copies");
+        var star = template.Layers[^1].Id;
+        var inks = new CmykColour(0, 20, 60, 10);
+        var pdf = Print(template.SetLook(star, template.LookOf(star)! is var look
+            ? look with { Nodes = [.. look.Nodes.Select(n => n.Kind == "shape.fill" ? n.Set("Colour", new ColourSetting(inks)) : n)] }
+            : null));
+
+        Assert.DoesNotContain(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
+        Assert.Contains("0 0.2 0.6 0.1 k", pdf.AllContent, StringComparison.Ordinal);
+
+        // Ten drops: the outline once, painted ten times.
+        var copies = pdf.AllContent[pdf.AllContent.IndexOf("0 0.2 0.6 0.1 k", StringComparison.Ordinal)..];
+        Assert.Equal(10, Regex.Count(copies, @"cm\n/X1 Do\nQ\n"));
+        Assert.Single(pdf.Objects.Values, o => o.Contains("/Subtype /Form", StringComparison.Ordinal) && !o.Contains("/Transparency", StringComparison.Ordinal));
+    }
+
+    private static Template With(string kind, params (string Name, LookValue Value)[] settings)
+    {
+        var template = ReferenceCards.OneNode(kind);
+        var star = template.Layers[^1].Id;
+        var look = template.LookOf(star)!;
+        return template.SetLook(star, look with { Nodes = [.. look.Nodes.Select(n => n.Kind == kind ? settings.Aggregate(n, (m, s) => m.Set(s.Name, s.Value)) : n)] });
+    }
+
+    private static bool HasPictures(PdfReader pdf) => pdf.Objects.Values.Any(o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
+
+    private static readonly ColoursSetting Inks = new([new PlacedColour(0, new CmykColour(0, 20, 60, 10)), new PlacedColour(1, new CmykColour(80, 0, 40, 0))]);
+
+    [Fact]
+    public void Copies_in_several_colours_print_as_vectors_each_in_its_own_ink()
+    {
+        var pdf = Print(With("shape.fill-copies", ("Colours", Inks)));
+        Assert.False(HasPictures(pdf));
+        Assert.Equal(5, Regex.Count(pdf.AllContent, @"0 0\.2 0\.6 0\.1 k\n"));
+        Assert.Equal(5, Regex.Count(pdf.AllContent, @"0\.8 0 0\.4 0 k\n"));
+
+        // Mixed on the way from the first to the last, in ink.
+        var blended = Print(With("shape.fill-copies", ("Colours", Inks), ("Colour by", new ChoiceSetting("blended"))));
+        Assert.False(HasPictures(blended));
+        Assert.Equal(10, Regex.Count(blended.AllContent, @" k\nq\n"));
+    }
+
+    [Fact]
+    public void See_through_copies_print_as_vectors_faded_as_one()
+    {
+        var pdf = Print(With("shape.fill-copies", ("Colours", Inks), ("Opacity", new NumberSetting(40))));
+        Assert.False(HasPictures(pdf));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/ca 0.4", StringComparison.Ordinal));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Transparency", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_layer_cut_to_a_shape_stays_in_vectors()
+    {
+        // As Rough edge does it: the star masked by its own torn outline.
+        LookNode input = Node("layer.in"), torn = Node("shape.roughen"), fill = Node("shape.fill"), mask = Node("picture.mask"), output = Node("look.out");
+        var template = ReferenceCards.OneNode("shape.roughen");
+        var pdf = Print(template.SetLook(template.Layers[^1].Id, new LookGraph([input, torn, fill, mask, output],
+        [
+            new(input.Id, "Shape", torn.Id, "Shape"), new(torn.Id, "Shape", fill.Id, "Shape"), new(input.Id, "Picture", mask.Id, "Picture"),
+            new(fill.Id, "Picture", mask.Id, "Mask"), new(mask.Id, "Picture", output.Id, "Look"),
+        ])));
+        Assert.False(HasPictures(pdf));
+        Assert.Contains("W n", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/PatternType 2", StringComparison.Ordinal)); // the star's own gradient
+    }
+
+    private static LookNode Node(string kind) => new(Model.NodeId.New(), kind, default, []);
+
+    [Theory]
+    [InlineData(BuiltInRecipes.Studs)]
+    [InlineData(BuiltInRecipes.Sunburst)]
+    [InlineData(BuiltInRecipes.Scatter)]
+    [InlineData(BuiltInRecipes.Count)]
+    [InlineData(BuiltInRecipes.RoughEdge)]
+    [InlineData(BuiltInRecipes.Dashes)]
+    public void The_ready_made_effects_that_make_many_print_as_vectors_in_the_ink_of_their_colour(string key)
+    {
+        var ink = new CmykColour(0, 20, 60, 10);
+        var recipe = BuiltInRecipes.All.Single(r => r.Key == key).Recipe;
+        (string, LookValue) colour = recipe.Settings.Any(s => s.Name == "Colours")
+            ? ("Colours", new ColoursSetting([new PlacedColour(0, ink)]))
+            : (key == BuiltInRecipes.RoughEdge ? "Rim colour" : "Colour", new ColourSetting(ink));
+        var pdf = Print(ReferenceCards.OneEffect(key, 11, colour));
+
+        Assert.False(HasPictures(pdf));
+        Assert.Contains("0 0.2 0.6 0.1 k", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/PatternType 2", StringComparison.Ordinal)); // the star under it, with its own gradient
+    }
+
+    [Fact]
+    public void Two_thousand_copies_on_many_cards_make_a_small_file()
+    {
+        var many = With("shape.fill-copies", ("Colours", Inks));
+        var star = many.Layers[^1].Id;
+        var look = many.LookOf(star)!;
+        many = many.SetLook(star, look with { Nodes = [.. look.Nodes.Select(n => n.Kind == "points.edge" ? n.Set("Count", new NumberSetting(2000)) : n)] });
+        var pdf = Print(many, many, many);
+        Assert.Single(pdf.Objects.Values, o => o.Contains("/Subtype /Form", StringComparison.Ordinal) && !o.Contains("/Transparency", StringComparison.Ordinal));
+        Assert.Equal(6000, Regex.Count(pdf.AllContent, @" Do\n"));
+    }
+
+    [Fact]
     public void A_gradient_midpoint_off_halfway_is_drawn_exactly_as_a_curve()
     {
         var stops = new GradientStop[] { new(0, RgbColour.Black) { Midpoint = 0.25 }, new(1, RgbColour.White) };
@@ -129,6 +234,19 @@ public sealed class PrintDocumentTests : IDisposable
         Assert.NotEqual(0, Pictures(bevel, 1));
         Assert.Equal(Pictures(bevel, 1), Pictures(bevel, 3));
         Assert.Equal(3 * Pictures(noise, 1), Pictures(noise, 3)); // noise is laid out by the card
+    }
+
+    [Fact]
+    public void See_through_pixels_beside_an_edge_take_its_colour_so_resizing_a_picture_never_darkens_it()
+    {
+        // One white pixel in the middle of a row of clear ones.
+        var (rgb, alpha) = (new byte[7 * 3], new byte[7]);
+        (rgb[9], rgb[10], rgb[11], alpha[3]) = (255, 255, 255, 200);
+
+        PrintObjects.ColourTheEdges(rgb, alpha, 7, 1);
+
+        Assert.Equal([0, 255, 255, 255, 255, 255, 0], Enumerable.Range(0, 7).Select(i => (int)rgb[i * 3]));
+        Assert.Equal([0, 0, 0, 200, 0, 0, 0], alpha);
     }
 
     [Fact]

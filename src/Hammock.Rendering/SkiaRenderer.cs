@@ -132,7 +132,7 @@ public static class SkiaRenderer
         if (area.Width * area.Height * scale * scale > MaxLookPixels)
         {
             var clip = canvas.LocalClipBounds;
-            var (left, top, right, bottom) = Evaluation.Looks.EffectMeasure.Reach(effect);
+            var (left, top, right, bottom) = Evaluation.Looks.EffectMeasure.Reach(effect, EffectPictures.Boxes(ops, sources)!);
             var reach = Math.Min(Math.Max(Math.Max(left, right), Math.Max(top, bottom)), 1e4);
             var shown = new RectD(clip.Left - reach, clip.Top - reach, clip.Width + (2 * reach), clip.Height + (2 * reach));
 

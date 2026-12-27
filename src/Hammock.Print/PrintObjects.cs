@@ -104,6 +104,25 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
         return r;
     }
 
+    private readonly Dictionary<string, PdfRef> _forms = [];
+
+    /// <summary>
+    /// A drawing without colours of its own, to paint many times in whatever colour is set: written once however many copies and cards use it.
+    /// </summary>
+    public PdfRef Form(PdfContent drawing, SKRect box)
+    {
+        var bytes = drawing.ToBytes();
+        var key = Encoding.Latin1.GetString(bytes);
+        if (!_forms.TryGetValue(key, out var r))
+        {
+            // A hair wider, so that rounding cuts nothing off.
+            r = File.AddStream(bytes, $"/Type /XObject /Subtype /Form /BBox [{Num(box.Left - 0.1)} {Num(box.Top - 0.1)} {Num(box.Right + 0.1)} {Num(box.Bottom + 0.1)}] /Resources << >>");
+            _forms[key] = r;
+        }
+
+        return r;
+    }
+
     private readonly Dictionary<object, PdfRef> _looks = [];
 
     /// <summary>
@@ -156,6 +175,11 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
             opaque &= alpha[i] == 255;
         }
 
+        if (!opaque)
+        {
+            ColourTheEdges(rgb, alpha, width, height);
+        }
+
         var size = string.Create(CultureInfo.InvariantCulture, $"/Width {width} /Height {height} /BitsPerComponent 8");
         var mask = opaque ? "" : $" /SMask {File.AddStream(alpha, $"/Type /XObject /Subtype /Image {size} /ColorSpace /DeviceGray")}";
         var between = smooth ? "/Interpolate true" : "/Interpolate false";
@@ -172,6 +196,52 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
         }
 
         return r;
+    }
+
+    /// <summary>
+    /// Gives the see-through pixels beside a picture's edge the colour of the pixels next to them. A viewer or press that resizes the picture
+    /// blends colours without their transparency, and would mix the black those pixels otherwise hold into the edge: grey specks in white ink.
+    /// </summary>
+    internal static void ColourTheEdges(byte[] rgb, byte[] alpha, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(rgb);
+        ArgumentNullException.ThrowIfNull(alpha);
+        const int Steps = 2;
+        var coloured = Array.ConvertAll(alpha, a => a > 0);
+        for (var step = 0; step < Steps; step++)
+        {
+            var before = (bool[])coloured.Clone();
+            Parallel.For(0, height, y =>
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var i = (y * width) + x;
+                    if (before[i])
+                    {
+                        continue;
+                    }
+
+                    var (r, g, b, n) = (0, 0, 0, 0);
+                    for (var row = Math.Max(0, y - 1); row <= Math.Min(height - 1, y + 1); row++)
+                    {
+                        for (var column = Math.Max(0, x - 1); column <= Math.Min(width - 1, x + 1); column++)
+                        {
+                            var j = (row * width) + column;
+                            if (before[j])
+                            {
+                                (r, g, b, n) = (r + rgb[j * 3], g + rgb[(j * 3) + 1], b + rgb[(j * 3) + 2], n + 1);
+                            }
+                        }
+                    }
+
+                    if (n > 0)
+                    {
+                        (rgb[i * 3], rgb[(i * 3) + 1], rgb[(i * 3) + 2]) = ((byte)(r / n), (byte)(g / n), (byte)(b / n));
+                        coloured[i] = true;
+                    }
+                }
+            });
+        }
     }
 
     /// <summary>

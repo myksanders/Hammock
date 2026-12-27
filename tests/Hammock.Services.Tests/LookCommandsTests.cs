@@ -203,6 +203,28 @@ public sealed class LookCommandsTests
     }
 
     [Fact]
+    public void An_effect_that_follows_an_outline_takes_it_from_the_layer_or_the_effect_before_it_that_gives_one()
+    {
+        static LookRecipe Effect(string key) => BuiltInRecipes.All.Single(r => r.Key == key).Recipe;
+
+        // A blur has no outline to give, so the torn edge follows the layer's own.
+        var blur = Blur();
+        var torn = _c.AddRecipe(_template, _layer, [], Effect(BuiltInRecipes.RoughEdge), default, new NewNodeWire(blur, "Picture", true, "Picture") { Inserts = true });
+        Assert.Contains(new LookLink(blur, "Picture", torn, "Picture"), Look.Links);
+        Assert.Contains(new LookLink(In.Id, "Shape", torn, "Shape"), Look.Links);
+
+        // Studs after it follow the torn edge, also with an effect between that knows of no outline.
+        var shadow = _c.AddRecipe(_template, _layer, [], Effect(BuiltInRecipes.DropShadow), default, new NewNodeWire(torn, "Picture", true, "Picture") { Inserts = true });
+        var studs = _c.AddRecipe(_template, _layer, [], Effect(BuiltInRecipes.Studs), default, new NewNodeWire(shadow, "Picture", true, "Picture") { Inserts = true });
+        Assert.Contains(new LookLink(torn, "Shape", studs, "Shape"), Look.Links);
+        Assert.DoesNotContain(Look.Links, l => l.To == shadow && l.Input == "Shape");
+
+        _s.Document.Undo();
+        Assert.Null(Look.Find(studs));
+        Assert.DoesNotContain(Look.Links, l => l.To == studs);
+    }
+
+    [Fact]
     public void An_output_that_feeds_several_nodes_keeps_feeding_them()
     {
         var blur = Blur();

@@ -9,6 +9,10 @@ namespace Hammock.Rendering.Tests;
 /// <summary>The outlines shape nodes make (Phase 5, step 4), measured in points.</summary>
 public sealed class LookShapeTests
 {
+    // Against a square layer 20 pt across, its corner at (10, 10).
+    private static (double Left, double Top, double Right, double Bottom) Reach(Effect effect) =>
+        EffectMeasure.Reach(effect, new LayerBoxes(new RectD(10, 10, 20, 20)));
+
     private static Length Pt(decimal points) => Length.Point(points);
 
     // A 20 pt square at (10, 10).
@@ -96,8 +100,8 @@ public sealed class LookShapeTests
     [Fact]
     public void A_filled_shape_reaches_as_far_as_its_outline_grows()
     {
-        Assert.Equal((3.0, 3.0, 3.0, 3.0), EffectMeasure.Reach(new ShapeFillEffect(new OffsetShape(LayerShape.Instance, Pt(3)), RgbColour.Black, 1)));
-        Assert.Equal((1.0, 1.0, 1.0, 1.0), EffectMeasure.Reach(new ShapeFillEffect(new OutlineShape(LayerShape.Instance, Pt(2)), RgbColour.Black, 1)));
-        Assert.Equal(default, EffectMeasure.Reach(new ShapeFillEffect(new OffsetShape(LayerShape.Instance, Pt(-3)), RgbColour.Black, 1)));
+        Assert.Equal((3.0, 3.0, 3.0, 3.0), Reach(new ShapeFillEffect(new OffsetShape(LayerShape.Instance, Pt(3)), RgbColour.Black, 1)));
+        Assert.Equal((1.0, 1.0, 1.0, 1.0), Reach(new ShapeFillEffect(new OutlineShape(LayerShape.Instance, Pt(2)), RgbColour.Black, 1)));
+        Assert.Equal(default, Reach(new ShapeFillEffect(new OffsetShape(LayerShape.Instance, Pt(-3)), RgbColour.Black, 1)));
     }
 }

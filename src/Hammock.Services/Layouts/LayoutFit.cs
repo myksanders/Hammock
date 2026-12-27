@@ -146,7 +146,10 @@ public static class LayoutFit
                 }
             }
 
-            made[i] = template;
+            made[i] = template with
+            {
+                Looks = [.. template.Looks.Select(l => l with { Graph = l.Graph.MapSettings(v => v is AssetSetting a && pictures?.GetValueOrDefault(a.Asset) is { } asset ? new AssetSetting(asset) : v) })],
+            };
         }
 
         var names = project.Templates.Values.Select(t => t.Name).Append(name.Trim()).ToList();

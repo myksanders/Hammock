@@ -117,6 +117,9 @@
             <MenuItem x:Name="GettingStartedMenu" Header="{x:Static res:Strings.Menu_GettingStarted}" Command="{Binding ShowGuideCommand}" CommandParameter="getting-started.md">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.GettingStarted}" /></MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="RecipeCardsMenu" Header="{x:Static res:Strings.Menu_RecipeCards}" Command="{Binding ShowRecipeCardsCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Cards}" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem x:Name="ShortcutsMenu" Header="{x:Static res:Strings.Menu_Shortcuts}" Command="{Binding ShowGuideCommand}" CommandParameter="shortcuts.md">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Shortcuts}" /></MenuItem.Icon>
             </MenuItem>
@@ -167,7 +170,7 @@
     </Panel>
 
     <!-- Messages: errors and explanations, until dismissed. -->
-    <Border DockPanel.Dock="Top" Classes="message" Margin="6,0,6,6" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <Border DockPanel.Dock="Top" Classes="message" Classes.update="{Binding MessageIsNews}" Margin="6,0,6,6" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Classes="tool" Command="{Binding DismissMessageCommand}" ToolTip.Tip="{x:Static res:Strings.Button_Close}">
           <c:Icon Data="{StaticResource Icon.Close}" />

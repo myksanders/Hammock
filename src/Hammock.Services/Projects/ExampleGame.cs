@@ -4,7 +4,7 @@ using Hammock.Persistence;
 namespace Hammock.Services.Projects;
 
 /// <summary>
-/// The small finished game a new person can take apart: an ordinary project with its fonts, and the pictures of its cards. Making
+/// A small finished game a new person can take apart, the example or the recipe cards: an ordinary project with its fonts, and the pictures of its cards. Making
 /// one writes a copy, art included, so nothing it needs is anywhere else.
 /// </summary>
 public sealed class ExampleGame
@@ -14,15 +14,15 @@ public sealed class ExampleGame
 
     private readonly IReadOnlyDictionary<string, byte[]> _files;
 
-    /// <param name="setName">What its set is called.</param>
+    /// <param name="setName">What its set is called, when not as in the files.</param>
     /// <param name="files">A project folder's files by path, and its cards' pictures under <see cref="ArtFolder"/>.</param>
-    public ExampleGame(IReadOnlyDictionary<string, byte[]> files, string setName)
+    public ExampleGame(IReadOnlyDictionary<string, byte[]> files, string? setName = null)
     {
         ArgumentNullException.ThrowIfNull(files);
         _files = files;
         var (project, _) = ProjectReader.Decode(
             ProjectReader.ReadFiles(files.Where(f => ProjectFormat.IsProjectFile(f.Key)).ToDictionary(StringComparer.Ordinal)), ProjectFormat.Migrations);
-        Project = project with { Sets = project.Sets.SetItem(0, project.Sets[0] with { Name = setName }) };
+        Project = setName is null ? project : project with { Sets = project.Sets.SetItem(0, project.Sets[0] with { Name = setName }) };
     }
 
     public Project Project { get; }

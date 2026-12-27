@@ -241,16 +241,16 @@ public sealed class EffectNodeTests
     [Fact]
     public void A_gradient_runs_across_the_layers_own_box_at_its_angle()
     {
-        var across = new GradientEffect(RgbColour.Black, RgbColour.White, 0, false);
+        var across = new GradientEffect(RgbColour.Black, RgbColour.White, 0, LookGradient.Linear);
         Assert.InRange(At(across, 10.2, 20).Red, 0, 6); // The square's left edge: the start.
         Assert.InRange(At(across, 20, 20).Red, 120, 136);
         Assert.InRange(At(across, 29.8, 20).Red, 249, 255); // Its right edge: the end.
         Assert.InRange(At(across, 2, 20).Red, 0, 1); // Before the box, the start colour carries on.
 
-        var up = new GradientEffect(RgbColour.Black, RgbColour.White, 90, false);
+        var up = new GradientEffect(RgbColour.Black, RgbColour.White, 90, LookGradient.Linear);
         Assert.True(At(up, 20, 11).Red > 235 && At(up, 20, 29).Red < 20); // 90°: from the bottom up.
 
-        var round = new GradientEffect(RgbColour.Black, RgbColour.White, 0, true);
+        var round = new GradientEffect(RgbColour.Black, RgbColour.White, 0, LookGradient.Radial);
         Assert.True(At(round, 20, 20).Red < 5 && At(round, 10.5, 10.5).Red > 230); // From the middle out to the corners.
     }
 
@@ -265,6 +265,27 @@ public sealed class EffectNodeTests
 
         Near(a.GetPixel(100, 100), b.GetPixel(20, 20), within: 0);
         Near(a.GetPixel(119, 119), b.GetPixel(39, 39), within: 0);
+    }
+
+    [Fact]
+    public void What_has_no_edge_blurs_and_moves_in_from_past_the_area_that_is_drawn()
+    {
+        var outside = new MaskEffect(new SolidEffect(RgbColour.Black), Layer, false, true);
+        Effect[] effects = [new BlurEffect(outside, Pt(4)), new OffsetEffect(outside, Pt(3), Pt(5)), new OffsetEffect(new BlurEffect(outside, Pt(4)), Pt(-3), Pt(6))];
+        foreach (var effect in effects)
+        {
+            // The square alone, and with plenty round it.
+            using var part = EffectRaster.Render(effect, [Square(RgbColour.White)], new RectD(10, 10, 20, 20), Scale, NoSources.Instance);
+            using var whole = EffectRaster.Render(effect, [Square(RgbColour.White)], new RectD(-10, -10, 60, 60), Scale, NoSources.Instance);
+            using var a = SKBitmap.FromImage(part);
+            using var b = SKBitmap.FromImage(whole);
+            foreach (var (x, y) in new[] { (0, 0), (40, 0), (79, 79), (0, 40), (40, 40), (79, 0) })
+            {
+                Near(b.GetPixel(x + 80, y + 80), a.GetPixel(x, y));
+            }
+        }
+
+        Assert.Equal(255, At(effects[1], 20, 14).Alpha);
     }
 
     [Theory]

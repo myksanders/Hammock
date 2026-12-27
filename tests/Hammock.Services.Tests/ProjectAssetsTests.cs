@@ -90,4 +90,22 @@ public sealed class ProjectAssetsTests : IDisposable
     {
         Assert.ThrowsAny<IOException>(() => Assets().Add(_temp.Sub("gone.png")));
     }
+
+    [Fact]
+    public void Every_picture_of_the_project_is_listed_by_the_name_templates_use()
+    {
+        var assets = Assets();
+        Assert.Empty(assets.All());
+        Directory.CreateDirectory(Path.Combine(assets.Folder, "icons"));
+        foreach (var file in (string[])["paper.png", "Attack.webp", "notes.txt"])
+        {
+            File.WriteAllText(Path.Combine(assets.Folder, file), "x");
+            File.WriteAllText(Path.Combine(assets.Folder, "icons", file), "x");
+        }
+
+        Assert.Equal(["Attack.webp", "icons/Attack.webp", "icons/paper.png", "paper.png"], assets.All());
+        Assert.True(assets.Has("icons/paper.png"));
+        Assert.False(assets.Has("icons/gone.png"));
+        Assert.False(assets.Has("../secret.png"));
+    }
 }

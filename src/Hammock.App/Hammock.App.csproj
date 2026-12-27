@@ -50,6 +50,8 @@
     <!-- The example game (ADR 0057) is the layouts' own project, with its cards' pictures. -->
     <AvaloniaResource Include="../../layouts/project/**/*.*" Link="Example/%(RecursiveDir)%(Filename)%(Extension)" />
     <AvaloniaResource Include="../../layouts/art/*.jpg" Link="Example/art/%(Filename)%(Extension)" />
+    <!-- The recipe cards (ADR 0060), made by tools/recipe-cards. -->
+    <AvaloniaResource Include="../../recipe-cards/project/**/*.*" Link="RecipeCards/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <!-- Licences that must travel with the app (ADR 0004 amendment, ADR 0015). -->
@@ -61,5 +63,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Hammock.App.Tests" />
+    <!-- tools/recipe-cards draws its deck as the app does. -->
+    <InternalsVisibleTo Include="Hammock.RecipeCards" />
   </ItemGroup>
 </Project>

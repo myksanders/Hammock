@@ -49,5 +49,5 @@ public sealed record LookRecipe(string Name, LookGraph Graph)
     }
 
     /// <summary>Every value the recipe holds: its group's own and its nodes'.</summary>
-    public IEnumerable<LookValue> Values() => Settings.Select(s => s.Value).Concat(Graph.AllNodes().SelectMany(n => n.Settings).Select(s => s.Value));
+    public IEnumerable<LookValue> Values() => Settings.Select(s => s.Value).Concat(Graph.Values());
 }

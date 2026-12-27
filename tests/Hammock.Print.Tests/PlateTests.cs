@@ -64,10 +64,37 @@ public sealed class PlateTests : IDisposable
     /// profile, against Hammock's proof of the same card. A proof that mixed in RGB differs over most of the blends.
     /// </summary>
     [Fact]
-    public void Blends_soft_proof_as_their_plates_print()
+    public void Blends_soft_proof_as_their_plates_print() => ProofsAsItPrints(ReferenceCards.Blending(), 0.85);
+
+    /// <summary>
+    /// Copies in inks of their own, overlapping and see-through, and pure black among them: each colour of the row is typed in ink but one.
+    /// </summary>
+    [Theory]
+    [InlineData(100)]
+    [InlineData(60)]
+    public void Copies_soft_proof_as_their_plates_print(int opacity)
     {
-        var list = CardEvaluator.Evaluate(ReferenceCards.Blending(), ReferenceCards.Card("Unit", 1));
-        var plates = Separate(ReferenceCards.Blending());
+        var card = ReferenceCards.OneNode("shape.fill-copies");
+        var star = card.Layers[^1].Id;
+        var look = card.LookOf(star)!;
+        var row = new ColoursSetting([new PlacedColour(0, new CmykColour(0, 70, 90, 0)), new PlacedColour(0.5, RgbColour.Black), new PlacedColour(1, new CmykColour(100, 0, 0, 0))]);
+        ProofsAsItPrints(
+            card.SetLook(star, look with
+            {
+                Nodes = [.. look.Nodes.Select(n => n.Kind switch
+                {
+                    "shape.fill-copies" => n.Set("Colours", row).Set("Opacity", new NumberSetting(opacity)),
+                    "shape.make" => n.Set("Size", new LengthSetting(Length.Millimetre(9))),
+                    _ => n,
+                })],
+            }),
+            0.7);
+    }
+
+    private void ProofsAsItPrints(Template template, double enough)
+    {
+        var list = CardEvaluator.Evaluate(template, ReferenceCards.Card("Unit", 1));
+        var plates = Separate(template);
         using var proofed = SkiaRenderer.Render(list, Dpi, withBleed: true, new Proofed(_sources, new Inks(_profile)));
         using var shown = SKBitmap.FromImage(proofed);
         var printed = new byte[plates.Pixels.Length / 4 * 3];
@@ -99,7 +126,7 @@ public sealed class PlateTests : IDisposable
             }
         }
 
-        Assert.True(compared > width * height * 0.85, $"Only {compared} of {width * height} pixels could be compared.");
+        Assert.True(compared > width * height * enough, $"Only {compared} of {width * height} pixels could be compared.");
         Assert.True(different < compared * 0.005, $"{different / (double)compared:P2} of the card proofs unlike it prints.");
 
         static int Apart(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b) => Math.Max(Math.Abs(a[0] - b[0]), Math.Max(Math.Abs(a[1] - b[1]), Math.Abs(a[2] - b[2])));

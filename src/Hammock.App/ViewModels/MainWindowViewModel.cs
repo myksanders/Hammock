@@ -134,6 +134,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     [ObservableProperty]
     private string? _message;
 
+    /// <summary>The message says what was done, not what went wrong, and looks it.</summary>
+    [ObservableProperty]
+    private bool _messageIsNews;
+
     /// <summary>How long a message that fades stays.</summary>
     public static readonly TimeSpan FadeAfter = TimeSpan.FromSeconds(6);
 
@@ -169,7 +173,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     [RelayCommand]
     private async Task NewProjectAsync()
     {
-        await using var game = new NewGameViewModel(_dialogs, Layouts, () => new ExampleGame(ExampleFiles.Read(), Strings.DefaultSetName), _projects);
+        await using var game = new NewGameViewModel(_dialogs, Layouts, () => new ExampleGame(ShippedProjects.Example(), Strings.DefaultSetName), _projects);
         while (await _dialogs.NewGameAsync(game))
         {
             ProjectSession session;
@@ -322,6 +326,26 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     [RelayCommand]
     private void ShowGuide(string? place) => _dialogs.ShowGuide(place);
 
+    /// <summary>Help → Recipe Cards: a new copy of the deck with a card for every ready-made effect, in the folder new projects go in, open in Design.</summary>
+    [RelayCommand]
+    private async Task ShowRecipeCardsAsync()
+    {
+        ProjectSession session;
+        try
+        {
+            session = new ExampleGame(ShippedProjects.RecipeCards()).Create(ProjectPlace.Inside(_projects, Strings.RecipeCards_Name), Strings.RecipeCards_Name, _time);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowFailure(Wording.Format(Strings.Error_CreateFailed, e.Message));
+            return;
+        }
+
+        await ShowAsync(session);
+        Mode = 1;
+        Show(Wording.Format(Strings.RecipeCards_Opened, session.Path), fades: false, news: true);
+    }
+
     /// <summary>Help → Show Crash Log: shows the folder it is in, for sending the file along with a report.</summary>
     [RelayCommand]
     private async Task ShowCrashLogAsync()
@@ -414,10 +438,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
     }
 
-    private void Show(string message, bool fades)
+    private void Show(string message, bool fades, bool news = false)
     {
         _fade.Stop();
-        Message = message;
+        (Message, MessageIsNews) = (message, news);
         _messageFades = fades;
         if (fades)
         {

@@ -41,6 +41,26 @@ public sealed class TemplateEditsTests
         Assert.Equal(degrees, TemplateEdits.AngleOf(gradient), 6);
     }
 
+    /// <summary>What the node panel's pictures are made from: a disc with stars in a card with a shadow showed the stars before there were any.</summary>
+    [Fact]
+    public void A_layer_on_its_own_keeps_its_look_but_not_those_of_the_groups_around_it()
+    {
+        LookNode input = new(NodeId.New(), "layer.in", default), output = new(NodeId.New(), "look.out", default);
+        var plain = new LookGraph([input, output], [new LookLink(input.Id, "Picture", output.Id, "Look")]);
+        var inner = GroupLayer.Create("Inner", [_a, _b]);
+        var outer = GroupLayer.Create("Outer", [inner]);
+        var t = (_t with { Layers = [outer, _c] }).SetLook(outer.Id, plain).SetLook(inner.Id, plain).SetLook(_a.Id, plain).SetLook(_c.Id, plain);
+
+        var alone = TemplateEdits.OnItsOwn(t, _a.Id);
+        Assert.NotNull(alone.LookOf(_a.Id));
+        Assert.Null(alone.LookOf(inner.Id));
+        Assert.Null(alone.LookOf(outer.Id));
+        Assert.Equal([outer.Id, inner.Id, _a.Id], alone.AllLayers().Where(l => l.Visible).Select(l => l.Id));
+
+        // A group on its own has what is in it as it is, looks and all.
+        Assert.NotNull(TemplateEdits.OnItsOwn(t, inner.Id).LookOf(_a.Id));
+    }
+
     [Fact]
     public void Moving_shifts_layers_on_the_card_even_inside_a_scaled_group()
     {

@@ -18,9 +18,11 @@ public static class NodeSuggestions
     // What usually follows an output of each type, best first: a kind, and the input that takes the wire if not its first.
     private static readonly FrozenDictionary<PortType, string[]> After = new Dictionary<PortType, string[]>
     {
-        [PortType.Picture] = ["picture.blur", "picture.fill", "picture.blend:Above", "picture.offset", "colour.levels", "picture.mask"],
-        [PortType.Shape] = ["shape.fill", "shape.offset", "shape.outline", "shape.round-corners"],
-        [PortType.Number] = ["value.math", "value.number-to-length", "logic.compare", "picture.opacity"],
+        [PortType.Picture] = ["picture.blur", "picture.fill", "picture.blend:Above", "picture.offset", "colour.levels", "picture.mask", "picture.transform", "picture.warp"],
+        [PortType.Shape] = ["shape.fill", "shape.offset", "shape.outline", "shape.round-corners", "points.edge", "shape.copies", "points.scatter", "shape.dashes", "shape.roughen"],
+        [PortType.Points] = ["shape.copies", "shape.fill-copies", "points.vary", "picture.copies"],
+        [PortType.Colours] = ["shape.fill-copies"],
+        [PortType.Number] = ["value.math", "value.map-range", "value.number-to-length", "logic.compare", "picture.opacity"],
         [PortType.Length] = ["value.scale-length", "picture.blur", "shape.offset", "shape.outline", "picture.grow"],
         [PortType.Colour] = ["shape.fill", "picture.fill", "value.mix-colours", "picture.gradient", "logic.switch-colour:Then"],
         [PortType.YesNo] = ["logic.switch-picture", "logic.switch-colour", "logic.switch-number"],
@@ -30,27 +32,44 @@ public static class NodeSuggestions
     // Better known: what usually follows a kind of node, before what follows its type.
     private static readonly FrozenDictionary<string, string[]> AfterKind = new Dictionary<string, string[]>
     {
-        [NodeCatalogue.LayerIn] = ["picture.alpha", "picture.distance", "picture.blend:Above", "colour.hue-saturation"],
+        [NodeCatalogue.LayerIn] = ["picture.alpha", "picture.distance", "picture.blend:Above", "colour.hue-saturation", "picture.warp", "picture.pattern:Tone"],
         ["picture.alpha"] = ["picture.blur", "picture.grow", "picture.offset", "picture.fill"],
-        ["picture.distance"] = ["picture.blur", "picture.height-to-normal", "colour.gradient-map", "colour.curves"],
+        ["picture.distance"] = ["picture.blur", "picture.height-to-normal", "colour.gradient-map", "colour.curves", "picture.warp:By"],
         ["picture.blur"] = ["picture.offset", "picture.height-to-normal", "picture.fill", "picture.blend:Below"],
         ["picture.offset"] = ["picture.fill", "picture.blend:Below"],
         ["picture.fill"] = ["picture.blend:Below", "picture.mask", "picture.opacity"],
         ["picture.height-to-normal"] = [NodeCatalogue.Light],
         [NodeCatalogue.Light] = ["picture.blend:Above", "picture.mask", "colour.levels"],
-        ["picture.noise"] = ["colour.levels", "colour.threshold", "colour.gradient-map", "picture.mask", "picture.height-to-normal"],
+        ["picture.noise"] = ["colour.levels", "colour.threshold", "colour.gradient-map", "picture.mask", "picture.height-to-normal", "picture.warp:By", "picture.streak-blur"],
+        ["picture.pattern"] = ["picture.fill", "picture.mask:Mask", "picture.height-to-normal", "colour.gradient-map", "picture.transform"],
+        ["picture.file"] = ["picture.mask", "picture.blend:Above", "colour.levels", "picture.height-to-normal", "picture.warp:By"],
+        ["picture.art"] = ["picture.mask", "picture.blend:Above", "picture.warp", "colour.gradient-map", "picture.pattern:Tone"],
+        ["picture.warp"] = ["picture.blend:Above", "picture.fill", "picture.mask"],
+        ["picture.transform"] = ["picture.fill", "picture.blend:Below", "picture.opacity"],
+        ["picture.streak-blur"] = ["picture.blend:Above", "colour.levels", "picture.height-to-normal", "picture.fill"],
         ["picture.gradient"] = ["picture.mask", "picture.blend:Above"],
         ["picture.solid"] = ["picture.mask", "picture.blend:Below"],
         ["shape.fill"] = ["picture.blend:Below", "picture.blur", "picture.mask"],
         ["shape.offset"] = ["shape.combine", "shape.fill"],
+        ["shape.make"] = ["shape.copies", "shape.fill-copies", "shape.transform", "shape.fill"],
+        ["shape.copies"] = ["shape.fill", "shape.combine"],
+        ["shape.fill-copies"] = ["picture.blend:Above", "picture.mask"],
+        ["picture.copies"] = ["picture.blend:Below", "picture.mask"],
+        ["shape.roughen"] = ["shape.fill", "shape.outline"],
+        ["shape.dashes"] = ["shape.fill"],
+        ["points.circle"] = ["shape.copies", "shape.fill-copies", "points.vary", "picture.copies"],
+        ["points.scatter"] = ["points.vary", "shape.fill-copies", "shape.copies", "picture.copies"],
+        ["points.vary"] = ["shape.fill-copies", "shape.copies", "picture.copies"],
     }.ToFrozenDictionary();
 
     // What usually gives an input of each type.
     private static readonly FrozenDictionary<PortType, string[]> Before = new Dictionary<PortType, string[]>
     {
-        [PortType.Picture] = ["picture.solid", "picture.gradient", "picture.noise", "picture.blur", "shape.fill"],
-        [PortType.Shape] = ["shape.offset", "shape.round-corners", "shape.outline"],
-        [PortType.Number] = ["card.field:Number", "value.number", "value.math", "value.random"],
+        [PortType.Picture] = ["picture.solid", "picture.gradient", "picture.noise", "picture.pattern", "picture.file", "picture.blur", "shape.fill"],
+        [PortType.Shape] = ["shape.make", "shape.offset", "shape.round-corners", "shape.outline"],
+        [PortType.Points] = ["points.edge", "points.circle", "points.grid", "points.scatter", "points.vary"],
+        [PortType.Colours] = ["value.colours", "logic.choose-colours"],
+        [PortType.Number] = ["card.field:Number", "value.number", "value.math", "value.map-range", "value.random"],
         [PortType.Length] = ["value.length", "value.number-to-length", "value.scale-length"],
         [PortType.Colour] = ["value.colour", "logic.choose-colour", "value.mix-colours"],
         [PortType.YesNo] = ["logic.compare-text", "logic.compare", "card.field:Yes/No"],
@@ -64,7 +83,7 @@ public static class NodeSuggestions
     public static IReadOnlyList<NodeSuggestion> Following(PortType type, string? from = null)
     {
         // What follows a kind is about the picture it makes: a layer's width or colour is a value like any other.
-        string[] own = from is not null && type is PortType.Picture or PortType.Shape && NodeCatalogue.Find(from) is { Outputs: [var main, ..] } && main.Type == type
+        string[] own = from is not null && type is PortType.Picture or PortType.Shape or PortType.Points && NodeCatalogue.Find(from) is { Outputs: [var main, ..] } && main.Type == type
             ? AfterKind.GetValueOrDefault(from, [])
             : [];
         return Ranked(own.Length > 0 ? own : After[type], type, k => k.Inputs);

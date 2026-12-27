@@ -1,0 +1,349 @@
+{
+  "format": 19,
+  "name": "Recipe cards",
+  "sets": [
+    {
+      "id": "01a30000000270008000000000000001",
+      "name": "Recipe cards",
+      "cardWidth": "63mm",
+      "cardHeight": "88mm",
+      "template": "01a30000000470008000000000000001",
+      "templateRules": [
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Inner shadow"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000003"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Outer glow"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000005"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Inner glow"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000007"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Bevel"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000009"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Emboss"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000000b"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Colour adjust"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000000d"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Colour overlay"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000000f"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Gradient overlay"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000011"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Outline"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000013"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Inner outline"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000015"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Faux foil"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000017"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Halftone"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000019"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Worn ink"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000001b"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Letterpress"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000001d"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Brushed metal"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000001f"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Cloth"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000021"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Studs"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000023"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Sunburst"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000025"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Scatter"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000027"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Rough edge"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000029"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Dashes"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000002b"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Count"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000002d"
+        }
+      ]
+    }
+  ],
+  "printSetups": [
+    {
+      "id": "01a30000000570008000000000000001",
+      "name": "Home, US Letter",
+      "paperWidth": "215.9mm",
+      "paperHeight": "279.4mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": true,
+        "length": "3mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 300,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    },
+    {
+      "id": "01a30000000570008000000000000002",
+      "name": "Home, A4",
+      "paperWidth": "210mm",
+      "paperHeight": "297mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": true,
+        "length": "3mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 300,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    }
+  ]
+}
