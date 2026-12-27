@@ -71,6 +71,32 @@ public sealed class FinishTests
         Assert.True(FinishUse.Any(P));
     }
 
+    [Theory]
+    [InlineData(BuiltInRecipes.FoilEdge, Finish.Foil)]
+    [InlineData(BuiltInRecipes.FoilSparkle, Finish.Foil)]
+    [InlineData(BuiltInRecipes.Raised, Finish.Height)]
+    public void A_muted_effect_gives_no_finish_of_its_own_but_passes_on_what_came_in(string key, Finish finish)
+    {
+        var name = finish.ToString();
+        var (input, noise, output) = (new LookNode(NodeId.New(), NodeCatalogue.LayerIn, default), new LookNode(NodeId.New(), "picture.noise", default), new LookNode(NodeId.New(), NodeCatalogue.LookOut, default));
+        var effect = BuiltInRecipes.All.Single(r => r.Key == key).Recipe.AsGroup(default);
+        var alone = new LookGraph([input, noise, effect, output],
+        [
+            new LookLink(input.Id, "Picture", effect.Id, "Picture"), new LookLink(input.Id, "Shape", effect.Id, "Shape"),
+            new LookLink(effect.Id, "Picture", output.Id, "Look"), new LookLink(effect.Id, name, output.Id, name),
+        ]);
+        alone = key == BuiltInRecipes.FoilSparkle ? alone : alone.Disconnect(effect.Id, "Shape");
+        Change(t => t.SetLook(First, alone));
+        Assert.NotNull(Evaluate().Ops[0].Finish!.Of(finish));
+
+        var muted = alone.UpdateNode(effect.Id, n => n with { Muted = true });
+        Change(t => t.SetLook(First, muted));
+        Assert.Null(Evaluate().Finishes);
+
+        Change(t => t.SetLook(First, muted.Connect(new LookLink(noise.Id, "Picture", effect.Id, name))));
+        Assert.IsType<NoiseEffect>(Evaluate().Ops[0].Finish!.Of(finish));
+    }
+
     [Fact]
     public void What_is_wired_into_a_finish_of_the_look_wins_over_the_row()
     {

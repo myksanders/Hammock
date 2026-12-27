@@ -164,6 +164,7 @@ internal static class EffectNodes
                     LookComposite.Behind => SKBlendMode.DstOver,
                     LookComposite.Inside => SKBlendMode.SrcIn,
                     LookComposite.Outside => SKBlendMode.SrcOut,
+                    LookComposite.Onto => SKBlendMode.SrcATop,
                     _ => SKBlendMode.SrcOver,
                 },
             };

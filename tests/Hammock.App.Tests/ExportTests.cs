@@ -6,6 +6,7 @@ using Hammock.App.ViewModels;
 using Hammock.App.Views;
 using Hammock.Evaluation;
 using Hammock.Model;
+using Hammock.Model.Templates;
 using Hammock.Services.Design;
 using Hammock.Services.Projects;
 using Hammock.Tests.Shared;
@@ -85,6 +86,53 @@ public sealed class ExportTests : IDisposable
         Assert.Equal(["Card 0 back.png", "Card 0.png", "Card 1 back.png", "Card 1.png", "Card 2 back.png", "Card 2.png"],
             Directory.GetFiles(Out).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.StartsWith(Wording.Format(Strings.Export_Done, Wording.Cards(3), Out), result, StringComparison.Ordinal);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Foil_shows_in_the_pictures_only_when_asked_for_and_a_print_setup_says_it_isnt_printed()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        await WithTemplateAsync(vm, dialogs, DesignTool.Rectangle);
+        var project = vm.Project!;
+        var offered = new List<bool>();
+        dialogs.PrintSetup = setup =>
+        {
+            offered.Add(setup.HasFinishes);
+            return Task.CompletedTask;
+        };
+        dialogs.Export = export =>
+        {
+            offered.Add(export.HasFinishes);
+            return Task.CompletedTask;
+        };
+        await project.ShowExportCommand.ExecuteAsync(null);
+        await project.ShowPrintSetupCommand.ExecuteAsync(null);
+        Assert.Equal([false, false], offered);
+
+        project.Design.Session!.SetFinish(LayerFinish.Foil, true);
+        await project.ShowPrintSetupCommand.ExecuteAsync(null);
+        Assert.True(offered[^1]);
+
+        var files = new List<byte[]>();
+        foreach (var shows in (bool[])[false, true])
+        {
+            dialogs.Folders.Enqueue(Out);
+            dialogs.Export = async export =>
+            {
+                Assert.True(export.HasFinishes);
+                Assert.False(export.ShowsFinishes); // for printing, unless one asks
+                await export.ChooseFolderCommand.ExecuteAsync(null);
+                export.Dpi = "50";
+                export.ShowsFinishes = shows;
+                await export.ExportCommand.ExecuteAsync(null);
+                Assert.Null(export.Problem);
+            };
+            await project.ShowExportCommand.ExecuteAsync(null);
+            files.Add(File.ReadAllBytes(Path.Combine(Out, "Card 0.png")));
+        }
+
+        Assert.NotEqual(files[0], files[1]);
         await CloseAsync(window);
     }
 

@@ -1,3 +1,4 @@
+using Hammock.Evaluation;
 using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
@@ -86,6 +87,7 @@ internal static class Steps
             Inner = inner with
             {
                 Nodes = [.. inner.Nodes.Where(n => used.Contains(n.Id) || n.Kind == LookGraph.GroupInputKind)],
+                Ports = [.. inner.Ports.Where(p => p.Direction == PortDirection.Input || p.Name == "Picture")],
                 Links = [.. links.Where(l => used.Contains(l.To))],
             },
         };
@@ -130,6 +132,7 @@ internal static class Steps
         var nodes = new List<LookNode> { start };
         var links = new List<LookLink>();
         var (last, outline) = (start, start);
+        var finishes = new SortedDictionary<string, LookNode>(StringComparer.Ordinal);
         var x = 260;
         foreach (var (group, fromCard) in groups)
         {
@@ -146,6 +149,17 @@ internal static class Steps
                 links.Add(new LookLink(outline.Id, "Shape", group.Id, "Shape"));
             }
 
+            // Foil and height go from one effect that gives them to the next, and then to the look, as the app wires them.
+            foreach (var port in group.Inner.Ports.Where(p => p.Direction == PortDirection.Output && Enum.TryParse<Finish>(p.Name, out _)))
+            {
+                if (finishes.TryGetValue(port.Name, out var before))
+                {
+                    links.Add(new LookLink(before.Id, port.Name, group.Id, port.Name));
+                }
+
+                finishes[port.Name] = group;
+            }
+
             last = group with { Position = new PanelPoint(x, 0) };
             outline = group.Inner.Ports.Any(p => p is { Direction: PortDirection.Output, Type: PortType.Shape }) ? last : outline;
             nodes.Add(last);
@@ -154,6 +168,7 @@ internal static class Steps
 
         var end = new LookNode(NodeId.New(), NodeCatalogue.LookOut, new PanelPoint(x, 0), []);
         links.Add(new LookLink(last.Id, "Picture", end.Id, "Look"));
+        links.AddRange(finishes.Select(f => new LookLink(f.Value.Id, f.Key, end.Id, f.Key)));
         return new LookGraph([.. nodes, end], [.. links]);
     }
 }

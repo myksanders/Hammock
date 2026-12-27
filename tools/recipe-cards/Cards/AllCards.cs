@@ -33,5 +33,8 @@ internal static class AllCards
         new(BuiltInRecipes.RoughEdge, Geometry.Map, "#F4E3B8", ["shape.roughen", "picture.mask", "picture.blend"]) { Frame = (31.5, 38, 72), Accent = "#9C5B2E" },
         new(BuiltInRecipes.Dashes, Geometry.Flight, "#FFFFFF", ["shape.dashes", "picture.blend"]) { Frame = (31.5, 33, 63), Accent = "#D8342B" },
         new(BuiltInRecipes.Count, Geometry.Hand, "#FFC93C", ["points.circle", "shape.copies", "picture.blend"]) { Frame = (31.5, 38, 63), Accent = "#5A48A8", Mark = 1.7, Numbers = [7, 5, 10] },
+        new(BuiltInRecipes.FoilEdge, Finishes.RoseWindow, "#FFE3A0", ["picture.shrink", "picture.mask", "picture.composite"]) { Frame = (31.5, 36.5, 62), Accent = "#6B3FB0" },
+        new(BuiltInRecipes.FoilSparkle, Finishes.SnowGlobe, "#FFE9C4", ["points.scatter", "points.vary:2", "picture.composite"]) { Frame = (31.5, 34, 56), Accent = "#E8A92B", Mark = 1.3 },
+        new(BuiltInRecipes.Raised, Finishes.Tortoise, "#3B2A18", ["picture.distance", "picture.blur", "picture.blend"]) { Frame = (31.5, 41, 58), Accent = "#A9682C" },
     ];
 }

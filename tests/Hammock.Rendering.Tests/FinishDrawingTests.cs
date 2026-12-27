@@ -175,6 +175,13 @@ public sealed class FinishDrawingTests : IDisposable
         Check(foil == FoilKind.Holographic ? $"finish-holographic-{pattern}" : $"finish-{foil}", list, FinishView.All);
     }
 
+    public static TheoryData<string> FinishEffects => [BuiltInRecipes.FoilEdge, BuiltInRecipes.FoilSparkle, BuiltInRecipes.Raised];
+
+    [Theory]
+    [MemberData(nameof(FinishEffects))]
+    public void Each_built_in_effect_with_a_finish_shows_as_approved(string key) =>
+        Check($"finish-effect-{key}", CardEvaluator.Evaluate(ReferenceCards.OneEffect(key), ReferenceCards.Card("Unit", 1)), FinishView.All);
+
     [Theory]
     [InlineData(FinishView.Foil)]
     [InlineData(FinishView.Gloss)]

@@ -8,7 +8,11 @@ using Hammock.Rendering;
 namespace Hammock.App.Drawing;
 
 /// <summary>How a set is exported: where, at what resolution, with or without bleed, and each card's file name.</summary>
-internal sealed record ExportOptions(string Folder, double Dpi, bool WithBleed, bool Backs = false);
+internal sealed record ExportOptions(string Folder, double Dpi, bool WithBleed, bool Backs = false)
+{
+    /// <summary>Whether foil, gloss and height show as they do on screen (ADR 0062), for a picture to show rather than to print.</summary>
+    public bool ShowsFinishes { get; init; }
+}
 
 /// <summary>
 /// What an export did: how many files it wrote, the cards it couldn't draw (their set has no template), and the cards
@@ -182,7 +186,7 @@ internal static class SetExporter
                 }
             }
 
-            var sources = new CardSources(frames, found, missingPictures, art, missingArt);
+            var sources = new CardSources(frames, found, missingPictures, art, missingArt) { Finishes = options.ShowsFinishes ? FinishView.All : FinishView.InkOnly };
             using var rendered = SkiaRenderer.Render(drawing, options.Dpi, options.WithBleed, sources);
             File.WriteAllBytes(path, PngFiles.Encode(rendered, options.Dpi));
         }

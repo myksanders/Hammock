@@ -335,6 +335,7 @@ internal static class ReferenceCards
         [
             new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look"),
             .. takesShape ? [new LookLink(input.Id, "Shape", group.Id, "Shape")] : Array.Empty<LookLink>(),
+            .. group.Inner.Ports.Where(p => p.Direction == PortDirection.Output && Enum.IsDefined(typeof(Evaluation.Finish), p.Name)).Select(p => new LookLink(group.Id, p.Name, output.Id, p.Name)),
         ]);
         return (Card(background, star) with { Size = new PhysicalSize(Mm(size), Mm(size)) }).SetLook(star.Id, look);
     }

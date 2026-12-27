@@ -68,6 +68,11 @@ layer that is only there to be foil.
 
 ## Finishes made of nodes
 
+Three [ready-made effects](looks-and-nodes.md#real-foil-and-height) are the quickest way in: **Foil edge**, **Foil sparkle** and **Raised**. Each has a card in
+**Help > Recipe Cards** that shows how it's made.
+
+![The recipe cards of Foil edge, Foil sparkle and Raised: a rose window, a snow globe and a tortoise](images/foil-recipe-cards.png)
+
 The **Look** node at the end of a layer's [look](looks-and-nodes.md) has inputs called **Foil**, **Gloss** and **Height**. Wire any picture into them: a pattern,
 a noise, a gradient, scattered stars. White brings all of the finish and black none. What is wired there takes the place of the button in the Finish panel, and the panel says
 so.
@@ -76,5 +81,5 @@ Nothing wired into **Look** itself means the layer prints no ink and is only a f
 
 ## Printing cards with finishes
 
-PDFs and PNG files hold a card's **colours only**. A foil card printed at home, or by a shop without a foil plate, shows its ink: white where the foil would be bare. Look at it with
+PDFs hold a card's **colours only**, and so do PNG files unless you turn on **Show foil, gloss and height**. A foil card printed at home, or by a shop without a foil plate, shows its ink: white where the foil would be bare. Look at it with
 **View > Finish > Colours only** before you print.

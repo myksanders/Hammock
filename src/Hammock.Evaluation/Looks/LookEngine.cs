@@ -160,7 +160,7 @@ public static class LookEngine
 
                 if (node.Muted)
                 {
-                    return PassThrough(frame, node, wanted);
+                    return PassThrough(frame, node, output, wanted);
                 }
 
                 if (node.Kind == LookGraph.GroupKind)
@@ -171,7 +171,7 @@ public static class LookEngine
                 var outputs = Work(frame, node);
                 if (outputs is null)
                 {
-                    return PassThrough(frame, node, wanted);
+                    return PassThrough(frame, node, output, wanted);
                 }
 
                 if (!outputs.TryGetValue(output, out var flow))
@@ -181,7 +181,7 @@ public static class LookEngine
                         Problem(frame, node, LookProblemKind.NoValue);
                     }
 
-                    return PassThrough(frame, node, wanted);
+                    return PassThrough(frame, node, output, wanted);
                 }
 
                 return flow;
@@ -253,18 +253,19 @@ public static class LookEngine
                 || inner.LinkInto(end.Id, output) is null)
             {
                 Problem(frame, group, LookProblemKind.GroupOutputMissing);
-                return PassThrough(frame, group, wanted);
+                return PassThrough(frame, group, output, wanted);
             }
 
             return Input(innerFrame, end, output, type);
         }
 
         // A node that can't work gives its first input of the wanted type: in its kind's order, in its group's port
-        // order, or, for a kind not known, in the order its wires were made.
-        private Flow? PassThrough(Frame frame, LookNode node, PortType wanted)
+        // order, or, for a kind not known, in the order its wires were made. A group that takes in what it gives out by the
+        // same name, such as the foil so far, gives that alone: without the effect there is no other foil.
+        private Flow? PassThrough(Frame frame, LookNode node, string output, PortType wanted)
         {
             IEnumerable<string> inputs = node.Kind == LookGraph.GroupKind
-                ? node.Inner!.Ports.Where(p => p.Direction == PortDirection.Input && p.Type == wanted).Select(p => p.Name)
+                ? GroupPortType(node.Inner!, PortDirection.Input, output) == wanted ? [output] : node.Inner!.Ports.Where(p => p.Direction == PortDirection.Input && p.Type == wanted).Select(p => p.Name)
                 : NodeCatalogue.Find(node.Kind) is { } kind
                     ? kind.Inputs.Where(p => p.Type == wanted).Select(p => p.Name)
                     : frame.Graph.Links.Where(l => l.To == node.Id).Select(l => l.Input);

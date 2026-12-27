@@ -1,3 +1,4 @@
+using Hammock.Evaluation;
 using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Editing;
@@ -118,11 +119,43 @@ public sealed class LookCommands(TemplateCommands templates)
         if (wire is { Inserts: true, FromOther: true } && graph.Links.Where(l => l.From == wire.Other && l.Output == wire.OtherPort).ToList() is [var before]
             && NodeCatalogue.OutputType(graph, before.From, before.Output) is { } type && OutputOf(graph, added, type) is { } output)
         {
-            graph = MakeRoom(graph.Connect(before with { From = added, Output = output }), added, wire.Room);
+            graph = WithFinishes(MakeRoom(graph.Connect(before with { From = added, Output = output }), added, wire.Room), added);
         }
 
         return graph.Connect(link);
     }
+
+    // An effect that also gives foil, gloss or height (ADR 0062) has it wired to the look, once its picture goes there. What an effect before it gives of the
+    // same goes through it; if the one that gives it comes after, the new one's goes through that.
+    private static LookGraph WithFinishes(LookGraph graph, NodeId added)
+    {
+        if (graph.Nodes.FirstOrDefault(n => n.Kind == NodeCatalogue.LookOut) is not { } look || !graph.Feeds(added, look.Id))
+        {
+            return graph;
+        }
+
+        foreach (var finish in Enum.GetNames<Finish>().Where(f => NodeCatalogue.OutputType(graph, added, f) == PortType.Picture))
+        {
+            var into = look.Id;
+            while (graph.LinkInto(into, finish) is { } before)
+            {
+                if (graph.Feeds(added, before.From))
+                {
+                    into = before.From;
+                    continue;
+                }
+
+                graph = Joined(graph, before with { To = added });
+                break;
+            }
+
+            graph = Joined(graph, new LookLink(added, finish, into, finish));
+        }
+
+        return graph;
+    }
+
+    private static LookGraph Joined(LookGraph graph, LookLink link) => NodeCatalogue.CanConnect(graph, link) ? graph.Connect(link) : graph;
 
     // An effect that follows its layer's outline takes that beside the picture (ADR 0061): from what it is put after, or the nearest before that which has one,
     // so that studs follow an edge torn before them.

@@ -3451,6 +3451,14 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Card backs too</value>
     <comment>Checkbox in Export PNG: also write a picture of each card's back (for cards whose template has a back).</comment>
   </data>
+  <data name="Export_Finishes" xml:space="preserve">
+    <value>Show foil, gloss and height</value>
+    <comment>Export as PNG: draw the sheen as on screen. Shown only when the cards have finishes.</comment>
+  </data>
+  <data name="Export_FinishesTip" xml:space="preserve">
+    <value>For pictures to show, with the sheen as on screen. Leave it off for pictures to print: they are the ink alone.</value>
+    <comment>Tip of “Show foil, gloss and height”</comment>
+  </data>
   <data name="Export_BacksTip" xml:space="preserve">
     <value>Each card with a back gets a second picture, named after the front with " back"</value>
     <comment>Tooltip of the "Card backs too" checkbox in Export PNG. Keep the quoted word as the file names use it.</comment>
@@ -4691,6 +4699,10 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Inside</value>
     <comment>Composite mode or distance side: only where the other picture covers / inside the shape</comment>
   </data>
+  <data name="NodeChoice_onto" xml:space="preserve">
+    <value>In front, inside</value>
+    <comment>Composite mode: the picture over the other, and only where the other covers, as a clipping mask</comment>
+  </data>
   <data name="NodeChoice_outside" xml:space="preserve">
     <value>Outside</value>
     <comment>Composite mode or distance side: only where the other picture doesn't cover / outside the shape</comment>
@@ -5208,7 +5220,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_composite" xml:space="preserve">
-    <value>Puts two pictures together by where each covers: in front, behind, only inside, or only outside the other.</value>
+    <value>Puts two pictures together by where each covers: in front, behind, only inside, or only outside the other. In front, inside lays it on top and clips it to the other, like a clipping mask.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_height_to_normal" xml:space="preserve">
@@ -6362,6 +6374,10 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>US poker</value>
     <comment>Card size preset: 2.5 × 3.5 in, what American card printers call poker size.</comment>
   </data>
+  <data name="PrintSetup_FinishesNote" xml:space="preserve">
+    <value>Foil, gloss and height aren’t printed. The PDF has the colours alone.</value>
+    <comment>Print setup, under Colour: shown when cards have finishes</comment>
+  </data>
   <data name="PrintSetup_InkLimit" xml:space="preserve">
     <value>Most ink (%)</value>
     <comment>Label: the most ink the print shop allows in one place, all four inks added up.</comment>
@@ -7237,6 +7253,30 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="NodePort_Mark" xml:space="preserve">
     <value>Mark</value>
     <comment>Ready-made effects Scatter and Count: what is repeated, chosen from a few words</comment>
+  </data>
+  <data name="Recipe_foil_edge" xml:space="preserve">
+    <value>Foil edge</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_foil_edge" xml:space="preserve">
+    <value>A rim of real foil just inside the layer’s edge. White leaves the metal bare, and a colour tints it. In print without foil you get the colour.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_foil_sparkle" xml:space="preserve">
+    <value>Foil sparkle</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_foil_sparkle" xml:space="preserve">
+    <value>Stars and fine dust of real foil, strewn over the layer and different on every card. White leaves the metal bare, and a colour tints it.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_raised" xml:space="preserve">
+    <value>Raised</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_raised" xml:space="preserve">
+    <value>The layer stands up from the card, as pressed card does. Width is how far in from the edge it comes up, and Amount how high. Its colours stay as they are.</value>
+    <comment>What the ready-made effect does</comment>
   </data>
   <data name="NodePort_Smallest" xml:space="preserve">
     <value>Smallest</value>

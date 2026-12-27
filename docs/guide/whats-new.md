@@ -11,6 +11,8 @@ the older one.
 - **[Your project's foil](finishes.md#the-projects-foil)**: silver, gold, a colour of your own, or holographic with sparkle, rays or cracked ice.
 - **[View > Finish](finishes.md#seeing-one-finish-alone)** shows the foil, gloss or height alone in grey, as Photoshop shows a channel.
 - **[Foil on rare cards only](finishes.md#foil-on-some-cards-only)**, with a variant rule.
+- **[Three new ready-made effects](looks-and-nodes.md#real-foil-and-height)**: foil edge, foil sparkle and raised, each with a recipe card.
+- **Composite** has a new choice, **In front, inside**: it clips one picture to another, like a clipping mask.
 
 ## 0.22: materials, and many from one
 

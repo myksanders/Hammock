@@ -83,7 +83,8 @@ four processor cores draws the shader in about 13 ms at 800 × 800, in the same 
    If it is too slow or differs between systems, decision E is reconsidered before anything is built on it.
 2. Finishes on cards (part 1), with a thin slice first: one foil layer, seen on the canvas and as a mask.
    - *Done:* finishes in the model, looks, rules and files (format 20), the Finish panel, the project's foil, the sheen and View > Finish (ADR 0062), the guide's page.
-   - *To do:* the ready-made effects Foil edge, Foil sparkle and Raised with their recipe cards; the exports' word on finishes.
+   - *Done:* Foil edge, Foil sparkle and Raised with their recipe cards (the deck is on holographic foil), and the exports' word on finishes: a PNG can show them, a PDF
+     says it holds the colours alone.
 3. Export for 3D (part 2).
 4. The 3D window (part 3), with the recipe cards shown in it.
 5. Guide, *What's new*, release. Print plates are a batch of their own.

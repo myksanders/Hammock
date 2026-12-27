@@ -10,7 +10,8 @@ namespace Hammock.RecipeCards;
 internal static class Pictures
 {
     /// <param name="only">The effects whose cards are wanted, or none for all.</param>
-    public static async Task WriteAsync(string project, string folder, double dpi, IReadOnlyCollection<string> only)
+    /// <param name="ink">Whether to draw the ink alone, as it prints at home, rather than foil and height as on screen.</param>
+    public static async Task WriteAsync(string project, string folder, double dpi, IReadOnlyCollection<string> only, bool ink = false)
     {
         var session = ProjectSession.Open(project);
         await using var open = new ProjectViewModel(session, null!, message => throw new InvalidOperationException(message));
@@ -18,7 +19,7 @@ internal static class Pictures
         var title = session.Document.Current.Schema.Fields[0].Id;
         var cards = session.Document.Current.Cards.Values.Where(c => names.Count == 0 || names.Contains(((TextValue)c.Get(title)!).Text)).ToList();
         var files = cards.Select(c => $"{((TextValue)c.Get(title)!).Text.ToLowerInvariant().Replace(' ', '-')}{(c.Get(Deck.Number) is NumberValue n ? $"-{n.Number}" : "")}.png").ToList();
-        var result = await SetExporter.ExportAsync(open, cards, files, new ExportOptions(folder, dpi, WithBleed: false, Backs: true));
+        var result = await SetExporter.ExportAsync(open, cards, files, new ExportOptions(folder, dpi, WithBleed: false, Backs: true) { ShowsFinishes = !ink });
         if (result.FontsMissing.Count > 0)
         {
             throw new InvalidOperationException("A font is missing.");
@@ -38,7 +39,7 @@ internal static class Pictures
 
     private static void Sheet(string folder, string name, List<string> files, double dpi)
     {
-        var columns = files.Count <= 9 ? Math.Min(files.Count, 3) : files.Count % 5 == 0 ? 5 : 6;
+        var columns = files.Count <= 9 ? Math.Min(files.Count, 3) : files.Count % 5 == 0 ? 5 : files.Count % 7 == 0 ? 7 : 6;
         var gap = (int)(dpi * 4 / 25.4);
         var pictures = files.Select(f => SKBitmap.Decode(Path.Combine(folder, f))).ToList();
         var (width, height) = (pictures[0].Width, pictures[0].Height);

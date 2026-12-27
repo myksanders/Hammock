@@ -2757,11 +2757,6 @@
                 "name": "Picture",
                 "type": "picture",
                 "direction": "output"
-              },
-              {
-                "name": "Shape",
-                "type": "shape",
-                "direction": "output"
               }
             ],
             "nodes": [
@@ -3014,11 +3009,6 @@
               {
                 "name": "Picture",
                 "type": "picture",
-                "direction": "output"
-              },
-              {
-                "name": "Shape",
-                "type": "shape",
                 "direction": "output"
               }
             ],

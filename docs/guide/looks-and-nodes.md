@@ -245,7 +245,7 @@ resolution, and differ from card to card where they should.
 
 ![The Faux foil card in Hammock: a beetle in rainbow, with its nodes below](images/faux-foil-nodes.png)
 
-- **Faux foil is printed colour that looks like foil.** It doesn't shine when you tilt the card. Real foil stamping is a print shop's job.
+- **Faux foil is printed colour that looks like foil.** It doesn't shine when you tilt the card. For metal that does, see [Real foil and height](#real-foil-and-height).
 - **Relief** (Faux foil), **Depth** (Letterpress) and **Edge** (Brushed metal) are lengths: try about a tenth of the layer's size for faux foil.
 - Text under a material is printed as a picture, not as sharp letters, so keep small rules text plain. Worn ink stays readable from about 7 pt.
 
@@ -267,6 +267,22 @@ Six effects put many of something on a layer, or follow its outline. They are sh
 - **Show layer** off leaves only what the effect makes: a tree's crown that is nothing but leaves, or dashes in place of a plain line.
 - An effect after Rough edge sees the torn layer, so a drop shadow is torn too.
 
+### Real foil and height
+
+Three effects make a [finish](finishes.md) as well as a picture, or instead of one. Hammock wires their **Foil** or **Height** to the Look node when you add one after a
+node. Two of them after each other add up.
+
+| Effect | Makes | Settings |
+|---|---|---|
+| Foil edge | A rim of foil just inside the edge | Width, Colour |
+| Foil sparkle | Stars and fine dust of foil, cut off at the layer's edge | Count, Size, Smallest (the smallest, in percent), Colour, Seed, Per card |
+| Raised | The layer standing up from the card, with its colours as they are | Width (how far in from the edge it comes up), Amount (how high, in percent), Soften |
+
+- **Colour** is the ink on the foil. White leaves the metal bare, and gold on silver foil makes gold. Printed without foil, you get that colour.
+- **Raised** does more than the button in the Finish panel: a wide, soft edge makes a dome, a narrow one a crisp step. Raise a frame, then the gems on it, and the gems stand
+  higher.
+- To raise only a foil edge, wire Foil edge's **Foil** into Raised's **Picture** as well, and Raised's **Height** into **Look**.
+
 ### As many as the card says
 
 ![The Count card in Hammock: the Stars field wired into Number, and seven stars on the card](images/count-nodes.png)
@@ -284,6 +300,8 @@ A single mark sits in the middle of the ring, and zero shows none.
 how it's made, node by node, from the plain layer to the finished one.
 
 ![The recipe cards](images/recipe-cards.png)
+
+The three about foil and height shine on screen. On paper they show their ink: white where the foil would be bare.
 
 ![The front and the back of the Faux foil card](images/recipe-card-faux-foil.png)
 

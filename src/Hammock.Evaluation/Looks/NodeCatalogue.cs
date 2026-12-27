@@ -256,6 +256,7 @@ public static class NodeCatalogue
         ["behind"] = LookComposite.Behind,
         ["inside"] = LookComposite.Inside,
         ["outside"] = LookComposite.Outside,
+        ["onto"] = LookComposite.Onto,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LookSide> Sides = new Dictionary<string, LookSide>

@@ -65,6 +65,13 @@ internal sealed partial class ExportViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Whether the pictures show foil, gloss and height as the screen does. Off, they are the ink alone, for printing.</summary>
+    [ObservableProperty]
+    private bool _showsFinishes;
+
+    /// <summary>Whether any of the project's cards has foil, gloss or height to show.</summary>
+    public bool HasFinishes => Evaluation.FinishUse.Any(_project.Document.Current);
+
     /// <summary>File names, typed like a text frame's words: <c>{Name}</c>, <c>{Set} – {Name}</c>.</summary>
     [ObservableProperty]
     private string _pattern;
@@ -151,7 +158,7 @@ internal sealed partial class ExportViewModel : ObservableObject, IDisposable
         _cancel = new CancellationTokenSource();
         try
         {
-            var result = await SetExporter.ExportAsync(_project, cards, names, new ExportOptions(Folder!, dpi, WithBleed, WithBacks && HasBacks), new Progress<int>(n => Done = n), _cancel.Token);
+            var result = await SetExporter.ExportAsync(_project, cards, names, new ExportOptions(Folder!, dpi, WithBleed, WithBacks && HasBacks) { ShowsFinishes = ShowsFinishes && HasFinishes }, new Progress<int>(n => Done = n), _cancel.Token);
             Result = Describe(result);
         }
         catch (OperationCanceledException)
