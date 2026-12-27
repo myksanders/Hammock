@@ -186,6 +186,22 @@ public sealed class LookPlacesTests
             $"drawn {drawn}, measured {box}");
     }
 
+    [Fact]
+    public void Copying_a_small_picture_doesnt_carry_the_layers_empty_box_along()
+    {
+        var boxes = new LayerBoxes(new RectD(10, 10, 40, 20));
+        var small = new ShapeFillEffect(new MadeShape(LookMade.Circle, Pt(4), 5, 0.5), RgbColour.Black, 1);
+        Assert.Equal(new RectD(28, 18, 4, 4), EffectMeasure.Held(small, boxes));
+        Assert.Equal(new RectD(25, 15, 10, 10), EffectMeasure.Held(new BlurEffect(small, Pt(2)), boxes));
+        Assert.Equal(new RectD(33, 18, 4, 4), EffectMeasure.Held(new OffsetEffect(small, Pt(5), Length.Zero), boxes));
+        Assert.Equal(new RectD(10, 10, 40, 20), EffectMeasure.Held(new BlendEffect(LayerPicture.Instance, small, LookBlend.Normal, 1), boxes));
+
+        // So four copies ten from the middle keep within twelve or so, though the layer is 40 wide.
+        var (left, top, _, _) = EffectMeasure.Reach(new PictureCopiesEffect(small, Circle(4)), boxes);
+        Assert.Equal(0, left);
+        Assert.InRange(top, 2, 3);
+    }
+
     // --- Shapes along the way ---
 
     [Fact]

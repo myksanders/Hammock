@@ -98,9 +98,75 @@ public sealed class PrintDocumentTests : IDisposable
         Assert.DoesNotContain(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
         Assert.Contains("0 0.2 0.6 0.1 k", pdf.AllContent, StringComparison.Ordinal);
 
-        // Ten drops, each a line that starts, bends and closes, filled as one.
+        // Ten drops: the outline once, painted ten times.
         var copies = pdf.AllContent[pdf.AllContent.IndexOf("0 0.2 0.6 0.1 k", StringComparison.Ordinal)..];
-        Assert.Equal(10, Regex.Count(copies[..copies.IndexOf("\nf\n", StringComparison.Ordinal)], @" m\n"));
+        Assert.Equal(10, Regex.Count(copies, @"cm\n/X1 Do\nQ\n"));
+        Assert.Single(pdf.Objects.Values, o => o.Contains("/Subtype /Form", StringComparison.Ordinal) && !o.Contains("/Transparency", StringComparison.Ordinal));
+    }
+
+    private static Template With(string kind, params (string Name, LookValue Value)[] settings)
+    {
+        var template = ReferenceCards.OneNode(kind);
+        var star = template.Layers[^1].Id;
+        var look = template.LookOf(star)!;
+        return template.SetLook(star, look with { Nodes = [.. look.Nodes.Select(n => n.Kind == kind ? settings.Aggregate(n, (m, s) => m.Set(s.Name, s.Value)) : n)] });
+    }
+
+    private static bool HasPictures(PdfReader pdf) => pdf.Objects.Values.Any(o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
+
+    private static readonly ColoursSetting Inks = new([new PlacedColour(0, new CmykColour(0, 20, 60, 10)), new PlacedColour(1, new CmykColour(80, 0, 40, 0))]);
+
+    [Fact]
+    public void Copies_in_several_colours_print_as_vectors_each_in_its_own_ink()
+    {
+        var pdf = Print(With("shape.fill-copies", ("Colours", Inks)));
+        Assert.False(HasPictures(pdf));
+        Assert.Equal(5, Regex.Count(pdf.AllContent, @"0 0\.2 0\.6 0\.1 k\n"));
+        Assert.Equal(5, Regex.Count(pdf.AllContent, @"0\.8 0 0\.4 0 k\n"));
+
+        // Mixed on the way from the first to the last, in ink.
+        var blended = Print(With("shape.fill-copies", ("Colours", Inks), ("Colour by", new ChoiceSetting("blended"))));
+        Assert.False(HasPictures(blended));
+        Assert.Equal(10, Regex.Count(blended.AllContent, @" k\nq\n"));
+    }
+
+    [Fact]
+    public void See_through_copies_print_as_vectors_faded_as_one()
+    {
+        var pdf = Print(With("shape.fill-copies", ("Colours", Inks), ("Opacity", new NumberSetting(40))));
+        Assert.False(HasPictures(pdf));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/ca 0.4", StringComparison.Ordinal));
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/Transparency", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_layer_cut_to_a_shape_stays_in_vectors()
+    {
+        // As Rough edge does it: the star masked by its own torn outline.
+        LookNode input = Node("layer.in"), torn = Node("shape.roughen"), fill = Node("shape.fill"), mask = Node("picture.mask"), output = Node("look.out");
+        var template = ReferenceCards.OneNode("shape.roughen");
+        var pdf = Print(template.SetLook(template.Layers[^1].Id, new LookGraph([input, torn, fill, mask, output],
+        [
+            new(input.Id, "Shape", torn.Id, "Shape"), new(torn.Id, "Shape", fill.Id, "Shape"), new(input.Id, "Picture", mask.Id, "Picture"),
+            new(fill.Id, "Picture", mask.Id, "Mask"), new(mask.Id, "Picture", output.Id, "Look"),
+        ])));
+        Assert.False(HasPictures(pdf));
+        Assert.Contains("W n", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/PatternType 2", StringComparison.Ordinal)); // the star's own gradient
+    }
+
+    private static LookNode Node(string kind) => new(Model.NodeId.New(), kind, default, []);
+
+    [Fact]
+    public void Two_thousand_copies_on_many_cards_make_a_small_file()
+    {
+        var many = With("shape.fill-copies", ("Colours", Inks));
+        var star = many.Layers[^1].Id;
+        var look = many.LookOf(star)!;
+        many = many.SetLook(star, look with { Nodes = [.. look.Nodes.Select(n => n.Kind == "points.edge" ? n.Set("Count", new NumberSetting(2000)) : n)] });
+        var pdf = Print(many, many, many);
+        Assert.Single(pdf.Objects.Values, o => o.Contains("/Subtype /Form", StringComparison.Ordinal) && !o.Contains("/Transparency", StringComparison.Ordinal));
+        Assert.Equal(6000, Regex.Count(pdf.AllContent, @" Do\n"));
     }
 
     [Fact]

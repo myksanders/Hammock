@@ -104,6 +104,25 @@ internal sealed class PrintObjects(PdfFile file, PrintColours colours, int resol
         return r;
     }
 
+    private readonly Dictionary<string, PdfRef> _forms = [];
+
+    /// <summary>
+    /// A drawing without colours of its own, to paint many times in whatever colour is set: written once however many copies and cards use it.
+    /// </summary>
+    public PdfRef Form(PdfContent drawing, SKRect box)
+    {
+        var bytes = drawing.ToBytes();
+        var key = Encoding.Latin1.GetString(bytes);
+        if (!_forms.TryGetValue(key, out var r))
+        {
+            // A hair wider, so that rounding cuts nothing off.
+            r = File.AddStream(bytes, $"/Type /XObject /Subtype /Form /BBox [{Num(box.Left - 0.1)} {Num(box.Top - 0.1)} {Num(box.Right + 0.1)} {Num(box.Bottom + 0.1)}] /Resources << >>");
+            _forms[key] = r;
+        }
+
+        return r;
+    }
+
     private readonly Dictionary<object, PdfRef> _looks = [];
 
     /// <summary>

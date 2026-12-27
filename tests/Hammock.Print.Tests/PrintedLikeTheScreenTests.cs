@@ -49,6 +49,11 @@ public sealed class PrintedLikeTheScreenTests : IDisposable
     [Theory]
     [InlineData("shape.copies")]
     [InlineData("points.edge")]
+    [InlineData("points.vary")]
+    [InlineData("shape.fill-copies")]
+    [InlineData("picture.copies")]
+    [InlineData("shape.dashes")]
+    [InlineData("shape.roughen")]
     public void Copies_at_points_print_as_they_show(string kind) => Check(ReferenceCards.OneNode(kind));
 
     [Fact]

@@ -901,6 +901,35 @@ public sealed class NodeEditorTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Points_say_how_many_they_are_and_when_a_spacing_gives_too_many()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        var layer = nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn).Id;
+        nodes.AddNode("points.edge", new Point(0, 200));
+        var edge = Assert.Single(nodes.Selected);
+        nodes.AddNode("shape.fill-copies", new Point(200, 200));
+        var copies = Assert.Single(nodes.Selected);
+        Assert.True(nodes.Connect(layer, "Shape", edge, "Shape"));
+        Assert.True(nodes.Connect(edge, "Points", copies, "Points"));
+        Assert.True(nodes.Connect(copies, "Picture", nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LookOut).Id, "Look"));
+        var wire = nodes.Graph!.LinkInto(copies, "Points")!;
+        Assert.Equal(Strings.Nodes_ManyPoints.Replace("{0}", "24", StringComparison.Ordinal), nodes.WireText[wire]);
+        Assert.False(nodes.Problems.ContainsKey(edge));
+
+        nodes.Select([edge]);
+        var way = nodes.Settings.OfType<ChoiceSettingRow>().Single(r => r.Name == "Space by");
+        way.Selected = way.Items.Single(i => i.Key == "spacing");
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(nodes.WireText.ContainsKey(wire));
+        Assert.False(nodes.Problems.ContainsKey(edge));
+        ((LengthSettingRow)nodes.Settings.Single(r => r.Name == "Spacing")).Text = "0.01";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Strings.NodeProblem_TooManyPoints, nodes.Problems[edge]);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_row_of_colours_for_copies_is_all_its_own_and_never_empty()
     {
         var (window, vm, dialogs) = await OpenAsync();

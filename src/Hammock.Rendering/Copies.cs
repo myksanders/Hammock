@@ -47,7 +47,7 @@ internal static class Copies
         var (places, middle) = (r.Geometry.Places(p.Points).Places, r.Geometry.Middle);
         var largest = places.Count == 0 ? 0 : places.Max(q => q.Size);
         // What goes on for ever is copied as far as the layer goes.
-        var from = EffectMeasure.Painted(p.Picture, r.Boxes) ?? r.Boxes.Drawn;
+        var from = EffectMeasure.Held(p.Picture, r.Boxes) ?? r.Boxes.Drawn;
         if (largest <= 0 || from.Width <= 0 || from.Height <= 0)
         {
             return r.Paint(_ => { });

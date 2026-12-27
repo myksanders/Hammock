@@ -531,7 +531,7 @@ public static class EffectMeasure
             LightEffect l => Reach(l.Normals),
             ShapeFillEffect s => ShapeMeasure.Box(s.Shape, boxes) is { } box ? Past(boxes.Drawn, box) : default,
             FillCopiesEffect f => ShapeMeasure.Box(new CopiesShape(f.Shape, f.Points), boxes) is { } box ? Past(boxes.Drawn, box) : default,
-            PictureCopiesEffect p => ShapeMeasure.Copies(Painted(p.Picture, boxes) ?? boxes.Drawn, p.Points, boxes) is { } box ? Past(boxes.Drawn, box) : default,
+            PictureCopiesEffect p => ShapeMeasure.Copies(Held(p.Picture, boxes) ?? boxes.Drawn, p.Points, boxes) is { } box ? Past(boxes.Drawn, box) : default,
             CompositeEffect c => c.Mode is LookComposite.InFront or LookComposite.Behind ? Widest(Reach(c.Picture), Reach(c.Other))
                 : c.Mode == LookComposite.Inside && IsEndless(c.Picture) ? Reach(c.Other) : Reach(c.Picture),
             _ => default,
@@ -570,6 +570,41 @@ public static class EffectMeasure
         return new RectD(d.X - left, d.Y - top, d.Width + left + right, d.Height + top + bottom);
     }
 
+    /// <summary>
+    /// The box all that the effect draws is held in; null when it <see cref="IsEndless"/>. Unlike <see cref="Painted"/>, which always has the layer's own
+    /// box in it, this is as small as a small shape drawn alone: what is copied many times shouldn't carry an empty layer along.
+    /// </summary>
+    public static RectD? Held(Effect effect, LayerBoxes boxes)
+    {
+        ArgumentNullException.ThrowIfNull(boxes);
+        if (IsEndless(effect))
+        {
+            return null;
+        }
+
+        var nothing = new RectD(boxes.Outline.Centre.X, boxes.Outline.Centre.Y, 0, 0);
+        RectD Of(Effect e) => Held(e, boxes) ?? boxes.Drawn;
+        static RectD Wider(RectD r, double by) => new(r.X - by, r.Y - by, r.Width + (2 * by), r.Height + (2 * by));
+        return effect switch
+        {
+            LayerPicture => boxes.Drawn,
+            ShapeFillEffect s => ShapeMeasure.Box(s.Shape, boxes) ?? nothing,
+            FillCopiesEffect f => ShapeMeasure.Box(new CopiesShape(f.Shape, f.Points), boxes) ?? nothing,
+            PictureCopiesEffect p => ShapeMeasure.Copies(Of(p.Picture), p.Points, boxes) ?? nothing,
+            FillEffect f => Of(f.Picture),
+            OpacityEffect o => Of(o.Picture),
+            HueSaturationEffect h => Of(h.Picture),
+            BlurEffect b => Wider(Of(b.Picture), b.Radius.Points * 1.5),
+            GrowEffect g => Wider(Of(g.Picture), Math.Max(0, g.Amount.Points)),
+            OffsetEffect o => Of(o.Picture) is var r ? new RectD(r.X + o.X.Points, r.Y + o.Y.Points, r.Width, r.Height) : default,
+            TransformEffect t => Transformed(t, Of(t.Picture), boxes.Outline),
+            BlendEffect b when (Of(b.Below), Of(b.Above)) is var (x, y) =>
+                RectD.FromCorners(Math.Min(x.X, y.X), Math.Min(x.Y, y.Y), Math.Max(x.Right, y.Right), Math.Max(x.Bottom, y.Bottom)),
+            MaskEffect { Invert: false } m when !IsEndless(m.Picture) => Of(m.Picture),
+            _ => Painted(effect, boxes),
+        };
+    }
+
     /// <summary>What a transform does to a point, in the layer's points: about its point of the layer's own box.</summary>
     public static Affine MatrixOf(TransformEffect transform, RectD outline)
     {
@@ -589,10 +624,11 @@ public static class EffectMeasure
     }
 
     // Where the picture of a transform ends up.
-    private static RectD Transformed(TransformEffect t, LayerBoxes boxes)
+    private static RectD Transformed(TransformEffect t, LayerBoxes boxes) => Transformed(t, Painted(t.Picture, boxes)!.Value, boxes.Outline);
+
+    private static RectD Transformed(TransformEffect t, RectD from, RectD outline)
     {
-        var from = Painted(t.Picture, boxes)!.Value;
-        var m = MatrixOf(t, boxes.Outline);
+        var m = MatrixOf(t, outline);
         return RectD.Around([m.Apply(new(from.X, from.Y)), m.Apply(new(from.Right, from.Y)), m.Apply(new(from.X, from.Bottom)), m.Apply(new(from.Right, from.Bottom))]);
     }
 
@@ -637,12 +673,23 @@ public static class EffectMeasure
 /// </summary>
 public sealed record EffectParts(ValueList<Effect> Under, bool Layer, ValueList<Effect> Over)
 {
+    /// <summary>The outline the layer is cut to, a torn edge say; null for the layer as it is. Cut, it is still drawn in vectors.</summary>
+    public LookShape? Clip { get; init; }
+
+    /// <summary>Whether a part is only shapes, each filled with one colour: print keeps it in vectors, in those colours' own inks.</summary>
+    public static bool IsShapes(Effect part) => part is ShapeFillEffect or FillCopiesEffect;
+
     public static EffectParts Of(Effect effect)
     {
         ArgumentNullException.ThrowIfNull(effect);
         if (effect is LayerPicture)
         {
             return new EffectParts([], true, []);
+        }
+
+        if (effect is MaskEffect { Picture: LayerPicture, Mask: ShapeFillEffect { Opacity: >= 1 } cut, Brightness: false, Invert: false })
+        {
+            return new EffectParts([], true, []) { Clip = cut.Shape };
         }
 
         // A normal blend at full strength draws its below, then its above: when one side keeps the layer as it is and
@@ -658,6 +705,12 @@ public sealed record EffectParts(ValueList<Effect> Under, bool Layer, ValueList<
             if (below.Layer && !above.Layer)
             {
                 return below with { Over = [.. below.Over, .. above.Under] };
+            }
+
+            // Shapes over shapes are the same drawn one after the other.
+            if (!below.Layer && !above.Layer && below.Under.All(IsShapes) && above.Under.All(IsShapes))
+            {
+                return below with { Under = [.. below.Under, .. above.Under] };
             }
         }
 

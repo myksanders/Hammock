@@ -42,6 +42,7 @@ public sealed class InkUse(OutputProfile profile)
         {
             FillEffect f => Of(f.Colour) * f.Opacity,
             ShapeFillEffect s => Of(s.Colour) * s.Opacity,
+            FillCopiesEffect c => c.Colours.Select(p => Of(p.Colour)).DefaultIfEmpty(0).Max() * c.Opacity,
             _ => 0,
         }).DefaultIfEmpty(0).Max();
     }

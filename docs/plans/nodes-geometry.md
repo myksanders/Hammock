@@ -75,8 +75,10 @@ the back. **Count** should appear on more than one real card with different valu
 4. ✅ **The rest of the nodes**, each with a golden picture, help text and suggestions.
    *Done, and Switch and Choose for points and for rows of colours came with them. A Grid can also keep a set distance instead of spreading over the layer. Roughened tips
    are torn off where their two sides would cross, or specks would be left.*
-5. **Print:** `EffectParts`, `CardPainter`, `InkProof` and `InkUse` treat Fill copies as they do Fill shape. Tests look into the PDF for paths in the
+5. ✅ **Print:** `EffectParts`, `CardPainter`, `InkProof` and `InkUse` treat Fill copies as they do Fill shape. Tests look into the PDF for paths in the
    right inks and no picture, and compare the PDF with the screen.
+   *Done. A copied outline is in the file once, however many copies and cards use it. A layer cut to a shape is now cut in vectors as well, which Rough edge needs:
+   before, any mask made the whole layer a picture. 2,000 copies take 30 to 130 ms at 300 ppi; 2,000 large copies of a picture take a second and a half.*
 6. **The six effects and their cards**, compared with the sketches.
 7. **The guide**, *What's new* and the recipe cards page. Then the pull request, for both parts.
 

@@ -192,7 +192,15 @@ internal sealed class PlateSources(IRenderSources plain, IInks inks, InkPlate pl
 
         if (parts.Layer)
         {
+            var saved = canvas.Save();
+            if (parts.Clip is { } cut)
+            {
+                using var path = LookShapes.Path(cut, layer, this);
+                canvas.ClipPath(path, antialias: true);
+            }
+
             SkiaRenderer.DrawWhole(canvas, layer, this);
+            canvas.RestoreToCount(saved);
         }
 
         foreach (var over in parts.Over)
@@ -200,6 +208,6 @@ internal sealed class PlateSources(IRenderSources plain, IInks inks, InkPlate pl
             Soft(over);
         }
 
-        void Soft(Effect part) => SkiaRenderer.DrawThrough(canvas, part, layer, this, inOwnColours: part is not (FillEffect or ShapeFillEffect));
+        void Soft(Effect part) => SkiaRenderer.DrawThrough(canvas, part, layer, this, inOwnColours: part is not FillEffect && !EffectParts.IsShapes(part));
     }
 }

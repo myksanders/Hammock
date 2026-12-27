@@ -380,7 +380,7 @@ internal static class Preflight
         var scale = Math.Sqrt(Math.Abs(placement.Determinant));
         var wanted = resolution / 72.0 * (scale > 0 ? scale : 1);
         var parts = EffectParts.Of(look.Effect);
-        foreach (var part in parts.Under.Concat(parts.Over).Where(p => p is not ShapeFillEffect))
+        foreach (var part in parts.Under.Concat(parts.Over).Where(p => !EffectParts.IsShapes(p)))
         {
             if (EffectPictures.Area(part, look.Children, sources) is { } area)
             {

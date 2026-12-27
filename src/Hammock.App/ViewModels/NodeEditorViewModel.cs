@@ -11,6 +11,7 @@ using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
+using Hammock.Rendering;
 using Hammock.Services.Design;
 using Hammock.Services.Editing;
 using Hammock.Services.Looks;
@@ -1047,15 +1048,29 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         _lookEffect = LookEngine.Evaluate(resolved, drawnContext).Effect;
         RefreshTimes(tell: false);
 
+        // How many points a spacing gives is only known on the layer's own outline.
+        var spaced = wires.Where(v => v.Value is PointsFlow { Points: EdgePoints { Count: null } }).ToList();
         var effects = wires.Select(v => (v.Key, Picture: FlowPictures.Of(v.Value, RgbColour.Black))).Where(v => v.Picture is not null).ToDictionary(v => v.Key, v => v.Picture!);
-        if (effects.Count == 0 || !ShowsWirePictures)
+        var showsPictures = effects.Count > 0 && ShowsWirePictures;
+        if (!showsPictures)
         {
             _previews.Clear();
         }
-        else
+
+        var tooMany = new HashSet<NodeId>();
+        if (showsPictures || spaced.Count > 0)
         {
             var alone = CardEvaluator.Evaluate(Current, TemplateEdits.ShowingOnly(template, id), card, v => Wording.Of(v));
-            _previews.Update(alone, effects, Project.Prepare(alone));
+            var sources = Project.Prepare(alone);
+            if (showsPictures)
+            {
+                _previews.Update(alone, effects, sources);
+            }
+
+            if (spaced.Count > 0 && alone.Looks() is [var (op, _), ..])
+            {
+                tooMany.UnionWith(spaced.Where(v => LookPlaces.Of(((PointsFlow)v.Value).Points, op.Children, sources).IsCut).Select(v => v.Key.From));
+            }
         }
 
         // Problems in the shown graph mark their node; problems deeper inside mark the group that holds them.
@@ -1070,6 +1085,11 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
             {
                 marks.TryAdd(problem.Path[_path.Count], Strings.NodeProblem_Inside);
             }
+        }
+
+        foreach (var node in tooMany)
+        {
+            marks.TryAdd(node, NodeText.Problem(LookProblemKind.TooManyPoints));
         }
 
         Problems = marks;
@@ -1174,7 +1194,18 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         ColourFlow c => ColourText.Format(c.Colour, Current, Wording.Culture),
         YesNoFlow b => b.Value ? Strings.Nodes_Yes : Strings.Nodes_No,
         ColoursFlow c => c.Row.Count == 1 ? Strings.Nodes_OneColour : Wording.Format(Strings.Nodes_ManyColours, c.Row.Count),
+        PointsFlow p => CountOf(p.Points) is { } count ? count == 1 ? Strings.Nodes_OnePoint : Wording.Format(Strings.Nodes_ManyPoints, count) : null,
         TextFlow t => t.Text.Length > 24 ? $"“{t.Text[..23]}…”" : $"“{t.Text}”",
+        _ => null,
+    };
+
+    // How many points there will be, where that is asked for rather than found out on the outline.
+    private static int? CountOf(LookPoints points) => points switch
+    {
+        EdgePoints { OnCorners: false } e => e.Count,
+        CirclePoints c => c.Count,
+        GridPoints g => (int)Math.Min((long)g.Across * g.Down, LookPoints.Most),
+        VariedPoints v => CountOf(v.Points),
         _ => null,
     };
 

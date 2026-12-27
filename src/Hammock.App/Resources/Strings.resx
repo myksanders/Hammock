@@ -7166,4 +7166,12 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Round</value>
     <comment>How dashes end</comment>
   </data>
+  <data name="Nodes_OnePoint" xml:space="preserve">
+    <value>1 point</value>
+    <comment>Node panel: what a wire with points carries, when there is one</comment>
+  </data>
+  <data name="Nodes_ManyPoints" xml:space="preserve">
+    <value>{0} points</value>
+    <comment>Node panel: what a wire with points carries; {0} is how many</comment>
+  </data>
 </root>
