@@ -12,6 +12,10 @@ public sealed class EffectTests
 
     private static Length Pt(decimal points) => Length.Point(points);
 
+    // Against a square layer 20 pt across, its corner at (10, 10).
+    private static (double Left, double Top, double Right, double Bottom) Reach(Effect effect) =>
+        EffectMeasure.Reach(effect, new LayerBoxes(new RectD(10, 10, 20, 20)));
+
     private static FillEffect Shadow(decimal x, decimal y, decimal radius) =>
         new FillEffect(new BlurEffect(new OffsetEffect(new AlphaEffect(Layer), Pt(x), Pt(y)), Pt(radius)), RgbColour.Black, 0.6);
 
@@ -20,13 +24,13 @@ public sealed class EffectTests
     [Fact]
     public void A_shadow_reaches_as_far_as_its_offset_and_one_and_a_half_blur_radii()
     {
-        var reach = EffectMeasure.Reach(Over(Shadow(4, -2, 2), Layer));
+        var reach = Reach(Over(Shadow(4, -2, 2), Layer));
 
         Assert.Equal((3.0, 5.0, 7.0, 3.0), reach);
     }
 
     [Fact]
-    public void The_layer_alone_reaches_nowhere_past_itself() => Assert.Equal(default, EffectMeasure.Reach(Layer));
+    public void The_layer_alone_reaches_nowhere_past_itself() => Assert.Equal(default, Reach(Layer));
 
     [Fact]
     public void A_shadow_splits_into_a_soft_part_under_the_layer_and_the_layer_as_it_is()
@@ -197,8 +201,8 @@ public sealed class EffectTests
         var card = Card.Create(SetId.New());
 
         Assert.Equal(new SolidEffect(RgbColour.White), Generated("picture.solid", card, null, ("Colour", new ColourSetting(RgbColour.White))));
-        Assert.Equal(new GradientEffect(RgbColour.Black, RgbColour.White, 90, false), Generated("picture.gradient", card));
-        Assert.Equal(new GradientEffect(RgbColour.Black, RgbColour.White, 10, true), Generated("picture.gradient", card, null, ("Angle", new NumberSetting(370)), ("Style", new ChoiceSetting("radial"))));
+        Assert.Equal(new GradientEffect(RgbColour.Black, RgbColour.White, 90, LookGradient.Linear), Generated("picture.gradient", card));
+        Assert.Equal(new GradientEffect(RgbColour.Black, RgbColour.White, 10, LookGradient.Radial), Generated("picture.gradient", card, null, ("Angle", new NumberSetting(370)), ("Style", new ChoiceSetting("radial"))));
         Assert.Equal(new LightEffect(EmptyPicture.Instance, RgbColour.White, 120, 30, LightPart.Highlights), Generated("picture.light", card, null, ("Part", new ChoiceSetting("highlights"))));
     }
 
@@ -226,9 +230,9 @@ public sealed class EffectTests
     [Fact]
     public void A_grow_reaches_past_the_layer_by_its_amount_and_a_shrink_does_not()
     {
-        Assert.Equal((2.0, 2.0, 2.0, 2.0), EffectMeasure.Reach(new GrowEffect(Layer, Pt(2))));
-        Assert.Equal(default, EffectMeasure.Reach(new GrowEffect(Layer, Pt(-2))));
-        Assert.Equal((3.0, 3.0, 3.0, 3.0), EffectMeasure.Reach(new DistanceEffect(Layer, Pt(3), LookSide.Outside)));
+        Assert.Equal((2.0, 2.0, 2.0, 2.0), Reach(new GrowEffect(Layer, Pt(2))));
+        Assert.Equal(default, Reach(new GrowEffect(Layer, Pt(-2))));
+        Assert.Equal((3.0, 3.0, 3.0, 3.0), Reach(new DistanceEffect(Layer, Pt(3), LookSide.Outside)));
     }
 
     private static Effect Generated(string kind, Card card, GlobalLight? light = null, params (string Name, LookValue Value)[] settings)
@@ -293,6 +297,103 @@ public sealed class EffectTests
         var shape = new CombineShape(new RoundShape(new OffsetShape(LayerShape.Instance, Length.Millimetre(1)), Length.Zero), LayerShape.Instance, LookCombine.Intersect);
         Assert.Equal(new ShapeFillEffect(new OutlineShape(shape, Length.Millimetre(0.5m)), RgbColour.Black, 0.4), result.Effect);
         Assert.False(NodeCatalogue.CanConnect(look, new LookLink(input.Id, "Shape", output.Id, "Look")));
+    }
+
+    [Fact]
+    public void What_moves_a_pictures_points_reaches_as_far_as_it_moves_them()
+    {
+        static void Close((double Left, double Top, double Right, double Bottom) expected, Effect effect)
+        {
+            var reach = Reach(effect);
+            Assert.Equal(expected.Left, reach.Left, 6);
+            Assert.Equal(expected.Top, reach.Top, 6);
+            Assert.Equal(expected.Right, reach.Right, 6);
+            Assert.Equal(expected.Bottom, reach.Bottom, 6);
+        }
+
+        var noise = new NoiseEffect(LookNoise.Value, Pt(2), 1, 1);
+        Close((3, 3, 3, 3), new WarpEffect(Layer, noise, Pt(3), LookWarp.BothWays, 0));
+        Close((10, 10, 10, 10), new TransformEffect(Layer, 2, 2, 0, false, false, LookPivot.Middle));
+        Close((0, 0, 20, 20), new TransformEffect(Layer, 2, 2, 0, false, false, LookPivot.TopLeft));
+        Close((0, 0, 0, 0), new TransformEffect(Layer, 0.5, 0.5, 0, true, false, LookPivot.Middle));
+        Close((20, 0, 0, 0), new TransformEffect(Layer, 1, 1, 0, true, false, LookPivot.TopLeft));
+        var corner = (10 * Math.Sqrt(2)) - 10;
+        Close((corner, corner, corner, corner), new TransformEffect(Layer, 1, 1, 45, false, false, LookPivot.Middle));
+        Close((4, 0, 4, 0), new StreakBlurEffect(Layer, Pt(8), LookStreak.AlongAngle, 0));
+        Close((0, 4, 0, 4), new StreakBlurEffect(Layer, Pt(8), LookStreak.AlongAngle, 90));
+        Assert.True(Reach(new StreakBlurEffect(Layer, Pt(8), LookStreak.OutFromMiddle, 0)).Left > 4);
+        Close((0, 0, 0, 0), new WarpEffect(noise, noise, Pt(3), LookWarp.BothWays, 0)); // Noise has no edge to push out.
+    }
+
+    [Fact]
+    public void Only_what_covers_the_card_has_no_end()
+    {
+        Effect noise = new NoiseEffect(LookNoise.Fibres, Pt(2), 1, 1), paper = new AssetEffect("paper.png", new PictureLay(LookFit.Tile, Pt(9), 0, Length.Zero, Length.Zero));
+        Assert.All(
+            [noise, paper, new GradientMapEffect(noise, RgbColour.Black, RgbColour.Black, RgbColour.White), Over(Layer, noise), new MaskEffect(noise, Layer, false, true)],
+            e => Assert.True(EffectMeasure.IsEndless(e)));
+        Assert.All(
+            [Layer, new MaskEffect(noise, Layer, false, false), new WarpEffect(Layer, noise, Pt(1), LookWarp.BothWays, 0), new CompositeEffect(noise, Layer, LookComposite.Inside)],
+            e => Assert.False(EffectMeasure.IsEndless(e)));
+
+        // Noise kept only where a wider layer covers it goes as far as that.
+        Assert.Equal((2.0, 2.0, 2.0, 2.0), Reach(new MaskEffect(noise, new GrowEffect(Layer, Pt(2)), false, false)));
+    }
+
+    [Fact]
+    public void The_material_nodes_give_their_effects_with_their_own_defaults()
+    {
+        var card = Card.Create(SetId.New());
+        var mm = Length.Millimetre(1);
+
+        Assert.Equal(new WarpEffect(Layer, EmptyPicture.Instance, mm, LookWarp.BothWays, 0), Through("picture.warp"));
+        Assert.Equal(new TransformEffect(Layer, 1, 1, 0, false, false, LookPivot.Middle), Through("picture.transform"));
+        Assert.Equal(
+            new TransformEffect(Layer, 0.5, 1, 30, true, true, LookPivot.BottomRight),
+            Through("picture.transform", ("Scale across", new NumberSetting(50)), ("Turn", new NumberSetting(390)), ("Mirror", new ChoiceSetting("both")), ("About", new ChoiceSetting("bottom-right"))));
+        Assert.Equal(new StreakBlurEffect(Layer, Length.Millimetre(3), LookStreak.AroundMiddle, 0), Through("picture.streak-blur", ("Way", new ChoiceSetting("around-middle"))));
+        Assert.Equal(new PatternEffect(LookPattern.Lines, Length.Millimetre(1.5m), 45, 0.5, false), Generated("picture.pattern", card));
+        Assert.Equal(new ArtEffect(card.Id, new PictureLay(LookFit.Cover, Length.Zero, 0, Length.Zero, Length.Zero)), Generated("picture.art", card));
+        Assert.Equal(
+            new AssetEffect("paper.png", new PictureLay(LookFit.Tile, Length.Millimetre(20), 0, Length.Zero, Length.Zero)),
+            Generated("picture.file", card, null, ("File", new AssetSetting("paper.png")), ("Fit", new ChoiceSetting("tile"))));
+        ValueList<PlacedColour> row = [new PlacedColour(0.3, RgbColour.White)];
+        Assert.Equal(
+            new GradientEffect(RgbColour.Black, RgbColour.White, 90, LookGradient.Diamond) { Between = row, Repeat = 3, Shift = 0.75 },
+            Generated("picture.gradient", card, null, ("Style", new ChoiceSetting("diamond")), (NodeCatalogue.MoreColours, new ColoursSetting(row)), ("Repeat", new NumberSetting(3)), ("Shift", new NumberSetting(-25))));
+    }
+
+    [Fact]
+    public void A_picture_file_says_when_it_has_no_picture_or_the_project_lost_it()
+    {
+        LookResult Of(Func<string, bool>? has, params NodeSetting[] settings)
+        {
+            var (node, output) = (new LookNode(NodeId.New(), "picture.file", default, [.. settings]), new LookNode(NodeId.New(), NodeCatalogue.LookOut, default));
+            var look = new LookGraph([node, output], [new LookLink(node.Id, "Picture", output.Id, "Look")]);
+            return LookEngine.Evaluate(look, new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!) { HasPicture = has });
+        }
+
+        var paper = new NodeSetting("File", new AssetSetting("paper.png"));
+        Assert.Equal(LookProblemKind.NoPicture, Assert.Single(Of(null).Problems).Kind);
+        Assert.Equal(LookProblemKind.PictureMissing, Assert.Single(Of(_ => false, paper).Problems).Kind);
+        Assert.Empty(Of(_ => true, paper).Problems);
+        Assert.Empty(Of(null, paper).Problems); // Nobody asks when drawing: a picture that isn't there draws nothing.
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(5.5, 50)]
+    [InlineData(10, 100)]
+    [InlineData(20, 100)]
+    [InlineData(-3, 0)]
+    public void Map_range_turns_a_number_from_one_range_into_another_and_stays_within_it(decimal number, double expected) =>
+        Assert.Equal(expected, ((NumberFlow)Value("value.map-range", "Number", ("Number", new NumberSetting(number)), ("From low", new NumberSetting(1)))).Number, 6);
+
+    [Fact]
+    public void Map_range_goes_past_its_ends_when_told_and_has_no_answer_for_an_empty_range()
+    {
+        Assert.Equal(-50, ((NumberFlow)Value("value.map-range", "Number", ("Number", new NumberSetting(15)), ("To low", new NumberSetting(100)), ("To high", new NumberSetting(0)), ("Stay within", new YesNoSetting(false)))).Number, 6);
+        Assert.Equal(LookProblemKind.NoAnswer, Assert.Single(Give("value.map-range", "Number", null, ("From high", new NumberSetting(0))).Problems).Kind);
     }
 
     // What one node's output gives for a card, read off a wire into a node that takes that type.

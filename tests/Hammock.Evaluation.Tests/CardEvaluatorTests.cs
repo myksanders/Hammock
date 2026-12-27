@@ -382,4 +382,25 @@ public sealed class CardEvaluatorTests
 
         Assert.Equal(CardEvaluator.Evaluate(template, Unit).Pictures().Count, CardEvaluator.Evaluate(looked, Unit).Pictures().Count);
     }
+
+    [Fact]
+    public void Pictures_and_art_a_look_uses_are_found_with_the_layer_they_are_for()
+    {
+        var layer = _t.Template.Layers[0];
+        var file = new LookNode(NodeId.New(), "picture.file", default, [new NodeSetting("File", new AssetSetting("paper.png")), new NodeSetting("Fit", new ChoiceSetting("tile")), new NodeSetting("Size", new LengthSetting(Length.Millimetre(12)))]);
+        var (art, blend, output) = (new LookNode(NodeId.New(), "picture.art", default), new LookNode(NodeId.New(), "picture.blend", default), new LookNode(NodeId.New(), Looks.NodeCatalogue.LookOut, default));
+        var look = new LookGraph([file, art, blend, output],
+            [new LookLink(file.Id, "Picture", blend.Id, "Below"), new LookLink(art.Id, "Picture", blend.Id, "Above"), new LookLink(blend.Id, "Picture", output.Id, "Look")]);
+        var (before, after) = (CardEvaluator.Evaluate(_t.Template, Unit), CardEvaluator.Evaluate(_t.Template.SetLook(layer.Id, look), Unit));
+
+        var picture = Assert.Single(after.Pictures(), p => p.Look is not null);
+        Assert.Equal((layer.Id, "paper.png", Length.Millimetre(12)), (picture.Look, picture.Picture.Asset, picture.Picture.Width)); // Read as large as one tile.
+        Assert.Equal(before.Pictures().Count + 1, after.Pictures().Count);
+
+        var laid = Assert.Single(after.Arts(), a => a.InLook);
+        var box = LayerGeometry.LocalBounds(layer);
+        Assert.Equal((layer.Id, Unit.Id), (laid.Art.Layer, laid.Art.Card));
+        Assert.Equal((box.Width, box.Height), (laid.Art.Width.Points, laid.Art.Height.Points));
+        Assert.Equal(LayerGeometry.ToCard(_t.Template, layer.Id).Apply(new PointD(box.X, box.Y)), laid.Placement.Apply(new PointD(0, 0)));
+    }
 }

@@ -256,7 +256,24 @@ public sealed record LookKey
         ArgumentNullException.ThrowIfNull(effect);
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(sources);
-        return new LookKey(effect, [.. layer], area, pixelsPerPoint, sources.Proof, [.. TakenFrom(layer, sources)]);
+        return new LookKey(effect, [.. layer], area, pixelsPerPoint, sources.Proof, [.. TakenFrom(layer, sources), .. TakenBy(effect, sources)]);
+    }
+
+    // The pictures the look itself uses, which may be read, or read larger, after it was first drawn.
+    private static IEnumerable<object?> TakenBy(Effect effect, IRenderSources sources)
+    {
+        foreach (var used in EffectTree.All(effect))
+        {
+            switch (used)
+            {
+                case AssetEffect a:
+                    yield return sources.Asset(a.Asset);
+                    break;
+                case ArtEffect a:
+                    yield return sources.Art(a.Card);
+                    break;
+            }
+        }
     }
 
     // What the layer's drawing takes from the sources: the same drawing with a picture now read, or text laid out in a

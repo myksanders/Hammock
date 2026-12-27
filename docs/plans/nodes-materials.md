@@ -99,8 +99,13 @@ A deck that shows what every ready-made effect does. **Show, don't tell:** no ex
    missing-file checks). A shared recipe that uses a picture file: the file isn't carried, and the
    recipient's node says which picture is missing. **ADR 0059** covers this and the catalogue's new parts.
    *Done: a value now says which colours it holds, so swatches in a row of colours came along everywhere without rules of their own.*
-3. **The nodes**, each with a golden picture, help text, a colour and suggestions. Measure each at canvas size and at 300 ppi; a
+3. ✅ **The nodes**, each with a golden picture, help text, a colour and suggestions. Measure each at canvas size and at 300 ppi; a
    node slower than Distance from edge at the same size needs a better method before going on.
+   *Done. A whole poker card at 300 ppi takes 30 to 75 ms a node, where Distance from edge takes 60. Two needed a better method: pictures
+   are laid by all cores (240 ms to 75), and streaks around or out from the middle are added up along circles and rays (3.1 s to 0.2).
+   Still slower than the distance, over a texture that fills the card: a warp (about 90 ms) and a long streak (100 to 200 ms, half of it the
+   texture itself, drawn further out as well). On an ordinary layer both are quicker than it.
+   A texture without an edge of its own isn't pushed past the layer by a warp or streak: there is no edge to push.*
 4. **The panel:** the gradient bar, the picture chooser, copy and paste.
 5. **The six effects**, compared side by side with the sketches, on screen and in the exported PDF.
 6. **The recipe cards:** the tool, the deck, Help, the tests.

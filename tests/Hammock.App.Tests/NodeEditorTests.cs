@@ -293,7 +293,7 @@ public sealed class NodeEditorTests : IDisposable
         Assert.Equal(nodes.Choices.Count, nodes.ShownChoices.Count);
 
         nodes.Search = Strings.Node_picture_blur;
-        Assert.Equal("picture.blur", Assert.Single(nodes.ShownChoices).Kind);
+        Assert.Equal(["picture.blur", "picture.streak-blur"], nodes.ShownChoices.Select(c => c.Kind));
         Assert.Same(nodes.ShownChoices[0], nodes.Chosen);
 
         nodes.Search = "zzzz";

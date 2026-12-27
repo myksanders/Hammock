@@ -56,6 +56,9 @@ public sealed class GoldenImageTests : IDisposable
     public void Pixel_art_keeps_hard_edges_and_other_pictures_dont() => Check("pixel-art", ReferenceCards.PixelArt());
 
     [Fact]
+    public void Every_pattern_noise_gradient_warp_and_streak() => Check("materials", ReferenceCards.Materials(), withBleed: false);
+
+    [Fact]
     public void Shape_looks_mats_bands_and_rings() => Check("shape-looks", ReferenceCards.ShapeLooks());
 
     [Fact]

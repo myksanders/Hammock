@@ -1,3 +1,4 @@
+using System.Numerics;
 using Hammock.Evaluation.Looks;
 using SkiaSharp;
 
@@ -32,14 +33,23 @@ internal static class EffectNodes
         LevelsEffect l => Filtered(r, l.Picture, ColourShaders.Levels(l.Black, l.White, l.Gamma)),
         CurvesEffect c => Filtered(r, c.Picture, ColourShaders.Curves(c.Shadows, c.Midtones, c.Highlights)),
         HueSaturationEffect h => Filtered(r, h.Picture, ColourShaders.HueSaturation(h.Hue, h.Saturation, h.Brightness)),
+        GradientMapEffect { IsPlain: false } m => Ramps.Map(r, m),
         GradientMapEffect m => Filtered(r, m.Picture, ColourShaders.GradientMap(Colour(r, m.Shadows, 1), Colour(r, m.Midtones, 1), Colour(r, m.Highlights, 1))),
         MaskEffect m => Mask(r, m),
         CompositeEffect c => Composite(r, c),
         HeightNormalEffect n => HeightToNormal(r, n),
         LightEffect l => Filtered(r, l.Normals, ColourShaders.Light(l.Angle, l.Altitude, Colour(r, l.Colour, 1), l.Part)),
         SolidEffect s => Solid(r, s),
-        GradientEffect g => Gradient(r, g),
+        GradientEffect { IsPlain: true, Style: LookGradient.Linear or LookGradient.Radial } g => Gradient(r, g),
+        GradientEffect g => Ramps.Draw(r, g),
+        NoiseEffect { Kind: LookNoise.Fibres or LookNoise.Scratches } n => Strands.Draw(r, n),
         NoiseEffect n => Noise.Draw(r, n),
+        PatternEffect p => Patterns.Draw(r, p),
+        AssetEffect a => LaidPictures.Draw(r, r.Sources.Asset(a.Asset), a.Lay),
+        ArtEffect a => LaidPictures.Draw(r, r.Sources.Art(a.Card), a.Lay),
+        WarpEffect w => Moves.Warp(r, w),
+        TransformEffect t => Moves.Transform(r, t),
+        StreakBlurEffect s => Moves.Streak(r, s),
         ShapeFillEffect s => FillShape(r, s),
         _ => throw new NotSupportedException($"No way to draw a {effect.GetType().Name}."),
     };
@@ -129,7 +139,7 @@ internal static class EffectNodes
 
     // Pixels read and written as floats from 0 to 1, colours unpremultiplied, so the arithmetic nodes keep the
     // precision the pictures between nodes have (ADR 0048).
-    private static (float[] Pixels, int Width, int Height) Read(SKImage image)
+    internal static (float[] Pixels, int Width, int Height) Read(SKImage image)
     {
         var info = new SKImageInfo(image.Width, image.Height, SKColorType.RgbaF32, SKAlphaType.Unpremul, SKColorSpace.CreateSrgb());
         var pixels = new float[image.Width * image.Height * 4];
@@ -162,6 +172,49 @@ internal static class EffectNodes
             using var floats = SKImage.FromPixelCopy(info, handle.AddrOfPinnedObject(), info.RowBytes)
                 ?? throw new InvalidOperationException("Can't make a look's picture.");
             return r.PaintPixels(c => c.DrawImage(floats, 0, 0));
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    /// <summary>
+    /// Pixels with their colours already multiplied by their coverage: what may be averaged with its neighbours, for nodes that
+    /// take a point from between pixels.
+    /// </summary>
+    internal static Vector4[] ReadBlended(SKImage image)
+    {
+        var info = new SKImageInfo(image.Width, image.Height, SKColorType.RgbaF32, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
+        var pixels = new Vector4[image.Width * image.Height];
+        Pinned(pixels, start => Bands.For(image.Width, image.Height, (from, to) =>
+        {
+            if (!image.ReadPixels(info.WithSize(image.Width, to - from), start + (nint)((long)from * info.RowBytes), info.RowBytes, 0, from))
+            {
+                throw new InvalidOperationException("Can't read a look's picture.");
+            }
+        }));
+        return pixels;
+    }
+
+    internal static SKImage WriteBlended(EffectRaster r, Vector4[] pixels)
+    {
+        var info = new SKImageInfo(r.Width, r.Height, SKColorType.RgbaF32, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
+        SKImage? image = null;
+        Pinned(pixels, start =>
+        {
+            using var floats = SKImage.FromPixels(info, start, info.RowBytes) ?? throw new InvalidOperationException("Can't make a look's picture.");
+            image = r.PaintPixels(c => c.DrawImage(floats, 0, 0));
+        });
+        return image!;
+    }
+
+    private static void Pinned(Vector4[] pixels, Action<nint> work)
+    {
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            work(handle.AddrOfPinnedObject());
         }
         finally
         {
@@ -422,7 +475,7 @@ internal static class EffectNodes
         var (start, end) = (Colour(r, g.Start, 1), Colour(r, g.End, 1));
         var middle = new SKPoint(box.MidX, box.MidY);
         SKShader shader;
-        if (g.Radial)
+        if (g.Style == LookGradient.Radial)
         {
             var radius = Math.Max(0.01f, (float)Math.Sqrt((box.Width * box.Width) + (box.Height * box.Height)) / 2);
             shader = SKShader.CreateRadialGradient(middle, radius, [start, end], SKShaderTileMode.Clamp);
@@ -468,6 +521,13 @@ internal static class EffectNodes
         LookBlend.Overlay => SKBlendMode.Overlay,
         LookBlend.Darken => SKBlendMode.Darken,
         LookBlend.Lighten => SKBlendMode.Lighten,
+        LookBlend.HardLight => SKBlendMode.HardLight,
+        LookBlend.Difference => SKBlendMode.Difference,
+        LookBlend.Exclusion => SKBlendMode.Exclusion,
+        LookBlend.Hue => SKBlendMode.Hue,
+        LookBlend.Saturation => SKBlendMode.Saturation,
+        LookBlend.Colour => SKBlendMode.Color,
+        LookBlend.Luminosity => SKBlendMode.Luminosity,
         _ => SKBlendMode.SrcOver,
     };
 }

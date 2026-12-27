@@ -27,6 +27,10 @@ public static class EffectTree
             CompositeEffect e => [e.Picture, e.Other],
             HeightNormalEffect e => [e.Picture],
             LightEffect e => [e.Normals],
+            WarpEffect e => [e.Picture, e.By],
+            TransformEffect e => [e.Picture],
+            StreakBlurEffect e => [e.Picture],
+            PatternEffect { Tone: { } tone } => [tone],
             _ => [],
         };
     }

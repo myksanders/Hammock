@@ -20,6 +20,8 @@ public sealed class EffectRaster : IDisposable
     private readonly Dictionary<Effect, Node> _done = [];
     private IRenderSources _sources;
     private CancellationToken _cancel;
+    private readonly Dictionary<Effect, TimeSpan> _elsewhere = [];
+    private LayerBoxes? _boxes;
     private long _inputTicks;
 
     /// <summary>
@@ -36,6 +38,18 @@ public sealed class EffectRaster : IDisposable
 
         // The pixel size is whole, so the scale is fitted to it: the picture covers the area exactly.
         (ScaleX, ScaleY) = (Width / area.Width, Height / area.Height);
+    }
+
+    // A raster of the same layer over another area, for a node that looks elsewhere in its input.
+    private EffectRaster(EffectRaster from, RectD area, int width, int height)
+    {
+        _layer = from._layer;
+        _area = area;
+        _sources = from._sources;
+        _cancel = from._cancel;
+        _boxes = from._boxes;
+        (Width, Height) = (width, height);
+        (ScaleX, ScaleY) = (width / area.Width, height / area.Height);
     }
 
     /// <summary>The pictures' size in pixels.</summary>
@@ -55,6 +69,9 @@ public sealed class EffectRaster : IDisposable
 
     /// <summary>What the layer draws, for nodes that need its outline.</summary>
     public IReadOnlyList<DrawOp> LayerOps => _layer;
+
+    /// <summary>The boxes of what the layer draws and of its outline, which gradients, turns and streaks are about.</summary>
+    public LayerBoxes Boxes => _boxes ??= EffectPictures.Boxes(_layer, _sources) ?? new LayerBoxes(_area);
 
     /// <summary>The area the pictures cover, in the layer's points.</summary>
     public RectD Area => _area;
@@ -91,6 +108,11 @@ public sealed class EffectRaster : IDisposable
                 _done.Remove(gone);
                 node.Image.Dispose();
             }
+
+            foreach (var gone in _elsewhere.Keys.Where(e => !wanted.Contains(e)).ToList())
+            {
+                _elsewhere.Remove(gone);
+            }
         }
 
         // Pictures between nodes are half floats, so slopes, blurs and levels don't band; the result is bytes again,
@@ -114,7 +136,19 @@ public sealed class EffectRaster : IDisposable
     }
 
     /// <summary>How long each node took to draw its own picture, not counting the nodes before it.</summary>
-    internal IReadOnlyDictionary<Effect, TimeSpan> Times => _done.ToDictionary(d => d.Key, d => d.Value.Time);
+    internal IReadOnlyDictionary<Effect, TimeSpan> Times
+    {
+        get
+        {
+            var times = _done.ToDictionary(d => d.Key, d => d.Value.Time);
+            foreach (var (effect, time) in _elsewhere)
+            {
+                times[effect] = times.GetValueOrDefault(effect) + time;
+            }
+
+            return times;
+        }
+    }
 
     /// <summary>The memory the kept node pictures take: four half floats a pixel.</summary>
     internal long Bytes => 8L * Width * Height * _done.Count;
@@ -150,6 +184,33 @@ public sealed class EffectRaster : IDisposable
         _done[effect] = new Node(image, Stopwatch.GetElapsedTime(0, total - _inputTicks));
         _inputTicks = outer + total;
         return image;
+    }
+
+    /// <summary>
+    /// The picture <paramref name="effect"/> gives over another area, <paramref name="width"/> × <paramref name="height"/> pixels:
+    /// for a node whose result here takes from elsewhere in its input. What a node gives then never depends on how much of the
+    /// layer is being drawn. The caller disposes it; it isn't kept, but the time it takes counts for the nodes that drew it.
+    /// </summary>
+    public SKImage Elsewhere(Effect effect, RectD area, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        var start = Stopwatch.GetTimestamp();
+        try
+        {
+            using var other = new EffectRaster(this, area, width, height);
+            var image = other.Image(effect);
+            foreach (var (drawn, time) in other.Times)
+            {
+                _elsewhere[drawn] = _elsewhere.GetValueOrDefault(drawn) + time;
+            }
+
+            other._done.Remove(effect);
+            return image;
+        }
+        finally
+        {
+            _inputTicks += Stopwatch.GetTimestamp() - start;
+        }
     }
 
     /// <summary>A new picture of the area, drawn by <paramref name="draw"/> on a canvas in pixels, starting transparent.</summary>

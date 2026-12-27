@@ -241,16 +241,16 @@ public sealed class EffectNodeTests
     [Fact]
     public void A_gradient_runs_across_the_layers_own_box_at_its_angle()
     {
-        var across = new GradientEffect(RgbColour.Black, RgbColour.White, 0, false);
+        var across = new GradientEffect(RgbColour.Black, RgbColour.White, 0, LookGradient.Linear);
         Assert.InRange(At(across, 10.2, 20).Red, 0, 6); // The square's left edge: the start.
         Assert.InRange(At(across, 20, 20).Red, 120, 136);
         Assert.InRange(At(across, 29.8, 20).Red, 249, 255); // Its right edge: the end.
         Assert.InRange(At(across, 2, 20).Red, 0, 1); // Before the box, the start colour carries on.
 
-        var up = new GradientEffect(RgbColour.Black, RgbColour.White, 90, false);
+        var up = new GradientEffect(RgbColour.Black, RgbColour.White, 90, LookGradient.Linear);
         Assert.True(At(up, 20, 11).Red > 235 && At(up, 20, 29).Red < 20); // 90°: from the bottom up.
 
-        var round = new GradientEffect(RgbColour.Black, RgbColour.White, 0, true);
+        var round = new GradientEffect(RgbColour.Black, RgbColour.White, 0, LookGradient.Radial);
         Assert.True(At(round, 20, 20).Red < 5 && At(round, 10.5, 10.5).Red > 230); // From the middle out to the corners.
     }
 

@@ -73,6 +73,36 @@ public static class LookShapes
         }
     }
 
+    /// <summary>
+    /// The box of the layer's own outline, without joining its parts into one: exact for a layer that isn't a clipped group, and
+    /// quick enough to ask at every painting. Null for a layer without an outline.
+    /// </summary>
+    public static RectD? Box(IReadOnlyList<DrawOp> layer, IRenderSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        ArgumentNullException.ThrowIfNull(sources);
+        SKRect? all = null;
+        foreach (var op in layer)
+        {
+            if (Own(op, sources) is not { } own)
+            {
+                continue;
+            }
+
+            using (own)
+            {
+                own.Transform(Matrix(Affine.Of(op.Transform)));
+                if (!own.IsEmpty)
+                {
+                    var box = own.TightBounds;
+                    all = all is { } others ? SKRect.Union(others, box) : box;
+                }
+            }
+        }
+
+        return all is { } r ? new RectD(r.Left, r.Top, r.Width, r.Height) : null;
+    }
+
     // Everything the layer draws, each outline placed by its transform, made one.
     private static SKPath Layer(IReadOnlyList<DrawOp> ops, IRenderSources sources)
     {

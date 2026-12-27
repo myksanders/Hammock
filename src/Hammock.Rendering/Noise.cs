@@ -1,3 +1,4 @@
+using System.Numerics;
 using Hammock.Evaluation.Looks;
 using SkiaSharp;
 
@@ -12,15 +13,22 @@ internal static class Noise
 {
     public static SKImage Draw(EffectRaster r, NoiseEffect noise)
     {
+        if (noise.Stretch != 1)
+        {
+            return DrawStretched(r, noise);
+        }
+
         var (width, height) = (r.Width, r.Height);
         var pixels = new float[width * height * 4];
         var size = noise.Size.Points;
+        var (cos, sin) = Direction(noise.Angle);
         Parallel.For(0, height, y =>
         {
-            var v = (r.Area.Y + ((y + 0.5) / r.ScaleY)) / size;
+            var py = (r.Area.Y + ((y + 0.5) / r.ScaleY)) / size;
             for (var x = 0; x < width; x++)
             {
-                var u = (r.Area.X + ((x + 0.5) / r.ScaleX)) / size;
+                var px = (r.Area.X + ((x + 0.5) / r.ScaleX)) / size;
+                var (u, v) = noise.Angle == 0 ? (px, py) : ((px * cos) + (py * sin), (py * cos) - (px * sin));
                 var grey = (float)Math.Clamp(At(noise, u, v), 0, 1);
                 var p = ((y * width) + x) * 4;
                 (pixels[p], pixels[p + 1], pixels[p + 2], pixels[p + 3]) = (grey, grey, grey, 1);
@@ -28,6 +36,58 @@ internal static class Noise
         });
 
         return EffectNodes.Write(r, pixels, width, height);
+    }
+
+    // The way along an angle, anticlockwise on a page whose y runs down.
+    private static (double X, double Y) Direction(double angle) => (Math.Cos(angle * Math.PI / 180), -Math.Sin(angle * Math.PI / 180));
+
+    // Streaks are often thinner than a pixel. Each pixel then averages the streaks across it, up to a few, and what is finer
+    // still fades as an average of more would, so brushing looks as strong on screen as it prints.
+    private static SKImage DrawStretched(EffectRaster r, NoiseEffect noise)
+    {
+        const int MostSamples = 6;
+        var (width, height) = (r.Width, r.Height);
+        var pixels = new Vector4[width * height];
+        var size = noise.Size.Points;
+        var (cos, sin) = Direction(noise.Angle);
+        var middle = noise.Kind == LookNoise.Cellular ? 0.45 : 0.5;
+        var layers = Enumerable.Range(0, noise.Detail).Select(octave =>
+        {
+            var frequency = Math.Pow(2, octave);
+            var streak = size * r.Scale / frequency; // pixels across one
+            var samples = (int)Math.Clamp(Math.Ceiling(1.5 / streak), 1, MostSamples);
+            return (Frequency: frequency, Weight: 1 / frequency, Samples: samples, Keep: Math.Min(1, Math.Sqrt(streak * samples)), Seed: Mix(noise.Seed, (uint)octave));
+        }).ToArray();
+        var weight = layers.Sum(l => l.Weight);
+        var pixel = 1 / (r.Scale * size);
+        Bands.For(width, height, (from, to) =>
+        {
+            for (var y = from; y < to; y++)
+            {
+                var py = (r.Area.Y + ((y + 0.5) / r.ScaleY)) / size;
+                for (var x = 0; x < width; x++)
+                {
+                    var px = (r.Area.X + ((x + 0.5) / r.ScaleX)) / size;
+                    var (u, v) = (((px * cos) + (py * sin)) / noise.Stretch, (py * cos) - (px * sin));
+                    var sum = 0.0;
+                    foreach (var layer in layers)
+                    {
+                        var here = 0.0;
+                        for (var s = 0; s < layer.Samples; s++)
+                        {
+                            var across = (v + (pixel * (((s + 0.5) / layer.Samples) - 0.5))) * layer.Frequency;
+                            here += noise.Kind == LookNoise.Cellular ? Cellular(u * layer.Frequency, across, layer.Seed) : Value(u * layer.Frequency, across, layer.Seed);
+                        }
+
+                        sum += layer.Weight * (middle + (((here / layer.Samples) - middle) * layer.Keep));
+                    }
+
+                    var grey = (float)Math.Clamp(sum / weight, 0, 1);
+                    pixels[(y * width) + x] = new Vector4(grey, grey, grey, 1);
+                }
+            }
+        });
+        return EffectNodes.WriteBlended(r, pixels);
     }
 
     /// <summary>The noise at (<paramref name="u"/>, <paramref name="v"/>) in cells: 0 to 1, layers of detail added in halves.</summary>
@@ -80,11 +140,11 @@ internal static class Noise
 
     private static double Lerp(double a, double b, double t) => a + ((b - a) * t);
 
-    private static double Random(long x, long y, uint seed, uint channel) =>
+    internal static double Random(long x, long y, uint seed, uint channel) =>
         Mix(Mix(Mix(seed, unchecked((uint)x)), unchecked((uint)y)), channel) / (double)uint.MaxValue;
 
     // Murmur3's finaliser over the two values: small changes in either scatter every bit.
-    private static uint Mix(uint a, uint b)
+    internal static uint Mix(uint a, uint b)
     {
         unchecked
         {

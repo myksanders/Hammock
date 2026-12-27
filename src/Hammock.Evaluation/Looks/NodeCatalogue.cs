@@ -50,15 +50,23 @@ public sealed record TextFlow(string Text) : Flow
 /// <summary>An input or output of a kind of node. An input's <see cref="Default"/> is used while nothing is wired to it and the node has no setting for it.</summary>
 public sealed record PortInfo(string Name, PortType Type, LookValue? Default = null);
 
-/// <summary>What an option holds: one of a list of names, or a card field.</summary>
+/// <summary>What an option holds.</summary>
 public enum OptionType
 {
+    /// <summary>One of a list of names.</summary>
     Choice,
 
+    /// <summary>A card field.</summary>
     Field,
+
+    /// <summary>A row of colours, each at its place (<see cref="ColoursSetting"/>).</summary>
+    Colours,
+
+    /// <summary>One of the project's pictures (<see cref="AssetSetting"/>).</summary>
+    Asset,
 }
 
-/// <summary>A setting of a node that isn't a wire: a blend mode, a unit, the card field to read.</summary>
+/// <summary>A setting of a node that isn't a wire: a blend mode, a unit, the card field to read, a row of colours.</summary>
 public sealed record OptionInfo(string Name, OptionType Type, ValueList<string> Choices = default)
 {
     public string? Default => Choices.IsEmpty ? null : Choices[0];
@@ -90,6 +98,12 @@ public enum LookProblemKind
 
     /// <summary>Two colours of different kinds (RGB and CMYK) can't be mixed without a print profile.</summary>
     MixedColourKinds,
+
+    /// <summary>No picture is chosen.</summary>
+    NoPicture,
+
+    /// <summary>The project doesn't have the picture that is chosen, perhaps as the look came from another project.</summary>
+    PictureMissing,
 }
 
 /// <summary>A node that passed its input through for a card, and why. <see cref="Path"/> leads through groups to its graph.</summary>
@@ -116,6 +130,9 @@ public interface INodeInputs
     /// <summary>The layer whose look this is, as it is on the card; null when it isn't known.</summary>
     Layer? Layer => null;
 
+    /// <summary>Whether the project has the picture of this name.</summary>
+    bool HasPicture(string asset) => true;
+
     Flow Input(string name);
 
     LookValue? Setting(string name);
@@ -133,6 +150,9 @@ public interface INodeInputs
     bool YesNo(string name) => ((YesNoFlow)Input(name)).Value;
 
     string Text(string name) => ((TextFlow)Input(name)).Text;
+
+    /// <summary>The colours of a row, in order; none when it isn't set.</summary>
+    ValueList<PlacedColour> Row(string name) => Setting(name) is ColoursSetting row ? row.Row : [];
 
     /// <summary>The option's choice, or its first when unset; a choice the kind doesn't have fails the node.</summary>
     string Choice(string name);
@@ -169,6 +189,9 @@ public static class NodeCatalogue
     /// <summary>The direction node: an angle and a distance as a move across and down, following the project light.</summary>
     public const string Direction = "value.direction";
 
+    /// <summary>The option holding the colours between a gradient's ends.</summary>
+    public const string MoreColours = "More colours";
+
     private static readonly NumberSetting Hundred = new(100);
 
     private static readonly FrozenDictionary<string, LookBlend> Blends = new Dictionary<string, LookBlend>
@@ -182,6 +205,13 @@ public static class NodeCatalogue
         ["soft-light"] = LookBlend.SoftLight,
         ["colour-dodge"] = LookBlend.ColourDodge,
         ["colour-burn"] = LookBlend.ColourBurn,
+        ["hard-light"] = LookBlend.HardLight,
+        ["difference"] = LookBlend.Difference,
+        ["exclusion"] = LookBlend.Exclusion,
+        ["hue"] = LookBlend.Hue,
+        ["saturation"] = LookBlend.Saturation,
+        ["colour"] = LookBlend.Colour,
+        ["luminosity"] = LookBlend.Luminosity,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LookComposite> Composites = new Dictionary<string, LookComposite>
@@ -204,6 +234,62 @@ public static class NodeCatalogue
         ["all"] = LightPart.All,
         ["highlights"] = LightPart.Highlights,
         ["shadows"] = LightPart.Shadows,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookNoise> Noises = new Dictionary<string, LookNoise>
+    {
+        ["value"] = LookNoise.Value,
+        ["cellular"] = LookNoise.Cellular,
+        ["fibres"] = LookNoise.Fibres,
+        ["scratches"] = LookNoise.Scratches,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookGradient> Gradients = new Dictionary<string, LookGradient>
+    {
+        ["linear"] = LookGradient.Linear,
+        ["radial"] = LookGradient.Radial,
+        ["around"] = LookGradient.Around,
+        ["diamond"] = LookGradient.Diamond,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookFit> Fits = new Dictionary<string, LookFit>
+    {
+        ["cover"] = LookFit.Cover,
+        ["stretch"] = LookFit.Stretch,
+        ["tile"] = LookFit.Tile,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookWarp> Warps = new Dictionary<string, LookWarp>
+    {
+        ["both-ways"] = LookWarp.BothWays,
+        ["along-angle"] = LookWarp.AlongAngle,
+        ["by-slope"] = LookWarp.BySlope,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookPivot> Pivots = new Dictionary<string, LookPivot>
+    {
+        ["middle"] = LookPivot.Middle,
+        ["top-left"] = LookPivot.TopLeft,
+        ["top-right"] = LookPivot.TopRight,
+        ["bottom-left"] = LookPivot.BottomLeft,
+        ["bottom-right"] = LookPivot.BottomRight,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookPattern> Patterns = new Dictionary<string, LookPattern>
+    {
+        ["lines"] = LookPattern.Lines,
+        ["dots"] = LookPattern.Dots,
+        ["checks"] = LookPattern.Checks,
+        ["hexagons"] = LookPattern.Hexagons,
+        ["rays"] = LookPattern.Rays,
+        ["weave"] = LookPattern.Weave,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookStreak> Streaks = new Dictionary<string, LookStreak>
+    {
+        ["along-angle"] = LookStreak.AlongAngle,
+        ["around-middle"] = LookStreak.AroundMiddle,
+        ["out-from-middle"] = LookStreak.OutFromMiddle,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LengthUnit> Units = new Dictionary<string, LengthUnit>
@@ -254,7 +340,7 @@ public static class NodeCatalogue
             "picture.blend",
             [Picture("Below"), Picture("Above"), new PortInfo("Opacity", PortType.Number, Hundred)],
             [Picture("Picture")],
-            [new OptionInfo("Mode", OptionType.Choice, [.. Blends.Keys.OrderBy(k => Blends[k])])],
+            [Choice("Mode", Blends)],
             i => Pic(new BlendEffect(i.Picture("Below"), i.Picture("Above"), Blends[i.Choice("Mode")], Percent(i.Number("Opacity"))))),
 
         Kind(
@@ -285,7 +371,7 @@ public static class NodeCatalogue
             "picture.composite",
             [Picture("Picture"), Picture("Other")],
             [Picture("Picture")],
-            [new OptionInfo("Mode", OptionType.Choice, [.. Composites.Keys.OrderBy(k => Composites[k])])],
+            [Choice("Mode", Composites)],
             i => Pic(new CompositeEffect(i.Picture("Picture"), i.Picture("Other"), Composites[i.Choice("Mode")]))),
 
         // Colours.
@@ -321,10 +407,17 @@ public static class NodeCatalogue
                 new PortInfo("Shadows", PortType.Colour, new ColourSetting(RgbColour.Black)),
                 new PortInfo("Midtones", PortType.Colour, new ColourSetting(new RgbColour(0x80, 0x80, 0x80))),
                 new PortInfo("Highlights", PortType.Colour, new ColourSetting(RgbColour.White)),
+                Repeat,
+                Shift,
             ],
             [Picture("Picture")],
-            [],
-            i => Pic(new GradientMapEffect(i.Picture("Picture"), i.Colour("Shadows"), i.Colour("Midtones"), i.Colour("Highlights")))),
+            [new OptionInfo(MoreColours, OptionType.Colours)],
+            i => Pic(new GradientMapEffect(i.Picture("Picture"), i.Colour("Shadows"), i.Colour("Midtones"), i.Colour("Highlights"))
+            {
+                Between = i.Row(MoreColours),
+                Repeat = Runs(i),
+                Shift = PartOfRun(i),
+            })),
 
         // Shapes: outlines that stay vectors to the PDF.
         Kind(
@@ -399,10 +492,17 @@ public static class NodeCatalogue
                 new PortInfo("Start", PortType.Colour, new ColourSetting(RgbColour.Black)),
                 new PortInfo("End", PortType.Colour, new ColourSetting(RgbColour.White)),
                 new PortInfo("Angle", PortType.Number, new NumberSetting(90)),
+                Repeat,
+                Shift,
             ],
             [Picture("Picture")],
-            [new OptionInfo("Style", OptionType.Choice, ["linear", "radial"])],
-            i => Pic(new GradientEffect(i.Colour("Start"), i.Colour("End"), Finite(i.Number("Angle")) % 360, i.Choice("Style") == "radial"))),
+            [Choice("Style", Gradients), new OptionInfo(MoreColours, OptionType.Colours)],
+            i => Pic(new GradientEffect(i.Colour("Start"), i.Colour("End"), Finite(i.Number("Angle")) % 360, Gradients[i.Choice("Style")])
+            {
+                Between = i.Row(MoreColours),
+                Repeat = Runs(i),
+                Shift = PartOfRun(i),
+            })),
         Kind(
             "picture.noise",
             [
@@ -410,14 +510,82 @@ public static class NodeCatalogue
                 new PortInfo("Detail", PortType.Number, new NumberSetting(1)),
                 new PortInfo("Seed", PortType.Number, new NumberSetting(0)),
                 new PortInfo("Per card", PortType.YesNo, new YesNoSetting(true)),
+                new PortInfo("Stretch", PortType.Number, new NumberSetting(1)),
+                new PortInfo("Angle", PortType.Number, new NumberSetting(0)),
             ],
             [Picture("Picture")],
-            [new OptionInfo("Kind", OptionType.Choice, ["value", "cellular"])],
+            [Choice("Kind", Noises)],
             i => Pic(new NoiseEffect(
-                i.Choice("Kind") == "cellular" ? LookNoise.Cellular : LookNoise.Value,
+                Noises[i.Choice("Kind")],
                 Length.Max(Length.Point(0.1m), i.Length("Size")),
                 (int)Math.Clamp(Math.Round(i.Number("Detail")), 1, 8),
-                Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", i.Number("Seed"))))),
+                Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", i.Number("Seed")))
+            {
+                Stretch = Math.Clamp(Finite(i.Number("Stretch")), 1, 1000),
+                Angle = Finite(i.Number("Angle")) % 360,
+            })),
+        Kind(
+            "picture.pattern",
+            [
+                new PortInfo("Size", PortType.Length, new LengthSetting(Length.Millimetre(1.5m))),
+                new PortInfo("Angle", PortType.Number, new NumberSetting(45)),
+                new PortInfo("Thickness", PortType.Number, new NumberSetting(50)),
+                Picture("Tone"),
+            ],
+            [Picture("Picture")],
+            [Choice("Kind", Patterns), new OptionInfo("Edge", OptionType.Choice, ["crisp", "rounded"])],
+            i => Pic(new PatternEffect(
+                Patterns[i.Choice("Kind")],
+                Length.Max(Length.Point(0.1m), i.Length("Size")),
+                Finite(i.Number("Angle")) % 360,
+                Percent(i.Number("Thickness")),
+                i.Choice("Edge") == "rounded")
+            {
+                Tone = i.Picture("Tone") is var tone and not EmptyPicture ? tone : null,
+            })),
+
+        // Pictures from outside the look.
+        Kind(
+            "picture.file",
+            Laid,
+            [Picture("Picture")],
+            [new OptionInfo("File", OptionType.Asset), Choice("Fit", Fits)],
+            i => i.Setting("File") is not AssetSetting { Asset: var asset } ? throw new NodeFailedException(LookProblemKind.NoPicture)
+                : !i.HasPicture(asset) ? throw new NodeFailedException(LookProblemKind.PictureMissing)
+                : Pic(new AssetEffect(asset, LayOf(i)))),
+        Kind("picture.art", Laid, [Picture("Picture")], [Choice("Fit", Fits)], i => Pic(new ArtEffect(i.Card.Id, LayOf(i)))),
+
+        // Moving a picture's points about.
+        Kind(
+            "picture.warp",
+            [Picture("Picture"), Picture("By"), new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(1))), new PortInfo("Angle", PortType.Number, new NumberSetting(0))],
+            [Picture("Picture")],
+            [Choice("Way", Warps)],
+            i => Pic(new WarpEffect(i.Picture("Picture"), i.Picture("By"), i.Length("Amount"), Warps[i.Choice("Way")], Finite(i.Number("Angle")) % 360))),
+        Kind(
+            "picture.transform",
+            [
+                Picture("Picture"),
+                new PortInfo("Scale across", PortType.Number, Hundred),
+                new PortInfo("Scale down", PortType.Number, Hundred),
+                new PortInfo("Turn", PortType.Number, new NumberSetting(0)),
+            ],
+            [Picture("Picture")],
+            [new OptionInfo("Mirror", OptionType.Choice, ["none", "across", "down", "both"]), Choice("About", Pivots)],
+            i => Pic(new TransformEffect(
+                i.Picture("Picture"),
+                Math.Clamp(Finite(i.Number("Scale across")) / 100, 0.001, 100),
+                Math.Clamp(Finite(i.Number("Scale down")) / 100, 0.001, 100),
+                Finite(i.Number("Turn")) % 360,
+                i.Choice("Mirror") is "across" or "both",
+                i.Choice("Mirror") is "down" or "both",
+                Pivots[i.Choice("About")]))),
+        Kind(
+            "picture.streak-blur",
+            [Picture("Picture"), new PortInfo("Length", PortType.Length, new LengthSetting(Length.Millimetre(3))), new PortInfo("Angle", PortType.Number, new NumberSetting(0))],
+            [Picture("Picture")],
+            [Choice("Way", Streaks)],
+            i => Pic(new StreakBlurEffect(i.Picture("Picture"), Length.Max(Length.Zero, i.Length("Length")), Streaks[i.Choice("Way")], Finite(i.Number("Angle")) % 360))),
 
         // Values.
         Kind("value.number", [new PortInfo("Number", PortType.Number, new NumberSetting(0))], [new PortInfo("Number", PortType.Number)], [], i => Out("Number", i.Input("Number"))),
@@ -429,6 +597,25 @@ public static class NodeCatalogue
             [new PortInfo("Result", PortType.Number)],
             [new OptionInfo("Operation", OptionType.Choice, ["add", "subtract", "multiply", "divide", "minimum", "maximum"])],
             i => Out("Result", new NumberFlow(Finite(Maths(i.Choice("Operation"), i.Number("A"), i.Number("B")))))),
+        Kind(
+            "value.map-range",
+            [
+                new PortInfo("Number", PortType.Number, new NumberSetting(0)),
+                new PortInfo("From low", PortType.Number, new NumberSetting(0)),
+                new PortInfo("From high", PortType.Number, new NumberSetting(10)),
+                new PortInfo("To low", PortType.Number, new NumberSetting(0)),
+                new PortInfo("To high", PortType.Number, Hundred),
+                new PortInfo("Stay within", PortType.YesNo, new YesNoSetting(true)),
+            ],
+            [new PortInfo("Number", PortType.Number)],
+            [],
+            i =>
+            {
+                var (low, high) = (i.Number("From low"), i.Number("From high"));
+                var part = Finite((i.Number("Number") - low) / (high - low)); // a range of nothing has no answer
+                part = i.YesNo("Stay within") ? Math.Clamp(part, 0, 1) : part;
+                return Out("Number", new NumberFlow(Finite(i.Number("To low") + (part * (i.Number("To high") - i.Number("To low"))))));
+            }),
         Kind(
             "value.number-to-length",
             [new PortInfo("Number", PortType.Number, new NumberSetting(0))],
@@ -580,6 +767,38 @@ public static class NodeCatalogue
         new(kind, inputs, outputs, options, work);
 
     private static PortInfo Picture(string name) => new(name, PortType.Picture);
+
+    private static OptionInfo Choice<T>(string name, FrozenDictionary<string, T> choices)
+        where T : struct, Enum => new(name, OptionType.Choice, [.. choices.Keys.OrderBy(k => choices[k])]);
+
+    // How a gradient's colours run: how many times, and where in a run they start, in percent of one.
+    private static PortInfo Repeat => new("Repeat", PortType.Number, new NumberSetting(1));
+
+    private static PortInfo Shift => new("Shift", PortType.Number, new NumberSetting(0));
+
+    private static double Runs(INodeInputs i) => Math.Clamp(Finite(i.Number("Repeat")), 0.01, 1000);
+
+    private static double PartOfRun(INodeInputs i)
+    {
+        var shift = Finite(i.Number("Shift")) / 100;
+        return shift - Math.Floor(shift);
+    }
+
+    // How a picture from a file or the card is laid.
+    private static ValueList<PortInfo> Laid =>
+    [
+        new PortInfo("Size", PortType.Length, new LengthSetting(Length.Millimetre(20))),
+        new PortInfo("Angle", PortType.Number, new NumberSetting(0)),
+        new PortInfo("X", PortType.Length, new LengthSetting(Length.Zero)),
+        new PortInfo("Y", PortType.Length, new LengthSetting(Length.Zero)),
+    ];
+
+    private static PictureLay LayOf(INodeInputs i)
+    {
+        var fit = Fits[i.Choice("Fit")];
+        var size = fit == LookFit.Tile ? Length.Max(Length.Point(0.5m), i.Length("Size")) : Length.Zero; // only a tile has one
+        return new PictureLay(fit, size, Finite(i.Number("Angle")) % 360, i.Length("X"), i.Length("Y"));
+    }
 
     private static PortInfo ShapePort(string name) => new(name, PortType.Shape);
 

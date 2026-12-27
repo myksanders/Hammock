@@ -54,14 +54,19 @@ public static class EffectPictures
     public static RectD? Area(Effect effect, IEnumerable<DrawOp> ops, IRenderSources sources)
     {
         ArgumentNullException.ThrowIfNull(effect);
-        if (Bounds(ops, sources) is not { } box)
+        if (Boxes([.. ops], sources) is not { } boxes)
         {
             return null;
         }
 
-        var (left, top, right, bottom) = EffectMeasure.Reach(effect);
+        var (left, top, right, bottom) = EffectMeasure.Reach(effect, boxes);
+        var box = boxes.Drawn;
         return new RectD(box.X - left - 1, box.Y - top - 1, box.Width + left + right + 2, box.Height + top + bottom + 2);
     }
+
+    /// <summary>The boxes looks of <paramref name="ops"/> are measured against; null when they draw nothing.</summary>
+    public static LayerBoxes? Boxes(IReadOnlyList<DrawOp> ops, IRenderSources sources) =>
+        Bounds(ops, sources) is { } drawn ? new LayerBoxes(drawn, () => LookShapes.Box(ops, sources) ?? drawn) : null;
 
     /// <summary>
     /// <paramref name="ops"/> drawn through <paramref name="effect"/> into a transparent picture of <paramref name="area"/>

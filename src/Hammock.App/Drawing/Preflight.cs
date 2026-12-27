@@ -257,7 +257,7 @@ internal static class Preflight
                 {
                     anyPicture = true;
                     var asset = placed.Picture.Asset;
-                    var layer = template.AllLayers().OfType<ImageLayer>().FirstOrDefault(l => l.Asset == asset)?.Id;
+                    var layer = placed.Look ?? template.AllLayers().OfType<ImageLayer>().FirstOrDefault(l => l.Asset == asset)?.Id;
                     if (Inspect(project.Session.Assets.PathOf(asset)) is not { } info)
                     {
                         Shared(PreflightKind.PictureMissing, card, templateId, back, layer, asset);
@@ -308,7 +308,7 @@ internal static class Preflight
                 {
                     var art = placed.Art;
                     var name = LayerName(art.Layer);
-                    if (EndsNearTrim(placed.Placement, art.Width, art.Height, list, template.SafeMargin))
+                    if (!placed.InLook && EndsNearTrim(placed.Placement, art.Width, art.Height, list, template.SafeMargin))
                     {
                         Shared(PreflightKind.ArtEndsNearTrim, card, templateId, back, art.Layer, name);
                     }

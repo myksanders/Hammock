@@ -5220,11 +5220,11 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_gradient" xml:space="preserve">
-    <value>A blend from one colour to another across the layer: in a line at an angle, or outwards from the middle.</value>
+    <value>A blend of colours across the layer: in a line at an angle, outwards from the middle, around it, or in diamonds. Add more colours between the two ends on the bar, repeat the run for stripes, and shift where it starts.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_noise" xml:space="preserve">
-    <value>Random texture: soft clouds or cells. Detail adds finer grain. Per card gives every card its own pattern; the seed picks another one.</value>
+    <value>Random texture: soft clouds, cells, paper fibres or fine scratches. Detail adds finer grain, and Stretch draws it out along an angle, as brushing. Per card gives every card its own pattern; the seed picks another one.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_colour_invert" xml:space="preserve">
@@ -5248,7 +5248,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_colour_gradient_map" xml:space="preserve">
-    <value>Recolours by brightness: darks take one colour, middle tones another, lights a third.</value>
+    <value>Recolours by brightness: darks take one colour, middle tones another, lights a third. Add more colours on the bar and they take the middle tones’ place. Repeat runs through them several times: a rainbow over a relief, or contour lines.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_shape_offset" xml:space="preserve">
@@ -6381,5 +6381,293 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Design_KeepTemplateTip" xml:space="preserve">
     <value>Keep this template open, to try other templates’ cards on it</value>
     <comment>Tooltip of the lock beside Preview with.</comment>
+  </data>
+  <data name="Node_picture_file" xml:space="preserve">
+    <value>Picture file</value>
+    <comment>Node kind: a picture from the project's files</comment>
+  </data>
+  <data name="NodeHelp_picture_file" xml:space="preserve">
+    <value>One of the project’s pictures: a paper, a cloth, a photograph. Lay it over the layer (Cover or Stretch), or repeat it as a tile of a size you choose. Tiles start at the card’s corner, so a paper on two layers is one sheet.</value>
+    <comment>Shown by the "?" of the node</comment>
+  </data>
+  <data name="Node_picture_art" xml:space="preserve">
+    <value>Card art</value>
+    <comment>Node kind: the art of the card being drawn</comment>
+  </data>
+  <data name="NodeHelp_picture_art" xml:space="preserve">
+    <value>The card’s own art, laid over the layer. Nothing for a card without art.</value>
+    <comment>Shown by the "?" of the node</comment>
+  </data>
+  <data name="Node_picture_warp" xml:space="preserve">
+    <value>Warp</value>
+    <comment>Node kind: moves the points of a picture about</comment>
+  </data>
+  <data name="NodeHelp_picture_warp" xml:space="preserve">
+    <value>Pushes the picture about by how light another picture is: white one way, black the other, middle grey not at all. Wire noise into By for torn and wobbly edges. By its slope bends the picture as uneven glass or water does.</value>
+    <comment>Shown by the "?" of the node</comment>
+  </data>
+  <data name="Node_picture_transform" xml:space="preserve">
+    <value>Transform</value>
+    <comment>Node kind: scales, turns and mirrors a picture</comment>
+  </data>
+  <data name="NodeHelp_picture_transform" xml:space="preserve">
+    <value>Scales, turns or mirrors the picture about the layer’s middle or a corner. It is drawn again at its new size, so it stays sharp.</value>
+    <comment>Shown by the "?" of the node</comment>
+  </data>
+  <data name="Node_picture_pattern" xml:space="preserve">
+    <value>Pattern</value>
+    <comment>Node kind: even rows of marks</comment>
+  </data>
+  <data name="NodeHelp_picture_pattern" xml:space="preserve">
+    <value>White marks on black in even rows: lines, dots, checks, hexagons, rays or a weave. A picture wired into Tone sets how thick each mark is, dark for thin and light for thick: that is a halftone. Rounded marks are heights, ready for Height to normal.</value>
+    <comment>Shown by the "?" of the node</comment>
+  </data>
+  <data name="Node_picture_streak_blur" xml:space="preserve">
+    <value>Streak blur</value>
+    <comment>Node kind: a blur in one direction</comment>
+  </data>
+  <data name="NodeHelp_picture_streak_blur" xml:space="preserve">
+    <value>Smears the picture one way: along an angle, around the layer’s middle, or out from it. On noise it makes brushed metal; on a layer, speed.</value>
+    <comment>Shown by the "?" of the node</comment>
+  </data>
+  <data name="Node_value_map_range" xml:space="preserve">
+    <value>Map range</value>
+    <comment>Node kind: a number from one range to another</comment>
+  </data>
+  <data name="NodeHelp_value_map_range" xml:space="preserve">
+    <value>Turns a number from one range into another: a cost of 1 to 10 into 0 to 100 percent. With Stay within on, a number outside the first range gives the nearest end of the second.</value>
+    <comment>Shown by the "?" of the node</comment>
+  </data>
+  <data name="NodePort_Repeat" xml:space="preserve">
+    <value>Repeat</value>
+    <comment>Node port or option: how many times a gradient runs</comment>
+  </data>
+  <data name="NodePort_Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>Node port or option: where in its run a gradient starts, in percent</comment>
+  </data>
+  <data name="NodePort_Stretch" xml:space="preserve">
+    <value>Stretch</value>
+    <comment>Node port or option: how much longer than wide a noise's blobs are</comment>
+  </data>
+  <data name="NodePort_Thickness" xml:space="preserve">
+    <value>Thickness</value>
+    <comment>Node port or option: how much of a pattern its marks cover, in percent</comment>
+  </data>
+  <data name="NodePort_Tone" xml:space="preserve">
+    <value>Tone</value>
+    <comment>Node port or option: the picture that sets the thickness of a pattern's marks</comment>
+  </data>
+  <data name="NodePort_Edge" xml:space="preserve">
+    <value>Edge</value>
+    <comment>Node port or option: whether a pattern's marks are crisp or rounded</comment>
+  </data>
+  <data name="NodePort_File" xml:space="preserve">
+    <value>File</value>
+    <comment>Node port or option: the project picture a node uses</comment>
+  </data>
+  <data name="NodePort_Fit" xml:space="preserve">
+    <value>Fit</value>
+    <comment>Node port or option: how a picture lies over the layer</comment>
+  </data>
+  <data name="NodePort_By" xml:space="preserve">
+    <value>By</value>
+    <comment>Node port or option: the picture whose lightness moves another</comment>
+  </data>
+  <data name="NodePort_Way" xml:space="preserve">
+    <value>Way</value>
+    <comment>Node port or option: which way a warp or streak blur goes</comment>
+  </data>
+  <data name="NodePort_Scaleacross" xml:space="preserve">
+    <value>Scale across</value>
+    <comment>Node port or option: width in percent</comment>
+  </data>
+  <data name="NodePort_Scaledown" xml:space="preserve">
+    <value>Scale down</value>
+    <comment>Node port or option: height in percent</comment>
+  </data>
+  <data name="NodePort_Turn" xml:space="preserve">
+    <value>Turn</value>
+    <comment>Node port or option: degrees, anticlockwise</comment>
+  </data>
+  <data name="NodePort_Mirror" xml:space="preserve">
+    <value>Mirror</value>
+    <comment>Node port or option: which way a picture is mirrored</comment>
+  </data>
+  <data name="NodePort_About" xml:space="preserve">
+    <value>About</value>
+    <comment>Node port or option: the point a picture turns and scales about</comment>
+  </data>
+  <data name="NodePort_Fromlow" xml:space="preserve">
+    <value>From low</value>
+    <comment>Node port or option: one end of the range a number comes from</comment>
+  </data>
+  <data name="NodePort_Fromhigh" xml:space="preserve">
+    <value>From high</value>
+    <comment>Node port or option: other end of the range a number comes from</comment>
+  </data>
+  <data name="NodePort_Tolow" xml:space="preserve">
+    <value>To low</value>
+    <comment>Node port or option: one end of the range a number goes to</comment>
+  </data>
+  <data name="NodePort_Tohigh" xml:space="preserve">
+    <value>To high</value>
+    <comment>Node port or option: other end of the range a number goes to</comment>
+  </data>
+  <data name="NodePort_Staywithin" xml:space="preserve">
+    <value>Stay within</value>
+    <comment>Node port or option: keep the result between the two ends</comment>
+  </data>
+  <data name="NodePort_Morecolours" xml:space="preserve">
+    <value>More colours</value>
+    <comment>Node port or option: the colours between a gradient's two ends</comment>
+  </data>
+  <data name="NodeChoice_around" xml:space="preserve">
+    <value>Around</value>
+    <comment>Gradient style</comment>
+  </data>
+  <data name="NodeChoice_diamond" xml:space="preserve">
+    <value>Diamond</value>
+    <comment>Gradient style</comment>
+  </data>
+  <data name="NodeChoice_fibres" xml:space="preserve">
+    <value>Fibres</value>
+    <comment>Noise kind</comment>
+  </data>
+  <data name="NodeChoice_scratches" xml:space="preserve">
+    <value>Scratches</value>
+    <comment>Noise kind</comment>
+  </data>
+  <data name="NodeChoice_lines" xml:space="preserve">
+    <value>Lines</value>
+    <comment>Pattern kind</comment>
+  </data>
+  <data name="NodeChoice_dots" xml:space="preserve">
+    <value>Dots</value>
+    <comment>Pattern kind</comment>
+  </data>
+  <data name="NodeChoice_checks" xml:space="preserve">
+    <value>Checks</value>
+    <comment>Pattern kind</comment>
+  </data>
+  <data name="NodeChoice_hexagons" xml:space="preserve">
+    <value>Hexagons</value>
+    <comment>Pattern kind</comment>
+  </data>
+  <data name="NodeChoice_rays" xml:space="preserve">
+    <value>Rays</value>
+    <comment>Pattern kind</comment>
+  </data>
+  <data name="NodeChoice_weave" xml:space="preserve">
+    <value>Weave</value>
+    <comment>Pattern kind</comment>
+  </data>
+  <data name="NodeChoice_crisp" xml:space="preserve">
+    <value>Crisp</value>
+    <comment>Pattern edge</comment>
+  </data>
+  <data name="NodeChoice_rounded" xml:space="preserve">
+    <value>Rounded</value>
+    <comment>Pattern edge</comment>
+  </data>
+  <data name="NodeChoice_cover" xml:space="preserve">
+    <value>Cover</value>
+    <comment>Picture fit</comment>
+  </data>
+  <data name="NodeChoice_stretch" xml:space="preserve">
+    <value>Stretch</value>
+    <comment>Picture fit</comment>
+  </data>
+  <data name="NodeChoice_tile" xml:space="preserve">
+    <value>Tile</value>
+    <comment>Picture fit</comment>
+  </data>
+  <data name="NodeChoice_both_ways" xml:space="preserve">
+    <value>Both ways</value>
+    <comment>Warp way</comment>
+  </data>
+  <data name="NodeChoice_along_angle" xml:space="preserve">
+    <value>Along an angle</value>
+    <comment>Warp way</comment>
+  </data>
+  <data name="NodeChoice_by_slope" xml:space="preserve">
+    <value>By its slope</value>
+    <comment>Warp way</comment>
+  </data>
+  <data name="NodeChoice_none" xml:space="preserve">
+    <value>None</value>
+    <comment>Mirror</comment>
+  </data>
+  <data name="NodeChoice_down" xml:space="preserve">
+    <value>Down</value>
+    <comment>Mirror</comment>
+  </data>
+  <data name="NodeChoice_both" xml:space="preserve">
+    <value>Both</value>
+    <comment>Mirror</comment>
+  </data>
+  <data name="NodeChoice_middle" xml:space="preserve">
+    <value>Middle</value>
+    <comment>Point to turn about</comment>
+  </data>
+  <data name="NodeChoice_top_left" xml:space="preserve">
+    <value>Top left</value>
+    <comment>Point to turn about</comment>
+  </data>
+  <data name="NodeChoice_top_right" xml:space="preserve">
+    <value>Top right</value>
+    <comment>Point to turn about</comment>
+  </data>
+  <data name="NodeChoice_bottom_left" xml:space="preserve">
+    <value>Bottom left</value>
+    <comment>Point to turn about</comment>
+  </data>
+  <data name="NodeChoice_bottom_right" xml:space="preserve">
+    <value>Bottom right</value>
+    <comment>Point to turn about</comment>
+  </data>
+  <data name="NodeChoice_around_middle" xml:space="preserve">
+    <value>Around the middle</value>
+    <comment>Streak blur way</comment>
+  </data>
+  <data name="NodeChoice_out_from_middle" xml:space="preserve">
+    <value>Out from the middle</value>
+    <comment>Streak blur way</comment>
+  </data>
+  <data name="NodeChoice_hard_light" xml:space="preserve">
+    <value>Hard light</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_difference" xml:space="preserve">
+    <value>Difference</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_exclusion" xml:space="preserve">
+    <value>Exclusion</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_hue" xml:space="preserve">
+    <value>Hue</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_saturation" xml:space="preserve">
+    <value>Saturation</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_colour" xml:space="preserve">
+    <value>Colour</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeChoice_luminosity" xml:space="preserve">
+    <value>Luminosity</value>
+    <comment>Blend mode</comment>
+  </data>
+  <data name="NodeProblem_NoPicture" xml:space="preserve">
+    <value>No picture chosen yet: it gives nothing</value>
+    <comment>A node's warning</comment>
+  </data>
+  <data name="NodeProblem_PictureMissing" xml:space="preserve">
+    <value>This picture isn’t in the project: choose another, or add it again</value>
+    <comment>A node's warning</comment>
   </data>
 </root>

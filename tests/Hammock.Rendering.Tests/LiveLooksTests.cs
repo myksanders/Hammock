@@ -210,9 +210,18 @@ public sealed class LiveLooksTests
                 var t when t == typeof(Effect) => new SolidEffect(new RgbColour((byte)p.Position, 0, 0)),
                 var t when t == typeof(Colour) => RgbColour.Black,
                 var t when t == typeof(LookShape) => LayerShape.Instance,
-                var t => Activator.CreateInstance(t),
+                var t when t.IsValueType => Activator.CreateInstance(t),
+                _ => null,
             })])!;
-            Assert.Equal(pictures.Count(p => p.ParameterType == typeof(Effect)), EffectTree.Inputs((Effect)made).Count);
+
+            // And those that may be left out, which aren't part of making one.
+            var optional = kind.GetProperties().Where(p => p.PropertyType == typeof(Effect) && pictures.All(q => q.Name != p.Name)).ToList();
+            foreach (var picture in optional)
+            {
+                picture.SetValue(made, new SolidEffect(RgbColour.White));
+            }
+
+            Assert.Equal(pictures.Count(p => p.ParameterType == typeof(Effect)) + optional.Count, EffectTree.Inputs((Effect)made).Count);
         }
     }
 

@@ -21,9 +21,18 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
 
     /// <summary>
     /// Every project picture that will be drawn, in drawing order, with where it sits on the card, on the same
-    /// terms as <see cref="Texts"/>: whoever draws the list finds these pictures ahead of time.
+    /// terms as <see cref="Texts"/>: whoever draws the list finds these pictures ahead of time. The pictures looks use come
+    /// after those layers show (ADR 0059), each in the box it is laid over.
     /// </summary>
-    public IReadOnlyList<PlacedPicture> Pictures() => [.. Placed<ImageOp>().Select(p => new PlacedPicture(p.Op, p.Placement))];
+    public IReadOnlyList<PlacedPicture> Pictures() =>
+    [
+        .. Placed<ImageOp>().Select(p => new PlacedPicture(p.Op, p.Placement)),
+        .. InLooks<AssetEffect>().Select(p =>
+        {
+            var (box, fit) = LaidIn(p.Effect.Lay, p.Look);
+            return new PlacedPicture(new ImageOp(At(box), 1, p.Effect.Asset, Points(box.Width), Points(box.Height), fit), Affine.Translation(box.X, box.Y).Then(p.Placement)) { Look = p.Look.Layer };
+        }),
+    ];
 
     /// <summary>
     /// The project pictures that symbols in text will draw (ADR 0030), on the same terms as <see cref="Pictures"/>: each
@@ -60,11 +69,40 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
         return found;
     }
 
-    /// <summary>Every art frame that will be drawn, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
-    public IReadOnlyList<PlacedArt> Arts() => [.. Placed<ArtOp>().Select(p => new PlacedArt(p.Op, p.Placement))];
+    /// <summary>
+    /// Every art frame that will be drawn, in drawing order, with where it sits on the card, on the same terms as
+    /// <see cref="Texts"/>; then the card's art where looks use it (ADR 0059), in the box it is laid over.
+    /// </summary>
+    public IReadOnlyList<PlacedArt> Arts() =>
+    [
+        .. Placed<ArtOp>().Select(p => new PlacedArt(p.Op, p.Placement)),
+        .. InLooks<ArtEffect>().Select(p =>
+        {
+            var (box, fit) = LaidIn(p.Effect.Lay, p.Look);
+            return new PlacedArt(
+                new ArtOp(At(box), 1, p.Effect.Card, Points(box.Width), Points(box.Height), fit, default, 1, p.Look.Layer), Affine.Translation(box.X, box.Y).Then(p.Placement)) { InLook = true };
+        }),
+    ];
 
     /// <summary>Every layer drawn through a look, in drawing order, with where it sits on the card, on the same terms as <see cref="Texts"/>.</summary>
     public IReadOnlyList<(EffectOp Look, Affine Placement)> Looks() => Placed<EffectOp>();
+
+    // Every picture of a kind that looks lay over their layers, each once a look.
+    private IEnumerable<(T Effect, EffectOp Look, Affine Placement)> InLooks<T>()
+        where T : Effect =>
+        Looks().SelectMany(l => EffectTree.All(l.Look.Effect).OfType<T>().Select(e => (e, l.Look, l.Placement)));
+
+    // The box a look's picture is drawn at, for its resolution: about the layer's own (exactly where it lies takes laying out
+    // its text), or one tile's width, with room for one up to three times as tall, so that is read sharp enough too.
+    private static (RectD Box, ImageFit Fit) LaidIn(PictureLay lay, EffectOp look)
+    {
+        var box = LayerGeometry.Bounds(look.Children);
+        return lay.Fit == LookFit.Tile ? (new RectD(box.X, box.Y, lay.Size.Points, lay.Size.Points * 3), ImageFit.Fit) : (box, ImageFit.Fill);
+    }
+
+    private static Transform At(RectD box) => Transform.At(Points(box.X), Points(box.Y));
+
+    private static Length Points(double points) => Length.From(points, LengthUnit.Point);
 
     private List<(T Op, Affine Placement)> Placed<T>()
         where T : DrawOp
@@ -102,10 +140,18 @@ public sealed record DisplayList(PhysicalSize Size, Length Bleed, ValueList<Draw
 public sealed record PlacedText(TextOp Text, Affine Placement);
 
 /// <summary>A project picture on a card and the transform from its box's top-left to card points.</summary>
-public sealed record PlacedPicture(ImageOp Picture, Affine Placement);
+public sealed record PlacedPicture(ImageOp Picture, Affine Placement)
+{
+    /// <summary>The layer whose look uses the picture; null for one a layer or a symbol shows.</summary>
+    public LayerId? Look { get; init; }
+}
 
 /// <summary>A card's art frame on a card and the transform from its box's top-left to card points.</summary>
-public sealed record PlacedArt(ArtOp Art, Affine Placement);
+public sealed record PlacedArt(ArtOp Art, Affine Placement)
+{
+    /// <summary>Whether a look uses the art rather than a frame showing it.</summary>
+    public bool InLook { get; init; }
+}
 
 /// <summary>
 /// One drawing step. <see cref="Transform"/> places it in its parent's space: move to (X, Y), then rotate

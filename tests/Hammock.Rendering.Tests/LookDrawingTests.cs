@@ -137,13 +137,31 @@ public sealed class LookDrawingTests
         Assert.Equal(IntPtr.Zero, late.Image.Handle);
     }
 
+    [Fact]
+    public void A_kept_look_is_drawn_again_once_a_picture_it_uses_has_been_read()
+    {
+        using var kept = new LookPictures();
+        using var sources = new ReferenceCards.Sources();
+        var look = Card(new EffectOp(Transform.Identity, 1, [Panel], new AssetEffect("icons/gem.png", new PictureLay(LookFit.Tile, Mm(5), 0, Length.Zero, Length.Zero))));
+
+        using var before = SkiaRenderer.Render(look, 150, withBleed: true, new KeptLooks(kept));
+        using var after = SkiaRenderer.Render(look, 150, withBleed: true, new KeptLooks(kept) { Pictures = sources });
+        using var again = SkiaRenderer.Render(look, 150, withBleed: true, new KeptLooks(kept) { Pictures = sources });
+
+        Assert.Equal(2, kept.Drawn);
+        Assert.NotEqual(0, Differing(before, after));
+        Assert.Equal(0, Differing(after, again));
+    }
+
     private sealed class KeptLooks(LookPictures kept) : IRenderSources
     {
+        public ReferenceCards.Sources? Pictures { get; init; }
+
         public LookPictures Looks => kept;
 
         public LaidOutText? Text(TextOp text) => null;
 
-        public SourceImage? Asset(string asset) => null;
+        public SourceImage? Asset(string asset) => Pictures?.Asset(asset);
 
         public SourceImage? Art(Hammock.Model.CardId card) => null;
     }
