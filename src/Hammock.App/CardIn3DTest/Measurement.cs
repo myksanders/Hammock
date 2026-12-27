@@ -86,7 +86,7 @@ internal sealed class Measurement(TestCard card)
         // Whatever was waiting isn't this frame's to pay for.
         graphics?.Flush(submit: true, synchronous: true);
         var clock = Stopwatch.StartNew();
-        card.Draw(_surface!.Canvas, new SKSizeI(side, side), MathF.Sin(number * .21f) * .6f, MathF.Cos(number * .17f) * .3f, number % 2);
+        card.Draw(_surface!.Canvas, new SKSizeI(side, side), MathF.Sin(number * .21f) * .6f, MathF.Cos(number * .17f) * .3f, number % 2, graphics is not null);
         _surface.Flush();
         graphics?.Flush(submit: true, synchronous: true);
 
@@ -124,7 +124,7 @@ internal sealed class Measurement(TestCard card)
         foreach (var (surface, bitmap) in new[] { (processor, a), (graphicsCard, b) })
         {
             surface.Canvas.Translate(-(Whole - Side) / 2f, -(Whole - Side) / 2f);
-            card.Draw(surface.Canvas, new SKSizeI(Whole, Whole), .35f, .18f, 1);
+            card.Draw(surface.Canvas, new SKSizeI(Whole, Whole), .35f, .18f, 1, surface == graphicsCard);
             surface.Flush();
             surface.ReadPixels(info, bitmap.GetPixels(), bitmap.RowBytes, 0, 0);
         }

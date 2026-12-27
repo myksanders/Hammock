@@ -110,7 +110,7 @@ internal sealed class TestView : Control
         canvas.Scale(1 / scale);
         if (graphics is not null)
         {
-            card.Draw(canvas, size, (float)tilt.X, (float)tilt.Y, foil);
+            card.Draw(canvas, size, (float)tilt.X, (float)tilt.Y, foil, true);
             canvas.Flush();
             graphics.Flush(submit: true, synchronous: true);
         }
@@ -119,7 +119,7 @@ internal sealed class TestView : Control
             var shrink = Math.Min(1, LargestOnProcessor / Math.Max(size.Width, size.Height));
             var small = new SKSizeI(Math.Max(1, (int)(size.Width * shrink)), Math.Max(1, (int)(size.Height * shrink)));
             using var surface = SKSurface.Create(new SKImageInfo(small.Width, small.Height));
-            card.Draw(surface.Canvas, small, (float)tilt.X, (float)tilt.Y, foil);
+            card.Draw(surface.Canvas, small, (float)tilt.X, (float)tilt.Y, foil, false);
             using var picture = surface.Snapshot();
             canvas.DrawImage(picture, SKRect.Create(size.Width, size.Height), new SKSamplingOptions(SKFilterMode.Linear));
             size = small;
