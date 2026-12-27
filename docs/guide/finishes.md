@@ -34,6 +34,8 @@ out.
 
 Turn on **Let finishes through** for a layer that is printed straight onto the foil instead. It tints the metal, as on real foil stock.
 
+![One card twice: with layers that cover the foil, and with a banner and a picture that let it through. Beside each, its foil in grey, and the same turned round as a white underprint](images/foil-covering.png)
+
 - Layers with a [blend mode](designing-templates.md#properties) other than Normal always let finishes through.
 - Height is never covered. Ink has no thickness, so plain text on a raised panel is raised with it.
 
