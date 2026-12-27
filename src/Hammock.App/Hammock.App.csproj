@@ -37,6 +37,17 @@
                       StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs"
                       PublicClass="true" />
   </ItemGroup>
+  <!-- The test of the 3D window (CardIn3DTest/README.md): only in builds asked for it, never in a release. -->
+  <ItemGroup Condition="'$(CardIn3DTest)' != 'true'">
+    <Compile Remove="CardIn3DTest/**" />
+    <AvaloniaXaml Remove="CardIn3DTest/**" />
+    <EmbeddedResource Remove="CardIn3DTest/**" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CardIn3DTest)' == 'true'">
+    <AvaloniaResource Include="CardIn3DTest/*.png;CardIn3DTest/*.sksl" />
+    <EmbeddedResource Update="CardIn3DTest/TestText.resx" StronglyTypedLanguage="CSharp" StronglyTypedClassName="TestText"
+                      StronglyTypedNamespace="Hammock.App.CardIn3DTest" StronglyTypedFileName="$(IntermediateOutputPath)TestText.Designer.cs" PublicClass="true" />
+  </ItemGroup>
   <ItemGroup>
     <!-- The theme's fonts (SIL Open Font License, licenses/ibm-plex-mono.txt and licenses/chakra-petch.txt). -->
     <AvaloniaResource Include="Assets/Fonts/*.ttf" />

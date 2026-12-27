@@ -76,6 +76,9 @@ renders it in their own 3D program without touching a map.
 - It waits for one real print shop's specification. Names, polarity and whether greys work differ between shops, and guessing would cost someone a print run.
 
 ## Order of work
+Step 1's test window is made (`src/Hammock.App/CardIn3DTest`, **Help > 3D test (temporary)**, only in CI's builds) and waits for the lead's numbers. Mesa's OpenGL on
+four processor cores draws the shader in about 13 ms at 800 × 800, in the same picture as Skia's own processor path, which takes 2.2 s there. So the shader is light; it is that path that is slow.
+
 1. **Try the 3D window on real graphics cards** first: a hidden test window in a build for the lead, measuring frames on their computer, and on CI's Mac if it has a graphics card.
    If it is too slow or differs between systems, decision E is reconsidered before anything is built on it.
 2. Finishes on cards (part 1), with a thin slice first: one foil layer, seen on the canvas and as a mask.

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu"><value>3D test (temporary)…</value></data>
+  <data name="Title"><value>3D test</value></data>
+  <data name="Banner"><value>This is a test, not the finished window. The card is a sample and its drawing is rough. It only measures how quickly your computer can draw a card in 3D.</value></data>
+  <data name="Hint"><value>Drag the card to tilt it. When it feels right, press Measure, wait until it says Done, then press Copy results and paste them to Claude.</value></data>
+  <data name="Foil"><value>Foil</value></data>
+  <data name="Silver"><value>Silver</value></data>
+  <data name="Holographic"><value>Holographic</value></data>
+  <data name="Sway"><value>Sway by itself</value></data>
+  <data name="Measure"><value>Measure</value></data>
+  <data name="Measuring"><value>Measuring… {0}</value></data>
+  <data name="Copy"><value>Copy results</value></data>
+  <data name="Copied"><value>Copied. Paste it to Claude.</value></data>
+  <data name="Done"><value>Done. Press Copy results.</value></data>
+  <data name="OnCard"><value>Drawn by the graphics card</value></data>
+  <data name="OnProcessor"><value>Drawn by the processor: no graphics card is in use</value></data>
+  <data name="Frame"><value>{0:0.0} ms a frame, {1:0} frames a second, {2} × {3} pixels</value></data>
+  <data name="Waiting"><value>Waiting for the first frame…</value></data>
+  <data name="Failed"><value>The shader doesn't work here: {0}</value></data>
+</root>
