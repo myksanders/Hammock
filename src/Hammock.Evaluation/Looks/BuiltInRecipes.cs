@@ -480,7 +480,7 @@ public static class BuiltInRecipes
     /// </summary>
     private static LookRecipe MakeStuds()
     {
-        var b = new Builder();
+        var b = new Builder(roomy: true);
         var edge = b.Add("points.edge", 0, 160, null, null, ("Space by", new ChoiceSetting("spacing")), ("Facing", new ChoiceSetting("upright")));
         b.Wire(b.Picture, "Shape", edge, "Shape");
         var disc = b.Add("shape.make", 0, 520, null, null);
@@ -533,7 +533,7 @@ public static class BuiltInRecipes
     /// <summary>Rays from the layer's middle to its edge: one ray, copied round a point, and what of them lies in the layer's shape.</summary>
     private static LookRecipe MakeSunburst()
     {
-        var b = new Builder();
+        var b = new Builder(roomy: true);
         var ray = b.Add("shape.make", 0, 160, null, null, ("Kind", new ChoiceSetting("ray")), ("Size", new LengthSetting(Length.Millimetre(500)))); // past any card's edge
         var round = b.Add("points.circle", 0, 420, null, null, ("Radius", new LengthSetting(Length.Zero)));
         var rays = b.Add("shape.copies", 200, 160, null, null);
@@ -562,12 +562,12 @@ public static class BuiltInRecipes
     /// </summary>
     private static LookRecipe MakeScatter()
     {
-        var b = new Builder();
+        var b = new Builder(roomy: true);
         var places = b.Add("points.scatter", 0, 160, null, null);
         b.Wire(b.Picture, "Shape", places, "Shape");
         var varied = b.Add("points.vary", 200, 160, null, null, ("Turn to", new NumberSetting(360)));
         b.Wire(places, "Points", varied, "Points");
-        var marks = b.Marks(0, 480, ("leaf", "leaf", 5, 48), ("dot", "circle", 5, 50), ("star", "star", 5, 45), ("confetti", "rectangle", 5, 55));
+        var marks = b.Marks(200, 480, ("leaf", "leaf", 5, 48), ("dot", "circle", 5, 50), ("star", "star", 5, 45), ("confetti", "rectangle", 5, 55));
         var copies = b.Add("shape.fill-copies", 400, 160, null, null, ("Colour by", new ChoiceSetting("by-chance")));
         b.Wire(marks.Shape, "Result", copies, "Shape");
         b.Wire(varied, "Points", copies, "Points");
@@ -592,7 +592,7 @@ public static class BuiltInRecipes
     /// </summary>
     private static LookRecipe MakeCount()
     {
-        var b = new Builder();
+        var b = new Builder(roomy: true);
         var one = b.Add("logic.compare", 0, 160, null, null, ("B", new NumberSetting(1.5m)), ("Test", new ChoiceSetting("less")));
         var radius = b.Add("logic.switch-length", 200, 160, null, null);
         b.Wire(one, "Yes/No", radius, "If");
@@ -605,7 +605,7 @@ public static class BuiltInRecipes
         b.Wire(ring, "Points", layout, "Value 1");
         b.Wire(row, "Points", layout, "Value 2");
         b.Wire(ring, "Points", layout, "Otherwise");
-        var marks = b.Marks(200, 760, ("star", "star", 5, 45), ("dot", "circle", 5, 50), ("diamond", "polygon", 4, 50), ("drop", "drop", 5, 62));
+        var marks = b.Marks(400, 760, ("star", "star", 5, 45), ("dot", "circle", 5, 50), ("diamond", "polygon", 4, 50), ("drop", "drop", 5, 62));
         var copies = b.Add("shape.copies", 800, 160, null, null);
         b.Wire(marks.Shape, "Result", copies, "Shape");
         b.Wire(layout, "Result", copies, "Points");
@@ -627,7 +627,7 @@ public static class BuiltInRecipes
     /// </summary>
     private static LookRecipe MakeRoughEdge()
     {
-        var b = new Builder();
+        var b = new Builder(roomy: true);
         var room = b.Add("value.scale-length", 0, 420, null, null, ("Percent", new NumberSetting(-100)));
         var smaller = b.Add("shape.offset", 200, 160, null, null);
         b.Wire(b.Picture, "Shape", smaller, "Shape");
@@ -663,7 +663,7 @@ public static class BuiltInRecipes
     /// <summary>The layer's outline as dashes with round ends: stitches inside a frame, or a path in place of a plain line.</summary>
     private static LookRecipe MakeDashes()
     {
-        var b = new Builder();
+        var b = new Builder(roomy: true);
         var inwards = b.Add("value.scale-length", 0, 420, null, null, ("Percent", new NumberSetting(-100)));
         var moved = b.Add("shape.offset", 200, 160, null, null);
         b.Wire(b.Picture, "Shape", moved, "Shape");
@@ -697,9 +697,13 @@ public static class BuiltInRecipes
         private readonly List<NodeSetting> _settings = [];
         private (LookNode Grown, LookNode Blurred, decimal X, decimal Y)? _spread;
 
-        public Builder()
+        private readonly decimal _across;
+
+        /// <param name="roomy">Sets the nodes further apart, so that the pictures on the wires between them have room.</param>
+        public Builder(bool roomy = false)
         {
-            Picture = new LookNode(NodeId.New(), LookGraph.GroupInputKind, new PanelPoint(-240, 0), []);
+            _across = roomy ? 1.4m : 1;
+            Picture = new LookNode(NodeId.New(), LookGraph.GroupInputKind, new PanelPoint(roomy ? -300 : -240, 0), []);
             _nodes.Add(Picture);
         }
 
@@ -708,7 +712,7 @@ public static class BuiltInRecipes
 
         public LookNode Add(string kind, decimal x, decimal y, LookNode? from, string? input, params (string Name, LookValue Value)[] settings)
         {
-            var node = new LookNode(NodeId.New(), kind, new PanelPoint(x, y), [.. settings.Select(s => new NodeSetting(s.Name, s.Value))]);
+            var node = new LookNode(NodeId.New(), kind, new PanelPoint(x * _across, y), [.. settings.Select(s => new NodeSetting(s.Name, s.Value))]);
             _nodes.Add(node);
             if (from is not null && input is not null)
             {
@@ -738,7 +742,7 @@ public static class BuiltInRecipes
         {
             var chosen = Add("logic.choose-shape", x + 200, y, null, null, [.. marks.Select((m, i) => ($"When {i + 1}", (LookValue)new TextSetting(m.Word)))]);
             var made = marks.Select((m, i) => Add(
-                "shape.make", x, y + (i * 240), null, null, ("Kind", new ChoiceSetting(m.Kind)), ("Sides", new NumberSetting(m.Sides)), ("Inner", new NumberSetting(m.Inner)))).ToArray();
+                "shape.make", x - (200 * (i % 2)), y + (i / 2 * 240), null, null, ("Kind", new ChoiceSetting(m.Kind)), ("Sides", new NumberSetting(m.Sides)), ("Inner", new NumberSetting(m.Inner)))).ToArray();
             for (var i = 0; i < made.Length; i++)
             {
                 Wire(made[i], "Shape", chosen, $"Value {i + 1}");
@@ -813,7 +817,7 @@ public static class BuiltInRecipes
         /// <summary>The recipe that gives the picture of <paramref name="last"/>, and the outline of <paramref name="shape"/> if there is one.</summary>
         public LookRecipe Done(string key, LookNode last, LookNode? shape = null)
         {
-            var output = Add(LookGraph.GroupOutputKind, _nodes.Max(n => n.Position.X) + 180, 0, last, "Picture");
+            var output = Add(LookGraph.GroupOutputKind, (_nodes.Max(n => n.Position.X) / _across) + 180, 0, last, "Picture");
             _ports.Add(new GroupPort("Picture", PortType.Picture, PortDirection.Output));
             if (shape is not null)
             {

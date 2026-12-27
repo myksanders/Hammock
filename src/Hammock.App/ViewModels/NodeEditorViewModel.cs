@@ -1060,7 +1060,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         var tooMany = new HashSet<NodeId>();
         if (showsPictures || spaced.Count > 0)
         {
-            var alone = CardEvaluator.Evaluate(Current, TemplateEdits.ShowingOnly(template, id), card, v => Wording.Of(v));
+            var alone = CardEvaluator.Evaluate(Current, TemplateEdits.OnItsOwn(template, id), card, v => Wording.Of(v));
             var sources = Project.Prepare(alone);
             if (showsPictures)
             {

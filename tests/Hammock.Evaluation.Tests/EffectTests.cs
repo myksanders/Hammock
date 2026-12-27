@@ -91,6 +91,21 @@ public sealed class EffectTests
         Assert.False(parts.Layer);
     }
 
+    [Fact]
+    public void Many_points_are_shown_by_smaller_marks()
+    {
+        static double Size(int count)
+        {
+            var points = new VariedPoints(new ScatterPoints(LayerShape.Instance, count, Length.Zero, 1), LookVary.ByChance, new FromTo(1, 1), new FromTo(0, 0), new FromTo(0, 0), 1);
+            var shown = Assert.IsType<ShapeFillEffect>(Assert.IsType<BlendEffect>(FlowPictures.Of(new PointsFlow(points), RgbColour.Black)).Above);
+            return Assert.IsType<CopiesShape>(shown.Shape).Shape is TransformShape t ? t.Across : 1;
+        }
+
+        Assert.Equal(1, Size(40));
+        Assert.Equal(0.5, Size(240), 6);
+        Assert.Equal(0.25, Size(2000), 6);
+    }
+
     private static Effect ThroughRecipe(string key, GlobalLight? light = null, params (string Name, LookValue Value)[] settings)
     {
         var recipe = BuiltInRecipes.All.Single(r => r.Key == key).Recipe;
