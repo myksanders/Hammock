@@ -187,8 +187,8 @@ internal sealed class TemplatePreviews : IAsyncDisposable
         {
             foreach (var placed in drawing.Pictures().Concat(drawing.SymbolPictures()))
             {
-                var side = SetExporter.Pixels(placed.Placement, placed.Picture.Width, placed.Picture.Height, dpi);
-                if (!pictures.ContainsKey(placed.Picture.Asset) && SetExporter.Read(pictureOf(placed.Picture.Asset), side) is { } picture)
+                var side = CardBatch.Pixels(placed.Placement, placed.Picture.Width, placed.Picture.Height, dpi);
+                if (!pictures.ContainsKey(placed.Picture.Asset) && CardBatch.Read(pictureOf(placed.Picture.Asset), side) is { } picture)
                 {
                     pictures[placed.Picture.Asset] = picture;
                 }
@@ -196,13 +196,13 @@ internal sealed class TemplatePreviews : IAsyncDisposable
 
             foreach (var placed in drawing.Arts())
             {
-                if (!art.ContainsKey(placed.Art.Card) && SetExporter.Read(artFile, SetExporter.Pixels(placed.Placement, placed.Art.Width, placed.Art.Height, dpi)) is { } picture)
+                if (!art.ContainsKey(placed.Art.Card) && CardBatch.Read(artFile, CardBatch.Pixels(placed.Placement, placed.Art.Width, placed.Art.Height, dpi)) is { } picture)
                 {
                     art[placed.Art.Card] = picture;
                 }
             }
 
-            using var image = SkiaRenderer.Render(drawing, dpi, withBleed: false, new CardSources(frames, pictures, [], art, []));
+            using var image = SkiaRenderer.Render(drawing, dpi, withBleed: false, new CardSources(frames, pictures, [], art, []) { Finishes = FinishView.All });
             using var data = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
             using var stream = data.AsStream();
             return new Bitmap(stream);

@@ -23,6 +23,11 @@ public static class ProjectValidator
             problems.Add("The project's light must be at an angle of −360° to 360° and an altitude of 0° to 90°.");
         }
 
+        if (!project.Finishes.IsValid)
+        {
+            problems.Add("The project's foil must be one Hammock knows, and its height above 0 mm and at most 3 mm.");
+        }
+
         TemplateValidator.Check(project, problems);
         foreach (var card in project.Cards.Values)
         {
@@ -40,7 +45,7 @@ public static class ProjectValidator
     public static List<string> Validate(Project project, ChangeSet changes)
     {
         ArgumentNullException.ThrowIfNull(changes);
-        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.KeywordsChanged || changes.TextRulesChanged || changes.PrintSetupsChanged || changes.LightChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
+        if (changes.ProjectChanged || changes.SwatchesChanged || changes.ParagraphStylesChanged || changes.SymbolsChanged || changes.KeywordsChanged || changes.TextRulesChanged || changes.PrintSetupsChanged || changes.LightChanged || changes.FinishesChanged || changes.ArtSourceChanged || !changes.Fields.IsEmpty || !changes.Sets.IsEmpty || changes.FieldOrderChanged || changes.SetOrderChanged)
         {
             return Validate(project);
         }

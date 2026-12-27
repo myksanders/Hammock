@@ -26,6 +26,7 @@
     <ProjectReference Include="../Hammock.Text/Hammock.Text.csproj" />
     <ProjectReference Include="../Hammock.Imaging/Hammock.Imaging.csproj" />
     <ProjectReference Include="../Hammock.Print/Hammock.Print.csproj" />
+    <ProjectReference Include="../Hammock.Gltf/Hammock.Gltf.csproj" />
     <ProjectReference Include="../Hammock.ColourManagement/Hammock.ColourManagement.csproj" />
   </ItemGroup>
   <ItemGroup>

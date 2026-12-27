@@ -256,6 +256,7 @@ public static class NodeCatalogue
         ["behind"] = LookComposite.Behind,
         ["inside"] = LookComposite.Inside,
         ["outside"] = LookComposite.Outside,
+        ["onto"] = LookComposite.Onto,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LookSide> Sides = new Dictionary<string, LookSide>
@@ -369,7 +370,7 @@ public static class NodeCatalogue
             [Picture("Picture"), new PortInfo("Shape", PortType.Shape), .. LayerValues.All.Select(v => new PortInfo(v.Name, v.Type))],
             [],
             ReadLayer),
-        Kind(LookOut, [Picture("Look")], [], [], _ => new Dictionary<string, Flow>()),
+        Kind(LookOut, [Picture("Look"), Picture("Foil"), Picture("Gloss"), Picture("Height")], [], [], _ => new Dictionary<string, Flow>()),
 
         // Pictures.
         Kind("picture.alpha", [Picture("Picture")], [Picture("Picture")], [], i => Pic(new AlphaEffect(i.Picture("Picture")))),

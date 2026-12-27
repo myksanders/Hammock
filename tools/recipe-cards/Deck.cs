@@ -95,6 +95,7 @@ internal static class Deck
             made.ToImmutableSortedDictionary(c => c.Id, c => c)) with
         {
             Templates = templates.ToImmutableSortedDictionary(t => t.Id, t => t),
+            Finishes = ProjectFinishes.Default with { Foil = FoilKind.Holographic },
             PrintSetups = [Home(1, "Home, US Letter", PhysicalSize.Papers.Letter), Home(2, "Home, A4", PhysicalSize.Papers.A4)],
         };
     }

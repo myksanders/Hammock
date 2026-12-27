@@ -6,7 +6,7 @@ namespace Hammock.Architecture.Tests;
 
 /// <summary>
 /// Dependencies point downward only: Model ← Persistence ← Services ← App, with Evaluation (on Model) and
-/// Rendering and Text (each on Evaluation) beside Persistence, Imaging and Print on Rendering, and ColourManagement on nothing. Checked twice: in what each
+/// Rendering and Text (each on Evaluation) beside Persistence, Imaging, Print and Gltf on Rendering, and ColourManagement on nothing. Checked twice: in what each
 /// project file declares, and in what each compiled assembly actually uses (which also catches a layer
 /// using one it only reaches indirectly, e.g. the app calling persistence through services' reference).
 /// </summary>
@@ -21,6 +21,7 @@ public sealed class LayeringTests
         ["Hammock.Text"] = typeof(Hammock.Text.TextLayoutLayer).Assembly,
         ["Hammock.Imaging"] = typeof(Hammock.Imaging.ImagingLayer).Assembly,
         ["Hammock.Print"] = typeof(Hammock.Print.PrintLayer).Assembly,
+        ["Hammock.Gltf"] = typeof(Hammock.Gltf.GltfLayer).Assembly,
         ["Hammock.ColourManagement"] = typeof(Hammock.ColourManagement.ColourLayer).Assembly,
         ["Hammock.Services"] = typeof(Hammock.Services.ServicesLayer).Assembly,
         ["Hammock.App"] = typeof(Hammock.App.Views.MainWindow).Assembly,
@@ -36,11 +37,12 @@ public sealed class LayeringTests
         ["Hammock.Text"] = ["Hammock.Model", "Hammock.Evaluation"],
         ["Hammock.Imaging"] = ["Hammock.Model", "Hammock.Evaluation", "Hammock.Rendering"],
         ["Hammock.Print"] = ["Hammock.Model", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.ColourManagement"],
+        ["Hammock.Gltf"] = ["Hammock.Model", "Hammock.Evaluation", "Hammock.Rendering"],
         // Colours in, colours out: it knows nothing of cards (ADR 0040).
         ["Hammock.ColourManagement"] = [],
         // ColourManagement to check the print profiles the lead adds (ADR 0040).
         ["Hammock.Services"] = ["Hammock.Model", "Hammock.Persistence", "Hammock.Evaluation", "Hammock.ColourManagement"],
-        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.Text", "Hammock.Imaging", "Hammock.Print", "Hammock.ColourManagement"],
+        ["Hammock.App"] = ["Hammock.Model", "Hammock.Services", "Hammock.Evaluation", "Hammock.Rendering", "Hammock.Text", "Hammock.Imaging", "Hammock.Print", "Hammock.Gltf", "Hammock.ColourManagement"],
     };
 
     /// <summary>Third-party packages each layer may use. Anything not listed is refused.</summary>
@@ -57,6 +59,8 @@ public sealed class LayeringTests
         ["Hammock.Imaging"] = ["SkiaSharp", "BitMiracle.LibTiff.NET"],
         // Hammock writes its own PDF (ADR 0007); SkiaSharp only for the shapes and pictures it shares with Rendering.
         ["Hammock.Print"] = ["SkiaSharp"],
+        // Hammock writes glTF itself (ADR 0063), from pictures Rendering has made into PNG already.
+        ["Hammock.Gltf"] = [],
         // LittleCMS is native code it builds and calls itself (ADR 0040): no package.
         ["Hammock.ColourManagement"] = [],
         // Embedded git for snapshots (ADR 0015); Velopack for in-app updates (ADR 0024); Markdig for the guide (ADR 0053).

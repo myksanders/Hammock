@@ -62,6 +62,11 @@ public sealed class RecipeCardsTests : IAsyncLifetime
             var last = recipe.Graph.Nodes.Where(n => n.Kind == parts[0]).ElementAt(parts.Length > 1 ? int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture) - 1 : 0);
             var output = recipe.Graph.Nodes.Single(n => n.Kind == LookGraph.GroupOutputKind);
             var gives = recipe.Graph.Links.Single(l => l.To == output.Id && l.Input == "Picture").From;
+            if (recipe.Graph.Find(gives)!.Kind == LookGraph.GroupInputKind)
+            {
+                gives = recipe.Graph.Links.Single(l => l.To == output.Id && l.Input != "Picture").From; // it only raises the layer
+            }
+
             Assert.True(last.Id == gives, $"{card.Key} ends with {card.Steps[^1]}, not with {recipe.Graph.Nodes.Where(n => n.Kind == parts[0]).ToList().FindIndex(n => n.Id == gives) + 1}.");
         }
     }

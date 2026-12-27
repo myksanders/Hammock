@@ -11,6 +11,7 @@ using Hammock.Model.Editing;
 using Hammock.Model.Units;
 using Hammock.Imaging;
 using Hammock.Persistence;
+using Hammock.Rendering;
 using Hammock.Services.Art;
 using Hammock.Services.Layouts;
 using Hammock.Services.Looks;
@@ -76,6 +77,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Gallery.Refresh();
         TextChecks.Update();
         RefreshProofChoices();
+        RefreshFinishChoices();
     }
 
     private void OnSourcesChanged(object? sender, EventArgs e)
@@ -312,7 +314,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             }
         }
 
-        var sources = new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt) { Looks = Looks, Live = Live };
+        var sources = new CardSources(Typesetter.Layout(drawing), pictures, missing, art, missingArt) { Looks = Looks, Live = Live, Finishes = ShownFinishes };
         return Proof is { } proof ? new CardSources(sources, proof) : sources;
     }
 
@@ -366,6 +368,11 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         Typesetter.Changed -= OnSourcesChanged;
         ArtFilesChanged -= OnSourcesChanged;
 
+        foreach (var card in _in3D.ToList())
+        {
+            await card.StopAsync();
+        }
+
         // The gallery's worker may be drawing a card with the proof's profile and the kept looks: they are freed only
         // once it has finished, never under it.
         await Gallery.StopAsync();
@@ -400,6 +407,50 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             await _dialogs.ShowExportAsync(new ExportViewModel(this, _dialogs));
         }
     }
+
+    /// <summary>Export for 3D: the selected cards, or the set, as objects and maps for a 3D program.</summary>
+    [RelayCommand]
+    private async Task ShowExport3DAsync()
+    {
+        if (SelectedSet is not null)
+        {
+            await _dialogs.ShowExport3DAsync(new Export3DViewModel(this, _dialogs));
+        }
+    }
+
+    /// <summary>View &gt; Card in 3D: the current card as an object to turn in the hand, in a window that stays beside the work.</summary>
+    [RelayCommand]
+    private void ShowIn3D()
+    {
+        if (_in3D.FirstOrDefault(c => !c.IsOfCardWindow) is { } open)
+        {
+            _dialogs.ShowCard3D(open);
+            return;
+        }
+
+        ShowIn3D(null);
+    }
+
+    /// <summary>Shows the card of <paramref name="window"/>, or the current one, in 3D.</summary>
+    public void ShowIn3D(CardWindowViewModel? window)
+    {
+        var card = new Card3DViewModel(this, window);
+        _in3D.Add(card);
+        _dialogs.ShowCard3D(card);
+    }
+
+    private readonly List<Card3DViewModel> _in3D = [];
+
+    /// <summary>The lighting last chosen in the 3D window, for the next time it opens.</summary>
+    public int Lighting3D { get; set; }
+
+    /// <summary>How pictures of cards in 3D were saved the last time.</summary>
+    public Save3DChoices Save3D { get; set; } = new();
+
+    /// <summary>Asks how, and saves what the 3D window shows as a picture or a turning card.</summary>
+    internal Task SaveIn3DAsync(Card3DViewModel card, bool isTurning) => _dialogs.ShowSave3DAsync(card, new Save3DViewModel(this, card, _dialogs, isTurning));
+
+    internal void Closed3D(Card3DViewModel card) => _in3D.Remove(card);
 
     /// <summary>Asks the main window to show the Design tab, after <see cref="ShowInDesign"/> has set it up.</summary>
     public event EventHandler? DesignRequested;
@@ -457,8 +508,53 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     /// <summary>"Proof: PSO Coated v3.icc" beside the project's name while proofing, so proofed colours aren't taken for the real ones.</summary>
     public string? ProofLabel => Proof is { } proof ? Wording.Format(Strings.Proof_Label, proof.Name) : null;
 
-    /// <summary>The canvas and thumbnails start or stop proofing, or change profile.</summary>
-    public event EventHandler? ProofChanged;
+    /// <summary>The canvas and thumbnails show cards another way: they start or stop proofing, change profile, or show other finishes.</summary>
+    public event EventHandler? ShownAsChanged;
+
+    /// <summary>View > Finish: colours with foil, gloss and height, or one of them alone, as a picture editor shows a channel.</summary>
+    public FinishView FinishShown { get; private set; } = FinishView.All;
+
+    /// <summary>The entries of View > Finish.</summary>
+    public ObservableCollection<FinishChoice> FinishChoices { get; } = [];
+
+    /// <summary>"Showing foil" beside the project's name while one finish shows alone, so black cards aren't taken for broken ones.</summary>
+    public string? FinishLabel => FinishShown switch
+    {
+        FinishView.Foil => Strings.Finish_ShowingFoil,
+        FinishView.Gloss => Strings.Finish_ShowingGloss,
+        FinishView.Height => Strings.Finish_ShowingHeight,
+        _ => null,
+    };
+
+    // A proof shows what a printer prints, which without a foil plate is the ink. One finish alone has no colours to proof.
+    private FinishView ShownFinishes => Proof is not null && FinishShown == FinishView.All ? FinishView.InkOnly : FinishShown;
+
+    /// <summary>Shows the finishes of cards on screen as <paramref name="view"/> says. It belongs to the window, not the project.</summary>
+    public void ShowFinish(FinishView view)
+    {
+        if (view != FinishShown)
+        {
+            FinishShown = view;
+            OnPropertyChanged(nameof(FinishLabel));
+            RefreshFinishChoices();
+            Gallery.SourcesChanged();
+            ShownAsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void RefreshFinishChoices()
+    {
+        (string, FinishView)[] views =
+        [
+            (Strings.Finish_ViewAll, FinishView.All), (Strings.Finish_ViewInk, FinishView.InkOnly), (Strings.Finish_ViewFoil, FinishView.Foil),
+            (Strings.Finish_ViewGloss, FinishView.Gloss), (Strings.Finish_ViewHeight, FinishView.Height),
+        ];
+        FinishChoices.Clear();
+        foreach (var (label, view) in views)
+        {
+            FinishChoices.Add(new FinishChoice(label, view, view == FinishShown, this));
+        }
+    }
 
     /// <summary>Proofs with the project's profile called <paramref name="name"/>, or stops proofing for null.</summary>
     public void ProofWith(string? name)
@@ -475,7 +571,7 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
             OnPropertyChanged(nameof(ProofLabel));
             RefreshProofChoices();
             Gallery.SourcesChanged();
-            ProofChanged?.Invoke(this, EventArgs.Empty);
+            ShownAsChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -820,4 +916,16 @@ internal sealed class ProofChoice(string label, string? profile, bool isChecked,
     public bool IsEnabled { get; init; } = true;
 
     public IRelayCommand Choose { get; } = new RelayCommand(() => project.ProofWith(profile));
+}
+
+/// <summary>An entry of View > Finish: every finish over the colours, the colours alone, or one finish in grey.</summary>
+internal sealed class FinishChoice(string label, FinishView view, bool isChecked, ProjectViewModel project)
+{
+    public string Label { get; } = label;
+
+    public FinishView View { get; } = view;
+
+    public bool IsChecked { get; } = isChecked;
+
+    public IRelayCommand Choose { get; } = new RelayCommand(() => project.ShowFinish(view));
 }

@@ -214,6 +214,9 @@ internal sealed partial class PrintSetupViewModel : ObservableObject, IDisposabl
     /// <summary>A profile is chosen, so the PDF is in CMYK and its ink can add up to too much.</summary>
     public bool PrintsInInks => Profile?.Value is not null;
 
+    /// <summary>Whether any card has foil, gloss or height, which a PDF doesn't hold.</summary>
+    public bool HasFinishes => Evaluation.FinishUse.Any(_project.Document.Current);
+
     /// <summary>The most ink the shop allows, in percent; empty for no check.</summary>
     [ObservableProperty]
     private string _inkLimit = "";

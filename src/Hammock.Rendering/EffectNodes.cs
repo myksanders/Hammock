@@ -21,6 +21,8 @@ internal static class EffectNodes
     {
         LayerPicture => r.Layer(),
         EmptyPicture => r.Paint(_ => { }),
+        FinishPicture f => r.Sources.InHalfFloats ? r.Paint(Finished(r, f)) : r.PaintBytes(Finished(r, f)),
+        FinishLight l => FinishLights.Draw(r, l),
         BlurEffect b => Blur(r, b),
         OffsetEffect o => Offset(r, o),
         AlphaEffect a => Filtered(r, a.Picture, SKColorFilter.CreateColorMatrix(AlphaOnly)),
@@ -74,13 +76,33 @@ internal static class EffectNodes
         using var paint = new SKPaint { ImageFilter = filter };
         if (!EffectMeasure.IsEndless(b.Picture))
         {
-            return r.Through(r.Image(b.Picture), paint);
+            if (!r.Sources.InHalfFloats)
+            {
+                return r.Through(r.Image(b.Picture), paint);
+            }
+
+            var pixels = ReadBlended(r.Image(b.Picture));
+            FineBlur.Apply(pixels, r.Width, r.Height, sx, sy);
+            return WriteBlended(r, pixels);
         }
 
         // What has no edge goes on past the area, and what lies there blurs into it.
         var (left, top) = ((int)Math.Ceiling(3 * sx) + 1, (int)Math.Ceiling(3 * sy) + 1);
         using var wide = Around(r, b.Picture, -left, -top, r.Width + (2 * left), r.Height + (2 * top));
-        return r.Paint(c => c.DrawImage(wide, -left, -top, paint));
+        if (!r.Sources.InHalfFloats)
+        {
+            return r.Paint(c => c.DrawImage(wide, -left, -top, paint));
+        }
+
+        var blurred = ReadBlended(wide);
+        FineBlur.Apply(blurred, wide.Width, wide.Height, sx, sy);
+        var middle = new Vector4[r.Width * r.Height];
+        for (var y = 0; y < r.Height; y++)
+        {
+            blurred.AsSpan(((y + top) * wide.Width) + left, r.Width).CopyTo(middle.AsSpan(y * r.Width));
+        }
+
+        return WriteBlended(r, middle);
     }
 
     private static SKImage Offset(EffectRaster r, OffsetEffect o)
@@ -158,6 +180,7 @@ internal static class EffectNodes
                     LookComposite.Behind => SKBlendMode.DstOver,
                     LookComposite.Inside => SKBlendMode.SrcIn,
                     LookComposite.Outside => SKBlendMode.SrcOut,
+                    LookComposite.Onto => SKBlendMode.SrcATop,
                     _ => SKBlendMode.SrcOver,
                 },
             };
@@ -190,6 +213,12 @@ internal static class EffectNodes
 
         return (pixels, image.Width, image.Height);
     }
+
+    private static Action<SKCanvas> Finished(EffectRaster r, FinishPicture f) => canvas =>
+    {
+        r.ToPoints(canvas);
+        FinishPictures.Draw(canvas, r.LayerOps, f.Finish, r.Sources);
+    };
 
     internal static SKImage Write(EffectRaster r, float[] pixels, int width, int height)
     {

@@ -27,8 +27,9 @@ public sealed class LiveLooks : IDisposable
     private Task _worker = Task.CompletedTask;
     private bool _working;
 
-    // How long this computer takes to draw a pixel of a node, in nanoseconds: a guess, then what drawings took.
-    private double _pace = 20;
+    // How long this computer takes to draw a pixel of a node, in nanoseconds: a guess, then what drawings took. A card's finishes draw every step of the
+    // card in one node, so they have a pace of their own, or a foil card would make every small look seem slow.
+    private readonly double[] _pace = [20, 80];
 
     /// <param name="kept">Where finished looks are kept, shared with the project's other drawings.</param>
     /// <param name="frame">How long painting may wait for a look; one expected to take longer shows a stand-in.</param>
@@ -137,7 +138,7 @@ public sealed class LiveLooks : IDisposable
         double pace;
         lock (_lock)
         {
-            pace = _pace;
+            pace = _pace[PaceOf(effect)];
         }
 
         var affordable = _frame.TotalNanoseconds / pace / nodes; // pixels
@@ -164,6 +165,17 @@ public sealed class LiveLooks : IDisposable
         return Draw(key with { Scale = coarse }, sources, exact: false, default);
     }
 
+    private static int PaceOf(Effect effect) => EffectTree.All(effect).Any(e => e is FinishPicture) ? 1 : 0;
+
+    /// <summary>What it now takes a pixel of a node of <paramref name="effect"/> to draw, in nanoseconds, for tests.</summary>
+    internal double Pace(Effect effect)
+    {
+        lock (_lock)
+        {
+            return _pace[PaceOf(effect)];
+        }
+    }
+
     private LookPictures.Lease Draw(LookKey key, IRenderSources sources, bool exact, CancellationToken cancel)
     {
         if (_kept.Find(key) is { } found)
@@ -185,7 +197,8 @@ public sealed class LiveLooks : IDisposable
                 {
                     // Only whole drawings say how fast this computer is, and one odd one shouldn't swing it.
                     var measured = took.TotalNanoseconds / ((double)raster.Width * raster.Height * times.Count);
-                    _pace = Math.Clamp((_pace * 0.75) + (measured * 0.25), 1, 500);
+                    ref var pace = ref _pace[PaceOf(key.Effect)];
+                    pace = Math.Clamp((pace * 0.75) + (measured * 0.25), 1, 500);
                 }
 
                 if (exact)

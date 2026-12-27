@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Gltf: writes cards as objects for 3D programs (glTF 2.0), with Hammock's own writer (ADR 0063). -->
+  <PropertyGroup>
+    <RootNamespace>Hammock.Gltf</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.Gltf.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Hammock.Model/Hammock.Model.csproj" />
+    <ProjectReference Include="../Hammock.Rendering/Hammock.Rendering.csproj" />
+  </ItemGroup>
+</Project>

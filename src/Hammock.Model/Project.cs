@@ -45,6 +45,9 @@ public sealed record Project(
     /// <summary>The light every light node uses unless it is told otherwise (format 15).</summary>
     public GlobalLight Light { get; init; } = GlobalLight.Default;
 
+    /// <summary>The foil and height every card is finished with (format 20).</summary>
+    public ProjectFinishes Finishes { get; init; } = ProjectFinishes.Default;
+
     /// <summary>Every setup the project can print with: Hammock's starting setups, then its own.</summary>
     public IEnumerable<PrintSetup> AllPrintSetups => PrintSetup.Starting.Concat(PrintSetups);
 

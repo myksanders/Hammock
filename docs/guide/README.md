@@ -19,7 +19,9 @@ bar opens it too, and its search box looks through every page.
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, linking each card's own art, pixel art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
 | [Looks and the node panel](looks-and-nodes.md) | Shadows, bevels, faux foil, studs, counted stars and looks of your own, built from nodes; the recipe cards |
+| [Finishes: foil, gloss and height](finishes.md) | Real foil, varnish and embossing on cards, seeing one alone, and foil on rare cards only |
 | [Set gallery and PNG export](set-gallery-and-export.md) | Seeing the whole set, finding text that doesn't fit, and exporting print-size PNG files |
+| [Cards in 3D](cards-in-3d.md) | A card to turn in your hand, pictures and GIFs of it, and cards as objects and maps for Blender and other 3D programs |
 | [Printing](printing.md) | Print setups: cards on paper, crop marks, backs, CMYK for print shops, proofing, and Export PDF |
 | [Keyboard shortcuts](shortcuts.md) | Every shortcut in one place |
 | [Install and update](install-and-update.md) | Getting Hammock onto your computer, keeping it up to date, and what to do after a crash |

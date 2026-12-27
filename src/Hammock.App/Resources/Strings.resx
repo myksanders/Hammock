@@ -2158,7 +2158,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>{0} of {1}</value>
   </data>
   <data name="Export_BadDpi" xml:space="preserve">
-    <value>Type a resolution between 36 and 2400 ppi.</value>
+    <value>Type a resolution between 36 and {0} ppi.</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
     <value>Wrote {0} to {1}.</value>
@@ -3451,6 +3451,14 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Card backs too</value>
     <comment>Checkbox in Export PNG: also write a picture of each card's back (for cards whose template has a back).</comment>
   </data>
+  <data name="Export_Finishes" xml:space="preserve">
+    <value>Show foil, gloss and height</value>
+    <comment>Export as PNG: draw the sheen as on screen. Shown only when the cards have finishes.</comment>
+  </data>
+  <data name="Export_FinishesTip" xml:space="preserve">
+    <value>For pictures to show, with the sheen as on screen. Leave it off for pictures to print: they are the ink alone.</value>
+    <comment>Tip of “Show foil, gloss and height”</comment>
+  </data>
   <data name="Export_BacksTip" xml:space="preserve">
     <value>Each card with a back gets a second picture, named after the front with " back"</value>
     <comment>Tooltip of the "Card backs too" checkbox in Export PNG. Keep the quoted word as the file names use it.</comment>
@@ -4691,6 +4699,10 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Inside</value>
     <comment>Composite mode or distance side: only where the other picture covers / inside the shape</comment>
   </data>
+  <data name="NodeChoice_onto" xml:space="preserve">
+    <value>In front, inside</value>
+    <comment>Composite mode: the picture over the other, and only where the other covers, as a clipping mask</comment>
+  </data>
   <data name="NodeChoice_outside" xml:space="preserve">
     <value>Outside</value>
     <comment>Composite mode or distance side: only where the other picture doesn't cover / outside the shape</comment>
@@ -4782,6 +4794,10 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Sum_LightChanged" xml:space="preserve">
     <value>moved the shared light</value>
     <comment>Snapshot summary part: the project-wide light that light nodes use was moved.</comment>
+  </data>
+  <data name="Sum_FinishesChanged" xml:space="preserve">
+    <value>changed the foil</value>
+    <comment>Snapshot summary part: the project's foil stock, or how high raised parts stand, was changed.</comment>
   </data>
   <data name="Node_shape_offset" xml:space="preserve">
     <value>Offset outline</value>
@@ -5160,7 +5176,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_look_out" xml:space="preserve">
-    <value>What the card shows in place of the layer. Whatever picture reaches this node is the layer's look.</value>
+    <value>What the card shows in place of the layer. Whatever picture reaches this node is the layer's look. Wire a picture into Foil, Gloss or Height to finish the layer with it: white brings all of it, black none.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_alpha" xml:space="preserve">
@@ -5204,7 +5220,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_composite" xml:space="preserve">
-    <value>Puts two pictures together by where each covers: in front, behind, only inside, or only outside the other.</value>
+    <value>Puts two pictures together by where each covers: in front, behind, only inside, or only outside the other. In front, inside lays it on top and clips it to the other, like a clipping mask.</value>
     <comment>What this kind of node does, shown by its “?” and in Add node.</comment>
   </data>
   <data name="NodeHelp_picture_height_to_normal" xml:space="preserve">
@@ -5417,7 +5433,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="NodePort_Height" xml:space="preserve">
     <value>Height</value>
-    <comment>A value of the layer node: how tall the layer is.</comment>
+    <comment>A value of the layer node: how tall the layer is. Also the input of the Look node that says how far the card stands up.</comment>
   </data>
   <data name="Nodes_LayerNone" xml:space="preserve">
     <value>None</value>
@@ -6358,6 +6374,10 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>US poker</value>
     <comment>Card size preset: 2.5 × 3.5 in, what American card printers call poker size.</comment>
   </data>
+  <data name="PrintSetup_FinishesNote" xml:space="preserve">
+    <value>Foil, gloss and height aren’t printed. The PDF has the colours alone.</value>
+    <comment>Print setup, under Colour: shown when cards have finishes</comment>
+  </data>
   <data name="PrintSetup_InkLimit" xml:space="preserve">
     <value>Most ink (%)</value>
     <comment>Label: the most ink the print shop allows in one place, all four inks added up.</comment>
@@ -7234,6 +7254,30 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Mark</value>
     <comment>Ready-made effects Scatter and Count: what is repeated, chosen from a few words</comment>
   </data>
+  <data name="Recipe_foil_edge" xml:space="preserve">
+    <value>Foil edge</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_foil_edge" xml:space="preserve">
+    <value>A rim of real foil just inside the layer’s edge. White leaves the metal bare, and a colour tints it. In print without foil you get the colour.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_foil_sparkle" xml:space="preserve">
+    <value>Foil sparkle</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_foil_sparkle" xml:space="preserve">
+    <value>Stars and fine dust of real foil, strewn over the layer and different on every card. White leaves the metal bare, and a colour tints it.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_raised" xml:space="preserve">
+    <value>Raised</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_raised" xml:space="preserve">
+    <value>The layer stands up from the card, as pressed card does. Width is how far in from the edge it comes up, and Amount how high. Its colours stay as they are.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
   <data name="NodePort_Smallest" xml:space="preserve">
     <value>Smallest</value>
     <comment>Ready-made effect Scatter: the smallest size, in percent of the size</comment>
@@ -7249,5 +7293,525 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="NodePort_Rimcolour" xml:space="preserve">
     <value>Rim colour</value>
     <comment>Ready-made effect Rough edge: the colour of the paler rim</comment>
+  </data>
+  <data name="Menu_Finish" xml:space="preserve">
+    <value>Fini_sh</value>
+    <comment>View menu: which of a card's finishes (foil, gloss, height) show on screen. Has a submenu.</comment>
+  </data>
+  <data name="Finish_ViewAll" xml:space="preserve">
+    <value>_All, over the colours</value>
+    <comment>View &gt; Finish: foil, gloss and height show on the coloured card</comment>
+  </data>
+  <data name="Finish_ViewInk" xml:space="preserve">
+    <value>_Colours only</value>
+    <comment>View &gt; Finish: no finishes show</comment>
+  </data>
+  <data name="Finish_ViewFoil" xml:space="preserve">
+    <value>_Foil alone</value>
+    <comment>View &gt; Finish: the foil as a picture in grey, as Photoshop shows a channel</comment>
+  </data>
+  <data name="Finish_ViewGloss" xml:space="preserve">
+    <value>_Gloss alone</value>
+    <comment>View &gt; Finish: the gloss as a picture in grey</comment>
+  </data>
+  <data name="Finish_ViewHeight" xml:space="preserve">
+    <value>_Height alone</value>
+    <comment>View &gt; Finish: the height as a picture in grey</comment>
+  </data>
+  <data name="Finish_ShowingFoil" xml:space="preserve">
+    <value>Showing foil: white is foil</value>
+    <comment>Beside the project's name while View &gt; Finish shows the foil alone</comment>
+  </data>
+  <data name="Finish_ShowingGloss" xml:space="preserve">
+    <value>Showing gloss: white is full gloss</value>
+    <comment>Beside the project's name while View &gt; Finish shows the gloss alone</comment>
+  </data>
+  <data name="Finish_ShowingHeight" xml:space="preserve">
+    <value>Showing height: white is fully raised</value>
+    <comment>Beside the project's name while View &gt; Finish shows the height alone</comment>
+  </data>
+  <data name="Finish_Title" xml:space="preserve">
+    <value>Finish</value>
+    <comment>Panel: foil, gloss and raised for the selected layers</comment>
+  </data>
+  <data name="Finish_NoSelection" xml:space="preserve">
+    <value>Select a layer to finish it with foil, gloss or height.</value>
+    <comment>Finish panel, with nothing selected</comment>
+  </data>
+  <data name="Finish_NotForSymbols" xml:space="preserve">
+    <value>Symbols take the finish of the text they are in.</value>
+    <comment>Finish panel, while a symbol is being drawn</comment>
+  </data>
+  <data name="Finish_None" xml:space="preserve">
+    <value>None</value>
+    <comment>A layer without a finish</comment>
+  </data>
+  <data name="Finish_Foil" xml:space="preserve">
+    <value>Foil</value>
+    <comment>A finish: real metal foil. (The printed effect that only looks like it is "Faux foil".)</comment>
+  </data>
+  <data name="Finish_Gloss" xml:space="preserve">
+    <value>Gloss</value>
+    <comment>A finish: clear, shiny varnish (spot UV)</comment>
+  </data>
+  <data name="Finish_Raised" xml:space="preserve">
+    <value>Raised</value>
+    <comment>A finish: standing up from the card (embossed)</comment>
+  </data>
+  <data name="Finish_FoilTip" xml:space="preserve">
+    <value>Metal foil wherever this layer is, with the layer's colours as ink over it: white shows bare foil, and a colour tints it</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_GlossTip" xml:space="preserve">
+    <value>A clear, shiny varnish wherever this layer is</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_RaisedTip" xml:space="preserve">
+    <value>This layer stands up from the card, rounded off at its edges</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_LetsThrough" xml:space="preserve">
+    <value>Let finishes through</value>
+    <comment>Check box: the layer is printed over the foil and gloss beneath it instead of covering them</comment>
+  </data>
+  <data name="Finish_LetsThroughTip" xml:space="preserve">
+    <value>Print this layer over the foil and gloss beneath it, so it tints them. Otherwise it covers them.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_LookDecides" xml:space="preserve">
+    <value>Its look decides its {0}.</value>
+    <comment>Finish panel: {0} is one or more of Foil, Gloss, Height, which something is wired into in the layer's look</comment>
+  </data>
+  <data name="Finish_Stock" xml:space="preserve">
+    <value>For the whole project</value>
+    <comment>Finish panel: heading over the kind of foil and the height, which every card shares</comment>
+  </data>
+  <data name="Finish_StockTip" xml:space="preserve">
+    <value>Every card is made with the same foil and the same height, as they come from one sheet of foil and one press</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_Pattern" xml:space="preserve">
+    <value>Pattern</value>
+    <comment>Finish panel: the pattern of holographic foil</comment>
+  </data>
+  <data name="Finish_Height" xml:space="preserve">
+    <value>Height</value>
+    <comment>Finish panel: how high something fully raised stands</comment>
+  </data>
+  <data name="Finish_HeightTip" xml:space="preserve">
+    <value>How high something fully raised stands, in millimetres. Real embossing is about 0.3; more shows off better in a render.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Finish_PickColour" xml:space="preserve">
+    <value>Choose the colour of the foil</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Foil_Silver" xml:space="preserve">
+    <value>Silver</value>
+    <comment>A kind of foil</comment>
+  </data>
+  <data name="Foil_Gold" xml:space="preserve">
+    <value>Gold</value>
+    <comment>A kind of foil</comment>
+  </data>
+  <data name="Foil_Holographic" xml:space="preserve">
+    <value>Holographic</value>
+    <comment>A kind of foil</comment>
+  </data>
+  <data name="Foil_Coloured" xml:space="preserve">
+    <value>A colour</value>
+    <comment>A kind of foil: metal in a colour of your choice</comment>
+  </data>
+  <data name="FoilPattern_Plain" xml:space="preserve">
+    <value>Plain</value>
+    <comment>Holographic foil: wide, smooth rainbows</comment>
+  </data>
+  <data name="FoilPattern_Sparkle" xml:space="preserve">
+    <value>Sparkle</value>
+    <comment>Holographic foil: fine glitter</comment>
+  </data>
+  <data name="FoilPattern_Rays" xml:space="preserve">
+    <value>Rays</value>
+    <comment>Holographic foil: beams from the middle of the card</comment>
+  </data>
+  <data name="FoilPattern_Cracked" xml:space="preserve">
+    <value>Cracked ice</value>
+    <comment>Holographic foil: large broken facets</comment>
+  </data>
+  <data name="Rules_SetFinish" xml:space="preserve">
+    <value>Finish</value>
+    <comment>A rule's change: gives the layer another finish</comment>
+  </data>
+  <data name="Edit_SetFinish" xml:space="preserve">
+    <value>Change finish</value>
+    <comment>Undo label: foil, gloss or raised was turned on or off for a layer</comment>
+  </data>
+  <data name="Edit_LetFinishesThrough" xml:space="preserve">
+    <value>Change what lets finishes through</value>
+    <comment>Undo label: a layer was set to cover or let through the foil and gloss beneath it</comment>
+  </data>
+  <data name="Edit_ProjectFinishes" xml:space="preserve">
+    <value>Change the project's foil</value>
+    <comment>Undo label: the kind of foil, its pattern or its height was changed</comment>
+  </data>
+  <data name="NodePort_Foil" xml:space="preserve">
+    <value>Foil</value>
+    <comment>Input of the Look node, and of effects that make foil: a picture of where the card is metal</comment>
+  </data>
+  <data name="NodePort_Gloss" xml:space="preserve">
+    <value>Gloss</value>
+    <comment>Input of the Look node: a picture of where the card is varnished</comment>
+  </data>
+  <data name="Edit_CardShape" xml:space="preserve">
+    <value>Change the cards' corners and thickness</value>
+    <comment>Undo label: set in Export for 3D</comment>
+  </data>
+  <data name="Menu_Export3D" xml:space="preserve">
+    <value>Export for _3D…</value>
+    <comment>File menu: writes cards as 3D objects and as maps for a material</comment>
+  </data>
+  <data name="Export3D_Title" xml:space="preserve">
+    <value>Export for 3D</value>
+  </data>
+  <data name="Export3D_Intro" xml:space="preserve">
+    <value>Cards for Blender and other 3D programs, with their foil, gloss and height. Files with the same names in the folder are replaced.</value>
+  </data>
+  <data name="Export3D_ChooseFolder" xml:space="preserve">
+    <value>Choose a folder for the 3D files</value>
+  </data>
+  <data name="Export3D_Cards" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+  <data name="Export3D_SelectedOne" xml:space="preserve">
+    <value>The card selected</value>
+  </data>
+  <data name="Export3D_Selected" xml:space="preserve">
+    <value>The {0} cards selected</value>
+    <comment>{0}: how many, two or more</comment>
+  </data>
+  <data name="Export3D_All" xml:space="preserve">
+    <value>All of “{0}” ({1})</value>
+    <comment>{0}: the set’s name; {1}: how many cards it has</comment>
+  </data>
+  <data name="Export3D_Write" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="Export3D_Objects" xml:space="preserve">
+    <value>A 3D object for each card (.glb)</value>
+  </data>
+  <data name="Export3D_ObjectsTip" xml:space="preserve">
+    <value>The card at its real size, with rounded corners, front, back and edge, and its materials connected. Open it and render.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Maps" xml:space="preserve">
+    <value>A folder of maps for each card (.png)</value>
+  </data>
+  <data name="Export3D_MapsTip" xml:space="preserve">
+    <value>Base colour, metallic, roughness, height, normals, clear coat and the rounded corners as pictures that line up, to build your own material from.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Normals" xml:space="preserve">
+    <value>Normals for</value>
+  </data>
+  <data name="Export3D_NormalsGl" xml:space="preserve">
+    <value>OpenGL (Blender, Maya, Cinema 4D)</value>
+    <comment>The two ways normal maps are written; the names in brackets are 3D programs</comment>
+  </data>
+  <data name="Export3D_NormalsDx" xml:space="preserve">
+    <value>DirectX (Unreal, 3ds Max)</value>
+    <comment>The two ways normal maps are written; the names in brackets are 3D programs</comment>
+  </data>
+  <data name="Export3D_NormalsTip" xml:space="preserve">
+    <value>Which way green points in the normal map. If raised parts look sunk in, it is the other one.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Backs" xml:space="preserve">
+    <value>Card backs too</value>
+  </data>
+  <data name="Export3D_BacksTip" xml:space="preserve">
+    <value>Without, the back of a 3D object is blank paper</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Card" xml:space="preserve">
+    <value>The card</value>
+  </data>
+  <data name="Export3D_Corners" xml:space="preserve">
+    <value>corners</value>
+    <comment>After the box with the corners’ radius in millimetres</comment>
+  </data>
+  <data name="Export3D_CornersTip" xml:space="preserve">
+    <value>The radius the corners are cut to, in millimetres. 0 is square; playing cards have 3.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Thickness" xml:space="preserve">
+    <value>thick</value>
+    <comment>After the box with the card’s thickness in millimetres</comment>
+  </data>
+  <data name="Export3D_ThicknessTip" xml:space="preserve">
+    <value>How thick the card is, in millimetres. 0.3 is ordinary card.</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Export3D_Height" xml:space="preserve">
+    <value>White in a height map is {0} above the card.</value>
+    <comment>{0}: a length such as 0.3 mm</comment>
+  </data>
+  <data name="Export3D_NamesHint" xml:space="preserve">
+    <value>Fields in braces, e.g. {Name}</value>
+  </data>
+  <data name="Export3D_BadCorners" xml:space="preserve">
+    <value>Type corners between 0 and {0}.</value>
+    <comment>{0}: a length such as 20 mm</comment>
+  </data>
+  <data name="Export3D_BadThickness" xml:space="preserve">
+    <value>Type a thickness above 0 and up to {0}.</value>
+    <comment>{0}: a length such as 5 mm</comment>
+  </data>
+  <data name="Menu_Card3D" xml:space="preserve">
+    <value>Card in _3D</value>
+    <comment>View menu: opens a window with the current card as a 3D object to turn</comment>
+  </data>
+  <data name="Card3D_Title" xml:space="preserve">
+    <value>Card in 3D</value>
+    <comment>Title of the 3D window with no card</comment>
+  </data>
+  <data name="Card3D_TitleOf" xml:space="preserve">
+    <value>{0} in 3D</value>
+    <comment>Title of the 3D window. {0}: the card's name</comment>
+  </data>
+  <data name="Card3D_Hint" xml:space="preserve">
+    <value>Drag to turn the card. Drag with the right button to move the light. Scroll to zoom. Double-click to turn it over.</value>
+  </data>
+  <data name="Card3D_NoTemplate" xml:space="preserve">
+    <value>This card has no template to draw it with yet.</value>
+    <comment>In the 3D window</comment>
+  </data>
+  <data name="Card3D_OnProcessor" xml:space="preserve">
+    <value>Hammock can't use a graphics card on this computer, so the card is drawn small while it moves and in full once you let go.</value>
+  </data>
+  <data name="Card3D_Light" xml:space="preserve">
+    <value>Light</value>
+    <comment>Label before the three lightings</comment>
+  </data>
+  <data name="Card3D_Studio" xml:space="preserve">
+    <value>Studio</value>
+    <comment>A lighting</comment>
+  </data>
+  <data name="Card3D_StudioTip" xml:space="preserve">
+    <value>A large soft light, before a grey wall</value>
+  </data>
+  <data name="Card3D_Window" xml:space="preserve">
+    <value>Window</value>
+    <comment>A lighting: daylight from a window</comment>
+  </data>
+  <data name="Card3D_WindowTip" xml:space="preserve">
+    <value>Daylight from a tall window</value>
+  </data>
+  <data name="Card3D_Lamp" xml:space="preserve">
+    <value>Lamp</value>
+    <comment>A lighting</comment>
+  </data>
+  <data name="Card3D_LampTip" xml:space="preserve">
+    <value>One warm lamp over a dark table</value>
+  </data>
+  <data name="Card3D_Sway" xml:space="preserve">
+    <value>Sway</value>
+    <comment>The card moves slowly by itself when it is left alone</comment>
+  </data>
+  <data name="Card3D_SwayTip" xml:space="preserve">
+    <value>Rock the card slowly when you leave it alone, so its foil plays in the light</value>
+  </data>
+  <data name="Card3D_TurnOver" xml:space="preserve">
+    <value>Turn the card over (Space)</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Card3D_Straighten" xml:space="preserve">
+    <value>Straighten the card and put the light back (Home)</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="CardWindow_In3D" xml:space="preserve">
+    <value>View in 3D</value>
+    <comment>Button in a card's own window</comment>
+  </data>
+  <data name="Prefs_3DHeading" xml:space="preserve">
+    <value>Card in 3D</value>
+  </data>
+  <data name="Prefs_TiltDrag" xml:space="preserve">
+    <value>Drag up and down</value>
+    <comment>What dragging up and down does to the card in the 3D window</comment>
+  </data>
+  <data name="Prefs_TiltDragWith" xml:space="preserve">
+    <value>The card follows the pointer</value>
+  </data>
+  <data name="Prefs_TiltDragAgainst" xml:space="preserve">
+    <value>The other way round</value>
+  </data>
+  <data name="Prefs_TiltDragHint" xml:space="preserve">
+    <value>Following the pointer, the card's face looks down when you drag down, as if you held it by its front.</value>
+  </data>
+  <data name="FileType_Png" xml:space="preserve">
+    <value>PNG picture</value>
+    <comment>File type name in the save dialog</comment>
+  </data>
+  <data name="FileType_Gif" xml:space="preserve">
+    <value>GIF</value>
+    <comment>File type name in the save dialog</comment>
+  </data>
+  <data name="Card3D_SavePicture" xml:space="preserve">
+    <value>Picture…</value>
+    <comment>Button in the 3D window: save a picture</comment>
+  </data>
+  <data name="Card3D_SavePictureTip" xml:space="preserve">
+    <value>Save a picture of the card as you hold it, up to 4K or with a see-through background</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Card3D_SaveTurning" xml:space="preserve">
+    <value>Turning card…</value>
+    <comment>Button in the 3D window: save a turning card as a GIF or pictures</comment>
+  </data>
+  <data name="Card3D_SaveTurningTip" xml:space="preserve">
+    <value>Save the card turning, as a GIF or as pictures for a video program</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Save3D_PictureTitle" xml:space="preserve">
+    <value>Save picture</value>
+    <comment>Window title</comment>
+  </data>
+  <data name="Save3D_TurningTitle" xml:space="preserve">
+    <value>Save turning card</value>
+    <comment>Window title</comment>
+  </data>
+  <data name="Save3D_Intro" xml:space="preserve">
+    <value>You can still turn, zoom and light the card here: what you see is what is saved.</value>
+  </data>
+  <data name="Save3D_Movement" xml:space="preserve">
+    <value>Movement</value>
+    <comment>Label: how the card moves</comment>
+  </data>
+  <data name="Save3D_AllRound" xml:space="preserve">
+    <value>All the way round</value>
+    <comment>A movement of the turning card</comment>
+  </data>
+  <data name="Save3D_Sway" xml:space="preserve">
+    <value>Sway, as you hold it now</value>
+    <comment>A movement of the turning card</comment>
+  </data>
+  <data name="Save3D_Length" xml:space="preserve">
+    <value>Once round takes</value>
+    <comment>Label before a number of seconds</comment>
+  </data>
+  <data name="Save3D_Seconds2" xml:space="preserve">
+    <value>2 seconds</value>
+  </data>
+  <data name="Save3D_Seconds3" xml:space="preserve">
+    <value>3 seconds</value>
+  </data>
+  <data name="Save3D_Seconds4" xml:space="preserve">
+    <value>4 seconds</value>
+  </data>
+  <data name="Save3D_Seconds6" xml:space="preserve">
+    <value>6 seconds</value>
+  </data>
+  <data name="Save3D_Seconds8" xml:space="preserve">
+    <value>8 seconds</value>
+  </data>
+  <data name="Save3D_Format" xml:space="preserve">
+    <value>Save as</value>
+    <comment>Label: the kind of file</comment>
+  </data>
+  <data name="Save3D_Gif" xml:space="preserve">
+    <value>A GIF that plays for ever</value>
+  </data>
+  <data name="Save3D_Pictures" xml:space="preserve">
+    <value>Pictures for a video program</value>
+  </data>
+  <data name="Save3D_Rate" xml:space="preserve">
+    <value>Pictures a second</value>
+    <comment>Label</comment>
+  </data>
+  <data name="Save3D_Shape" xml:space="preserve">
+    <value>Shape</value>
+    <comment>Label: the shape of the picture</comment>
+  </data>
+  <data name="Save3D_Upright" xml:space="preserve">
+    <value>Upright, 4 : 5</value>
+    <comment>A shape of a picture</comment>
+  </data>
+  <data name="Save3D_Square" xml:space="preserve">
+    <value>Square</value>
+    <comment>A shape of a picture</comment>
+  </data>
+  <data name="Save3D_Wide" xml:space="preserve">
+    <value>Wide, 16 : 9</value>
+    <comment>A shape of a picture</comment>
+  </data>
+  <data name="Save3D_Tall" xml:space="preserve">
+    <value>Tall, 9 : 16</value>
+    <comment>A shape of a picture, as phones show stories</comment>
+  </data>
+  <data name="Save3D_Size" xml:space="preserve">
+    <value>Longest side, in pixels</value>
+    <comment>Label</comment>
+  </data>
+  <data name="Save3D_4K" xml:space="preserve">
+    <value>3840 (4K)</value>
+  </data>
+  <data name="Save3D_Frames" xml:space="preserve">
+    <value>{0} pictures of {1}</value>
+    <comment>{0}: how many; {1}: a size such as 512 × 640 px</comment>
+  </data>
+  <data name="Save3D_Background" xml:space="preserve">
+    <value>Background</value>
+    <comment>Label</comment>
+  </data>
+  <data name="Save3D_Scene" xml:space="preserve">
+    <value>As you see it here</value>
+    <comment>A background: the scene of the 3D window</comment>
+  </data>
+  <data name="Save3D_Shadow" xml:space="preserve">
+    <value>See-through, with the shadow</value>
+    <comment>A background</comment>
+  </data>
+  <data name="Save3D_CardOnly" xml:space="preserve">
+    <value>See-through, only the card</value>
+    <comment>A background</comment>
+  </data>
+  <data name="Save3D_GifScene" xml:space="preserve">
+    <value>The scene, always: a GIF has no soft edges to be see-through with. Pictures do.</value>
+  </data>
+  <data name="Save3D_Save" xml:space="preserve">
+    <value>Save…</value>
+    <comment>Button</comment>
+  </data>
+  <data name="Save3D_ChooseFolder" xml:space="preserve">
+    <value>Where should the folder of pictures go?</value>
+    <comment>Title of the folder dialog</comment>
+  </data>
+  <data name="Save3D_PictureName" xml:space="preserve">
+    <value>{0} in 3D</value>
+    <comment>Suggested file name. {0}: the card's name</comment>
+  </data>
+  <data name="Save3D_TurningName" xml:space="preserve">
+    <value>{0} turning</value>
+    <comment>Suggested file or folder name. {0}: the card's name</comment>
+  </data>
+  <data name="Save3D_Saved" xml:space="preserve">
+    <value>Saved {0}, {1}.</value>
+    <comment>{0}: a file name; {1}: how large, such as 6.2 MB</comment>
+  </data>
+  <data name="Save3D_SavedPictures" xml:space="preserve">
+    <value>Saved {0} pictures in the new folder {1}.</value>
+    <comment>{1}: a folder name</comment>
+  </data>
+  <data name="Save3D_Megabytes" xml:space="preserve">
+    <value>{0} MB</value>
+    <comment>{0}: a number</comment>
+  </data>
+  <data name="Save3D_Failed" xml:space="preserve">
+    <value>It couldn't be saved: {0}</value>
+    <comment>{0}: what the system says</comment>
+  </data>
+  <data name="Save3D_ShowFolder" xml:space="preserve">
+    <value>Show in its folder</value>
+    <comment>Button</comment>
   </data>
 </root>

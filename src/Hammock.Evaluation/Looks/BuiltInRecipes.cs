@@ -38,6 +38,9 @@ public static class BuiltInRecipes
     public const string Count = "count";
     public const string RoughEdge = "rough-edge";
     public const string Dashes = "dashes";
+    public const string FoilEdge = "foil-edge"; // real foil from here on (ADR 0062)
+    public const string FoilSparkle = "foil-sparkle";
+    public const string Raised = "raised";
 
     private static readonly RgbColour Glow = new(0xFF, 0xFF, 0xBE);
 
@@ -66,6 +69,9 @@ public static class BuiltInRecipes
         new(Count, MakeCount()),
         new(RoughEdge, MakeRoughEdge()),
         new(Dashes, MakeDashes()),
+        new(FoilEdge, MakeFoilEdge()),
+        new(FoilSparkle, MakeFoilSparkle()),
+        new(Raised, MakeRaised()),
     ];
 
     /// <summary>
@@ -685,6 +691,99 @@ public static class BuiltInRecipes
         return b.Done(Dashes, blend);
     }
 
+    /// <summary>
+    /// A rim of real foil just inside the layer's edge (ADR 0062). Its ink is white, which leaves the metal bare, or a colour that tints it.
+    /// </summary>
+    private static LookRecipe MakeFoilEdge()
+    {
+        var b = new Builder(roomy: true);
+        var shrunk = b.Add("picture.shrink", 0, 160, b.Picture, "Picture");
+        var white = b.Add("picture.solid", 0, 420, null, null, ("Colour", new ColourSetting(RgbColour.White)));
+        var beyond = b.Add("picture.mask", 200, 160, white, "Picture", ("Invert", new YesNoSetting(true)));
+        b.Wire(shrunk, beyond, "Mask");
+        var ink = b.Add("picture.fill", 400, 160, beyond, "Picture");
+        var onto = b.Onto(b.Picture, ink, 600);
+        var rim = b.Add("picture.composite", 400, 420, beyond, "Picture", ("Mode", new ChoiceSetting("inside")));
+        b.Wire(b.Picture, rim, "Other");
+        b.Expose("Width", PortType.Length, new LengthSetting(Length.Millimetre(1)), (shrunk, "Amount"));
+        b.Expose("Colour", PortType.Colour, new ColourSetting(RgbColour.White), (ink, "Colour"));
+        b.Finish("Foil", rim, 600, 420, "normal");
+        return b.Done(FoilEdge, onto);
+    }
+
+    /// <summary>
+    /// Four-pointed stars and fine dust of real foil strewn over the layer (ADR 0062), cut off at its edge. Their ink is white, which leaves the metal bare,
+    /// or a colour that tints it.
+    /// </summary>
+    private static LookRecipe MakeFoilSparkle()
+    {
+        var b = new Builder(roomy: true);
+        var white = ("Colours", (LookValue)new ColoursSetting([new PlacedColour(0, RgbColour.White)]));
+        var random = new List<LookNode>();
+        (LookNode Places, LookNode Varied, LookNode Copies) Strewn(LookNode mark, decimal y)
+        {
+            var places = b.Add("points.scatter", 200, y, null, null);
+            b.Wire(b.Picture, "Shape", places, "Shape");
+
+            // Varied twice, so that most are small and only a few large, as glitter is.
+            var varied = b.Add("points.vary", 400, y, null, null, ("Size from", new NumberSetting(20)));
+            b.Wire(places, "Points", varied, "Points");
+            var again = b.Add("points.vary", 600, y, null, null, ("Size from", new NumberSetting(50)));
+            b.Wire(varied, "Points", again, "Points");
+            var copies = b.Add("shape.fill-copies", 800, y, null, null, white);
+            b.Wire(mark, "Shape", copies, "Shape");
+            b.Wire(again, "Points", copies, "Points");
+            random.AddRange([places, varied, again]);
+            return (places, varied, copies);
+        }
+
+        var star = b.Add("shape.make", 400, 420, null, null, ("Kind", new ChoiceSetting("star")), ("Sides", new NumberSetting(4)), ("Inner", new NumberSetting(14)));
+        var stars = Strewn(star, 160);
+
+        // The dust: eight specks for every star, less than a tenth of its size.
+        var speck = b.Add("value.scale-length", 200, 940, null, null, ("Percent", new NumberSetting(9)));
+        var dot = b.Add("shape.make", 400, 940, null, null, ("Kind", new ChoiceSetting("circle")));
+        b.Wire(speck, "Length", dot, "Size");
+        var many = b.Add("value.math", 0, 680, null, null, ("Operation", new ChoiceSetting("multiply")), ("B", new NumberSetting(8)));
+        var apart = b.Add("value.math", 0, 940, null, null, ("B", new NumberSetting(1)));
+        var dust = Strewn(dot, 680);
+        b.Wire(many, "Result", dust.Places, "Count");
+        b.Wire(apart, "Result", dust.Places, "Seed");
+
+        var all = b.Add("picture.blend", 1000, 160, dust.Copies, "Below");
+        b.Wire(stars.Copies, all, "Above");
+        var ink = b.Add("picture.fill", 1200, 160, all, "Picture");
+        var onto = b.Onto(b.Picture, ink, 1400);
+        var inside = b.Add("picture.composite", 1200, 420, all, "Picture", ("Mode", new ChoiceSetting("inside")));
+        b.Wire(b.Picture, inside, "Other");
+        b.ShapeInput();
+        b.Expose("Count", PortType.Number, new NumberSetting(24), (stars.Places, "Count"), (many, "A"));
+        b.Expose("Size", PortType.Length, new LengthSetting(Length.Millimetre(4)), (star, "Size"), (speck, "Length"));
+        b.Expose("Smallest", PortType.Number, new NumberSetting(20), (stars.Varied, "Size from"));
+        b.Expose("Colour", PortType.Colour, new ColourSetting(RgbColour.White), (ink, "Colour"));
+        b.Expose("Seed", PortType.Number, new NumberSetting(0), [.. random.Where(n => n != dust.Places).Select(n => (n, "Seed")), (apart, "A")]);
+        b.Expose("Per card", PortType.YesNo, new YesNoSetting(true), [.. random.Select(n => (n, "Per card"))]);
+        b.Finish("Foil", inside, 1400, 420, "normal");
+        return b.Done(FoilSparkle, onto);
+    }
+
+    /// <summary>
+    /// The layer standing up from the card (ADR 0062), coming up from its edge over a width of one's choosing. Its colours stay as they are, so it prints as
+    /// before. On something raised already it stands higher still.
+    /// </summary>
+    private static LookRecipe MakeRaised()
+    {
+        var b = new Builder(roomy: true);
+        var slope = b.Add("picture.distance", 0, 160, b.Picture, "Picture");
+        var soft = b.Add("picture.blur", 200, 160, slope, "Picture");
+        var height = b.Add("picture.opacity", 400, 160, soft, "Picture");
+        b.Expose("Width", PortType.Length, new LengthSetting(Length.Millimetre(0.8m)), (slope, "Range"));
+        b.Expose("Amount", PortType.Number, new NumberSetting(50), (height, "Opacity"));
+        b.Expose("Soften", PortType.Length, new LengthSetting(Length.Millimetre(0.25m)), (soft, "Radius"));
+        b.Finish("Height", height, 600, 160, "screen");
+        return b.Done(Raised, b.Picture);
+    }
+
     private static ColourSetting Rgb(int hex) => new(new RgbColour((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex));
 
     // Builds a recipe's inside: nodes left to right, a group input whose first port is the picture, and the group's
@@ -695,6 +794,7 @@ public static class BuiltInRecipes
         private readonly List<LookLink> _links = [];
         private readonly List<GroupPort> _ports = [new("Picture", PortType.Picture, PortDirection.Input)];
         private readonly List<NodeSetting> _settings = [];
+        private readonly List<(string Name, LookNode Picture)> _finishes = [];
         private (LookNode Grown, LookNode Blurred, decimal X, decimal Y)? _spread;
 
         private readonly decimal _across;
@@ -732,6 +832,14 @@ public static class BuiltInRecipes
             var blend = Add("picture.blend", x, 0, below, "Below", [("Mode", new ChoiceSetting(mode)), .. opacity == 100 ? [] : new[] { ("Opacity", (LookValue)new NumberSetting(opacity)) }]);
             Wire(above, blend, "Above");
             return blend;
+        }
+
+        /// <summary>Lays <paramref name="above"/> on <paramref name="below"/> and clips it to it.</summary>
+        public LookNode Onto(LookNode below, LookNode above, decimal x)
+        {
+            var onto = Add("picture.composite", x, 0, above, "Picture", ("Mode", new ChoiceSetting("onto")));
+            Wire(below, onto, "Other");
+            return onto;
         }
 
         /// <summary>
@@ -814,6 +922,18 @@ public static class BuiltInRecipes
             Expose("Project light", PortType.YesNo, new YesNoSetting(true), [.. lights.Select(l => (l, "Project light"))]);
         }
 
+        /// <summary>
+        /// Gives one of the card's finishes beside the picture (ADR 0062): <paramref name="from"/>, laid over what an effect before this one gives of it, which
+        /// comes in under the same name. Both are wired for whoever adds the effect.
+        /// </summary>
+        public void Finish(string name, LookNode from, decimal x, decimal y, string mode)
+        {
+            _ports.Add(new GroupPort(name, PortType.Picture, PortDirection.Input));
+            var both = Add("picture.blend", x, y, from, "Above", ("Mode", new ChoiceSetting(mode)));
+            Wire(Picture, name, both, "Below");
+            _finishes.Add((name, both));
+        }
+
         /// <summary>The recipe that gives the picture of <paramref name="last"/>, and the outline of <paramref name="shape"/> if there is one.</summary>
         public LookRecipe Done(string key, LookNode last, LookNode? shape = null)
         {
@@ -823,6 +943,12 @@ public static class BuiltInRecipes
             {
                 _ports.Add(new GroupPort("Shape", PortType.Shape, PortDirection.Output));
                 Wire(shape, "Shape", output, "Shape");
+            }
+
+            foreach (var (name, picture) in _finishes)
+            {
+                _ports.Add(new GroupPort(name, PortType.Picture, PortDirection.Output));
+                Wire(picture, "Picture", output, name);
             }
 
             return new LookRecipe(key, new LookGraph([.. _nodes], [.. _links]) { Ports = [.. _ports] }) { Settings = [.. _settings] };

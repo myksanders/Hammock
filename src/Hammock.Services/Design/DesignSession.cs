@@ -755,7 +755,7 @@ public sealed partial class DesignSession
                     .GroupBy(p => (p.Colour, p.Outline.FillRule))
                     .Select(g => (Layer)PathLayer.Create(_names.Path, new PathGeometry([.. g.SelectMany(p => p.Outline.Figures)], g.Key.FillRule), new SolidPaint(g.Key.Colour))),
             ];
-            return new GroupLayer(text.Id, text.Name, text.Transform, text.Opacity, text.Visible, text.Locked, paths) { Blend = text.Blend };
+            return new GroupLayer(text.Id, text.Name, text.Transform, text.Opacity, text.Visible, text.Locked, paths) { Blend = text.Blend, Finish = text.Finish, LetsFinishesThrough = text.LetsFinishesThrough };
         })));
     }
 
@@ -2354,6 +2354,14 @@ public sealed partial class DesignSession
 
     /// <summary>Gives each selected shape the fill <paramref name="fill"/> makes from it and its current fill (gradients fit each shape).</summary>
     public void SetFill(Func<ShapeLayer, Paint?, Paint?> fill) => Act(EditLabels.SetFill, t => TemplateEdits.SetFill(t, Selection, fill));
+
+    /// <summary>Turns a finish of the selected layers' Finish rows on or off, leaving their others as they are (ADR 0062).</summary>
+    public void SetFinish(LayerFinish finish, bool on) => Act(EditLabels.SetFinish, t => ChangeSelected(t, l => l with { Finish = on ? l.Finish | finish : l.Finish & ~finish }));
+
+    /// <summary>Whether the selected layers cover the foil and gloss beneath them, or are ink printed over it.</summary>
+    public void LetFinishesThrough(bool through) => Act(EditLabels.LetFinishesThrough, t => ChangeSelected(t, l => l with { LetsFinishesThrough = through }));
+
+    private Template ChangeSelected(Template template, Func<Layer, Layer> change) => Selection.Aggregate(template, (t, id) => t.UpdateLayer(id, change));
 
     /// <summary>The selected shapes, and the shapes inside selected groups.</summary>
     public IReadOnlyList<ShapeLayer> SelectedShapes => [.. TemplateEdits.Shapes(Template, Selection).Select(id => (ShapeLayer)Template.FindLayer(id)!)];

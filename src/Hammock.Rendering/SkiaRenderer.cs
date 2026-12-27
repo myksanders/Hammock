@@ -17,6 +17,18 @@ public static class SkiaRenderer
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(sources);
+        var shown = sources.Finishes;
+        if (shown is FinishView.InkOnly or FinishView.All)
+        {
+            DrawInk(canvas, list, sources);
+        }
+
+        FinishSheen.Draw(canvas, list, shown, sources);
+    }
+
+    // The card in its colours alone, as it is printed without foil or varnish.
+    private static void DrawInk(SKCanvas canvas, DisplayList list, IRenderSources sources)
+    {
         if (!list.Ops.Any(o => o.Blends))
         {
             Draw(canvas, list.Ops, sources);
@@ -117,7 +129,8 @@ public static class SkiaRenderer
         DrawThrough(canvas, effect, ops, sources, inOwnColours: false);
 
     // On a plate, a part inOwnColours is worked out in the design's colours and then turned into inks, as a picture.
-    internal static void DrawThrough(SKCanvas canvas, Evaluation.Looks.Effect effect, IReadOnlyList<DrawOp> ops, IRenderSources sources, bool inOwnColours)
+    internal static void DrawThrough(
+        SKCanvas canvas, Evaluation.Looks.Effect effect, IReadOnlyList<DrawOp> ops, IRenderSources sources, bool inOwnColours, SKBlender? blender = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(effect);
@@ -163,6 +176,10 @@ public static class SkiaRenderer
         }
 
         using var sampling = new SKPaint();
+        if (blender is not null)
+        {
+            sampling.Blender = blender;
+        }
         if (sources.Live is { } live)
         {
             using var shown = live.Get(effect, ops, area, scale, sources);
@@ -321,7 +338,7 @@ public static class SkiaRenderer
         canvas.RestoreToCount(saved);
     }
 
-    private static void Place(SKCanvas canvas, Transform t)
+    internal static void Place(SKCanvas canvas, Transform t)
     {
         canvas.Translate((float)t.X.Points, (float)t.Y.Points);
         if (t.Rotation != 0)
@@ -337,6 +354,16 @@ public static class SkiaRenderer
 
     private static void DrawGroup(SKCanvas canvas, GroupOp group, IRenderSources sources)
     {
+        Clip(canvas, group);
+        foreach (var child in group.Children)
+        {
+            Draw(canvas, child, sources);
+        }
+    }
+
+    /// <summary>Cuts what is drawn from now on to the shape <paramref name="group"/> clips to, if it does.</summary>
+    internal static void Clip(SKCanvas canvas, GroupOp group)
+    {
         if (group.Clip is { } clip)
         {
             using var outline = Outlines.ToPath(clip.Outline);
@@ -345,11 +372,6 @@ public static class SkiaRenderer
                 .PreConcat(SKMatrix.CreateScale((float)clip.Transform.ScaleX, (float)clip.Transform.ScaleY));
             outline.Transform(matrix);
             canvas.ClipPath(outline, SKClipOperation.Intersect, antialias: true);
-        }
-
-        foreach (var child in group.Children)
-        {
-            Draw(canvas, child, sources);
         }
     }
 

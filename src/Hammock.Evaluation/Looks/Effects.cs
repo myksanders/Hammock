@@ -23,6 +23,20 @@ public sealed record EmptyPicture : Effect
     public static EmptyPicture Instance { get; } = new();
 }
 
+/// <summary>
+/// One of the finishes of the layer's drawing (ADR 0062): how much of it there is at each point, as white with that coverage. No node gives it;
+/// it is how a card's own finishes are drawn, kept and measured as looks are.
+/// </summary>
+public sealed record FinishPicture(Finish Finish) : Effect;
+
+/// <summary>
+/// The light a finished card of <see cref="Size"/> mirrors, for showing foil or gloss on a flat screen (ADR 0062). For foil it is what the
+/// colours under it are multiplied by, half as bright, so middle grey leaves them as they are and white doubles them; for gloss, the white
+/// that lies over them. Endless, and lies the same on the
+/// card whatever is foil.
+/// </summary>
+public sealed record FinishLight(Finish Finish, ProjectFinishes Stock, PhysicalSize Size) : Effect;
+
 /// <summary>The picture softened by a blur of <paramref name="Radius"/> (a Gaussian whose spread is half the radius).</summary>
 public sealed record BlurEffect(Effect Picture, Length Radius) : Effect;
 
@@ -470,6 +484,9 @@ public enum LookComposite
 
     /// <summary>The picture only where the other doesn't cover.</summary>
     Outside,
+
+    /// <summary>The picture over the other, and only where that covers: clipped to it, so its edge stays as clean as it was.</summary>
+    Onto,
 }
 
 /// <summary>
@@ -533,7 +550,7 @@ public static class EffectMeasure
             FillCopiesEffect f => ShapeMeasure.Box(new CopiesShape(f.Shape, f.Points), boxes) is { } box ? Past(boxes.Drawn, box) : default,
             PictureCopiesEffect p => ShapeMeasure.Copies(Held(p.Picture, boxes) ?? boxes.Drawn, p.Points, boxes) is { } box ? Past(boxes.Drawn, box) : default,
             CompositeEffect c => c.Mode is LookComposite.InFront or LookComposite.Behind ? Widest(Reach(c.Picture), Reach(c.Other))
-                : c.Mode == LookComposite.Inside && IsEndless(c.Picture) ? Reach(c.Other) : Reach(c.Picture),
+                : c.Mode == LookComposite.Onto || (c.Mode == LookComposite.Inside && IsEndless(c.Picture)) ? Reach(c.Other) : Reach(c.Picture),
             _ => default,
         };
     }
@@ -544,12 +561,13 @@ public static class EffectMeasure
     /// </summary>
     public static bool IsEndless(Effect effect) => effect switch
     {
-        SolidEffect or GradientEffect or NoiseEffect or PatternEffect or AssetEffect or ArtEffect => true,
+        SolidEffect or GradientEffect or NoiseEffect or PatternEffect or AssetEffect or ArtEffect or FinishLight => true,
         DistanceEffect { Side: LookSide.Across } => true, // black out to nowhere
         BlendEffect b => IsEndless(b.Below) || IsEndless(b.Above),
         MaskEffect m => IsEndless(m.Picture) && (m.Invert || IsEndless(m.Mask)),
         CompositeEffect { Mode: LookComposite.Inside } c => IsEndless(c.Picture) && IsEndless(c.Other),
         CompositeEffect { Mode: LookComposite.Outside } c => IsEndless(c.Picture),
+        CompositeEffect { Mode: LookComposite.Onto } c => IsEndless(c.Other),
         CompositeEffect c => IsEndless(c.Picture) || IsEndless(c.Other),
         WarpEffect w => IsEndless(w.Picture),
         ShapeFillEffect or FillCopiesEffect or PictureCopiesEffect => false, // whatever picture is copied or steers the points
@@ -695,6 +713,15 @@ public sealed record EffectParts(ValueList<Effect> Under, bool Layer, ValueList<
         if (effect is MaskEffect { Picture: LayerPicture, Mask: ShapeFillEffect { Opacity: >= 1 } cut, Brightness: false, Invert: false })
         {
             return new EffectParts([], true, []) { Clip = cut.Shape };
+        }
+
+        // What is laid onto the layer is over it, cut to where it covers; one colour stays one colour, for its own ink.
+        if (effect is CompositeEffect { Mode: LookComposite.Onto } onto && Of(onto.Other) is { Layer: true } beneath)
+        {
+            Effect kept = onto.Picture is FillEffect fill
+                ? fill with { Picture = new CompositeEffect(fill.Picture, onto.Other, LookComposite.Inside) }
+                : new CompositeEffect(onto.Picture, onto.Other, LookComposite.Inside);
+            return beneath with { Over = [.. beneath.Over, kept] };
         }
 
         // A normal blend at full strength draws its below, then its above: when one side keeps the layer as it is and

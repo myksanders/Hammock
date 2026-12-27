@@ -5,8 +5,19 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
-## 0.22.1
+## 0.23: foil, gloss and height, and cards in 3D
 
+- **[Card in 3D](cards-in-3d.md)** (Ctrl+3): the card you're on, to turn in your hand. Foil mirrors the light, holographic foil runs through its colours, gloss shines and
+  raised parts stand up. Three lightings, and a light you can move. It follows what you change in Cards and Design.
+- **[Save picture and Save turning card](cards-in-3d.md#saving-a-picture)**, from that window: up to 4K, see-through if you like, or a GIF of the card turning, to show off your game.
+- **[Real finishes](finishes.md)**: foil, gloss and raised, from three buttons in the new **Finish** panel or from nodes. Layers above cover foil, unless you let it through.
+- **[Your project's foil](finishes.md#the-projects-foil)**: silver, gold, a colour of your own, or holographic with sparkle, rays or cracked ice.
+- **[View > Finish](finishes.md#seeing-one-finish-alone)** shows the foil, gloss or height alone in grey, as Photoshop shows a channel.
+- **[Foil on rare cards only](finishes.md#foil-on-some-cards-only)**, with a variant rule.
+- **[Export for 3D](cards-in-3d.md)**: cards as real objects for Blender and other 3D programs, at their real size, with foil that mirrors and parts that stand up. Or
+  as maps, for a material of your own.
+- **[Three new ready-made effects](looks-and-nodes.md#real-foil-and-height)**: foil edge, foil sparkle and raised, each with a recipe card.
+- **Composite** has a new choice, **In front, inside**: it clips one picture to another, like a clipping mask.
 - **Fixed:** an edge that is almost level or upright had small steps in it after Grow or Shrink, and so in Outline and Inner outline. It is
   smooth now, and so is the light on Bevel, Emboss and Faux foil. Cards you already have change by less than a pixel.
 

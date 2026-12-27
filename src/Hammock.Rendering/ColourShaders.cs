@@ -134,6 +134,24 @@ internal static class ColourShaders
         }
         """));
 
+    private static readonly Lazy<SKRuntimeEffect> WhiteEffect = new(() => Compile("half4 main(half4 c) { return half4(luma(c.rgb)); }"));
+
+    private static readonly Lazy<SKRuntimeEffect> AmountEffect = new(() => Compile("half4 main(half4 c) { return half4(c.rgb, c.r); }"));
+
+    // Middle grey leaves what is beneath as it is and white doubles it; where nothing covers, nothing changes.
+    private static readonly Lazy<SKRuntimeEffect> LitEffect = new(() =>
+        SKRuntimeEffect.CreateBlender("half4 main(half4 light, half4 below) { return half4(min(below.rgb * (1 - light.a + 2 * light.rgb), below.aaa), below.a); }", out var errors)
+            ?? throw new InvalidOperationException($"A blender doesn't compile: {errors}"));
+
+    /// <summary>Lays a <see cref="Hammock.Evaluation.Looks.FinishLight"/> on the colours beneath: they are multiplied by twice its colour.</summary>
+    public static SKBlender Lit() => LitEffect.Value.ToBlender();
+
+    /// <summary>Brightness times coverage, as coverage in white: how much of a finish a picture brings (ADR 0062).</summary>
+    public static SKColorFilter BrightnessAsWhite() => Make(WhiteEffect.Value, _ => { });
+
+    /// <summary>A grey, premultiplied, covering only as much as it is light: what brings a finish without hiding any.</summary>
+    public static SKColorFilter AmountAsCoverage() => Make(AmountEffect.Value, _ => { });
+
     public static SKColorFilter Threshold(double level) =>
         Make(ThresholdEffect.Value, u => u["level"] = (float)level);
 

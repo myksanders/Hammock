@@ -167,6 +167,7 @@
               <TextBox x:Name="InkLimitBox" Width="120" Text="{Binding InkLimit, UpdateSourceTrigger=LostFocus}" PlaceholderText="{x:Static res:Strings.PrintSetup_InkLimitHint}"
                        ToolTip.Tip="{x:Static res:Strings.PrintSetup_InkLimitTip}" />
             </StackPanel>
+            <TextBlock x:Name="FinishesNote" Classes="dim" TextWrapping="Wrap" IsVisible="{Binding HasFinishes}" Text="{x:Static res:Strings.PrintSetup_FinishesNote}" />
 
             <TextBlock Classes="heading" Text="{x:Static res:Strings.PrintSetup_Which}" />
             <ItemsControl x:Name="SetList" ItemsSource="{Binding Sets}">

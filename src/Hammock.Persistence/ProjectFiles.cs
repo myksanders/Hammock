@@ -421,3 +421,17 @@ internal sealed class AddMaterials : Migration
     {
     }
 }
+
+/// <summary>
+/// Format 19 → 20 (ADR 0062): layers may be finished with foil, gloss or raised, let finishes beneath through, and have finishes wired in
+/// their looks; rules may change a layer's finish; and the project may hold its foil. Older projects are plain ink on silver
+/// foil nobody uses, so nothing in their files changes.
+/// </summary>
+internal sealed class AddFinishes : Migration
+{
+    public override int FromVersion => 19;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

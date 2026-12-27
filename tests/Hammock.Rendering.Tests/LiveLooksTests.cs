@@ -69,6 +69,24 @@ public sealed class LiveLooksTests
         Assert.Equal(1, refined);
     }
 
+    /// <summary>Drawing a card's finishes walks every step of the card in one node. That says nothing about how quick a shadow is.</summary>
+    [Fact]
+    public void Drawing_a_cards_foil_doesnt_make_other_looks_seem_slow()
+    {
+        using var kept = new LookPictures();
+        using var live = new LiveLooks(kept, Always, TimeSpan.Zero);
+        var foil = new FinishPicture(Finish.Foil);
+        var (pace, finishes) = (live.Pace(Bevel(120)), live.Pace(foil));
+
+        Paint(live, kept, foil, 2.5).Dispose();
+
+        Assert.Equal(pace, live.Pace(Bevel(120)));
+        Assert.NotEqual(finishes, live.Pace(foil));
+
+        Paint(live, kept, Bevel(120), 2.5).Dispose();
+        Assert.NotEqual(pace, live.Pace(Bevel(120)));
+    }
+
     [Fact]
     public async Task Changing_one_layers_look_leaves_an_alike_layers_look_as_it_was()
     {

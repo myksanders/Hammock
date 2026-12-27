@@ -225,6 +225,40 @@ public sealed class LookCommandsTests
     }
 
     [Fact]
+    public void An_effect_that_gives_foil_or_height_has_it_wired_to_the_look_and_the_next_goes_on_from_there()
+    {
+        static LookRecipe Effect(string key) => BuiltInRecipes.All.Single(r => r.Key == key).Recipe;
+        NodeId After(NodeId node, string key) => _c.AddRecipe(_template, _layer, [], Effect(key), default, new NewNodeWire(node, "Picture", true, "Picture") { Inserts = true });
+
+        var edge = After(In.Id, BuiltInRecipes.FoilEdge);
+        Assert.Equal(new LookLink(edge, "Foil", Out.Id, "Foil"), Look.LinkInto(Out.Id, "Foil"));
+        Assert.Null(Look.LinkInto(edge, "Foil"));
+
+        // One after it takes its foil in, and gives both to the look.
+        var after = After(edge, BuiltInRecipes.FoilSparkle);
+        Assert.Equal(new LookLink(edge, "Foil", after, "Foil"), Look.LinkInto(after, "Foil"));
+        Assert.Equal(new LookLink(after, "Foil", Out.Id, "Foil"), Look.LinkInto(Out.Id, "Foil"));
+
+        // One before it gives its own to that, so the look still has them all.
+        var before = After(In.Id, BuiltInRecipes.FoilSparkle);
+        Assert.Equal(new LookLink(before, "Foil", edge, "Foil"), Look.LinkInto(edge, "Foil"));
+        Assert.Equal(new LookLink(after, "Foil", Out.Id, "Foil"), Look.LinkInto(Out.Id, "Foil"));
+
+        // Height is its own, and one step to undo with the effect.
+        var raised = After(after, BuiltInRecipes.Raised);
+        Assert.Equal(new LookLink(raised, "Height", Out.Id, "Height"), Look.LinkInto(Out.Id, "Height"));
+        _s.Document.Undo();
+        Assert.Null(Look.LinkInto(Out.Id, "Height"));
+    }
+
+    [Fact]
+    public void An_effect_put_beside_the_look_leaves_the_card_s_foil_alone()
+    {
+        _c.AddRecipe(_template, _layer, [], BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.FoilEdge).Recipe, default);
+        Assert.Null(Look.LinkInto(Out.Id, "Foil"));
+    }
+
+    [Fact]
     public void An_output_that_feeds_several_nodes_keeps_feeding_them()
     {
         var blur = Blur();

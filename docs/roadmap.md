@@ -75,7 +75,8 @@ paragraphs.
 - **Exit**: a print shop accepts a foil + spot UV job from Hammock.
 
 ## Phase 8 — 3D finish preview
-- Embedded GPU viewer: tilt the card under studio lighting; foil, gloss, emboss rendered physically.
+- Embedded GPU viewer: tilt the card under studio lighting; foil, gloss, emboss rendered physically. *Built with the [finishes plan](plans/finishes.md), before
+  Phase 7's plates.*
 - **Exit**: the lead judges it production-useful for previewing finishes.
 
 ## Phase 9 — Ready for others

@@ -32,6 +32,7 @@ internal enum ChangeKind
     NoFill,
     Outline,
     TextColour,
+    Finish,
 }
 
 /// <summary>A kind of change the editor offers for a layer.</summary>
@@ -626,6 +627,24 @@ internal sealed partial class ChangeRow(RulesEditorViewModel owner, int index) :
     [ObservableProperty]
     private bool _typesValue;
 
+    /// <summary>The rule changes the layer's finish, chosen from a list.</summary>
+    [ObservableProperty]
+    private bool _setsFinish;
+
+    /// <summary>What a rule can finish a layer with: nothing, foil, gloss, raised, and them together.</summary>
+    public IReadOnlyList<string> Finishes { get; } = [.. RuleText.Finishes.Select(RuleText.Of)];
+
+    [ObservableProperty]
+    private int _finish;
+
+    partial void OnFinishChanged(int value)
+    {
+        if (!_loading && value >= 0 && SetsFinish && Layer is { } layer)
+        {
+            owner.SetChange(Index, new SetFinish(layer.Id, RuleText.Finishes[value]));
+        }
+    }
+
     /// <summary>The rule sets a gradient, which is shown but not typed; typing a colour replaces it.</summary>
     [ObservableProperty]
     private bool _isGradient;
@@ -642,6 +661,8 @@ internal sealed partial class ChangeRow(RulesEditorViewModel owner, int index) :
             Kind = Kinds.FirstOrDefault(k => k.Kind == kind);
             TypesValue = kind is ChangeKind.Opacity or ChangeKind.Fill or ChangeKind.Outline or ChangeKind.TextColour;
             IsGradient = change is SetFill { Fill: not (SolidPaint or null) } or SetStrokePaint { Paint: not SolidPaint };
+            Finish = Math.Max(0, Array.IndexOf(RuleText.Finishes, (change as SetFinish)?.Finish ?? LayerFinish.None));
+            SetsFinish = kind == ChangeKind.Finish;
             Text = change switch
             {
                 SetOpacity o => (o.Opacity * 100).ToString("0.#", Wording.Culture),
@@ -720,7 +741,7 @@ internal sealed partial class ChangeRow(RulesEditorViewModel owner, int index) :
 
     private static IReadOnlyList<ChangeKindChoice> KindsFor(Layer layer)
     {
-        var kinds = new List<ChangeKind> { ChangeKind.Hide, ChangeKind.Show, ChangeKind.Opacity };
+        var kinds = new List<ChangeKind> { ChangeKind.Hide, ChangeKind.Show, ChangeKind.Opacity, ChangeKind.Finish };
         if (layer is ShapeLayer)
         {
             kinds.AddRange([ChangeKind.Fill, ChangeKind.NoFill, ChangeKind.Outline]);
@@ -742,6 +763,7 @@ internal sealed partial class ChangeRow(RulesEditorViewModel owner, int index) :
         SetFill { Fill: null } => ChangeKind.NoFill,
         SetFill => ChangeKind.Fill,
         SetStrokePaint => ChangeKind.Outline,
+        SetFinish => ChangeKind.Finish,
         _ => ChangeKind.TextColour,
     };
 
@@ -754,6 +776,7 @@ internal sealed partial class ChangeRow(RulesEditorViewModel owner, int index) :
         ChangeKind.NoFill => new SetFill(layer.Id, null),
         ChangeKind.Outline => new SetStrokePaint(layer.Id, LayerOutline.Of(layer)?.Paint ?? new SolidPaint(Black)),
         ChangeKind.TextColour => new SetTextColour(layer.Id, (layer as TextLayer)?.Paragraphs[0].Style.Colour ?? Black),
+        ChangeKind.Finish => new SetFinish(layer.Id, layer.Finish),
         _ => new ShowLayer(layer.Id, false),
     };
 }
@@ -791,6 +814,27 @@ internal static class RuleText
         _ => test.ToString(),
     };
 
+    /// <summary>The finishes a rule can choose, in the order of the list.</summary>
+    public static LayerFinish[] Finishes { get; } =
+    [
+        LayerFinish.None, LayerFinish.Foil, LayerFinish.Gloss, LayerFinish.Raised, LayerFinish.Foil | LayerFinish.Raised, LayerFinish.Gloss | LayerFinish.Raised,
+        LayerFinish.Foil | LayerFinish.Gloss, LayerFinish.Foil | LayerFinish.Gloss | LayerFinish.Raised,
+    ];
+
+    public static string Of(LayerFinish finish)
+    {
+        var parts = new List<string>();
+        foreach (var (one, name) in new[] { (LayerFinish.Foil, Strings.Finish_Foil), (LayerFinish.Gloss, Strings.Finish_Gloss), (LayerFinish.Raised, Strings.Finish_Raised) })
+        {
+            if (finish.HasFlag(one))
+            {
+                parts.Add(name);
+            }
+        }
+
+        return parts.Count == 0 ? Strings.Finish_None : string.Join(" + ", parts);
+    }
+
     public static string Of(ChangeKind kind) => kind switch
     {
         ChangeKind.Hide => Strings.Rules_Hide,
@@ -800,6 +844,7 @@ internal static class RuleText
         ChangeKind.NoFill => Strings.Rules_NoFill,
         ChangeKind.Outline => Strings.Rules_SetOutline,
         ChangeKind.TextColour => Strings.Rules_SetTextColour,
+        ChangeKind.Finish => Strings.Rules_SetFinish,
         _ => kind.ToString(),
     };
 }

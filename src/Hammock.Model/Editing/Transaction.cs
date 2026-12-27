@@ -309,7 +309,6 @@ public sealed class Transaction
         Touched.Structure = true;
     }
 
-    /// <summary>How every keyword's reminder text looks.</summary>
     /// <summary>Sets the light every light node uses unless told otherwise.</summary>
     public void SetLight(GlobalLight light)
     {
@@ -318,6 +317,15 @@ public sealed class Transaction
         Touched.Structure = true;
     }
 
+    /// <summary>Sets the foil and height every card is finished with.</summary>
+    public void SetFinishes(ProjectFinishes finishes)
+    {
+        ArgumentNullException.ThrowIfNull(finishes);
+        Project = Project with { Finishes = finishes };
+        Touched.Structure = true;
+    }
+
+    /// <summary>How every keyword's reminder text looks.</summary>
     public void SetReminderStyle(CharacterStyle style)
     {
         ArgumentNullException.ThrowIfNull(style);

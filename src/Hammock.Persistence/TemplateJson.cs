@@ -32,6 +32,16 @@ internal static class TemplateJson
         (LayerBlend.Difference, "difference"), (LayerBlend.Exclusion, "exclusion"), (LayerBlend.Hue, "hue"),
         (LayerBlend.Saturation, "saturation"), (LayerBlend.Colour, "colour"), (LayerBlend.Luminosity, "luminosity")]);
 
+    private static readonly Names<FoilKind> Foils = new([
+        (FoilKind.Silver, "silver"), (FoilKind.Gold, "gold"), (FoilKind.Holographic, "holographic"), (FoilKind.Coloured, "coloured")]);
+
+    private static readonly Names<FoilPattern> FoilPatterns = new([
+        (FoilPattern.Plain, "plain"), (FoilPattern.Sparkle, "sparkle"), (FoilPattern.Rays, "rays"), (FoilPattern.Cracked, "cracked")]);
+
+    // A layer's finishes are listed, so foil and raised can go together.
+    private static readonly (LayerFinish Finish, string Name)[] FinishNames =
+        [(LayerFinish.Foil, "foil"), (LayerFinish.Gloss, "gloss"), (LayerFinish.Raised, "raised")];
+
     private static readonly Names<RgbSpace> Spaces = new([(RgbSpace.Srgb, "sRGB"), (RgbSpace.AdobeRgb, "adobeRGB")]);
     private static readonly Names<TextAlignment> Alignments = new([
         (TextAlignment.Left, "left"), (TextAlignment.Centre, "centre"), (TextAlignment.Right, "right"), (TextAlignment.Justify, "justify")]);
@@ -259,6 +269,17 @@ internal static class TemplateJson
         if (layer.Blend != LayerBlend.Normal)
         {
             w.WriteString("blend", Blends.Name(layer.Blend));
+        }
+
+        // Left out by a layer that is plain ink, as every layer before format 20 was.
+        if (layer.Finish != LayerFinish.None)
+        {
+            WriteFinish(w, layer.Finish);
+        }
+
+        if (layer.LetsFinishesThrough)
+        {
+            w.WriteBoolean("letsFinishesThrough", true);
         }
 
         w.WriteBoolean("visible", layer.Visible);
@@ -798,6 +819,9 @@ internal static class TemplateJson
             case SetOpacity o:
                 w.WriteNumber("opacity", o.Opacity);
                 break;
+            case SetFinish f:
+                WriteFinish(w, f.Finish);
+                break;
             default:
                 throw new NotSupportedException($"No file format for {change.GetType().Name}.");
         }
@@ -904,8 +928,32 @@ internal static class TemplateJson
                 r.AnyLength("width"), r.AnyLength("height")) { Stroke = Stroke(r) },
             var other => throw r.Fail($"\"type\" is an unknown kind of layer \"{other}\"."),
         };
-        return r.Has("blend") ? layer with { Blend = r.Name("blend", Blends.Values) } : layer;
+        return layer with
+        {
+            Blend = r.Has("blend") ? r.Name("blend", Blends.Values) : LayerBlend.Normal,
+            Finish = r.Has("finish") ? ReadFinish(r) : LayerFinish.None,
+            LetsFinishesThrough = r.Has("letsFinishesThrough") && r.Bool("letsFinishesThrough"),
+        };
     }
+
+    private static void WriteFinish(Utf8JsonWriter w, LayerFinish finish)
+    {
+        w.WriteStartArray("finish");
+        foreach (var (one, name) in FinishNames)
+        {
+            if (finish.HasFlag(one))
+            {
+                w.WriteStringValue(name);
+            }
+        }
+
+        w.WriteEndArray();
+    }
+
+    private static LayerFinish ReadFinish(Reader r) => r.Array("finish").Aggregate(LayerFinish.None, (all, node) =>
+        node?.GetValueKind() == JsonValueKind.String && FinishNames.FirstOrDefault(f => f.Name == node.GetValue<string>()) is { Name: not null } known
+            ? all | known.Finish
+            : throw r.Fail($"\"finish\" holds {node?.ToJsonString() ?? "null"}, which isn't a finish."));
 
     private static PathMirror? Mirror(Reader r)
     {
@@ -1088,7 +1136,41 @@ internal static class TemplateJson
             return new SetTextColour(layer, ReadColour(c, c.Json["textColour"], "textColour"));
         }
 
+        if (c.Has("finish"))
+        {
+            return new SetFinish(layer, ReadFinish(c));
+        }
+
         return c.Has("opacity") ? new SetOpacity(layer, c.Double("opacity")) : throw c.Fail("A rule's change says nothing to change.");
+    }
+
+    /// <summary>The project's foil, height, corners and thickness, as the project file holds them (format 20).</summary>
+    public static void WriteFinishes(Utf8JsonWriter w, ProjectFinishes finishes)
+    {
+        w.WriteStartObject("finishes");
+        w.WriteString("foil", Foils.Name(finishes.Foil));
+        w.WritePropertyName("foilColour");
+        WriteColour(w, finishes.FoilColour);
+        w.WriteString("pattern", FoilPatterns.Name(finishes.Pattern));
+        w.WriteString("height", LengthText.FormatExact(finishes.Height));
+        w.WriteString("corners", LengthText.FormatExact(finishes.Corners));
+        w.WriteString("thickness", LengthText.FormatExact(finishes.Thickness));
+        w.WriteEndObject();
+    }
+
+    public static ProjectFinishes ReadFinishes(Reader project)
+    {
+        var r = project.Object(project.Json["finishes"], "finishes");
+        return new ProjectFinishes(
+            r.Name("foil", Foils.Values),
+            ReadColour(r, r.Json["foilColour"], "foilColour") as RgbColour ?? throw r.Fail("\"foilColour\" should be an RGB colour."),
+            r.Name("pattern", FoilPatterns.Values),
+            r.AnyLength("height"))
+        {
+            // Trial builds of format 20 didn't write these yet.
+            Corners = r.Has("corners") ? r.AnyLength("corners") : ProjectFinishes.Default.Corners,
+            Thickness = r.Has("thickness") ? r.AnyLength("thickness") : ProjectFinishes.Default.Thickness,
+        };
     }
 
     /// <summary>Two-way names for an enum, as the file writes them.</summary>

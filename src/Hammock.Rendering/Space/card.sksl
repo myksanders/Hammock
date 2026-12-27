@@ -1,0 +1,152 @@
+// The card: a thin slab with a printed face, foil that mirrors the lights, varnish over either, relief and a paper edge.
+uniform shader colour;       // the ink
+uniform shader finish;       // red: foil, green: gloss
+uniform shader slope;        // red and green: how steeply it rises to the right and upwards; blue: how many millimetres it lies below what is around it
+uniform shader facet;        // red and green: how a facet of holographic foil leans, from -1/2 to 1/2; blue: how near its edge
+uniform float2 colourSize;   // pixels a millimetre and pixels to the middle are worked out from these
+uniform float2 facetSize;
+uniform float thick;
+uniform float3 metal;        // the foil's own colour
+uniform float4 holographic;  // how much rainbow, how many times round it a whole lean goes, how much a facet leans, how narrow its glint
+uniform float4 glitter;      // how bright a glint is, how much of the light never glints, how narrow a glint is the other way, and how much a facet turns the room
+uniform float3 roomLow; uniform float3 roomHigh; uniform float3 roomBack; uniform float4 roomGlow;
+uniform float4 paperLight;   // the light from everywhere, and how strongly paper takes the lamps
+uniform float shine;         // how strongly varnish shows a lamp
+
+// What is seen from a point along r by a surface so rough (an angle): the room, and the lamps in it.
+float3 mirrored(float3 from, float3 r, float rough) {
+    float3 c = mix(roomLow, roomHigh, ease(r.y * 2.2));
+    c = mix(roomBack, c, ease((r.z - .1) / (.25 + rough)));
+    // Soft bright and dark bands from wall to wall, so that metal always has something to mirror, whichever way it leans.
+    float across = dot(r, float3(.80, -.60, 0)) + .25 * r.y;
+    float wave = across * 11 + 1.5 * sin(across * 4.3 + 1.1) + roomGlow.w;
+    float band = .5 + .5 * sin(wave) * exp(-rough * 4);
+    float line = .5 + .5 * sin(wave * 1.7 + 2.2) * exp(-rough * 2);
+    c += roomGlow.rgb * (band * band * band + .6 * pow(line, 14));
+    for (int i = 0; i < 3; i++) {
+        float3 at = lampAt[i];
+        float away = dot(at, at);
+        float along = dot(r, at);
+        if (along > 0) {
+            float t = (away - dot(from, at)) / along;
+            float3 hit = from + r * t - at;
+            float2 p = float2(dot(hit, lampRight[i]), dot(hit, lampUp[i]));
+            float2 soft = (rough * t + lampShape[i].z) / lampShape[i].xy;
+            float2 lit = float2(ease((p.x + 1) / soft.x) - ease((p.x - 1) / soft.x), ease((p.y + 1) / soft.y) - ease((p.y - 1) / soft.y));
+            float bar = lampShape[i].w;
+            if (bar > 0) {
+                float2 dark = float2(ease((p.x + bar) / soft.x) - ease((p.x - bar) / soft.x), ease((p.y - .2 + bar) / soft.y) - ease((p.y - .2 - bar) / soft.y));
+                lit *= 1 - dark;
+            }
+            c += lampColour[i] * lit.x * lit.y;
+        }
+    }
+    return c;
+}
+
+float3 rainbow(float turn) { return .5 + .5 * cos(6.2831853 * (turn - float3(0, .3333, .6667))); }
+
+// Which way out of the card's outline is, from a point of its plane.
+float2 outward(float2 p) {
+    float2 e = abs(p) - halfCard + corner;
+    return (e.x > 0 && e.y > 0 ? normalize(e) : (e.x > e.y ? float2(1, 0) : float2(0, 1))) * sign(p + .00001);
+}
+
+float2 across(float3 v) { return float2(dot(v, cardX), dot(v, cardY)); }
+
+half4 main(float2 p) {
+    float3 o = float3(0, 0, eye);
+    float3 d = look(p);
+    float up = dot(o, cardN); float dn = dot(d, cardN);
+    dn = abs(dn) < .000001 ? -.000001 : dn;
+    float2 a = across(o); float2 b = across(d);
+
+    // How near the ray comes to the slab: its distance to it falls and then rises, so halving finds the least. Seen along its face the ray may only
+    // touch the card half way.
+    float reach = length(halfCard) + thick;
+    float low = -eye * d.z - reach; float high = -eye * d.z + reach;
+    float2 before = float2(0); float2 after = float2(0);
+    for (int i = 0; i < 11; i++) {
+        float m = .5 * (low + high);
+        float2 q = a + b * m; float h = up + dn * m;
+        float level = abs(h) - thick * .5; float beside = outline(q);
+        float2 there = beside > level ? float2(beside, dot(outward(q), b)) : float2(level, h < 0 ? -dn : dn);
+        if (there.y < 0) { low = m; before = there; } else { high = m; after = there; }
+    }
+    // Where the two straight lines from either side meet.
+    float nearest = before.y < 0 && after.y > 0 ? (before.x * after.y - after.x * before.y + before.y * after.y * (high - low)) / (after.y - before.y) : max(before.x, after.x);
+    float body = clamp(.5 - nearest / (low * pixel / eye), 0, 1);
+    if (body <= 0) return half4(0);
+
+    // The face, and how far a step to the next pixel moves across it, so that its outline is one pixel soft from any side.
+    float t = (thick * .5 - up) / dn;
+    float3 hit = o + d * t;
+    float2 at = a + b * t;
+    float2 out_ = outward(at);
+    float3 dx = look(p + float2(1, 0)) - d; float3 dy = look(p + float2(0, 1)) - d;
+    float2 jx = across(dx) * t - b * t * dot(dx, cardN) / dn; float2 jy = across(dy) * t - b * t * dot(dy, cardN) / dn;
+    float inside = outline(at);
+    float face = t > 0 && dn < 0 ? clamp(.5 - inside / max(length(float2(dot(out_, jx), dot(out_, jy))), .00001), 0, 1) : 0;
+
+    // The part of the cut edge that is seen: where the ray, between the two faces, comes to the outline.
+    float cutAt = clamp(min(t, (-thick * .5 - up) / dn), -eye * d.z - reach, -eye * d.z + reach);
+    for (int i = 0; i < 3; i++) {
+        float2 q = a + b * cutAt;
+        cutAt += max(outline(q), 0) / max(-dot(outward(q), b), .01);
+    }
+    float2 edge = outward(a + b * cutAt);
+
+    float3 v = -d;
+    float3 side = cardX * out_.x + cardY * out_.y;
+    float2 on = clamp(at, -halfCard, halfCard);
+    float2 c = float2(on.x + halfCard.x, halfCard.y - on.y) * colourSize / (2 * halfCard);
+    c = clamp(c, float2(.5), colourSize - .5);
+    float3 ink = pow(float3(colour.eval(c).rgb), float3(2.2));
+    float2 has = float2(finish.eval(c).rg);
+    float3 relief = float3(slope.eval(c).rgb);
+    float2 rise = relief.xy;
+    float open = clamp(exp(-relief.z * 2.6), .45, 1.15);
+    float3 grain = float3(facet.eval(c * facetSize / colourSize).rgb);
+    float2 lean = (grain.rg - .50196) * holographic.z;
+
+    // No card is quite flat: a slight bow, a slower wave where it is foil, and the rounding a cutter leaves along the edge.
+    float2 bow = on * .0011 + has.r * .010 * float2(sin(on.y * .11 + on.x * .05), cos(on.x * .13 - on.y * .04));
+    float rim = smoothstep(-.35, 0, inside);
+    float3 n = normalize(cardN + cardX * (bow.x - rise.x) + cardY * (bow.y - rise.y) + side * rim * .5);
+    float nv = max(dot(n, v), .03);
+
+    // Paper's relief is lit as if it were steeper: facing its light it would hardly show, though a hand would feel it.
+    float3 paperN = normalize(n - (cardX * rise.x + cardY * rise.y) * .8);
+    float3 lit = paperLight.rgb * open;
+    float3 glint = float3(0);
+    float3 sum = float3(0);
+    float2 vt = float2(dot(v, cardX), dot(v, cardY)) + 2 * bow - 2 * rise;
+    for (int i = 0; i < 3; i++) {
+        float3 l = normalize(lampAt[i] - hit);
+        lit += lampColour[i] * lampShape[i].x * lampShape[i].y * paperLight.w * max(dot(paperN, l) * .85 + .15, 0) * mix(1, open, .5);
+        float2 u = vt + float2(dot(l, cardX), dot(l, cardY)) + 2 * lean;
+        float along = dot(u, float2(.86, .51)); float beside = dot(u, float2(-.51, .86));
+        float2 narrow = float2(beside * holographic.w, along * glitter.z);
+        float shows = 1 / (1 + dot(narrow, narrow));
+        shows *= mix(1, shows, step(.5, glitter.z));
+        glint += lampColour[i] * rainbow(along * holographic.y + dot(grain.rg - .50196, float2(5.3, 8.9))) * (glitter.y + glitter.x * shows) * max(dot(cardN, l), 0);
+    }
+
+    float3 r = reflect(d, n);
+    float3 paper = ink * lit;
+    float fresnel = .04 + .96 * pow(1 - nv, 5);
+    paper += mirrored(hit, r, .55) * fresnel * .5;
+
+    float3 foilN = normalize(n + (cardX * lean.x + cardY * lean.y) * glitter.w);
+    float3 mirror = mirrored(hit, reflect(d, foilN), .075);
+    float3 foil = mirror * (1 - .6 * holographic.x) + holographic.x * (glint * .5 + mirror * rainbow(dot(vt + 2 * lean * glitter.w, float2(.86, .51)) * holographic.y + .3));
+    foil = metal * foil * (1 - .3 * grain.b) + holographic.x * grain.b * .25;
+    foil *= mix(ink, float3(1), .02);
+
+    float3 seen = mix(paper, foil * mix(1, open, .6), has.r);
+    seen = seen * (1 - fresnel * has.g) + mirrored(hit, r, .006) * fresnel * has.g * shine;
+
+    float3 cut = float3(.62, .60, .56) * (paperLight.rgb + lampColour[0] * lampShape[0].x * lampShape[0].y * paperLight.w * max(dot(cardX * edge.x + cardY * edge.y, normalize(lampAt[0])) * .8 + .2, 0));
+    seen = mix(cut, seen, min(face / body, 1));
+    return half4(half3(shown(seen)) * half(body), half(body));
+}

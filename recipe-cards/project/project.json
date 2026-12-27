@@ -1,5 +1,5 @@
 {
-  "format": 19,
+  "format": 20,
   "name": "Recipe cards",
   "sets": [
     {
@@ -272,6 +272,42 @@
             }
           ],
           "template": "01a3000000047000800000000000002d"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Foil edge"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000002f"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Foil sparkle"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000031"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Raised"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000033"
         }
       ]
     }
@@ -345,5 +381,15 @@
       "copies": null,
       "slug": false
     }
-  ]
+  ],
+  "finishes": {
+    "foil": "holographic",
+    "foilColour": {
+      "rgb": "#C8553D"
+    },
+    "pattern": "plain",
+    "height": "0.3mm",
+    "corners": "3mm",
+    "thickness": "0.3mm"
+  }
 }

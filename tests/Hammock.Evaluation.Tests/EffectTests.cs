@@ -57,6 +57,20 @@ public sealed class EffectTests
     }
 
     [Fact]
+    public void What_is_laid_onto_the_layer_goes_over_it_cut_to_it_in_its_own_colour()
+    {
+        var stripes = new PatternEffect(LookPattern.Lines, Pt(2), 0, 0.5, false);
+        var ink = new FillEffect(stripes, RgbColour.White, 1);
+
+        var parts = EffectParts.Of(new CompositeEffect(ink, Layer, LookComposite.Onto));
+
+        Assert.True(parts.Layer);
+        Assert.Equal([ink with { Picture = new CompositeEffect(stripes, Layer, LookComposite.Inside) }], parts.Over);
+        Assert.Equal(default, Reach(new CompositeEffect(ink, Layer, LookComposite.Onto)));
+        Assert.False(EffectMeasure.IsEndless(new CompositeEffect(ink, Layer, LookComposite.Onto)));
+    }
+
+    [Fact]
     public void Shadows_stacked_on_shadows_peel_off_in_drawing_order()
     {
         var (near, far) = (Shadow(1, 1, 1), Shadow(4, 4, 6));
@@ -106,7 +120,10 @@ public sealed class EffectTests
         Assert.Equal(0.25, Size(2000), 6);
     }
 
-    private static Effect ThroughRecipe(string key, GlobalLight? light = null, params (string Name, LookValue Value)[] settings)
+    private static Effect ThroughRecipe(string key, GlobalLight? light = null, params (string Name, LookValue Value)[] settings) =>
+        ResultOf(key, light, settings).Effect!;
+
+    private static LookResult ResultOf(string key, GlobalLight? light = null, params (string Name, LookValue Value)[] settings)
     {
         var recipe = BuiltInRecipes.All.Single(r => r.Key == key).Recipe;
         var group = recipe.AsGroup(default);
@@ -117,11 +134,12 @@ public sealed class EffectTests
         [
             new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look"),
             .. takesShape ? [new LookLink(input.Id, "Shape", group.Id, "Shape")] : Array.Empty<LookLink>(),
+            .. Enum.GetNames<Finish>().Where(f => recipe.Graph.Ports.Any(p => p.Direction == PortDirection.Output && p.Name == f)).Select(f => new LookLink(group.Id, f, output.Id, f)),
         ]);
         var context = new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!) { Light = light ?? GlobalLight.Default };
         var result = LookEngine.Evaluate(look, context);
         Assert.Empty(result.Problems);
-        return result.Effect!;
+        return result;
     }
 
     [Fact]
@@ -133,7 +151,8 @@ public sealed class EffectTests
             Assert.Equal(
                 recipe.Graph.Ports.Where(p => p.Direction == PortDirection.Input && p.Type is not (PortType.Picture or PortType.Shape)).Select(p => p.Name),
                 recipe.Settings.Select(s => s.Name));
-            Assert.IsNotType<LayerPicture>(ThroughRecipe(key));
+            var result = ResultOf(key);
+            Assert.True(result is { Effect: not null } or { Height: not null }, $"{key} does nothing.");
         }
     }
 
@@ -165,7 +184,7 @@ public sealed class EffectTests
                     Assert.Contains(text.Text, words);
                 }
 
-                Assert.True(ThroughRecipe(key, light, [.. others, (name, other)]) != ThroughRecipe(key, light, [.. others, (name, value)]), $"{key}: {name} changes nothing.");
+                Assert.True(ResultOf(key, light, [.. others, (name, other)]) != ResultOf(key, light, [.. others, (name, value)]), $"{key}: {name} changes nothing.");
             }
         }
     }

@@ -1,0 +1,58 @@
+// What lies behind the card: a wall or a table, with the light that falls on it and the card's shadow.
+uniform float behind;        // how far behind the card it is
+uniform float3 ground;       // its colour
+uniform float3 groundLight;  // the light from everywhere on it
+uniform float4 pool;         // the light falling on it: where its middle is, how wide it reaches, how strong
+uniform float2 thrown;       // how bright a window's light lies on it, and how dark the shadow is
+uniform float cardThere;     // 0 without a card
+uniform float only;          // 1 for the shadow alone, on nothing
+uniform float speckle;       // hides steps between dark shades
+
+// How much of a stretch reaching a each way from x lies within half, softly.
+float covered(float x, float half_, float a) { a = a * 1.25 + .4; return smoothstep(-1, 1, (x + half_) / a) - smoothstep(-1, 1, (x - half_) / a); }
+
+half4 main(float2 p) {
+    float3 d = look(p);
+    float3 b = float3(0, 0, eye) + d * ((eye + behind) / -d.z);
+
+    // The share of the key light the card hides: how much of the lamp's rectangle, seen from here through the card's plane, the card covers.
+    float hidden = 0;
+    float3 to = lampAt[0] - b;
+    float toward = dot(to, cardN);
+    toward = abs(toward) < 1 ? (toward < 0 ? -1.0 : 1.0) : toward;
+    float t = -dot(b, cardN) / toward;
+    if (t > 0 && t < 1) {
+        float3 h = b + to * t;
+        float3 right = lampRight[0] * lampShape[0].x * lampShape[0].x; float3 up = lampUp[0] * lampShape[0].y * lampShape[0].y;
+        right = t * (right - to * dot(right, cardN) / toward); up = t * (up - to * dot(up, cardN) / toward);
+        hidden = covered(dot(h, cardX), halfCard.x, abs(dot(right, cardX)) + abs(dot(up, cardX)))
+            * covered(dot(h, cardY), halfCard.y, abs(dot(right, cardY)) + abs(dot(up, cardY)));
+    }
+
+    // And of the light from everywhere, close behind it.
+    float2 flat_ = float2(dot(float3(b.xy, 0), cardX) , dot(float3(b.xy, 0), cardY));
+    float near = 1 - ease(outline(flat_) / (behind * .8));
+    hidden *= cardThere; near *= cardThere;
+
+    if (only > .5) {
+        float a = 1 - pow(1 - thrown.y * clamp(hidden * .75 + near * .25, 0, 1), 1 / 2.2);
+        return half4(0, 0, 0, half(a));
+    }
+
+    float2 from = b.xy - pool.xy;
+    float reach = dot(from, from) / (pool.z * pool.z);
+    float key = pool.w / (1 + reach) / (1 + reach);
+    float3 c = ground * (groundLight * (1 - .6 * near) + lampColour[0] * key * (1 - thrown.y * hidden));
+
+    // A low sun through the window, thrown aslant across the wall.
+    if (thrown.x > 0) {
+        float2 q = float2(b.x + b.y * .30 - 14, b.y + b.x * .12 + 6) / float2(104, 76);
+        float2 cell = abs(fract(q * .5) - .5) * 2;
+        float2 pane = float2(ease((.90 - cell.x) / .03), ease((.88 - cell.y) / .035));
+        float2 whole = float2(ease((2.0 - abs(q.x + .1)) / .04), ease((2.6 - abs(q.y)) / .05));
+        c += ground * lampColour[0] * float3(1.15, 1, .78) * thrown.x * pane.x * pane.y * whole.x * whole.y * (1 - thrown.y * hidden);
+    }
+    c = pow(clamp(c, 0, 1), float3(1 / 2.2));
+    c += (fract(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453) - .5) * speckle;
+    return half4(half3(clamp(c, 0, 1)), 1);
+}

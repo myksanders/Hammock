@@ -146,7 +146,8 @@ public static class CardEvaluator
             }
         }
 
-        return new DisplayList(adapted.Size, adapted.Bleed, Draw(adapted.Layers, context));
+        var ops = Draw(adapted.Layers, context);
+        return new DisplayList(adapted.Size, adapted.Bleed, ops) { Finishes = ops.Any(o => o.HasFinish) ? new CardFinishes(glossary?.Finishes ?? ProjectFinishes.Default, context.Light) : null };
     }
 
     // The text frames that show: visible, in groups that are visible.
@@ -204,18 +205,23 @@ public static class CardEvaluator
         (SetFill f, ShapeLayer shape) => shape with { Fill = f.Fill },
         (SetStrokePaint s, _) when LayerOutline.Of(layer) is { } stroke => LayerOutline.With(layer, stroke with { Paint = s.Paint }),
         (SetTextColour c, TextLayer text) => text.WithStyles(s => s with { Colour = c.Colour }),
+        (SetFinish f, _) => layer with { Finish = f.Finish },
         _ => layer,
     };
 
     private static ValueList<DrawOp> Draw(ValueList<Layer> layers, Context context) =>
-        [.. layers.Where(l => l.Visible).Select(l => Looked(l, Draw(l, context), context) with { Blend = l.Blend })];
+        [.. layers.Where(l => l.Visible).Select(l => Looked(l, Draw(l, context), context))];
 
     // The whole of it blends, look and all: the layer inside its look is plain. A layer with a look draws through it, worked out for this card (ADR 0044); one that changes nothing draws as it is.
-    private static DrawOp Looked(Layer layer, DrawOp op, Context context) =>
-        context.Looks?.GetValueOrDefault(layer.Id) is { } graph
-        && LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format) { Light = context.Light, Layer = layer }).Effect is { } effect
-            ? new EffectOp(Transform.Identity, 1, [op], effect) { Layer = layer.Id }
-            : op;
+    // The finishes are the whole layer's too (ADR 0062), whether its look or its Finish row gives them.
+    private static DrawOp Looked(Layer layer, DrawOp op, Context context)
+    {
+        var look = context.Looks?.GetValueOrDefault(layer.Id) is { } graph
+            ? LookEngine.Evaluate(graph, new LookContext(context.Card, context.Schema, context.Format) { Light = context.Light, Layer = layer })
+            : LookResult.Plain;
+        var drawn = look.Effect is { } effect ? new EffectOp(Transform.Identity, 1, [op], effect) { Layer = layer.Id } : op;
+        return drawn with { Blend = layer.Blend, Finish = StepFinish.Of(layer, look) };
+    }
 
     private static DrawOp Draw(Layer layer, Context context) => layer switch
     {

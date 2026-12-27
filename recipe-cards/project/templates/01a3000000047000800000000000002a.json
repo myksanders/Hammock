@@ -1,5 +1,5 @@
 {
-  "format": 19,
+  "format": 20,
   "id": "01a3000000047000800000000000002a",
   "name": "Rough edge back",
   "width": "63mm",
@@ -2757,11 +2757,6 @@
                 "name": "Picture",
                 "type": "picture",
                 "direction": "output"
-              },
-              {
-                "name": "Shape",
-                "type": "shape",
-                "direction": "output"
               }
             ],
             "nodes": [
@@ -3014,11 +3009,6 @@
               {
                 "name": "Picture",
                 "type": "picture",
-                "direction": "output"
-              },
-              {
-                "name": "Shape",
-                "type": "shape",
                 "direction": "output"
               }
             ],

@@ -56,6 +56,18 @@ internal interface IDialogs
     /// <summary>Shows the Export set as PNG window until it is closed.</summary>
     Task ShowExportAsync(ExportViewModel export);
 
+    /// <summary>Opens the window with a card in 3D, or brings it to the front. It stays beside the work, and stops <paramref name="card"/> when it closes.</summary>
+    void ShowCard3D(Card3DViewModel card);
+
+    /// <summary>Shows Save picture or Save turning card over the window of <paramref name="card"/> until it is closed.</summary>
+    Task ShowSave3DAsync(Card3DViewModel card, Save3DViewModel save);
+
+    /// <summary>Asks where to save a picture; <paramref name="extension"/> is ".png" or ".gif". Null if cancelled.</summary>
+    Task<string?> PickPictureToSaveAsync(string title, string suggestedName, string extension);
+
+    /// <summary>Shows the Export for 3D window until it is closed.</summary>
+    Task ShowExport3DAsync(Export3DViewModel export);
+
     /// <summary>Shows the Print Setup window until it is closed.</summary>
     Task ShowPrintSetupAsync(PrintSetupViewModel setup);
 

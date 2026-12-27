@@ -282,6 +282,7 @@ public sealed class EffectNodeTests
     [InlineData(LookComposite.Behind, 255, 255, 255)]
     [InlineData(LookComposite.Inside, 0, 255, 0)]
     [InlineData(LookComposite.Outside, 255, 0, 0)]
+    [InlineData(LookComposite.Onto, 0, 255, 255)]
     public void Composite_puts_two_pictures_together_by_where_each_covers(LookComposite mode, byte leftOnly, byte both, byte rightOnly)
     {
         var right = new FillEffect(new OffsetEffect(Layer, Pt(10), Length.Zero), RgbColour.Black, 1); // x 20–40
@@ -290,7 +291,7 @@ public sealed class EffectNodeTests
         Assert.Equal(leftOnly, At(composite, 15, 20).Alpha);
         Assert.Equal(both, At(composite, 25, 20).Alpha);
         Assert.Equal(rightOnly, At(composite, 35, 20).Alpha);
-        if (mode == LookComposite.InFront)
+        if (mode is LookComposite.InFront or LookComposite.Onto)
         {
             Near(new SKColor(200, 40, 40), At(composite, 25, 20));
         }

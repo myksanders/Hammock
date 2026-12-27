@@ -28,6 +28,7 @@ of a few hundred cards.
 - **Double-click** the card's text to change it, the same way as on the Design canvas (see
   [Typing a card's words on the card](designing-templates.md#typing-a-cards-words-on-the-card)): the card
   redraws as you type, **Ctrl+Enter** or clicking away finishes, **Esc** cancels.
+- **View in 3D** shows it as [a real card to turn in the light](cards-in-3d.md).
 - **Previous** and **Next**, or the left and right arrow keys, step through the cards in the gallery's order.
 - **Close** or **Esc** closes the window.
 
@@ -58,6 +59,8 @@ printer, a playtest tool or Photoshop.
 - **Include the bleed**: on by default, since printers want it. Off gives the card at its trimmed size.
 - **Card backs too**: shown when the set's templates have a back (see [Card backs](designing-templates.md#card-backs)). Each card gets a
   second picture of its back, named after the front with " back": `Goblin.png` and `Goblin back.png`.
+- **Show foil, gloss and height**: shown when your cards have [finishes](finishes.md). Turn it on for pictures to show, with the sheen as on screen.
+  Leave it off for pictures to print: they are the ink alone.
 - **File names**: a pattern with fields in braces, such as `{Name}` or `{Set} – {Name}`. `.png` is added.
   Characters a file name can't hold become `_`; two cards with the same name become `Name` and `Name (2)`; a
   card with an empty name is named by its place in the set (`001`, `002`…).

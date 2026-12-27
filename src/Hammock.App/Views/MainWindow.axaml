@@ -26,6 +26,7 @@
     <KeyBinding Gesture="Ctrl+OemSemicolon" Command="{Binding ToggleGuidesCommand}" />
     <KeyBinding Gesture="Ctrl+Alt+OemSemicolon" Command="{Binding ToggleLockGuidesCommand}" />
     <KeyBinding Gesture="Ctrl+Alt+N" Command="{Binding ToggleNodeEditorCommand}" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding Project.ShowIn3DCommand, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
   <DockPanel>
     <!--
@@ -56,6 +57,9 @@
             <MenuItem x:Name="ExportPngMenu" Header="{x:Static res:Strings.Menu_ExportPng}" Command="{Binding Project.ShowExportCommand, FallbackValue={x:Null}}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Export}" /></MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="Export3DMenu" Header="{x:Static res:Strings.Menu_Export3D}" Command="{Binding Project.ShowExport3DCommand, FallbackValue={x:Null}}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Object}" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem x:Name="ExportPdfMenu" Header="{x:Static res:Strings.Menu_ExportPdf}" Command="{Binding Project.ShowPrintSetupCommand, FallbackValue={x:Null}}">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Pdf}" /></MenuItem.Icon>
             </MenuItem>
@@ -83,6 +87,19 @@
             <MenuItem Header="{x:Static res:Strings.Menu_LockGuides}" ToggleType="CheckBox" IsChecked="{Binding LockGuides, Mode=OneWay}" Command="{Binding ToggleLockGuidesCommand}" InputGesture="Ctrl+Alt+OemSemicolon" />
             <MenuItem x:Name="NodeEditorMenu" Header="{x:Static res:Strings.Menu_NodeEditor}" ToggleType="CheckBox" IsChecked="{Binding ShowNodeEditor, Mode=OneWay}" Command="{Binding ToggleNodeEditorCommand}" InputGesture="Ctrl+Alt+N" />
             <Separator />
+            <MenuItem x:Name="Card3DMenu" Header="{x:Static res:Strings.Menu_Card3D}" Command="{Binding Project.ShowIn3DCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+D3">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.In3D}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="FinishMenu" Header="{x:Static res:Strings.Menu_Finish}" IsEnabled="{Binding HasProject}" ItemsSource="{Binding Project.FinishChoices, FallbackValue={x:Null}}">
+              <MenuItem.ItemContainerTheme>
+                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FinishChoice">
+                  <Setter Property="Header" Value="{Binding Label}" />
+                  <Setter Property="Command" Value="{Binding Choose}" />
+                  <Setter Property="ToggleType" Value="Radio" />
+                  <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
+                </ControlTheme>
+              </MenuItem.ItemContainerTheme>
+            </MenuItem>
             <MenuItem x:Name="ProofMenu" Header="{x:Static res:Strings.Menu_ProofColours}" IsEnabled="{Binding HasProject}" ItemsSource="{Binding Project.ProofChoices, FallbackValue={x:Null}}">
               <MenuItem.ItemContainerTheme>
                 <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:ProofChoice">
@@ -164,6 +181,11 @@
           <Border x:Name="ProofLabel" Padding="8,2" VerticalAlignment="Center" BorderBrush="{StaticResource Hammock.Accent}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}"
                   IsVisible="{Binding Project.ProofLabel, FallbackValue=False, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Foreground="{StaticResource Hammock.Accent}" Text="{Binding Project.ProofLabel, FallbackValue={x:Null}}" />
+          </Border>
+          <!-- While one finish shows alone: cards are grey masks, not their colours. -->
+          <Border x:Name="FinishLabel" Padding="8,2" VerticalAlignment="Center" BorderBrush="{StaticResource Hammock.Accent}" BorderThickness="1" CornerRadius="{StaticResource Hammock.Corner}"
+                  IsVisible="{Binding Project.FinishLabel, FallbackValue=False, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Foreground="{StaticResource Hammock.Accent}" Text="{Binding Project.FinishLabel, FallbackValue={x:Null}}" />
           </Border>
         </StackPanel>
       </DockPanel>

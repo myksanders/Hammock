@@ -25,6 +25,15 @@ public sealed record LookContext(Card Card, Schema Schema, ValueFormatter Format
 /// </summary>
 public sealed record LookResult(Effect? Effect, ValueList<LookProblem> Problems)
 {
+    /// <summary>What is wired into the look's Foil (ADR 0062): null when nothing is, <see cref="EmptyPicture"/> when what is gives nothing.</summary>
+    public Effect? Foil { get; init; }
+
+    /// <summary>As <see cref="Foil"/>, for Gloss.</summary>
+    public Effect? Gloss { get; init; }
+
+    /// <summary>As <see cref="Foil"/>, for Height.</summary>
+    public Effect? Height { get; init; }
+
     public static LookResult Plain { get; } = new(null, []);
 }
 
@@ -48,7 +57,11 @@ public static class LookEngine
         var run = new Run(context);
         var top = new Frame(graph, [], null, null);
         var picture = ((PictureFlow)run.Input(top, output, "Look", PortType.Picture)).Picture;
-        return new LookResult(picture is LayerPicture ? null : picture, [.. run.Problems]);
+        var (foil, gloss, height) = (Finish("Foil"), Finish("Gloss"), Finish("Height"));
+        return new LookResult(picture is LayerPicture ? null : picture, [.. run.Problems]) { Foil = foil, Gloss = gloss, Height = height };
+
+        Effect? Finish(string input) =>
+            graph.LinkInto(output.Id, input) is null ? null : ((PictureFlow)run.Input(top, output, input, PortType.Picture)).Picture;
     }
 
     /// <summary>
@@ -147,7 +160,7 @@ public static class LookEngine
 
                 if (node.Muted)
                 {
-                    return PassThrough(frame, node, wanted);
+                    return PassThrough(frame, node, output, wanted);
                 }
 
                 if (node.Kind == LookGraph.GroupKind)
@@ -158,7 +171,7 @@ public static class LookEngine
                 var outputs = Work(frame, node);
                 if (outputs is null)
                 {
-                    return PassThrough(frame, node, wanted);
+                    return PassThrough(frame, node, output, wanted);
                 }
 
                 if (!outputs.TryGetValue(output, out var flow))
@@ -168,7 +181,7 @@ public static class LookEngine
                         Problem(frame, node, LookProblemKind.NoValue);
                     }
 
-                    return PassThrough(frame, node, wanted);
+                    return PassThrough(frame, node, output, wanted);
                 }
 
                 return flow;
@@ -240,18 +253,19 @@ public static class LookEngine
                 || inner.LinkInto(end.Id, output) is null)
             {
                 Problem(frame, group, LookProblemKind.GroupOutputMissing);
-                return PassThrough(frame, group, wanted);
+                return PassThrough(frame, group, output, wanted);
             }
 
             return Input(innerFrame, end, output, type);
         }
 
         // A node that can't work gives its first input of the wanted type: in its kind's order, in its group's port
-        // order, or, for a kind not known, in the order its wires were made.
-        private Flow? PassThrough(Frame frame, LookNode node, PortType wanted)
+        // order, or, for a kind not known, in the order its wires were made. A group that takes in what it gives out by the
+        // same name, such as the foil so far, gives that alone: without the effect there is no other foil.
+        private Flow? PassThrough(Frame frame, LookNode node, string output, PortType wanted)
         {
             IEnumerable<string> inputs = node.Kind == LookGraph.GroupKind
-                ? node.Inner!.Ports.Where(p => p.Direction == PortDirection.Input && p.Type == wanted).Select(p => p.Name)
+                ? GroupPortType(node.Inner!, PortDirection.Input, output) == wanted ? [output] : node.Inner!.Ports.Where(p => p.Direction == PortDirection.Input && p.Type == wanted).Select(p => p.Name)
                 : NodeCatalogue.Find(node.Kind) is { } kind
                     ? kind.Inputs.Where(p => p.Type == wanted).Select(p => p.Name)
                     : frame.Graph.Links.Where(l => l.To == node.Id).Select(l => l.Input);

@@ -178,6 +178,27 @@ public sealed class PrintDocumentTests : IDisposable
         Assert.Contains(pdf.Objects.Values, o => o.Contains("/PatternType 2", StringComparison.Ordinal)); // the star under it, with its own gradient
     }
 
+    [Theory]
+    [InlineData(BuiltInRecipes.FoilEdge)]
+    [InlineData(BuiltInRecipes.FoilSparkle)]
+    public void The_ready_made_foil_prints_in_the_ink_of_its_colour_over_the_layer_in_vectors(string key)
+    {
+        var pdf = Print(ReferenceCards.OneEffect(key, 11, ("Colour", new ColourSetting(new CmykColour(0, 20, 60, 10)))));
+
+        Assert.Contains("0 0.2 0.6 0.1 k", pdf.AllContent, StringComparison.Ordinal);
+        Assert.Contains(pdf.Objects.Values, o => o.Contains("/PatternType 2", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_layer_that_is_only_raised_prints_as_it_would_without()
+    {
+        var raised = ReferenceCards.OneEffect(BuiltInRecipes.Raised);
+        var star = raised.Layers[^1].Id;
+
+        Assert.False(HasPictures(Print(raised)));
+        Assert.Equal(Print(raised.SetLook(star, null)).AllContent, Print(raised).AllContent);
+    }
+
     [Fact]
     public void Two_thousand_copies_on_many_cards_make_a_small_file()
     {

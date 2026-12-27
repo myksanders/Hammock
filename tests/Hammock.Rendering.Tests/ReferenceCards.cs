@@ -335,8 +335,33 @@ internal static class ReferenceCards
         [
             new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look"),
             .. takesShape ? [new LookLink(input.Id, "Shape", group.Id, "Shape")] : Array.Empty<LookLink>(),
+            .. group.Inner.Ports.Where(p => p.Direction == PortDirection.Output && Enum.IsDefined(typeof(Evaluation.Finish), p.Name)).Select(p => new LookLink(group.Id, p.Name, output.Id, p.Name)),
         ]);
         return (Card(background, star) with { Size = new PhysicalSize(Mm(size), Mm(size)) }).SetLook(star.Id, look);
+    }
+
+    /// <summary>
+    /// Finishes (ADR 0062): a frame of bare foil with a plain panel on it, art and a raised gem in ink over foil, a raised panel with foil
+    /// studs and glossy buttons on it, a strip that lets the foil through, and a look that makes foil from noise.
+    /// </summary>
+    public static Template Finishes(bool finished = true)
+    {
+        var background = Rect(1, -3, -3, 69, 94, new LinearGradient(LengthPoint.Mm(0, 0), LengthPoint.Mm(0, 90), [new(0, Hex("#20324F")), new(1, Hex("#102033"))]));
+        var foil = Rect(2, 3, 3, 57, 82, new SolidPaint(RgbColour.White), radius: 3) with { Finish = LayerFinish.Foil };
+        var plain = Rect(3, 6, 6, 51, 10, new SolidPaint(Hex("#F7F3EA")), radius: 2);
+        var art = Rect(4, 6, 19, 51, 34, new LinearGradient(LengthPoint.Mm(0, 0), LengthPoint.Mm(51, 34), [new(0, Hex("#C0392B")), new(0.5, Hex("#F2C94C")), new(1, Hex("#1F6F78"))])) with { Finish = LayerFinish.Foil };
+        var gem = Ellipse(5, 22, 25, 20, 20, new SolidPaint(Hex("#7A1F5C"))) with { Finish = LayerFinish.Foil | LayerFinish.Raised };
+        var panel = Rect(6, 6, 56, 51, 26, new SolidPaint(Hex("#22384F")), radius: 2) with { Finish = LayerFinish.Raised };
+        var stud = new PathLayer(Id(7), "Stud", At(20, 66), 1, true, false, new SolidPaint(RgbColour.White), null, Star(7, FillRule.NonZero)) with { Finish = LayerFinish.Foil | LayerFinish.Raised };
+        var glossy = Ellipse(8, 29, 60, 12, 12, new SolidPaint(Hex("#C0392B"))) with { Finish = LayerFinish.Gloss };
+        var button = Ellipse(9, 43, 60, 12, 12, new SolidPaint(Hex("#1F6F78"))) with { Finish = LayerFinish.Gloss | LayerFinish.Raised };
+        var noisy = Rect(10, 30, 74, 25, 6, new SolidPaint(Hex("#3B5B7A")), radius: 1);
+        var strip = Rect(11, 3, 3, 8, 82, new SolidPaint(Hex("#2AA198"))) with { LetsFinishesThrough = true, Opacity = 0.8 };
+
+        var (input, noise, output) = (Node("layer.in"), Node("picture.noise", ("Size", new LengthSetting(Mm(1.5m)))), Node("look.out"));
+        var look = new LookGraph([input, noise, output], [new LookLink(input.Id, "Picture", output.Id, "Look"), new LookLink(noise.Id, "Picture", output.Id, "Foil")]);
+        var card = Card(background, foil, plain, art, gem, panel, stud, glossy, button, noisy, strip);
+        return finished ? card.SetLook(noisy.Id, look) : card with { Layers = [.. card.Layers.Select(l => l with { Finish = LayerFinish.None, LetsFinishesThrough = false })] };
     }
 
     /// <summary>

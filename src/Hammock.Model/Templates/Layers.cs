@@ -12,6 +12,14 @@ public abstract record Layer(LayerId Id, string Name, Transform Transform, doubl
     /// <summary>How the layer, its look and all, mixes with what is beneath it.</summary>
     public LayerBlend Blend { get; init; }
 
+    /// <summary>The finishes everywhere the layer covers (ADR 0062).</summary>
+    public LayerFinish Finish { get; init; }
+
+    /// <summary>
+    /// Whether foil and gloss beneath the layer show through it, as ink printed over foil does, rather than being covered.
+    /// </summary>
+    public bool LetsFinishesThrough { get; init; }
+
     /// <summary>The layers inside this one: a group's children; none for any other layer.</summary>
     public virtual ValueList<Layer> Children => [];
 }

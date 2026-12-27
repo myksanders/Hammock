@@ -18,7 +18,7 @@ Console.WriteLine($"Wrote {AllCards.List.Count} cards to {project}");
 if (args is ["pictures", var folder, .. var rest])
 {
     var dpi = rest is [var first, ..] && double.TryParse(first, out var given) ? given : 150;
-    var drawn = rest.Contains("pdf") ? Pictures.PdfAsync(project, folder) : Pictures.WriteAsync(project, folder, dpi, [.. rest.Where(r => !double.TryParse(r, out _))]);
+    var drawn = rest.Contains("pdf") ? Pictures.PdfAsync(project, folder) : Pictures.WriteAsync(project, folder, dpi, [.. rest.Where(r => r != "ink" && !double.TryParse(r, out _))], rest.Contains("ink"));
     while (!drawn.IsCompleted)
     {
         Dispatcher.UIThread.RunJobs();

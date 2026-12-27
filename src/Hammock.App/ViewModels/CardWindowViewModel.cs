@@ -28,7 +28,7 @@ internal sealed partial class CardWindowViewModel : ObservableObject, IDisposabl
         _project.Pictures.Changed += OnSourcesChanged;
         _project.ArtPictures.Changed += OnSourcesChanged;
         _project.ArtFilesChanged += OnSourcesChanged;
-        _project.ProofChanged += OnSourcesChanged;
+        _project.ShownAsChanged += OnSourcesChanged;
         Refresh();
     }
 
@@ -79,6 +79,10 @@ internal sealed partial class CardWindowViewModel : ObservableObject, IDisposabl
         return true;
     }
 
+    /// <summary>This card in the 3D window, which follows Previous and Next too.</summary>
+    [RelayCommand]
+    private void ShowIn3D() => _project.ShowIn3D(this);
+
     [RelayCommand(CanExecute = nameof(CanGoPrevious))]
     private void Previous() => Go(-1);
 
@@ -101,7 +105,7 @@ internal sealed partial class CardWindowViewModel : ObservableObject, IDisposabl
         _project.Pictures.Changed -= OnSourcesChanged;
         _project.ArtPictures.Changed -= OnSourcesChanged;
         _project.ArtFilesChanged -= OnSourcesChanged;
-        _project.ProofChanged -= OnSourcesChanged;
+        _project.ShownAsChanged -= OnSourcesChanged;
     }
 
     private void Go(int step)
