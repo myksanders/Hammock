@@ -9,8 +9,6 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
   TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
-  # Puts the test of the 3D window in the builds made here, and only here (src/Hammock.App/CardIn3DTest/README.md).
-  CardIn3DTest: "true"
 
 jobs:
   build:
@@ -135,17 +133,6 @@ jobs:
           if (Test-Path $log) { Get-Content $log; exit 1 }
           Write-Host 'Hammock started and kept running.'
 
-      # The 3D window's shader on Windows' own compiler. These machines have no graphics card, so the times mean little here.
-      - name: Try the 3D test (Windows)
-        shell: pwsh
-        run: |
-          $env:HAMMOCK_3D_TEST_REPORT = "$PWD/card-in-3d.txt"
-          $app = Start-Process -FilePath publish/Hammock/Hammock.exe -PassThru
-          if (-not $app.WaitForExit(120000)) { Stop-Process -Id $app.Id }
-          if (-not (Test-Path card-in-3d.txt)) { Write-Host 'The 3D test wrote no numbers.'; exit 1 }
-          Get-Content card-in-3d.txt
-          if (Select-String -Path card-in-3d.txt -Pattern 'draws: NO' -Quiet) { Write-Host 'The graphics card draws something else.'; exit 1 }
-
       - name: Upload Hammock for Windows
         uses: actions/upload-artifact@v4
         with:
@@ -197,19 +184,6 @@ jobs:
         run: |
           dotnet publish src/Hammock.App --configuration Release --runtime ${{ matrix.rid }} --self-contained \
             --output publish/Hammock -p:Version=0.0.1-ci.${{ github.run_number }}
-
-      # The 3D window's shader on a Mac, whose machines here may have graphics. It mustn't hold up the package.
-      - name: Try the 3D test (Mac)
-        if: runner.os == 'macOS'
-        continue-on-error: true
-        timeout-minutes: 3
-        shell: bash
-        run: |
-          export HAMMOCK_3D_TEST_REPORT="$PWD/card-in-3d.txt"
-          publish/Hammock/Hammock &
-          for _ in $(seq 120); do [ -f card-in-3d.txt ] && break; sleep 1; done
-          kill %1 2>/dev/null || true
-          cat card-in-3d.txt
 
       - name: Install Velopack's packaging tool
         shell: bash

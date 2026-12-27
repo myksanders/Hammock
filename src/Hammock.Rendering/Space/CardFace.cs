@@ -15,6 +15,7 @@ public sealed class CardFace : IDisposable
     private const double FacetDpi = 500;
 
     private static readonly Length EdgeSoftness = Length.Millimetre(0.04m);
+    private static readonly Length Around = Length.Millimetre(0.45m);
 
     private static readonly Lock Kept = new();
     private static (FoilPattern Pattern, PhysicalSize Size, Picture Facets)? _facets;
@@ -64,7 +65,7 @@ public sealed class CardFace : IDisposable
             maps.HasPattern,
             Picture.Of(colour, width, height),
             maps.HasFoil || maps.HasGloss ? Picture.Of(finish, width, height) : Picture.Of([0, 0, 0, 255], 1, 1),
-            maps.HasRelief ? Picture.Of(maps.Slopes(EdgeSoftness), width, height) : Picture.Level(),
+            maps.HasRelief ? Picture.Of(maps.Slopes(EdgeSoftness, Around), width, height) : Picture.Level(),
             maps.HasPattern && maps.Stock.Pattern != FoilPattern.Plain ? FacetsOf(maps.Stock.Pattern, maps.Size) : Picture.Of([128, 128, 0, 255], 1, 1));
     }
 

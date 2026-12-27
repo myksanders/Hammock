@@ -1,7 +1,7 @@
 // The card: a thin slab with a printed face, foil that mirrors the lights, varnish over either, relief and a paper edge.
 uniform shader colour;       // the ink
 uniform shader finish;       // red: foil, green: gloss
-uniform shader slope;        // red and green: how steeply it rises to the right and upwards
+uniform shader slope;        // red and green: how steeply it rises to the right and upwards; blue: how many millimetres it lies below what is around it
 uniform shader facet;        // red and green: how a facet of holographic foil leans, from -1/2 to 1/2; blue: how near its edge
 uniform float2 colourSize;   // pixels a millimetre and pixels to the middle are worked out from these
 uniform float2 facetSize;
@@ -103,7 +103,9 @@ half4 main(float2 p) {
     c = clamp(c, float2(.5), colourSize - .5);
     float3 ink = pow(float3(colour.eval(c).rgb), float3(2.2));
     float2 has = float2(finish.eval(c).rg);
-    float2 rise = float2(slope.eval(c).rg);
+    float3 relief = float3(slope.eval(c).rgb);
+    float2 rise = relief.xy;
+    float open = clamp(exp(-relief.z * 2.6), .45, 1.15);
     float3 grain = float3(facet.eval(c * facetSize / colourSize).rgb);
     float2 lean = (grain.rg - .50196) * holographic.z;
 
@@ -113,13 +115,15 @@ half4 main(float2 p) {
     float3 n = normalize(cardN + cardX * (bow.x - rise.x) + cardY * (bow.y - rise.y) + side * rim * .5);
     float nv = max(dot(n, v), .03);
 
-    float3 lit = paperLight.rgb;
+    // Paper's relief is lit as if it were steeper: facing its light it would hardly show, though a hand would feel it.
+    float3 paperN = normalize(n - (cardX * rise.x + cardY * rise.y) * .8);
+    float3 lit = paperLight.rgb * open;
     float3 glint = float3(0);
     float3 sum = float3(0);
     float2 vt = float2(dot(v, cardX), dot(v, cardY)) + 2 * bow - 2 * rise;
     for (int i = 0; i < 3; i++) {
         float3 l = normalize(lampAt[i] - hit);
-        lit += lampColour[i] * lampShape[i].x * lampShape[i].y * paperLight.w * max(dot(n, l) * .85 + .15, 0);
+        lit += lampColour[i] * lampShape[i].x * lampShape[i].y * paperLight.w * max(dot(paperN, l) * .85 + .15, 0) * mix(1, open, .5);
         float2 u = vt + float2(dot(l, cardX), dot(l, cardY)) + 2 * lean;
         float along = dot(u, float2(.86, .51)); float beside = dot(u, float2(-.51, .86));
         float2 narrow = float2(beside * holographic.w, along * glitter.z);
@@ -139,7 +143,7 @@ half4 main(float2 p) {
     foil = metal * foil * (1 - .3 * grain.b) + holographic.x * grain.b * .25;
     foil *= mix(ink, float3(1), .02);
 
-    float3 seen = mix(paper, foil, has.r);
+    float3 seen = mix(paper, foil * mix(1, open, .6), has.r);
     seen = seen * (1 - fresnel * has.g) + mirrored(hit, r, .006) * fresnel * has.g * shine;
 
     float3 cut = float3(.62, .60, .56) * (paperLight.rgb + lampColour[0] * lampShape[0].x * lampShape[0].y * paperLight.w * max(dot(cardX * edge.x + cardY * edge.y, normalize(lampAt[0])) * .8 + .2, 0));

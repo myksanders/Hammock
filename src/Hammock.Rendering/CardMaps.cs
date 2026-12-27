@@ -242,18 +242,21 @@ public sealed class CardMaps
     /// <summary>
     /// How steeply the relief rises to the right and upwards at each point, exact enough for varnish to mirror: red and green of four numbers a pixel.
     /// The relief is softened by <paramref name="softness"/> first, as no die presses a perfectly sharp edge; a mirror would show every step of the drawing.
+    /// Blue is how many millimetres it lies below what is <paramref name="around"/> it, less than nothing where it stands out: hollows get less light.
     /// </summary>
-    internal Half[] Slopes(Length softness)
+    internal Half[] Slopes(Length softness, Length around)
     {
         var slopes = new Half[Width * Height * 4];
         var relief = _relief is null ? null : Softened(_relief, softness.Millimetres * Dpi / 25.4);
+        var level = _relief is null ? null : Softened(_relief, around.Millimetres * Dpi / 25.4);
         var steep = (float)(Stock.Height.Millimetres * Dpi / 25.4);
         EachPixel((i, _, _) =>
         {
             // Heights come in steps of a two-thousandth. A slope no steeper than those is a flat place, not a scratch.
             var rise = relief is null ? Vector2.Zero : Slope(relief, i % Width, i / Width);
             var lean = steep * new Vector2(MathF.CopySign(MathF.Max(MathF.Abs(rise.X) - Rounding, 0), rise.X), MathF.CopySign(MathF.Max(MathF.Abs(rise.Y) - Rounding, 0), rise.Y));
-            (slopes[i * 4], slopes[(i * 4) + 1], slopes[(i * 4) + 3]) = ((Half)lean.X, (Half)(-lean.Y), Half.One);
+            var hollow = relief is null ? 0 : (level![i] - relief[i]) * (float)Stock.Height.Millimetres;
+            (slopes[i * 4], slopes[(i * 4) + 1], slopes[(i * 4) + 2], slopes[(i * 4) + 3]) = ((Half)lean.X, (Half)(-lean.Y), (Half)hollow, Half.One);
         });
         return slopes;
     }

@@ -145,6 +145,17 @@ public sealed class CardSpaceTests
     }
 
     [Fact]
+    public void The_hollow_between_two_raised_things_is_darker_than_open_paper()
+    {
+        var grey = new RgbColour(0x80, 0x80, 0x80);
+        var raised = CardFace.Of(Maps(ProjectFinishes.Default with { Height = Mm(0.6m) }, Box(-3, -3, 26, 36, grey), Box(4, 5, 5.5m, 20, grey, Raised), Box(10.5m, 5, 5.5m, 20, grey, Raised)));
+        using var picture = Draw(new CardBody(FinishedCards.Size, Mm(3), Mm(0.3m), raised, raised), new CardPose(0, 0), light: new LightAngle(0, 0));
+
+        // Halfway between the two, and well away from them, 1.5 mm across the card.
+        Assert.True(picture.GetPixel(100, 150).Green < picture.GetPixel(40, 150).Green - 4);
+    }
+
+    [Fact]
     public void Zooming_keeps_the_card_in_shape_and_a_shift_moves_it()
     {
         using var small = Draw(Body(), new CardPose(0, 0), zoom: 0.5);
