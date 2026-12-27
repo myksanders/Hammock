@@ -6818,4 +6818,16 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Choose from the words this setting knows.</value>
     <comment>Tooltip of the button beside a text setting that chooses between things, such as gold, silver or rainbow</comment>
   </data>
+  <data name="Menu_RecipeCards" xml:space="preserve">
+    <value>Recipe Cards</value>
+    <comment>Help menu: opens a copy of the deck with a card for every ready-made effect</comment>
+  </data>
+  <data name="RecipeCards_Name" xml:space="preserve">
+    <value>Recipe cards</value>
+    <comment>The name of the copied deck, and of its folder</comment>
+  </data>
+  <data name="RecipeCards_Opened" xml:space="preserve">
+    <value>This is your own copy of the recipe cards, in {0}. Pick a layer on a card and open View &gt; Node Editor to see how its effect is made.</value>
+    <comment>{0} is the folder</comment>
+  </data>
 </root>

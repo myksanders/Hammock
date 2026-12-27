@@ -117,6 +117,9 @@
             <MenuItem x:Name="GettingStartedMenu" Header="{x:Static res:Strings.Menu_GettingStarted}" Command="{Binding ShowGuideCommand}" CommandParameter="getting-started.md">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.GettingStarted}" /></MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="RecipeCardsMenu" Header="{x:Static res:Strings.Menu_RecipeCards}" Command="{Binding ShowRecipeCardsCommand}">
+              <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Cards}" /></MenuItem.Icon>
+            </MenuItem>
             <MenuItem x:Name="ShortcutsMenu" Header="{x:Static res:Strings.Menu_Shortcuts}" Command="{Binding ShowGuideCommand}" CommandParameter="shortcuts.md">
               <MenuItem.Icon><c:Icon Data="{StaticResource Icon.Shortcuts}" /></MenuItem.Icon>
             </MenuItem>

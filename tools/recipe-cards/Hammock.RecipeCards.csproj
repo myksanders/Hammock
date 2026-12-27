@@ -9,6 +9,9 @@
     <PackageReference Include="Avalonia.Skia" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Hammock.App.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
   </ItemGroup>
 </Project>

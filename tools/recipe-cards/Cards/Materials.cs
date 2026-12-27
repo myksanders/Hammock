@@ -56,8 +56,8 @@ internal static class Materials
                     <path id="Burst" d="{burst}" fill="url(#heat)"/>
                     """),
                 .. Group("Shout",
-                    Words("POW!", 2.9, 27.3, 58, 60, "#171A2B", italic: true, turn: -4, name: "Shout shadow"),
-                    Words("POW!", 2, 26, 58, 60, "#FFF8E7", italic: true, turn: -4)),
+                    Words("POW!", 6.9, 27.02, 50, 60, "#171A2B", italic: true, turn: -4, name: "Shout shadow"),
+                    Words("POW!", 6, 25.72, 50, 60, "#FFF8E7", italic: true, turn: -4)),
             ],
             ("Background", [new Effect(BuiltInRecipes.Halftone, ("Ink", Effect.Rgb("#FFE45C")), ("Size", Effect.Mm(2)), ("Angle", Effect.Number(20)))]),
             ("Burst", [new Effect(BuiltInRecipes.Halftone, ("Ink", Effect.Rgb("#8E0F22")), ("Size", Effect.Mm(1.5)), ("Angle", Effect.Number(45)))]));
@@ -85,14 +85,14 @@ internal static class Materials
                     Turned("No. 27", 45.4, 14, ink, 700)) .Select(l => l with { Blend = LayerBlend.Multiply }),
             ],
             ("Paper", [new Effect(BuiltInRecipes.Letterpress, ("Paper grain", Effect.Number(35)))]),
-            ("Stamp", [new Effect(BuiltInRecipes.WornInk, ("Roughness", Effect.Mm(0.15)))]));
+            ("Stamp", [new Effect(BuiltInRecipes.WornInk, ("Roughness", Effect.Mm(0.12)), ("Wear", Effect.Number(30)), ("Seed", Effect.Number(2)))]));
 
         // A line of text centred in the stamp, its top at the given height before turning.
         static Layer[] Turned(string text, double top, double size, string colour, int weight)
         {
             var (sin, cos) = Math.SinCos(-12 * Math.PI / 180);
-            var (dx, dy) = (-27.0, top - 37);
-            return Words(text, 31.5 + (dx * cos) - (dy * sin), 37 + (dx * sin) + (dy * cos), 54, size, colour, weight: weight, turn: -12);
+            var (dx, dy) = (-23.0, top - 37);
+            return Words(text, 31.5 + (dx * cos) - (dy * sin), 37 + (dx * sin) + (dy * cos), 46, size, colour, weight: weight, turn: -12);
         }
 
         static string Star(double x, double y, double size) =>

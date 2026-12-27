@@ -55,13 +55,20 @@ internal static class Steps
         var end = inner.Nodes.Single(n => n.Kind == LookGraph.GroupOutputKind);
         var output = NodeCatalogue.Find(node.Kind)!.Outputs[0].Name;
 
-        // Shown inside the layer, or a texture without an edge would hide the drawing.
+        // A texture without an edge is shown inside the layer, or it would hide the drawing.
         var start = inner.Nodes.Single(n => n.Kind == LookGraph.GroupInputKind);
-        var inside = new LookNode(NodeId.New(), "picture.mask", end.Position, []);
-        inner = inner with { Nodes = inner.Nodes.Add(inside) };
-        var links = inner.Links.Where(l => l.To != end.Id)
-            .Concat([new LookLink(node.Id, output, inside.Id, "Picture"), new LookLink(start.Id, "Picture", inside.Id, "Mask"), new LookLink(inside.Id, "Picture", end.Id, "Picture")])
-            .ToList();
+        var links = inner.Links.Where(l => l.To != end.Id).ToList();
+        if (IsEndless(group with { Inner = inner with { Links = [.. links, new LookLink(node.Id, output, end.Id, "Picture")] } }))
+        {
+            var inside = new LookNode(NodeId.New(), "picture.mask", end.Position, []);
+            inner = inner with { Nodes = inner.Nodes.Add(inside) };
+            links.AddRange([new LookLink(node.Id, output, inside.Id, "Picture"), new LookLink(start.Id, "Picture", inside.Id, "Mask"), new LookLink(inside.Id, "Picture", end.Id, "Picture")]);
+        }
+        else
+        {
+            links.Add(new LookLink(node.Id, output, end.Id, "Picture"));
+        }
+
         var used = new HashSet<NodeId> { end.Id };
         while (links.Where(l => used.Contains(l.To)).Any(l => used.Add(l.From)))
         {
@@ -76,6 +83,9 @@ internal static class Steps
             },
         };
     }
+
+    private static bool IsEndless(LookNode group) =>
+        LookEngine.Evaluate(Chain([group]), new LookContext(Card.Create(SetId.New()), Schema.Empty, v => v.ToString()!)).Effect is { } effect && EffectMeasure.IsEndless(effect);
 
     private static LookGraph Chain(IEnumerable<LookNode> groups)
     {

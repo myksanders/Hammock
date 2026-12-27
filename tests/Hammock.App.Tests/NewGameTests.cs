@@ -288,7 +288,7 @@ public sealed class NewGameTests : IAsyncLifetime
     }
 
     private NewGameViewModel Game() =>
-        new(_dialogs, new LayoutLibrary(null, ShippedLayouts.Read), () => new ExampleGame(ExampleFiles.Read(), Strings.DefaultSetName), _temp.Sub("Hammock"));
+        new(_dialogs, new LayoutLibrary(null, ShippedLayouts.Read), () => new ExampleGame(ShippedProjects.Example(), Strings.DefaultSetName), _temp.Sub("Hammock"));
 
     private static IdeaCell Cell(NewGameViewModel game, int card, string field) => game.IdeaCards[card].Cells.Single(c => c.Label == field);
 

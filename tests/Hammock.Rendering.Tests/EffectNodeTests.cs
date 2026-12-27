@@ -267,6 +267,27 @@ public sealed class EffectNodeTests
         Near(a.GetPixel(119, 119), b.GetPixel(39, 39), within: 0);
     }
 
+    [Fact]
+    public void What_has_no_edge_blurs_and_moves_in_from_past_the_area_that_is_drawn()
+    {
+        var outside = new MaskEffect(new SolidEffect(RgbColour.Black), Layer, false, true);
+        Effect[] effects = [new BlurEffect(outside, Pt(4)), new OffsetEffect(outside, Pt(3), Pt(5)), new OffsetEffect(new BlurEffect(outside, Pt(4)), Pt(-3), Pt(6))];
+        foreach (var effect in effects)
+        {
+            // The square alone, and with plenty round it.
+            using var part = EffectRaster.Render(effect, [Square(RgbColour.White)], new RectD(10, 10, 20, 20), Scale, NoSources.Instance);
+            using var whole = EffectRaster.Render(effect, [Square(RgbColour.White)], new RectD(-10, -10, 60, 60), Scale, NoSources.Instance);
+            using var a = SKBitmap.FromImage(part);
+            using var b = SKBitmap.FromImage(whole);
+            foreach (var (x, y) in new[] { (0, 0), (40, 0), (79, 79), (0, 40), (40, 40), (79, 0) })
+            {
+                Near(b.GetPixel(x + 80, y + 80), a.GetPixel(x, y));
+            }
+        }
+
+        Assert.Equal(255, At(effects[1], 20, 14).Alpha);
+    }
+
     [Theory]
     [InlineData(LookNoise.Value)]
     [InlineData(LookNoise.Cellular)]

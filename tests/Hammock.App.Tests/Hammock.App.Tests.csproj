@@ -18,5 +18,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
+    <!-- To check that the recipe cards in the repository are the ones the tool makes. -->
+    <ProjectReference Include="../../tools/recipe-cards/Hammock.RecipeCards.csproj" />
   </ItemGroup>
 </Project>

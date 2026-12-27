@@ -114,7 +114,9 @@ A deck that shows what every ready-made effect does. **Show, don't tell:** no ex
    also works on flat shapes. Cloth keeps the layer's own colours, and Colour tints them, so art can be printed on cloth. A letterpress layer larger
    than the card is the paper itself. Settings that choose (gold, silver, rainbow; straight, round) are words, so a card field can choose, with a
    list beside the box in the panel. The PDF showed grey specks in white ink with holes: see-through pixels beside an edge now hold its colour.*
-6. **The recipe cards:** the tool, the deck, Help, the tests.
+6. ✅ **The recipe cards:** the tool, the deck, Help, the tests.
+   *Done: seventeen cards, and ADR 0060. Backs show three to five pictures, two for Colour adjust, which is one node; steps that looked the same as the one before were
+   left out. The keyhole card showed that inner shadows moved far were cut off in a straight line: what has no edge now blurs and moves in from past the drawn area.*
 7. **The guide:** nodes, effects, keys, *What's new*, and a page or section for the recipe cards, with pictures from the deck.
 
 ## Watch for

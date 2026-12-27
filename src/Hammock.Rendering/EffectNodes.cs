@@ -1,4 +1,5 @@
 using System.Numerics;
+using Hammock.Evaluation;
 using Hammock.Evaluation.Looks;
 using SkiaSharp;
 
@@ -21,7 +22,7 @@ internal static class EffectNodes
         LayerPicture => r.Layer(),
         EmptyPicture => r.Paint(_ => { }),
         BlurEffect b => Blur(r, b),
-        OffsetEffect o => r.Paint(c => c.DrawImage(r.Image(o.Picture), (float)(o.X.Points * r.ScaleX), (float)(o.Y.Points * r.ScaleY))),
+        OffsetEffect o => Offset(r, o),
         AlphaEffect a => Filtered(r, a.Picture, SKColorFilter.CreateColorMatrix(AlphaOnly)),
         FillEffect f => Filtered(r, f.Picture, SKColorFilter.CreateBlendMode(Colour(r, f.Colour, f.Opacity), SKBlendMode.SrcIn)),
         OpacityEffect o => Faded(r, r.Image(o.Picture), o.Opacity),
@@ -60,18 +61,43 @@ internal static class EffectNodes
 
     private static SKImage Blur(EffectRaster r, BlurEffect b)
     {
-        var input = r.Image(b.Picture);
         if (b.Radius.Points <= 0)
         {
-            return r.Paint(c => c.DrawImage(input, 0, 0));
+            return r.Paint(c => c.DrawImage(r.Image(b.Picture), 0, 0));
         }
 
         // A Gaussian whose spread is half the radius: by the radius it has all but faded.
         var (sx, sy) = ((float)(b.Radius.Points / 2 * r.ScaleX), (float)(b.Radius.Points / 2 * r.ScaleY));
         using var filter = SKImageFilter.CreateBlur(sx, sy, SKShaderTileMode.Decal);
         using var paint = new SKPaint { ImageFilter = filter };
-        return r.Through(input, paint);
+        if (!EffectMeasure.IsEndless(b.Picture))
+        {
+            return r.Through(r.Image(b.Picture), paint);
+        }
+
+        // What has no edge goes on past the area, and what lies there blurs into it.
+        var (left, top) = ((int)Math.Ceiling(3 * sx) + 1, (int)Math.Ceiling(3 * sy) + 1);
+        using var wide = Around(r, b.Picture, -left, -top, r.Width + (2 * left), r.Height + (2 * top));
+        return r.Paint(c => c.DrawImage(wide, -left, -top, paint));
     }
+
+    private static SKImage Offset(EffectRaster r, OffsetEffect o)
+    {
+        var (x, y) = (o.X.Points * r.ScaleX, o.Y.Points * r.ScaleY);
+        if (!EffectMeasure.IsEndless(o.Picture))
+        {
+            return r.Paint(c => c.DrawImage(r.Image(o.Picture), (float)x, (float)y));
+        }
+
+        // What has no edge moves in from past the area: the picture is taken from there, on the same pixels.
+        var (left, top) = (-(int)Math.Floor(x) - 1, -(int)Math.Floor(y) - 1);
+        using var there = Around(r, o.Picture, left, top, r.Width + 2, r.Height + 2);
+        return r.Paint(c => c.DrawImage(there, (float)(x + left), (float)(y + top)));
+    }
+
+    // The picture over an area given in this one's pixels, from its top left.
+    private static SKImage Around(EffectRaster r, Effect effect, int left, int top, int width, int height) => r.Elsewhere(
+        effect, new RectD(r.Area.X + (left / r.ScaleX), r.Area.Y + (top / r.ScaleY), width / r.ScaleX, height / r.ScaleY), width, height);
 
     private static SKImage Filtered(EffectRaster r, Effect input, SKColorFilter filter)
     {

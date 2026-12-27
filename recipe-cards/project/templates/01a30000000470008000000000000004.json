@@ -1,7 +1,7 @@
 {
   "format": 19,
   "id": "01a30000000470008000000000000004",
-  "name": "Halftone back",
+  "name": "Inner shadow back",
   "width": "63mm",
   "height": "88mm",
   "bleed": "3mm",
@@ -46,13 +46,13 @@
           "opacity": 1,
           "visible": true,
           "locked": false,
-          "path": "M27.4 20.128 C31.5 20.128 31.5 28.739 35.6 28.739",
+          "path": "M29.4 21.568 C31.5 21.568 31.5 28.365 33.6 28.365",
           "fillRule": "nonZero",
           "stroke": {
             "paint": {
               "type": "solid",
               "colour": {
-                "rgb": "#D9482B"
+                "rgb": "#1F6166"
               }
             },
             "width": "0.7mm",
@@ -64,8 +64,8 @@
           "id": "01a30000010470008000000000000004",
           "type": "ellipse",
           "name": "Ellipse",
-          "x": "26.4mm",
-          "y": "19.128mm",
+          "x": "28.4mm",
+          "y": "20.568mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
@@ -74,7 +74,7 @@
           "fill": {
             "type": "solid",
             "colour": {
-              "rgb": "#D9482B"
+              "rgb": "#1F6166"
             }
           }
         },
@@ -82,8 +82,8 @@
           "id": "01a30000010470008000000000000005",
           "type": "ellipse",
           "name": "Ellipse",
-          "x": "34.6mm",
-          "y": "27.739mm",
+          "x": "32.6mm",
+          "y": "27.365mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
@@ -92,7 +92,7 @@
           "fill": {
             "type": "solid",
             "colour": {
-              "rgb": "#D9482B"
+              "rgb": "#1F6166"
             }
           }
         }
@@ -118,13 +118,13 @@
           "opacity": 1,
           "visible": true,
           "locked": false,
-          "path": "M35.6 38.595 C31.5 38.595 31.5 47.205 27.4 47.205",
+          "path": "M33.6 39.101 C31.5 39.101 31.5 45.899 29.4 45.899",
           "fillRule": "nonZero",
           "stroke": {
             "paint": {
               "type": "solid",
               "colour": {
-                "rgb": "#D9482B"
+                "rgb": "#1F6166"
               }
             },
             "width": "0.7mm",
@@ -136,8 +136,8 @@
           "id": "01a30000010470008000000000000008",
           "type": "ellipse",
           "name": "Ellipse",
-          "x": "34.6mm",
-          "y": "37.595mm",
+          "x": "32.6mm",
+          "y": "38.101mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
@@ -146,7 +146,7 @@
           "fill": {
             "type": "solid",
             "colour": {
-              "rgb": "#D9482B"
+              "rgb": "#1F6166"
             }
           }
         },
@@ -154,8 +154,8 @@
           "id": "01a30000010470008000000000000009",
           "type": "ellipse",
           "name": "Ellipse",
-          "x": "26.4mm",
-          "y": "46.205mm",
+          "x": "28.4mm",
+          "y": "44.899mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
@@ -164,7 +164,7 @@
           "fill": {
             "type": "solid",
             "colour": {
-              "rgb": "#D9482B"
+              "rgb": "#1F6166"
             }
           }
         }
@@ -190,13 +190,13 @@
           "opacity": 1,
           "visible": true,
           "locked": false,
-          "path": "M27.4 57.061 C31.5 57.061 31.5 65.672 35.6 65.672",
+          "path": "M29.4 56.635 C31.5 56.635 31.5 63.432 33.6 63.432",
           "fillRule": "nonZero",
           "stroke": {
             "paint": {
               "type": "solid",
               "colour": {
-                "rgb": "#D9482B"
+                "rgb": "#1F6166"
               }
             },
             "width": "0.7mm",
@@ -208,8 +208,8 @@
           "id": "01a3000001047000800000000000000c",
           "type": "ellipse",
           "name": "Ellipse",
-          "x": "26.4mm",
-          "y": "56.061mm",
+          "x": "28.4mm",
+          "y": "55.635mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
@@ -218,7 +218,7 @@
           "fill": {
             "type": "solid",
             "colour": {
-              "rgb": "#D9482B"
+              "rgb": "#1F6166"
             }
           }
         },
@@ -226,8 +226,8 @@
           "id": "01a3000001047000800000000000000d",
           "type": "ellipse",
           "name": "Ellipse",
-          "x": "34.6mm",
-          "y": "64.672mm",
+          "x": "32.6mm",
+          "y": "62.432mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
@@ -236,7 +236,7 @@
           "fill": {
             "type": "solid",
             "colour": {
-              "rgb": "#D9482B"
+              "rgb": "#1F6166"
             }
           }
         }
@@ -262,8 +262,8 @@
           "opacity": 1,
           "visible": true,
           "locked": false,
-          "width": "22.4mm",
-          "height": "22.4mm",
+          "width": "24.4mm",
+          "height": "24.4mm",
           "cornerRadius": "1.2mm",
           "fill": {
             "type": "solid",
@@ -276,10 +276,10 @@
           "id": "01a30000010470008000000000000010",
           "type": "group",
           "name": "Picture",
-          "x": "4.44mm",
-          "y": "1.013mm",
-          "scaleX": 0.3733333333333333,
-          "scaleY": 0.3733333333333333,
+          "x": "2.967mm",
+          "y": "-2.326mm",
+          "scaleX": 0.45185185185185184,
+          "scaleY": 0.45185185185185184,
           "opacity": 1,
           "visible": true,
           "locked": false,
@@ -288,7 +288,7 @@
             {
               "id": "01a30000010470008000000000000011",
               "type": "rectangle",
-              "name": "Background",
+              "name": "Door",
               "x": "-5mm",
               "y": "-5mm",
               "opacity": 1,
@@ -298,49 +298,31 @@
               "height": "98mm",
               "cornerRadius": "0mm",
               "fill": {
-                "type": "radial",
-                "centre": [
-                  "36.5mm",
-                  "43mm"
-                ],
-                "radius": "52mm",
-                "stops": [
-                  {
-                    "offset": 0.3,
-                    "colour": {
-                      "rgb": "#F77F12"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#FFC95C"
-                    },
-                    "opacity": 1
-                  }
-                ]
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1F6166"
+                }
               }
             },
             {
               "id": "01a30000010470008000000000000012",
               "type": "path",
-              "name": "Burst edge",
+              "name": "Boards",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M6 -5 L6 93 M57 -5 L57 93",
               "fillRule": "nonZero",
               "stroke": {
                 "paint": {
                   "type": "solid",
                   "colour": {
-                    "rgb": "#171A2B"
+                    "rgb": "#174B50"
                   }
                 },
-                "width": "2.4mm",
+                "width": "0.9mm",
                 "join": "miter",
                 "cap": "butt"
               }
@@ -348,53 +330,48 @@
             {
               "id": "01a30000010470008000000000000013",
               "type": "path",
-              "name": "Burst",
+              "name": "Grain",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M1 -5 C2.4 20 -0.4 50 2 93 M60.6 -5 C59.4 30 62.4 60 60.4 93",
               "fillRule": "nonZero",
-              "fill": {
-                "type": "linear",
-                "start": [
-                  "3.7mm",
-                  "16.836278mm"
-                ],
-                "end": [
-                  "3.7mm",
-                  "63.062306mm"
-                ],
-                "stops": [
-                  {
-                    "offset": 0,
-                    "colour": {
-                      "rgb": "#FF7A55"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 0.45,
-                    "colour": {
-                      "rgb": "#EC4030"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#C81E2C"
-                    },
-                    "opacity": 1
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#1A5458"
                   }
-                ]
+                },
+                "width": "0.6mm",
+                "join": "miter",
+                "cap": "butt"
               }
             },
             {
               "id": "01a30000010470008000000000000014",
+              "type": "path",
+              "name": "Plate",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 6 C44 6 51.5 15 51.5 28 L51.5 60 C51.5 67 47 70.4 40 70.4 L23 70.4 C16 70.4 11.5 67 11.5 60 L11.5 28 C11.5 15 19 6 31.5 6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#D9A441"
+                }
+              }
+            },
+            {
+              "id": "01a30000010470008000000000000015",
               "type": "group",
-              "name": "Shout",
+              "name": "Screws",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
@@ -403,64 +380,320 @@
               "clips": false,
               "layers": [
                 {
-                  "id": "01a30000010470008000000000000015",
-                  "type": "text",
-                  "name": "Shout shadow",
-                  "x": "2.9mm",
-                  "y": "27.3mm",
-                  "rotation": -4,
+                  "id": "01a30000010470008000000000000016",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "29.8mm",
+                  "y": "9.9mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
-                    {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#171A2B"
-                        },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
                     }
-                  ]
+                  }
                 },
                 {
-                  "id": "01a30000010470008000000000000016",
-                  "type": "text",
-                  "name": "POW!",
-                  "x": "2mm",
-                  "y": "26mm",
-                  "rotation": -4,
+                  "id": "01a30000010470008000000000000017",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "15.3mm",
+                  "y": "62.7mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010470008000000000000018",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "44.3mm",
+                  "y": "62.7mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a30000010470008000000000000019",
+              "type": "group",
+              "name": "Keyhole",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a3000001047000800000000000001a",
+                  "type": "group",
+                  "name": "Clipped",
+                  "x": "0mm",
+                  "y": "0mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "clips": true,
+                  "layers": [
                     {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#FFF8E7"
+                      "id": "01a3000001047000800000000000001b",
+                      "type": "path",
+                      "name": "hole",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "path": "M25.2 38.6 C20.632639 35.782639 18.491083 30.275306 19.955333 25.112528 C21.419583 19.94975 26.133583 16.386778 31.5 16.386778 C36.866417 16.386778 41.580417 19.94975 43.044667 25.112528 C44.508917 30.275306 42.367361 35.782639 37.8 38.6 L42.4 61 C42.6 62.4 41.8 63 40.6 63 L22.4 63 C21.2 63 20.4 62.4 20.6 61 Z",
+                      "fillRule": "nonZero"
+                    },
+                    {
+                      "id": "01a3000001047000800000000000001c",
+                      "type": "group",
+                      "name": "View",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "clips": false,
+                      "layers": [
+                        {
+                          "id": "01a3000001047000800000000000001d",
+                          "type": "rectangle",
+                          "name": "Night",
+                          "x": "17mm",
+                          "y": "14mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "29mm",
+                          "height": "51mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#4E68B4"
+                            }
+                          }
                         },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                        {
+                          "id": "01a3000001047000800000000000001e",
+                          "type": "ellipse",
+                          "name": "Moon",
+                          "x": "31.2mm",
+                          "y": "20.6mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "8.8mm",
+                          "height": "8.8mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFF0B8"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a3000001047000800000000000001f",
+                          "type": "group",
+                          "name": "Stars",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "clips": false,
+                          "layers": [
+                            {
+                              "id": "01a30000010470008000000000000020",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "24.4mm",
+                              "y": "23.4mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000021",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "28.1mm",
+                              "y": "30.1mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000022",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "38.9mm",
+                              "y": "32.9mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000023",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "32mm",
+                              "y": "36.8mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000024",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "26.5mm",
+                              "y": "41.5mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01a30000010470008000000000000025",
+                          "type": "path",
+                          "name": "Far hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 54 C24 46 34 46 48 53 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#384C8E"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000026",
+                          "type": "path",
+                          "name": "House",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M27.6 50.6 L31.4 46.8 L35.2 50.6 L35.2 56 L27.6 56 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000027",
+                          "type": "rectangle",
+                          "name": "Window",
+                          "x": "30.2mm",
+                          "y": "51mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "2.4mm",
+                          "height": "2.6mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFCB57"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000028",
+                          "type": "path",
+                          "name": "Near hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 58 C26 52.6 38 54 48 60 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -471,15 +704,15 @@
       ]
     },
     {
-      "id": "01a30000010470008000000000000017",
+      "id": "01a30000010470008000000000000029",
       "type": "text",
       "name": "Step 1 name",
       "x": "5mm",
-      "y": "26.8mm",
+      "y": "28.8mm",
       "opacity": 1,
       "visible": true,
       "locked": false,
-      "width": "22.4mm",
+      "width": "24.4mm",
       "height": "3.33375mm",
       "paragraphs": [
         {
@@ -500,7 +733,7 @@
       ]
     },
     {
-      "id": "01a30000010470008000000000000018",
+      "id": "01a3000001047000800000000000002a",
       "type": "group",
       "name": "Step 2",
       "x": "0mm",
@@ -511,16 +744,16 @@
       "clips": true,
       "layers": [
         {
-          "id": "01a30000010470008000000000000019",
+          "id": "01a3000001047000800000000000002b",
           "type": "rectangle",
           "name": "Frame",
-          "x": "35.6mm",
-          "y": "22.467mm",
+          "x": "33.6mm",
+          "y": "21.533mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
-          "width": "22.4mm",
-          "height": "22.4mm",
+          "width": "24.4mm",
+          "height": "24.4mm",
           "cornerRadius": "1.2mm",
           "fill": {
             "type": "solid",
@@ -530,22 +763,22 @@
           }
         },
         {
-          "id": "01a3000001047000800000000000001a",
+          "id": "01a3000001047000800000000000002c",
           "type": "group",
           "name": "Picture",
-          "x": "35.04mm",
-          "y": "19.48mm",
-          "scaleX": 0.3733333333333333,
-          "scaleY": 0.3733333333333333,
+          "x": "31.567mm",
+          "y": "15.207mm",
+          "scaleX": 0.45185185185185184,
+          "scaleY": 0.45185185185185184,
           "opacity": 1,
           "visible": true,
           "locked": false,
           "clips": false,
           "layers": [
             {
-              "id": "01a3000001047000800000000000001b",
+              "id": "01a3000001047000800000000000002d",
               "type": "rectangle",
-              "name": "Background",
+              "name": "Door",
               "x": "-5mm",
               "y": "-5mm",
               "opacity": 1,
@@ -555,103 +788,80 @@
               "height": "98mm",
               "cornerRadius": "0mm",
               "fill": {
-                "type": "radial",
-                "centre": [
-                  "36.5mm",
-                  "43mm"
-                ],
-                "radius": "52mm",
-                "stops": [
-                  {
-                    "offset": 0.3,
-                    "colour": {
-                      "rgb": "#F77F12"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#FFC95C"
-                    },
-                    "opacity": 1
-                  }
-                ]
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1F6166"
+                }
               }
             },
             {
-              "id": "01a3000001047000800000000000001c",
+              "id": "01a3000001047000800000000000002e",
               "type": "path",
-              "name": "Burst edge",
+              "name": "Boards",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M6 -5 L6 93 M57 -5 L57 93",
               "fillRule": "nonZero",
               "stroke": {
                 "paint": {
                   "type": "solid",
                   "colour": {
-                    "rgb": "#171A2B"
+                    "rgb": "#174B50"
                   }
                 },
-                "width": "2.4mm",
+                "width": "0.9mm",
                 "join": "miter",
                 "cap": "butt"
               }
             },
             {
-              "id": "01a3000001047000800000000000001d",
+              "id": "01a3000001047000800000000000002f",
               "type": "path",
-              "name": "Burst",
+              "name": "Grain",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M1 -5 C2.4 20 -0.4 50 2 93 M60.6 -5 C59.4 30 62.4 60 60.4 93",
               "fillRule": "nonZero",
-              "fill": {
-                "type": "linear",
-                "start": [
-                  "3.7mm",
-                  "16.836278mm"
-                ],
-                "end": [
-                  "3.7mm",
-                  "63.062306mm"
-                ],
-                "stops": [
-                  {
-                    "offset": 0,
-                    "colour": {
-                      "rgb": "#FF7A55"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 0.45,
-                    "colour": {
-                      "rgb": "#EC4030"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#C81E2C"
-                    },
-                    "opacity": 1
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#1A5458"
                   }
-                ]
+                },
+                "width": "0.6mm",
+                "join": "miter",
+                "cap": "butt"
               }
             },
             {
-              "id": "01a3000001047000800000000000001e",
+              "id": "01a30000010470008000000000000030",
+              "type": "path",
+              "name": "Plate",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 6 C44 6 51.5 15 51.5 28 L51.5 60 C51.5 67 47 70.4 40 70.4 L23 70.4 C16 70.4 11.5 67 11.5 60 L11.5 28 C11.5 15 19 6 31.5 6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#D9A441"
+                }
+              }
+            },
+            {
+              "id": "01a30000010470008000000000000031",
               "type": "group",
-              "name": "Shout",
+              "name": "Screws",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
@@ -660,64 +870,320 @@
               "clips": false,
               "layers": [
                 {
-                  "id": "01a3000001047000800000000000001f",
-                  "type": "text",
-                  "name": "Shout shadow",
-                  "x": "2.9mm",
-                  "y": "27.3mm",
-                  "rotation": -4,
+                  "id": "01a30000010470008000000000000032",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "29.8mm",
+                  "y": "9.9mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
-                    {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#171A2B"
-                        },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
                     }
-                  ]
+                  }
                 },
                 {
-                  "id": "01a30000010470008000000000000020",
-                  "type": "text",
-                  "name": "POW!",
-                  "x": "2mm",
-                  "y": "26mm",
-                  "rotation": -4,
+                  "id": "01a30000010470008000000000000033",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "15.3mm",
+                  "y": "62.7mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010470008000000000000034",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "44.3mm",
+                  "y": "62.7mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a30000010470008000000000000035",
+              "type": "group",
+              "name": "Keyhole",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a30000010470008000000000000036",
+                  "type": "group",
+                  "name": "Clipped",
+                  "x": "0mm",
+                  "y": "0mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "clips": true,
+                  "layers": [
                     {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#FFF8E7"
+                      "id": "01a30000010470008000000000000037",
+                      "type": "path",
+                      "name": "hole",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "path": "M25.2 38.6 C20.632639 35.782639 18.491083 30.275306 19.955333 25.112528 C21.419583 19.94975 26.133583 16.386778 31.5 16.386778 C36.866417 16.386778 41.580417 19.94975 43.044667 25.112528 C44.508917 30.275306 42.367361 35.782639 37.8 38.6 L42.4 61 C42.6 62.4 41.8 63 40.6 63 L22.4 63 C21.2 63 20.4 62.4 20.6 61 Z",
+                      "fillRule": "nonZero"
+                    },
+                    {
+                      "id": "01a30000010470008000000000000038",
+                      "type": "group",
+                      "name": "View",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "clips": false,
+                      "layers": [
+                        {
+                          "id": "01a30000010470008000000000000039",
+                          "type": "rectangle",
+                          "name": "Night",
+                          "x": "17mm",
+                          "y": "14mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "29mm",
+                          "height": "51mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#4E68B4"
+                            }
+                          }
                         },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                        {
+                          "id": "01a3000001047000800000000000003a",
+                          "type": "ellipse",
+                          "name": "Moon",
+                          "x": "31.2mm",
+                          "y": "20.6mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "8.8mm",
+                          "height": "8.8mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFF0B8"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a3000001047000800000000000003b",
+                          "type": "group",
+                          "name": "Stars",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "clips": false,
+                          "layers": [
+                            {
+                              "id": "01a3000001047000800000000000003c",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "24.4mm",
+                              "y": "23.4mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a3000001047000800000000000003d",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "28.1mm",
+                              "y": "30.1mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a3000001047000800000000000003e",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "38.9mm",
+                              "y": "32.9mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a3000001047000800000000000003f",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "32mm",
+                              "y": "36.8mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000040",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "26.5mm",
+                              "y": "41.5mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01a30000010470008000000000000041",
+                          "type": "path",
+                          "name": "Far hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 54 C24 46 34 46 48 53 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#384C8E"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000042",
+                          "type": "path",
+                          "name": "House",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M27.6 50.6 L31.4 46.8 L35.2 50.6 L35.2 56 L27.6 56 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000043",
+                          "type": "rectangle",
+                          "name": "Window",
+                          "x": "30.2mm",
+                          "y": "51mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "2.4mm",
+                          "height": "2.6mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFCB57"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000044",
+                          "type": "path",
+                          "name": "Near hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 58 C26 52.6 38 54 48 60 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -728,20 +1194,20 @@
       ]
     },
     {
-      "id": "01a30000010470008000000000000021",
+      "id": "01a30000010470008000000000000045",
       "type": "text",
       "name": "Step 2 name",
-      "x": "35.6mm",
-      "y": "45.267mm",
+      "x": "33.6mm",
+      "y": "46.333mm",
       "opacity": 1,
       "visible": true,
       "locked": false,
-      "width": "22.4mm",
+      "width": "24.4mm",
       "height": "3.33375mm",
       "paragraphs": [
         {
           "content": [
-            "Invert"
+            "Blur"
           ],
           "style": {
             "font": "Barlow Condensed",
@@ -757,7 +1223,7 @@
       ]
     },
     {
-      "id": "01a30000010470008000000000000022",
+      "id": "01a30000010470008000000000000046",
       "type": "group",
       "name": "Step 3",
       "x": "0mm",
@@ -768,16 +1234,16 @@
       "clips": true,
       "layers": [
         {
-          "id": "01a30000010470008000000000000023",
+          "id": "01a30000010470008000000000000047",
           "type": "rectangle",
           "name": "Frame",
           "x": "5mm",
-          "y": "40.933mm",
+          "y": "39.067mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
-          "width": "22.4mm",
-          "height": "22.4mm",
+          "width": "24.4mm",
+          "height": "24.4mm",
           "cornerRadius": "1.2mm",
           "fill": {
             "type": "solid",
@@ -787,22 +1253,22 @@
           }
         },
         {
-          "id": "01a30000010470008000000000000024",
+          "id": "01a30000010470008000000000000048",
           "type": "group",
           "name": "Picture",
-          "x": "4.44mm",
-          "y": "37.947mm",
-          "scaleX": 0.3733333333333333,
-          "scaleY": 0.3733333333333333,
+          "x": "2.967mm",
+          "y": "32.741mm",
+          "scaleX": 0.45185185185185184,
+          "scaleY": 0.45185185185185184,
           "opacity": 1,
           "visible": true,
           "locked": false,
           "clips": false,
           "layers": [
             {
-              "id": "01a30000010470008000000000000025",
+              "id": "01a30000010470008000000000000049",
               "type": "rectangle",
-              "name": "Background",
+              "name": "Door",
               "x": "-5mm",
               "y": "-5mm",
               "opacity": 1,
@@ -812,103 +1278,80 @@
               "height": "98mm",
               "cornerRadius": "0mm",
               "fill": {
-                "type": "radial",
-                "centre": [
-                  "36.5mm",
-                  "43mm"
-                ],
-                "radius": "52mm",
-                "stops": [
-                  {
-                    "offset": 0.3,
-                    "colour": {
-                      "rgb": "#F77F12"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#FFC95C"
-                    },
-                    "opacity": 1
-                  }
-                ]
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1F6166"
+                }
               }
             },
             {
-              "id": "01a30000010470008000000000000026",
+              "id": "01a3000001047000800000000000004a",
               "type": "path",
-              "name": "Burst edge",
+              "name": "Boards",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M6 -5 L6 93 M57 -5 L57 93",
               "fillRule": "nonZero",
               "stroke": {
                 "paint": {
                   "type": "solid",
                   "colour": {
-                    "rgb": "#171A2B"
+                    "rgb": "#174B50"
                   }
                 },
-                "width": "2.4mm",
+                "width": "0.9mm",
                 "join": "miter",
                 "cap": "butt"
               }
             },
             {
-              "id": "01a30000010470008000000000000027",
+              "id": "01a3000001047000800000000000004b",
               "type": "path",
-              "name": "Burst",
+              "name": "Grain",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M1 -5 C2.4 20 -0.4 50 2 93 M60.6 -5 C59.4 30 62.4 60 60.4 93",
               "fillRule": "nonZero",
-              "fill": {
-                "type": "linear",
-                "start": [
-                  "3.7mm",
-                  "16.836278mm"
-                ],
-                "end": [
-                  "3.7mm",
-                  "63.062306mm"
-                ],
-                "stops": [
-                  {
-                    "offset": 0,
-                    "colour": {
-                      "rgb": "#FF7A55"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 0.45,
-                    "colour": {
-                      "rgb": "#EC4030"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#C81E2C"
-                    },
-                    "opacity": 1
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#1A5458"
                   }
-                ]
+                },
+                "width": "0.6mm",
+                "join": "miter",
+                "cap": "butt"
               }
             },
             {
-              "id": "01a30000010470008000000000000028",
+              "id": "01a3000001047000800000000000004c",
+              "type": "path",
+              "name": "Plate",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 6 C44 6 51.5 15 51.5 28 L51.5 60 C51.5 67 47 70.4 40 70.4 L23 70.4 C16 70.4 11.5 67 11.5 60 L11.5 28 C11.5 15 19 6 31.5 6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#D9A441"
+                }
+              }
+            },
+            {
+              "id": "01a3000001047000800000000000004d",
               "type": "group",
-              "name": "Shout",
+              "name": "Screws",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
@@ -917,64 +1360,320 @@
               "clips": false,
               "layers": [
                 {
-                  "id": "01a30000010470008000000000000029",
-                  "type": "text",
-                  "name": "Shout shadow",
-                  "x": "2.9mm",
-                  "y": "27.3mm",
-                  "rotation": -4,
+                  "id": "01a3000001047000800000000000004e",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "29.8mm",
+                  "y": "9.9mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
-                    {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#171A2B"
-                        },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
                     }
-                  ]
+                  }
                 },
                 {
-                  "id": "01a3000001047000800000000000002a",
-                  "type": "text",
-                  "name": "POW!",
-                  "x": "2mm",
-                  "y": "26mm",
-                  "rotation": -4,
+                  "id": "01a3000001047000800000000000004f",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "15.3mm",
+                  "y": "62.7mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                },
+                {
+                  "id": "01a30000010470008000000000000050",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "44.3mm",
+                  "y": "62.7mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a30000010470008000000000000051",
+              "type": "group",
+              "name": "Keyhole",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a30000010470008000000000000052",
+                  "type": "group",
+                  "name": "Clipped",
+                  "x": "0mm",
+                  "y": "0mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "clips": true,
+                  "layers": [
                     {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#FFF8E7"
+                      "id": "01a30000010470008000000000000053",
+                      "type": "path",
+                      "name": "hole",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "path": "M25.2 38.6 C20.632639 35.782639 18.491083 30.275306 19.955333 25.112528 C21.419583 19.94975 26.133583 16.386778 31.5 16.386778 C36.866417 16.386778 41.580417 19.94975 43.044667 25.112528 C44.508917 30.275306 42.367361 35.782639 37.8 38.6 L42.4 61 C42.6 62.4 41.8 63 40.6 63 L22.4 63 C21.2 63 20.4 62.4 20.6 61 Z",
+                      "fillRule": "nonZero"
+                    },
+                    {
+                      "id": "01a30000010470008000000000000054",
+                      "type": "group",
+                      "name": "View",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "clips": false,
+                      "layers": [
+                        {
+                          "id": "01a30000010470008000000000000055",
+                          "type": "rectangle",
+                          "name": "Night",
+                          "x": "17mm",
+                          "y": "14mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "29mm",
+                          "height": "51mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#4E68B4"
+                            }
+                          }
                         },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                        {
+                          "id": "01a30000010470008000000000000056",
+                          "type": "ellipse",
+                          "name": "Moon",
+                          "x": "31.2mm",
+                          "y": "20.6mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "8.8mm",
+                          "height": "8.8mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFF0B8"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000057",
+                          "type": "group",
+                          "name": "Stars",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "clips": false,
+                          "layers": [
+                            {
+                              "id": "01a30000010470008000000000000058",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "24.4mm",
+                              "y": "23.4mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000059",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "28.1mm",
+                              "y": "30.1mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a3000001047000800000000000005a",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "38.9mm",
+                              "y": "32.9mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a3000001047000800000000000005b",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "32mm",
+                              "y": "36.8mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a3000001047000800000000000005c",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "26.5mm",
+                              "y": "41.5mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01a3000001047000800000000000005d",
+                          "type": "path",
+                          "name": "Far hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 54 C24 46 34 46 48 53 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#384C8E"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a3000001047000800000000000005e",
+                          "type": "path",
+                          "name": "House",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M27.6 50.6 L31.4 46.8 L35.2 50.6 L35.2 56 L27.6 56 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a3000001047000800000000000005f",
+                          "type": "rectangle",
+                          "name": "Window",
+                          "x": "30.2mm",
+                          "y": "51mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "2.4mm",
+                          "height": "2.6mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFCB57"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000060",
+                          "type": "path",
+                          "name": "Near hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 58 C26 52.6 38 54 48 60 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -985,20 +1684,20 @@
       ]
     },
     {
-      "id": "01a3000001047000800000000000002b",
+      "id": "01a30000010470008000000000000061",
       "type": "text",
       "name": "Step 3 name",
       "x": "5mm",
-      "y": "63.733mm",
+      "y": "63.867mm",
       "opacity": 1,
       "visible": true,
       "locked": false,
-      "width": "22.4mm",
+      "width": "24.4mm",
       "height": "3.33375mm",
       "paragraphs": [
         {
           "content": [
-            "Pattern"
+            "Offset"
           ],
           "style": {
             "font": "Barlow Condensed",
@@ -1014,7 +1713,7 @@
       ]
     },
     {
-      "id": "01a3000001047000800000000000002c",
+      "id": "01a30000010470008000000000000062",
       "type": "group",
       "name": "Step 4",
       "x": "0mm",
@@ -1025,16 +1724,16 @@
       "clips": true,
       "layers": [
         {
-          "id": "01a3000001047000800000000000002d",
+          "id": "01a30000010470008000000000000063",
           "type": "rectangle",
           "name": "Frame",
-          "x": "35.6mm",
-          "y": "59.4mm",
+          "x": "33.6mm",
+          "y": "56.6mm",
           "opacity": 1,
           "visible": true,
           "locked": false,
-          "width": "22.4mm",
-          "height": "22.4mm",
+          "width": "24.4mm",
+          "height": "24.4mm",
           "cornerRadius": "1.2mm",
           "fill": {
             "type": "solid",
@@ -1044,22 +1743,22 @@
           }
         },
         {
-          "id": "01a3000001047000800000000000002e",
+          "id": "01a30000010470008000000000000064",
           "type": "group",
           "name": "Picture",
-          "x": "35.04mm",
-          "y": "56.413mm",
-          "scaleX": 0.3733333333333333,
-          "scaleY": 0.3733333333333333,
+          "x": "31.567mm",
+          "y": "50.274mm",
+          "scaleX": 0.45185185185185184,
+          "scaleY": 0.45185185185185184,
           "opacity": 1,
           "visible": true,
           "locked": false,
           "clips": false,
           "layers": [
             {
-              "id": "01a3000001047000800000000000002f",
+              "id": "01a30000010470008000000000000065",
               "type": "rectangle",
-              "name": "Background",
+              "name": "Door",
               "x": "-5mm",
               "y": "-5mm",
               "opacity": 1,
@@ -1069,103 +1768,80 @@
               "height": "98mm",
               "cornerRadius": "0mm",
               "fill": {
-                "type": "radial",
-                "centre": [
-                  "36.5mm",
-                  "43mm"
-                ],
-                "radius": "52mm",
-                "stops": [
-                  {
-                    "offset": 0.3,
-                    "colour": {
-                      "rgb": "#F77F12"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#FFC95C"
-                    },
-                    "opacity": 1
-                  }
-                ]
+                "type": "solid",
+                "colour": {
+                  "rgb": "#1F6166"
+                }
               }
             },
             {
-              "id": "01a30000010470008000000000000030",
+              "id": "01a30000010470008000000000000066",
               "type": "path",
-              "name": "Burst edge",
+              "name": "Boards",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M6 -5 L6 93 M57 -5 L57 93",
               "fillRule": "nonZero",
               "stroke": {
                 "paint": {
                   "type": "solid",
                   "colour": {
-                    "rgb": "#171A2B"
+                    "rgb": "#174B50"
                   }
                 },
-                "width": "2.4mm",
+                "width": "0.9mm",
                 "join": "miter",
                 "cap": "butt"
               }
             },
             {
-              "id": "01a30000010470008000000000000031",
+              "id": "01a30000010470008000000000000067",
               "type": "path",
-              "name": "Burst",
+              "name": "Grain",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
               "visible": true,
               "locked": false,
-              "path": "M28.573 10.153 L33.482 21.519 L39.933 14.465 L40.975 23.168 L51.447 18.35 L47.323 28.222 L57.051 29.273 L48.009 36.265 L56.321 40.985 L48.068 43.937 L55.096 53.074 L44.553 51.25 L44.642 59.267 L36.865 53.709 L34.427 65.847 L29.399 55.474 L23.067 61.535 L21.487 53.675 L12.266 56.949 L17.379 46.726 L6.895 46.403 L13.996 39.84 L3.7 34.657 L13.99 31.726 L10.432 24.541 L19.85 26.175 L17.832 15.882 L25.812 21.345 Z",
+              "path": "M1 -5 C2.4 20 -0.4 50 2 93 M60.6 -5 C59.4 30 62.4 60 60.4 93",
               "fillRule": "nonZero",
-              "fill": {
-                "type": "linear",
-                "start": [
-                  "3.7mm",
-                  "16.836278mm"
-                ],
-                "end": [
-                  "3.7mm",
-                  "63.062306mm"
-                ],
-                "stops": [
-                  {
-                    "offset": 0,
-                    "colour": {
-                      "rgb": "#FF7A55"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 0.45,
-                    "colour": {
-                      "rgb": "#EC4030"
-                    },
-                    "opacity": 1
-                  },
-                  {
-                    "offset": 1,
-                    "colour": {
-                      "rgb": "#C81E2C"
-                    },
-                    "opacity": 1
+              "stroke": {
+                "paint": {
+                  "type": "solid",
+                  "colour": {
+                    "rgb": "#1A5458"
                   }
-                ]
+                },
+                "width": "0.6mm",
+                "join": "miter",
+                "cap": "butt"
               }
             },
             {
-              "id": "01a30000010470008000000000000032",
+              "id": "01a30000010470008000000000000068",
+              "type": "path",
+              "name": "Plate",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "path": "M31.5 6 C44 6 51.5 15 51.5 28 L51.5 60 C51.5 67 47 70.4 40 70.4 L23 70.4 C16 70.4 11.5 67 11.5 60 L11.5 28 C11.5 15 19 6 31.5 6 Z",
+              "fillRule": "nonZero",
+              "fill": {
+                "type": "solid",
+                "colour": {
+                  "rgb": "#D9A441"
+                }
+              }
+            },
+            {
+              "id": "01a30000010470008000000000000069",
               "type": "group",
-              "name": "Shout",
+              "name": "Screws",
               "x": "0mm",
               "y": "0mm",
               "opacity": 1,
@@ -1174,64 +1850,320 @@
               "clips": false,
               "layers": [
                 {
-                  "id": "01a30000010470008000000000000033",
-                  "type": "text",
-                  "name": "Shout shadow",
-                  "x": "2.9mm",
-                  "y": "27.3mm",
-                  "rotation": -4,
+                  "id": "01a3000001047000800000000000006a",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "29.8mm",
+                  "y": "9.9mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
-                    {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#171A2B"
-                        },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
                     }
-                  ]
+                  }
                 },
                 {
-                  "id": "01a30000010470008000000000000034",
-                  "type": "text",
-                  "name": "POW!",
-                  "x": "2mm",
-                  "y": "26mm",
-                  "rotation": -4,
+                  "id": "01a3000001047000800000000000006b",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "15.3mm",
+                  "y": "62.7mm",
                   "opacity": 1,
                   "visible": true,
                   "locked": false,
-                  "width": "58mm",
-                  "height": "28.575mm",
-                  "paragraphs": [
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                },
+                {
+                  "id": "01a3000001047000800000000000006c",
+                  "type": "ellipse",
+                  "name": "Ellipse",
+                  "x": "44.3mm",
+                  "y": "62.7mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "width": "3.4mm",
+                  "height": "3.4mm",
+                  "fill": {
+                    "type": "solid",
+                    "colour": {
+                      "rgb": "#A8772A"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "01a3000001047000800000000000006d",
+              "type": "group",
+              "name": "Keyhole",
+              "x": "0mm",
+              "y": "0mm",
+              "opacity": 1,
+              "visible": true,
+              "locked": false,
+              "clips": false,
+              "layers": [
+                {
+                  "id": "01a3000001047000800000000000006e",
+                  "type": "group",
+                  "name": "Clipped",
+                  "x": "0mm",
+                  "y": "0mm",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "clips": true,
+                  "layers": [
                     {
-                      "content": [
-                        "POW!"
-                      ],
-                      "style": {
-                        "font": "Barlow Condensed",
-                        "weight": 800,
-                        "italic": true,
-                        "size": "21.166667mm",
-                        "colour": {
-                          "rgb": "#FFF8E7"
+                      "id": "01a3000001047000800000000000006f",
+                      "type": "path",
+                      "name": "hole",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "path": "M25.2 38.6 C20.632639 35.782639 18.491083 30.275306 19.955333 25.112528 C21.419583 19.94975 26.133583 16.386778 31.5 16.386778 C36.866417 16.386778 41.580417 19.94975 43.044667 25.112528 C44.508917 30.275306 42.367361 35.782639 37.8 38.6 L42.4 61 C42.6 62.4 41.8 63 40.6 63 L22.4 63 C21.2 63 20.4 62.4 20.6 61 Z",
+                      "fillRule": "nonZero"
+                    },
+                    {
+                      "id": "01a30000010470008000000000000070",
+                      "type": "group",
+                      "name": "View",
+                      "x": "0mm",
+                      "y": "0mm",
+                      "opacity": 1,
+                      "visible": true,
+                      "locked": false,
+                      "clips": false,
+                      "layers": [
+                        {
+                          "id": "01a30000010470008000000000000071",
+                          "type": "rectangle",
+                          "name": "Night",
+                          "x": "17mm",
+                          "y": "14mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "29mm",
+                          "height": "51mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#4E68B4"
+                            }
+                          }
                         },
-                        "align": "centre",
-                        "leading": 1
-                      }
+                        {
+                          "id": "01a30000010470008000000000000072",
+                          "type": "ellipse",
+                          "name": "Moon",
+                          "x": "31.2mm",
+                          "y": "20.6mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "8.8mm",
+                          "height": "8.8mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFF0B8"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a30000010470008000000000000073",
+                          "type": "group",
+                          "name": "Stars",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "clips": false,
+                          "layers": [
+                            {
+                              "id": "01a30000010470008000000000000074",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "24.4mm",
+                              "y": "23.4mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000075",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "28.1mm",
+                              "y": "30.1mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000076",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "38.9mm",
+                              "y": "32.9mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000077",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "32mm",
+                              "y": "36.8mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1.2mm",
+                              "height": "1.2mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            },
+                            {
+                              "id": "01a30000010470008000000000000078",
+                              "type": "ellipse",
+                              "name": "Ellipse",
+                              "x": "26.5mm",
+                              "y": "41.5mm",
+                              "opacity": 1,
+                              "visible": true,
+                              "locked": false,
+                              "width": "1mm",
+                              "height": "1mm",
+                              "fill": {
+                                "type": "solid",
+                                "colour": {
+                                  "rgb": "#FFF0B8"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01a30000010470008000000000000079",
+                          "type": "path",
+                          "name": "Far hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 54 C24 46 34 46 48 53 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#384C8E"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a3000001047000800000000000007a",
+                          "type": "path",
+                          "name": "House",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M27.6 50.6 L31.4 46.8 L35.2 50.6 L35.2 56 L27.6 56 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a3000001047000800000000000007b",
+                          "type": "rectangle",
+                          "name": "Window",
+                          "x": "30.2mm",
+                          "y": "51mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "width": "2.4mm",
+                          "height": "2.6mm",
+                          "cornerRadius": "0mm",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#FFCB57"
+                            }
+                          }
+                        },
+                        {
+                          "id": "01a3000001047000800000000000007c",
+                          "type": "path",
+                          "name": "Near hill",
+                          "x": "0mm",
+                          "y": "0mm",
+                          "opacity": 1,
+                          "visible": true,
+                          "locked": false,
+                          "path": "M15 58 C26 52.6 38 54 48 60 L48 66 L15 66 Z",
+                          "fillRule": "nonZero",
+                          "fill": {
+                            "type": "solid",
+                            "colour": {
+                              "rgb": "#1D2752"
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1242,15 +2174,15 @@
       ]
     },
     {
-      "id": "01a30000010470008000000000000035",
+      "id": "01a3000001047000800000000000007d",
       "type": "text",
       "name": "Step 4 name",
-      "x": "35.6mm",
-      "y": "82.2mm",
+      "x": "33.6mm",
+      "y": "81.4mm",
       "opacity": 1,
       "visible": true,
       "locked": false,
-      "width": "22.4mm",
+      "width": "24.4mm",
       "height": "3.33375mm",
       "paragraphs": [
         {
@@ -1273,10 +2205,10 @@
   ],
   "looks": [
     {
-      "layer": "01a3000001047000800000000000001b",
+      "layer": "01a30000010470008000000000000035",
       "nodes": [
         {
-          "id": "01a30000010470008000000000000036",
+          "id": "01a3000001047000800000000000007e",
           "kind": "layer.in",
           "at": [
             0,
@@ -1284,31 +2216,43 @@
           ]
         },
         {
-          "id": "01a30000010470008000000000000037",
+          "id": "01a3000001047000800000000000007f",
           "kind": "group",
           "at": [
             260,
             0
           ],
-          "label": "Halftone",
+          "label": "Inner shadow",
           "settings": [
             {
-              "name": "Ink",
+              "name": "Colour",
               "colour": {
-                "rgb": "#FFE45C"
+                "rgb": "#0A0E1E"
               }
             },
             {
-              "name": "Size",
-              "length": "2mm"
+              "name": "Opacity",
+              "number": 90
             },
             {
               "name": "Angle",
-              "number": 20
+              "number": 120
             },
             {
-              "name": "Strength",
-              "number": 100
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Distance",
+              "length": "3mm"
+            },
+            {
+              "name": "Choke",
+              "number": 0
+            },
+            {
+              "name": "Size",
+              "length": "3mm"
             }
           ],
           "group": {
@@ -1319,13 +2263,13 @@
                 "direction": "input"
               },
               {
-                "name": "Ink",
+                "name": "Colour",
                 "type": "colour",
                 "direction": "input"
               },
               {
-                "name": "Size",
-                "type": "length",
+                "name": "Opacity",
+                "type": "number",
                 "direction": "input"
               },
               {
@@ -1334,8 +2278,23 @@
                 "direction": "input"
               },
               {
-                "name": "Strength",
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Choke",
                 "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
                 "direction": "input"
               },
               {
@@ -1346,7 +2305,7 @@
             ],
             "nodes": [
               {
-                "id": "01a30000010470008000000000000038",
+                "id": "01a30000010470008000000000000080",
                 "kind": "group.input",
                 "at": [
                   -240,
@@ -1354,926 +2313,766 @@
                 ]
               },
               {
-                "id": "01a30000010470008000000000000039",
-                "kind": "colour.invert",
-                "at": [
-                  0,
-                  160
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000003a",
-                "kind": "group.output",
-                "at": [
-                  900,
-                  0
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000003b",
-                "kind": "picture.mask",
-                "at": [
-                  900,
-                  0
-                ]
-              }
-            ],
-            "links": [
-              {
-                "from": "01a30000010470008000000000000038",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000039",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000039",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000003b",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000038",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000003b",
-                "input": "Mask"
-              },
-              {
-                "from": "01a3000001047000800000000000003b",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000003a",
-                "input": "Picture"
-              }
-            ]
-          }
-        },
-        {
-          "id": "01a3000001047000800000000000003c",
-          "kind": "look.out",
-          "at": [
-            520,
-            0
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "01a30000010470008000000000000036",
-          "output": "Picture",
-          "to": "01a30000010470008000000000000037",
-          "input": "Picture"
-        },
-        {
-          "from": "01a30000010470008000000000000037",
-          "output": "Picture",
-          "to": "01a3000001047000800000000000003c",
-          "input": "Look"
-        }
-      ]
-    },
-    {
-      "layer": "01a3000001047000800000000000001d",
-      "nodes": [
-        {
-          "id": "01a3000001047000800000000000003d",
-          "kind": "layer.in",
-          "at": [
-            0,
-            0
-          ]
-        },
-        {
-          "id": "01a3000001047000800000000000003e",
-          "kind": "group",
-          "at": [
-            260,
-            0
-          ],
-          "label": "Halftone",
-          "settings": [
-            {
-              "name": "Ink",
-              "colour": {
-                "rgb": "#8E0F22"
-              }
-            },
-            {
-              "name": "Size",
-              "length": "1.5mm"
-            },
-            {
-              "name": "Angle",
-              "number": 45
-            },
-            {
-              "name": "Strength",
-              "number": 100
-            }
-          ],
-          "group": {
-            "ports": [
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "input"
-              },
-              {
-                "name": "Ink",
-                "type": "colour",
-                "direction": "input"
-              },
-              {
-                "name": "Size",
-                "type": "length",
-                "direction": "input"
-              },
-              {
-                "name": "Angle",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Strength",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "output"
-              }
-            ],
-            "nodes": [
-              {
-                "id": "01a3000001047000800000000000003f",
-                "kind": "group.input",
-                "at": [
-                  -240,
-                  0
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000040",
-                "kind": "colour.invert",
-                "at": [
-                  0,
-                  160
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000041",
-                "kind": "group.output",
-                "at": [
-                  900,
-                  0
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000042",
-                "kind": "picture.mask",
-                "at": [
-                  900,
-                  0
-                ]
-              }
-            ],
-            "links": [
-              {
-                "from": "01a3000001047000800000000000003f",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000040",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000040",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000042",
-                "input": "Picture"
-              },
-              {
-                "from": "01a3000001047000800000000000003f",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000042",
-                "input": "Mask"
-              },
-              {
-                "from": "01a30000010470008000000000000042",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000041",
-                "input": "Picture"
-              }
-            ]
-          }
-        },
-        {
-          "id": "01a30000010470008000000000000043",
-          "kind": "look.out",
-          "at": [
-            520,
-            0
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "01a3000001047000800000000000003d",
-          "output": "Picture",
-          "to": "01a3000001047000800000000000003e",
-          "input": "Picture"
-        },
-        {
-          "from": "01a3000001047000800000000000003e",
-          "output": "Picture",
-          "to": "01a30000010470008000000000000043",
-          "input": "Look"
-        }
-      ]
-    },
-    {
-      "layer": "01a30000010470008000000000000025",
-      "nodes": [
-        {
-          "id": "01a30000010470008000000000000044",
-          "kind": "layer.in",
-          "at": [
-            0,
-            0
-          ]
-        },
-        {
-          "id": "01a30000010470008000000000000045",
-          "kind": "group",
-          "at": [
-            260,
-            0
-          ],
-          "label": "Halftone",
-          "settings": [
-            {
-              "name": "Ink",
-              "colour": {
-                "rgb": "#FFE45C"
-              }
-            },
-            {
-              "name": "Size",
-              "length": "2mm"
-            },
-            {
-              "name": "Angle",
-              "number": 20
-            },
-            {
-              "name": "Strength",
-              "number": 100
-            }
-          ],
-          "group": {
-            "ports": [
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "input"
-              },
-              {
-                "name": "Ink",
-                "type": "colour",
-                "direction": "input"
-              },
-              {
-                "name": "Size",
-                "type": "length",
-                "direction": "input"
-              },
-              {
-                "name": "Angle",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Strength",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "output"
-              }
-            ],
-            "nodes": [
-              {
-                "id": "01a30000010470008000000000000046",
-                "kind": "group.input",
-                "at": [
-                  -240,
-                  0
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000047",
-                "kind": "colour.invert",
-                "at": [
-                  0,
-                  160
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000048",
-                "kind": "colour.levels",
-                "at": [
-                  0,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "Black",
-                    "number": 20
-                  }
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000049",
-                "kind": "value.map-range",
-                "at": [
-                  -180,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "From low",
-                    "number": 100
-                  },
-                  {
-                    "name": "From high",
-                    "number": 200
-                  },
-                  {
-                    "name": "To low",
-                    "number": 100
-                  },
-                  {
-                    "name": "To high",
-                    "number": 30
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000004a",
-                "kind": "picture.pattern",
-                "at": [
-                  180,
-                  160
-                ],
-                "settings": [
-                  {
-                    "name": "Kind",
-                    "choice": "dots"
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000004b",
-                "kind": "group.output",
-                "at": [
-                  900,
-                  0
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000004c",
-                "kind": "picture.mask",
-                "at": [
-                  900,
-                  0
-                ]
-              }
-            ],
-            "links": [
-              {
-                "from": "01a30000010470008000000000000046",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000047",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000047",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000048",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000049",
-                "output": "Number",
-                "to": "01a30000010470008000000000000048",
-                "input": "White"
-              },
-              {
-                "from": "01a30000010470008000000000000048",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000004a",
-                "input": "Tone"
-              },
-              {
-                "from": "01a30000010470008000000000000046",
-                "output": "Size",
-                "to": "01a3000001047000800000000000004a",
-                "input": "Size"
-              },
-              {
-                "from": "01a30000010470008000000000000046",
-                "output": "Angle",
-                "to": "01a3000001047000800000000000004a",
-                "input": "Angle"
-              },
-              {
-                "from": "01a30000010470008000000000000046",
-                "output": "Strength",
-                "to": "01a3000001047000800000000000004a",
-                "input": "Thickness"
-              },
-              {
-                "from": "01a30000010470008000000000000046",
-                "output": "Strength",
-                "to": "01a30000010470008000000000000049",
-                "input": "Number"
-              },
-              {
-                "from": "01a3000001047000800000000000004a",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000004c",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000046",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000004c",
-                "input": "Mask"
-              },
-              {
-                "from": "01a3000001047000800000000000004c",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000004b",
-                "input": "Picture"
-              }
-            ]
-          }
-        },
-        {
-          "id": "01a3000001047000800000000000004d",
-          "kind": "look.out",
-          "at": [
-            520,
-            0
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "01a30000010470008000000000000044",
-          "output": "Picture",
-          "to": "01a30000010470008000000000000045",
-          "input": "Picture"
-        },
-        {
-          "from": "01a30000010470008000000000000045",
-          "output": "Picture",
-          "to": "01a3000001047000800000000000004d",
-          "input": "Look"
-        }
-      ]
-    },
-    {
-      "layer": "01a30000010470008000000000000027",
-      "nodes": [
-        {
-          "id": "01a3000001047000800000000000004e",
-          "kind": "layer.in",
-          "at": [
-            0,
-            0
-          ]
-        },
-        {
-          "id": "01a3000001047000800000000000004f",
-          "kind": "group",
-          "at": [
-            260,
-            0
-          ],
-          "label": "Halftone",
-          "settings": [
-            {
-              "name": "Ink",
-              "colour": {
-                "rgb": "#8E0F22"
-              }
-            },
-            {
-              "name": "Size",
-              "length": "1.5mm"
-            },
-            {
-              "name": "Angle",
-              "number": 45
-            },
-            {
-              "name": "Strength",
-              "number": 100
-            }
-          ],
-          "group": {
-            "ports": [
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "input"
-              },
-              {
-                "name": "Ink",
-                "type": "colour",
-                "direction": "input"
-              },
-              {
-                "name": "Size",
-                "type": "length",
-                "direction": "input"
-              },
-              {
-                "name": "Angle",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Strength",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "output"
-              }
-            ],
-            "nodes": [
-              {
-                "id": "01a30000010470008000000000000050",
-                "kind": "group.input",
-                "at": [
-                  -240,
-                  0
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000051",
-                "kind": "colour.invert",
-                "at": [
-                  0,
-                  160
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000052",
-                "kind": "colour.levels",
-                "at": [
-                  0,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "Black",
-                    "number": 20
-                  }
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000053",
-                "kind": "value.map-range",
-                "at": [
-                  -180,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "From low",
-                    "number": 100
-                  },
-                  {
-                    "name": "From high",
-                    "number": 200
-                  },
-                  {
-                    "name": "To low",
-                    "number": 100
-                  },
-                  {
-                    "name": "To high",
-                    "number": 30
-                  }
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000054",
-                "kind": "picture.pattern",
-                "at": [
-                  180,
-                  160
-                ],
-                "settings": [
-                  {
-                    "name": "Kind",
-                    "choice": "dots"
-                  }
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000055",
-                "kind": "group.output",
-                "at": [
-                  900,
-                  0
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000056",
-                "kind": "picture.mask",
-                "at": [
-                  900,
-                  0
-                ]
-              }
-            ],
-            "links": [
-              {
-                "from": "01a30000010470008000000000000050",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000051",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000051",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000052",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000053",
-                "output": "Number",
-                "to": "01a30000010470008000000000000052",
-                "input": "White"
-              },
-              {
-                "from": "01a30000010470008000000000000052",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000054",
-                "input": "Tone"
-              },
-              {
-                "from": "01a30000010470008000000000000050",
-                "output": "Size",
-                "to": "01a30000010470008000000000000054",
-                "input": "Size"
-              },
-              {
-                "from": "01a30000010470008000000000000050",
-                "output": "Angle",
-                "to": "01a30000010470008000000000000054",
-                "input": "Angle"
-              },
-              {
-                "from": "01a30000010470008000000000000050",
-                "output": "Strength",
-                "to": "01a30000010470008000000000000054",
-                "input": "Thickness"
-              },
-              {
-                "from": "01a30000010470008000000000000050",
-                "output": "Strength",
-                "to": "01a30000010470008000000000000053",
-                "input": "Number"
-              },
-              {
-                "from": "01a30000010470008000000000000054",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000056",
-                "input": "Picture"
-              },
-              {
-                "from": "01a30000010470008000000000000050",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000056",
-                "input": "Mask"
-              },
-              {
-                "from": "01a30000010470008000000000000056",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000055",
-                "input": "Picture"
-              }
-            ]
-          }
-        },
-        {
-          "id": "01a30000010470008000000000000057",
-          "kind": "look.out",
-          "at": [
-            520,
-            0
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "01a3000001047000800000000000004e",
-          "output": "Picture",
-          "to": "01a3000001047000800000000000004f",
-          "input": "Picture"
-        },
-        {
-          "from": "01a3000001047000800000000000004f",
-          "output": "Picture",
-          "to": "01a30000010470008000000000000057",
-          "input": "Look"
-        }
-      ]
-    },
-    {
-      "layer": "01a3000001047000800000000000002f",
-      "nodes": [
-        {
-          "id": "01a30000010470008000000000000058",
-          "kind": "layer.in",
-          "at": [
-            0,
-            0
-          ]
-        },
-        {
-          "id": "01a30000010470008000000000000059",
-          "kind": "group",
-          "at": [
-            260,
-            0
-          ],
-          "label": "Halftone",
-          "settings": [
-            {
-              "name": "Ink",
-              "colour": {
-                "rgb": "#FFE45C"
-              }
-            },
-            {
-              "name": "Size",
-              "length": "2mm"
-            },
-            {
-              "name": "Angle",
-              "number": 20
-            },
-            {
-              "name": "Strength",
-              "number": 100
-            }
-          ],
-          "group": {
-            "ports": [
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "input"
-              },
-              {
-                "name": "Ink",
-                "type": "colour",
-                "direction": "input"
-              },
-              {
-                "name": "Size",
-                "type": "length",
-                "direction": "input"
-              },
-              {
-                "name": "Angle",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Strength",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "output"
-              }
-            ],
-            "nodes": [
-              {
-                "id": "01a3000001047000800000000000005a",
-                "kind": "group.input",
-                "at": [
-                  -240,
-                  0
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000005b",
-                "kind": "colour.invert",
-                "at": [
-                  0,
-                  160
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000005c",
-                "kind": "colour.levels",
-                "at": [
-                  0,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "Black",
-                    "number": 20
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000005d",
-                "kind": "value.map-range",
-                "at": [
-                  -180,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "From low",
-                    "number": 100
-                  },
-                  {
-                    "name": "From high",
-                    "number": 200
-                  },
-                  {
-                    "name": "To low",
-                    "number": 100
-                  },
-                  {
-                    "name": "To high",
-                    "number": 30
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000005e",
-                "kind": "picture.pattern",
-                "at": [
-                  180,
-                  160
-                ],
-                "settings": [
-                  {
-                    "name": "Kind",
-                    "choice": "dots"
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000005f",
+                "id": "01a30000010470008000000000000081",
                 "kind": "picture.solid",
                 "at": [
-                  180,
-                  400
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Colour",
+                    "colour": {
+                      "rgb": "#000000"
+                    }
+                  }
                 ]
               },
               {
-                "id": "01a30000010470008000000000000060",
+                "id": "01a30000010470008000000000000082",
                 "kind": "picture.mask",
+                "at": [
+                  180,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Invert",
+                    "yesNo": true
+                  }
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000083",
+                "kind": "picture.grow",
                 "at": [
                   360,
                   160
-                ],
-                "settings": [
-                  {
-                    "name": "Use",
-                    "choice": "brightness"
-                  }
                 ]
               },
               {
-                "id": "01a30000010470008000000000000061",
-                "kind": "picture.mask",
+                "id": "01a30000010470008000000000000084",
+                "kind": "picture.blur",
                 "at": [
                   540,
                   160
                 ]
               },
               {
-                "id": "01a30000010470008000000000000062",
-                "kind": "picture.blend",
+                "id": "01a30000010470008000000000000085",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000086",
+                "kind": "value.math",
+                "at": [
+                  450,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000087",
+                "kind": "value.scale-length",
+                "at": [
+                  540,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000088",
+                "kind": "group.output",
+                "at": [
+                  1440,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000089",
+                "kind": "picture.mask",
+                "at": [
+                  1440,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a30000010470008000000000000081",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000082",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010470008000000000000080",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000082",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000010470008000000000000082",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000083",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010470008000000000000083",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000084",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010470008000000000000085",
+                "output": "Length",
+                "to": "01a30000010470008000000000000083",
+                "input": "Amount"
+              },
+              {
+                "from": "01a30000010470008000000000000086",
+                "output": "Result",
+                "to": "01a30000010470008000000000000087",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000010470008000000000000087",
+                "output": "Length",
+                "to": "01a30000010470008000000000000084",
+                "input": "Radius"
+              },
+              {
+                "from": "01a30000010470008000000000000080",
+                "output": "Choke",
+                "to": "01a30000010470008000000000000085",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000010470008000000000000080",
+                "output": "Choke",
+                "to": "01a30000010470008000000000000086",
+                "input": "B"
+              },
+              {
+                "from": "01a30000010470008000000000000080",
+                "output": "Size",
+                "to": "01a30000010470008000000000000085",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000010470008000000000000080",
+                "output": "Size",
+                "to": "01a30000010470008000000000000087",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000010470008000000000000084",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000089",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010470008000000000000080",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000089",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000010470008000000000000089",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000088",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a3000001047000800000000000008a",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a3000001047000800000000000007e",
+          "output": "Picture",
+          "to": "01a3000001047000800000000000007f",
+          "input": "Picture"
+        },
+        {
+          "from": "01a3000001047000800000000000007f",
+          "output": "Picture",
+          "to": "01a3000001047000800000000000008a",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a30000010470008000000000000051",
+      "nodes": [
+        {
+          "id": "01a3000001047000800000000000008b",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a3000001047000800000000000008c",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Inner shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#0A0E1E"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 90
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Distance",
+              "length": "3mm"
+            },
+            {
+              "name": "Choke",
+              "number": 0
+            },
+            {
+              "name": "Size",
+              "length": "3mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Choke",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a3000001047000800000000000008d",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a3000001047000800000000000008e",
+                "kind": "picture.solid",
+                "at": [
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Colour",
+                    "colour": {
+                      "rgb": "#000000"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a3000001047000800000000000008f",
+                "kind": "picture.mask",
+                "at": [
+                  180,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Invert",
+                    "yesNo": true
+                  }
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000090",
+                "kind": "picture.grow",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000091",
+                "kind": "picture.blur",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000092",
+                "kind": "picture.offset",
                 "at": [
                   720,
+                  160
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000093",
+                "kind": "value.direction",
+                "at": [
+                  720,
+                  320
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000094",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000095",
+                "kind": "value.math",
+                "at": [
+                  450,
+                  520
+                ],
+                "settings": [
+                  {
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
+                  }
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000096",
+                "kind": "value.scale-length",
+                "at": [
+                  540,
+                  360
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000097",
+                "kind": "group.output",
+                "at": [
+                  1440,
+                  0
+                ]
+              },
+              {
+                "id": "01a30000010470008000000000000098",
+                "kind": "picture.mask",
+                "at": [
+                  1440,
+                  0
+                ]
+              }
+            ],
+            "links": [
+              {
+                "from": "01a3000001047000800000000000008e",
+                "output": "Picture",
+                "to": "01a3000001047000800000000000008f",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Picture",
+                "to": "01a3000001047000800000000000008f",
+                "input": "Mask"
+              },
+              {
+                "from": "01a3000001047000800000000000008f",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000090",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010470008000000000000090",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000091",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010470008000000000000091",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000092",
+                "input": "Picture"
+              },
+              {
+                "from": "01a30000010470008000000000000093",
+                "output": "X",
+                "to": "01a30000010470008000000000000092",
+                "input": "X"
+              },
+              {
+                "from": "01a30000010470008000000000000093",
+                "output": "Y",
+                "to": "01a30000010470008000000000000092",
+                "input": "Y"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Angle",
+                "to": "01a30000010470008000000000000093",
+                "input": "Angle"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Project light",
+                "to": "01a30000010470008000000000000093",
+                "input": "Project light"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Distance",
+                "to": "01a30000010470008000000000000093",
+                "input": "Distance"
+              },
+              {
+                "from": "01a30000010470008000000000000094",
+                "output": "Length",
+                "to": "01a30000010470008000000000000090",
+                "input": "Amount"
+              },
+              {
+                "from": "01a30000010470008000000000000095",
+                "output": "Result",
+                "to": "01a30000010470008000000000000096",
+                "input": "Percent"
+              },
+              {
+                "from": "01a30000010470008000000000000096",
+                "output": "Length",
+                "to": "01a30000010470008000000000000091",
+                "input": "Radius"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Choke",
+                "to": "01a30000010470008000000000000094",
+                "input": "Percent"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Choke",
+                "to": "01a30000010470008000000000000095",
+                "input": "B"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Size",
+                "to": "01a30000010470008000000000000094",
+                "input": "Length"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Size",
+                "to": "01a30000010470008000000000000096",
+                "input": "Length"
+              },
+              {
+                "from": "01a30000010470008000000000000092",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000098",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001047000800000000000008d",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000098",
+                "input": "Mask"
+              },
+              {
+                "from": "01a30000010470008000000000000098",
+                "output": "Picture",
+                "to": "01a30000010470008000000000000097",
+                "input": "Picture"
+              }
+            ]
+          }
+        },
+        {
+          "id": "01a30000010470008000000000000099",
+          "kind": "look.out",
+          "at": [
+            520,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "01a3000001047000800000000000008b",
+          "output": "Picture",
+          "to": "01a3000001047000800000000000008c",
+          "input": "Picture"
+        },
+        {
+          "from": "01a3000001047000800000000000008c",
+          "output": "Picture",
+          "to": "01a30000010470008000000000000099",
+          "input": "Look"
+        }
+      ]
+    },
+    {
+      "layer": "01a3000001047000800000000000006d",
+      "nodes": [
+        {
+          "id": "01a3000001047000800000000000009a",
+          "kind": "layer.in",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "01a3000001047000800000000000009b",
+          "kind": "group",
+          "at": [
+            260,
+            0
+          ],
+          "label": "Inner shadow",
+          "settings": [
+            {
+              "name": "Colour",
+              "colour": {
+                "rgb": "#0A0E1E"
+              }
+            },
+            {
+              "name": "Opacity",
+              "number": 90
+            },
+            {
+              "name": "Angle",
+              "number": 120
+            },
+            {
+              "name": "Project light",
+              "yesNo": true
+            },
+            {
+              "name": "Distance",
+              "length": "3mm"
+            },
+            {
+              "name": "Choke",
+              "number": 0
+            },
+            {
+              "name": "Size",
+              "length": "3mm"
+            }
+          ],
+          "group": {
+            "ports": [
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "input"
+              },
+              {
+                "name": "Colour",
+                "type": "colour",
+                "direction": "input"
+              },
+              {
+                "name": "Opacity",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Angle",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Project light",
+                "type": "yesNo",
+                "direction": "input"
+              },
+              {
+                "name": "Distance",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Choke",
+                "type": "number",
+                "direction": "input"
+              },
+              {
+                "name": "Size",
+                "type": "length",
+                "direction": "input"
+              },
+              {
+                "name": "Picture",
+                "type": "picture",
+                "direction": "output"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "01a3000001047000800000000000009c",
+                "kind": "group.input",
+                "at": [
+                  -240,
+                  0
+                ]
+              },
+              {
+                "id": "01a3000001047000800000000000009d",
+                "kind": "picture.solid",
+                "at": [
+                  0,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Colour",
+                    "colour": {
+                      "rgb": "#000000"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "01a3000001047000800000000000009e",
+                "kind": "picture.mask",
+                "at": [
+                  180,
+                  160
+                ],
+                "settings": [
+                  {
+                    "name": "Invert",
+                    "yesNo": true
+                  }
+                ]
+              },
+              {
+                "id": "01a3000001047000800000000000009f",
+                "kind": "picture.grow",
+                "at": [
+                  360,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a0",
+                "kind": "picture.blur",
+                "at": [
+                  540,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a1",
+                "kind": "picture.offset",
+                "at": [
+                  720,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a2",
+                "kind": "picture.fill",
+                "at": [
+                  900,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a3",
+                "kind": "picture.mask",
+                "at": [
+                  1080,
+                  160
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a4",
+                "kind": "picture.blend",
+                "at": [
+                  1260,
                   0
                 ],
                 "settings": [
@@ -2284,436 +3083,212 @@
                 ]
               },
               {
-                "id": "01a30000010470008000000000000063",
-                "kind": "group.output",
-                "at": [
-                  900,
-                  0
-                ]
-              }
-            ],
-            "links": [
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000005b",
-                "input": "Picture"
-              },
-              {
-                "from": "01a3000001047000800000000000005b",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000005c",
-                "input": "Picture"
-              },
-              {
-                "from": "01a3000001047000800000000000005d",
-                "output": "Number",
-                "to": "01a3000001047000800000000000005c",
-                "input": "White"
-              },
-              {
-                "from": "01a3000001047000800000000000005c",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000005e",
-                "input": "Tone"
-              },
-              {
-                "from": "01a3000001047000800000000000005f",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000060",
-                "input": "Picture"
-              },
-              {
-                "from": "01a3000001047000800000000000005e",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000060",
-                "input": "Mask"
-              },
-              {
-                "from": "01a30000010470008000000000000060",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000061",
-                "input": "Picture"
-              },
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000061",
-                "input": "Mask"
-              },
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000062",
-                "input": "Below"
-              },
-              {
-                "from": "01a30000010470008000000000000061",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000062",
-                "input": "Above"
-              },
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Ink",
-                "to": "01a3000001047000800000000000005f",
-                "input": "Colour"
-              },
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Size",
-                "to": "01a3000001047000800000000000005e",
-                "input": "Size"
-              },
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Angle",
-                "to": "01a3000001047000800000000000005e",
-                "input": "Angle"
-              },
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Strength",
-                "to": "01a3000001047000800000000000005e",
-                "input": "Thickness"
-              },
-              {
-                "from": "01a3000001047000800000000000005a",
-                "output": "Strength",
-                "to": "01a3000001047000800000000000005d",
-                "input": "Number"
-              },
-              {
-                "from": "01a30000010470008000000000000062",
-                "output": "Picture",
-                "to": "01a30000010470008000000000000063",
-                "input": "Picture"
-              }
-            ]
-          }
-        },
-        {
-          "id": "01a30000010470008000000000000064",
-          "kind": "look.out",
-          "at": [
-            520,
-            0
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "01a30000010470008000000000000058",
-          "output": "Picture",
-          "to": "01a30000010470008000000000000059",
-          "input": "Picture"
-        },
-        {
-          "from": "01a30000010470008000000000000059",
-          "output": "Picture",
-          "to": "01a30000010470008000000000000064",
-          "input": "Look"
-        }
-      ]
-    },
-    {
-      "layer": "01a30000010470008000000000000031",
-      "nodes": [
-        {
-          "id": "01a30000010470008000000000000065",
-          "kind": "layer.in",
-          "at": [
-            0,
-            0
-          ]
-        },
-        {
-          "id": "01a30000010470008000000000000066",
-          "kind": "group",
-          "at": [
-            260,
-            0
-          ],
-          "label": "Halftone",
-          "settings": [
-            {
-              "name": "Ink",
-              "colour": {
-                "rgb": "#8E0F22"
-              }
-            },
-            {
-              "name": "Size",
-              "length": "1.5mm"
-            },
-            {
-              "name": "Angle",
-              "number": 45
-            },
-            {
-              "name": "Strength",
-              "number": 100
-            }
-          ],
-          "group": {
-            "ports": [
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "input"
-              },
-              {
-                "name": "Ink",
-                "type": "colour",
-                "direction": "input"
-              },
-              {
-                "name": "Size",
-                "type": "length",
-                "direction": "input"
-              },
-              {
-                "name": "Angle",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Strength",
-                "type": "number",
-                "direction": "input"
-              },
-              {
-                "name": "Picture",
-                "type": "picture",
-                "direction": "output"
-              }
-            ],
-            "nodes": [
-              {
-                "id": "01a30000010470008000000000000067",
-                "kind": "group.input",
-                "at": [
-                  -240,
-                  0
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000068",
-                "kind": "colour.invert",
-                "at": [
-                  0,
-                  160
-                ]
-              },
-              {
-                "id": "01a30000010470008000000000000069",
-                "kind": "colour.levels",
-                "at": [
-                  0,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "Black",
-                    "number": 20
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000006a",
-                "kind": "value.map-range",
-                "at": [
-                  -180,
-                  400
-                ],
-                "settings": [
-                  {
-                    "name": "From low",
-                    "number": 100
-                  },
-                  {
-                    "name": "From high",
-                    "number": 200
-                  },
-                  {
-                    "name": "To low",
-                    "number": 100
-                  },
-                  {
-                    "name": "To high",
-                    "number": 30
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000006b",
-                "kind": "picture.pattern",
-                "at": [
-                  180,
-                  160
-                ],
-                "settings": [
-                  {
-                    "name": "Kind",
-                    "choice": "dots"
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000006c",
-                "kind": "picture.solid",
-                "at": [
-                  180,
-                  400
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000006d",
-                "kind": "picture.mask",
-                "at": [
-                  360,
-                  160
-                ],
-                "settings": [
-                  {
-                    "name": "Use",
-                    "choice": "brightness"
-                  }
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000006e",
-                "kind": "picture.mask",
-                "at": [
-                  540,
-                  160
-                ]
-              },
-              {
-                "id": "01a3000001047000800000000000006f",
-                "kind": "picture.blend",
+                "id": "01a300000104700080000000000000a5",
+                "kind": "value.direction",
                 "at": [
                   720,
-                  0
+                  320
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a6",
+                "kind": "value.scale-length",
+                "at": [
+                  360,
+                  360
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a7",
+                "kind": "value.math",
+                "at": [
+                  450,
+                  520
                 ],
                 "settings": [
                   {
-                    "name": "Mode",
-                    "choice": "normal"
+                    "name": "A",
+                    "number": 100
+                  },
+                  {
+                    "name": "Operation",
+                    "choice": "subtract"
                   }
                 ]
               },
               {
-                "id": "01a30000010470008000000000000070",
+                "id": "01a300000104700080000000000000a8",
+                "kind": "value.scale-length",
+                "at": [
+                  540,
+                  360
+                ]
+              },
+              {
+                "id": "01a300000104700080000000000000a9",
                 "kind": "group.output",
                 "at": [
-                  900,
+                  1440,
                   0
                 ]
               }
             ],
             "links": [
               {
-                "from": "01a30000010470008000000000000067",
+                "from": "01a3000001047000800000000000009d",
                 "output": "Picture",
-                "to": "01a30000010470008000000000000068",
+                "to": "01a3000001047000800000000000009e",
                 "input": "Picture"
               },
               {
-                "from": "01a30000010470008000000000000068",
+                "from": "01a3000001047000800000000000009c",
                 "output": "Picture",
-                "to": "01a30000010470008000000000000069",
-                "input": "Picture"
-              },
-              {
-                "from": "01a3000001047000800000000000006a",
-                "output": "Number",
-                "to": "01a30000010470008000000000000069",
-                "input": "White"
-              },
-              {
-                "from": "01a30000010470008000000000000069",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000006b",
-                "input": "Tone"
-              },
-              {
-                "from": "01a3000001047000800000000000006c",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000006d",
-                "input": "Picture"
-              },
-              {
-                "from": "01a3000001047000800000000000006b",
-                "output": "Picture",
-                "to": "01a3000001047000800000000000006d",
+                "to": "01a3000001047000800000000000009e",
                 "input": "Mask"
               },
               {
-                "from": "01a3000001047000800000000000006d",
+                "from": "01a3000001047000800000000000009e",
                 "output": "Picture",
-                "to": "01a3000001047000800000000000006e",
+                "to": "01a3000001047000800000000000009f",
                 "input": "Picture"
               },
               {
-                "from": "01a30000010470008000000000000067",
+                "from": "01a3000001047000800000000000009f",
                 "output": "Picture",
-                "to": "01a3000001047000800000000000006e",
+                "to": "01a300000104700080000000000000a0",
+                "input": "Picture"
+              },
+              {
+                "from": "01a300000104700080000000000000a0",
+                "output": "Picture",
+                "to": "01a300000104700080000000000000a1",
+                "input": "Picture"
+              },
+              {
+                "from": "01a300000104700080000000000000a1",
+                "output": "Picture",
+                "to": "01a300000104700080000000000000a2",
+                "input": "Picture"
+              },
+              {
+                "from": "01a300000104700080000000000000a2",
+                "output": "Picture",
+                "to": "01a300000104700080000000000000a3",
+                "input": "Picture"
+              },
+              {
+                "from": "01a3000001047000800000000000009c",
+                "output": "Picture",
+                "to": "01a300000104700080000000000000a3",
                 "input": "Mask"
               },
               {
-                "from": "01a30000010470008000000000000067",
+                "from": "01a3000001047000800000000000009c",
                 "output": "Picture",
-                "to": "01a3000001047000800000000000006f",
+                "to": "01a300000104700080000000000000a4",
                 "input": "Below"
               },
               {
-                "from": "01a3000001047000800000000000006e",
+                "from": "01a300000104700080000000000000a3",
                 "output": "Picture",
-                "to": "01a3000001047000800000000000006f",
+                "to": "01a300000104700080000000000000a4",
                 "input": "Above"
               },
               {
-                "from": "01a30000010470008000000000000067",
-                "output": "Ink",
-                "to": "01a3000001047000800000000000006c",
+                "from": "01a3000001047000800000000000009c",
+                "output": "Colour",
+                "to": "01a300000104700080000000000000a2",
                 "input": "Colour"
               },
               {
-                "from": "01a30000010470008000000000000067",
-                "output": "Size",
-                "to": "01a3000001047000800000000000006b",
-                "input": "Size"
+                "from": "01a3000001047000800000000000009c",
+                "output": "Opacity",
+                "to": "01a300000104700080000000000000a2",
+                "input": "Opacity"
               },
               {
-                "from": "01a30000010470008000000000000067",
+                "from": "01a300000104700080000000000000a5",
+                "output": "X",
+                "to": "01a300000104700080000000000000a1",
+                "input": "X"
+              },
+              {
+                "from": "01a300000104700080000000000000a5",
+                "output": "Y",
+                "to": "01a300000104700080000000000000a1",
+                "input": "Y"
+              },
+              {
+                "from": "01a3000001047000800000000000009c",
                 "output": "Angle",
-                "to": "01a3000001047000800000000000006b",
+                "to": "01a300000104700080000000000000a5",
                 "input": "Angle"
               },
               {
-                "from": "01a30000010470008000000000000067",
-                "output": "Strength",
-                "to": "01a3000001047000800000000000006b",
-                "input": "Thickness"
+                "from": "01a3000001047000800000000000009c",
+                "output": "Project light",
+                "to": "01a300000104700080000000000000a5",
+                "input": "Project light"
               },
               {
-                "from": "01a30000010470008000000000000067",
-                "output": "Strength",
-                "to": "01a3000001047000800000000000006a",
-                "input": "Number"
+                "from": "01a3000001047000800000000000009c",
+                "output": "Distance",
+                "to": "01a300000104700080000000000000a5",
+                "input": "Distance"
               },
               {
-                "from": "01a3000001047000800000000000006f",
+                "from": "01a300000104700080000000000000a6",
+                "output": "Length",
+                "to": "01a3000001047000800000000000009f",
+                "input": "Amount"
+              },
+              {
+                "from": "01a300000104700080000000000000a7",
+                "output": "Result",
+                "to": "01a300000104700080000000000000a8",
+                "input": "Percent"
+              },
+              {
+                "from": "01a300000104700080000000000000a8",
+                "output": "Length",
+                "to": "01a300000104700080000000000000a0",
+                "input": "Radius"
+              },
+              {
+                "from": "01a3000001047000800000000000009c",
+                "output": "Choke",
+                "to": "01a300000104700080000000000000a6",
+                "input": "Percent"
+              },
+              {
+                "from": "01a3000001047000800000000000009c",
+                "output": "Choke",
+                "to": "01a300000104700080000000000000a7",
+                "input": "B"
+              },
+              {
+                "from": "01a3000001047000800000000000009c",
+                "output": "Size",
+                "to": "01a300000104700080000000000000a6",
+                "input": "Length"
+              },
+              {
+                "from": "01a3000001047000800000000000009c",
+                "output": "Size",
+                "to": "01a300000104700080000000000000a8",
+                "input": "Length"
+              },
+              {
+                "from": "01a300000104700080000000000000a4",
                 "output": "Picture",
-                "to": "01a30000010470008000000000000070",
+                "to": "01a300000104700080000000000000a9",
                 "input": "Picture"
               }
             ]
           }
         },
         {
-          "id": "01a30000010470008000000000000071",
+          "id": "01a300000104700080000000000000aa",
           "kind": "look.out",
           "at": [
             520,
@@ -2723,15 +3298,15 @@
       ],
       "links": [
         {
-          "from": "01a30000010470008000000000000065",
+          "from": "01a3000001047000800000000000009a",
           "output": "Picture",
-          "to": "01a30000010470008000000000000066",
+          "to": "01a3000001047000800000000000009b",
           "input": "Picture"
         },
         {
-          "from": "01a30000010470008000000000000066",
+          "from": "01a3000001047000800000000000009b",
           "output": "Picture",
-          "to": "01a30000010470008000000000000071",
+          "to": "01a300000104700080000000000000aa",
           "input": "Look"
         }
       ]

@@ -110,13 +110,15 @@ internal static class Deck
         foreach (var (layer, effects) in illustration.Looks)
         {
             var found = All(illustration.Layers).Single(l => l.Name == layer);
-            if (step is null || card.Finished == layer)
+            // The card's own effect comes in steps; whatever else has a look has it from the start.
+            var own = effects.Any(e => e.Key == card.Key);
+            if (step is null || !own || card.Finished == layer)
             {
                 looks.Add(new LayerLook(found.Id, Steps.Whole(effects)));
             }
             else if (step != "")
             {
-                looks.Add(new LayerLook(found.Id, effects.Any(e => e.Key == card.Key) ? Steps.Until(effects, card.Key, step) : Steps.Whole(effects)));
+                looks.Add(new LayerLook(found.Id, Steps.Until(effects, card.Key, step)));
             }
         }
 
@@ -127,10 +129,12 @@ internal static class Deck
 
     private static Template Back(RecipeCard card, string title)
     {
-        // Pictures left and right in turn, each a step lower, as the wire runs down the card.
-        const double side = 22.4, label = 3.4, left = 5, right = 63 - 5 - side;
+        // Pictures left and right in turn, each a step lower, as the wire runs down the card. Two stand under each other, larger.
         string[] steps = ["", .. card.Steps];
-        var pitch = steps.Length <= 5 ? (88 - 6.8 - side - label) / (steps.Length - 1) : throw new InvalidOperationException("Five pictures at most.");
+        const double label = 3.4, left = 5;
+        var side = steps.Length switch { 2 => 35, 3 or 4 => 24.4, 5 => 22.4, _ => throw new InvalidOperationException("From two to five pictures.") };
+        var right = steps.Length == 2 ? left : 63 - left - side;
+        var pitch = (88 - 7.6 - side - label) / (steps.Length - 1);
         (double X, double Y) At(int i) => (i % 2 == 0 ? left : right, 4 + (i * pitch));
 
         var layers = new List<Layer>(Draw.Ground(Paper));
@@ -138,12 +142,17 @@ internal static class Deck
         for (var i = 0; i + 1 < steps.Length; i++)
         {
             var (from, to) = (At(i), At(i + 1));
-            var (x1, x2) = i % 2 == 0 ? (from.X + side, to.X) : (from.X, to.X + side);
             var (y1, y2) = (from.Y + (side * 0.72), to.Y + (side * 0.28));
-            var middle = (x1 + x2) / 2;
+            var (x1, x2) = i % 2 == 0 ? (from.X + side, to.X) : (from.X, to.X + side);
+            var (bend1, bend2) = ((x1 + x2) / 2, (x1 + x2) / 2);
+            if (steps.Length == 2)
+            {
+                (x2, bend1, bend2) = (x1, x1 + 15, x1 + 15);
+            }
+
             layers.AddRange(Draw.Group($"Wire {i + 1}", Draw.Svg(
                 $"""
-                <path fill="none" stroke="{card.Accent}" stroke-width="0.7" d="M{Draw.P(x1, y1)} C{Draw.P(middle, y1)} {Draw.P(middle, y2)} {Draw.P(x2, y2)}"/>
+                <path fill="none" stroke="{card.Accent}" stroke-width="0.7" d="M{Draw.P(x1, y1)} C{Draw.P(bend1, y1)} {Draw.P(bend2, y2)} {Draw.P(x2, y2)}"/>
                 <circle cx="{Draw.N(x1)}" cy="{Draw.N(y1)}" r="1" fill="{card.Accent}"/><circle cx="{Draw.N(x2)}" cy="{Draw.N(y2)}" r="1" fill="{card.Accent}"/>
                 """)));
         }
@@ -158,7 +167,7 @@ internal static class Deck
             {
                 Transform = new Transform(Draw.Mm(x - ((card.Frame.X - (card.Frame.Side / 2)) * scale)), Draw.Mm(y - ((card.Frame.Y - (card.Frame.Side / 2)) * scale)), 0, scale, scale),
             };
-            var edge = Draw.Svg($"""<rect id="Frame" x="{Draw.N(x)}" y="{Draw.N(y)}" width="{side}" height="{side}" rx="1.2" fill="{Ink}"/>""")[0];
+            var edge = Draw.Svg($"""<rect id="Frame" x="{Draw.N(x)}" y="{Draw.N(y)}" width="{Draw.N(side)}" height="{Draw.N(side)}" rx="1.2" fill="{Ink}"/>""")[0];
             var kind = steps[i] == "" ? Evaluation.Looks.NodeCatalogue.LayerIn : steps[i].Split(':')[0];
             layers.Add(GroupLayer.Create($"Step {i + 1}", [edge, picture]) with { Clips = true });
             layers.AddRange(Draw.Words(NodeText.Kind(kind), x, y + side + 0.4, side, 7, Ink, weight: 600, name: $"Step {i + 1} name"));
