@@ -57,3 +57,16 @@ The lead changed a bevel's angle, saw other layers move, and took it for a bug: 
 shared, and nodes showed their own unused angle. The feature stays, on by default, but it is shown as **Shared light**
 (files keep the name "Project light"), nodes show the light they really use with a sun beside it, the panel says how
 many other layers move, and an effect given its own light starts from where the shared one is.
+
+## Update, 27 December 2026: edges are found between pixels
+
+Grow and shrink measured from pixel centre to pixel centre, so an edge that is almost level or upright moved in steps of a whole
+pixel. Distance from edge already placed the edge inside its pixel (Gustavson and Strand's anti-aliased distance transform), but
+still stepped by up to half a pixel. All three now share one field (`EdgeField`), which
+
+- takes the edge's place from every pixel it crosses, not only from those that are half covered or more;
+- follows the edge sideways from the nearest pixel, as on an almost level edge the pixel that knows best can be several along;
+- reads a soft edge (enlarged art, a blur) from how steeply its coverage changes, since one pixel's coverage says little there.
+
+The exact transform still finds the nearest covered pixel, whose colour grow copies. For grow and shrink only the pixels close
+to where the edge lands are measured this way, so drawing takes about as long as before.
