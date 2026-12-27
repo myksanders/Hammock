@@ -7648,4 +7648,170 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="Prefs_TiltDragHint" xml:space="preserve">
     <value>Following the pointer, the card's face looks down when you drag down, as if you held it by its front.</value>
   </data>
+  <data name="FileType_Png" xml:space="preserve">
+    <value>PNG picture</value>
+    <comment>File type name in the save dialog</comment>
+  </data>
+  <data name="FileType_Gif" xml:space="preserve">
+    <value>GIF</value>
+    <comment>File type name in the save dialog</comment>
+  </data>
+  <data name="Card3D_SavePicture" xml:space="preserve">
+    <value>Picture…</value>
+    <comment>Button in the 3D window: save a picture</comment>
+  </data>
+  <data name="Card3D_SavePictureTip" xml:space="preserve">
+    <value>Save a picture of the card as you hold it, up to 4K or with a see-through background</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Card3D_SaveTurning" xml:space="preserve">
+    <value>Turning card…</value>
+    <comment>Button in the 3D window: save a turning card as a GIF or pictures</comment>
+  </data>
+  <data name="Card3D_SaveTurningTip" xml:space="preserve">
+    <value>Save the card turning, as a GIF or as pictures for a video program</value>
+    <comment>Tooltip</comment>
+  </data>
+  <data name="Save3D_PictureTitle" xml:space="preserve">
+    <value>Save picture</value>
+    <comment>Window title</comment>
+  </data>
+  <data name="Save3D_TurningTitle" xml:space="preserve">
+    <value>Save turning card</value>
+    <comment>Window title</comment>
+  </data>
+  <data name="Save3D_Intro" xml:space="preserve">
+    <value>You can still turn, zoom and light the card here: what you see is what is saved.</value>
+  </data>
+  <data name="Save3D_Movement" xml:space="preserve">
+    <value>Movement</value>
+    <comment>Label: how the card moves</comment>
+  </data>
+  <data name="Save3D_AllRound" xml:space="preserve">
+    <value>All the way round</value>
+    <comment>A movement of the turning card</comment>
+  </data>
+  <data name="Save3D_Sway" xml:space="preserve">
+    <value>Sway, as you hold it now</value>
+    <comment>A movement of the turning card</comment>
+  </data>
+  <data name="Save3D_Length" xml:space="preserve">
+    <value>Once round takes</value>
+    <comment>Label before a number of seconds</comment>
+  </data>
+  <data name="Save3D_Seconds2" xml:space="preserve">
+    <value>2 seconds</value>
+  </data>
+  <data name="Save3D_Seconds3" xml:space="preserve">
+    <value>3 seconds</value>
+  </data>
+  <data name="Save3D_Seconds4" xml:space="preserve">
+    <value>4 seconds</value>
+  </data>
+  <data name="Save3D_Seconds6" xml:space="preserve">
+    <value>6 seconds</value>
+  </data>
+  <data name="Save3D_Seconds8" xml:space="preserve">
+    <value>8 seconds</value>
+  </data>
+  <data name="Save3D_Format" xml:space="preserve">
+    <value>Save as</value>
+    <comment>Label: the kind of file</comment>
+  </data>
+  <data name="Save3D_Gif" xml:space="preserve">
+    <value>A GIF that plays for ever</value>
+  </data>
+  <data name="Save3D_Pictures" xml:space="preserve">
+    <value>Pictures for a video program</value>
+  </data>
+  <data name="Save3D_Rate" xml:space="preserve">
+    <value>Pictures a second</value>
+    <comment>Label</comment>
+  </data>
+  <data name="Save3D_Shape" xml:space="preserve">
+    <value>Shape</value>
+    <comment>Label: the shape of the picture</comment>
+  </data>
+  <data name="Save3D_Upright" xml:space="preserve">
+    <value>Upright, 4 : 5</value>
+    <comment>A shape of a picture</comment>
+  </data>
+  <data name="Save3D_Square" xml:space="preserve">
+    <value>Square</value>
+    <comment>A shape of a picture</comment>
+  </data>
+  <data name="Save3D_Wide" xml:space="preserve">
+    <value>Wide, 16 : 9</value>
+    <comment>A shape of a picture</comment>
+  </data>
+  <data name="Save3D_Tall" xml:space="preserve">
+    <value>Tall, 9 : 16</value>
+    <comment>A shape of a picture, as phones show stories</comment>
+  </data>
+  <data name="Save3D_Size" xml:space="preserve">
+    <value>Longest side, in pixels</value>
+    <comment>Label</comment>
+  </data>
+  <data name="Save3D_4K" xml:space="preserve">
+    <value>3840 (4K)</value>
+  </data>
+  <data name="Save3D_Frames" xml:space="preserve">
+    <value>{0} pictures of {1}</value>
+    <comment>{0}: how many; {1}: a size such as 512 × 640 px</comment>
+  </data>
+  <data name="Save3D_Background" xml:space="preserve">
+    <value>Background</value>
+    <comment>Label</comment>
+  </data>
+  <data name="Save3D_Scene" xml:space="preserve">
+    <value>As you see it here</value>
+    <comment>A background: the scene of the 3D window</comment>
+  </data>
+  <data name="Save3D_Shadow" xml:space="preserve">
+    <value>See-through, with the shadow</value>
+    <comment>A background</comment>
+  </data>
+  <data name="Save3D_CardOnly" xml:space="preserve">
+    <value>See-through, only the card</value>
+    <comment>A background</comment>
+  </data>
+  <data name="Save3D_GifScene" xml:space="preserve">
+    <value>The scene, always: a GIF has no soft edges to be see-through with. Pictures do.</value>
+  </data>
+  <data name="Save3D_Save" xml:space="preserve">
+    <value>Save…</value>
+    <comment>Button</comment>
+  </data>
+  <data name="Save3D_ChooseFolder" xml:space="preserve">
+    <value>Where should the folder of pictures go?</value>
+    <comment>Title of the folder dialog</comment>
+  </data>
+  <data name="Save3D_PictureName" xml:space="preserve">
+    <value>{0} in 3D</value>
+    <comment>Suggested file name. {0}: the card's name</comment>
+  </data>
+  <data name="Save3D_TurningName" xml:space="preserve">
+    <value>{0} turning</value>
+    <comment>Suggested file or folder name. {0}: the card's name</comment>
+  </data>
+  <data name="Save3D_Saved" xml:space="preserve">
+    <value>Saved {0}, {1}.</value>
+    <comment>{0}: a file name; {1}: how large, such as 6.2 MB</comment>
+  </data>
+  <data name="Save3D_SavedPictures" xml:space="preserve">
+    <value>Saved {0} pictures in the new folder {1}.</value>
+    <comment>{1}: a folder name</comment>
+  </data>
+  <data name="Save3D_Megabytes" xml:space="preserve">
+    <value>{0} MB</value>
+    <comment>{0}: a number</comment>
+  </data>
+  <data name="Save3D_Failed" xml:space="preserve">
+    <value>It couldn't be saved: {0}</value>
+    <comment>{0}: what the system says</comment>
+  </data>
+  <data name="Save3D_ShowFolder" xml:space="preserve">
+    <value>Show in its folder</value>
+    <comment>Button</comment>
+  </data>
 </root>

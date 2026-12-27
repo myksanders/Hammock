@@ -41,6 +41,7 @@ internal sealed class CardMotion
     private double _rate = LooseRate;
     private double _still;
     private double _swayed;
+    private double _looped;
 
     /// <summary>Whether the card sways when it is left alone.</summary>
     public bool Sways { get; set; } = true;
@@ -49,6 +50,9 @@ internal sealed class CardMotion
     public bool TipsTheOtherWay { get; set; }
 
     public bool IsHeld { get; private set; }
+
+    /// <summary>A movement that goes round and round from the way the card is held, for a turning card; it doesn't sway meanwhile.</summary>
+    public CardLoop? Loop { get; set; }
 
     public double Zoom { get; private set; } = 1;
 
@@ -60,10 +64,18 @@ internal sealed class CardMotion
     {
         get
         {
+            if (Loop is { } loop)
+            {
+                return loop.At(Held(), _looped / loop.Seconds);
+            }
+
             var sway = Sway;
             return new CardPose(_shown.X + sway.X, Math.Clamp(_shown.Y + sway.Y, -MostTip, MostTip));
         }
     }
+
+    /// <summary>How the card is held, whatever it does by itself.</summary>
+    public CardPose Held() => new(_shown.X, _shown.Y);
 
     // Two slow waves that don't keep time with each other, so it never looks like a machine.
     private Vector2D Sway
@@ -91,7 +103,7 @@ internal sealed class CardMotion
     public void Drag(double right, double down)
     {
         var by = TurnPerHeight * new Vector2D(right, TipsTheOtherWay ? -down : down);
-        _wanted = Held(_wanted + by);
+        _wanted = Limited(_wanted + by);
         _dragged += by;
     }
 
@@ -130,8 +142,15 @@ internal sealed class CardMotion
     /// <summary>Shows it as <paramref name="pose"/> at once.</summary>
     public void Place(CardPose pose)
     {
-        _wanted = _shown = Held(new Vector2D(pose.Turn, pose.Tip));
+        _wanted = _shown = Limited(new Vector2D(pose.Turn, pose.Tip));
         (_speed, _glide, _swayed, _still) = (default, default, 0, 0);
+    }
+
+    /// <summary>Shows it as <paramref name="pose"/> at once, as large and as far from the middle as elsewhere.</summary>
+    public void Place(CardPose pose, double zoom, (double Right, double Down) shift)
+    {
+        Place(pose);
+        (Zoom, _zoomWanted, Shift, _shiftWanted) = (zoom, zoom, shift, new Vector2D(shift.Right, shift.Down));
     }
 
     /// <summary>
@@ -182,7 +201,8 @@ internal sealed class CardMotion
             Settle();
         }
 
-        return moving || zooming || Sways;
+        _looped += Loop is null ? -_looped : seconds;
+        return moving || zooming || Sways || Loop is not null;
     }
 
     private void Step(double seconds)
@@ -199,10 +219,10 @@ internal sealed class CardMotion
         }
         else if (_glide.Length > 0.002)
         {
-            _wanted = Held(_wanted + (seconds * _glide));
+            _wanted = Limited(_wanted + (seconds * _glide));
             _glide *= Math.Exp(-seconds / GlideSeconds);
         }
-        else if (Sways && _still > RestBeforeSway)
+        else if (Sways && Loop is null && _still > RestBeforeSway)
         {
             _swayed += seconds;
         }
@@ -227,7 +247,7 @@ internal sealed class CardMotion
         _still = 0;
     }
 
-    private static Vector2D Held(Vector2D pose) => pose with { Y = Math.Clamp(pose.Y, -MostTip, MostTip) };
+    private static Vector2D Limited(Vector2D pose) => pose with { Y = Math.Clamp(pose.Y, -MostTip, MostTip) };
 
     private readonly record struct Vector2D(double X, double Y)
     {

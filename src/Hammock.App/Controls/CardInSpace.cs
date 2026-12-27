@@ -17,7 +17,7 @@ namespace Hammock.App.Controls;
 /// The card of the 3D window (ADR 0064), drawn on the window's own Skia canvas as <see cref="CardCanvas"/> draws. Drag to turn it, drag with the right button to
 /// move the light, turn the wheel to zoom, double-click to turn it over. Without a graphics card it is drawn in the background, roughly while it moves.
 /// </summary>
-internal sealed class CardInSpace : Control
+internal sealed class CardInSpace : Control, ICardPainter3D
 {
     public static readonly StyledProperty<CardBody?> BodyProperty = AvaloniaProperty.Register<CardInSpace, CardBody?>(nameof(Body));
 
@@ -27,6 +27,8 @@ internal sealed class CardInSpace : Control
 
     public static readonly StyledProperty<LightAngle> LightProperty =
         AvaloniaProperty.Register<CardInSpace, LightAngle>(nameof(Light), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<CardBackdrop> BackdropProperty = AvaloniaProperty.Register<CardInSpace, CardBackdrop>(nameof(Backdrop));
 
     public static readonly StyledProperty<bool> IsOnProcessorProperty =
         AvaloniaProperty.Register<CardInSpace, bool>(nameof(IsOnProcessor), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
@@ -44,15 +46,20 @@ internal sealed class CardInSpace : Control
     private SKImage? _still;
     private (CardBody Card, CardView View, SKSizeI Size)? _stillOf;
     private bool _drawing;
+    private readonly GraphicsCardPainter _painter;
 
     static CardInSpace()
     {
-        AffectsRender<CardInSpace>(BodyProperty, MotionProperty, LightingProperty, LightProperty);
+        AffectsRender<CardInSpace>(BodyProperty, MotionProperty, LightingProperty, LightProperty, BackdropProperty);
         FocusableProperty.OverrideDefaultValue<CardInSpace>(true);
         ClipToBoundsProperty.OverrideDefaultValue<CardInSpace>(true);
     }
 
-    public CardInSpace() => Cursor = new Cursor(StandardCursorType.Hand);
+    public CardInSpace()
+    {
+        Cursor = new Cursor(StandardCursorType.Hand);
+        _painter = new GraphicsCardPainter(Wake);
+    }
 
     public CardBody? Body
     {
@@ -79,6 +86,13 @@ internal sealed class CardInSpace : Control
         set => SetValue(LightProperty, value);
     }
 
+    /// <summary>What is behind the card; what is see-through shows what lies under this view.</summary>
+    public CardBackdrop Backdrop
+    {
+        get => GetValue(BackdropProperty);
+        set => SetValue(BackdropProperty, value);
+    }
+
     /// <summary>Found out at the first drawing: there is no graphics card to draw with.</summary>
     public bool IsOnProcessor
     {
@@ -94,6 +108,10 @@ internal sealed class CardInSpace : Control
 
     /// <summary>Double-clicked: the card is to turn over.</summary>
     public event EventHandler? TurnedOver;
+
+    /// <summary>Draws a picture for a file, on the graphics card if there is one.</summary>
+    public Task<byte[]> DrawAsync(CardView view, SKSizeI size, CardBody card, CancellationToken cancel) =>
+        (IsOnProcessor ? (ICardPainter3D)ProcessorPainter.Instance : _painter).DrawAsync(view, size, card, cancel);
 
     /// <summary>Goes on drawing for as long as something moves.</summary>
     public void Wake()
@@ -126,7 +144,7 @@ internal sealed class CardInSpace : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == BodyProperty || change.Property == LightingProperty || change.Property == LightProperty || change.Property == BoundsProperty || change.Property == MotionProperty)
+        if (change.Property == BodyProperty || change.Property == LightingProperty || change.Property == LightProperty || change.Property == BackdropProperty || change.Property == BoundsProperty || change.Property == MotionProperty)
         {
             TellDetail();
             Wake();
@@ -220,8 +238,8 @@ internal sealed class CardInSpace : Control
     }
 
     private CardView View() => Motion is { } motion
-        ? new CardView(motion.Pose, motion.Zoom, (CardLighting)Lighting, Light) { Shift = motion.Shift }
-        : new CardView(default, 1, (CardLighting)Lighting, Light);
+        ? new CardView(motion.Pose, motion.Zoom, (CardLighting)Lighting, Light, Backdrop) { Shift = motion.Shift }
+        : new CardView(default, 1, (CardLighting)Lighting, Light, Backdrop);
 
     private void Advance(TimeSpan now)
     {
@@ -242,7 +260,7 @@ internal sealed class CardInSpace : Control
             DrawOnProcessor();
         }
 
-        if (_moving)
+        if (_moving || _painter.HasWork)
         {
             Wake();
         }
@@ -331,6 +349,7 @@ internal sealed class CardInSpace : Control
             if (skia.GrContext is { } graphics)
             {
                 Paint(canvas, graphics, size);
+                owner._painter.Work(graphics);
             }
             else
             {
@@ -370,6 +389,7 @@ internal sealed class CardInSpace : Control
                     return;
                 }
 
+                surface.Canvas.Clear(SKColors.Transparent);
                 CardSpace.Draw(surface.Canvas, fewer, view, card, onGraphicsCard: true);
                 using var picture = surface.Snapshot();
                 canvas.DrawImage(picture, SKRect.Create(size.Width, size.Height), new SKSamplingOptions(SKFilterMode.Linear));

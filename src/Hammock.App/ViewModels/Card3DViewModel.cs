@@ -54,6 +54,9 @@ internal sealed partial class Card3DViewModel : ObservableObject
     [ObservableProperty]
     private string _title = Strings.Card3D_Title;
 
+    /// <summary>The card's name, or what the window is called when it has none.</summary>
+    public string Label { get; private set; } = Strings.Card3D_Title;
+
     /// <summary>There is no card to show, or none that has a template.</summary>
     [ObservableProperty]
     private bool _cannotShow;
@@ -118,6 +121,12 @@ internal sealed partial class Card3DViewModel : ObservableObject
         Moved?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    private Task SavePictureAsync() => _project.SaveIn3DAsync(this, isTurning: false);
+
+    [RelayCommand]
+    private Task SaveTurningAsync() => _project.SaveIn3DAsync(this, isTurning: true);
+
     /// <summary>Tips and turns the card by the keyboard, in parts of a drag across the window.</summary>
     public void Nudge(double right, double down)
     {
@@ -172,7 +181,9 @@ internal sealed partial class Card3DViewModel : ObservableObject
         }
 
         var (card, front, back) = _window is null ? Designed() : Shown();
-        Title = card is not null && Current.Cards.ContainsKey(card.Id) ? Wording.Format(Strings.Card3D_TitleOf, _project.CardLabel(card)) : Strings.Card3D_Title;
+        var known = card is not null && Current.Cards.ContainsKey(card.Id);
+        Label = known ? _project.CardLabel(card!) : Strings.Card3D_Title;
+        Title = known ? Wording.Format(Strings.Card3D_TitleOf, Label) : Strings.Card3D_Title;
         CannotShow = front is null;
         if (front is null)
         {

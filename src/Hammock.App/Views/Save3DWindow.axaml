@@ -1,0 +1,128 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        x:Class="Hammock.App.Views.Save3DWindow"
+        c:Help.Topic="cards-in-3d.md"
+        x:DataType="vm:Save3DViewModel"
+        Title="{Binding Title}"
+        Width="940" Height="680" MinWidth="700" MinHeight="560" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <Grid ColumnDefinitions="*,320">
+    <Panel Background="{StaticResource Hammock.Canvas}">
+      <c:AspectBox Margin="16" Ratio="{Binding Ratio}">
+        <Panel>
+          <Border IsVisible="{Binding IsSeeThrough}">
+            <Border.Background>
+              <DrawingBrush TileMode="Tile" DestinationRect="0,0,24,24">
+                <DrawingBrush.Drawing>
+                  <DrawingGroup>
+                    <GeometryDrawing Brush="{StaticResource Hammock.Checker.Light}" Geometry="M0,0 H24 V24 H0 Z" />
+                    <GeometryDrawing Brush="{StaticResource Hammock.Checker.Dark}" Geometry="M0,0 H12 V12 H0 Z M12,12 H24 V24 H12 Z" />
+                  </DrawingGroup>
+                </DrawingBrush.Drawing>
+              </DrawingBrush>
+            </Border.Background>
+          </Border>
+          <c:CardInSpace x:Name="Space" Body="{Binding Body}" Motion="{Binding Motion}" Lighting="{Binding Lighting}" Light="{Binding Light}" Backdrop="{Binding ShownBackdrop}" />
+        </Panel>
+      </c:AspectBox>
+    </Panel>
+
+    <Border Grid.Column="1" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1,0,0,0">
+      <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+          <Button Content="{x:Static res:Strings.Button_Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
+          <Button x:Name="SaveButton" Classes="accent" Content="{x:Static res:Strings.Save3D_Save}" Command="{Binding SaveCommand}" />
+          <Button x:Name="CloseButton" Content="{x:Static res:Strings.Button_Close}" IsCancel="True" IsEnabled="{Binding CanChoose}" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+          <DockPanel IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <c:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Caution}" Foreground="{StaticResource Hammock.Problem}" Margin="0,0,6,0" VerticalAlignment="Top" />
+            <TextBlock x:Name="ProblemText" Foreground="{StaticResource Hammock.Problem}" TextWrapping="Wrap" Text="{Binding Problem}" />
+          </DockPanel>
+          <ProgressBar IsVisible="{Binding IsRunning}" Minimum="0" Maximum="{Binding Total}" Value="{Binding Done}" IsIndeterminate="{Binding IsStill}" />
+          <StackPanel Spacing="6" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock x:Name="ResultText" TextWrapping="Wrap" Text="{Binding Result}" />
+            <Button x:Name="FolderButton" Content="{x:Static res:Strings.Save3D_ShowFolder}" Command="{Binding ShowFolderCommand}" IsVisible="{Binding HasFolder}" />
+          </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer>
+          <StackPanel Spacing="14" IsEnabled="{Binding CanChoose}">
+            <TextBlock Classes="dim" TextWrapping="Wrap" Text="{x:Static res:Strings.Save3D_Intro}" />
+
+            <StackPanel Spacing="4" IsVisible="{Binding IsTurning}">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Save3D_Movement}" />
+              <ComboBox x:Name="MovementBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding Movement}">
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_AllRound}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Sway}" />
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Spacing="4" IsVisible="{Binding IsTurning}">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Save3D_Length}" />
+              <ComboBox x:Name="LengthBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding Length}">
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Seconds2}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Seconds3}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Seconds4}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Seconds6}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Seconds8}" />
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Spacing="4" IsVisible="{Binding IsTurning}">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Save3D_Format}" />
+              <ComboBox x:Name="FormatBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding Format}">
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Gif}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Pictures}" />
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Spacing="4" IsVisible="{Binding IsFolder}">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Save3D_Rate}" />
+              <ComboBox x:Name="RateBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding Rate}">
+                <ComboBoxItem Content="24" />
+                <ComboBoxItem Content="25" />
+                <ComboBoxItem Content="30" />
+                <ComboBoxItem Content="60" />
+              </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Save3D_Shape}" />
+              <ComboBox x:Name="ShapeBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding Shape}">
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Upright}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Square}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Wide}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Tall}" />
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Save3D_Size}" />
+              <ComboBox x:Name="PictureSizeBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding PictureSize}" IsVisible="{Binding IsPictures}">
+                <ComboBoxItem Content="1080" />
+                <ComboBoxItem Content="1920" />
+                <ComboBoxItem Content="2880" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_4K}" />
+              </ComboBox>
+              <ComboBox x:Name="GifSizeBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding GifSize}" IsVisible="{Binding IsGif}">
+                <ComboBoxItem Content="480" />
+                <ComboBoxItem Content="640" />
+                <ComboBoxItem Content="800" />
+                <ComboBoxItem Content="1080" />
+              </ComboBox>
+              <TextBlock x:Name="SizeNote" Classes="dim" Text="{Binding SizeText}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.Save3D_Background}" />
+              <ComboBox x:Name="BackdropBox" HorizontalAlignment="Stretch" SelectedIndex="{Binding Backdrop}" IsVisible="{Binding CanBeSeeThrough}">
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Scene}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_Shadow}" />
+                <ComboBoxItem Content="{x:Static res:Strings.Save3D_CardOnly}" />
+              </ComboBox>
+              <TextBlock Classes="dim" TextWrapping="Wrap" IsVisible="{Binding IsGif}" Text="{x:Static res:Strings.Save3D_GifScene}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

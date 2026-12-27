@@ -260,6 +260,20 @@ internal sealed class FakeDialogs : IDialogs
 
     public Func<CardWindowViewModel, Task> Card { get; set; } = _ => Task.CompletedTask;
 
+    /// <summary>What to do in the Save picture or Save turning card window before it closes.</summary>
+    public Func<Save3DViewModel, Task> Save3D { get; set; } = _ => Task.CompletedTask;
+
+    public async Task ShowSave3DAsync(Card3DViewModel card, Save3DViewModel save)
+    {
+        Asked.Add(nameof(ShowSave3DAsync));
+        using (save)
+        {
+            await Save3D(save);
+        }
+    }
+
+    public Task<string?> PickPictureToSaveAsync(string title, string suggestedName, string extension) => Answer(title, Files);
+
     /// <summary>The cards shown in 3D whose window is still open.</summary>
     public List<Card3DViewModel> In3D { get; } = [];
 

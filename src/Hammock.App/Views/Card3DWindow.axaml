@@ -8,7 +8,7 @@
         c:Help.Topic="cards-in-3d.md"
         x:DataType="vm:Card3DViewModel"
         Title="{Binding Title}"
-        Width="820" Height="900" MinWidth="460" MinHeight="420" WindowStartupLocation="CenterOwner" Classes="dialog">
+        Width="860" Height="900" MinWidth="700" MinHeight="420" WindowStartupLocation="CenterOwner" Classes="dialog">
   <!-- Not a dialog: it stays open beside the work and follows it. -->
   <DockPanel>
     <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="0,1,0,0" Padding="12,8">
@@ -22,6 +22,18 @@
             <CheckBox x:Name="SwayBox" Margin="14,0,0,0" IsChecked="{Binding Sways}" IsVisible="{Binding CanSway}" Content="{x:Static res:Strings.Card3D_Sway}" ToolTip.Tip="{x:Static res:Strings.Card3D_SwayTip}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4">
+            <Button x:Name="SavePictureButton" Classes="tool" Command="{Binding SavePictureCommand}" ToolTip.Tip="{x:Static res:Strings.Card3D_SavePictureTip}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Data="{StaticResource Icon.SavePicture}" />
+                <TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Card3D_SavePicture}" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="SaveTurningButton" Classes="tool" Margin="0,0,10,0" Command="{Binding SaveTurningCommand}" ToolTip.Tip="{x:Static res:Strings.Card3D_SaveTurningTip}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Data="{StaticResource Icon.SaveTurning}" />
+                <TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Card3D_SaveTurning}" />
+              </StackPanel>
+            </Button>
             <Button x:Name="TurnOverButton" Classes="tool" Padding="7" Command="{Binding TurnOverCommand}" ToolTip.Tip="{x:Static res:Strings.Card3D_TurnOver}">
               <c:Icon Data="{StaticResource Icon.TurnOver}" />
             </Button>

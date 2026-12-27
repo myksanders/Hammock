@@ -444,6 +444,12 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
     /// <summary>The lighting last chosen in the 3D window, for the next time it opens.</summary>
     public int Lighting3D { get; set; }
 
+    /// <summary>How pictures of cards in 3D were saved the last time.</summary>
+    public Save3DChoices Save3D { get; set; } = new();
+
+    /// <summary>Asks how, and saves what the 3D window shows as a picture or a turning card.</summary>
+    internal Task SaveIn3DAsync(Card3DViewModel card, bool isTurning) => _dialogs.ShowSave3DAsync(card, new Save3DViewModel(this, card, _dialogs, isTurning));
+
     internal void Closed3D(Card3DViewModel card) => _in3D.Remove(card);
 
     /// <summary>Asks the main window to show the Design tab, after <see cref="ShowInDesign"/> has set it up.</summary>

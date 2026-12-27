@@ -15,6 +15,8 @@ internal sealed class Dialogs : IDialogs
     private static readonly FilePickerFileType RecipeType = new(Resources.Strings.FileType_Recipe) { Patterns = ["*" + Services.Looks.RecipeLibrary.Extension] };
     private static readonly FilePickerFileType LayoutType = new(Resources.Strings.FileType_Layout) { Patterns = ["*" + Services.Layouts.LayoutLibrary.Extension] };
     private static readonly FilePickerFileType PdfType = new(Resources.Strings.FileType_Pdf) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+    private static readonly FilePickerFileType PngType = new(Resources.Strings.FileType_Png) { Patterns = ["*.png"], MimeTypes = ["image/png"] };
+    private static readonly FilePickerFileType GifType = new(Resources.Strings.FileType_Gif) { Patterns = ["*.gif"], MimeTypes = ["image/gif"] };
     private static readonly FilePickerFileType ProfileType = new(Resources.Strings.FileType_Profiles) { Patterns = ["*.icc", "*.icm", "*.ICC", "*.ICM"], MimeTypes = ["application/vnd.iccprofile"] };
     private static readonly FilePickerFileType GraphicType = new(Resources.Strings.FileType_Graphics)
     {
@@ -30,7 +32,7 @@ internal sealed class Dialogs : IDialogs
 
     private static readonly FilePickerFileType FontType = new(Resources.Strings.FileType_Fonts) { Patterns = ["*.ttf", "*.otf", "*.ttc"], MimeTypes = ["font/ttf", "font/otf", "font/collection"] };
     private readonly Window _main;
-    private readonly Stack<Window> _open = [];
+    private readonly List<Window> _open = [];
     private GuideWindow? _guide;
 
     public Dialogs(Window main)
@@ -39,7 +41,7 @@ internal sealed class Dialogs : IDialogs
         Controls.Help.Listen(main, ShowGuide);
     }
 
-    private Window Top => _open.Count > 0 ? _open.Peek() : _main;
+    private Window Top => _open.Count > 0 ? _open[^1] : _main;
 
     public async Task<string?> PickProjectFolderAsync(string title)
     {
@@ -245,6 +247,17 @@ internal sealed class Dialogs : IDialogs
 
     private readonly Dictionary<Card3DViewModel, Card3DWindow> _in3D = [];
 
+    public async Task ShowSave3DAsync(Card3DViewModel card, Save3DViewModel save)
+    {
+        using (save)
+        {
+            await ShowAsync<object?>(new Save3DWindow { DataContext = save }, _in3D.TryGetValue(card, out var window) ? window : Top);
+        }
+    }
+
+    public Task<string?> PickPictureToSaveAsync(string title, string suggestedName, string extension) =>
+        SaveAsync(title, suggestedName, extension == ".gif" ? GifType : PngType, extension);
+
     public Task<bool> ShowWhenAsync(ShowWhenViewModel showWhen) => ShowAsync<bool>(new ShowWhenWindow { DataContext = showWhen });
 
     public Task<bool> NewTemplateAsync(NewTemplateViewModel template) => ShowAsync<bool>(new NewTemplateWindow { DataContext = template });
@@ -281,18 +294,20 @@ internal sealed class Dialogs : IDialogs
 
     public async Task<bool> ShowFolderAsync(string folder) => await Top.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
 
-    private async Task<T> ShowAsync<T>(Window dialog)
+    private Task<T> ShowAsync<T>(Window dialog) => ShowAsync<T>(dialog, Top);
+
+    private async Task<T> ShowAsync<T>(Window dialog, Window owner)
     {
         Controls.Help.Listen(dialog, ShowGuide);
-        var owner = Top;
-        _open.Push(dialog);
+        _open.Add(dialog);
         try
         {
             return await dialog.ShowDialog<T>(owner);
         }
         finally
         {
-            _open.Pop();
+            // Not always the last: over a 3D window, a dialog leaves the main window free to open another.
+            _open.Remove(dialog);
         }
     }
 }

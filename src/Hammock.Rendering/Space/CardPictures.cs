@@ -32,18 +32,48 @@ public static class CardPictures
     /// <summary>Draws the same on a graphics card, on the thread that may use <paramref name="graphics"/>.</summary>
     public static byte[] Draw(GRContext graphics, CardView view, SKSizeI size, CardBody card, int finer = 2)
     {
-        ArgumentNullException.ThrowIfNull(graphics);
-        Check(size);
-        var pixels = new byte[size.Width * size.Height * 4];
-        for (var top = 0; top < size.Height; top += TileOnGraphicsCard)
+        var tiles = new Tiles(view, size, card, finer);
+        while (tiles.DrawNext(graphics))
         {
-            for (var left = 0; left < size.Width; left += TileOnGraphicsCard)
-            {
-                DrawTile(graphics, view, size, card, SKRectI.Create(left, top, Math.Min(TileOnGraphicsCard, size.Width - left), Math.Min(TileOnGraphicsCard, size.Height - top)), finer, pixels);
-            }
         }
 
-        return pixels;
+        return tiles.Pixels;
+    }
+
+    /// <summary>A picture that a graphics card draws a tile at a time, so that the window it also draws keeps moving meanwhile.</summary>
+    public sealed class Tiles
+    {
+        private readonly CardView _view;
+        private readonly SKSizeI _size;
+        private readonly CardBody _card;
+        private readonly int _finer;
+        private int _next;
+
+        public Tiles(CardView view, SKSizeI size, CardBody card, int finer = 2)
+        {
+            Check(size);
+            (_view, _size, _card, _finer) = (view, size, card, finer);
+            Pixels = new byte[size.Width * size.Height * 4];
+        }
+
+        /// <summary>What is drawn so far: four bytes a pixel, red first, colours already dimmed by see-through.</summary>
+        public byte[] Pixels { get; }
+
+        /// <summary>Draws one more tile; false once there was none left.</summary>
+        public bool DrawNext(GRContext graphics)
+        {
+            ArgumentNullException.ThrowIfNull(graphics);
+            var across = (_size.Width + TileOnGraphicsCard - 1) / TileOnGraphicsCard;
+            var (left, top) = (_next % across * TileOnGraphicsCard, _next / across * TileOnGraphicsCard);
+            if (top >= _size.Height)
+            {
+                return false;
+            }
+
+            DrawTile(graphics, _view, _size, _card, SKRectI.Create(left, top, Math.Min(TileOnGraphicsCard, _size.Width - left), Math.Min(TileOnGraphicsCard, _size.Height - top)), _finer, Pixels);
+            _next++;
+            return true;
+        }
     }
 
     private static void Check(SKSizeI size)
