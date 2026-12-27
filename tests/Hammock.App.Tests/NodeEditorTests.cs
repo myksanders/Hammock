@@ -904,7 +904,7 @@ public sealed class NodeEditorTests : IDisposable
     public async Task Points_say_how_many_they_are_and_when_a_spacing_gives_too_many()
     {
         var (window, vm, dialogs) = await OpenAsync();
-        var nodes = await WithLookAsync(vm, dialogs);
+        var nodes = await WithLookAsync(vm, dialogs, 150); // 520 pt round: 5,200 at the closest spacing
         var layer = nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LayerIn).Id;
         nodes.AddNode("points.edge", new Point(0, 200));
         var edge = Assert.Single(nodes.Selected);
@@ -1074,10 +1074,10 @@ public sealed class NodeEditorTests : IDisposable
         return vm.Project.Design;
     }
 
-    private static async Task<NodeEditorViewModel> WithLookAsync(MainWindowViewModel vm, FakeDialogs dialogs)
+    private static async Task<NodeEditorViewModel> WithLookAsync(MainWindowViewModel vm, FakeDialogs dialogs, double right = 60)
     {
         var design = await WithTemplateAsync(vm, dialogs);
-        DrawRectangle(design, 10, 10, 60, 40);
+        DrawRectangle(design, 10, 10, right, right - 20);
         design.Nodes.AddLookCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         return design.Nodes;
