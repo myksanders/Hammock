@@ -1,3 +1,4 @@
+using Hammock.Model;
 using Hammock.Model.Templates;
 
 namespace Hammock.Evaluation.Looks;
@@ -22,4 +23,25 @@ public static class ColourMix
             _ => null,
         };
     }
+
+    /// <summary>
+    /// The colour at <paramref name="place"/> (0 to 1) along a row of colours: mixed from the two either side of it, or the nearer of them where one is ink
+    /// and the other screen colour. Before the first and after the last it is theirs.
+    /// </summary>
+    public static Colour Along(ValueList<PlacedColour> row, double place)
+    {
+        var next = row.TakeWhile(c => c.Place < place).Count();
+        if (next == 0 || next == row.Count)
+        {
+            return row[Math.Min(next, row.Count - 1)].Colour;
+        }
+
+        var (before, after) = (row[next - 1], row[next]);
+        var part = (place - before.Place) / (after.Place - before.Place);
+        return Between(before.Colour, after.Colour, part) ?? (part < 0.5 ? before.Colour : after.Colour);
+    }
+
+    /// <summary>Whether two neighbours in the row are different kinds of colour, so that nothing between them can be mixed.</summary>
+    public static bool CannotMix(ValueList<PlacedColour> row) =>
+        row.Zip(row.Skip(1)).Any(p => (p.First.Colour, p.Second.Colour) is (RgbColour, CmykColour) or (CmykColour, RgbColour));
 }

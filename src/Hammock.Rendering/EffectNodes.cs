@@ -52,6 +52,8 @@ internal static class EffectNodes
         TransformEffect t => Moves.Transform(r, t),
         StreakBlurEffect s => Moves.Streak(r, s),
         ShapeFillEffect s => FillShape(r, s),
+        FillCopiesEffect f => Copies.Fill(r, f),
+        PictureCopiesEffect p => Copies.Draw(r, p),
         _ => throw new NotSupportedException($"No way to draw a {effect.GetType().Name}."),
     };
 
@@ -528,7 +530,7 @@ internal static class EffectNodes
 
     private static SKImage FillShape(EffectRaster r, ShapeFillEffect s)
     {
-        using var path = LookShapes.Path(s.Shape, r.LayerOps, r.Sources);
+        using var path = r.Geometry.Path(s.Shape);
         return r.Paint(c =>
         {
             r.ToPoints(c);

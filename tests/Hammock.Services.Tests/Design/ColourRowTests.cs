@@ -50,4 +50,24 @@ public sealed class ColourRowTests
         Assert.Equal(ink, new ColourRow(ink, null, Red, []).At(0.3, Empty));
         Assert.Equal(Red, new ColourRow(ink, null, Red, []).At(0.7, Empty));
     }
+
+    [Fact]
+    public void A_row_without_ends_keeps_its_last_colour_and_reaches_to_both_sides()
+    {
+        var row = ColourRow.Only([new PlacedColour(0.25, Red), new PlacedColour(0.75, RgbColour.White)]);
+        Assert.False(row.HasEnds);
+        Assert.True(row.CanRemove);
+        Assert.False(ColourRow.Only([new PlacedColour(0.5, Red)]).CanRemove);
+        Assert.Equal(Red, row.At(0, Empty));
+        Assert.Equal(RgbColour.White, row.At(1, Empty));
+        Assert.Equal(1, row.Adding(0.5, Empty).Added);
+        Assert.Equal(RgbColour.Black, ColourRow.Only([]).At(0.5, Empty));
+    }
+
+    [Fact]
+    public void Colours_used_one_by_one_show_side_by_side()
+    {
+        var row = ColourRow.Only([new PlacedColour(0, Red), new PlacedColour(0.5, RgbColour.White), new PlacedColour(1, RgbColour.Black)]);
+        Assert.Equal([(0, 0.25, Red), (0.25, 0.75, RgbColour.White), (0.75, 1, RgbColour.Black)], row.Bands());
+    }
 }

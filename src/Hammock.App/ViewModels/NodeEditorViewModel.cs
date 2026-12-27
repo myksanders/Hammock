@@ -1173,6 +1173,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         LengthFlow l => LengthText.Format(l.Length, LengthUnit.Millimetre, Wording.Culture),
         ColourFlow c => ColourText.Format(c.Colour, Current, Wording.Culture),
         YesNoFlow b => b.Value ? Strings.Nodes_Yes : Strings.Nodes_No,
+        ColoursFlow c => c.Row.Count == 1 ? Strings.Nodes_OneColour : Wording.Format(Strings.Nodes_ManyColours, c.Row.Count),
         TextFlow t => t.Text.Length > 24 ? $"“{t.Text[..23]}…”" : $"“{t.Text}”",
         _ => null,
     };
@@ -1295,6 +1296,9 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
                     break;
                 case PortType.Text:
                     rows.Add(new TextSettingRow(owner, node, name, value is TextSetting t ? t.Text : ""));
+                    break;
+                case PortType.Colours:
+                    rows.Add(new ColoursSettingRow(owner, node, name, ColourRow.Only(value is ColoursSetting row ? row.Row : []), NodeCatalogue.UsesColoursOneByOne(node)));
                     break;
                 default:
                     rows.Add(new WiredSettingRow(owner, node, name, Strings.Nodes_NotWired));

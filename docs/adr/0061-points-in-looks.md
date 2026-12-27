@@ -20,6 +20,11 @@ pictures, which are pixels, and shapes, which are descriptions of outlines that 
   overlap, see-through colours included. So a shape is first turned to go one way round (`LookShapes.Forward`).
 - **At most 2,000 points.** Past it a node gives the first 2,000 and says so, rather than freezing the app or giving none. This is the first problem a node reports while still
   doing its work (`INodeInputs.Note`).
+- **A row of colours is a kind of wire too** (`PortType.Colours`), unlike a gradient's *More colours*, which only its own bar sets (ADR 0059). Copies have no first and last
+  colour of their own, so the row is all there is to choose, and a group can offer it as a setting.
+- **Chance is counted, not drawn in turn.** What a point gets by chance comes from the seed and its number (`Seeds.Part`), so asking for more leaves the ones there were, and Skia's
+  or .NET's random numbers can't change old cards.
+- **A picture that steers points** is always drawn at 100 pixels per inch and in its own colours, whatever the canvas or print asks for: otherwise print would differ from the screen.
 - **No formulas per point.** Blender's fields can do anything and take a long time to learn. *Vary points* covers size, turn and place, by chance, in order or by a
   picture. If it isn't enough, a real card will show what is missing.
 - **How far things reach is worked out from the descriptions alone** (`ShapeMeasure`), without any outline: at times too far, never too short.

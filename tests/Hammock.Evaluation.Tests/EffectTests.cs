@@ -528,6 +528,68 @@ public sealed class EffectTests
         Assert.Null(value); // nothing to pass through: the input's own value is used
     }
 
+    // --- Points and rows of colours (ADR 0061) ---
+
+    private static (LookPoints Points, ValueList<LookProblem> Problems) Placed(string kind, params (string Name, LookValue Value)[] settings)
+    {
+        var (value, problems) = Give(kind, "Points", null, settings);
+        return (Assert.IsType<PointsFlow>(value).Points, problems);
+    }
+
+    [Fact]
+    public void A_count_is_the_nearest_whole_number_and_never_more_than_the_most()
+    {
+        Assert.Equal(7, Assert.IsType<CirclePoints>(Placed("points.circle", ("Count", new NumberSetting(6.6m))).Points).Count);
+        Assert.Equal(0, Assert.IsType<CirclePoints>(Placed("points.circle", ("Count", new NumberSetting(-3))).Points).Count);
+        var (many, problems) = Placed("points.circle", ("Count", new NumberSetting(1000000000)));
+        Assert.Equal(LookPoints.Most, Assert.IsType<CirclePoints>(many).Count);
+        Assert.Contains(problems, p => p.Kind == LookProblemKind.TooManyPoints);
+        Assert.Contains(Placed("points.grid", ("Across", new NumberSetting(100)), ("Down", new NumberSetting(100))).Problems, p => p.Kind == LookProblemKind.TooManyPoints);
+        Assert.Empty(Placed("points.grid", ("Across", new NumberSetting(40)), ("Down", new NumberSetting(50))).Problems);
+    }
+
+    [Fact]
+    public void Points_by_chance_differ_by_seed_and_varied_in_order_have_no_chance_in_them()
+    {
+        uint Of(double seed) => Assert.IsType<ScatterPoints>(Placed("points.scatter", ("Seed", new NumberSetting((decimal)seed)), ("Per card", new YesNoSetting(false))).Points).Seed;
+        Assert.Equal(Of(1), Of(1));
+        Assert.NotEqual(Of(1), Of(2));
+        Assert.Equal(0u, Assert.IsType<VariedPoints>(Placed("points.vary", ("Vary", new ChoiceSetting("in-order")), ("Seed", new NumberSetting(4))).Points).Seed);
+    }
+
+    [Fact]
+    public void Blending_ink_with_a_screen_colour_along_a_row_says_so()
+    {
+        PlacedColour red = new(0, new RgbColour(200, 0, 0)), ink = new(1, new CmykColour(100, 0, 0, 0)), white = new(1, RgbColour.White);
+        ValueList<LookProblem> Problems(string way, params PlacedColour[] row) =>
+            Give("shape.fill-copies", "Picture", null, ("Colours", new ColoursSetting([.. row])), ("Colour by", new ChoiceSetting(way))).Problems;
+        Assert.Contains(Problems("blended", red, ink), p => p.Kind == LookProblemKind.MixedColourKinds);
+        Assert.DoesNotContain(Problems("in-turn", red, ink), p => p.Kind == LookProblemKind.MixedColourKinds);
+        Assert.DoesNotContain(Problems("blended", red, white), p => p.Kind == LookProblemKind.MixedColourKinds);
+    }
+
+    [Fact]
+    public void Along_a_row_of_colours_each_place_is_mixed_from_those_beside_it()
+    {
+        ValueList<PlacedColour> row = [new(0.2, new RgbColour(100, 0, 0)), new(0.6, new RgbColour(0, 0, 100)), new(0.8, new CmykColour(0, 100, 0, 0))];
+        Assert.Equal(new RgbColour(100, 0, 0), ColourMix.Along(row, 0));
+        Assert.Equal(new RgbColour(50, 0, 50), ColourMix.Along(row, 0.4));
+        Assert.Equal(new RgbColour(0, 0, 100), ColourMix.Along(row, 0.65));
+        Assert.Equal(new CmykColour(0, 100, 0, 0), ColourMix.Along(row, 1));
+    }
+
+    [Fact]
+    public void A_picture_that_steers_points_is_one_the_look_is_made_of()
+    {
+        var by = new FillEffect(Layer, RgbColour.White, 1);
+        var points = new VariedPoints(new CirclePoints(3, Pt(5), 90, 360, false), LookVary.ByBrightness, new(0, 1), new(0, 0), new(0, 0), 0) { By = by };
+        LookShape copies = new RoughShape(new CopiesShape(MarkShape.Instance, points), Pt(1), Pt(2), false, 0);
+        Assert.Contains(by, EffectTree.All(new ShapeFillEffect(copies, RgbColour.Black, 1)));
+        Assert.Contains(by, EffectTree.All(new FillCopiesEffect(MarkShape.Instance, points, [], LookColouring.InTurn, 1, 0)));
+        Assert.Contains(by, EffectTree.All(new PictureCopiesEffect(Layer, points)));
+        Assert.True(EffectMeasure.IsEndless(by) || !EffectMeasure.IsEndless(new PictureCopiesEffect(by, points)));
+    }
+
     [Fact]
     public void Random_is_the_same_each_time_for_a_card_differs_between_cards_and_stays_in_its_range()
     {

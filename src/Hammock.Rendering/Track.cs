@@ -14,7 +14,7 @@ internal sealed class Track
     private const double Tolerance = 0.004;
 
     // A direction is taken over this much either side, so that one at a corner points the way between its two sides.
-    private const double Near = 0.15;
+    public const double Near = 0.15;
 
     // What turns by more than this, over that little, is a corner.
     private const double CornerTurn = 20;
@@ -110,11 +110,37 @@ internal sealed class Track
         }
     }
 
+    /// <summary>The short lines the track is made of.</summary>
+    public IEnumerable<(PointD From, PointD To)> Lines() => _steps.Select(s => (s.From, s.To));
+
     /// <summary>Where the track is <paramref name="along"/> it; past the end of a closed one is round again.</summary>
     public PointD Point(double along)
     {
         var step = Find(along, out var part);
         return new PointD(step.From.X + ((step.To.X - step.From.X) * part), step.From.Y + ((step.To.Y - step.From.Y) * part));
+    }
+
+    /// <summary>The corners of the short lines from one place along it to a later one, both ends included.</summary>
+    public List<PointD> Between(double from, double to)
+    {
+        var points = new List<PointD> { Point(from) };
+        var at = from;
+        while (at < to)
+        {
+            var step = Find(at, out var part);
+            var next = at + (step.Length * (1 - part));
+            if (next >= to - 1e-7)
+            {
+                break;
+            }
+
+            // Past the end of this short line; a hair more, so that the next one is found and not this one again.
+            points.Add(step.To);
+            at = Math.Max(next, at + 1e-9) + 1e-9;
+        }
+
+        points.Add(Point(to));
+        return points;
     }
 
     /// <summary>The way it goes there, as a step of length one; at a corner, halfway between the ways of its sides.</summary>

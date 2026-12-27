@@ -24,6 +24,9 @@ public enum PortType
 
     /// <summary>Where copies go: places in order, each with a turn and a size (ADR 0061).</summary>
     Points,
+
+    /// <summary>A row of colours, each at its place (ADR 0061).</summary>
+    Colours,
 }
 
 /// <summary>Which side of a group a port is on: an input brings a value in, an output takes one out.</summary>
@@ -76,7 +79,7 @@ public sealed record ChoiceSetting(string Choice) : LookValue;
 public sealed record PlacedColour(double Place, Colour Colour);
 
 /// <summary>
-/// A row of colours in order of their places (format 19, ADR 0059): the ones between a gradient's two ends. Empty for none.
+/// A row of colours in order of their places (format 19, ADR 0059): the ones between a gradient's two ends, or those that copies take. Empty for none.
 /// </summary>
 public sealed record ColoursSetting(ValueList<PlacedColour> Row) : LookValue
 {

@@ -85,7 +85,7 @@
       <StackPanel Spacing="4" Margin="0,4">
         <TextBlock Classes="label" Text="{Binding Label}" />
         <c:GradientBar Row="{Binding}" ToolTip.Tip="{x:Static res:Strings.Nodes_BarTip}" ToolTip.ShowDelay="1200" />
-        <TextBlock Classes="dim" TextWrapping="Wrap" MinHeight="26" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Nodes_BarHint}" IsVisible="{Binding HasHint}" />
+        <TextBlock Classes="dim" TextWrapping="Wrap" MinHeight="26" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Hint}" IsVisible="{Binding HasHint}" />
         <DockPanel IsVisible="{Binding HasSelected}">
           <Button DockPanel.Dock="Right" Classes="tool" Padding="4" Margin="4,0,0,0" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static res:Strings.Nodes_BarRemove}">
             <c:Icon Data="{StaticResource Icon.Delete}" />

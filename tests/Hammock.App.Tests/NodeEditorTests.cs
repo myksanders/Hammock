@@ -901,6 +901,49 @@ public sealed class NodeEditorTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_row_of_colours_for_copies_is_all_its_own_and_never_empty()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("shape.fill-copies", new Point(0, 200));
+        var copies = Assert.Single(nodes.Selected);
+        Dispatcher.UIThread.RunJobs();
+        ColoursSettingRow Colours() => Assert.IsType<ColoursSettingRow>(nodes.Settings.Single(r => r.Name == "Colours"));
+        var row = Colours();
+        Assert.False(row.HasEnds);
+        Assert.Equal(3, row.Marks.Count);
+        Assert.Equal(3, row.Bands.Count);
+        Assert.Equal(Strings.Nodes_RowHint, row.Hint);
+
+        // Its first colour can move and go as any other, but not the last one left.
+        row.Hold(0);
+        row.Move(0.25);
+        row.Release();
+        Assert.Equal(0.25, row.Marks[0].Place);
+        row.RemoveCommand.Execute(null);
+        row.Hold(0);
+        row.Move(null);
+        row.Release();
+        Assert.Single(row.Marks);
+        row.Hold(0);
+        row.Move(null);
+        row.Release();
+        row.RemoveCommand.Execute(null);
+        Assert.Single(row.Marks);
+        Assert.Single(Assert.IsType<ColoursSetting>(nodes.Graph!.Find(copies)!.SettingOf("Colours")).Row);
+
+        // Blended, they run into each other.
+        var way = nodes.Settings.OfType<ChoiceSettingRow>().Single(r => r.Name == "Colour by");
+        way.Selected = way.Items.Single(i => i.Key == "blended");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(Colours().Bands);
+        Assert.Equal(Strings.Nodes_BarHint, Colours().Hint);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_picture_file_node_chooses_from_the_projects_pictures_or_adds_one()
     {
         var (window, vm, dialogs) = await OpenAsync();

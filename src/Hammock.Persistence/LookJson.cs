@@ -28,6 +28,7 @@ internal static class LookJson
         ["yesNo"] = PortType.YesNo,
         ["text"] = PortType.Text,
         ["points"] = PortType.Points,
+        ["colours"] = PortType.Colours,
     };
 
     private static readonly Dictionary<string, PortDirection> Directions = new()

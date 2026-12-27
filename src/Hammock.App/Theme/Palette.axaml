@@ -36,6 +36,7 @@
   <Color x:Key="Hammock.Port.YesNoColor">#F29B4B</Color>
   <Color x:Key="Hammock.Port.TextColor">#A98CF2</Color>
   <Color x:Key="Hammock.Port.PointsColor">#7FE0A3</Color>
+  <Color x:Key="Hammock.Port.ColoursColor">#F8C4DF</Color>
 
   <!-- What a node is for: its header's colour, and the dot beside it in Add node (ADR 0050). -->
   <Color x:Key="Hammock.Family.LayerColor">#C3C7CE</Color>
@@ -78,6 +79,7 @@
   <SolidColorBrush x:Key="Hammock.Port.YesNo" Color="{StaticResource Hammock.Port.YesNoColor}" />
   <SolidColorBrush x:Key="Hammock.Port.Text" Color="{StaticResource Hammock.Port.TextColor}" />
   <SolidColorBrush x:Key="Hammock.Port.Points" Color="{StaticResource Hammock.Port.PointsColor}" />
+  <SolidColorBrush x:Key="Hammock.Port.Colours" Color="{StaticResource Hammock.Port.ColoursColor}" />
   <!-- The checkerboard behind see-through pictures (on picture wires), light as in picture editors. -->
   <SolidColorBrush x:Key="Hammock.Family.Layer" Color="{StaticResource Hammock.Family.LayerColor}" />
   <SolidColorBrush x:Key="Hammock.Family.Picture" Color="{StaticResource Hammock.Family.PictureColor}" />

@@ -36,7 +36,8 @@ Port colour for **Points**: its own, apart from the seven there are, and told ap
 | **Scatter** `points.scatter` | Inside a shape, by Count, at least Apart from each other; Seed, Per card |
 | **Vary points** `points.vary` | Size, Turn and Move, each from–to, *by chance*, *in order*, or *by a picture's brightness* there |
 | **Copy shape** `shape.copies` | A shape at every point, as one shape |
-| **Fill copies** `shape.fill-copies` | A shape at every point, each in a colour from a list (the *More colours* setting), *in turn*, *by chance* or *blended in order*. Still vector |
+| **Fill copies** `shape.fill-copies` | A shape at every point, each in a colour from a row of colours, *in turn*, *by chance* or *blended in order*. Still vector |
+| **Colours** `value.colours` | A row of colours, for several nodes to share |
 | **Copy picture** `picture.copies` | A picture at every point; the layer itself, if wired from Layer |
 | **Make shape** `shape.make` | *Circle, rectangle, polygon, star, drop, ray*: Size, Sides, Inner. Something to copy |
 | **Transform shape** `shape.transform` | Scale, Turn, Mirror, move |
@@ -64,13 +65,16 @@ the back. **Count** should appear on more than one real card with different valu
 
 ## Steps
 1. ✅ **Read first**, and mark each step below ✅ with a line on how it went as it lands.
-2. **Points on the wire:** the port type, `LookPoints`, evaluation, previews. This goes in **format 19** with the materials batch, which no release has
+2. ✅ **Points on the wire:** the port type, `LookPoints`, evaluation, previews. This goes in **format 19** with the materials batch, which no release has
    written yet; extend its migration and golden files rather than adding a format 20. **ADR 0061**: why points are described rather than
    worked out early, the cap, and no fields.
+   *Done. Rows of colours travel on wires too, so that a ready-made effect can have one among its settings and two nodes can share one; Colours is the node that holds one.*
 3. ✅ **A thin slice first:** Along an edge → Copy shape → Fill shape, on the canvas, in a thumbnail and as a path in the PDF. Then widen.
    *Done, with Make shape for something to copy. An outline is walked as Hammock's own short lines rather than Skia's lengths, so points start at the top middle whichever way
    a shape was drawn. Points can also be shifted along by part of a gap, to go between others. Make shape has a leaf as well, which the tree in autumn needs.*
-4. **The rest of the nodes**, each with a golden picture, help text and suggestions.
+4. ✅ **The rest of the nodes**, each with a golden picture, help text and suggestions.
+   *Done, and Switch and Choose for points and for rows of colours came with them. A Grid can also keep a set distance instead of spreading over the layer. Roughened tips
+   are torn off where their two sides would cross, or specks would be left.*
 5. **Print:** `EffectParts`, `CardPainter`, `InkProof` and `InkUse` treat Fill copies as they do Fill shape. Tests look into the PDF for paths in the
    right inks and no picture, and compare the PDF with the screen.
 6. **The six effects and their cards**, compared with the sketches.

@@ -6946,4 +6946,224 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Ray</value>
     <comment>Kind of shape to make: a wedge widening from the middle, as in a sunburst</comment>
   </data>
+  <data name="NodeType_Colours" xml:space="preserve">
+    <value>Colours</value>
+    <comment>Type of value on a wire: a row of several colours</comment>
+  </data>
+  <data name="Nodes_OneColour" xml:space="preserve">
+    <value>1 colour</value>
+    <comment>Node panel: what a wire with a row of colours carries, when there is one</comment>
+  </data>
+  <data name="Nodes_ManyColours" xml:space="preserve">
+    <value>{0} colours</value>
+    <comment>Node panel: what a wire with a row of colours carries; {0} is how many</comment>
+  </data>
+  <data name="Nodes_RowHint" xml:space="preserve">
+    <value>Click to add a colour. Double-click a mark to change it, or drag it off to remove it.</value>
+    <comment>Node panel: under the bar of a row of colours that are used one by one, while none is chosen</comment>
+  </data>
+  <data name="Node_points_circle" xml:space="preserve">
+    <value>Around a circle</value>
+    <comment>Node kind: places round a circle, to put copies on</comment>
+  </data>
+  <data name="NodeHelp_points_circle" xml:space="preserve">
+    <value>Places round a circle in the middle of the layer, clockwise from Start: 90 is the top. A Sweep of 360 goes all the way round; less makes an arc. A card field wired into Count gives as many as the card says.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_points_grid" xml:space="preserve">
+    <value>Grid</value>
+    <comment>Node kind: places in rows and columns, to put copies on</comment>
+  </data>
+  <data name="NodeHelp_points_grid" xml:space="preserve">
+    <value>Places in rows and columns, spread over the layer or a set distance apart. Shift rows moves every other row half a step over, as bricks lie.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_points_scatter" xml:space="preserve">
+    <value>Scatter</value>
+    <comment>Node kind: places strewn inside a shape, to put copies on</comment>
+  </data>
+  <data name="NodeHelp_points_scatter" xml:space="preserve">
+    <value>Places strewn inside a shape, spread out rather than clumped. Apart keeps them at least that far from each other, so fewer may fit. Asking for more leaves the ones there were where they are.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_points_vary" xml:space="preserve">
+    <value>Vary points</value>
+    <comment>Node kind: gives points different sizes, turns and places</comment>
+  </data>
+  <data name="NodeHelp_points_vary" xml:space="preserve">
+    <value>Makes points differ in size, turn and place, each from one value to another: by chance, in order from the first to the last, or by how light a picture wired into By is there. They move the way they face; by chance, any way.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_shape_fill_copies" xml:space="preserve">
+    <value>Fill copies</value>
+    <comment>Node kind: a shape at every point, each copy in a colour from a row</comment>
+  </data>
+  <data name="NodeHelp_shape_fill_copies" xml:space="preserve">
+    <value>Puts a copy of a shape at every point, each filled with a colour from a row: in turn, by chance, or blended from the first to the last. It prints as sharp vectors, each colour in its own ink.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_picture_copies" xml:space="preserve">
+    <value>Copy picture</value>
+    <comment>Node kind: a picture repeated at every point</comment>
+  </data>
+  <data name="NodeHelp_picture_copies" xml:space="preserve">
+    <value>Puts a copy of a picture at every point, turned and sized as the point says. Wire the layer’s own Picture in to repeat the layer itself. Copies of a shape are better made with Copy shape, which stays sharp in print.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_shape_transform" xml:space="preserve">
+    <value>Transform shape</value>
+    <comment>Node kind: scales, turns, mirrors and moves a shape</comment>
+  </data>
+  <data name="NodeHelp_shape_transform" xml:space="preserve">
+    <value>Scales, turns, mirrors and moves a shape about the middle of the layer. On its way to Copy shape, X and Y move each copy off its point.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_shape_roughen" xml:space="preserve">
+    <value>Roughen</value>
+    <comment>Node kind: makes a shape's outline uneven</comment>
+  </data>
+  <data name="NodeHelp_shape_roughen" xml:space="preserve">
+    <value>Makes an outline uneven, as torn paper or as if cut by hand. Amount is how far the edge strays, Size how large its bumps are. It stays a sharp vector in print.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_shape_dashes" xml:space="preserve">
+    <value>Dashes</value>
+    <comment>Node kind: turns a shape's outline into dashes</comment>
+  </data>
+  <data name="NodeHelp_shape_dashes" xml:space="preserve">
+    <value>Turns an outline into dashes, stretched a little so a whole number fits. A path that isn’t closed stays a line, with a dash at each end.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_value_colours" xml:space="preserve">
+    <value>Colours</value>
+    <comment>Node kind: a row of colours for several nodes to share</comment>
+  </data>
+  <data name="NodeHelp_value_colours" xml:space="preserve">
+    <value>A row of colours, for copies to be filled with. Wire it into several nodes to change them together.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_logic_switch_points" xml:space="preserve">
+    <value>Switch points</value>
+    <comment>Node kind: one set of points or another, by yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_points" xml:space="preserve">
+    <value>Choose points</value>
+    <comment>Node kind: a set of points by matching a text</comment>
+  </data>
+  <data name="Node_logic_switch_colours" xml:space="preserve">
+    <value>Switch colours</value>
+    <comment>Node kind: one row of colours or another, by yes or no</comment>
+  </data>
+  <data name="Node_logic_choose_colours" xml:space="preserve">
+    <value>Choose colours</value>
+    <comment>Node kind: a row of colours by matching a text</comment>
+  </data>
+  <data name="NodePort_Sweep" xml:space="preserve">
+    <value>Sweep</value>
+    <comment>Node port: how much of a circle the points go round, in degrees</comment>
+  </data>
+  <data name="NodePort_Across" xml:space="preserve">
+    <value>Across</value>
+    <comment>Node port: how many columns</comment>
+  </data>
+  <data name="NodePort_Down" xml:space="preserve">
+    <value>Down</value>
+    <comment>Node port: how many rows</comment>
+  </data>
+  <data name="NodePort_Apart" xml:space="preserve">
+    <value>Apart</value>
+    <comment>Node port: how far apart points are</comment>
+  </data>
+  <data name="NodePort_Shiftrows" xml:space="preserve">
+    <value>Shift rows</value>
+    <comment>Node port: whether every other row is half a step over</comment>
+  </data>
+  <data name="NodePort_Sizefrom" xml:space="preserve">
+    <value>Size from</value>
+    <comment>Node port: the size at one end, in percent</comment>
+  </data>
+  <data name="NodePort_Sizeto" xml:space="preserve">
+    <value>Size to</value>
+    <comment>Node port: the size at the other end, in percent</comment>
+  </data>
+  <data name="NodePort_Turnfrom" xml:space="preserve">
+    <value>Turn from</value>
+    <comment>Node port: the turn at one end, in degrees</comment>
+  </data>
+  <data name="NodePort_Turnto" xml:space="preserve">
+    <value>Turn to</value>
+    <comment>Node port: the turn at the other end, in degrees</comment>
+  </data>
+  <data name="NodePort_Movefrom" xml:space="preserve">
+    <value>Move from</value>
+    <comment>Node port: how far points move at one end</comment>
+  </data>
+  <data name="NodePort_Moveto" xml:space="preserve">
+    <value>Move to</value>
+    <comment>Node port: how far points move at the other end</comment>
+  </data>
+  <data name="NodePort_Vary" xml:space="preserve">
+    <value>Vary</value>
+    <comment>Node option: what decides how each point differs</comment>
+  </data>
+  <data name="NodePort_Colourby" xml:space="preserve">
+    <value>Colour by</value>
+    <comment>Node option: which colour of the row each copy has</comment>
+  </data>
+  <data name="NodePort_Dash" xml:space="preserve">
+    <value>Dash</value>
+    <comment>Node port: how long a dash is</comment>
+  </data>
+  <data name="NodePort_Gap" xml:space="preserve">
+    <value>Gap</value>
+    <comment>Node port: how much shows between dashes</comment>
+  </data>
+  <data name="NodePort_Ends" xml:space="preserve">
+    <value>Ends</value>
+    <comment>Node option: how dashes end</comment>
+  </data>
+  <data name="NodeChoice_over_layer" xml:space="preserve">
+    <value>Over the layer</value>
+    <comment>Grid: spread over the layer's box</comment>
+  </data>
+  <data name="NodeChoice_apart" xml:space="preserve">
+    <value>A distance apart</value>
+    <comment>Grid: a set distance apart</comment>
+  </data>
+  <data name="NodeChoice_by_chance" xml:space="preserve">
+    <value>By chance</value>
+    <comment>How points differ, or which colour a copy has</comment>
+  </data>
+  <data name="NodeChoice_in_order" xml:space="preserve">
+    <value>In order</value>
+    <comment>How points differ: from the first to the last</comment>
+  </data>
+  <data name="NodeChoice_by_brightness" xml:space="preserve">
+    <value>By a picture</value>
+    <comment>How points differ: by how light a picture is there</comment>
+  </data>
+  <data name="NodeChoice_in_turn" xml:space="preserve">
+    <value>In turn</value>
+    <comment>Which colour a copy has: one after the other, over and over</comment>
+  </data>
+  <data name="NodeChoice_blended" xml:space="preserve">
+    <value>Blended in order</value>
+    <comment>Which colour a copy has: running from the first colour to the last over all the copies</comment>
+  </data>
+  <data name="NodeChoice_torn" xml:space="preserve">
+    <value>Torn</value>
+    <comment>Roughen: ragged, as torn paper</comment>
+  </data>
+  <data name="NodeChoice_cut" xml:space="preserve">
+    <value>Cut by hand</value>
+    <comment>Roughen: straight snips</comment>
+  </data>
+  <data name="NodeChoice_flat" xml:space="preserve">
+    <value>Flat</value>
+    <comment>How dashes end</comment>
+  </data>
+  <data name="NodeChoice_round" xml:space="preserve">
+    <value>Round</value>
+    <comment>How dashes end</comment>
+  </data>
 </root>

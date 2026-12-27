@@ -16,10 +16,10 @@ namespace Hammock.Persistence;
 /// </code>
 /// "group" is written as in a template's looks (ADR 0044); its "settings" are the values the group itself gives its
 /// inputs (format 2, ADR 0048), and any of its values may be a row of colours or name a picture (format 3, ADR 0059; the
-/// picture itself doesn't travel). Each recipe is written in the oldest format that holds it, so older Hammocks read what they
-/// can. A recipe may come from anyone, so reading it checks it as
-/// strictly as a project: its size, its layout and the rules a group must keep. Node kinds it doesn't know are kept;
-/// they pass their picture through, as in a project.
+/// picture itself doesn't travel); points and rows of colours may be among its "ports" (format 3, ADR 0061). Each recipe is
+/// written in the oldest format that holds it, so older Hammocks read what they can. A recipe may come from anyone, so reading
+/// it checks it as strictly as a project: its size, its layout and the rules a group must keep. Node kinds it doesn't know are
+/// kept; they pass their picture through, as in a project.
 /// </summary>
 public static class RecipeFile
 {
@@ -101,7 +101,7 @@ public static class RecipeFile
         recipe.Values().Any(v => v is ColoursSetting or AssetSetting) || HasNewPorts(recipe.Graph) ? 3 : recipe.Settings.IsEmpty ? 1 : 2;
 
     private static bool HasNewPorts(LookGraph graph) =>
-        graph.Ports.Any(p => p.Type is PortType.Points) || graph.Nodes.Any(n => n.Inner is { } inner && HasNewPorts(inner));
+        graph.Ports.Any(p => p.Type is PortType.Points or PortType.Colours) || graph.Nodes.Any(n => n.Inner is { } inner && HasNewPorts(inner));
 
     /// <summary>Reads a recipe file's bytes; <paramref name="name"/> is the file's name, for messages.</summary>
     /// <exception cref="ProjectLoadException">The file isn't a recipe this Hammock can read.</exception>

@@ -105,13 +105,31 @@ internal static class Golden
 
     /// <summary>
     /// The current golden project: format 18's, with a look on the unit frame's header art: one of the project's pictures, and a
-    /// gradient map with a row of colours between its ends, a swatch among them (format 19).
+    /// gradient map with a row of colours between its ends, a swatch among them; and a group that takes points and a row of colours on
+    /// wires, one of them with its own (format 19).
     /// </summary>
     public static Project Project()
     {
         var v18 = ProjectV18();
         var unit = v18.Templates[new TemplateId(Id(30))];
-        NodeId file = new(Id(170)), map = new(Id(171)), look = new(Id(172));
+        NodeId file = new(Id(170)), map = new(Id(171)), look = new(Id(172)), edge = new(Id(173)), studs = new(Id(174)), both = new(Id(175));
+        NodeId studsIn = new(Id(176)), copies = new(Id(177)), studsOut = new(Id(178));
+        var inner = new LookGraph(
+            [
+                new LookNode(studsIn, LookGraph.GroupInputKind, new PanelPoint(0, 0)),
+                new LookNode(copies, "shape.fill-copies", new PanelPoint(250, 0), [new NodeSetting("Colour by", new ChoiceSetting("blended"))]),
+                new LookNode(studsOut, LookGraph.GroupOutputKind, new PanelPoint(500, 0)),
+            ],
+            [
+                new LookLink(studsIn, "At", copies, "Points"), new LookLink(studsIn, "Colours", copies, "Colours"), new LookLink(copies, "Picture", studsOut, "Studs"),
+            ])
+        {
+            Ports =
+            [
+                new GroupPort("At", PortType.Points, PortDirection.Input), new GroupPort("Colours", PortType.Colours, PortDirection.Input),
+                new GroupPort("Studs", PortType.Picture, PortDirection.Output),
+            ],
+        };
         unit = unit.SetLook(new LayerId(Id(43)), new LookGraph(
             [
                 new LookNode(file, "picture.file", new PanelPoint(0, 0), [new NodeSetting("File", new AssetSetting("textures/worn paper.png")), new NodeSetting("Fit", new ChoiceSetting("tile"))]),
@@ -123,9 +141,16 @@ internal static class Golden
                         new PlacedColour(0.25, new SwatchColour(Ink)), new PlacedColour(0.5, new CmykColour(0, 20, 90, 0)), new PlacedColour(0.725, RgbColour.White),
                     ])),
                 ]),
-                new LookNode(look, "look.out", new PanelPoint(500, 0)),
+                new LookNode(edge, "points.edge", new PanelPoint(0, 240), [new NodeSetting("Count", new NumberSetting(8)), new NodeSetting("On corners", new YesNoSetting(true))]),
+                new LookNode(studs, LookGraph.GroupKind, new PanelPoint(250, 240),
+                    [new NodeSetting("Colours", new ColoursSetting([new PlacedColour(0, new SwatchColour(Ink)), new PlacedColour(1, new RgbColour(0xF2, 0xC9, 0x4C))]))]) { Label = "Studs", Inner = inner },
+                new LookNode(both, "picture.blend", new PanelPoint(500, 0)),
+                new LookNode(look, "look.out", new PanelPoint(750, 0)),
             ],
-            [new LookLink(file, "Picture", map, "Picture"), new LookLink(map, "Picture", look, "Look")]));
+            [
+                new LookLink(file, "Picture", map, "Picture"), new LookLink(map, "Picture", both, "Below"), new LookLink(edge, "Points", studs, "At"),
+                new LookLink(studs, "Studs", both, "Above"), new LookLink(both, "Picture", look, "Look"),
+            ]));
         return v18 with { Templates = v18.Templates.SetItem(unit.Id, unit) };
     }
 
@@ -636,7 +661,10 @@ internal static class Golden
         };
     }
 
-    /// <summary>The reference recipe of format 3: <see cref="RecipeV2"/> whose fill is coloured from a picture through a row of colours.</summary>
+    /// <summary>
+    /// The reference recipe of format 3: <see cref="RecipeV2"/> whose fill is coloured from a picture through a row of colours, and which also takes
+    /// points and a row of colours on wires.
+    /// </summary>
     public static LookRecipe RecipeV3()
     {
         var recipe = RecipeV2();
@@ -648,7 +676,10 @@ internal static class Golden
                 .AddNode(new LookNode(paper, "picture.file", new PanelPoint(0, 320), [new NodeSetting("File", new AssetSetting("paper.png"))]))
                 .AddNode(new LookNode(map, "colour.gradient-map", new PanelPoint(200, 320),
                     [new NodeSetting("More colours", new ColoursSetting([new PlacedColour(0.3, glow), new PlacedColour(0.6, new RgbColour(0x80, 0x20, 0x10))]))]))
-                .Connect(new LookLink(paper, "Picture", map, "Picture")),
+                .Connect(new LookLink(paper, "Picture", map, "Picture")) with
+            {
+                Ports = [.. recipe.Graph.Ports, new GroupPort("Places", PortType.Points, PortDirection.Input), new GroupPort("Colours", PortType.Colours, PortDirection.Input)],
+            },
         };
     }
 

@@ -52,6 +52,11 @@ public sealed record PointsFlow(LookPoints Points) : Flow
     public override PortType Type => PortType.Points;
 }
 
+public sealed record ColoursFlow(ValueList<PlacedColour> Row) : Flow
+{
+    public override PortType Type => PortType.Colours;
+}
+
 /// <summary>An input or output of a kind of node. An input's <see cref="Default"/> is used while nothing is wired to it and the node has no setting for it.</summary>
 public sealed record PortInfo(string Name, PortType Type, LookValue? Default = null);
 
@@ -161,12 +166,14 @@ public interface INodeInputs
 
     LookPoints Points(string name) => ((PointsFlow)Input(name)).Points;
 
+    ValueList<PlacedColour> Colours(string name) => ((ColoursFlow)Input(name)).Row;
+
     /// <summary>Tells of a problem without giving up: the node did what it could.</summary>
     void Note(LookProblemKind kind)
     {
     }
 
-    /// <summary>The colours of a row, in order; none when it isn't set.</summary>
+    /// <summary>The colours of an option's row, in order; none when it isn't set.</summary>
     ValueList<PlacedColour> Row(string name) => Setting(name) is ColoursSetting row ? row.Row : [];
 
     /// <summary>The option's choice, or its first when unset; a choice the kind doesn't have fails the node.</summary>
@@ -210,6 +217,16 @@ public static class NodeCatalogue
     /// <summary>The colour inputs <see cref="MoreColours"/> go between, and the one between them it replaces, if any.</summary>
     public static (string Start, string? Middle, string End) EndsOf(string kind) =>
         kind == "colour.gradient-map" ? ("Shadows", "Midtones", "Highlights") : ("Start", null, "End");
+
+    /// <summary>
+    /// Whether a node uses the colours of a row each by itself rather than running from one into the next: unless it blends them, so also where only
+    /// what they are wired to could tell.
+    /// </summary>
+    public static bool UsesColoursOneByOne(LookNode node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return node.SettingOf("Colour by") is not ChoiceSetting { Choice: "blended" };
+    }
 
     private static readonly NumberSetting Hundred = new(100);
 
@@ -320,6 +337,20 @@ public static class NodeCatalogue
         ["drop"] = LookMade.Drop,
         ["leaf"] = LookMade.Leaf,
         ["ray"] = LookMade.Ray,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookVary> Varies = new Dictionary<string, LookVary>
+    {
+        ["by-chance"] = LookVary.ByChance,
+        ["in-order"] = LookVary.InOrder,
+        ["by-brightness"] = LookVary.ByBrightness,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookColouring> Colourings = new Dictionary<string, LookColouring>
+    {
+        ["in-turn"] = LookColouring.InTurn,
+        ["by-chance"] = LookColouring.ByChance,
+        ["blended"] = LookColouring.Blended,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LengthUnit> Units = new Dictionary<string, LengthUnit>
@@ -505,6 +536,61 @@ public static class NodeCatalogue
                 (int)Math.Clamp(Math.Round(Finite(i.Number("Sides"))), 1, 360),
                 Percent(i.Number("Inner"))))),
 
+        Kind(
+            "shape.transform",
+            [
+                ShapePort("Shape"),
+                new PortInfo("Scale across", PortType.Number, Hundred),
+                new PortInfo("Scale down", PortType.Number, Hundred),
+                new PortInfo("Turn", PortType.Number, new NumberSetting(0)),
+                new PortInfo("X", PortType.Length, new LengthSetting(Length.Zero)),
+                new PortInfo("Y", PortType.Length, new LengthSetting(Length.Zero)),
+            ],
+            [ShapePort("Shape")],
+            [new OptionInfo("Mirror", OptionType.Choice, ["none", "across", "down", "both"])],
+            i => Shaped(new TransformShape(
+                i.Shape("Shape"),
+                Math.Clamp(Finite(i.Number("Scale across")) / 100, 0.001, 100),
+                Math.Clamp(Finite(i.Number("Scale down")) / 100, 0.001, 100),
+                Finite(i.Number("Turn")) % 360,
+                i.Choice("Mirror") is "across" or "both",
+                i.Choice("Mirror") is "down" or "both",
+                i.Length("X"),
+                i.Length("Y")))),
+        Kind(
+            "shape.roughen",
+            [
+                ShapePort("Shape"),
+                new PortInfo("Amount", PortType.Length, new LengthSetting(Length.Millimetre(0.5m))),
+                new PortInfo("Size", PortType.Length, new LengthSetting(Length.Millimetre(3))),
+                Seed,
+                PerCard,
+            ],
+            [ShapePort("Shape")],
+            [new OptionInfo("Style", OptionType.Choice, ["torn", "cut"])],
+            i => Shaped(new RoughShape(
+                i.Shape("Shape"),
+                Length.Max(Length.Zero, i.Length("Amount")),
+                Length.Max(Length.Point(0.5m), i.Length("Size")),
+                i.Choice("Style") == "cut",
+                SeedOf(i)))),
+        Kind(
+            "shape.dashes",
+            [
+                ShapePort("Shape"),
+                new PortInfo("Dash", PortType.Length, new LengthSetting(Length.Millimetre(2.5m))),
+                new PortInfo("Gap", PortType.Length, new LengthSetting(Length.Millimetre(1.5m))),
+                new PortInfo("Width", PortType.Length, new LengthSetting(Length.Millimetre(0.6m))),
+            ],
+            [ShapePort("Shape")],
+            [new OptionInfo("Ends", OptionType.Choice, ["flat", "round"])],
+            i => Shaped(new DashShape(
+                i.Shape("Shape"),
+                Length.Max(Length.Point(0.05m), i.Length("Dash")),
+                Length.Max(Length.Zero, i.Length("Gap")),
+                Length.Max(Length.Point(0.01m), i.Length("Width")),
+                i.Choice("Ends") == "round"))),
+
         // Many from one: where, and what goes there (ADR 0061).
         Kind(
             "points.edge",
@@ -528,11 +614,114 @@ public static class NodeCatalogue
                 Shift = PartOfRun(i),
             })),
         Kind(
+            "points.circle",
+            [
+                new PortInfo("Count", PortType.Number, new NumberSetting(12)),
+                new PortInfo("Radius", PortType.Length, new LengthSetting(Length.Millimetre(10))),
+                new PortInfo("Start", PortType.Number, new NumberSetting(90)),
+                new PortInfo("Sweep", PortType.Number, new NumberSetting(360)),
+            ],
+            [PointsPort("Points")],
+            [new OptionInfo("Facing", OptionType.Choice, ["outwards", "upright"])],
+            i => Placed(new CirclePoints(
+                CountOf(i, "Count"), i.Length("Radius"), Finite(i.Number("Start")) % 360, Math.Clamp(Finite(i.Number("Sweep")), -360, 360), i.Choice("Facing") == "upright"))),
+        Kind(
+            "points.grid",
+            [
+                new PortInfo("Across", PortType.Number, new NumberSetting(5)),
+                new PortInfo("Down", PortType.Number, new NumberSetting(5)),
+                new PortInfo("Apart", PortType.Length, new LengthSetting(Length.Millimetre(5))),
+                new PortInfo("Shift rows", PortType.YesNo, new YesNoSetting(false)),
+            ],
+            [PointsPort("Points")],
+            [new OptionInfo("Spread", OptionType.Choice, ["over-layer", "apart"])],
+            i =>
+            {
+                var (across, down) = (CountOf(i, "Across"), CountOf(i, "Down"));
+                if (across <= LookPoints.Most && down <= LookPoints.Most && across * down > LookPoints.Most)
+                {
+                    i.Note(LookProblemKind.TooManyPoints);
+                }
+
+                return Placed(new GridPoints(across, down, i.Choice("Spread") == "apart" ? i.Length("Apart") : null, i.YesNo("Shift rows")));
+            }),
+        Kind(
+            "points.scatter",
+            [
+                ShapePort("Shape"),
+                new PortInfo("Count", PortType.Number, new NumberSetting(40)),
+                new PortInfo("Apart", PortType.Length, new LengthSetting(Length.Zero)),
+                Seed,
+                PerCard,
+            ],
+            [PointsPort("Points")],
+            [],
+            i => Placed(new ScatterPoints(i.Shape("Shape"), CountOf(i, "Count"), Length.Max(Length.Zero, i.Length("Apart")), SeedOf(i)))),
+        Kind(
+            "points.vary",
+            [
+                PointsPort("Points"),
+                new PortInfo("Size from", PortType.Number, new NumberSetting(50)),
+                new PortInfo("Size to", PortType.Number, Hundred),
+                new PortInfo("Turn from", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Turn to", PortType.Number, new NumberSetting(0)),
+                new PortInfo("Move from", PortType.Length, new LengthSetting(Length.Zero)),
+                new PortInfo("Move to", PortType.Length, new LengthSetting(Length.Zero)),
+                Picture("By"),
+                Seed,
+                PerCard,
+            ],
+            [PointsPort("Points")],
+            [Choice("Vary", Varies)],
+            i =>
+            {
+                static double Size(double percent) => Math.Clamp(Finite(percent), 0, 10000) / 100;
+                var how = Varies[i.Choice("Vary")];
+                return Placed(new VariedPoints(
+                    i.Points("Points"),
+                    how,
+                    new FromTo(Size(i.Number("Size from")), Size(i.Number("Size to"))),
+                    new FromTo(Finite(i.Number("Turn from")), Finite(i.Number("Turn to"))),
+                    new FromTo(i.Length("Move from").Points, i.Length("Move to").Points),
+                    how == LookVary.ByChance ? SeedOf(i) : 0)
+                {
+                    By = how == LookVary.ByBrightness && i.Picture("By") is var by and not EmptyPicture ? by : null,
+                });
+            }),
+        Kind(
             "shape.copies",
             [ShapePort("Shape"), PointsPort("Points")],
             [ShapePort("Shape")],
             [],
             i => Shaped(new CopiesShape(i.Shape("Shape"), i.Points("Points")))),
+        Kind(
+            "shape.fill-copies",
+            [
+                ShapePort("Shape"),
+                PointsPort("Points"),
+                new PortInfo("Colours", PortType.Colours, SomeColours),
+                new PortInfo("Opacity", PortType.Number, Hundred),
+                Seed,
+                PerCard,
+            ],
+            [Picture("Picture")],
+            [Choice("Colour by", Colourings)],
+            i =>
+            {
+                var (way, colours) = (Colourings[i.Choice("Colour by")], i.Colours("Colours"));
+                if (way == LookColouring.Blended && ColourMix.CannotMix(colours))
+                {
+                    i.Note(LookProblemKind.MixedColourKinds);
+                }
+
+                return Pic(new FillCopiesEffect(i.Shape("Shape"), i.Points("Points"), colours, way, Percent(i.Number("Opacity")), way == LookColouring.ByChance ? SeedOf(i) : 0));
+            }),
+        Kind(
+            "picture.copies",
+            [Picture("Picture"), PointsPort("Points")],
+            [Picture("Picture")],
+            [],
+            i => Pic(new PictureCopiesEffect(i.Picture("Picture"), i.Points("Points")))),
 
         // Light and texture.
         Kind(
@@ -665,6 +854,7 @@ public static class NodeCatalogue
         Kind("value.number", [new PortInfo("Number", PortType.Number, new NumberSetting(0))], [new PortInfo("Number", PortType.Number)], [], i => Out("Number", i.Input("Number"))),
         Kind("value.length", [new PortInfo("Length", PortType.Length, new LengthSetting(Length.Millimetre(1)))], [new PortInfo("Length", PortType.Length)], [], i => Out("Length", i.Input("Length"))),
         Kind("value.colour", [new PortInfo("Colour", PortType.Colour, new ColourSetting(RgbColour.Black))], [new PortInfo("Colour", PortType.Colour)], [], i => Out("Colour", i.Input("Colour"))),
+        Kind("value.colours", [new PortInfo("Colours", PortType.Colours, SomeColours)], [new PortInfo("Colours", PortType.Colours)], [], i => Out("Colours", i.Input("Colours"))),
         Kind(
             "value.math",
             [new PortInfo("A", PortType.Number, new NumberSetting(0)), new PortInfo("B", PortType.Number, new NumberSetting(0))],
@@ -822,6 +1012,7 @@ public static class NodeCatalogue
         ColourSetting c => new ColourFlow(c.Colour),
         YesNoSetting b => new YesNoFlow(b.Value),
         TextSetting t => new TextFlow(t.Text),
+        ColoursSetting r => new ColoursFlow(r.Row),
         _ => null,
     };
 
@@ -835,6 +1026,7 @@ public static class NodeCatalogue
         PortType.Colour => new ColourFlow(RgbColour.Black),
         PortType.YesNo => new YesNoFlow(false),
         PortType.Points => new PointsFlow(NoPoints.Instance),
+        PortType.Colours => new ColoursFlow([]),
         _ => new TextFlow(""),
     };
 
@@ -875,6 +1067,17 @@ public static class NodeCatalogue
         return new PictureLay(fit, size, Finite(i.Number("Angle")) % 360, i.Length("X"), i.Length("Y"));
     }
 
+    // What a random node is laid out by.
+    private static PortInfo Seed => new("Seed", PortType.Number, new NumberSetting(0));
+
+    private static PortInfo PerCard => new("Per card", PortType.YesNo, new YesNoSetting(true));
+
+    private static uint SeedOf(INodeInputs i) => Seeds.Of(i.YesNo("Per card") ? i.Card.Id.ToString() : "", Finite(i.Number("Seed")));
+
+    // What copies are filled with until someone chooses.
+    private static ColoursSetting SomeColours =>
+        new([new PlacedColour(0, new RgbColour(0xF2, 0xC9, 0x4C)), new PlacedColour(0.5, new RgbColour(0xE8, 0x7A, 0x3A)), new PlacedColour(1, new RgbColour(0xB0, 0x2E, 0x4A))]);
+
     private static PortInfo ShapePort(string name) => new(name, PortType.Shape);
 
     private static PortInfo PointsPort(string name) => new(name, PortType.Points);
@@ -907,6 +1110,8 @@ public static class NodeCatalogue
             ("length", PortType.Length, new LengthSetting(Length.Zero)),
             ("colour", PortType.Colour, new ColourSetting(RgbColour.Black)),
             ("text", PortType.Text, new TextSetting("")),
+            ("points", PortType.Points, null),
+            ("colours", PortType.Colours, new ColoursSetting([])),
         ];
         foreach (var (key, type, value) in switchable)
         {

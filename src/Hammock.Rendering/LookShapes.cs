@@ -12,121 +12,10 @@ namespace Hammock.Rendering;
 public static class LookShapes
 {
     /// <summary>The outline <paramref name="shape"/> makes of <paramref name="layer"/>; the caller disposes it.</summary>
-    public static SKPath Path(LookShape shape, IReadOnlyList<DrawOp> layer, IRenderSources sources)
-    {
-        ArgumentNullException.ThrowIfNull(shape);
-        ArgumentNullException.ThrowIfNull(layer);
-        ArgumentNullException.ThrowIfNull(sources);
-        switch (shape)
-        {
-            case LayerShape:
-                return Layer(layer, sources);
-            case OffsetShape o:
-            {
-                using var inner = Path(o.Shape, layer, sources);
-                var amount = (float)o.Amount.Points;
-                if (Math.Abs(amount) < 1e-4)
-                {
-                    return new SKPath(inner);
-                }
-
-                using var band = Stroked(inner, Math.Abs(amount) * 2, SKStrokeJoin.Round);
-                return Op(inner, band, amount > 0 ? SKPathOp.Union : SKPathOp.Difference);
-            }
-
-            case RoundShape r:
-            {
-                using var inner = Path(r.Shape, layer, sources);
-                if (r.Radius.Points <= 0)
-                {
-                    return new SKPath(inner);
-                }
-
-                using var corners = SKPathEffect.CreateCorner((float)r.Radius.Points);
-                using var paint = new SKPaint { Style = SKPaintStyle.Fill, PathEffect = corners };
-                var rounded = new SKPath();
-                paint.GetFillPath(inner, rounded);
-                rounded.FillType = inner.FillType;
-                return rounded;
-            }
-
-            case CombineShape c:
-            {
-                using var first = Path(c.First, layer, sources);
-                using var second = Path(c.Second, layer, sources);
-                return Op(first, second, c.Mode switch
-                {
-                    LookCombine.Subtract => SKPathOp.Difference,
-                    LookCombine.Intersect => SKPathOp.Intersect,
-                    _ => SKPathOp.Union,
-                });
-            }
-
-            case OutlineShape o:
-            {
-                using var inner = Path(o.Shape, layer, sources);
-                using var band = Stroked(inner, (float)o.Width.Points, SKStrokeJoin.Miter);
-                return band.Simplify() ?? new SKPath(band);
-            }
-
-            case MadeShape m:
-                return MadeShapes.Path(m, Middle(layer, sources));
-            case MarkShape:
-                return MadeShapes.Mark(Box(layer, sources) ?? EffectPictures.Bounds(layer, sources) ?? default);
-            case CopiesShape c:
-            {
-                using var one = Path(c.Shape, layer, sources);
-                using var forward = c.Shape is MadeShape or MarkShape ? new SKPath(one) : Forward(one);
-                return Copies(forward, LookPlaces.Of(c.Points, layer, sources).Places, Middle(layer, sources));
-            }
-
-            default:
-                return new SKPath();
-        }
-    }
-
-    /// <summary>
-    /// The outline as a line to go along rather than something to fill: as <see cref="Path"/>, except that a layer drawn as a line
-    /// that doesn't close stays open. The caller disposes it.
-    /// </summary>
-    public static SKPath Line(LookShape shape, IReadOnlyList<DrawOp> layer, IRenderSources sources)
-    {
-        ArgumentNullException.ThrowIfNull(shape);
-        ArgumentNullException.ThrowIfNull(layer);
-        ArgumentNullException.ThrowIfNull(sources);
-        switch (shape)
-        {
-            case LayerShape when layer.Any(IsOpen):
-            {
-                var lines = new SKPath();
-                foreach (var op in layer)
-                {
-                    if (Own(op, sources) is { } own)
-                    {
-                        using (own)
-                        {
-                            own.Transform(Matrix(Affine.Of(op.Transform)));
-                            lines.AddPath(own);
-                        }
-                    }
-                }
-
-                return lines;
-            }
-
-            default:
-                return Path(shape, layer, sources);
-        }
-    }
-
-    private static bool IsOpen(DrawOp op) => op is ShapeOp { Outline: PathOutline path } && path.Path.Figures.Any(f => !f.Closed);
-
-    /// <summary>The middle of the layer's own box: what a copy is held by, and where made shapes are.</summary>
-    public static PointD Middle(IReadOnlyList<DrawOp> layer, IRenderSources sources) =>
-        (Box(layer, sources) ?? EffectPictures.Bounds(layer, sources) ?? default).Centre;
+    public static SKPath Path(LookShape shape, IReadOnlyList<DrawOp> layer, IRenderSources sources) => new LookGeometry(layer, sources).Path(shape);
 
     // A copy at every place, one after another in one path. All go the same way round, so where they overlap is filled too.
-    private static SKPath Copies(SKPath one, IReadOnlyList<LookPlace> places, PointD middle)
+    internal static SKPath Copies(SKPath one, IReadOnlyList<LookPlace> places, PointD middle)
     {
         var all = new SKPath { FillType = SKPathFillType.Winding };
         foreach (var place in places.Where(p => p.Size > 0))
@@ -140,7 +29,7 @@ public static class LookShapes
 
     // The outline with nothing crossing itself, every edge drawn with what it fills on its right: clockwise, and holes the other way. Filled
     // by winding it looks the same, and so does any number of them laid over each other.
-    private static SKPath Forward(SKPath path)
+    internal static SKPath Forward(SKPath path)
     {
         using var simple = path.Simplify() ?? new SKPath(path);
         var forward = new SKPath { FillType = SKPathFillType.Winding };
@@ -233,7 +122,7 @@ public static class LookShapes
     }
 
     // Everything the layer draws, each outline placed by its transform, made one.
-    private static SKPath Layer(IReadOnlyList<DrawOp> ops, IRenderSources sources)
+    internal static SKPath Layer(IReadOnlyList<DrawOp> ops, IRenderSources sources)
     {
         var result = new SKPath();
         foreach (var op in ops)
@@ -253,7 +142,7 @@ public static class LookShapes
         return result;
     }
 
-    private static SKPath? Own(DrawOp op, IRenderSources sources)
+    internal static SKPath? Own(DrawOp op, IRenderSources sources)
     {
         switch (op)
         {
@@ -294,16 +183,16 @@ public static class LookShapes
         return path;
     }
 
-    private static SKPath Stroked(SKPath path, float width, SKStrokeJoin join)
+    internal static SKPath Stroked(SKPath path, float width, SKStrokeJoin join, SKStrokeCap cap = SKStrokeCap.Butt)
     {
-        using var paint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = width, StrokeJoin = join, StrokeMiter = 4 };
+        using var paint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = width, StrokeJoin = join, StrokeMiter = 4, StrokeCap = cap };
         var band = new SKPath();
         paint.GetFillPath(path, band);
         return band;
     }
 
     // Skia's path operations, which give nothing for two empty paths rather than failing.
-    private static SKPath Op(SKPath a, SKPath b, SKPathOp op) =>
+    internal static SKPath Op(SKPath a, SKPath b, SKPathOp op) =>
         a.Op(b, op) ?? (op == SKPathOp.Union && a.IsEmpty ? new SKPath(b) : new SKPath(a));
 
     /// <summary>A layout transform as a Skia matrix.</summary>

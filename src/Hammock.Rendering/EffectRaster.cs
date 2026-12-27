@@ -34,6 +34,7 @@ public sealed class EffectRaster : IDisposable
         _layer = layer;
         _area = area;
         _sources = sources;
+        Geometry = new LookGeometry(layer, sources);
         (Width, Height) = EffectPictures.Pixels(area, pixelsPerPoint);
 
         // The pixel size is whole, so the scale is fitted to it: the picture covers the area exactly.
@@ -48,6 +49,7 @@ public sealed class EffectRaster : IDisposable
         _sources = from._sources;
         _cancel = from._cancel;
         _boxes = from._boxes;
+        Geometry = from.Geometry;
         (Width, Height) = (width, height);
         (ScaleX, ScaleY) = (width / area.Width, height / area.Height);
     }
@@ -72,6 +74,9 @@ public sealed class EffectRaster : IDisposable
 
     /// <summary>The boxes of what the layer draws and of its outline, which gradients, turns and streaks are about.</summary>
     public LayerBoxes Boxes => _boxes ??= EffectPictures.Boxes(_layer, _sources) ?? new LayerBoxes(_area);
+
+    /// <summary>The shapes and points of the look, with those worked out before.</summary>
+    internal LookGeometry Geometry { get; }
 
     /// <summary>The area the pictures cover, in the layer's points.</summary>
     public RectD Area => _area;
@@ -99,6 +104,7 @@ public sealed class EffectRaster : IDisposable
     internal SKImage Render(Effect effect, IRenderSources sources, CancellationToken cancel = default)
     {
         _sources = sources;
+        Geometry.Sources = sources;
         _cancel = cancel;
         if (_done.Count > 0)
         {

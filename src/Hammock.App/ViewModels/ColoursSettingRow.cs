@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Hammock.App.Resources;
 using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
@@ -15,22 +16,34 @@ internal readonly record struct BarColour(double Place, Color Colour);
 
 /// <summary>
 /// More colours: the gradient bar on the panel's side. The bar turns pointer gestures into these calls; a drag is one
-/// undo step. The two ends are the node's own colours, set in their own rows or by a wire.
+/// undo step. The two ends are the node's own colours, set in their own rows or by a wire. A row of colours for copies has no
+/// ends, and shows as bands while its colours are used one by one.
 /// </summary>
 internal sealed partial class ColoursSettingRow : NodeSettingRow
 {
     private ColourRow _row;
+    private bool _isBanded;
     private TemplateChange? _change;
 
     // While dragging: the colour in hand, and the row without it.
     private PlacedColour? _held;
     private ValueList<PlacedColour> _rest;
 
-    public ColoursSettingRow(NodeEditorViewModel owner, LookNode node, string name, ColourRow row)
+    public ColoursSettingRow(NodeEditorViewModel owner, LookNode node, string name, ColourRow row, bool isBanded = false)
         : base(owner, node, name)
     {
-        _row = row;
+        (_row, _isBanded) = (row, isBanded);
     }
+
+    /// <summary>Whether the bar has marks of its own at its ends, which stay where they are.</summary>
+    public bool HasEnds => _row.HasEnds;
+
+    /// <summary>The colours side by side, when that is how they are used; none when they run into each other.</summary>
+    public IReadOnlyList<(double From, double To, Color Colour)> Bands =>
+        _isBanded ? [.. _row.Bands().Select(b => (b.From, b.To, ColourBrushes.ToColor(b.Colour, Owner.Current)))] : [];
+
+    /// <summary>What the bar is for, while no colour is chosen.</summary>
+    public string Hint => _isBanded ? Strings.Nodes_RowHint : Strings.Nodes_BarHint;
 
     /// <summary>The colours between the ends, for the bar's marks.</summary>
     public IReadOnlyList<BarColour> Marks => [.. _row.Between.Select(Shown)];
@@ -68,16 +81,16 @@ internal sealed partial class ColoursSettingRow : NodeSettingRow
         }
     }
 
-    public override string Key => $"colours/{Node.Id}/{Name}/{_row}";
+    public override string Key => $"colours/{Node.Id}/{Name}/{_isBanded}/{_row}";
 
     public override bool CanShow(NodeSettingRow now) => IsSameSetting(now);
 
     public override void Show(NodeSettingRow now)
     {
-        var row = ((ColoursSettingRow)now)._row;
-        if (row != _row)
+        var (row, isBanded) = (((ColoursSettingRow)now)._row, ((ColoursSettingRow)now)._isBanded);
+        if (row != _row || isBanded != _isBanded)
         {
-            _row = row;
+            (_row, _isBanded) = (row, isBanded);
             if (Selected >= _row.Between.Count)
             {
                 Selected = -1;
@@ -122,7 +135,7 @@ internal sealed partial class ColoursSettingRow : NodeSettingRow
             var (row, at) = ColourRow.Put(_rest, held with { Place = to });
             Preview(row, at);
         }
-        else
+        else if (_row.HasEnds || !_rest.IsEmpty)
         {
             Preview(_rest, -1);
         }
@@ -158,7 +171,7 @@ internal sealed partial class ColoursSettingRow : NodeSettingRow
     [RelayCommand]
     private void Remove()
     {
-        if (HasSelected)
+        if (HasSelected && _row.CanRemove)
         {
             Put(_row.Between.RemoveAt(Selected), -1);
         }
@@ -201,6 +214,8 @@ internal sealed partial class ColoursSettingRow : NodeSettingRow
     {
         OnPropertyChanged(nameof(Marks));
         OnPropertyChanged(nameof(All));
+        OnPropertyChanged(nameof(Bands));
+        OnPropertyChanged(nameof(Hint));
         OnPropertyChanged(nameof(HasSelected));
         OnPropertyChanged(nameof(HasHint));
         OnPropertyChanged(nameof(Brush));

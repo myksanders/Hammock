@@ -8,7 +8,7 @@ namespace Hammock.Rendering;
 /// <summary>Points along a shape's outline (<see cref="EdgePoints"/>).</summary>
 internal static class EdgePlaces
 {
-    public static (IReadOnlyList<LookPlace> Places, bool IsCut) Of(EdgePoints e, IReadOnlyList<DrawOp> layer, IRenderSources sources)
+    public static (IReadOnlyList<LookPlace> Places, bool IsCut) Of(EdgePoints e, LookGeometry geometry)
     {
         if (e.Count <= 0)
         {
@@ -17,12 +17,12 @@ internal static class EdgePlaces
 
         // Inside or outside a shape is along the outline of a smaller or larger one, so the gaps stay even; beside an open line
         // there is no such shape, and each point moves over.
-        using var line = LookShapes.Line(e.Shape, layer, sources);
+        using var line = geometry.Line(e.Shape);
         var tracks = Track.Of(line);
         var beside = e.Inset.Points;
         if (beside != 0 && tracks.Count > 0 && tracks.All(t => t.IsClosed))
         {
-            using var moved = LookShapes.Path(new OffsetShape(e.Shape, -e.Inset), layer, sources);
+            using var moved = geometry.Path(new OffsetShape(e.Shape, -e.Inset));
             (tracks, beside) = (Track.Of(moved), 0);
         }
 

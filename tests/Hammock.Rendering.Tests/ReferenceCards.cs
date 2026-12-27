@@ -184,6 +184,11 @@ internal static class ReferenceCards
         {
             "shape.make" => [("Kind", new ChoiceSetting("star")), ("Size", new LengthSetting(Mm(16)))],
             "shape.combine" => [("Mode", new ChoiceSetting("subtract"))],
+            "shape.transform" => [("Scale across", new NumberSetting(60)), ("Turn", new NumberSetting(25)), ("Y", new LengthSetting(Mm(-2)))],
+            "shape.roughen" => [("Amount", new LengthSetting(Mm(0.8m))), ("Per card", new YesNoSetting(false))],
+            "points.grid" => [("Shift rows", new YesNoSetting(true))],
+            "points.scatter" => [("Per card", new YesNoSetting(false))],
+            "points.vary" => [("Vary", new ChoiceSetting("in-order")), ("Size from", new NumberSetting(40)), ("Size to", new NumberSetting(180)), ("Move to", new LengthSetting(Mm(2)))],
             "colour.curves" => [("Shadows", new NumberSetting(-40)), ("Midtones", new NumberSetting(60))],
             "colour.hue-saturation" => [("Hue", new NumberSetting(150)), ("Saturation", new NumberSetting(30))],
             "colour.levels" => [("Black", new NumberSetting(25)), ("White", new NumberSetting(75))],
@@ -204,6 +209,11 @@ internal static class ReferenceCards
 
         (NodeId From, string Output) Feed(PortType type, int index)
         {
+            if (type == PortType.Points && index == 1)
+            {
+                return (Add(Node("points.circle")).Id, "Points");
+            }
+
             if (type == PortType.Points)
             {
                 var edge = Add(Node("points.edge", ("Count", new NumberSetting(10))));
@@ -214,6 +224,13 @@ internal static class ReferenceCards
             if (kind.EndsWith("copies", StringComparison.Ordinal) && type == PortType.Shape)
             {
                 return (Add(Node("shape.make", ("Kind", new ChoiceSetting("drop")), ("Size", new LengthSetting(Mm(4))), ("Inner", new NumberSetting(60)))).Id, "Shape");
+            }
+
+            if (kind == "picture.copies")
+            {
+                var small = Add(Node("picture.transform", ("Scale across", new NumberSetting(25)), ("Scale down", new NumberSetting(25))));
+                links.Add(new(input.Id, "Picture", small.Id, "Picture"));
+                return (small.Id, "Picture");
             }
 
             if (type == PortType.Shape)

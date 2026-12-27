@@ -319,6 +319,45 @@ public enum LookStreak
 public sealed record ShapeFillEffect(LookShape Shape, Colour Colour, double Opacity) : Effect;
 
 /// <summary>
+/// The shape at every one of the points, each copy in a colour of its own from <paramref name="Colours"/>, later ones over earlier ones, all of
+/// them together at <paramref name="Opacity"/>. Still vectors, each in its colour's own ink.
+/// </summary>
+public sealed record FillCopiesEffect(LookShape Shape, LookPoints Points, ValueList<PlacedColour> Colours, LookColouring Way, double Opacity, uint Seed) : Effect
+{
+    /// <summary>The colour of the <paramref name="index"/>th of <paramref name="count"/> copies.</summary>
+    public Colour ColourOf(int index, int count)
+    {
+        if (Colours.IsEmpty)
+        {
+            return RgbColour.Black;
+        }
+
+        return Way switch
+        {
+            LookColouring.ByChance => Colours[(int)(Seeds.Part(Seed, index, 0) * Colours.Count)].Colour,
+            LookColouring.Blended => ColourMix.Along(Colours, count < 2 ? 0 : index / (count - 1.0)),
+            _ => Colours[index % Colours.Count].Colour,
+        };
+    }
+}
+
+/// <summary>Which of a row of colours each of many copies has.</summary>
+public enum LookColouring
+{
+    /// <summary>One after the other, over and over.</summary>
+    InTurn,
+
+    /// <summary>Any of them, each on its own.</summary>
+    ByChance,
+
+    /// <summary>From the row's start to its end over all the copies, with the colours between mixed.</summary>
+    Blended,
+}
+
+/// <summary>The picture at every one of the points, later ones over earlier ones, held and turned as <see cref="CopiesShape"/> does a shape.</summary>
+public sealed record PictureCopiesEffect(Effect Picture, LookPoints Points) : Effect;
+
+/// <summary>
 /// A shape flowing through a look (ADR 0047): an outline in the layer's points, kept as a description of how it is
 /// made from the layer's own outline, so it stays a vector all the way to the PDF.
 /// </summary>
@@ -367,6 +406,31 @@ public enum LookMade
     /// <summary>Widening from its tip in the middle upwards: a set of them round one point makes a sunburst.</summary>
     Ray,
 }
+
+/// <summary>
+/// The shape mirrored, scaled (<paramref name="Across"/> and <paramref name="Down"/>, 1 for as it was) and turned <paramref name="Turn"/> degrees
+/// anticlockwise about the middle of the layer's own box, then moved.
+/// </summary>
+public sealed record TransformShape(LookShape Shape, double Across, double Down, double Turn, bool MirrorAcross, bool MirrorDown, Length X, Length Y) : LookShape
+{
+    /// <summary>What it does to a point, for a layer whose box has its middle at <paramref name="middle"/>.</summary>
+    public Affine MatrixAbout(PointD middle) => Affine.Translation(-middle.X, -middle.Y)
+        .Then(Affine.Scale(Across * (MirrorAcross ? -1 : 1), Down * (MirrorDown ? -1 : 1)))
+        .Then(Affine.Rotation(-Turn))
+        .Then(Affine.Translation(middle.X + X.Points, middle.Y + Y.Points));
+}
+
+/// <summary>
+/// The outline made uneven, up to <paramref name="Amount"/> in or out, with a bump about every <paramref name="Size"/>: ragged as torn paper, or
+/// in straight snips as if cut by hand.
+/// </summary>
+public sealed record RoughShape(LookShape Shape, Length Amount, Length Size, bool IsCut, uint Seed) : LookShape;
+
+/// <summary>
+/// Dashes along the outline as a shape: each <paramref name="Dash"/> long, a <paramref name="Gap"/> after it and <paramref name="Width"/> wide, all made a
+/// little longer or shorter so that a whole number fits. Round ends lie past the dash's length, as a pen's do.
+/// </summary>
+public sealed record DashShape(LookShape Shape, Length Dash, Length Gap, Length Width, bool IsRound) : LookShape;
 
 /// <summary>
 /// The mark a point is shown by where a look is looked into: a dot at the middle of the layer's box and a stem up from it. Its size goes by
@@ -466,6 +530,8 @@ public static class EffectMeasure
             HeightNormalEffect n => Reach(n.Picture),
             LightEffect l => Reach(l.Normals),
             ShapeFillEffect s => ShapeMeasure.Box(s.Shape, boxes) is { } box ? Past(boxes.Drawn, box) : default,
+            FillCopiesEffect f => ShapeMeasure.Box(new CopiesShape(f.Shape, f.Points), boxes) is { } box ? Past(boxes.Drawn, box) : default,
+            PictureCopiesEffect p => ShapeMeasure.Copies(Painted(p.Picture, boxes) ?? boxes.Drawn, p.Points, boxes) is { } box ? Past(boxes.Drawn, box) : default,
             CompositeEffect c => c.Mode is LookComposite.InFront or LookComposite.Behind ? Widest(Reach(c.Picture), Reach(c.Other))
                 : c.Mode == LookComposite.Inside && IsEndless(c.Picture) ? Reach(c.Other) : Reach(c.Picture),
             _ => default,
@@ -486,7 +552,7 @@ public static class EffectMeasure
         CompositeEffect { Mode: LookComposite.Outside } c => IsEndless(c.Picture),
         CompositeEffect c => IsEndless(c.Picture) || IsEndless(c.Other),
         WarpEffect w => IsEndless(w.Picture),
-        ShapeFillEffect => false, // whatever picture steers its points
+        ShapeFillEffect or FillCopiesEffect or PictureCopiesEffect => false, // whatever picture is copied or steers the points
         _ => EffectTree.Inputs(effect) is [var only] && IsEndless(only),
     };
 

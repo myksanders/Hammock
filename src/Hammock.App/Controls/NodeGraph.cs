@@ -456,7 +456,11 @@ internal sealed class NodeGraph : Control
                 {
                     var label = Text(NodeText.Port(row.Name), Brush("Hammock.TextSoft"), small: true);
                     context.DrawText(label, new Point(row.Bounds.X + 12, middle - (label.Height / 2)));
-                    if (graph.LinkInto(node.Id, row.Name) is null && OwnValue(graph, node, row) is { } value)
+                    if (row.Type == PortType.Colours && graph.LinkInto(node.Id, row.Name) is null && Value(node, row) is ColoursSetting { Row.IsEmpty: false } colours && Editor is { } of)
+                    {
+                        DrawRow(context, Services.Design.ColourRow.Only(colours.Row), row.Bounds.Right - 10, middle, NodeCatalogue.UsesColoursOneByOne(node));
+                    }
+                    else if (graph.LinkInto(node.Id, row.Name) is null && OwnValue(graph, node, row) is { } value)
                     {
                         var right = row.Bounds.Right - 10;
                         if (SharedLight.Follows(graph, node, row.Name))
@@ -500,6 +504,11 @@ internal sealed class NodeGraph : Control
             {
                 context.DrawGeometry(fill, line, Diamond(row.Port, PortRadius + 1.5));
             }
+            else if (row.Type == PortType.Colours)
+            {
+                // Square: a row of colours isn't one colour, however alike their wires look.
+                context.DrawRectangle(fill, line, new Rect(row.Port.X - PortRadius + 0.5, row.Port.Y - PortRadius + 0.5, (2 * PortRadius) - 1, (2 * PortRadius) - 1), 1, 1);
+            }
             else
             {
                 context.DrawEllipse(row.Type is null ? null : fill, line, row.Port, PortRadius, PortRadius);
@@ -508,14 +517,12 @@ internal sealed class NodeGraph : Control
     }
 
     // A gradient's colours as a strip.
-    private void DrawRow(DrawingContext context, Services.Design.ColourRow row, double right, double middle)
+    private void DrawRow(DrawingContext context, Services.Design.ColourRow row, double right, double middle, bool isBanded = false)
     {
-        var brush = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative) };
-        foreach (var colour in row.All)
-        {
-            brush.GradientStops.Add(new Avalonia.Media.GradientStop(ColourBrushes.ToColor(colour.Colour, Editor!.Current), colour.Place));
-        }
-
+        var project = Editor!.Current;
+        var brush = GradientBar.Fill(
+            [.. row.All.Select(c => new BarColour(c.Place, ColourBrushes.ToColor(c.Colour, project)))],
+            isBanded ? [.. row.Bands().Select(b => (b.From, b.To, ColourBrushes.ToColor(b.Colour, project)))] : []);
         context.DrawRectangle(brush, new Pen(Brush("Hammock.Line"), 1), new Rect(right - 64, middle - 5, 64, 10), 2, 2);
     }
 

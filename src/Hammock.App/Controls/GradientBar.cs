@@ -84,17 +84,15 @@ internal sealed class GradientBar : Control
         }
 
         var all = row.All;
-        var brush = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative) };
-        foreach (var colour in all)
+        var line = new Pen(Find("Hammock.Line"), 1);
+        context.DrawRectangle(Fill(all, row.Bands), line, new Rect(At(0), 0.5, At(1) - At(0), BarHeight - 1), 2, 2);
+
+        if (row.HasEnds)
         {
-            brush.GradientStops.Add(new GradientStop(colour.Colour, colour.Place));
+            DrawEnd(context, all[0], line);
+            DrawEnd(context, all[^1], line);
         }
 
-        var line = new Pen(Find("Hammock.Line"), 1);
-        context.DrawRectangle(brush, line, new Rect(At(0), 0.5, At(1) - At(0), BarHeight - 1), 2, 2);
-
-        DrawEnd(context, all[0], line);
-        DrawEnd(context, all[^1], line);
         var marks = row.Marks;
         for (var i = 0; i < marks.Count; i++)
         {
@@ -108,6 +106,24 @@ internal sealed class GradientBar : Control
         {
             DrawMark(context, marks[row.Selected], new Pen(Find("Hammock.Accent"), 2));
         }
+    }
+
+    /// <summary>A row of colours from left to right: running into each other, or side by side when there are <paramref name="bands"/>.</summary>
+    internal static LinearGradientBrush Fill(IReadOnlyList<BarColour> all, IReadOnlyList<(double From, double To, Color Colour)> bands)
+    {
+        var brush = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative) };
+        foreach (var (from, to, colour) in bands)
+        {
+            brush.GradientStops.Add(new GradientStop(colour, from));
+            brush.GradientStops.Add(new GradientStop(colour, to));
+        }
+
+        foreach (var colour in bands.Count > 0 ? [] : all)
+        {
+            brush.GradientStops.Add(new GradientStop(colour.Colour, colour.Place));
+        }
+
+        return brush;
     }
 
     private void DrawEnd(DrawingContext context, BarColour end, Pen line) =>
@@ -147,7 +163,7 @@ internal sealed class GradientBar : Control
         {
             row.Hold(mark);
         }
-        else if (at.Y <= BarHeight + 2 || at.X > At(0) + MarkWidth && at.X < At(1) - MarkWidth)
+        else if (at.Y <= BarHeight + 2 || !row.HasEnds || at.X > At(0) + MarkWidth && at.X < At(1) - MarkWidth)
         {
             row.Add(PlaceAt(at.X));
         }
