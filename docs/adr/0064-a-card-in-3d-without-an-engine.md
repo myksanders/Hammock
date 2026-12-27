@@ -30,7 +30,7 @@ save. Architecture §7a thought of an OpenGL or Vulkan surface. That means separ
 
 ## Checked
 The lead's computer (Windows, Radeon RX 9070 XT) drew the test in under 5 ms at every size up to 2,400 × 2,400, at a steady 60 pictures a second. Mesa's OpenGL on processor cores takes
-17 ms at 800 × 800, in the same picture as Skia's processor path to a tenth of a step in 255.
+17 ms at 800 × 800. CI drew the finished shaders on Windows (Direct3D, on a processor) and on a Mac (Metal). On all three systems the picture is the processor's, to a tenth of a step in 255.
 
 ## Consequences
 - It draws one card. Boxes, decks and scenes go to a 3D program through the export.

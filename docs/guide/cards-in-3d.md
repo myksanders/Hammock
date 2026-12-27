@@ -30,7 +30,7 @@ It can stay open beside Hammock's window. It follows you to the next card, and s
 
 > **Does it tip the wrong way for you?** When you drag down, the card's face looks down. **Edit > Preferences** has **Drag up and down** to turn that round.
 
-> **How thick and how round** the card is, comes from **Export for 3D**, and how high raised parts stand from the [Finish panel](finishes.md#the-projects-foil).
+> **Too thick, or the corners too sharp?** Both are set in **File > Export for 3D…**. How high raised parts stand is in the [Finish panel](finishes.md#the-projects-foil).
 
 ## Saving a picture
 
