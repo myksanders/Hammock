@@ -16,7 +16,6 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        AddCardIn3DTest();
 
         // Windows reports the change while the XAML is still being loaded, before the top bar exists, so
         // the window only starts listening once everything is built.
@@ -29,9 +28,6 @@ public sealed partial class MainWindow : Window
             }
         };
     }
-
-    // Only in builds asked for the test of the 3D window (CardIn3DTest/README.md); in every other build this is nothing at all.
-    partial void AddCardIn3DTest();
 
     // When the system can't put the window's content under its title bar, it draws its own title bar above
     // the top bar, and the top bar needs no extra room.
