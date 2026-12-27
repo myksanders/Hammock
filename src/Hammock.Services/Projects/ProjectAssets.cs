@@ -42,6 +42,17 @@ public sealed class ProjectAssets
         return System.IO.Path.Combine([_folder, .. parts]);
     }
 
+    /// <summary>Whether the picture a template names is there.</summary>
+    public bool Has(string asset) => PathOf(asset) is { } path && File.Exists(path);
+
+    /// <summary>Every picture in the folder, by the names templates use, in order.</summary>
+    public IReadOnlyList<string> All() => !Directory.Exists(_folder)
+        ? []
+        : [.. Directory.EnumerateFiles(_folder, "*", SearchOption.AllDirectories)
+            .Where(IsAssetFile)
+            .Select(f => System.IO.Path.GetRelativePath(_folder, f).Replace(System.IO.Path.DirectorySeparatorChar, '/'))
+            .OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase)];
+
     /// <summary>
     /// Copies <paramref name="source"/> into the folder under its own name and returns the name templates use for
     /// it; null when it isn't a kind of picture the project holds. The same file placed twice is copied once. A

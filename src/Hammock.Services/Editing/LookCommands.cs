@@ -177,6 +177,26 @@ public sealed class LookCommands(TemplateCommands templates)
         return [.. copies.Values];
     }
 
+    /// <summary>
+    /// Pastes nodes copied with <see cref="Design.NodeClipboard"/> with their top left at <paramref name="at"/> and returns the
+    /// pasted ones' IDs. A layer without a look gets one, in the same undoable step.
+    /// </summary>
+    public IReadOnlyList<NodeId> Paste(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, LookGraph copied, PanelPoint at)
+    {
+        var fitted = Design.NodeClipboard.Fit(_templates.Document.Current, copied);
+        IReadOnlyList<NodeId> pasted = [];
+        _templates.Apply(EditLabels.PasteNodes, template, t => InGraph(t.LookOf(layer) is null ? t.SetLook(layer, Starting()) : t, layer, path, g =>
+        {
+            (var graph, pasted) = Design.NodeClipboard.Paste(g, fitted, at);
+            return graph;
+        }));
+        return pasted;
+    }
+
+    /// <summary>Removes nodes that were copied to be pasted elsewhere.</summary>
+    public void CutNodes(TemplateId template, LayerId layer, IReadOnlyList<NodeId> path, IReadOnlyCollection<NodeId> nodes) =>
+        Change(EditLabels.CutNodes, template, layer, path, g => g.RemoveNodes(nodes));
+
     /// <summary>How far a copy sits from its original, right and down, in panel units.</summary>
     public const decimal DuplicateOffset = 40;
 

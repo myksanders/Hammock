@@ -4428,7 +4428,7 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <comment>A yes/no value on a wire</comment>
   </data>
   <data name="Nodes_Tip" xml:space="preserve">
-    <value>Drag from a port to wire it · Shift+A add · Shift+D duplicate · Ctrl+G group · Tab open or leave a group · M mute · Delete · Home frame all</value>
+    <value>Drag from a port to wire it · Shift+A add · Shift+D duplicate · Ctrl+C, X, V copy, cut, paste · Ctrl+G group · Tab open or leave a group · M mute · Delete · Home frame all</value>
     <comment>The node panel's tooltip: how it is used</comment>
   </data>
   <data name="Menu_NodeEditor" xml:space="preserve">
@@ -6669,5 +6669,53 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   <data name="NodeProblem_PictureMissing" xml:space="preserve">
     <value>This picture isn’t in the project: choose another, or add it again</value>
     <comment>A node's warning</comment>
+  </data>
+  <data name="Edit_CutNodes" xml:space="preserve">
+    <value>Cut nodes</value>
+    <comment>Undo label</comment>
+  </data>
+  <data name="Edit_PasteNodes" xml:space="preserve">
+    <value>Paste nodes</value>
+    <comment>Undo label</comment>
+  </data>
+  <data name="Nodes_ChoosePicture" xml:space="preserve">
+    <value>Choose a picture…</value>
+    <comment>Node panel: button of a Picture file node with no picture yet</comment>
+  </data>
+  <data name="Nodes_ProjectPictures" xml:space="preserve">
+    <value>Pictures in this project</value>
+    <comment>Node panel: heading of the picture chooser</comment>
+  </data>
+  <data name="Nodes_NoPictures" xml:space="preserve">
+    <value>No pictures yet.</value>
+    <comment>Node panel: the picture chooser when the project has none</comment>
+  </data>
+  <data name="Nodes_AddPicture" xml:space="preserve">
+    <value>Add from a file…</value>
+    <comment>Node panel: button in the picture chooser</comment>
+  </data>
+  <data name="Nodes_AddPictureTitle" xml:space="preserve">
+    <value>Choose a picture to add to the project</value>
+    <comment>Title of the file dialog for the picture chooser</comment>
+  </data>
+  <data name="Nodes_BarHint" xml:space="preserve">
+    <value>Click the bar to add a colour. Drag one off to remove it.</value>
+    <comment>Node panel: under a gradient bar</comment>
+  </data>
+  <data name="Nodes_BarTip" xml:space="preserve">
+    <value>Click to add a colour, drag one to move it, double-click one to change it. Drag it off the bar, or press Delete, to remove it.</value>
+    <comment>Node panel: tip of the gradient bar</comment>
+  </data>
+  <data name="Nodes_BarPick" xml:space="preserve">
+    <value>Change this colour</value>
+    <comment>Node panel: tip of the colour button under the gradient bar</comment>
+  </data>
+  <data name="Nodes_BarPlace" xml:space="preserve">
+    <value>How far along, in percent</value>
+    <comment>Node panel: tip of the place box under the gradient bar</comment>
+  </data>
+  <data name="Nodes_BarRemove" xml:space="preserve">
+    <value>Remove this colour</value>
+    <comment>Node panel: tip of the button under the gradient bar</comment>
   </data>
 </root>

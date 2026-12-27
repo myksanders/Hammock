@@ -81,6 +81,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         _design = design;
         var ui = SynchronizationContext.Current ?? throw new InvalidOperationException("The node panel belongs to the UI thread.");
         _previews = new Drawing.WirePreviews(ui);
+        _thumbnails = new Drawing.Thumbnails(design.Owner.Pictures);
         _previews.Ready += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         _onRefined = (_, _) => ui.Post(_ => RefreshTimes(), null);
         design.Owner.Live.Refined += _onRefined;
@@ -91,6 +92,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
     private readonly IReadOnlyList<NodeChoice> _kinds;
     private readonly Drawing.WirePreviews _previews;
+    private readonly Drawing.Thumbnails _thumbnails;
     private readonly EventHandler _onRefined;
 
     /// <summary>Stops the panel's background work, as the project closes; done once nothing of it uses the project's pictures.</summary>
@@ -124,6 +126,9 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
 
     /// <summary>What each wire carries for the preview card, as text; picture wires get pictures in step 3.</summary>
     public IReadOnlyDictionary<LookLink, string> WireText { get; private set; } = new Dictionary<LookLink, string>();
+
+    /// <summary>The colour each colour wire carries for the preview card.</summary>
+    public IReadOnlyDictionary<LookLink, Colour> WireColours { get; private set; } = new Dictionary<LookLink, Colour>();
 
     /// <summary>The layer drawn through what flows along each picture wire, for the preview card.</summary>
     public IReadOnlyDictionary<LookLink, Bitmap> WirePictures => _previews.Pictures;
@@ -686,6 +691,41 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
     }
 
+    // What Copy or Cut took, for this project: Paste puts it in whichever layer's look, or group, is open.
+    private LookGraph? _copied;
+
+    /// <summary>Ctrl+C: copies the selected nodes and the wires among them.</summary>
+    [RelayCommand]
+    private void CopySelected() => _copied = Graph is { } g && NodeClipboard.Copy(g, _selected) is { } copied ? copied : _copied;
+
+    /// <summary>Ctrl+X: copies the selected nodes and takes them away.</summary>
+    [RelayCommand]
+    private void CutSelected()
+    {
+        if (_template is { } t && _layer is { } l && Graph is { } g && NodeClipboard.Copy(g, _selected) is { } copied)
+        {
+            _copied = copied;
+            var nodes = _selected.ToList();
+            Project.Try(() => Looks.CutNodes(t, l, _path, nodes));
+        }
+    }
+
+    /// <summary>Ctrl+V: pastes the copied nodes, their middle at <paramref name="at"/>. A layer without a look gets one.</summary>
+    public void Paste(Point at)
+    {
+        if (_template is not { } t || _layer is not { } l || _copied is not { } copied || (Graph is null && !CanAddLook))
+        {
+            return;
+        }
+
+        var size = NodeLayout.Extent(NodeLayout.Lay(copied, _shownLayer)).Size;
+        IReadOnlyList<NodeId> pasted = [];
+        if (Project.Try(() => pasted = Looks.Paste(t, l, _path, copied, Panel(new Point(at.X - (size.Width / 2), at.Y - (size.Height / 2))))))
+        {
+            Select(pasted);
+        }
+    }
+
     [RelayCommand]
     private void GroupSelected()
     {
@@ -878,6 +918,43 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
     }
 
+    /// <summary>Starts dragging a setting of the selected node: one undo step when the change is finished.</summary>
+    internal TemplateChange? BeginSetting() =>
+        _template is { } t && _layer is not null ? Project.Session.Templates.BeginChange(EditLabels.ChangeNodeSetting, t) : null;
+
+    /// <summary>Shows a setting as it is while being dragged.</summary>
+    internal void ShowSetting(TemplateChange change, NodeId node, string name, LookValue? value)
+    {
+        if (_layer is { } l)
+        {
+            var path = _path.ToList();
+            change.Show(t => LookCommands.InGraph(t, l, path, g => g.UpdateNode(node, n => n.Set(name, value))));
+        }
+    }
+
+    // --- The project's pictures, for the picture chooser ---
+
+    internal IReadOnlyList<string> Assets() => Project.Session.Assets.All();
+
+    internal Bitmap? Thumbnail(string asset) => _thumbnails.Of(asset);
+
+    /// <summary>Copies a picture file into the project; null when none is chosen or it can't be read.</summary>
+    internal async Task<string?> AddPictureAsync() =>
+        await Dialogs.PickArtFileAsync(Strings.Nodes_AddPictureTitle) is { } file ? (await _design.AddPictureAsync(file))?.Asset : null;
+
+    /// <summary>A picture was read, or changed on disk: a node laying it may work now, and the chooser can show it.</summary>
+    public void PicturesChanged()
+    {
+        if (_template is { } t && _layer is { } l && Current.FindTemplate(t)?.LookOf(l) is { } look && look.Values().Any(v => v is AssetSetting))
+        {
+            Refresh();
+        }
+        else if (Settings.OfType<AssetSettingRow>().Any())
+        {
+            RefreshSettings();
+        }
+    }
+
     /// <summary>Who else moves when the shared light is changed here.</summary>
     internal string? SharedLightNote() =>
         _template is not { } t || _layer is not { } l ? null : SharedLight.OtherLayers(Current, t, l) switch
@@ -944,6 +1021,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         if (look is null || template is null || layer is not { } id || Graph is not { } shown)
         {
             WireText = new Dictionary<LookLink, string>();
+            WireColours = new Dictionary<LookLink, Colour>();
             Problems = new Dictionary<NodeId, string>();
             _previews.Clear();
             _ownPictures = new Dictionary<NodeId, IReadOnlySet<Effect>>();
@@ -953,10 +1031,12 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         }
 
         var card = _design.PreviewCardOrBlank;
-        var context = new LookContext(card, Current.Schema, v => Wording.Of(v)) { Light = Current.Light, Layer = _shownLayer };
+        var context = new LookContext(card, Current.Schema, v => Wording.Of(v)) { Light = Current.Light, Layer = _shownLayer, HasPicture = Project.Session.Assets.Has };
         var (values, problems) = LookEngine.WireValues(look, _path, context);
         var whole = LookEngine.Evaluate(look, context).Problems;
         WireText = values.Select(v => (v.Key, Text: Describe(v.Value))).Where(v => v.Text is not null).ToDictionary(v => v.Key, v => v.Text!);
+
+        WireColours = values.Where(v => v.Value is ColourFlow).ToDictionary(v => v.Key, v => ((ColourFlow)v.Value).Colour);
 
         // The look exactly as the card draws it, swatches worked out: the pictures on its wires, and what each node costs.
         var drawn = CardEvaluator.ForCard(Current, template, card);
@@ -1056,6 +1136,20 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
     public string? TimeTip(NodeId node) => NodeTimes.TryGetValue(node, out var time) && LookTime is { TotalMilliseconds: > 0 } all
         ? Wording.Format(Strings.Nodes_NodeTime, Milliseconds(time), Math.Round(100 * time / all).ToString("0", Wording.Culture))
         : null;
+
+    /// <summary>A gradient's colours from end to end: its own, or what the wires into it carry for the preview card.</summary>
+    internal ColourRow RowOf(LookGraph graph, LookNode node, string name)
+    {
+        Colour? Of(string input) => graph.LinkInto(node.Id, input) is { } link
+            ? WireColours.GetValueOrDefault(link)
+            : ((node.SettingOf(input) ?? NodeCatalogue.Find(node.Kind)?.Input(input)?.Default) as ColourSetting)?.Colour;
+        var (start, middle, end) = NodeCatalogue.EndsOf(node.Kind);
+        return new ColourRow(
+            Of(start) ?? RgbColour.Black,
+            middle is null ? null : Of(middle),
+            Of(end) ?? RgbColour.White,
+            node.SettingOf(name) is ColoursSetting row ? row.Row : []);
+    }
 
     /// <summary>What a node's "?" shows.</summary>
     public NodeHelp? HelpFor(NodeId id)
@@ -1211,9 +1305,20 @@ internal abstract partial class NodeSettingRow(NodeEditorViewModel owner, LookNo
 
         foreach (var option in kind?.Options ?? [])
         {
-            rows.Add(option.Type == OptionType.Field
-                ? new FieldSettingRow(owner, node, option.Name, node.SettingOf(option.Name) is FieldSetting f ? f.Field : null)
-                : new ChoiceSettingRow(owner, node, option, node.SettingOf(option.Name) is ChoiceSetting c ? c.Choice : option.Default));
+            // A gradient's bar comes right under the colours at its ends; which picture comes before how it is laid.
+            var place = option.Type switch
+            {
+                OptionType.Colours => rows.FindIndex(r => r.Name == NodeCatalogue.EndsOf(node.Kind).End) + 1,
+                OptionType.Asset => 0,
+                _ => rows.Count,
+            };
+            rows.Insert(place, option.Type switch
+            {
+                OptionType.Field => new FieldSettingRow(owner, node, option.Name, node.SettingOf(option.Name) is FieldSetting f ? f.Field : null),
+                OptionType.Colours => new ColoursSettingRow(owner, node, option.Name, owner.RowOf(graph, node, option.Name)),
+                OptionType.Asset => new AssetSettingRow(owner, node, option.Name, node.SettingOf(option.Name) is AssetSetting a ? a.Asset : null),
+                _ => new ChoiceSettingRow(owner, node, option, node.SettingOf(option.Name) is ChoiceSetting c ? c.Choice : option.Default),
+            });
         }
 
         return rows;

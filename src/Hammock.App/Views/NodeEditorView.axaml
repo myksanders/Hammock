@@ -77,6 +77,69 @@
         </ComboBox>
       </DockPanel>
     </DataTemplate>
+    <!-- More colours: the gradient bar, and the chosen colour's own settings under it. -->
+    <DataTemplate DataType="vm:ColoursSettingRow" x:DataType="vm:ColoursSettingRow">
+      <StackPanel Spacing="4" Margin="0,4">
+        <TextBlock Classes="label" Text="{Binding Label}" />
+        <c:GradientBar Row="{Binding}" ToolTip.Tip="{x:Static res:Strings.Nodes_BarTip}" ToolTip.ShowDelay="1200" />
+        <TextBlock Classes="dim" TextWrapping="Wrap" MinHeight="26" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Nodes_BarHint}" IsVisible="{Binding HasHint}" />
+        <DockPanel IsVisible="{Binding HasSelected}">
+          <Button DockPanel.Dock="Right" Classes="tool" Padding="4" Margin="4,0,0,0" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static res:Strings.Nodes_BarRemove}">
+            <c:Icon Data="{StaticResource Icon.Delete}" />
+          </Button>
+          <c:NumberBox DockPanel.Dock="Right" Width="58" Margin="6,0,0,0" Step="1" Minimum="0" Maximum="100" Text="{Binding PlaceText, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="{x:Static res:Strings.Nodes_BarPlace}" />
+          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding PickCommand}" ToolTip.Tip="{x:Static res:Strings.Nodes_BarPick}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="14" Height="14" Background="{Binding Brush}" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="1" />
+              <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Button>
+        </DockPanel>
+      </StackPanel>
+    </DataTemplate>
+    <!-- One of the project's pictures: the one laid, and a chooser with them all. -->
+    <DataTemplate DataType="vm:AssetSettingRow" x:DataType="vm:AssetSettingRow">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Width="80" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="6,4" Click="OnChoosePictureClick">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Width="30" Height="30" Background="{StaticResource Hammock.Base}" CornerRadius="2" ClipToBounds="True"
+                    IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+            </Border>
+            <TextBlock VerticalAlignment="Center" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="LeftEdgeAlignedTop" Closed="OnPicturesClosed">
+              <StackPanel Width="292" Spacing="8">
+                <TextBlock Classes="label" Text="{x:Static res:Strings.Nodes_ProjectPictures}" />
+                <TextBlock Classes="dim" Text="{x:Static res:Strings.Nodes_NoPictures}" IsVisible="{Binding HasNone}" />
+                <ScrollViewer MaxHeight="320" HorizontalScrollBarVisibility="Disabled">
+                  <ItemsControl ItemsSource="{Binding Tiles}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AssetTile">
+                        <Button Classes="tool" Classes.active="{Binding IsChosen}" Width="96" Padding="6" ToolTip.Tip="{Binding Asset}" Click="OnPictureClick">
+                          <StackPanel Spacing="4">
+                            <Border Height="64" Background="{StaticResource Hammock.Base}" CornerRadius="2" ClipToBounds="True">
+                              <Image Source="{Binding Picture}" Stretch="Uniform" />
+                            </Border>
+                            <TextBlock HorizontalAlignment="Center" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <Button HorizontalAlignment="Left" Content="{x:Static res:Strings.Nodes_AddPicture}" Click="OnAddPictureClick" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </DockPanel>
+    </DataTemplate>
     <DataTemplate DataType="vm:FieldSettingRow" x:DataType="vm:FieldSettingRow">
       <DockPanel>
         <TextBlock DockPanel.Dock="Left" Classes="label" Width="128" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -64,6 +65,43 @@ internal sealed partial class NodeEditorView : UserControl
         OpenAddNode(Graph.ToPanel(new Avalonia.Point(Graph.Bounds.Width / 3, Graph.Bounds.Height / 3)));
 
     private void OnFrameAllClick(object? sender, RoutedEventArgs e) => Graph.FrameAll();
+
+    // The picture chooser that is open, to close once a picture is chosen.
+    private (FlyoutBase Flyout, AssetSettingRow Row)? _pictures;
+
+    // The button opens its flyout itself, after this.
+    private void OnChoosePictureClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Flyout: { } flyout, DataContext: AssetSettingRow row })
+        {
+            row.Open();
+            _pictures = (flyout, row);
+        }
+    }
+
+    private void OnPicturesClosed(object? sender, EventArgs e)
+    {
+        _pictures?.Row.Close();
+        _pictures = null;
+    }
+
+    private void OnPictureClick(object? sender, RoutedEventArgs e)
+    {
+        if (_pictures is { } open && sender is Button { DataContext: AssetTile tile })
+        {
+            open.Flyout.Hide();
+            open.Row.Choose(tile);
+        }
+    }
+
+    private async void OnAddPictureClick(object? sender, RoutedEventArgs e)
+    {
+        if (_pictures is { } open)
+        {
+            open.Flyout.Hide();
+            await open.Row.ChooseFileAsync();
+        }
+    }
 
     private void AddChosen()
     {

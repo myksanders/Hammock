@@ -779,6 +779,174 @@ public sealed class NodeEditorTests : IDisposable
         await CloseAsync(window);
     }
 
+    [AvaloniaFact]
+    public async Task The_gradient_bar_adds_drags_and_drops_off_a_colour_each_as_one_undo_step()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("picture.gradient", new Point(0, 200));
+        var gradient = Assert.Single(nodes.Selected);
+        Dispatcher.UIThread.RunJobs();
+        var bar = window.GetVisualDescendants().OfType<GradientBar>().Single();
+        bar.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        ValueList<PlacedColour> Row() => nodes.Graph!.Find(gradient)!.SettingOf("More colours") is ColoursSetting c ? c.Row : [];
+        Point At(double place, double y) => bar.TranslatePoint(new Point(bar.At(place), y), window)!.Value;
+
+        // A click on the bar adds the colour there; moving on before letting go places it.
+        window.MouseDown(At(0.25, 8), MouseButton.Left);
+        window.MouseMove(At(0.5, 8));
+        window.MouseUp(At(0.5, 8), MouseButton.Left);
+        Assert.Equal(0.5, Assert.Single(Row()).Place, 0.005);
+
+        // Another, then dragged past the first by its mark.
+        window.MouseDown(At(0.75, 8), MouseButton.Left);
+        window.MouseUp(At(0.75, 8), MouseButton.Left);
+        var last = Row()[1].Colour;
+        window.MouseDown(At(0.75, 28), MouseButton.Left);
+        window.MouseMove(At(0.6, 28));
+        window.MouseMove(At(0.1, 28));
+        window.MouseUp(At(0.1, 28), MouseButton.Left);
+        Assert.Equal(last, Row()[0].Colour);
+        Assert.Equal(0.1, Row()[0].Place, 0.005);
+
+        // Off the bar it goes; Escape while dragging puts it back.
+        window.MouseDown(At(0.1, 28), MouseButton.Left);
+        window.MouseMove(At(0.1, 90));
+        Assert.Single(Row());
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Assert.Equal(2, Row().Count);
+        window.MouseUp(At(0.1, 90), MouseButton.Left);
+        window.MouseDown(At(0.1, 28), MouseButton.Left);
+        window.MouseMove(At(0.1, 90));
+        window.MouseUp(At(0.1, 90), MouseButton.Left);
+        Assert.Single(Row());
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(0.1, Row()[0].Place, 0.005);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal([0.5, 0.75], Row().Select(c => Math.Round(c.Place, 2)));
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        Assert.Empty(Row());
+        Assert.NotNull(nodes.Graph!.Find(gradient));
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_colour_on_the_bar_is_set_by_its_boxes_and_removed_by_the_delete_key_not_the_node()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("colour.gradient-map", new Point(0, 200));
+        var map = Assert.Single(nodes.Selected);
+        Dispatcher.UIThread.RunJobs();
+        var row = Assert.IsType<ColoursSettingRow>(nodes.Settings.Single(r => r.Name == "More colours"));
+        Assert.True(row.HasHint);
+        row.Add(0.4);
+        row.Release();
+        Assert.True(row.HasSelected);
+
+        dialogs.Colour = picker =>
+        {
+            picker.Hex = "FFC800";
+            picker.CommitHex();
+            return true;
+        };
+        await row.PickCommand.ExecuteAsync(null);
+        row.PlaceText = "30";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(new ColoursSetting([new PlacedColour(0.3, new RgbColour(255, 200, 0))]), nodes.Graph!.Find(map)!.SettingOf("More colours"));
+        Assert.Same(row, nodes.Settings.Single(r => r.Name == "More colours")); // the bar stays the same bar
+
+        window.GetVisualDescendants().OfType<GradientBar>().Single().Focus();
+        window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.Shift);
+        Assert.Equal("40", row.PlaceText);
+        window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(nodes.Graph!.Find(map)!.SettingOf("More colours"));
+        Assert.Single(vm.Project!.Design.Layers);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_picture_file_node_chooses_from_the_projects_pictures_or_adds_one()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("picture.file", new Point(0, 200));
+        var file = Assert.Single(nodes.Selected);
+        Assert.True(nodes.Connect(file, "Picture", nodes.Graph!.Nodes.Single(n => n.Kind == NodeCatalogue.LookOut).Id, "Look"));
+        Assert.Equal(Strings.NodeProblem_NoPicture, nodes.Problems[file]);
+        var row = Assert.IsType<AssetSettingRow>(nodes.Settings.Single(r => r.Name == "File"));
+        row.Open();
+        Assert.True(row.HasNone);
+
+        using (var bitmap = new SkiaSharp.SKBitmap(40, 20))
+        {
+            bitmap.Erase(SkiaSharp.SKColors.Beige);
+            using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(_temp.Sub("paper.png"), data.ToArray());
+        }
+
+        dialogs.Files.Enqueue(_temp.Sub("paper.png"));
+        await row.ChooseFileAsync();
+        Assert.Equal(new AssetSetting("paper.png"), nodes.Graph!.Find(file)!.SettingOf("File"));
+        Assert.False(nodes.Problems.ContainsKey(file));
+        for (var i = 0; i < 400 && Assert.IsType<AssetSettingRow>(nodes.Settings.Single(r => r.Name == "File")).Picture is null; i++)
+        {
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        row = Assert.IsType<AssetSettingRow>(nodes.Settings.Single(r => r.Name == "File"));
+        Assert.NotNull(row.Picture);
+        row.Open();
+        var tile = Assert.Single(row.Tiles);
+        Assert.Equal(("paper", true), (tile.Name, tile.IsChosen));
+
+        File.Delete(vm.Project!.Session.Assets.PathOf("paper.png")!);
+        nodes.Refresh();
+        Assert.Equal(Strings.NodeProblem_PictureMissing, nodes.Problems[file]);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Copied_nodes_paste_at_the_pointer_and_onto_a_layer_without_a_look()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.AddNode("picture.blur", new Point(0, 200));
+        Dispatcher.UIThread.RunJobs();
+        var graph = window.GetVisualDescendants().OfType<NodeGraph>().Single();
+        graph.Focus();
+        window.KeyPressQwerty(PhysicalKey.C, RawInputModifiers.Control);
+        window.MouseMove(graph.TranslatePoint(new Point(150, 160), window)!.Value);
+        window.KeyPressQwerty(PhysicalKey.V, RawInputModifiers.Control);
+
+        var pasted = nodes.Boxes.Single(b => b.Node.Id == Assert.Single(nodes.Selected));
+        Assert.Equal(graph.ToPanel(new Point(150, 160)).X, pasted.Bounds.Center.X, 1.0);
+        Assert.Equal(graph.ToPanel(new Point(150, 160)).Y, pasted.Bounds.Center.Y, 1.0);
+
+        window.KeyPressQwerty(PhysicalKey.X, RawInputModifiers.Control);
+        Assert.Single(nodes.Graph!.Nodes, n => n.Kind == "picture.blur");
+
+        // Another layer, which has no look yet: it gets one.
+        DrawRectangle(vm.Project!.Design, 80, 60, 120, 90);
+        Assert.Null(nodes.Graph);
+        graph.Focus();
+        window.KeyPressQwerty(PhysicalKey.V, RawInputModifiers.Control);
+        Assert.Single(nodes.Graph!.Nodes, n => n.Kind == "picture.blur");
+        Assert.Equal(2, vm.Project.Design.Layers.Count); // the layer's own Paste stayed out of it
+        await CloseAsync(window);
+    }
+
     // Lets the background drawing of the wires' pictures finish.
     private static async Task PreviewsAsync(NodeEditorViewModel nodes)
     {

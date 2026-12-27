@@ -477,6 +477,12 @@ internal sealed class NodeGraph : Control
                 {
                     var label = Text(NodeText.Port(row.Name), Brush("Hammock.TextDim"), small: true);
                     context.DrawText(label, new Point(row.Bounds.X + 12, middle - (label.Height / 2)));
+                    if (node.SettingOf(row.Name) is ColoursSetting { Row.IsEmpty: false } && Editor is { } its)
+                    {
+                        DrawRow(context, its.RowOf(graph, node, row.Name), row.Bounds.Right - 10, middle);
+                        break;
+                    }
+
                     var value = Text(OptionValue(node, row.Name), Brush("Hammock.TextSoft"), small: true, maxWidth: row.Bounds.Width - label.Width - 30);
                     context.DrawText(value, new Point(row.Bounds.Right - 10 - value.Width, middle - (value.Height / 2)));
                     break;
@@ -489,6 +495,18 @@ internal sealed class NodeGraph : Control
             var fill = PortBrush(row.Type);
             context.DrawEllipse(row.Type is null ? null : fill, new Pen(row.Type is null ? fill : Brush("Hammock.Surface"), 1.5), row.Port, PortRadius, PortRadius);
         }
+    }
+
+    // A gradient's colours as a strip.
+    private void DrawRow(DrawingContext context, Services.Design.ColourRow row, double right, double middle)
+    {
+        var brush = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative) };
+        foreach (var colour in row.All)
+        {
+            brush.GradientStops.Add(new Avalonia.Media.GradientStop(ColourBrushes.ToColor(colour.Colour, Editor!.Current), colour.Place));
+        }
+
+        context.DrawRectangle(brush, new Pen(Brush("Hammock.Line"), 1), new Rect(right - 64, middle - 5, 64, 10), 2, 2);
     }
 
     private static LookValue? Value(LookNode node, NodeRow row) => node.SettingOf(row.Name) ?? NodeCatalogue.Find(node.Kind)?.Input(row.Name)?.Default;
@@ -516,6 +534,7 @@ internal sealed class NodeGraph : Control
         {
             ChoiceSetting c => NodeText.Choice(c.Choice),
             FieldSetting f => Editor?.Current.Schema.Find(f.Field)?.Name ?? "—",
+            AssetSetting a => a.Asset,
             _ => option?.Default is { } d ? NodeText.Choice(d) : "—",
         };
     }
@@ -839,6 +858,9 @@ internal sealed class NodeGraph : Control
 
             case Key.A when ctrl: editor.SelectAll(); break;
             case Key.D when shift && !ctrl: editor.DuplicateSelectedCommand.Execute(null); break;
+            case Key.C when ctrl: editor.CopySelectedCommand.Execute(null); break;
+            case Key.X when ctrl: editor.CutSelectedCommand.Execute(null); break;
+            case Key.V when ctrl: editor.Paste(ToPanel(Bounds.Contains(_pointer) ? _pointer : new Point(Bounds.Width / 2, Bounds.Height / 2))); break;
             case Key.G when ctrl && shift: editor.UngroupSelectedCommand.Execute(null); break;
             case Key.G when ctrl: editor.GroupSelectedCommand.Execute(null); break;
             case Key.Tab when editor.Selected.Count == 1 && editor.Graph?.Find(editor.Selected.First())?.Inner is not null: editor.OpenGroupCommand.Execute(null); break;

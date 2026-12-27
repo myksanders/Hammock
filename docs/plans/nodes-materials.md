@@ -106,7 +106,9 @@ A deck that shows what every ready-made effect does. **Show, don't tell:** no ex
    Still slower than the distance, over a texture that fills the card: a warp (about 90 ms) and a long streak (100 to 200 ms, half of it the
    texture itself, drawn further out as well). On an ordinary layer both are quicker than it.
    A texture without an edge of its own isn't pushed past the layer by a warp or streak: there is no edge to push.*
-4. **The panel:** the gradient bar, the picture chooser, copy and paste.
+4. ✅ **The panel:** the gradient bar, the picture chooser, copy and paste.
+   *Done. The bar sits right under the colours at its ends, and a colour added is the one the bar already had there, so nothing jumps.
+   Copying a whole look (Ctrl+A, Ctrl+C) and pasting it on a layer without one gives that layer the look, in one undo step.*
 5. **The six effects**, compared side by side with the sketches, on screen and in the exported PDF.
 6. **The recipe cards:** the tool, the deck, Help, the tests.
 7. **The guide:** nodes, effects, keys, *What's new*, and a page or section for the recipe cards, with pictures from the deck.

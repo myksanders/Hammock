@@ -192,6 +192,10 @@ public static class NodeCatalogue
     /// <summary>The option holding the colours between a gradient's ends.</summary>
     public const string MoreColours = "More colours";
 
+    /// <summary>The colour inputs <see cref="MoreColours"/> go between, and the one between them it replaces, if any.</summary>
+    public static (string Start, string? Middle, string End) EndsOf(string kind) =>
+        kind == "colour.gradient-map" ? ("Shadows", "Midtones", "Highlights") : ("Start", null, "End");
+
     private static readonly NumberSetting Hundred = new(100);
 
     private static readonly FrozenDictionary<string, LookBlend> Blends = new Dictionary<string, LookBlend>
@@ -869,19 +873,7 @@ public static class NodeCatalogue
     };
 
     // Two colours of one kind mixed channel by channel; RGB and CMYK can't be without a print profile, so the node fails.
-    private static Colour Mix(Colour a, Colour b, double t)
-    {
-        static byte Byte(byte x, byte y, double t) => (byte)Math.Round(x + ((y - x) * t));
-        static decimal Ink(decimal x, decimal y, double t) => Math.Round(x + ((y - x) * (decimal)t), 1);
-        return (a, b) switch
-        {
-            (RgbColour x, RgbColour y) when x.Space == y.Space => new RgbColour(Byte(x.R, y.R, t), Byte(x.G, y.G, t), Byte(x.B, y.B, t), x.Space),
-            (CmykColour x, CmykColour y) => new CmykColour(Ink(x.C, y.C, t), Ink(x.M, y.M, t), Ink(x.Y, y.Y, t), Ink(x.K, y.K, t)),
-            _ when t <= 0 => a,
-            _ when t >= 1 => b,
-            _ => throw new NodeFailedException(LookProblemKind.MixedColourKinds),
-        };
-    }
+    private static Colour Mix(Colour a, Colour b, double t) => ColourMix.Between(a, b, t) ?? throw new NodeFailedException(LookProblemKind.MixedColourKinds);
 
     private static Dictionary<string, Flow> Shaped(LookShape shape) => Out("Shape", new ShapeFlow(shape));
 
