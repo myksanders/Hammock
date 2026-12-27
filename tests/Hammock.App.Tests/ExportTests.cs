@@ -321,9 +321,10 @@ public sealed class ExportTests : IDisposable
         await project.ShowExport3DCommand.ExecuteAsync(null);
 
         // Half see-through words bring half as much. Raised is half the height to begin with, and strokes as thin as these don't reach it: their shoulders meet.
+        // Drawn finely enough they reach 0.13 of the full height, and a little more at so few pixels a stroke.
         var full = 255 * opacity / 100.0;
         Assert.Equal(full, Most("Metallic"), 2.0);
-        Assert.InRange(Most("Height"), full * 0.2, full * 0.51);
+        Assert.InRange(Most("Height"), full * 0.1, full * 0.51);
         await CloseAsync(window);
 
         int Most(string map)

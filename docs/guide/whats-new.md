@@ -16,6 +16,11 @@ the older one.
 - **[Three new ready-made effects](looks-and-nodes.md#real-foil-and-height)**: foil edge, foil sparkle and raised, each with a recipe card.
 - **Composite** has a new choice, **In front, inside**: it clips one picture to another, like a clipping mask.
 
+## 0.22.1
+
+- **Fixed:** an edge that is almost level or upright had small steps in it after Grow or Shrink, and so in Outline and Inner outline. It is
+  smooth now, and so is the light on Bevel, Emboss and Faux foil. Cards you already have change by less than a pixel.
+
 ## 0.22: materials, and many from one
 
 - **[Six effects that make many from one](looks-and-nodes.md#making-many)**: studs, sunburst, scatter, count, rough edge and dashes. They stay sharp
