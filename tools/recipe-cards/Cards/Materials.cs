@@ -31,7 +31,7 @@ internal static class Materials
             ],
             ("Beetle",
             [
-                new Effect(BuiltInRecipes.Foil, ("Colours", Effect.Text("rainbow")), ("Relief", Effect.Mm(4.5)), ("Soften", Effect.Mm(0.6))),
+                new Effect(BuiltInRecipes.FauxFoil, ("Colours", Effect.Text("rainbow")), ("Relief", Effect.Mm(4.5)), ("Soften", Effect.Mm(0.6))),
                 new Effect(BuiltInRecipes.DropShadow, ("Distance", Effect.Mm(1.4)), ("Size", Effect.Mm(1.6))),
             ]));
     }

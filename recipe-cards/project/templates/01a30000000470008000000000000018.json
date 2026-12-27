@@ -1,7 +1,7 @@
 {
   "format": 19,
   "id": "01a30000000470008000000000000018",
-  "name": "Foil back",
+  "name": "Faux foil back",
   "width": "63mm",
   "height": "88mm",
   "bleed": "3mm",
@@ -2464,7 +2464,7 @@
             260,
             0
           ],
-          "label": "Foil",
+          "label": "Faux foil",
           "settings": [
             {
               "name": "Colours",
@@ -2642,7 +2642,7 @@
             260,
             0
           ],
-          "label": "Foil",
+          "label": "Faux foil",
           "settings": [
             {
               "name": "Colours",
@@ -2932,7 +2932,7 @@
             260,
             0
           ],
-          "label": "Foil",
+          "label": "Faux foil",
           "settings": [
             {
               "name": "Colours",
@@ -3355,7 +3355,7 @@
             260,
             0
           ],
-          "label": "Foil",
+          "label": "Faux foil",
           "settings": [
             {
               "name": "Colours",

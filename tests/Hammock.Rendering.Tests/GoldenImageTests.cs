@@ -50,8 +50,8 @@ public sealed class GoldenImageTests : IDisposable
         Check($"effect-{key}", ReferenceCards.OneEffect(key), withBleed: false);
 
     [Theory]
-    [InlineData(Evaluation.Looks.BuiltInRecipes.Foil, "Colours", "silver")]
-    [InlineData(Evaluation.Looks.BuiltInRecipes.Foil, "Colours", "rainbow")]
+    [InlineData(Evaluation.Looks.BuiltInRecipes.FauxFoil, "Colours", "silver")]
+    [InlineData(Evaluation.Looks.BuiltInRecipes.FauxFoil, "Colours", "rainbow")]
     [InlineData(Evaluation.Looks.BuiltInRecipes.BrushedMetal, "Brushing", "round")]
     public void The_other_choices_of_an_effect_draw_as_approved(string key, string setting, string choice) =>
         Check($"effect-{key}-{choice}", ReferenceCards.OneEffect(key, 11, (setting, new Model.Templates.TextSetting(choice))), withBleed: false);

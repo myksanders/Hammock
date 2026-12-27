@@ -6718,11 +6718,11 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Remove this colour</value>
     <comment>Node panel: tip of the button under the gradient bar</comment>
   </data>
-  <data name="Recipe_foil" xml:space="preserve">
-    <value>Foil</value>
+  <data name="Recipe_faux_foil" xml:space="preserve">
+    <value>Faux foil</value>
     <comment>Name of a ready-made effect</comment>
   </data>
-  <data name="RecipeHelp_foil" xml:space="preserve">
+  <data name="RecipeHelp_faux_foil" xml:space="preserve">
     <value>Turns the layer into gold, silver or rainbow foil that catches the light. It is printed colour that looks like foil; for real foil, ask a print shop. Colours takes gold, silver or rainbow, also from a card field.</value>
     <comment>What the ready-made effect does</comment>
   </data>

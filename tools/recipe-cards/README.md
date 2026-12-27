@@ -6,7 +6,7 @@ Makes [recipe-cards/project](../../recipe-cards), the deck with a card for every
 ```bash
 dotnet run --project tools/recipe-cards -c Release                                # writes the deck
 dotnet run --project tools/recipe-cards -c Release -- pictures out 200            # and pictures of it, at 200 pixels an inch
-dotnet run --project tools/recipe-cards -c Release -- pictures out 400 foil cloth # only these cards
+dotnet run --project tools/recipe-cards -c Release -- pictures out 400 faux-foil cloth # only these cards
 dotnet run --project tools/recipe-cards -c Release -- pictures out pdf            # the PDF of the first print setup instead
 ```
 

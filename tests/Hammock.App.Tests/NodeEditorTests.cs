@@ -836,13 +836,13 @@ public sealed class NodeEditorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task A_foils_colours_are_chosen_from_a_list_of_words_beside_the_box()
+    public async Task A_faux_foils_colours_are_chosen_from_a_list_of_words_beside_the_box()
     {
         var (window, vm, dialogs) = await OpenAsync();
         vm.ShowNodeEditor = true;
         vm.Mode = 1;
         var nodes = await WithLookAsync(vm, dialogs);
-        nodes.Add(nodes.Choices.Single(c => c.Title == Strings.Recipe_foil), new Point(0, 200));
+        nodes.Add(nodes.Choices.Single(c => c.Title == Strings.Recipe_faux_foil), new Point(0, 200));
         var foil = Assert.Single(nodes.Selected);
         Dispatcher.UIThread.RunJobs();
         var row = Assert.IsType<TextSettingRow>(nodes.Settings.Single(r => r.Name == "Colours"));

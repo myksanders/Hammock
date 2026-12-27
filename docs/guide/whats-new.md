@@ -7,7 +7,7 @@ the older one.
 
 ## 0.22: materials
 
-- **[Six new ready-made effects](looks-and-nodes.md#materials)**: foil in gold, silver or rainbow, halftone, worn ink, letterpress, brushed metal
+- **[Six new ready-made effects](looks-and-nodes.md#materials)**: faux foil in gold, silver or rainbow, halftone, worn ink, letterpress, brushed metal
   and cloth. They are worked out, not photographed, so they fit any size and add nothing to your files.
 - **[Recipe cards](looks-and-nodes.md#the-recipe-cards)**: a printable card for every ready-made effect. The front shows it, the back shows how its nodes
   make it. **Help > Recipe Cards** opens your own copy to take apart.

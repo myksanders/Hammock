@@ -1,7 +1,7 @@
 {
   "format": 19,
   "id": "01a30000000470008000000000000017",
-  "name": "Foil",
+  "name": "Faux foil",
   "width": "63mm",
   "height": "88mm",
   "bleed": "3mm",
@@ -409,7 +409,7 @@
             260,
             0
           ],
-          "label": "Foil",
+          "label": "Faux foil",
           "settings": [
             {
               "name": "Colours",

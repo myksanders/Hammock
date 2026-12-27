@@ -38,7 +38,7 @@ internal static class EdgesAndColours
             ],
             ("Slab", [new Effect(BuiltInRecipes.DropShadow, ("Distance", Effect.Mm(1)), ("Size", Effect.Mm(1.6)), ("Colour", Effect.Rgb("#5A2418")), ("Opacity", Effect.Number(55)))]),
             ("Pieces", [new Effect(BuiltInRecipes.Bevel, ("Size", Effect.Mm(1.9)), ("Soften", Effect.Mm(0.3)), ("Highlight opacity", Effect.Number(45)), ("Shadow opacity", Effect.Number(60)), ("Shadow colour", Effect.Rgb("#2A1008")), ("Highlight colour", Effect.Rgb("#FFD9B0")))]),
-            ("Foil", [new Effect(BuiltInRecipes.Foil, ("Colours", Effect.Text("silver")), ("Relief", Effect.Mm(2)))]),
+            ("Foil", [new Effect(BuiltInRecipes.FauxFoil, ("Colours", Effect.Text("silver")), ("Relief", Effect.Mm(2)))]),
             ("Sleeve", [new Effect(BuiltInRecipes.DropShadow, ("Distance", Effect.Mm(0.6)), ("Size", Effect.Mm(1.4)), ("Opacity", Effect.Number(55)))]));
     }
 

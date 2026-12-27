@@ -13,7 +13,7 @@ public sealed class LookSpeedTests
     {
         var sources = new ReferenceCards.Sources();
         foreach (var (key, template) in new[] { BuiltInRecipes.Bevel, BuiltInRecipes.DropShadow, BuiltInRecipes.OuterGlow,
-                BuiltInRecipes.Foil, BuiltInRecipes.Halftone, BuiltInRecipes.WornInk, BuiltInRecipes.Letterpress, BuiltInRecipes.BrushedMetal, BuiltInRecipes.Cloth }
+                BuiltInRecipes.FauxFoil, BuiltInRecipes.Halftone, BuiltInRecipes.WornInk, BuiltInRecipes.Letterpress, BuiltInRecipes.BrushedMetal, BuiltInRecipes.Cloth }
             .Select(k => (k, ReferenceCards.OneEffect(k))).Append(("noise per card", ReferenceCards.OneNode("picture.noise"))))
         {
             var cards = Enumerable.Range(1, 40).Select(n => CardEvaluator.Evaluate(template, ReferenceCards.Card("Unit", n))!).ToList();

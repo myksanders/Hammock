@@ -80,7 +80,7 @@ look you have, choose a layer without one, and press Ctrl+V in the panel.
 
 ### Settings that choose
 
-Some settings are words, such as a foil's **Colours**: *gold*, *silver* or *rainbow*. The small arrow beside the box lists them. As they are
+Some settings are words, such as a faux foil's **Colours**: *gold*, *silver* or *rainbow*. The small arrow beside the box lists them. As they are
 words, a card field can choose too: wire **Card field** into Colours, and a card whose Rarity says *gold* gets gold.
 
 ### Reading a node
@@ -202,17 +202,17 @@ resolution, and differ from card to card where they should.
 
 | Effect | Makes | Settings |
 |---|---|---|
-| Foil | Metal foil that catches the light | Colours (*gold*, *silver*, *rainbow*), Shift, Relief, Soften, Shine, and the light |
+| Faux foil | Metal foil that catches the light | Colours (*gold*, *silver*, *rainbow*), Shift, Relief, Soften, Shine, and the light |
 | Halftone | A comic's dots, larger where the layer is darker | Ink, Size, Angle, Strength |
 | Worn ink | An old stamp: rough edges and missing specks | Wear, Roughness, Grain, Seed, Per card |
 | Letterpress | Print pressed into thick paper; on a layer larger than the card, the paper itself | Depth, Paper grain, and the light |
 | Brushed metal | Steel, brass, or any colour | Colour, Grain, Brushing (*straight*, *round*), Edge, and the light |
 | Cloth | Weave with soft folds; the layer keeps its own colours | Colour (a tint), Weave size, Folds, and the light |
 
-![The Foil card in Hammock: a beetle in rainbow foil, with its nodes below](images/foil-nodes.png)
+![The Faux foil card in Hammock: a beetle in rainbow, with its nodes below](images/faux-foil-nodes.png)
 
-- **Foil is printed colour that looks like foil.** It doesn't shine when you tilt the card. Real foil stamping is a print shop's job.
-- **Relief** (Foil), **Depth** (Letterpress) and **Edge** (Brushed metal) are lengths: try about a tenth of the layer's size for foil.
+- **Faux foil is printed colour that looks like foil.** It doesn't shine when you tilt the card. Real foil stamping is a print shop's job.
+- **Relief** (Faux foil), **Depth** (Letterpress) and **Edge** (Brushed metal) are lengths: try about a tenth of the layer's size for faux foil.
 - Text under a material is printed as a picture, not as sharp letters, so keep small rules text plain. Worn ink stays readable from about 7 pt.
 
 ### The recipe cards
@@ -222,7 +222,7 @@ how it's made, node by node, from the plain layer to the finished one.
 
 ![The seventeen recipe cards](images/recipe-cards.png)
 
-![The front and the back of the Foil card](images/recipe-card-foil.png)
+![The front and the back of the Faux foil card](images/recipe-card-faux-foil.png)
 
 - It's **your own copy**, made in your Hammock folder each time you choose it, so nothing you do to it can go wrong.
 - Every look is **live**. Pick the layer on a card, open the node panel, double-click the effect, and there are its nodes. Copy them to a card of

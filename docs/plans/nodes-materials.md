@@ -22,7 +22,8 @@ screen and in the PDF, and every ready-made effect has a recipe card.
 - **B. Fewer, stronger nodes.** Where a node we have can learn something, it does (Noise, Gradient, Gradient map, Blend). A new
   kind is only for a new idea.
 - **C. Old looks don't change.** Every new input's default gives exactly today's picture; the golden pictures prove it.
-- **D. Foil means printed colour that looks like foil.** The guide says so. Real foil stamping is a print shop's job and isn't
+- **D. The effect is called "Faux foil", key `faux-foil`: printed colour that looks like foil.** The guide says so. The plain name is kept for real foil,
+  a mask exported as its own print plate, in a later batch (the lead, 2026-12-27). Foil stamping itself is a print shop's job and isn't
   part of this.
 
 ## The nodes
@@ -51,7 +52,7 @@ among them, pasted at the pointer. Pasting is one undo step.
 ## The ready-made effects
 | Effect | On the group | How |
 |---|---|---|
-| **Foil** | Colours (gold, silver, rainbow: *Colours* is a gradient inside), Shift, Relief, Shine, Shared light | distance → height → light, and the same height through a repeating gradient map |
+| **Faux foil** | Colours (gold, silver, rainbow: *Colours* is a gradient inside), Shift, Relief, Shine, Shared light | distance → height → light, and the same height through a repeating gradient map |
 | **Halftone** | Ink, Size, Angle, Strength | the layer's own darkness as Tone in Pattern |
 | **Worn ink** | Wear, Roughness, Grain, Seed, Per card | warp by noise for the edge; two sizes of noise as a mask. At the default a word of 7 pt or more stays readable |
 | **Letterpress** | Depth, Paper grain, Shared light | the edge pressed *into* fibres, lit from the shared light |
@@ -76,7 +77,7 @@ A deck that shows what every ready-made effect does. **Show, don't tell:** no ex
 | Drop shadow | A kite high above a field | Gradient overlay | Mountains at sunset |
 | Inner shadow | A keyhole cut in a door | Outline | A fox as a die-cut sticker |
 | Outer glow | A lantern at night | Inner outline | A pilot's badge |
-| Inner glow | A crystal lit from within | Foil | A beetle |
+| Inner glow | A crystal lit from within | Faux foil | A beetle |
 | Bevel | A bar of chocolate | Halftone | A comic burst |
 | Emboss | A wax seal | Worn ink | A rubber stamp |
 | Colour adjust | One chameleon, four moods | Letterpress | A fern in thick paper |
@@ -110,7 +111,7 @@ A deck that shows what every ready-made effect does. **Show, don't tell:** no ex
    *Done. The bar sits right under the colours at its ends, and a colour added is the one the bar already had there, so nothing jumps.
    Copying a whole look (Ctrl+A, Ctrl+C) and pasting it on a layer without one gives that layer the look, in one undo step.*
 5. ✅ **The six effects**, compared side by side with the sketches, on screen and in the exported PDF.
-   *Done. What changed from the table above: Foil's colours follow the light each slope catches rather than the height, which gives the sketch's facets and
+   *Done. What changed from the table above: Faux foil's colours follow the light each slope catches rather than the height, which gives the sketch's facets and
    also works on flat shapes. Cloth keeps the layer's own colours, and Colour tints them, so art can be printed on cloth. A letterpress layer larger
    than the card is the paper itself. Settings that choose (gold, silver, rainbow; straight, round) are words, so a card field can choose, with a
    list beside the box in the panel. The PDF showed grey specks in white ink with holes: see-through pixels beside an edge now hold its colour.*

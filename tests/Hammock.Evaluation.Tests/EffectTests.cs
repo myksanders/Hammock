@@ -152,7 +152,7 @@ public sealed class EffectTests
     [Fact]
     public void A_setting_that_chooses_knows_its_words()
     {
-        var foil = BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.Foil).Recipe.AsGroup(default);
+        var foil = BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.FauxFoil).Recipe.AsGroup(default);
 
         Assert.Equal(["gold", "silver", "rainbow"], ChoiceWords.Of(foil, "Colours"));
         Assert.Empty(ChoiceWords.Of(foil, "Shift"));

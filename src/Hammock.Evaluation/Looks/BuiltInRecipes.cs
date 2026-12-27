@@ -26,7 +26,7 @@ public static class BuiltInRecipes
     public const string GradientOverlay = "gradient-overlay";
     public const string Outline = "outline";
     public const string InnerOutline = "inner-outline";
-    public const string Foil = "foil";
+    public const string FauxFoil = "faux-foil"; // "foil" is kept for real foil, a printing plate of its own
     public const string Halftone = "halftone";
     public const string WornInk = "worn-ink";
     public const string Letterpress = "letterpress";
@@ -48,7 +48,7 @@ public static class BuiltInRecipes
         new(GradientOverlay, MakeGradientOverlay()),
         new(Outline, MakeOutline()),
         new(InnerOutline, MakeInnerOutline()),
-        new(Foil, MakeFoil()),
+        new(FauxFoil, MakeFauxFoil()),
         new(Halftone, MakeHalftone()),
         new(WornInk, MakeWornInk()),
         new(Letterpress, MakeLetterpress()),
@@ -228,7 +228,7 @@ public static class BuiltInRecipes
     /// slope catches runs through a row of metal colours several times over, as leaf mirrors a room. A faint light across the
     /// layer keeps its flat parts from being one colour. The bright parts of the relief shine on top.
     /// </summary>
-    private static LookRecipe MakeFoil()
+    private static LookRecipe MakeFauxFoil()
     {
         var b = new Builder();
         var distance = b.Add("picture.distance", 0, 160, b.Picture, "Picture");
@@ -271,7 +271,7 @@ public static class BuiltInRecipes
         b.Expose("Soften", PortType.Length, new LengthSetting(Length.Millimetre(0.3m)), (soft, "Radius"));
         b.Expose("Shine", PortType.Number, new NumberSetting(60), (highFaded, "Opacity"));
         b.Lights(120, 40, lit, high, low);
-        return b.Done(Foil, shining);
+        return b.Done(FauxFoil, shining);
     }
 
     /// <summary>
