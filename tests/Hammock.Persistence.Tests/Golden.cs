@@ -21,7 +21,9 @@ internal static class Golden
     public static readonly FieldDef Rare = new(new FieldId(Id(6)), "Rare", FieldType.YesNo, []);
 
     /// <summary>The golden project in the current format.</summary>
-    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v18");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v19");
+
+    public static string FolderV18 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v18");
 
     public static string FolderV17 => Path.Combine(AppContext.BaseDirectory, "TestData", "format-v17");
 
@@ -102,10 +104,36 @@ internal static class Golden
     public static readonly NodeId Future = new(Id(119));
 
     /// <summary>
-    /// The current golden project: format 17's, with a shop that allows less ink than usual, and a setup that isn't checked for
-    /// it (format 18).
+    /// The current golden project: format 18's, with a look on the unit frame's header art: one of the project's pictures, and a
+    /// gradient map with a row of colours between its ends, a swatch among them (format 19).
     /// </summary>
     public static Project Project()
+    {
+        var v18 = ProjectV18();
+        var unit = v18.Templates[new TemplateId(Id(30))];
+        NodeId file = new(Id(170)), map = new(Id(171)), look = new(Id(172));
+        unit = unit.SetLook(new LayerId(Id(43)), new LookGraph(
+            [
+                new LookNode(file, "picture.file", new PanelPoint(0, 0), [new NodeSetting("File", new AssetSetting("textures/worn paper.png")), new NodeSetting("Fit", new ChoiceSetting("tile"))]),
+                new LookNode(map, "colour.gradient-map", new PanelPoint(250, 0),
+                [
+                    new NodeSetting("Shadows", new ColourSetting(new SwatchColour(Ink))),
+                    new NodeSetting("More colours", new ColoursSetting(
+                    [
+                        new PlacedColour(0.25, new SwatchColour(Ink)), new PlacedColour(0.5, new CmykColour(0, 20, 90, 0)), new PlacedColour(0.725, RgbColour.White),
+                    ])),
+                ]),
+                new LookNode(look, "look.out", new PanelPoint(500, 0)),
+            ],
+            [new LookLink(file, "Picture", map, "Picture"), new LookLink(map, "Picture", look, "Look")]));
+        return v18 with { Templates = v18.Templates.SetItem(unit.Id, unit) };
+    }
+
+    /// <summary>
+    /// The format 18 golden project: format 17's, with a shop that allows less ink than usual, and a setup that isn't checked for
+    /// it (format 18).
+    /// </summary>
+    public static Project ProjectV18()
     {
         var v17 = ProjectV17();
         return v17 with { PrintSetups = [v17.PrintSetups[0] with { InkLimit = 280 }, v17.PrintSetups[1] with { InkLimit = null }] };
@@ -605,6 +633,22 @@ internal static class Golden
         {
             Graph = graph,
             Settings = [new NodeSetting("Softness", new LengthSetting(Length.Millimetre(2))), new NodeSetting("Tint", new ColourSetting(new SwatchColour(recipe.Swatches[0].Id)))],
+        };
+    }
+
+    /// <summary>The reference recipe of format 3: <see cref="RecipeV2"/> whose fill is coloured from a picture through a row of colours.</summary>
+    public static LookRecipe RecipeV3()
+    {
+        var recipe = RecipeV2();
+        var glow = new SwatchColour(recipe.Swatches[0].Id);
+        NodeId paper = new(Id(126)), map = new(Id(127));
+        return recipe with
+        {
+            Graph = recipe.Graph
+                .AddNode(new LookNode(paper, "picture.file", new PanelPoint(0, 320), [new NodeSetting("File", new AssetSetting("paper.png"))]))
+                .AddNode(new LookNode(map, "colour.gradient-map", new PanelPoint(200, 320),
+                    [new NodeSetting("More colours", new ColoursSetting([new PlacedColour(0.3, glow), new PlacedColour(0.6, new RgbColour(0x80, 0x20, 0x10))]))]))
+                .Connect(new LookLink(paper, "Picture", map, "Picture")),
         };
     }
 

@@ -408,3 +408,16 @@ internal sealed class AddInkLimits : Migration
         }
     }
 }
+
+/// <summary>
+/// Format 18 → 19 (ADR 0059): a look's node may hold a row of colours or name one of the project's pictures, and there are more
+/// kinds of nodes. Older looks have neither.
+/// </summary>
+internal sealed class AddMaterials : Migration
+{
+    public override int FromVersion => 18;
+
+    public override void Apply(ProjectFiles files)
+    {
+    }
+}

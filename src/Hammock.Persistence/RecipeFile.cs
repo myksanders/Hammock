@@ -9,13 +9,15 @@ namespace Hammock.Persistence;
 /// <summary>
 /// A look recipe as a file of its own, to keep or to share (ADR 0045). The file is JSON:
 /// <code>
-/// { "hammockRecipe": 2, "name", "note"?,
+/// { "hammockRecipe": 3, "name", "note"?,
 ///   "swatches"?: [{ "id", "name", "colour" }],
 ///   "fields"?: [{ "id", "name", "type" }],
 ///   "group": { "settings"?, "ports"?, "nodes", "links" } }
 /// </code>
 /// "group" is written as in a template's looks (ADR 0044); its "settings" are the values the group itself gives its
-/// inputs (format 2, ADR 0048). A recipe without them is written as format 1, which every Hammock with recipes reads. A recipe may come from anyone, so reading it checks it as
+/// inputs (format 2, ADR 0048), and any of its values may be a row of colours or name a picture (format 3, ADR 0059; the
+/// picture itself doesn't travel). Each recipe is written in the oldest format that holds it, so older Hammocks read what they
+/// can. A recipe may come from anyone, so reading it checks it as
 /// strictly as a project: its size, its layout and the rules a group must keep. Node kinds it doesn't know are kept;
 /// they pass their picture through, as in a project.
 /// </summary>
@@ -25,7 +27,7 @@ public static class RecipeFile
     public const string Extension = ".hammock-recipe";
 
     /// <summary>The recipe format this Hammock writes and the newest it reads.</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     /// <summary>The largest file read: far more than any recipe needs, and far less than would trouble the app.</summary>
     public const int MaxBytes = 4 * 1024 * 1024;
@@ -45,7 +47,7 @@ public static class RecipeFile
         using (var w = new Utf8JsonWriter(buffer, ProjectFormat.WriterOptions))
         {
             w.WriteStartObject();
-            w.WriteNumber(VersionKey, recipe.Settings.IsEmpty ? 1 : CurrentVersion);
+            w.WriteNumber(VersionKey, VersionFor(recipe));
             w.WriteString("name", recipe.Name);
             if (recipe.Note is { } note)
             {
@@ -93,6 +95,9 @@ public static class RecipeFile
         buffer.Write("\n"u8);
         return buffer.WrittenSpan.ToArray();
     }
+
+    private static int VersionFor(LookRecipe recipe) =>
+        recipe.Values().Any(v => v is ColoursSetting or AssetSetting) ? 3 : recipe.Settings.IsEmpty ? 1 : 2;
 
     /// <summary>Reads a recipe file's bytes; <paramref name="name"/> is the file's name, for messages.</summary>
     /// <exception cref="ProjectLoadException">The file isn't a recipe this Hammock can read.</exception>

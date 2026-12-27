@@ -93,11 +93,12 @@ A deck that shows what every ready-made effect does. **Show, don't tell:** no ex
   text or a missing font.
 
 ## Steps
-1. **Read first**, and mark each step below ✅ with a line on how it went as it lands.
-2. **Settings and format 19:** the picture-file and gradient settings; migration and golden files; the recipe file's next format.
+1. ✅ **Read first**, and mark each step below ✅ with a line on how it went as it lands.
+2. ✅ **Settings and format 19:** the picture-file and gradient settings; migration and golden files; the recipe file's next format.
    A picture used only by a look counts as used wherever assets are gathered (cleaning up, templates and layouts taken to another project,
    missing-file checks). A shared recipe that uses a picture file: the file isn't carried, and the
    recipient's node says which picture is missing. **ADR 0059** covers this and the catalogue's new parts.
+   *Done: a value now says which colours it holds, so swatches in a row of colours came along everywhere without rules of their own.*
 3. **The nodes**, each with a golden picture, help text, a colour and suggestions. Measure each at canvas size and at 300 ppi; a
    node slower than Distance from edge at the same size needs a better method before going on.
 4. **The panel:** the gradient bar, the picture chooser, copy and paste.

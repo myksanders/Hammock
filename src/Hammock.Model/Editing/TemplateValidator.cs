@@ -712,6 +712,11 @@ internal static class TemplateValidator
             problems.Add("The recipe gives its group the same setting twice.");
         }
 
+        foreach (var problem in recipe.Settings.Select(s => CheckValue(s.Value)).OfType<string>())
+        {
+            problems.Add($"The recipe's own settings: {problem}");
+        }
+
         foreach (var setting in recipe.Settings)
         {
             if (!recipe.Graph.Ports.Any(p => p.Direction == PortDirection.Input && p.Name == setting.Name))
@@ -721,7 +726,7 @@ internal static class TemplateValidator
         }
 
         var values = recipe.Values().ToList();
-        foreach (var swatch in values.OfType<ColourSetting>().Select(c => c.Colour).OfType<SwatchColour>().Select(s => s.Swatch).Distinct())
+        foreach (var swatch in values.SelectMany(v => v.Colours()).OfType<SwatchColour>().Select(s => s.Swatch).Distinct())
         {
             if (!recipe.Swatches.Any(s => s.Id == swatch))
             {
@@ -738,6 +743,17 @@ internal static class TemplateValidator
         }
     }
 
+    // The values that hold more than one thing, or point outside the look: a picture that's gone is no problem here, since the
+    // node then gives nothing (ADR 0059).
+    private static string? CheckValue(LookValue value) => value switch
+    {
+        ColoursSetting { Row: var row } when row.Any(c => !IsFraction(c.Place)) => "colours in a row must be between its ends.",
+        ColoursSetting { Row: var row } when row.Zip(row.Skip(1)).Any(p => p.Second.Place < p.First.Place) => "colours in a row must be in order along it.",
+        ColoursSetting { Row: var row } => row.Select(c => CheckColour(c.Colour)).FirstOrDefault(p => p is not null),
+        AssetSetting { Asset: var asset } when !IsAssetPath(asset) => $"\"{asset}\" isn't a path inside the project's assets folder.",
+        _ => null,
+    };
+
     // A graph's structure: what the nodes do is the catalogue's business, and a node it doesn't know passes its input
     // through (ADR 0044). A card field that's gone is not a structural problem either: the node passes through.
     private static void CheckGraph(LookGraph graph, string where, bool inGroup, List<string> problems)
@@ -753,6 +769,11 @@ internal static class TemplateValidator
             if (node.Settings.GroupBy(s => s.Name).Any(g => g.Count() > 1))
             {
                 problems.Add($"{where} gives node {node.Id} the same setting twice.");
+            }
+
+            foreach (var problem in node.Settings.Select(s => CheckValue(s.Value)).OfType<string>())
+            {
+                problems.Add($"{where}, node {node.Id}: {problem}");
             }
 
             if ((node.Kind == LookGraph.GroupKind) != (node.Inner is not null))

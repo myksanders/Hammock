@@ -6,6 +6,8 @@ public sealed class RecipeFileTests
     private static readonly string GoldenFile = Path.Combine(AppContext.BaseDirectory, "TestData", "recipe-v1" + RecipeFile.Extension);
     private static readonly string GoldenFileV2 = Path.Combine(AppContext.BaseDirectory, "TestData", "recipe-v2" + RecipeFile.Extension);
 
+    private static readonly string GoldenFileV3 = Path.Combine(AppContext.BaseDirectory, "TestData", "recipe-v3" + RecipeFile.Extension);
+
     [Fact]
     public void The_golden_recipe_file_reads_as_the_reference_recipe()
     {
@@ -40,6 +42,27 @@ public sealed class RecipeFileTests
         Assert.Equal(File.ReadAllText(GoldenFileV2), System.Text.Encoding.UTF8.GetString(RecipeFile.Write(Golden.RecipeV2())));
         Assert.Contains("\"hammockRecipe\": 2", File.ReadAllText(GoldenFileV2), StringComparison.Ordinal);
         Assert.Contains("\"hammockRecipe\": 1", File.ReadAllText(GoldenFile), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_recipe_with_a_row_of_colours_and_a_picture_reads_from_and_writes_the_format_3_golden_file()
+    {
+        var read = RecipeFile.Read(File.ReadAllBytes(GoldenFileV3), "recipe-v3");
+        var golden = Golden.RecipeV3();
+
+        Assert.Equal(golden.Graph, read.Graph);
+        Assert.Equal(golden.Swatches, read.Swatches);
+        Assert.Equal(File.ReadAllText(GoldenFileV3), System.Text.Encoding.UTF8.GetString(RecipeFile.Write(golden)));
+        Assert.Contains("\"hammockRecipe\": 3", File.ReadAllText(GoldenFileV3), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_recipe_whose_picture_leads_out_of_the_project_is_refused()
+    {
+        var text = File.ReadAllText(GoldenFileV3).Replace("paper.png", "../../secret.png", StringComparison.Ordinal);
+
+        var refused = Assert.Throws<ProjectLoadException>(() => RecipeFile.Read(System.Text.Encoding.UTF8.GetBytes(text), "bad"));
+        Assert.Equal(LoadProblem.BreaksRules, refused.Problem);
     }
 
     [Fact]

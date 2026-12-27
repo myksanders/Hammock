@@ -10,7 +10,7 @@ namespace Hammock.Persistence;
 /// <code>
 /// "looks": [{ "layer": id, "nodes": [...], "links": [...] }]
 /// node:  { "id", "kind", "at": [x, y], "label"?, "muted"?, "settings"?: [{ "name", one of "number" | "length" |
-///          "colour" | "yesNo" | "text" | "field" | "choice" }], "group"?: { "ports": [...], "nodes", "links" } }
+///          "colour" | "yesNo" | "text" | "field" | "choice" | "colours": [{ "at", "colour" }] | "asset" }], "group"?: { "ports": [...], "nodes", "links" } }
 /// link:  { "from", "output", "to", "input" }
 /// port:  { "name", "type", "direction" }
 /// </code>
@@ -180,6 +180,22 @@ internal static class LookJson
             case ChoiceSetting c:
                 w.WriteString("choice", c.Choice);
                 break;
+            case ColoursSetting row:
+                w.WriteStartArray("colours");
+                foreach (var colour in row.Row)
+                {
+                    w.WriteStartObject();
+                    w.WriteNumber("at", colour.Place);
+                    w.WritePropertyName("colour");
+                    TemplateJson.WriteColour(w, colour.Colour);
+                    w.WriteEndObject();
+                }
+
+                w.WriteEndArray();
+                break;
+            case AssetSetting a:
+                w.WriteString("asset", a.Asset);
+                break;
             default:
                 throw new NotSupportedException($"No file format for {value.GetType().Name}.");
         }
@@ -227,5 +243,14 @@ internal static class LookJson
         : s.Has("text") ? new TextSetting(s.String("text"))
         : s.Has("field") ? new FieldSetting(s.FieldId("field"))
         : s.Has("choice") ? new ChoiceSetting(s.String("choice"))
-        : throw s.Fail("A node's setting should have a value: \"number\", \"length\", \"colour\", \"yesNo\", \"text\", \"field\" or \"choice\".");
+        : s.Has("colours") ? new ColoursSetting(
+        [
+            .. s.Array("colours").Select((node, i) =>
+            {
+                var c = s.Object(node, $"colours[{i}]");
+                return new PlacedColour(c.Double("at"), TemplateJson.ReadColour(c, c.Json["colour"], "colour"));
+            }),
+        ])
+        : s.Has("asset") ? new AssetSetting(s.String("asset"))
+        : throw s.Fail("A node's setting should have a value: \"number\", \"length\", \"colour\", \"yesNo\", \"text\", \"field\", \"choice\", \"colours\" or \"asset\".");
 }

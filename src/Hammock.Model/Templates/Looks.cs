@@ -35,13 +35,29 @@ public enum PortDirection
 /// A node's own value for one of its inputs (used while nothing is linked to it) or for one of its options. Sizes are
 /// lengths, never pixels.
 /// </summary>
-public abstract record LookValue;
+public abstract record LookValue
+{
+    /// <summary>Every colour the value holds, for whoever looks for swatches.</summary>
+    public virtual IEnumerable<Colour> Colours() => [];
+
+    /// <summary>The value with each of its colours replaced by <paramref name="map"/>'s answer; the same object when none changed.</summary>
+    public virtual LookValue MapColours(Func<Colour, Colour> map) => this;
+}
 
 public sealed record NumberSetting(decimal Number) : LookValue;
 
 public sealed record LengthSetting(Length Length) : LookValue;
 
-public sealed record ColourSetting(Colour Colour) : LookValue;
+public sealed record ColourSetting(Colour Colour) : LookValue
+{
+    public override IEnumerable<Colour> Colours() => [Colour];
+
+    public override LookValue MapColours(Func<Colour, Colour> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return map(Colour) is var to && ReferenceEquals(to, Colour) ? this : new ColourSetting(to);
+    }
+}
 
 public sealed record YesNoSetting(bool Value) : LookValue;
 
@@ -52,6 +68,27 @@ public sealed record FieldSetting(FieldId Field) : LookValue;
 
 /// <summary>One of a node's named options, such as a blend mode.</summary>
 public sealed record ChoiceSetting(string Choice) : LookValue;
+
+/// <summary>A colour at a place along a row of colours: <see cref="Place"/> from 0 (the start) to 1 (the end).</summary>
+public sealed record PlacedColour(double Place, Colour Colour);
+
+/// <summary>
+/// A row of colours in order of their places (format 19, ADR 0059): the ones between a gradient's two ends. Empty for none.
+/// </summary>
+public sealed record ColoursSetting(ValueList<PlacedColour> Row) : LookValue
+{
+    public override IEnumerable<Colour> Colours() => Row.Select(c => c.Colour);
+
+    public override LookValue MapColours(Func<Colour, Colour> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        var mapped = Row.Select(c => map(c.Colour) is var to && ReferenceEquals(to, c.Colour) ? c : c with { Colour = to }).ToList();
+        return mapped.SequenceEqual(Row, ReferenceEqualityComparer.Instance) ? this : new ColoursSetting([.. mapped]);
+    }
+}
+
+/// <summary>One of the project's own pictures, by the name layers give it: its path in the assets folder (format 19, ADR 0059).</summary>
+public sealed record AssetSetting(string Asset) : LookValue;
 
 /// <summary>A node's setting by its input's or option's name.</summary>
 public sealed record NodeSetting(string Name, LookValue Value);
@@ -388,6 +425,12 @@ public sealed record LookGraph(ValueList<LookNode> Nodes, ValueList<LookLink> Li
             Nodes = [.. Nodes.Select(n => n with { Settings = [.. n.Settings.Where(keep)], Inner = n.Inner?.KeepSettings(keep) })],
         };
     }
+
+    /// <summary>Every value set in this graph and in the groups inside it.</summary>
+    public IEnumerable<LookValue> Values() => AllNodes().SelectMany(n => n.Settings).Select(s => s.Value);
+
+    /// <summary>The project's own pictures the graph's nodes use, each once.</summary>
+    public IEnumerable<string> Assets() => Values().OfType<AssetSetting>().Select(a => a.Asset).Distinct(StringComparer.Ordinal);
 
     private static decimal Middle(IReadOnlyCollection<LookNode> nodes) => Centre(nodes, n => n.Position.Y);
 

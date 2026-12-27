@@ -26,7 +26,7 @@ public static class TemplateColours
         ArgumentNullException.ThrowIfNull(map);
         var layers = MapList(template.Layers, l => Map(l, map));
         var rules = MapList(template.Rules, r => Keep(r, r with { Changes = MapList(r.Changes, c => Map(c, map)) }));
-        var looks = MapList(template.Looks, l => l.Graph.MapSettings(v => v is ColourSetting c && map(c.Colour) is var m && !ReferenceEquals(m, c.Colour) ? new ColourSetting(m) : v) is var g && !ReferenceEquals(g, l.Graph) ? l with { Graph = g } : l);
+        var looks = MapList(template.Looks, l => l.Graph.MapSettings(v => v.MapColours(map)) is var g && !ReferenceEquals(g, l.Graph) ? l with { Graph = g } : l);
         return Same(layers, template.Layers) && Same(rules, template.Rules) && Same(looks, template.Looks)
             ? template
             : template with { Layers = layers, Rules = rules, Looks = looks };
