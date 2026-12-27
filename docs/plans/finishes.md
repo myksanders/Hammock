@@ -1,6 +1,6 @@
 # Finishes: real foil masks, cards for 3D, and a card you can tilt
 
-> Status: **proposed**, 2026-12-27. The lead asked for this plan, starting with export for 3D renders and with the 3D window in it.
+> Status: **agreed**, 2026-12-27. The lead asked for this plan, starting with export for 3D renders and with the 3D window in it.
 > Built after the two node batches (materials and geometry), whose nodes draw the masks. It takes roadmap Phases 7 and 8 and
 > puts the part that needs no printer first.
 
@@ -22,7 +22,7 @@ is worked out card by card like everything else:
 **Exit:** the lead picks a card with a foil frame that only rares have, tilts it in a window in Hammock, exports the set, and
 renders it in their own 3D program without touching a map.
 
-## Decisions to agree
+## Decisions
 - **A. White always means more.** You never think in underprints. Hammock turns the mask round on export for a printer who needs that.
 - **B. A finish comes out of a layer's look.** The **Look** node gets three more inputs, **Foil**, **Gloss** and **Height**, that take
   any picture. So noise, patterns and scattered shapes make foil, and card fields drive it. For the simple case, the
