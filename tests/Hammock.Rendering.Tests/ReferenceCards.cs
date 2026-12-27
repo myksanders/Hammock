@@ -274,7 +274,7 @@ internal static class ReferenceCards
     /// A built-in effect (decision B) at its own settings on the gradient star, on grey: what adding it gives. Colour
     /// adjust changes nothing at its settings, so it is set to turn the hues round.
     /// </summary>
-    public static Template OneEffect(string key, decimal radius = 11)
+    public static Template OneEffect(string key, decimal radius = 11, params (string Name, LookValue Value)[] settings)
     {
         var size = (2 * radius) + 8;
         var background = Rect(1, -3, -3, size + 6, size + 6, new SolidPaint(Hex("#C9CDD3")));
@@ -287,6 +287,7 @@ internal static class ReferenceCards
             group = group with { Settings = [.. group.Settings.Where(s => s.Name != "Hue"), new NodeSetting("Hue", new NumberSetting(150))] };
         }
 
+        group = group with { Settings = [.. group.Settings.Where(s => settings.All(o => o.Name != s.Name)), .. settings.Select(s => new NodeSetting(s.Name, s.Value))] };
         var (input, output) = (Node("layer.in"), Node("look.out"));
         var look = new LookGraph([input, group, output], [new LookLink(input.Id, "Picture", group.Id, "Picture"), new LookLink(group.Id, "Picture", output.Id, "Look")]);
         return (Card(background, star) with { Size = new PhysicalSize(Mm(size), Mm(size)) }).SetLook(star.Id, look);

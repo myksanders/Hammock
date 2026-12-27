@@ -6718,4 +6718,104 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>Remove this colour</value>
     <comment>Node panel: tip of the button under the gradient bar</comment>
   </data>
+  <data name="Recipe_foil" xml:space="preserve">
+    <value>Foil</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_foil" xml:space="preserve">
+    <value>Turns the layer into gold, silver or rainbow foil that catches the light. It is printed colour that looks like foil; for real foil, ask a print shop. Colours takes gold, silver or rainbow, also from a card field.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_halftone" xml:space="preserve">
+    <value>Halftone</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_halftone" xml:space="preserve">
+    <value>Covers the layer with dots of one ink, larger where the layer is darker, like an old comic. Strength makes them larger everywhere.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_worn_ink" xml:space="preserve">
+    <value>Worn ink</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_worn_ink" xml:space="preserve">
+    <value>Rubs ink off the layer and roughens its edge, like a rubber stamp or an old print. Per card wears every card differently.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_letterpress" xml:space="preserve">
+    <value>Letterpress</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_letterpress" xml:space="preserve">
+    <value>Presses the layer into thick paper: a hollow edge that catches the light, and the paper’s fibres showing in the ink. On a layer larger than the card it makes the paper itself.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_brushed_metal" xml:space="preserve">
+    <value>Brushed metal</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_brushed_metal" xml:space="preserve">
+    <value>Makes the layer of brushed metal in a colour you choose, with a thin edge. Brushing takes straight or round.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="Recipe_cloth" xml:space="preserve">
+    <value>Cloth</value>
+    <comment>Name of a ready-made effect</comment>
+  </data>
+  <data name="RecipeHelp_cloth" xml:space="preserve">
+    <value>Weaves the layer from cloth with soft folds. The layer keeps its own colours; Colour tints them.</value>
+    <comment>What the ready-made effect does</comment>
+  </data>
+  <data name="NodePort_Colours" xml:space="preserve">
+    <value>Colours</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Relief" xml:space="preserve">
+    <value>Relief</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Shine" xml:space="preserve">
+    <value>Shine</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Ink" xml:space="preserve">
+    <value>Ink</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Strength" xml:space="preserve">
+    <value>Strength</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Wear" xml:space="preserve">
+    <value>Wear</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Roughness" xml:space="preserve">
+    <value>Roughness</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Grain" xml:space="preserve">
+    <value>Grain</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Papergrain" xml:space="preserve">
+    <value>Paper grain</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Brushing" xml:space="preserve">
+    <value>Brushing</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Weavesize" xml:space="preserve">
+    <value>Weave size</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="NodePort_Folds" xml:space="preserve">
+    <value>Folds</value>
+    <comment>A setting of a ready-made effect</comment>
+  </data>
+  <data name="Nodes_WordsTip" xml:space="preserve">
+    <value>Choose from the words this setting knows.</value>
+    <comment>Tooltip of the button beside a text setting that chooses between things, such as gold, silver or rainbow</comment>
+  </data>
 </root>

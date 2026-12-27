@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Makes the recipe cards deck (recipe-cards/project). A tool for the repository: it isn't shipped. README.md says how to use it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Hammock.RecipeCards</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Hammock.App/Hammock.App.csproj" />
+  </ItemGroup>
+</Project>

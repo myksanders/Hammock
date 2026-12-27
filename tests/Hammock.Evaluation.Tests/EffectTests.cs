@@ -118,6 +118,55 @@ public sealed class EffectTests
     }
 
     [Fact]
+    public void Every_setting_of_a_built_in_effect_changes_what_it_does()
+    {
+        var light = new GlobalLight(45, 60);
+        foreach (var (key, recipe) in BuiltInRecipes.All)
+        {
+            // The random things each card has its own of start from the card, which is another one each time here.
+            var perCard = recipe.Settings.Any(s => s.Name == "Per card") ? [("Per card", new YesNoSetting(false))] : Array.Empty<(string, LookValue)>();
+            var ownLight = recipe.Settings.Any(s => s.Name == "Project light") ? [("Project light", new YesNoSetting(false))] : Array.Empty<(string, LookValue)>();
+            foreach (var (name, value) in recipe.Settings)
+            {
+                (string, LookValue)[] others = [.. perCard.Concat(ownLight).Where(o => o.Item1 != name)];
+                var words = ChoiceWords.Of(recipe.AsGroup(default), name);
+                LookValue other = value switch
+                {
+                    NumberSetting n => new NumberSetting(n.Number >= 100 ? n.Number - 7 : n.Number + 7),
+                    LengthSetting l => new LengthSetting(l.Length + Length.Millimetre(0.1m)),
+                    ColourSetting => new ColourSetting(new RgbColour(1, 2, 3)),
+                    YesNoSetting b => new YesNoSetting(!b.Value),
+                    TextSetting t => new TextSetting(words.First(w => w != t.Text)),
+                    _ => throw new InvalidOperationException($"{key} has a {name} that can't be tried."),
+                };
+                if (value is TextSetting text)
+                {
+                    Assert.Contains(text.Text, words);
+                }
+
+                Assert.True(ThroughRecipe(key, light, [.. others, (name, other)]) != ThroughRecipe(key, light, [.. others, (name, value)]), $"{key}: {name} changes nothing.");
+            }
+        }
+    }
+
+    [Fact]
+    public void A_setting_that_chooses_knows_its_words()
+    {
+        var foil = BuiltInRecipes.All.Single(r => r.Key == BuiltInRecipes.Foil).Recipe.AsGroup(default);
+
+        Assert.Equal(["gold", "silver", "rainbow"], ChoiceWords.Of(foil, "Colours"));
+        Assert.Empty(ChoiceWords.Of(foil, "Shift"));
+
+        // As a group within a group passes its words out.
+        var (input, output) = (new LookNode(NodeId.New(), LookGraph.GroupInputKind, default), new LookNode(NodeId.New(), LookGraph.GroupOutputKind, default));
+        var outer = new LookGraph([input, foil, output], [new LookLink(input.Id, "Which", foil.Id, "Colours"), new LookLink(foil.Id, "Picture", output.Id, "Picture")])
+        {
+            Ports = [new GroupPort("Which", PortType.Text, PortDirection.Input), new GroupPort("Picture", PortType.Picture, PortDirection.Output)],
+        };
+        Assert.Equal(["gold", "silver", "rainbow"], ChoiceWords.Of(new LookNode(NodeId.New(), LookGraph.GroupKind, default) { Inner = outer }, "Which"));
+    }
+
+    [Fact]
     public void The_built_in_drop_shadow_falls_away_from_the_project_light_and_prints_under_the_layer()
     {
         var parts = EffectParts.Of(ThroughRecipe(BuiltInRecipes.DropShadow, new GlobalLight(90, 30)));

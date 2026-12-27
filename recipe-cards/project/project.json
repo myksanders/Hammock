@@ -1,0 +1,145 @@
+{
+  "format": 19,
+  "name": "Recipe cards",
+  "sets": [
+    {
+      "id": "01a30000000270008000000000000001",
+      "name": "Recipe cards",
+      "cardWidth": "63mm",
+      "cardHeight": "88mm",
+      "template": "01a30000000470008000000000000001",
+      "templateRules": [
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Halftone"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000003"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Worn ink"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000005"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Letterpress"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000007"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Brushed metal"
+              ]
+            }
+          ],
+          "template": "01a30000000470008000000000000009"
+        },
+        {
+          "when": [
+            {
+              "field": "01a30000000170008000000000000001",
+              "test": "is",
+              "values": [
+                "Cloth"
+              ]
+            }
+          ],
+          "template": "01a3000000047000800000000000000b"
+        }
+      ]
+    }
+  ],
+  "printSetups": [
+    {
+      "id": "01a30000000570008000000000000001",
+      "name": "Home, US Letter",
+      "paperWidth": "215.9mm",
+      "paperHeight": "279.4mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": true,
+        "length": "3mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 300,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    },
+    {
+      "id": "01a30000000570008000000000000002",
+      "name": "Home, A4",
+      "paperWidth": "210mm",
+      "paperHeight": "297mm",
+      "orientation": "portrait",
+      "margins": {
+        "top": "5mm",
+        "right": "5mm",
+        "bottom": "5mm",
+        "left": "5mm"
+      },
+      "columns": null,
+      "rows": null,
+      "spacing": "touching",
+      "gutter": "3mm",
+      "bleed": null,
+      "cropMarks": {
+        "show": true,
+        "length": "3mm",
+        "offset": "1mm",
+        "weight": "0.088194mm"
+      },
+      "backs": "longEdge",
+      "backOffsetX": "0mm",
+      "backOffsetY": "0mm",
+      "profile": null,
+      "pictureResolution": 300,
+      "inkLimit": 300,
+      "sets": [],
+      "only": null,
+      "copies": null,
+      "slug": false
+    }
+  ]
+}

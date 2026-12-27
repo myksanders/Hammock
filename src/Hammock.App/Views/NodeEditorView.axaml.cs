@@ -103,6 +103,23 @@ internal sealed partial class NodeEditorView : UserControl
         }
     }
 
+    // The words a text setting knows, as a menu under its button; the one it has is ticked.
+    private void OnWordsClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: TextSettingRow row } button)
+        {
+            var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+            foreach (var word in row.Words)
+            {
+                var item = new MenuItem { Header = word, ToggleType = MenuItemToggleType.Radio, IsChecked = string.Equals(word, row.Text.Trim(), StringComparison.OrdinalIgnoreCase) };
+                item.Click += (_, _) => row.Text = word;
+                menu.Items.Add(item);
+            }
+
+            menu.ShowAt(button);
+        }
+    }
+
     private void AddChosen()
     {
         if (Model is { Chosen: { } choice } model)

@@ -64,6 +64,9 @@
     <DataTemplate DataType="vm:TextSettingRow" x:DataType="vm:TextSettingRow">
       <DockPanel>
         <TextBlock DockPanel.Dock="Left" Classes="label" Width="128" VerticalAlignment="Center" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <Button x:Name="WordsButton" DockPanel.Dock="Right" Classes="tool" Padding="6" Margin="4,0,0,0" IsVisible="{Binding HasWords}" Click="OnWordsClick" ToolTip.Tip="{x:Static res:Strings.Nodes_WordsTip}">
+          <c:Icon Data="{StaticResource Icon.Collapse}" Width="10" Height="10" />
+        </Button>
         <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" />
       </DockPanel>
     </DataTemplate>

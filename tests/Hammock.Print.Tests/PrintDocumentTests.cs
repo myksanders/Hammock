@@ -132,6 +132,19 @@ public sealed class PrintDocumentTests : IDisposable
     }
 
     [Fact]
+    public void See_through_pixels_beside_an_edge_take_its_colour_so_resizing_a_picture_never_darkens_it()
+    {
+        // One white pixel in the middle of a row of clear ones.
+        var (rgb, alpha) = (new byte[7 * 3], new byte[7]);
+        (rgb[9], rgb[10], rgb[11], alpha[3]) = (255, 255, 255, 200);
+
+        PrintObjects.ColourTheEdges(rgb, alpha, 7, 1);
+
+        Assert.Equal([0, 255, 255, 255, 255, 255, 0], Enumerable.Range(0, 7).Select(i => (int)rgb[i * 3]));
+        Assert.Equal([0, 0, 0, 200, 0, 0, 0], alpha);
+    }
+
+    [Fact]
     public void A_soft_part_too_big_to_draw_at_the_setups_resolution_prints_at_a_lower_one()
     {
         var template = ReferenceCards.OneEffect(BuiltInRecipes.OuterGlow, 75);

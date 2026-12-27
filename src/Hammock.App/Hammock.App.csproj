@@ -61,5 +61,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Hammock.App.Tests" />
+    <!-- tools/recipe-cards draws its deck as the app does. -->
+    <InternalsVisibleTo Include="Hammock.RecipeCards" />
   </ItemGroup>
 </Project>

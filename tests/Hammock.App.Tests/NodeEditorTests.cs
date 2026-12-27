@@ -836,6 +836,33 @@ public sealed class NodeEditorTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_foils_colours_are_chosen_from_a_list_of_words_beside_the_box()
+    {
+        var (window, vm, dialogs) = await OpenAsync();
+        vm.ShowNodeEditor = true;
+        vm.Mode = 1;
+        var nodes = await WithLookAsync(vm, dialogs);
+        nodes.Add(nodes.Choices.Single(c => c.Title == Strings.Recipe_foil), new Point(0, 200));
+        var foil = Assert.Single(nodes.Selected);
+        Dispatcher.UIThread.RunJobs();
+        var row = Assert.IsType<TextSettingRow>(nodes.Settings.Single(r => r.Name == "Colours"));
+        Assert.Equal(["gold", "silver", "rainbow"], row.Words);
+
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "WordsButton" && b.DataContext == row);
+        button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        var items = window.GetVisualDescendants().OfType<MenuItem>().Where(i => row.Words.Contains(i.Header)).ToList();
+        Assert.Equal([true, false, false], items.Select(i => i.IsChecked));
+        items[2].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(new TextSetting("rainbow"), nodes.Graph!.Find(foil)!.Settings.Single(s => s.Name == "Colours").Value);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(new TextSetting("gold"), nodes.Graph!.Find(foil)!.Settings.Single(s => s.Name == "Colours").Value);
+        await CloseAsync(window);
+    }
+
+    [AvaloniaFact]
     public async Task A_colour_on_the_bar_is_set_by_its_boxes_and_removed_by_the_delete_key_not_the_node()
     {
         var (window, vm, dialogs) = await OpenAsync();

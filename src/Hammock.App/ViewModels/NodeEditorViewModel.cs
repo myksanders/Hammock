@@ -1506,7 +1506,13 @@ internal sealed partial class TextSettingRow : NodeSettingRow
     {
         _value = value;
         _text = value;
+        Words = ChoiceWords.Of(node, name);
     }
+
+    /// <summary>The words this setting is there for, offered in a list; empty for text that can be anything.</summary>
+    public IReadOnlyList<string> Words { get; }
+
+    public bool HasWords => Words.Count > 0;
 
     [ObservableProperty]
     private string _text;
