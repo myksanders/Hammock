@@ -18,7 +18,7 @@ bar opens it too, and its search box looks through every page.
 | [A template for each kind of card](templates-for-cards.md) | Different frames for units, spells and sagas in one set, copying layers between templates, and sideways cards |
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, linking each card's own art, pixel art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
-| [Looks and the node panel](looks-and-nodes.md) | Shadows, glows, bevels, outlines and looks of your own, built from nodes |
+| [Looks and the node panel](looks-and-nodes.md) | Shadows, bevels, foil, letterpress and looks of your own, built from nodes; the recipe cards |
 | [Set gallery and PNG export](set-gallery-and-export.md) | Seeing the whole set, finding text that doesn't fit, and exporting print-size PNG files |
 | [Printing](printing.md) | Print setups: cards on paper, crop marks, backs, CMYK for print shops, proofing, and Export PDF |
 | [Keyboard shortcuts](shortcuts.md) | Every shortcut in one place |

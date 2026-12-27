@@ -91,6 +91,7 @@ With the focus in the node panel, these keys act on nodes. See [Looks and the no
 | Shift+A | Add node |
 | Delete, Backspace or X | Delete nodes |
 | Shift+D | Duplicate nodes |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy, cut and paste nodes, also to other layers and templates |
 | Ctrl+G / Ctrl+Shift+G | Group / ungroup |
 | Tab | Open a group, or step back out |
 | M | Mute or unmute |

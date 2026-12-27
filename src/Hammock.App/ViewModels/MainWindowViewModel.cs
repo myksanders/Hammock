@@ -134,6 +134,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
     [ObservableProperty]
     private string? _message;
 
+    /// <summary>The message says what was done, not what went wrong, and looks it.</summary>
+    [ObservableProperty]
+    private bool _messageIsNews;
+
     /// <summary>How long a message that fades stays.</summary>
     public static readonly TimeSpan FadeAfter = TimeSpan.FromSeconds(6);
 
@@ -339,7 +343,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
 
         await ShowAsync(session);
         Mode = 1;
-        Show(Wording.Format(Strings.RecipeCards_Opened, session.Path), fades: false);
+        Show(Wording.Format(Strings.RecipeCards_Opened, session.Path), fades: false, news: true);
     }
 
     /// <summary>Help → Show Crash Log: shows the folder it is in, for sending the file along with a report.</summary>
@@ -434,10 +438,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisp
         }
     }
 
-    private void Show(string message, bool fades)
+    private void Show(string message, bool fades, bool news = false)
     {
         _fade.Stop();
-        Message = message;
+        (Message, MessageIsNews) = (message, news);
         _messageFades = fades;
         if (fades)
         {

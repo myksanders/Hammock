@@ -170,7 +170,7 @@
     </Panel>
 
     <!-- Messages: errors and explanations, until dismissed. -->
-    <Border DockPanel.Dock="Top" Classes="message" Margin="6,0,6,6" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <Border DockPanel.Dock="Top" Classes="message" Classes.update="{Binding MessageIsNews}" Margin="6,0,6,6" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Classes="tool" Command="{Binding DismissMessageCommand}" ToolTip.Tip="{x:Static res:Strings.Button_Close}">
           <c:Icon Data="{StaticResource Icon.Close}" />

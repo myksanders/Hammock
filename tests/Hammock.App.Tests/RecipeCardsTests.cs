@@ -75,6 +75,7 @@ public sealed class RecipeCardsTests : IAsyncLifetime
         Assert.Equal(_temp.Sub(Path.Combine("Hammock", Strings.RecipeCards_Name)), project.Session.Path);
         Assert.True(_vm.IsDesignMode);
         Assert.Contains(project.Session.Path, _vm.Message, StringComparison.Ordinal);
+        Assert.True(_vm.MessageIsNews);
         Assert.Equal(AllCards.List.Count, project.Document.Current.Cards.Count);
         foreach (var setup in project.Document.Current.PrintSetups)
         {

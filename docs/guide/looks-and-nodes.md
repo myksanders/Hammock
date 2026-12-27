@@ -64,6 +64,25 @@ to an input. The colour of a port says what it carries:
 - A node with a problem (a card field that's gone, a wire of the wrong kind) is outlined in red with a **!**; the
   side panel says what's wrong. It passes its picture through until it's fixed, so the card is never blank.
 
+### Copying nodes and looks
+
+**Ctrl+C** copies the chosen nodes, **Ctrl+X** cuts them, and **Ctrl+V** pastes them at the pointer, with the wires among them. Paste into
+another layer's look, a group, or another template of the project. To give a layer a whole look, press Ctrl+A and Ctrl+C in the
+look you have, choose a layer without one, and press Ctrl+V in the panel.
+
+### Rows of colours
+
+**Gradient** and **Gradient map** take more colours between their ends. The bar in the side panel shows the run:
+
+- **Click** the bar to add a colour there, and **drag** a colour along it to move it.
+- **Drag it off** the bar, or press Delete, to remove it.
+- The boxes under the bar set the chosen colour and its place exactly.
+
+### Settings that choose
+
+Some settings are words, such as a foil's **Colours**: *gold*, *silver* or *rainbow*. The small arrow beside the box lists them. As they are
+words, a card field can choose too: wire **Card field** into Colours, and a card whose Rarity says *gold* gets gold.
+
 ### Reading a node
 
 - The **colour of a title** says what the node is for: pictures, colours, shapes, values, logic, card data, effects.
@@ -105,20 +124,26 @@ them (a bigger glow for a higher cost, say).
 | Alpha | Keeps only how much it covers each point, in black. |
 | Fill | Paints it all one colour, keeping its shape and softness. |
 | Opacity | Makes it more see-through. |
-| Blend | Puts one picture on another: normal, multiply, screen, overlay, soft light, colour dodge or burn, and more. |
+| Blend | Puts one picture on another, in any of the blend modes that layers have. |
 | Grow / Shrink | Spreads the edge out (or pulls it in) evenly; growing rounds the corners. |
 | Distance from edge | Grey that goes from black at the edge to white further in (or fades out from the edge, *outside*). |
 | Mask | Keeps a picture only where another covers it (or is bright, or *doesn't* cover it, with **Invert**). |
 | Composite | Puts two pictures together: in front, behind, only inside the other, or only outside it. |
 | Height to normal | Reads brightness as height (white high, **Depth** above black): the first half of a bevel. |
 | Light | Lights a height-to-normal picture from a direction, in a colour; or, with **Part**, only its highlights or only its shadows. |
-| Noise | Grey texture, soft blobs or cells, laid out differently on each card. |
+| Noise | Grey texture: soft clouds, cells, paper *fibres* or *scratches*, laid out differently on each card. **Stretch** draws it out along an angle, as brushing does. |
 | Solid colour | One colour over the whole area. |
-| Gradient | From one colour to another across the layer's box, in a line at an angle or in circles. |
+| Gradient | From one colour to another, with [more between](#rows-of-colours): in a line, in circles, *around* the middle or in a *diamond*. **Repeat** runs it several times; **Shift** moves its start. |
+| Picture file | One of the project's pictures, such as a paper or a cloth: over the layer (*cover*, *stretch*) or as a *tile* of a size you set. |
+| Card art | The card's own art, laid over the layer. |
+| Warp | Pushes a picture about by how light another one is. Noise in **By** makes torn and wobbly edges; *by its slope* bends the picture as uneven glass does. |
+| Transform | Scales, turns or mirrors, about the layer's middle or a corner. |
+| Pattern | Lines, dots, checks, hexagons, rays or a weave. A picture in **Tone** sets how thick each mark is, which makes a halftone. |
+| Streak blur | Smears one way: *along* an angle, *around* the middle or *out* from it. |
 
 **Colour** nodes change a picture's colours: **Invert**, **Threshold** (black or white), **Levels** (black point,
 white point, gamma), **Curves** (lift or lower shadows, midtones, highlights), **Hue / saturation** and **Gradient
-map** (darks, middles and lights onto three colours).
+map** (darks, middles and lights onto three colours, or onto [as many as you like](#rows-of-colours)).
 
 **Shape** nodes work on outlines. **Layer** gives the layer's outline on its cyan **Shape** output: a shape's own
 path, a text's letters, a picture's frame. **Offset outline** moves it out (or in), **Round corners** rounds it,
@@ -126,7 +151,7 @@ path, a text's letters, a picture's frame. **Offset outline** moves it out (or i
 shape of its own. **Fill shape** turns a shape into a picture in a colour: a mat behind a panel, a ring, an outer
 stroke. Filled shapes stay sharp vectors in print.
 
-**Value** nodes give numbers, lengths, colours, text and yes/no: constants, **Maths**, **Number to length**, **Scale
+**Value** nodes give numbers, lengths, colours, text and yes/no: constants, **Maths**, **Map range** (a cost of 1 to 10 into 0 to 100, say), **Number to length**, **Scale
 length** (a percentage of a length), **Direction** (an angle and a distance as a move away from the light), **Mix
 colours** (two RGB or two CMYK colours; RGB with CMYK can't be mixed without the print profile, and the node says
 so), and **Random**, a number between two others that differs from card to card but is the same every time a card
@@ -169,6 +194,40 @@ effect, to stack them). Choose the group to change its settings in the side pane
   mode, a gradient's style, or to take it apart and build your own.
 - Shadows and glows are blended normally, not multiplied or screened as a picture editor does by default, so they
   print in their colour's own inks (see *How looks print*). Open the group to change that if you prefer.
+
+### Materials
+
+Six more effects make the layer look like something real. No photographs are used, so they fit every size, print at the print setup's
+resolution, and differ from card to card where they should.
+
+| Effect | Makes | Settings |
+|---|---|---|
+| Foil | Metal foil that catches the light | Colours (*gold*, *silver*, *rainbow*), Shift, Relief, Soften, Shine, and the light |
+| Halftone | A comic's dots, larger where the layer is darker | Ink, Size, Angle, Strength |
+| Worn ink | An old stamp: rough edges and missing specks | Wear, Roughness, Grain, Seed, Per card |
+| Letterpress | Print pressed into thick paper; on a layer larger than the card, the paper itself | Depth, Paper grain, and the light |
+| Brushed metal | Steel, brass, or any colour | Colour, Grain, Brushing (*straight*, *round*), Edge, and the light |
+| Cloth | Weave with soft folds; the layer keeps its own colours | Colour (a tint), Weave size, Folds, and the light |
+
+![The Foil card in Hammock: a beetle in rainbow foil, with its nodes below](images/foil-nodes.png)
+
+- **Foil is printed colour that looks like foil.** It doesn't shine when you tilt the card. Real foil stamping is a print shop's job.
+- **Relief** (Foil), **Depth** (Letterpress) and **Edge** (Brushed metal) are lengths: try about a tenth of the layer's size for foil.
+- Text under a material is printed as a picture, not as sharp letters, so keep small rules text plain. Worn ink stays readable from about 7 pt.
+
+### The recipe cards
+
+**Help > Recipe Cards** opens a deck with a card for every ready-made effect. The front shows what the effect is good at. The back shows
+how it's made, node by node, from the plain layer to the finished one.
+
+![The seventeen recipe cards](images/recipe-cards.png)
+
+![The front and the back of the Foil card](images/recipe-card-foil.png)
+
+- It's **your own copy**, made in your Hammock folder each time you choose it, so nothing you do to it can go wrong.
+- Every look is **live**. Pick the layer on a card, open the node panel, double-click the effect, and there are its nodes. Copy them to a card of
+  your own with Ctrl+C, in the same project, or [save them as a recipe](#recipes-keeping-and-sharing-looks) for another.
+- **Print it** as it is: the deck has print setups for Letter and A4, fronts and backs ([Printing](printing.md)).
 
 ## Light, bevels and the shared light
 
@@ -232,7 +291,8 @@ menu at the top of the node panel has three commands:
 
 A recipe's colours and card fields find their way in a new project **by name**: a recipe that used your swatch
 **Ink** uses the other project's swatch called Ink, or, if there is none, the same colour as a plain colour. A node
-that read a card field called **Power** reads the field called Power, or, if there is none, asks you to choose one.
+that read a card field called **Power** reads the field called Power, or, if there is none, asks you to choose one. A picture
+isn't sent along: a **Picture file** node takes the project's picture of the same name, or says which one is missing.
 
 To remove a recipe, click the **✕** beside it in Add node. Looks that already use it keep their copy. Your
 recipes are files in a **recipes** folder in Hammock's settings folder (on Windows, `%APPDATA%\Hammock\recipes`), so
@@ -250,6 +310,7 @@ When the node panel has the focus (click in it), keys act on nodes, not on the c
 | Shift+A | Add node |
 | Delete, Backspace or X | Delete the chosen nodes |
 | Shift+D | Duplicate the chosen nodes |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy, cut and paste nodes, also to other layers and templates |
 | Ctrl+G / Ctrl+Shift+G | Group / ungroup |
 | Tab | Open the chosen group, or step back out |
 | M | Mute or unmute the chosen nodes |

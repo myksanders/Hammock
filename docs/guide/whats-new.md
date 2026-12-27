@@ -5,6 +5,17 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.22: materials
+
+- **[Six new ready-made effects](looks-and-nodes.md#materials)**: foil in gold, silver or rainbow, halftone, worn ink, letterpress, brushed metal
+  and cloth. They are worked out, not photographed, so they fit any size and add nothing to your files.
+- **[Recipe cards](looks-and-nodes.md#the-recipe-cards)**: a printable card for every ready-made effect. The front shows it, the back shows how its nodes
+  make it. **Help > Recipe Cards** opens your own copy to take apart.
+- **[New nodes](looks-and-nodes.md#the-nodes)**: Picture file, Card art, Warp, Transform, Pattern, Streak blur and Map range. Noise makes paper fibres
+  and scratches, gradients take as many colours as you like, and Blend has every mode that layers have.
+- **[Copy, cut and paste nodes](looks-and-nodes.md#copying-nodes-and-looks)** (Ctrl+C, X, V) between layers, groups and templates.
+- **Fixed:** an inner shadow moved far was cut off in a straight line. Light art with holes in it no longer prints with grey specks along its edges.
+
 ## 0.21.1
 
 - **Preview with** opens the template of the card you choose. It used to draw that card's words on the template that was open. To do that on
