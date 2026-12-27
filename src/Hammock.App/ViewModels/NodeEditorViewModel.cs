@@ -1047,8 +1047,7 @@ internal sealed partial class NodeEditorViewModel : ObservableObject
         _lookEffect = LookEngine.Evaluate(resolved, drawnContext).Effect;
         RefreshTimes(tell: false);
 
-        var effects = wires.Where(v => v.Value is PictureFlow or ShapeFlow)
-            .ToDictionary(v => v.Key, v => v.Value is ShapeFlow s ? new ShapeFillEffect(s.Shape, RgbColour.Black, 1) : ((PictureFlow)v.Value).Picture);
+        var effects = wires.Select(v => (v.Key, Picture: FlowPictures.Of(v.Value, RgbColour.Black))).Where(v => v.Picture is not null).ToDictionary(v => v.Key, v => v.Picture!);
         if (effects.Count == 0 || !ShowsWirePictures)
         {
             _previews.Clear();

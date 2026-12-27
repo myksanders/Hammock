@@ -46,6 +46,11 @@ public sealed class PrintedLikeTheScreenTests : IDisposable
     [Fact]
     public void Shapes_made_by_looks_print_as_they_show() => Check(ReferenceCards.ShapeLooks());
 
+    [Theory]
+    [InlineData("shape.copies")]
+    [InlineData("points.edge")]
+    public void Copies_at_points_print_as_they_show(string kind) => Check(ReferenceCards.OneNode(kind));
+
     [Fact]
     public void A_card_with_its_rules_applied_prints_as_it_shows() => Check(ReferenceCards.Variants(), "Spell");
 

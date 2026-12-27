@@ -348,6 +348,44 @@ public sealed record CombineShape(LookShape First, LookShape Second, LookCombine
 /// <summary>The band along the outline, <see cref="Width"/> wide and centred on it, as a shape of its own.</summary>
 public sealed record OutlineShape(LookShape Shape, Length Width) : LookShape;
 
+/// <summary>
+/// A shape made from nothing, <paramref name="Size"/> across, about the middle of the layer's own box, where copies are held by
+/// (ADR 0061). <paramref name="Sides"/> are a polygon's sides, a star's points, or how many rays go round; <paramref name="Inner"/>
+/// (0 to 1) is how deep a star is cut, or how wide a rectangle's other side, a drop, a leaf or a ray is.
+/// </summary>
+public sealed record MadeShape(LookMade Kind, Length Size, int Sides, double Inner) : LookShape;
+
+public enum LookMade
+{
+    Circle,
+    Rectangle,
+    Polygon,
+    Star,
+    Drop,
+    Leaf,
+
+    /// <summary>Widening from its tip in the middle upwards: a set of them round one point makes a sunburst.</summary>
+    Ray,
+}
+
+/// <summary>
+/// The mark a point is shown by where a look is looked into: a dot at the middle of the layer's box and a stem up from it. Its size goes by
+/// the layer's, so it is as easy to see on a large one as on a small one.
+/// </summary>
+public sealed record MarkShape : LookShape
+{
+    public static MarkShape Instance { get; } = new();
+
+    /// <summary>How long the stem is, as a part of the longer side of the layer's box, and how thick the dot and the stem are for that length.</summary>
+    public const double Stem = 0.075, Dot = 0.62, Line = 0.26;
+}
+
+/// <summary>
+/// The shape at every one of the points, as one shape: the middle of the layer's own box is what lands on each point, turned and
+/// sized as the point says.
+/// </summary>
+public sealed record CopiesShape(LookShape Shape, LookPoints Points) : LookShape;
+
 public enum LookCombine
 {
     Union,
@@ -427,7 +465,7 @@ public static class EffectMeasure
             MaskEffect m => IsEndless(m.Picture) && !m.Invert ? Reach(m.Mask) : Reach(m.Picture),
             HeightNormalEffect n => Reach(n.Picture),
             LightEffect l => Reach(l.Normals),
-            ShapeFillEffect s => ShapeReach(s.Shape),
+            ShapeFillEffect s => ShapeMeasure.Box(s.Shape, boxes) is { } box ? Past(boxes.Drawn, box) : default,
             CompositeEffect c => c.Mode is LookComposite.InFront or LookComposite.Behind ? Widest(Reach(c.Picture), Reach(c.Other))
                 : c.Mode == LookComposite.Inside && IsEndless(c.Picture) ? Reach(c.Other) : Reach(c.Picture),
             _ => default,
@@ -448,6 +486,7 @@ public static class EffectMeasure
         CompositeEffect { Mode: LookComposite.Outside } c => IsEndless(c.Picture),
         CompositeEffect c => IsEndless(c.Picture) || IsEndless(c.Other),
         WarpEffect w => IsEndless(w.Picture),
+        ShapeFillEffect => false, // whatever picture steers its points
         _ => EffectTree.Inputs(effect) is [var only] && IsEndless(only),
     };
 
@@ -516,21 +555,6 @@ public static class EffectMeasure
         var share = half / StreakRadius(boxes.Outline);
         var furthest = Math.Sqrt((x0 * x0) + (y0 * y0));
         return Grow(from, furthest * (s.Way == LookStreak.OutFromMiddle ? Math.Exp(share) - 1 : Math.Min(share, 2)));
-    }
-
-    /// <summary>How far a shape can reach past the layer's own outline, in points.</summary>
-    public static (double Left, double Top, double Right, double Bottom) ShapeReach(LookShape shape)
-    {
-        ArgumentNullException.ThrowIfNull(shape);
-        return shape switch
-        {
-            OffsetShape o => o.Amount.Points > 0 ? Grow(ShapeReach(o.Shape), o.Amount.Points) : ShapeReach(o.Shape),
-            RoundShape r => ShapeReach(r.Shape),
-            CombineShape { Mode: LookCombine.Union } c => Widest(ShapeReach(c.First), ShapeReach(c.Second)),
-            CombineShape c => ShapeReach(c.First),
-            OutlineShape o => Grow(ShapeReach(o.Shape), o.Width.Points / 2),
-            _ => default,
-        };
     }
 
     private static (double, double, double, double) Grow((double L, double T, double R, double B) r, double by) =>

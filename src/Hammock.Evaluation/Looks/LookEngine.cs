@@ -302,6 +302,8 @@ public static class LookEngine
 
             public LookValue? Setting(string name) => node.SettingOf(name);
 
+            public void Note(LookProblemKind kind) => run.Problem(frame, node, kind);
+
             public string Choice(string name)
             {
                 var option = kind.Options.FirstOrDefault(o => o.Name == name) ?? throw new InvalidOperationException($"Node kind {kind.Kind} has no option \"{name}\".");

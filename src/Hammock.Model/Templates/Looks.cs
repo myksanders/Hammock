@@ -21,6 +21,9 @@ public enum PortType
     YesNo,
 
     Text,
+
+    /// <summary>Where copies go: places in order, each with a turn and a size (ADR 0061).</summary>
+    Points,
 }
 
 /// <summary>Which side of a group a port is on: an input brings a value in, an output takes one out.</summary>

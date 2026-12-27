@@ -250,7 +250,9 @@ internal sealed class NodeGraph : Control
             g.EndFigure(false);
         }
 
-        context.DrawGeometry(null, new Pen(PortBrush(type), lit ? 3 : 2) { LineCap = PenLineCap.Round }, geometry);
+        // Points go along a dotted wire, so that nobody has to tell them by their colour.
+        var pen = new Pen(PortBrush(type), lit ? 3 : 2) { LineCap = PenLineCap.Round, DashStyle = type == PortType.Points ? new DashStyle([0.01, 2.5], 0) : null };
+        context.DrawGeometry(null, pen, geometry);
     }
 
     // The picture flowing along a wire, on a checkerboard so what is see-through reads as such.
@@ -493,7 +495,15 @@ internal sealed class NodeGraph : Control
         if (row.Kind != NodeRowKind.Option)
         {
             var fill = PortBrush(row.Type);
-            context.DrawEllipse(row.Type is null ? null : fill, new Pen(row.Type is null ? fill : Brush("Hammock.Surface"), 1.5), row.Port, PortRadius, PortRadius);
+            var line = new Pen(row.Type is null ? fill : Brush("Hammock.Surface"), 1.5);
+            if (row.Type == PortType.Points)
+            {
+                context.DrawGeometry(fill, line, Diamond(row.Port, PortRadius + 1.5));
+            }
+            else
+            {
+                context.DrawEllipse(row.Type is null ? null : fill, line, row.Port, PortRadius, PortRadius);
+            }
         }
     }
 
@@ -557,6 +567,18 @@ internal sealed class NodeGraph : Control
     }
 
     private IBrush Brush(string key) => this.TryFindResource(key, out var value) && value is IBrush brush ? brush : Brushes.Gray;
+
+    private static StreamGeometry Diamond(Point middle, double radius)
+    {
+        var diamond = new StreamGeometry();
+        using var g = diamond.Open();
+        g.BeginFigure(new Point(middle.X, middle.Y - radius), true);
+        g.LineTo(new Point(middle.X + radius, middle.Y));
+        g.LineTo(new Point(middle.X, middle.Y + radius));
+        g.LineTo(new Point(middle.X - radius, middle.Y));
+        g.EndFigure(true);
+        return diamond;
+    }
 
     private IBrush PortBrush(PortType? type) => type is { } t ? Brush("Hammock.Port." + t) : Brush("Hammock.TextDim");
 

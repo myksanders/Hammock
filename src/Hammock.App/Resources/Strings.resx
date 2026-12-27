@@ -6830,4 +6830,120 @@ This is one step, which you can undo. Anything you changed since the last snapsh
     <value>This is your own copy of the recipe cards, in {0}. Pick a layer on a card and open View &gt; Node Editor to see how its effect is made.</value>
     <comment>{0} is the folder</comment>
   </data>
+  <data name="NodeType_Points" xml:space="preserve">
+    <value>Points</value>
+    <comment>Type of value on a wire: places where copies of something go</comment>
+  </data>
+  <data name="NodeFamily_points" xml:space="preserve">
+    <value>Points</value>
+    <comment>Add node menu family: nodes that say where copies go</comment>
+  </data>
+  <data name="NodeProblem_TooManyPoints" xml:space="preserve">
+    <value>That is more than 2,000 points: it gives the first 2,000</value>
+    <comment>A node's warning</comment>
+  </data>
+  <data name="Node_points_edge" xml:space="preserve">
+    <value>Along an edge</value>
+    <comment>Node kind: places along a shape's outline, to put copies on</comment>
+  </data>
+  <data name="NodeHelp_points_edge" xml:space="preserve">
+    <value>Places all along a shape’s outline, such as for studs round a frame: a number of them, or one every so often, always evened out so there is no short gap. They can sit inside or outside the edge, and one can go on each corner. Wire them into Copy shape.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_shape_make" xml:space="preserve">
+    <value>Make shape</value>
+    <comment>Node kind: a circle, star or other simple shape made from nothing</comment>
+  </data>
+  <data name="NodeHelp_shape_make" xml:space="preserve">
+    <value>A simple shape to copy: a circle, rectangle, polygon, star, drop, leaf or ray. It sits in the middle of the layer. Inner is how deep a star is cut, or how wide a rectangle’s other side, a drop, a leaf or a ray is.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="Node_shape_copies" xml:space="preserve">
+    <value>Copy shape</value>
+    <comment>Node kind: a shape repeated at every point</comment>
+  </data>
+  <data name="NodeHelp_shape_copies" xml:space="preserve">
+    <value>Puts a copy of a shape at every point, turned and sized as the point says. The copies are one shape, so they can be filled, cut or outlined together, and stay sharp in print. The middle of the layer is what lands on each point.</value>
+    <comment>What the node does</comment>
+  </data>
+  <data name="NodePort_Points" xml:space="preserve">
+    <value>Points</value>
+    <comment>Node port: places where copies go</comment>
+  </data>
+  <data name="NodePort_Count" xml:space="preserve">
+    <value>Count</value>
+    <comment>Node port: how many points</comment>
+  </data>
+  <data name="NodePort_Spacing" xml:space="preserve">
+    <value>Spacing</value>
+    <comment>Node port: about how far apart points are</comment>
+  </data>
+  <data name="NodePort_Inset" xml:space="preserve">
+    <value>Inset</value>
+    <comment>Node port: how far inside the edge; below zero is outside it</comment>
+  </data>
+  <data name="NodePort_Oncorners" xml:space="preserve">
+    <value>On corners</value>
+    <comment>Node port: whether each sharp corner has a point</comment>
+  </data>
+  <data name="NodePort_Spaceby" xml:space="preserve">
+    <value>Space by</value>
+    <comment>Node option: whether a count or a spacing says how many points there are</comment>
+  </data>
+  <data name="NodePort_Facing" xml:space="preserve">
+    <value>Facing</value>
+    <comment>Node option: which way what goes on the points is turned</comment>
+  </data>
+  <data name="NodePort_Sides" xml:space="preserve">
+    <value>Sides</value>
+    <comment>Node port: a polygon's sides, a star's points, or how many rays go round</comment>
+  </data>
+  <data name="NodePort_Inner" xml:space="preserve">
+    <value>Inner</value>
+    <comment>Node port: how deep a star is cut, or how wide a rectangle's other side, a drop, a leaf or a ray is, in percent</comment>
+  </data>
+  <data name="NodeChoice_count" xml:space="preserve">
+    <value>Count</value>
+    <comment>Space points by a count</comment>
+  </data>
+  <data name="NodeChoice_spacing" xml:space="preserve">
+    <value>Spacing</value>
+    <comment>Space points by a distance</comment>
+  </data>
+  <data name="NodeChoice_outwards" xml:space="preserve">
+    <value>Outwards</value>
+    <comment>Points face out from the shape</comment>
+  </data>
+  <data name="NodeChoice_upright" xml:space="preserve">
+    <value>Upright</value>
+    <comment>Points aren't turned</comment>
+  </data>
+  <data name="NodeChoice_circle" xml:space="preserve">
+    <value>Circle</value>
+    <comment>Kind of shape to make</comment>
+  </data>
+  <data name="NodeChoice_rectangle" xml:space="preserve">
+    <value>Rectangle</value>
+    <comment>Kind of shape to make</comment>
+  </data>
+  <data name="NodeChoice_polygon" xml:space="preserve">
+    <value>Polygon</value>
+    <comment>Kind of shape to make</comment>
+  </data>
+  <data name="NodeChoice_star" xml:space="preserve">
+    <value>Star</value>
+    <comment>Kind of shape to make</comment>
+  </data>
+  <data name="NodeChoice_drop" xml:space="preserve">
+    <value>Drop</value>
+    <comment>Kind of shape to make: a teardrop</comment>
+  </data>
+  <data name="NodeChoice_leaf" xml:space="preserve">
+    <value>Leaf</value>
+    <comment>Kind of shape to make: pointed at both ends</comment>
+  </data>
+  <data name="NodeChoice_ray" xml:space="preserve">
+    <value>Ray</value>
+    <comment>Kind of shape to make: a wedge widening from the middle, as in a sunburst</comment>
+  </data>
 </root>

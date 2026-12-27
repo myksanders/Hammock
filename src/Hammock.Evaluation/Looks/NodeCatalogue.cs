@@ -47,6 +47,11 @@ public sealed record TextFlow(string Text) : Flow
     public override PortType Type => PortType.Text;
 }
 
+public sealed record PointsFlow(LookPoints Points) : Flow
+{
+    public override PortType Type => PortType.Points;
+}
+
 /// <summary>An input or output of a kind of node. An input's <see cref="Default"/> is used while nothing is wired to it and the node has no setting for it.</summary>
 public sealed record PortInfo(string Name, PortType Type, LookValue? Default = null);
 
@@ -104,6 +109,9 @@ public enum LookProblemKind
 
     /// <summary>The project doesn't have the picture that is chosen, perhaps as the look came from another project.</summary>
     PictureMissing,
+
+    /// <summary>More points were asked for than there can be (<see cref="LookPoints.Most"/>), so there are the first ones.</summary>
+    TooManyPoints,
 }
 
 /// <summary>A node that passed its input through for a card, and why. <see cref="Path"/> leads through groups to its graph.</summary>
@@ -150,6 +158,13 @@ public interface INodeInputs
     bool YesNo(string name) => ((YesNoFlow)Input(name)).Value;
 
     string Text(string name) => ((TextFlow)Input(name)).Text;
+
+    LookPoints Points(string name) => ((PointsFlow)Input(name)).Points;
+
+    /// <summary>Tells of a problem without giving up: the node did what it could.</summary>
+    void Note(LookProblemKind kind)
+    {
+    }
 
     /// <summary>The colours of a row, in order; none when it isn't set.</summary>
     ValueList<PlacedColour> Row(string name) => Setting(name) is ColoursSetting row ? row.Row : [];
@@ -294,6 +309,17 @@ public static class NodeCatalogue
         ["along-angle"] = LookStreak.AlongAngle,
         ["around-middle"] = LookStreak.AroundMiddle,
         ["out-from-middle"] = LookStreak.OutFromMiddle,
+    }.ToFrozenDictionary();
+
+    private static readonly FrozenDictionary<string, LookMade> Mades = new Dictionary<string, LookMade>
+    {
+        ["circle"] = LookMade.Circle,
+        ["rectangle"] = LookMade.Rectangle,
+        ["polygon"] = LookMade.Polygon,
+        ["star"] = LookMade.Star,
+        ["drop"] = LookMade.Drop,
+        ["leaf"] = LookMade.Leaf,
+        ["ray"] = LookMade.Ray,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, LengthUnit> Units = new Dictionary<string, LengthUnit>
@@ -463,6 +489,50 @@ public static class NodeCatalogue
             [Picture("Picture")],
             [],
             i => Pic(new ShapeFillEffect(i.Shape("Shape"), i.Colour("Colour"), Math.Clamp(i.Number("Opacity") / 100, 0, 1)))),
+
+        Kind(
+            "shape.make",
+            [
+                new PortInfo("Size", PortType.Length, new LengthSetting(Length.Millimetre(3))),
+                new PortInfo("Sides", PortType.Number, new NumberSetting(5)),
+                new PortInfo("Inner", PortType.Number, new NumberSetting(50)),
+            ],
+            [ShapePort("Shape")],
+            [Choice("Kind", Mades)],
+            i => Shaped(new MadeShape(
+                Mades[i.Choice("Kind")],
+                Length.Max(Length.Point(0.01m), i.Length("Size")),
+                (int)Math.Clamp(Math.Round(Finite(i.Number("Sides"))), 1, 360),
+                Percent(i.Number("Inner"))))),
+
+        // Many from one: where, and what goes there (ADR 0061).
+        Kind(
+            "points.edge",
+            [
+                ShapePort("Shape"),
+                new PortInfo("Count", PortType.Number, new NumberSetting(24)),
+                new PortInfo("Spacing", PortType.Length, new LengthSetting(Length.Millimetre(4))),
+                new PortInfo("Inset", PortType.Length, new LengthSetting(Length.Zero)),
+                Shift,
+                new PortInfo("On corners", PortType.YesNo, new YesNoSetting(false)),
+            ],
+            [PointsPort("Points")],
+            [new OptionInfo("Space by", OptionType.Choice, ["count", "spacing"]), new OptionInfo("Facing", OptionType.Choice, ["outwards", "upright"])],
+            i => Placed((i.Choice("Space by") == "count"
+                ? new EdgePoints(i.Shape("Shape"), CountOf(i, "Count"), Length.Zero)
+                : new EdgePoints(i.Shape("Shape"), null, Length.Max(Length.Point(0.1m), i.Length("Spacing")))) with
+            {
+                Inset = i.Length("Inset"),
+                OnCorners = i.YesNo("On corners"),
+                Upright = i.Choice("Facing") == "upright",
+                Shift = PartOfRun(i),
+            })),
+        Kind(
+            "shape.copies",
+            [ShapePort("Shape"), PointsPort("Points")],
+            [ShapePort("Shape")],
+            [],
+            i => Shaped(new CopiesShape(i.Shape("Shape"), i.Points("Points")))),
 
         // Light and texture.
         Kind(
@@ -764,6 +834,7 @@ public static class NodeCatalogue
         PortType.Length => new LengthFlow(Length.Zero),
         PortType.Colour => new ColourFlow(RgbColour.Black),
         PortType.YesNo => new YesNoFlow(false),
+        PortType.Points => new PointsFlow(NoPoints.Instance),
         _ => new TextFlow(""),
     };
 
@@ -805,6 +876,20 @@ public static class NodeCatalogue
     }
 
     private static PortInfo ShapePort(string name) => new(name, PortType.Shape);
+
+    private static PortInfo PointsPort(string name) => new(name, PortType.Points);
+
+    // How many points a number asks for: the nearest whole number, none for zero or less, and never more than there can be.
+    private static int CountOf(INodeInputs i, string name)
+    {
+        var count = Math.Round(Finite(i.Number(name)), MidpointRounding.AwayFromZero);
+        if (count > LookPoints.Most)
+        {
+            i.Note(LookProblemKind.TooManyPoints);
+        }
+
+        return (int)Math.Clamp(count, 0, LookPoints.Most);
+    }
 
     /// <summary>How many cases "choose by text" has; chain another for more.</summary>
     public const int ChoiceCases = 4;
@@ -876,6 +961,8 @@ public static class NodeCatalogue
     private static Colour Mix(Colour a, Colour b, double t) => ColourMix.Between(a, b, t) ?? throw new NodeFailedException(LookProblemKind.MixedColourKinds);
 
     private static Dictionary<string, Flow> Shaped(LookShape shape) => Out("Shape", new ShapeFlow(shape));
+
+    private static Dictionary<string, Flow> Placed(LookPoints points) => Out("Points", new PointsFlow(points));
 
     private static Dictionary<string, Flow> Out(string name, Flow value) => new() { [name] = value };
 

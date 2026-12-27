@@ -19,7 +19,8 @@ public static class NodeSuggestions
     private static readonly FrozenDictionary<PortType, string[]> After = new Dictionary<PortType, string[]>
     {
         [PortType.Picture] = ["picture.blur", "picture.fill", "picture.blend:Above", "picture.offset", "colour.levels", "picture.mask", "picture.transform", "picture.warp"],
-        [PortType.Shape] = ["shape.fill", "shape.offset", "shape.outline", "shape.round-corners"],
+        [PortType.Shape] = ["shape.fill", "shape.offset", "shape.outline", "shape.round-corners", "points.edge", "shape.copies"],
+        [PortType.Points] = ["shape.copies"],
         [PortType.Number] = ["value.math", "value.map-range", "value.number-to-length", "logic.compare", "picture.opacity"],
         [PortType.Length] = ["value.scale-length", "picture.blur", "shape.offset", "shape.outline", "picture.grow"],
         [PortType.Colour] = ["shape.fill", "picture.fill", "value.mix-colours", "picture.gradient", "logic.switch-colour:Then"],
@@ -55,7 +56,8 @@ public static class NodeSuggestions
     private static readonly FrozenDictionary<PortType, string[]> Before = new Dictionary<PortType, string[]>
     {
         [PortType.Picture] = ["picture.solid", "picture.gradient", "picture.noise", "picture.pattern", "picture.file", "picture.blur", "shape.fill"],
-        [PortType.Shape] = ["shape.offset", "shape.round-corners", "shape.outline"],
+        [PortType.Shape] = ["shape.make", "shape.offset", "shape.round-corners", "shape.outline"],
+        [PortType.Points] = ["points.edge"],
         [PortType.Number] = ["card.field:Number", "value.number", "value.math", "value.map-range", "value.random"],
         [PortType.Length] = ["value.length", "value.number-to-length", "value.scale-length"],
         [PortType.Colour] = ["value.colour", "logic.choose-colour", "value.mix-colours"],

@@ -210,6 +210,7 @@ public sealed class LiveLooksTests
                 var t when t == typeof(Effect) => new SolidEffect(new RgbColour((byte)p.Position, 0, 0)),
                 var t when t == typeof(Colour) => RgbColour.Black,
                 var t when t == typeof(LookShape) => LayerShape.Instance,
+                var t when t == typeof(LookPoints) => NoPoints.Instance,
                 var t when t.IsValueType => Activator.CreateInstance(t),
                 _ => null,
             })])!;

@@ -86,6 +86,24 @@ public sealed class PrintDocumentTests : IDisposable
     }
 
     [Fact]
+    public void Copies_of_a_shape_print_as_vectors_in_the_ink_they_are_filled_with()
+    {
+        var template = ReferenceCards.OneNode("shape.copies");
+        var star = template.Layers[^1].Id;
+        var inks = new CmykColour(0, 20, 60, 10);
+        var pdf = Print(template.SetLook(star, template.LookOf(star)! is var look
+            ? look with { Nodes = [.. look.Nodes.Select(n => n.Kind == "shape.fill" ? n.Set("Colour", new ColourSetting(inks)) : n)] }
+            : null));
+
+        Assert.DoesNotContain(pdf.Objects.Values, o => o.Contains("/Subtype /Image", StringComparison.Ordinal));
+        Assert.Contains("0 0.2 0.6 0.1 k", pdf.AllContent, StringComparison.Ordinal);
+
+        // Ten drops, each a line that starts, bends and closes, filled as one.
+        var copies = pdf.AllContent[pdf.AllContent.IndexOf("0 0.2 0.6 0.1 k", StringComparison.Ordinal)..];
+        Assert.Equal(10, Regex.Count(copies[..copies.IndexOf("\nf\n", StringComparison.Ordinal)], @" m\n"));
+    }
+
+    [Fact]
     public void A_gradient_midpoint_off_halfway_is_drawn_exactly_as_a_curve()
     {
         var stops = new GradientStop[] { new(0, RgbColour.Black) { Midpoint = 0.25 }, new(1, RgbColour.White) };

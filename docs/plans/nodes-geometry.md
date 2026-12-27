@@ -63,11 +63,13 @@ the back. **Count** should appear on more than one real card with different valu
 **Preview with** shows it change.
 
 ## Steps
-1. **Read first**, and mark each step below ✅ with a line on how it went as it lands.
+1. ✅ **Read first**, and mark each step below ✅ with a line on how it went as it lands.
 2. **Points on the wire:** the port type, `LookPoints`, evaluation, previews. This goes in **format 19** with the materials batch, which no release has
-   written yet; extend its migration and golden files rather than adding a format 20. **ADR 0060**: why points are described rather than
+   written yet; extend its migration and golden files rather than adding a format 20. **ADR 0061**: why points are described rather than
    worked out early, the cap, and no fields.
-3. **A thin slice first:** Along an edge → Copy shape → Fill shape, on the canvas, in a thumbnail and as a path in the PDF. Then widen.
+3. ✅ **A thin slice first:** Along an edge → Copy shape → Fill shape, on the canvas, in a thumbnail and as a path in the PDF. Then widen.
+   *Done, with Make shape for something to copy. An outline is walked as Hammock's own short lines rather than Skia's lengths, so points start at the top middle whichever way
+   a shape was drawn. Points can also be shifted along by part of a gap, to go between others. Make shape has a leaf as well, which the tree in autumn needs.*
 4. **The rest of the nodes**, each with a golden picture, help text and suggestions.
 5. **Print:** `EffectParts`, `CardPainter`, `InkProof` and `InkUse` treat Fill copies as they do Fill shape. Tests look into the PDF for paths in the
    right inks and no picture, and compare the PDF with the screen.

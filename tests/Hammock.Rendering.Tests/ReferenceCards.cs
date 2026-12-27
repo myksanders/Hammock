@@ -182,6 +182,7 @@ internal static class ReferenceCards
         // Nodes that change nothing at their defaults are set to show what they do.
         (string, LookValue)[] showing = kind switch
         {
+            "shape.make" => [("Kind", new ChoiceSetting("star")), ("Size", new LengthSetting(Mm(16)))],
             "shape.combine" => [("Mode", new ChoiceSetting("subtract"))],
             "colour.curves" => [("Shadows", new NumberSetting(-40)), ("Midtones", new NumberSetting(60))],
             "colour.hue-saturation" => [("Hue", new NumberSetting(150)), ("Saturation", new NumberSetting(30))],
@@ -203,6 +204,18 @@ internal static class ReferenceCards
 
         (NodeId From, string Output) Feed(PortType type, int index)
         {
+            if (type == PortType.Points)
+            {
+                var edge = Add(Node("points.edge", ("Count", new NumberSetting(10))));
+                links.Add(new(input.Id, "Shape", edge.Id, "Shape"));
+                return (edge.Id, "Points");
+            }
+
+            if (kind.EndsWith("copies", StringComparison.Ordinal) && type == PortType.Shape)
+            {
+                return (Add(Node("shape.make", ("Kind", new ChoiceSetting("drop")), ("Size", new LengthSetting(Mm(4))), ("Inner", new NumberSetting(60)))).Id, "Shape");
+            }
+
             if (type == PortType.Shape)
             {
                 if (index == 0)
@@ -247,7 +260,7 @@ internal static class ReferenceCards
         }
 
         var counts = new Dictionary<PortType, int>();
-        foreach (var port in found.Inputs.Where(p => p.Type is PortType.Picture or PortType.Shape))
+        foreach (var port in found.Inputs.Where(p => p.Type is PortType.Picture or PortType.Shape or PortType.Points))
         {
             var index = counts[port.Type] = counts.GetValueOrDefault(port.Type, -1) + 1;
             var (from, fromPort) = Feed(port.Type, kind == "picture.blend" ? 1 - index : index); // a blend's moved copy goes below
@@ -260,6 +273,17 @@ internal static class ReferenceCards
             var fill = Add(Node("shape.fill", ("Colour", new ColourSetting(Hex("#1B2A49")))));
             links.Add(new(node.Id, result.Name, fill.Id, "Shape"));
             links.Add(new(fill.Id, "Picture", output.Id, "Look"));
+        }
+        else if (result.Type == PortType.Points)
+        {
+            // A leaf at each point, over the star made faint.
+            var leaf = Add(Node("shape.make", ("Kind", new ChoiceSetting("leaf")), ("Size", new LengthSetting(Mm(2.5m)))));
+            var (copies, fill, faint, both) = (Add(Node("shape.copies")), Add(Node("shape.fill", ("Colour", new ColourSetting(Hex("#1B2A49"))))), Add(Node("picture.opacity", ("Opacity", new NumberSetting(30)))), Add(Node("picture.blend")));
+            links.AddRange(
+            [
+                new(leaf.Id, "Shape", copies.Id, "Shape"), new(node.Id, result.Name, copies.Id, "Points"), new(copies.Id, "Shape", fill.Id, "Shape"),
+                new(input.Id, "Picture", faint.Id, "Picture"), new(faint.Id, "Picture", both.Id, "Below"), new(fill.Id, "Picture", both.Id, "Above"), new(both.Id, "Picture", output.Id, "Look"),
+            ]);
         }
         else
         {
@@ -346,10 +370,10 @@ internal static class ReferenceCards
         return template;
     }
 
-    /// <summary>Every kind of node that gives a picture or a shape: each has a golden picture of its own.</summary>
+    /// <summary>Every kind of node that gives a picture, a shape or points: each has a golden picture of its own.</summary>
     public static IEnumerable<string> PictureKinds() =>
         Evaluation.Looks.NodeCatalogue.All
-            .Where(k => k.Kind is not ("layer.in" or "look.out") && k.Outputs.Count > 0 && k.Outputs[0].Type is PortType.Picture or PortType.Shape)
+            .Where(k => k.Kind is not ("layer.in" or "look.out") && k.Outputs is [{ Type: PortType.Picture or PortType.Shape or PortType.Points }, ..])
             .Select(k => k.Kind);
 
     // Layer in → one node → look out.

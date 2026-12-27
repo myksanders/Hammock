@@ -96,8 +96,12 @@ public static class RecipeFile
         return buffer.WrittenSpan.ToArray();
     }
 
+    // The oldest format that can hold it, so older Hammocks can still read what they have the nodes for.
     private static int VersionFor(LookRecipe recipe) =>
-        recipe.Values().Any(v => v is ColoursSetting or AssetSetting) ? 3 : recipe.Settings.IsEmpty ? 1 : 2;
+        recipe.Values().Any(v => v is ColoursSetting or AssetSetting) || HasNewPorts(recipe.Graph) ? 3 : recipe.Settings.IsEmpty ? 1 : 2;
+
+    private static bool HasNewPorts(LookGraph graph) =>
+        graph.Ports.Any(p => p.Type is PortType.Points) || graph.Nodes.Any(n => n.Inner is { } inner && HasNewPorts(inner));
 
     /// <summary>Reads a recipe file's bytes; <paramref name="name"/> is the file's name, for messages.</summary>
     /// <exception cref="ProjectLoadException">The file isn't a recipe this Hammock can read.</exception>

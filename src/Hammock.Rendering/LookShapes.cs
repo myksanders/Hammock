@@ -6,7 +6,8 @@ namespace Hammock.Rendering;
 
 /// <summary>
 /// A look's shapes as Skia paths in the layer's points (ADR 0047): the same outline is drawn on screen and written into
-/// the PDF as a vector. Offsets and outlines are strokes turned into fills; combining is Skia's path operations.
+/// the PDF as a vector. Offsets and outlines are strokes turned into fills; combining is Skia's path operations. Copies are
+/// only laid side by side (ADR 0061): joining thousands would take seconds, and filled together they look joined.
 /// </summary>
 public static class LookShapes
 {
@@ -68,9 +69,137 @@ public static class LookShapes
                 return band.Simplify() ?? new SKPath(band);
             }
 
+            case MadeShape m:
+                return MadeShapes.Path(m, Middle(layer, sources));
+            case MarkShape:
+                return MadeShapes.Mark(Box(layer, sources) ?? EffectPictures.Bounds(layer, sources) ?? default);
+            case CopiesShape c:
+            {
+                using var one = Path(c.Shape, layer, sources);
+                using var forward = c.Shape is MadeShape or MarkShape ? new SKPath(one) : Forward(one);
+                return Copies(forward, LookPlaces.Of(c.Points, layer, sources).Places, Middle(layer, sources));
+            }
+
             default:
                 return new SKPath();
         }
+    }
+
+    /// <summary>
+    /// The outline as a line to go along rather than something to fill: as <see cref="Path"/>, except that a layer drawn as a line
+    /// that doesn't close stays open. The caller disposes it.
+    /// </summary>
+    public static SKPath Line(LookShape shape, IReadOnlyList<DrawOp> layer, IRenderSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(layer);
+        ArgumentNullException.ThrowIfNull(sources);
+        switch (shape)
+        {
+            case LayerShape when layer.Any(IsOpen):
+            {
+                var lines = new SKPath();
+                foreach (var op in layer)
+                {
+                    if (Own(op, sources) is { } own)
+                    {
+                        using (own)
+                        {
+                            own.Transform(Matrix(Affine.Of(op.Transform)));
+                            lines.AddPath(own);
+                        }
+                    }
+                }
+
+                return lines;
+            }
+
+            default:
+                return Path(shape, layer, sources);
+        }
+    }
+
+    private static bool IsOpen(DrawOp op) => op is ShapeOp { Outline: PathOutline path } && path.Path.Figures.Any(f => !f.Closed);
+
+    /// <summary>The middle of the layer's own box: what a copy is held by, and where made shapes are.</summary>
+    public static PointD Middle(IReadOnlyList<DrawOp> layer, IRenderSources sources) =>
+        (Box(layer, sources) ?? EffectPictures.Bounds(layer, sources) ?? default).Centre;
+
+    // A copy at every place, one after another in one path. All go the same way round, so where they overlap is filled too.
+    private static SKPath Copies(SKPath one, IReadOnlyList<LookPlace> places, PointD middle)
+    {
+        var all = new SKPath { FillType = SKPathFillType.Winding };
+        foreach (var place in places.Where(p => p.Size > 0))
+        {
+            var matrix = Matrix(place.From(middle));
+            all.AddPath(one, in matrix);
+        }
+
+        return all;
+    }
+
+    // The outline with nothing crossing itself, every edge drawn with what it fills on its right: clockwise, and holes the other way. Filled
+    // by winding it looks the same, and so does any number of them laid over each other.
+    private static SKPath Forward(SKPath path)
+    {
+        using var simple = path.Simplify() ?? new SKPath(path);
+        var forward = new SKPath { FillType = SKPathFillType.Winding };
+        foreach (var piece in Pieces(simple))
+        {
+            using (piece)
+            {
+                if (Track.Of(piece) is not [var track])
+                {
+                    continue;
+                }
+
+                if (track.FillsRight(simple) != track.WasBackwards)
+                {
+                    forward.AddPath(piece);
+                }
+                else
+                {
+                    forward.AddPathReverse(piece);
+                }
+            }
+        }
+
+        return forward;
+    }
+
+    private static List<SKPath> Pieces(SKPath path)
+    {
+        var pieces = new List<SKPath>();
+        using var it = path.CreateRawIterator();
+        Span<SKPoint> p = stackalloc SKPoint[4];
+        SKPathVerb verb;
+        while ((verb = it.Next(p)) != SKPathVerb.Done)
+        {
+            switch (verb)
+            {
+                case SKPathVerb.Move:
+                    pieces.Add(new SKPath());
+                    pieces[^1].MoveTo(p[0]);
+                    break;
+                case SKPathVerb.Line:
+                    pieces[^1].LineTo(p[1]);
+                    break;
+                case SKPathVerb.Quad:
+                    pieces[^1].QuadTo(p[1], p[2]);
+                    break;
+                case SKPathVerb.Conic:
+                    pieces[^1].ConicTo(p[1], p[2], it.ConicWeight());
+                    break;
+                case SKPathVerb.Cubic:
+                    pieces[^1].CubicTo(p[1], p[2], p[3]);
+                    break;
+                case SKPathVerb.Close:
+                    pieces[^1].Close();
+                    break;
+            }
+        }
+
+        return pieces;
     }
 
     /// <summary>
