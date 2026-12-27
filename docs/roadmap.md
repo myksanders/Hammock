@@ -57,10 +57,16 @@ paragraphs.
 - Playtest builds (tag + export).
 - **Exit**: a full set printed by a real print shop and as home print-and-play.
 
+**Status:** everything is built (`docs/plans/phase-4.md`). The exit is under way: the lead prints the [test deck](plans/print-test.md) at home, then a shop's proof.
+
 ## Phase 5 — Node graphs
 - Graph runtime promoted to user-facing: node editor UI, effect stacks (shadow, glow, bevel, colour), property graphs.
 - Friendly forms open as graphs.
 - **Exit**: frame-colour and effects logic of the lead's game expressed entirely in graphs.
+
+**Status:** the node editor and the ready-made effects are built (`docs/plans/phase-5.md`), and grew since: [materials](plans/nodes-materials.md) and
+[geometry](plans/nodes-geometry.md) in 0.22. Text rules and links to card data stayed friendly forms, without graphs beneath. Next: [shared parts and looks](plans/shared-parts.md),
+proposed for 0.24.
 
 ## Phase 6 — Set intelligence and collaboration
 - Analytics (distributions, histograms, cross-tabs, keyword frequency, targets).
@@ -69,18 +75,26 @@ paragraphs.
 - Art status tracking.
 - TTS / digital exports.
 
+**Status:** not started. Cost curves, counts and targets are proposed for 0.25.
+
 ## Phase 7 — Special finishes
 - Finish layers (foil, spot UV, white ink, emboss) in templates, bindable to data.
 - Separations / spot plates in PDF output; printer presets for finishes.
 - **Exit**: a print shop accepts a foil + spot UV job from Hammock.
+
+**Status:** foil, gloss and height on cards are built (0.23, `docs/plans/finishes.md`). Plates wait for a real print shop's specification.
 
 ## Phase 8 — 3D finish preview
 - Embedded GPU viewer: tilt the card under studio lighting; foil, gloss, emboss rendered physically. *Built with the [finishes plan](plans/finishes.md), before
   Phase 7's plates.*
 - **Exit**: the lead judges it production-useful for previewing finishes.
 
+**Status:** built in 0.23. The lead's judgement is still to come.
+
 ## Phase 9 — Ready for others
 - Onboarding (`docs/plans/first-run.md`), sample projects. (The guide is in the app already: ADR 0053.)
 - UI localization, translatable card fields, per-language output.
 - Code signing (Windows), notarization (macOS). (Installers and in-app updates came early, at the lead's request: ADR 0024.)
 - Role-based workspaces (Designer / Artist / Production).
+
+**Status:** the first run and the example game are built (0.21). The rest is not started.
