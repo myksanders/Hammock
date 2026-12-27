@@ -69,3 +69,4 @@ Copy [0000-template.md](0000-template.md) to add one.
 | [0061](0061-points-in-looks.md) | Points and copies in looks: where things go is a description, worked out when drawn | Accepted |
 | [0062](0062-finishes-beside-the-colour.md) | Finishes: foil, gloss and height beside a card's colours, worked out from the same steps (format 20) | Accepted |
 | [0063](0063-cards-for-3d.md) | Cards for 3D: maps and glTF, written by Hammock | Accepted |
+| [0064](0064-a-card-in-3d-without-an-engine.md) | A card in 3D without a 3D engine: one shader in Skia | Accepted |

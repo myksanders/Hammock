@@ -57,7 +57,7 @@ Persistence sits above the model because it reads and writes model types (ADR 00
 draft of this diagram). Evaluation needs only the model, not persistence; the Skia backend is the
 `Hammock.Rendering` project (ADR 0018). The text engine is `Hammock.Text` (on Model and Evaluation): it lays
 text frames out into glyph outlines, so the backends draw text without fonts (ADR 0021). Picture files are read by
-`Hammock.Imaging` (on Model and Rendering), which only the App uses (ADR 0022). The PDF backend is `Hammock.Print`
+`Hammock.Imaging` (on Model and Rendering), which only the App uses (ADR 0022); it writes GIFs too (ADR 0064). The PDF backend is `Hammock.Print`
 (on Model, Evaluation and Rendering): it shares the screen's shapes, pictures and laid-out text, so a card prints as it
 shows (ADR 0039). Cards for 3D programs are written by `Hammock.Gltf` (on Model and Rendering), with Hammock's own glTF writer (ADR 0063). Colour management is `Hammock.ColourManagement` (on nothing): LittleCMS, built from source, behind
 Hammock's own small binding, converting colours and pictures through the user's print profile (ADR 0040). The App drives both to export print
@@ -179,9 +179,11 @@ Requirements:
   (`StepFinish`), and Rendering draws one as a picture in grey, white being more (ADR 0062). Screens show them as a sheen; print and
   plain exports leave them out.
 - **For 3D** (ADR 0063) `CardMaps` turns a side of a card into a material: colour, metal, roughness, height and normals. `GlbFile` writes
-  the card as an object with it. A 3D preview draws from the same maps.
-- *Later:* the PDF backend writes each finish as a named spot-colour separation (overprinting), as print shops expect, and a
-  window shows the card in 3D ([finishes plan](plans/finishes.md)).
+  the card as an object with it.
+- **The 3D window** (ADR 0064) draws the card from the same maps, with one Skia shader (`Hammock.Rendering/Space`) and no 3D engine: on the graphics card, or
+  on the processor in the same picture. The App holds how it moves (`CardMotion`) and saves pictures of it; `Hammock.Imaging` writes its GIFs.
+- *Later:* the PDF backend writes each finish as a named spot-colour separation (overprinting), as print shops expect
+  ([finishes plan](plans/finishes.md)).
 
 ## 8. Project format on disk
 

@@ -5,8 +5,11 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
-## 0.23: foil, gloss and height
+## 0.23: foil, gloss and height, and cards in 3D
 
+- **[Card in 3D](cards-in-3d.md)** (Ctrl+3): the card you're on, to turn in your hand. Foil mirrors the light, holographic foil runs through its colours, gloss shines and
+  raised parts stand up. Three lightings, and a light you can move. It follows what you change in Cards and Design.
+- **[Save picture and Save turning card](cards-in-3d.md#saving-a-picture)**, from that window: up to 4K, see-through if you like, or a GIF of the card turning, to show off your game.
 - **[Real finishes](finishes.md)**: foil, gloss and raised, from three buttons in the new **Finish** panel or from nodes. Layers above cover foil, unless you let it through.
 - **[Your project's foil](finishes.md#the-projects-foil)**: silver, gold, a colour of your own, or holographic with sparkle, rays or cracked ice.
 - **[View > Finish](finishes.md#seeing-one-finish-alone)** shows the foil, gloss or height alone in grey, as Photoshop shows a channel.

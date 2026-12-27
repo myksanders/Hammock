@@ -1,6 +1,6 @@
 # Finishes: real foil masks, cards for 3D, and a card you can tilt
 
-> Status: **agreed**, 2026-12-27. The lead asked for this plan, starting with export for 3D renders and with the 3D window in it.
+> Status: **parts 1 to 3 built**, 2026-12-27; part 4 waits for a printer to ask. The lead asked for this plan, starting with export for 3D renders and with the 3D window in it.
 > Built after the two node batches (materials and geometry), whose nodes draw the masks. It takes roadmap Phases 7 and 8 and
 > puts the part that needs no printer first.
 
@@ -60,15 +60,15 @@ renders it in their own 3D program without touching a map.
 ## 3. The 3D window
 **View > Card in 3D**, and a button on the card window. The current card, front and back, following Cards and Design live.
 
-- **Drag to tilt and spin it**, let go and it settles with a little weight. Double-click turns it over. Scroll zooms. Left alone, it can
+- **Drag to tilt and spin it**, let go and it settles with a little weight. Dragging down has the face look down, and a preference turns that round (the lead's request). Double-click turns it over. Scroll zooms. Left alone, it can
   sway slowly to show off the foil.
 - **Three lightings:** studio, window light, and a dark table with one lamp. Drag with the right button to move the light.
 - It shows foil with the stock chosen, gloss as varnish, height as relief with real normals, the card's thickness and a soft shadow.
 - **Save picture…** (up to 4K, or see-through background) and **Save turning card…** (a looping GIF or picture sequence; a video would need an encoder and
-  isn't in this batch).
+  isn't in this batch). *Changed while building it:* a GIF always has the scene behind the card, as it can't be softly see-through. Pictures can.
 - **Speed:** the shader's cost depends on the window's size, not the card's look, and the maps are only drawn again when the card changes. On a processor alone
   a frame of 800 × 800 took 1.3 s in the test, so it must run on the graphics card. A computer without one gets a small, still view that
-  redraws when you let go. **Not yet measured on a real graphics card; that is the first step of the work.**
+  redraws when you let go.
 
 ## 4. Print plates (when there is a printer to ask)
 - The PDF gets each finish as its own named spot plate, set to overprint, with **Turn round for white underprint**, a choice of greys or solid only, and how far to
@@ -77,18 +77,16 @@ renders it in their own 3D program without touching a map.
 - It waits for one real print shop's specification. Names, polarity and whether greys work differ between shops, and guessing would cost someone a print run.
 
 ## Order of work
-Step 1's test window is made (`src/Hammock.App/CardIn3DTest`, **Help > 3D test (temporary)**, only in CI's builds) and waits for the lead's numbers. Mesa's OpenGL on
-four processor cores draws the shader in about 13 ms at 800 × 800, in the same picture as Skia's own processor path, which takes 2.2 s there. So the shader is light; it is that path that is slow.
-
 1. **Try the 3D window on real graphics cards** first: a hidden test window in a build for the lead, measuring frames on their computer, and on CI's Mac if it has a graphics card.
    If it is too slow or differs between systems, decision E is reconsidered before anything is built on it.
+   *Done:* the lead's computer (Radeon RX 9070 XT) draws the card in under 5 ms at any size, in the same picture as the processor. Decision E stands. The test window is gone again.
 2. Finishes on cards (part 1), with a thin slice first: one foil layer, seen on the canvas and as a mask.
    - *Done:* finishes in the model, looks, rules and files (format 20), the Finish panel, the project's foil, the sheen and View > Finish (ADR 0062), the guide's page.
    - *Done:* Foil edge, Foil sparkle and Raised with their recipe cards (the deck is on holographic foil), and the exports' word on finishes: a PNG can show them, a PDF
      says it holds the colours alone.
 3. Export for 3D (part 2). *Done* (ADR 0063), and checked with the Khronos validator and in Blender 5.3 here. The lead still has to open one in their own program.
-4. The 3D window (part 3), with the recipe cards shown in it.
-5. Guide, *What's new*, release. Print plates are a batch of their own.
+4. The 3D window (part 3), with the recipe cards shown in it. *Done* (ADR 0064): the window, its three lightings, Save picture and Save turning card. The lead judges its look and feel.
+5. Guide, *What's new*, release. *Done* but for the release, which is the lead's. Print plates are a batch of their own.
 
 ## Watch for
 - **Foil and the printed preview:** without a foil plate, a home print of a foil card shows only its ink. The export says so.

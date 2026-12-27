@@ -28,6 +28,7 @@ of a few hundred cards.
 - **Double-click** the card's text to change it, the same way as on the Design canvas (see
   [Typing a card's words on the card](designing-templates.md#typing-a-cards-words-on-the-card)): the card
   redraws as you type, **Ctrl+Enter** or clicking away finishes, **Esc** cancels.
+- **View in 3D** shows it as [a real card to turn in the light](cards-in-3d.md).
 - **Previous** and **Next**, or the left and right arrow keys, step through the cards in the gallery's order.
 - **Close** or **Esc** closes the window.
 

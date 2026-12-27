@@ -88,4 +88,5 @@ PDFs hold a card's **colours only**, and so do PNG files unless you turn on **Sh
 
 ## Showing them off
 
-[Export for 3D](cards-in-3d.md) writes a card as an object with its foil, gloss and height, for a render in Blender or another 3D program.
+**[View > Card in 3D](cards-in-3d.md)** (Ctrl+3) shows the card you're on as a real one, to turn in the light. It is where holographic foil comes to life: its colours run as the
+card moves. You can save a picture or a GIF from it. [Export for 3D](cards-in-3d.md#export-for-3d) writes the card as an object for Blender or another 3D program.

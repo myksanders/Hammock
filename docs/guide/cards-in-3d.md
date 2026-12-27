@@ -2,6 +2,56 @@
 
 [← Hammock guide](README.md)
 
+> **In a hurry?** Select a card and press **Ctrl+3**. Drag it.
+
+![The Card in 3D window: a snow globe with holographic stars before a grey wall, with buttons for the light underneath](images/card-in-3d.png)
+
+## A card in your hand
+
+**View > Card in 3D** (Ctrl+3) shows the card you're on as a real one, with the project's [foil](finishes.md#the-projects-foil), its gloss, and its raised parts standing up.
+**View in 3D** in the window of a card shown large does the same.
+
+- **Drag** to turn it. Let go while moving and it glides on a little.
+- **Double-click** to turn it over.
+- **Scroll** to zoom in on what the pointer is on.
+- **Drag with the right button** to move the light. Slowly, over foil, is the best way to see what it does.
+- **Sway** rocks the card when you leave it alone.
+- The two buttons on the right turn it over, and put the card and the light back.
+
+It can stay open beside Hammock's window. It follows you to the next card, and shows changes as you make them.
+
+![The same card in the three lightings: before a studio's grey wall, on a pale desk in window light, and over a dark table with one lamp](images/card-in-3d-lights.png)
+
+*Studio, Window and Lamp. Holographic foil has other colours in each, as the light comes from somewhere else.*
+
+- **Studio**: a large soft light. The clearest view of a card.
+- **Window**: daylight. The most like holding it at home.
+- **Lamp**: one warm lamp in the dark. The most dramatic, and hard on foil.
+
+> **Does it tip the wrong way for you?** When you drag down, the card's face looks down. **Edit > Preferences** has **Drag up and down** to turn that round.
+
+> **How thick and how round** the card is, comes from **Export for 3D**, and how high raised parts stand from the [Finish panel](finishes.md#the-projects-foil).
+
+## Saving a picture
+
+**Picture…** saves the card as you hold it. In the window that opens you can still turn, zoom and light it: what you see is what is saved.
+
+- **Shape** and **Longest side**: for a post, a banner or a phone, up to 3,840 pixels, which is 4K.
+- **Background**: the scene, or see-through with or without the shadow, to lay over your own background in Photoshop.
+
+## Saving a turning card
+
+![Saving a turning card: the card going round in the lamp light, and choices for its movement, length, shape and size](images/save-turning-card.png)
+
+**Turning card…** saves it moving, and the end runs into the beginning without a jump.
+
+- **Movement**: all the way round, or swaying about the way you hold it now. Swaying keeps the front in view, so it is the one for showing foil.
+- **Save as**: a GIF plays by itself almost anywhere. **Pictures for a video program** makes a folder of numbered pictures, for After Effects, Premiere or DaVinci Resolve. They
+  have every colour, and can be see-through.
+- A GIF has 256 colours a picture, so soft light in it is slightly grainy. At 640 pixels it takes 5 to 10 MB. If that is too much for where it goes, make it smaller or shorter.
+
+## Export for 3D
+
 > **In a hurry?** Select a card, choose **File > Export for 3D…**, pick a folder and press **Export**. Open the `.glb` file in Blender and render.
 
 ![Three cards standing on a dark table: a rose window with gold foil lead, a snow globe with holographic stars and a tortoise with a raised shell](images/cards-in-3d.png)
@@ -21,7 +71,7 @@ sparkle for the second, and the shell stands 0.7 mm high.*
 
 There are two things it can write, and it starts with both.
 
-## A 3D object for each card
+### A 3D object for each card
 
 `Goblin.glb` is the card as an object, ready to render:
 
@@ -32,7 +82,7 @@ There are two things it can write, and it starts with both.
 > **A card is small.** In a new Blender scene it is a speck beside the cube. Select it and press **.** on the number pad to go to it. If it disappears when you come close,
 > lower **Clip Start** in the view's settings, and in the camera's.
 
-## A folder of maps for each card
+### A folder of maps for each card
 
 For a material of your own, the folder `Goblin` holds the pictures it's made of, for the front and the back:
 
@@ -57,7 +107,7 @@ They are all the same size, cut to the card, and line up to the pixel. Every car
 > **In Blender, all at once:** turn on the add-on **Node Wrangler**, select the material's Principled BSDF node, press **Ctrl+Shift+T** and choose the maps of one side, except
 > `Height`. The names tell Blender where each belongs, and it connects them.
 
-## Making foil look like foil
+### Making foil look like foil
 
 Foil shows what is around it. In an empty scene with one lamp it looks grey or black, in Blender as on a real table.
 

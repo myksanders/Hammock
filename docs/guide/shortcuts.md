@@ -17,6 +17,7 @@ On a Mac, use Cmd where this page says Ctrl.
 | Ctrl+H | Find and Replace |
 | Ctrl+P | Print Setup |
 | Ctrl+Alt+N | Show or hide the node panel |
+| Ctrl+3 | Card in 3D |
 
 ## Cards tab
 
@@ -96,6 +97,18 @@ With the focus in the node panel, these keys act on nodes. See [Looks and the no
 | Tab | Open a group, or step back out |
 | M | Mute or unmute |
 | Home | Show every node |
+
+## Card in 3D
+
+| Keys | Does |
+|---|---|
+| Drag | Turn the card |
+| Right-drag | Move the light |
+| Scroll | Zoom at the pointer |
+| Double-click, or Space | Turn the card over |
+| Arrow keys | Turn it a little |
+| Home | Straighten it, and put the light back |
+| Esc | Close |
 
 ## In the guide
 
