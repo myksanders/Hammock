@@ -7,6 +7,9 @@
     <InternalsVisibleTo Include="Hammock.Rendering.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Space/*.sksl" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="SkiaSharp" />
   </ItemGroup>
   <ItemGroup>

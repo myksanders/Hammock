@@ -1,0 +1,32 @@
+// Shared by the card and what lies behind it (ADR 0064). Millimetres, x right, y up, z towards whoever is looking; the card's middle is
+// at the origin and the eye at (0, 0, eye). Light is linear until shown() turns it into the screen's.
+uniform float2 middle;       // where the card's middle is drawn, in pixels
+uniform float pixel;         // millimetres a pixel, at the card
+uniform float eye;
+uniform float3 lampAt[3];    // the middle of each light, a rectangle facing the card
+uniform float3 lampRight[3]; // from its middle to its right side, over the square of that length: a point times this is -1 to 1 across it
+uniform float3 lampUp[3];
+uniform float3 lampColour[3];
+uniform float4 lampShape[3]; // half its width, half its height, how soft its sides are, how wide a window's glazing bars are (0 to 1)
+uniform float2 halfCard;
+uniform float corner;
+uniform float3 cardX;        // the card's right, up and outward, as the side that shows is seen
+uniform float3 cardY;
+uniform float3 cardN;
+
+float3 look(float2 p) { float2 q = (p - middle) * pixel; return normalize(float3(q.x, -q.y, -eye)); }
+
+// 0 to 1 over about twice w, with the long tails of a real, slightly rough surface.
+float ease(float x) { return .5 + .5 * x / sqrt(1 + x * x); }
+
+// How far outside the card's outline a point of its plane is, in millimetres.
+float outline(float2 p) { float2 e = abs(p) - halfCard + corner; return length(max(e, 0)) + min(max(e.x, e.y), 0) - corner; }
+
+// The screen's colour of an amount of light: true to the colour up to a bright paper. Above that each colour eases to its brightest by itself,
+// as on film, so that a lamp in gold runs through yellow to white.
+float3 shown(float3 c) {
+    c = max(c, 0);
+    c += max(max(c.r, max(c.g, c.b)) - 2, 0) * .08;
+    float3 over = max(c - .8, 0);
+    return pow(min(c, float3(.8)) + .2 * over / (over + .3), float3(1 / 2.2));
+}

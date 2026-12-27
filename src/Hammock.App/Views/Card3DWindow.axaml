@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        xmlns:space="using:Hammock.Rendering.Space"
+        x:Class="Hammock.App.Views.Card3DWindow"
+        c:Help.Topic="cards-in-3d.md"
+        x:DataType="vm:Card3DViewModel"
+        Title="{Binding Title}"
+        Width="820" Height="900" MinWidth="460" MinHeight="420" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <!-- Not a dialog: it stays open beside the work and follows it. -->
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Hammock.Line}" BorderThickness="0,1,0,0" Padding="12,8">
+      <StackPanel Spacing="6">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4">
+            <TextBlock Classes="label" Margin="0,0,6,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Card3D_Light}" />
+            <Button x:Name="StudioButton" Classes="tool" Classes.active="{Binding IsStudio}" Command="{Binding LightWithCommand}" CommandParameter="{x:Static space:CardLighting.Studio}" Content="{x:Static res:Strings.Card3D_Studio}" ToolTip.Tip="{x:Static res:Strings.Card3D_StudioTip}" />
+            <Button x:Name="WindowButton" Classes="tool" Classes.active="{Binding IsWindow}" Command="{Binding LightWithCommand}" CommandParameter="{x:Static space:CardLighting.Window}" Content="{x:Static res:Strings.Card3D_Window}" ToolTip.Tip="{x:Static res:Strings.Card3D_WindowTip}" />
+            <Button x:Name="LampButton" Classes="tool" Classes.active="{Binding IsLamp}" Command="{Binding LightWithCommand}" CommandParameter="{x:Static space:CardLighting.Lamp}" Content="{x:Static res:Strings.Card3D_Lamp}" ToolTip.Tip="{x:Static res:Strings.Card3D_LampTip}" />
+            <CheckBox x:Name="SwayBox" Margin="14,0,0,0" IsChecked="{Binding Sways}" IsVisible="{Binding CanSway}" Content="{x:Static res:Strings.Card3D_Sway}" ToolTip.Tip="{x:Static res:Strings.Card3D_SwayTip}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4">
+            <Button x:Name="TurnOverButton" Classes="tool" Padding="7" Command="{Binding TurnOverCommand}" ToolTip.Tip="{x:Static res:Strings.Card3D_TurnOver}">
+              <c:Icon Data="{StaticResource Icon.TurnOver}" />
+            </Button>
+            <Button x:Name="StraightenButton" Classes="tool" Padding="7" Command="{Binding StraightenCommand}" ToolTip.Tip="{x:Static res:Strings.Card3D_Straighten}">
+              <c:Icon Data="{StaticResource Icon.Straighten}" />
+            </Button>
+          </StackPanel>
+        </DockPanel>
+        <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Card3D_Hint}" />
+        <TextBlock x:Name="ProcessorNote" Classes="dim" TextWrapping="Wrap" FontSize="{StaticResource Hammock.SmallFontSize}" Text="{x:Static res:Strings.Card3D_OnProcessor}" IsVisible="{Binding IsOnProcessor}" />
+      </StackPanel>
+    </Border>
+    <Panel Background="{StaticResource Hammock.Canvas}">
+      <c:CardInSpace x:Name="Space" Body="{Binding Body}" Motion="{Binding Motion}" Lighting="{Binding Lighting}" Light="{Binding Light}" IsOnProcessor="{Binding IsOnProcessor}" />
+      <Border HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding CannotShow}" IsHitTestVisible="False">
+        <TextBlock Margin="24" TextWrapping="Wrap" Text="{x:Static res:Strings.Card3D_NoTemplate}" />
+      </Border>
+    </Panel>
+  </DockPanel>
+</Window>
