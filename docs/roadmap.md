@@ -66,7 +66,7 @@ paragraphs.
 
 **Status:** the node editor and the ready-made effects are built (`docs/plans/phase-5.md`), and grew since: [materials](plans/nodes-materials.md) and
 [geometry](plans/nodes-geometry.md) in 0.22. Text rules and links to card data stayed friendly forms, without graphs beneath. Next: [shared parts and looks](plans/shared-parts.md),
-proposed for 0.24.
+proposed for 0.25.
 
 ## Phase 6 — Set intelligence and collaboration
 - Analytics (distributions, histograms, cross-tabs, keyword frequency, targets).
@@ -75,14 +75,14 @@ proposed for 0.24.
 - Art status tracking.
 - TTS / digital exports.
 
-**Status:** not started. Cost curves, counts and targets are proposed for 0.25.
+**Status:** not started. Cost curves, counts and targets are proposed for 0.26.
 
 ## Phase 7 — Special finishes
 - Finish layers (foil, spot UV, white ink, emboss) in templates, bindable to data.
 - Separations / spot plates in PDF output; printer presets for finishes.
 - **Exit**: a print shop accepts a foil + spot UV job from Hammock.
 
-**Status:** foil, gloss and height on cards are built (0.23, `docs/plans/finishes.md`). Plates wait for a real print shop's specification.
+**Status:** foil, gloss and height on cards are built (0.23, `docs/plans/finishes.md`). Files for the printer are next: four card printers publish what they ask for.
 
 ## Phase 8 — 3D finish preview
 - Embedded GPU viewer: tilt the card under studio lighting; foil, gloss, emboss rendered physically. *Built with the [finishes plan](plans/finishes.md), before

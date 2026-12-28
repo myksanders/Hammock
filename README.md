@@ -1,6 +1,6 @@
 # Hammock
 
-**Design a whole card game, not one card at a time.** Hammock is a free desktop app for designing, managing and printing sets of cards for tabletop games.
+**Design a whole card game, not one card at a time.** Hammock is a desktop app for designing, managing and printing sets of cards for tabletop games.
 Keep your cards in a table, draw the frame once, and Hammock draws every card from it.
 
 ![Ten cards in five designs: two spells, two full-art wonders, two units, two sagas and two sideways places](docs/images/cards.png)
@@ -67,9 +67,9 @@ Everything can be undone, projects save themselves, and [snapshots](docs/guide/p
 
 ## Next
 
-- **Change it once:** borders, badges and effects shared by several templates ([the plan for 0.24](docs/plans/shared-parts.md)).
+- **Ready to print, foil included:** files for foil, white ink and gloss as card printers ask for them, smaller PDFs, and decks for Tabletop Simulator.
+- **Change it once:** borders, badges and effects shared by several templates ([the plan](docs/plans/shared-parts.md)).
 - **Know your set:** how many of what, cost curves, and where the set strays from your plan.
-- **Foil and spot varnish plates** for print shops.
 
 The [roadmap](docs/roadmap.md) has the rest.
 
@@ -83,4 +83,4 @@ The [roadmap](docs/roadmap.md) has the rest.
 | [Architecture](docs/architecture.md) | How it's built, and the file format |
 | [Decisions](docs/adr/README.md) | Every big decision, and why |
 
-Hammock is free, supported by donations. It isn't open for contributions yet.
+Hammock isn't open for contributions yet.

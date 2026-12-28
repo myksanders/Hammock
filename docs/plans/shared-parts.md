@@ -1,11 +1,11 @@
 # Change it once: shared parts and shared looks
 
-> Status: **proposed** for 0.24, 2026-12-27. Follows [a template for each kind of card](template-per-card-type.md), which left linked parts for later, and
+> Status: **proposed** for 0.25, 2026-12-27; files for the printer come first, in 0.24. Follows [a template for each kind of card](template-per-card-type.md), which left linked parts for later, and
 > [the materials nodes](nodes-materials.md), which named linked looks as the next to plan.
 
 ## Goal
 A game with units, spells and sagas has several frames that share a border, a cost badge and a title bar. Today each frame has its own copy, so changing the
-badge means changing it five times, and forgetting one. After 0.24, you change it once.
+badge means changing it five times, and forgetting one. After this, you change it once.
 
 ![The same cost badge and title bar on five frames. Changed once, all five follow](shared-parts.png)
 
@@ -44,7 +44,7 @@ It isn't a [symbol](../guide/designing-templates.md#symbols-small-pictures-in-th
 - **D. Settings of a shared look?** *Proposed:* the same everywhere. It still adapts, as it reads each layer's own shape, colour and card. Anything that must differ becomes a look
   of its own with one click.
 
-## Also in 0.24
+## Also in this batch
 - **What your print test shows.** Known so far: on Letter, crop marks end 1.7 mm from the paper's edge, where many printers can't reach, and preflight doesn't warn about small
   text. The result sheet says how small is too small.
 - **What you find in 0.23**: the strength of foil and raised paper, the three lightings, and the maps in your own 3D program.
@@ -66,14 +66,14 @@ Parts are filled in before anything else sees the template, as paragraph styles 
 - **Rules that aim at a layer in a part** belong to the part, not the frame. When a part is made from layers that a frame's rule changes, the rule comes along; if it also changes
   other layers, it is split.
 - **Preflight** must name the part once, not once for each frame.
-- **Older Hammocks** can't open a project saved in 0.24, as with every new format.
+- **Older Hammocks** can't open a project saved in this version, as with every new format.
 
 ## Not in this batch
 Parts shared between projects, parts inside parts, parts with their own settings to fill in, looks on a whole card.
 
 ## After this
-*Proposed* for 0.25: **Know your set.** Hammock has every card's data and shows none of it as a whole. Cost curves, how many of each type and rarity, which cards use a keyword,
-and targets ("6 commons per faction") with what's missing. Click a bar to see its cards. It is Phase 6 of the [roadmap](../roadmap.md), and depends on nothing in 0.24.
+*Proposed* for 0.26: **Know your set.** Hammock has every card's data and shows none of it as a whole. Cost curves, how many of each type and rarity, which cards use a keyword,
+and targets ("6 commons per faction") with what's missing. Click a bar to see its cards. It is Phase 6 of the [roadmap](../roadmap.md), and depends on nothing here.
 
 The other candidates: foil and varnish plates (waits for a print shop's specification), pictures and decks for Tabletop Simulator, and before and after pictures of a card between
 snapshots.
