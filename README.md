@@ -67,7 +67,7 @@ Everything can be undone, projects save themselves, and [snapshots](docs/guide/p
 
 ## Next
 
-- **Ready to print, foil included:** files for foil, white ink and gloss as card printers ask for them, smaller PDFs, and decks for Tabletop Simulator.
+- **Ready to print, foil included:** files for foil, white ink and gloss as card printers ask for them, smaller PDFs, and decks for Tabletop Simulator ([the plan for 0.24](docs/plans/print-files.md)).
 - **Change it once:** borders, badges and effects shared by several templates ([the plan](docs/plans/shared-parts.md)).
 - **Know your set:** how many of what, cost curves, and where the set strays from your plan.
 

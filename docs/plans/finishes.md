@@ -1,6 +1,6 @@
 # Finishes: real foil masks, cards for 3D, and a card you can tilt
 
-> Status: **parts 1 to 3 built**, 2026-12-27; part 4 waits for a printer to ask. The lead asked for this plan, starting with export for 3D renders and with the 3D window in it.
+> Status: **parts 1 to 3 built**, 2026-12-27; part 4 is now planned in [Ready to print](print-files.md). The lead asked for this plan, starting with export for 3D renders and with the 3D window in it.
 > Built after the two node batches (materials and geometry), whose nodes draw the masks. It takes roadmap Phases 7 and 8 and
 > puts the part that needs no printer first.
 
@@ -71,6 +71,8 @@ renders it in their own 3D program without touching a map.
   redraws when you let go.
 
 ## 4. Print plates (when there is a printer to ask)
+*Four printers publish their rules, so this has [its own plan](print-files.md), which replaces what follows.*
+
 - The PDF gets each finish as its own named spot plate, set to overprint, with **Turn round for white underprint**, a choice of greys or solid only, and how far to
   pull the mask in so foil doesn't peek out.
 - Preflight: foil thinner than the printer allows, small text knocked out of foil, greys where only solid works.
