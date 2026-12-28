@@ -29,6 +29,15 @@ There are **two ways to make foil**, and they need opposite files:
 
 ## What changes
 
+### 0. Card sizes that work
+Hammock knows seven card sizes and any custom one, but you'd hardly know it. After New Project, the size is only in a right-click menu on the set. Choosing another one there changes the set's label and nothing
+else: the templates, the cards and the PDF all stay as they were, without a word.
+- **Changing the size changes the cards.** The set's templates are fitted to the new size as starting layouts already are: scaled evenly, with backgrounds and full-bleed art stretched to the new edges. Or the
+  layers stay where they are and only the card's edge moves, for a small change such as poker to US poker. One undo takes it all back.
+- **The size is in sight** at the top of Design, and a click changes it.
+- **New Project** offers a custom size too, and more ready-made ones: Euro (59 × 91 mm), square (70 × 70 mm), mini square (51 × 51 mm) and jumbo (5 × 7 in).
+- **More than one size in a game.** Sets can each have their own today. A template gets its own size as well, so a set can hold large boss cards beside ordinary ones. Print Setup already starts a new sheet for another size.
+
 ### 1. Finishes in Print Setup
 A **Finishes** part, shown when the cards have any:
 - **Foil is made with:** foil stock and white ink, or stamped foil.
@@ -64,16 +73,19 @@ Known so far: crop marks on Letter end 1.7 mm from the paper's edge, where many 
 - **C. Pictures are compressed unless you say otherwise.** *Proposed:* yes, at a quality where the difference can't be seen in print. The lead judges two prints side by side first.
 - **D. Tabletop Simulator gets a deck file, not just pictures.** *Proposed:* yes, if someone with the game can try it. Without that, only the sheets.
 
-## Order of work
-1. **Smaller PDFs.** Measure again with the 1,000 cards. *Exit:* the example deck looks the same at 400%.
-2. **Fronts first, then backs**, and two files.
-3. **Finishes:** white ink, foil and gloss as pages and as pictures. A new project format (21) with its migration, and an **ADR**. *Exit:* the pages line up with the ink to the pixel.
-4. **Preflight for finishes**, and the preview.
-5. **Tabletop Simulator.**
-6. **The print test's fixes**, when the result sheet is in.
-7. The test that failed once on a slow Mac (`LiveLooksTests`) stops depending on the clock. Guide, *What's new*, release.
+- **E. A size belongs to the set, and a template may differ.** *Proposed:* yes. Most games need one size, and a few cards that stand out.
 
-Each step is useful alone, so 0.24 can go out after any of them from the third on.
+## Order of work
+1. **Card sizes.** *Exit:* the example game becomes tarot size and back again in two clicks, and prints at both. An **ADR** if templates get their own size.
+2. **Smaller PDFs.** Measure again with the 1,000 cards. *Exit:* the example deck looks the same at 400%.
+3. **Fronts first, then backs**, and two files.
+4. **Finishes:** white ink, foil and gloss as pages and as pictures. A new project format (21) with its migration, and an **ADR**. *Exit:* the pages line up with the ink to the pixel.
+5. **Preflight for finishes**, and the preview.
+6. **Tabletop Simulator.**
+7. **The print test's fixes**, when the result sheet is in.
+8. The test that failed once on a slow Mac (`LiveLooksTests`) stops depending on the clock. Guide, *What's new*, release.
+
+Each step is useful alone, so 0.24 can go out after any of them from the fourth on.
 
 ## What to watch out for
 - **Nobody has printed from these files yet.** Reading a printer's rules isn't the same as passing them. Send one design and ask for a proof before a full order.
@@ -82,6 +94,7 @@ Each step is useful alone, so 0.24 can go out after any of them from the third o
 
 ## Not in this batch
 - **Finishes as vectors**, which Print Promotion insists on for stamped foil. Hammock's finishes can come from any look, so they are pictures. Tracing their edges is possible later.
+- **Other shapes**, such as round and hexagonal cards. The vision keeps to rectangles until those are excellent.
 - **Embossing and etched lines.** Both need a die or a second set of rules.
 - **Google Sheets.** Other card tools read them directly. Worth its own plan.
 - **Quicker edits in big sets.** With 1,000 cards, changing one name takes 0.1 to 0.4 seconds, as Hammock looks at every card again.
