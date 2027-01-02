@@ -51,7 +51,7 @@ its layers in Design, change its colours, print it. It's yours to take apart.
 
 ![Picking a layout, with a card from the spreadsheet](images/new-project-look.png)
 
-Choose the card size and one of the [starting layouts](starting-layouts.md), drawn with your own cards. Under **Fill it with**
+Choose the [card size](card-sizes.md), or type your own, and one of the [starting layouts](starting-layouts.md), drawn with your own cards. Under **Fill it with**
 is each part of the layout and the field that fills it; change any that Hammock got wrong. **Realm** is what colours the frame:
 each choice of the field you give it gets a colour of its own.
 

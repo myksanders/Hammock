@@ -46,11 +46,11 @@ public sealed record Template(
     public static Length StandardBleed { get; } = Length.Millimetre(3);
 
     /// <summary>
-    /// The bleed a new template of this size starts with: an eighth of an inch for the American size, which its printers ask for
+    /// The bleed a new template of this size starts with: an eighth of an inch for the American sizes, which their printers ask for
     /// to the pixel, and <see cref="StandardBleed"/> for every other.
     /// </summary>
     public static Length BleedFor(PhysicalSize size) =>
-        size == PhysicalSize.Cards.UsPoker || size.Rotated == PhysicalSize.Cards.UsPoker ? Length.Inch(0.125m) : StandardBleed;
+        size == PhysicalSize.Cards.UsPoker || size.Rotated == PhysicalSize.Cards.UsPoker || size == PhysicalSize.Cards.Jumbo || size.Rotated == PhysicalSize.Cards.Jumbo ? Length.Inch(0.125m) : StandardBleed;
 
     /// <summary>3 mm inside the trim, a common safe area.</summary>
     public static Length StandardSafeMargin { get; } = Length.Millimetre(3);

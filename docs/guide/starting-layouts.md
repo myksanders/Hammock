@@ -47,7 +47,7 @@ Parts for costs, badges and chapters also hide by themselves on cards that have 
 
 Hammock's layouts are made for 63 × 88 mm cards. For a set with another size, the layout is scaled evenly to fit, and its
 backgrounds and full-bleed art are stretched to the edges. The window tells you when that happens. On a very different shape,
-expect to move a few things afterwards.
+expect to move a few things afterwards. Cards you have already designed can [change size](card-sizes.md) too.
 
 ## Keeping your own
 

@@ -417,7 +417,8 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
     private void RefreshBacks()
     {
         List<BackChoice> choices = [new(BackChoiceKind.None, null, Strings.Design_NoBack), new(BackChoiceKind.New, null, Strings.Design_NewBack)];
-        choices.AddRange(Commands.Backs().Select(b => new BackChoice(BackChoiceKind.Shared, b.Id, b.Name)));
+        var size = SelectedTemplate is { } front ? Current.FindTemplate(front.Id)?.Size : null;
+        choices.AddRange(Commands.Backs().Where(b => b.Size == size || b.Size.Rotated == size).Select(b => new BackChoice(BackChoiceKind.Shared, b.Id, b.Name)));
         if (!choices.SequenceEqual(BackChoices))
         {
             Replace(BackChoices, choices);
@@ -820,10 +821,16 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         return [.. Current.Templates.Values
             .Where(t => !Current.IsBack(t.Id))
             .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(t => new TemplateItem(t.Id, t.Name, set?.Template == t.Id, use is null ? "" : UseText(use, t.Id, counts.GetValueOrDefault(t.Id)), set?.Templates.Contains(t.Id) == true))];
+            .Select(t => new TemplateItem(t.Id, t.Name, set?.Template == t.Id, use is null ? "" : UseText(use, t, set!.CardSize, counts.GetValueOrDefault(t.Id)), set?.Templates.Contains(t.Id) == true))];
     }
 
-    // "24 cards · Type is Spell", "61 cards · Every other card" or "Not used in this set".
+    // "24 cards · Type is Spell", "61 cards · Every other card" or "Not used in this set", after its size when that isn't the set's.
+    private string UseText(TemplateUse use, Template template, PhysicalSize size, int cards)
+    {
+        var text = UseText(use, template.Id, cards);
+        return template.Size == size || template.Size.Rotated == size ? text : Wording.Format(Strings.Templates_Use, ProjectViewModel.SizeText(template.Size), text);
+    }
+
     private string UseText(TemplateUse use, TemplateId template, int cards)
     {
         var reasons = use.Exceptions.Where(e => e.Template == template).Select(e => RuleText.When(e.When, Current.Schema)).ToList();
@@ -940,6 +947,7 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
         }
 
         OnPropertyChanged(nameof(IsSideways));
+        OnPropertyChanged(nameof(CardSize));
         var rows = new List<LayerRow>();
         if (Session is { } session && SessionTemplate(session) is { } template)
         {
@@ -1477,6 +1485,26 @@ internal sealed partial class DesignViewModel : ObservableObject, IDisposable
 
     /// <summary>Whether the side on the canvas is wider than it is tall.</summary>
     public bool IsSideways => ShownTemplateId is { } id && Current.FindTemplate(id) is { } t && t.Size.Width > t.Size.Height;
+
+    /// <summary>The size of the card on the canvas, e.g. "63 mm × 88 mm".</summary>
+    public string? CardSize => ShownTemplateId is { } id && Current.FindTemplate(id) is { } t ? ProjectViewModel.SizeText(t.Size) : null;
+
+    /// <summary>The Card size window, for the set or only the open template's cards.</summary>
+    [RelayCommand]
+    private async Task ChangeCardSizeAsync()
+    {
+        if (CurrentSet is not { } set || SelectedTemplate is not { } template || IsEditingSymbol)
+        {
+            return;
+        }
+
+        var card = PreviewCard is { } shown ? Current.Cards.GetValueOrDefault(shown.Id) : null;
+        if (await _project.ChangeCardSizeAsync(set, template.Id, card) is { } copies && copies.TryGetValue(template.Id, out var copy))
+        {
+            // This set's cards are drawn with the copy now.
+            SelectedTemplate = Templates.FirstOrDefault(t => t.Id == copy);
+        }
+    }
 
     /// <summary>Turns the side on the canvas on its side, or upright again. Its layers stay where they are.</summary>
     [RelayCommand]

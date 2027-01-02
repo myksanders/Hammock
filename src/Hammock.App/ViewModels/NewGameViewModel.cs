@@ -45,12 +45,6 @@ internal enum NewGameRoute
     Empty,
 }
 
-/// <summary>A card size to choose, with its name.</summary>
-internal sealed record CardSizeChoice(string Label, PhysicalSize Size)
-{
-    public override string ToString() => Label;
-}
-
 /// <summary>
 /// The New project window (ADR 0057): from a spreadsheet, an idea or the example to a set of cards, with a card drawn beside
 /// every page. It works on a draft in memory; the project's folder is made only by <see cref="Create"/>, at the end.
@@ -89,7 +83,7 @@ internal sealed partial class NewGameViewModel : ObservableObject, IAsyncDisposa
         _loadExample = example;
         _projects = projects;
         _draft = _empty;
-        _cardSize = CardSizes[0];
+        CardSize = new SizePickerViewModel(PhysicalSize.Cards.Poker, Resized);
         _previews = new TemplatePreviews(new PreviewSource(() => _draft, _empty.Sets[0].Id, () => ShownCard, _ => null, _ => null), CardWidth);
         Starts = [.. layouts.Shipped.Concat(layouts.Own()).Select(TemplateStart.From), TemplateStart.Empty()];
         _start = Starts[0];
@@ -408,26 +402,21 @@ internal sealed partial class NewGameViewModel : ObservableObject, IAsyncDisposa
 
     public bool HasRows => Rows.Count > 0;
 
-    public static IReadOnlyList<CardSizeChoice> CardSizes { get; } =
-        [.. ProjectViewModel.CardSizes.Select(s => new CardSizeChoice(Wording.Format(Strings.Size_Preset, s.Name, ProjectViewModel.SizeText(s.Size)), s.Size))];
+    public SizePickerViewModel CardSize { get; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SizeNote))]
-    private CardSizeChoice _cardSize;
-
-    partial void OnCardSizeChanged(CardSizeChoice value)
+    private void Resized()
     {
-        if (value is not null)
-        {
-            _draft = Sized(_draft);
-            Redraw();
-        }
+        _draft = Sized(_draft);
+        OnPropertyChanged(nameof(SizeNote));
+        Redraw();
     }
 
     /// <summary>Says that the layout is scaled to the chosen size; null when it isn't.</summary>
     public string? SizeNote => Start?.Layout?.Layout is { } layout && LayoutFit.IsScaled(layout, Sized(_draft).Sets[0]) ? Strings.NewGame_Scaled : null;
 
-    private Project Sized(Project project) => project with { Sets = project.Sets.SetItem(0, project.Sets[0] with { CardSize = CardSize.Size }) };
+    // While a size is being typed, the last one that was a size.
+    private Project Sized(Project project) =>
+        project with { Sets = project.Sets.SetItem(0, project.Sets[0] with { CardSize = CardSize.Size ?? _draft.Sets[0].CardSize }) };
 
     // The cards changed. Matches chosen by hand stay as long as the fields are the same.
     private void SetDraft(Project project, FieldId? name)

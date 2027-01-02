@@ -262,6 +262,8 @@ internal sealed class Dialogs : IDialogs
 
     public Task<bool> NewTemplateAsync(NewTemplateViewModel template) => ShowAsync<bool>(new NewTemplateWindow { DataContext = template });
 
+    public Task<bool> ChangeCardSizeAsync(CardSizeViewModel size) => ShowAsync<bool>(new CardSizeWindow { DataContext = size });
+
     public Task<bool> ChooseTemplatesAsync(TemplateUseViewModel use) => ShowAsync<bool>(new TemplateUseWindow { DataContext = use });
 
     public Task<bool> NewGameAsync(NewGameViewModel game) => ShowAsync<bool>(new NewGameWindow { DataContext = game });

@@ -48,9 +48,11 @@ public sealed class TemplateCommands(Document document)
     }
 
     /// <summary>A free template name: <paramref name="wanted"/>, or with a number after it.</summary>
-    public string FreeName(string wanted)
+    public string FreeName(string wanted) => FreeName(Current, wanted);
+
+    internal static string FreeName(Project project, string wanted)
     {
-        var taken = Current.Templates.Values.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var taken = project.Templates.Values.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (!taken.Contains(wanted))
         {
             return wanted;
@@ -104,7 +106,7 @@ public sealed class TemplateCommands(Document document)
         return copy;
     }
 
-    private static void AddCopy(Transaction t, TemplateId of, TemplateId id, string name)
+    internal static void AddCopy(Transaction t, TemplateId of, TemplateId id, string name)
     {
         t.AddTemplate(LayerPanelEdits.CopyOf(t.GetTemplate(of), id, name));
         foreach (var rule in t.Project.TextRules.Where(r => r.Templates?.Contains(of) == true).ToList())

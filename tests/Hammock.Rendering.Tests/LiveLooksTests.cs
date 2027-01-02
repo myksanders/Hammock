@@ -3,6 +3,7 @@ using Hammock.Evaluation.Looks;
 using Hammock.Model;
 using Hammock.Model.Templates;
 using Hammock.Model.Units;
+using Microsoft.Extensions.Time.Testing;
 using SkiaSharp;
 
 namespace Hammock.Rendering.Tests;
@@ -21,6 +22,19 @@ public sealed class LiveLooksTests
     private static BlendEffect Bevel(double angle, decimal soft = 0.4m) => new BlendEffect(LayerPicture.Instance,
         new LightEffect(new HeightNormalEffect(new BlurEffect(new DistanceEffect(LayerPicture.Instance, Mm(1.5m), LookSide.Inside), Mm(soft)), Mm(1.5m)), RgbColour.White, angle, 30, LightPart.Highlights),
         LookBlend.Screen, 1);
+
+    // Lets the clock run until everything wanted is drawn. It stands still before, however slow the computer.
+    private static async Task SettleAsync(LiveLooks live, FakeTimeProvider clock)
+    {
+        var idle = live.IdleAsync();
+        while (!idle.IsCompleted)
+        {
+            clock.Advance(TimeSpan.FromMilliseconds(200));
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        await idle;
+    }
 
     private static SKImage Paint(Effect effect, IRenderSources sources, double zoom, double pan = 0)
     {
@@ -139,8 +153,9 @@ public sealed class LiveLooksTests
     [Fact]
     public async Task Only_the_last_of_a_quick_run_of_changes_is_drawn_in_full()
     {
+        var clock = new FakeTimeProvider();
         using var kept = new LookPictures();
-        using var live = new LiveLooks(kept, Never, TimeSpan.FromMilliseconds(200));
+        using var live = new LiveLooks(kept, Never, TimeSpan.FromMilliseconds(200), clock);
         var refined = 0;
         live.Refined += (_, _) => refined++;
         for (var angle = 0; angle <= 20; angle++)
@@ -148,7 +163,7 @@ public sealed class LiveLooksTests
             using var _ = Paint(live, kept, Bevel(angle), 1);
         }
 
-        await live.IdleAsync();
+        await SettleAsync(live, clock);
         Assert.Equal(1, refined);
         Assert.NotNull(live.TimesOf(Bevel(20)));
         Assert.Null(live.TimesOf(Bevel(10)));
@@ -157,8 +172,9 @@ public sealed class LiveLooksTests
     [Fact]
     public async Task Each_canvas_gets_its_own_look_and_one_that_goes_away_asks_for_nothing_more()
     {
+        var clock = new FakeTimeProvider();
         using var kept = new LookPictures();
-        using var live = new LiveLooks(kept, Never, TimeSpan.FromMilliseconds(100));
+        using var live = new LiveLooks(kept, Never, TimeSpan.FromMilliseconds(100), clock);
         var (one, two, gone) = (new object(), new object(), new object());
         using (Paint(live, kept, Bevel(10), 1, one))
         using (Paint(live, kept, Bevel(20), 1, two))
@@ -167,7 +183,7 @@ public sealed class LiveLooksTests
         }
 
         live.Forget(gone);
-        await live.IdleAsync();
+        await SettleAsync(live, clock);
         Assert.NotNull(live.TimesOf(Bevel(10)));
         Assert.NotNull(live.TimesOf(Bevel(20)));
         Assert.Null(live.TimesOf(Bevel(30)));

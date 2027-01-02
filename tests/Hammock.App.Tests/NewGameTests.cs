@@ -107,7 +107,7 @@ public sealed class NewGameTests : IAsyncLifetime
             game.AddIdeaCardCommand.Execute(null); // left blank
 
             game.NextCommand.Execute(null);
-            game.CardSize = NewGameViewModel.CardSizes.Single(s => s.Size == PhysicalSize.Cards.Tarot);
+            game.CardSize.Choice = SizePickerViewModel.Choices.Single(s => s.Size == PhysicalSize.Cards.Tarot);
             Assert.NotNull(game.SizeNote);
             game.NextCommand.Execute(null);
             await game.Previews;

@@ -20,6 +20,7 @@ public sealed class LiveLooks : IDisposable
     private readonly NodePictures _nodes = new(256L * 1024 * 1024);
     private readonly TimeSpan _frame;
     private readonly TimeSpan _settle;
+    private readonly TimeProvider _time;
     private readonly Lock _lock = new();
     private readonly Dictionary<object, List<Job>> _wanted = [];
     private readonly List<(Effect Effect, IReadOnlyDictionary<Effect, TimeSpan> Times)> _times = [];
@@ -34,12 +35,14 @@ public sealed class LiveLooks : IDisposable
     /// <param name="kept">Where finished looks are kept, shared with the project's other drawings.</param>
     /// <param name="frame">How long painting may wait for a look; one expected to take longer shows a stand-in.</param>
     /// <param name="settle">How long what is wanted must stay the same before it is drawn in full.</param>
-    public LiveLooks(LookPictures kept, TimeSpan? frame = null, TimeSpan? settle = null)
+    /// <param name="time">The clock that waiting goes by.</param>
+    public LiveLooks(LookPictures kept, TimeSpan? frame = null, TimeSpan? settle = null, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(kept);
         _kept = kept;
         _frame = frame ?? TimeSpan.FromMilliseconds(12);
         _settle = settle ?? TimeSpan.FromMilliseconds(40);
+        _time = time ?? TimeProvider.System;
     }
 
     /// <summary>
@@ -272,7 +275,7 @@ public sealed class LiveLooks : IDisposable
             try
             {
                 using var either = CancellationTokenSource.CreateLinkedTokenSource(job.Outdated.Token, _stop.Token);
-                await Task.Delay(_settle, either.Token).ConfigureAwait(false);
+                await Task.Delay(_settle, _time, either.Token).ConfigureAwait(false);
                 Draw(job.Key, job.Sources, exact: true, either.Token).Dispose();
             }
             catch (OperationCanceledException)

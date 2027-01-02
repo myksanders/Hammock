@@ -46,6 +46,18 @@ public readonly record struct PhysicalSize
         /// <summary>44 × 68 mm: mini European.</summary>
         public static PhysicalSize MiniEuropean { get; } = Mm(44, 68);
 
+        /// <summary>59 × 91 mm: "Euro", as in many European board games.</summary>
+        public static PhysicalSize Euro { get; } = Mm(59, 91);
+
+        /// <summary>70 × 70 mm: square.</summary>
+        public static PhysicalSize Square { get; } = Mm(70, 70);
+
+        /// <summary>51 × 51 mm: mini square.</summary>
+        public static PhysicalSize MiniSquare { get; } = Mm(51, 51);
+
+        /// <summary>5 × 7 in (127 × 177.8 mm): jumbo, for display and for cards the whole table reads.</summary>
+        public static PhysicalSize Jumbo { get; } = new(Length.Inch(5), Length.Inch(7));
+
         private static PhysicalSize Mm(long w, long h) => new(Length.From(w, LengthUnit.Millimetre), Length.From(h, LengthUnit.Millimetre));
     }
 

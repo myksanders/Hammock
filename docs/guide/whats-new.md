@@ -5,6 +5,14 @@
 What each version brought, newest first. Projects from older versions open in newer ones; once saved, they no longer open in
 the older one.
 
+## 0.24: card sizes, and ready to print
+
+- **[Changing the card size changes the cards](card-sizes.md)**: before, only the set's label changed. Your design is scaled to fit, or kept at its size, and you pick from pictures
+  of your own card. One undo takes it back.
+- **[The size is in sight](card-sizes.md#changing-the-size)** above the canvas in Design. Click it to change it.
+- **[More sizes](card-sizes.md#the-sizes)**: Euro, square, mini square and jumbo, and your own size when you make a project.
+- **[Large cards beside ordinary ones](card-sizes.md#large-cards-beside-ordinary-ones)**: a template can have a size of its own.
+
 ## 0.23: foil, gloss and height, and cards in 3D
 
 - **[Card in 3D](cards-in-3d.md)** (Ctrl+3): the card you're on, to turn in your hand. Foil mirrors the light, holographic foil runs through its colours, gloss shines and
