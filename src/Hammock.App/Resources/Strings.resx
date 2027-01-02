@@ -286,15 +286,43 @@
   <data name="Dialog_CardSizeTitle" xml:space="preserve">
     <value>Card size</value>
   </data>
-  <data name="Dialog_CardSizeMessage" xml:space="preserve">
-    <value>Cards in “{0}” are {1}. Choose a new size:</value>
-    <comment>{0} set name, {1} current size.</comment>
+  <data name="CardSize_WholeSet" xml:space="preserve">
+    <value>Every card in “{0}” ({1})</value>
+    <comment>{0} set name, {1} e.g. "24 cards".</comment>
   </data>
-  <data name="Dialog_CardWidth" xml:space="preserve">
-    <value>Width (mm, or with a unit such as 2.5in)</value>
+  <data name="CardSize_OnlyTemplate" xml:space="preserve">
+    <value>Only cards drawn with “{0}” ({1})</value>
+    <comment>{0} template name, {1} e.g. "24 cards".</comment>
   </data>
-  <data name="Dialog_CardHeight" xml:space="preserve">
-    <value>Height (mm, or with a unit such as 3.5in)</value>
+  <data name="CardSize_Now" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="CardSize_Scale" xml:space="preserve">
+    <value>Scale to fit</value>
+  </data>
+  <data name="CardSize_ScaleTip" xml:space="preserve">
+    <value>Everything gets larger or smaller together. Backgrounds and art that reach the edges still do.</value>
+  </data>
+  <data name="CardSize_Keep" xml:space="preserve">
+    <value>Keep sizes</value>
+  </data>
+  <data name="CardSize_KeepTip" xml:space="preserve">
+    <value>Everything stays as large as it is, in the middle. Backgrounds and art that reach the edges still do.</value>
+  </data>
+  <data name="CardSize_OwnSize" xml:space="preserve">
+    <value>“{0}” has its own size, {1}, and keeps it. To change it, open it in Design and click its size.</value>
+    <comment>{0} template name, {1} size.</comment>
+  </data>
+  <data name="CardSize_Copied" xml:space="preserve">
+    <value>Another set uses {0} too. “{1}” gets its own copy, so the other set’s cards stay as they are.</value>
+    <comment>{0} template names, {1} set name.</comment>
+  </data>
+  <data name="CardSize_Unlinked" xml:space="preserve">
+    <value>Other templates use the paragraph style {0} at its old size. Text here keeps its look, but is no longer linked to it.</value>
+    <comment>{0} paragraph style names.</comment>
+  </data>
+  <data name="CardSize_Change" xml:space="preserve">
+    <value>Change size</value>
   </data>
   <data name="Dialog_DeleteSetTitle" xml:space="preserve">
     <value>Delete set</value>
@@ -336,12 +364,37 @@
   <data name="Size_MiniEuropean" xml:space="preserve">
     <value>Mini European</value>
   </data>
+  <data name="Size_Euro" xml:space="preserve">
+    <value>Euro</value>
+  </data>
+  <data name="Size_Square" xml:space="preserve">
+    <value>Square</value>
+  </data>
+  <data name="Size_MiniSquare" xml:space="preserve">
+    <value>Mini square</value>
+  </data>
+  <data name="Size_Jumbo" xml:space="preserve">
+    <value>Jumbo</value>
+  </data>
   <data name="Size_Preset" xml:space="preserve">
     <value>{0} ({1})</value>
     <comment>{0} preset name, {1} its size.</comment>
   </data>
   <data name="Size_Custom" xml:space="preserve">
-    <value>Custom size…</value>
+    <value>Custom size</value>
+  </data>
+  <data name="Size_WidthTip" xml:space="preserve">
+    <value>Width, in millimetres or with a unit, such as 2.5in</value>
+  </data>
+  <data name="Size_HeightTip" xml:space="preserve">
+    <value>Height, in millimetres or with a unit, such as 3.5in</value>
+  </data>
+  <data name="Size_By" xml:space="preserve">
+    <value>×</value>
+  </data>
+  <data name="Size_Problem" xml:space="preserve">
+    <value>Type a width and a height between {0} and {1}.</value>
+    <comment>{0} and {1} are lengths, e.g. 10 mm.</comment>
   </data>
   <data name="Size_Format" xml:space="preserve">
     <value>{0} × {1}</value>
@@ -1933,6 +1986,9 @@ This is one step, which you can undo. Anything you changed since the last snapsh
   </data>
   <data name="Rules_OpenTip" xml:space="preserve">
     <value>Change layers for the cards that match a condition, e.g. Type is Attack → red frame</value>
+  </data>
+  <data name="Design_CardSizeTip" xml:space="preserve">
+    <value>Card size: change it for the whole set, or only for cards drawn with this template</value>
   </data>
   <data name="Rules_WindowTitle" xml:space="preserve">
     <value>Variant rules: {0}</value>

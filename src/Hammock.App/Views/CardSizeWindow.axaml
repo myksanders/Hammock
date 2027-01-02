@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Hammock.App.Resources"
+        xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:c="using:Hammock.App.Controls"
+        xmlns:v="using:Hammock.App.Views"
+        x:Class="Hammock.App.Views.CardSizeWindow"
+        c:Help.Topic="card-sizes.md"
+        x:DataType="vm:CardSizeViewModel"
+        Title="{x:Static res:Strings.Dialog_CardSizeTitle}"
+        Width="760" SizeToContent="Height" WindowStartupLocation="CenterOwner" Classes="dialog">
+  <StackPanel Margin="16" Spacing="14">
+    <StackPanel Spacing="2" IsVisible="{Binding HasScope}">
+      <RadioButton x:Name="WholeSetChoice" GroupName="Scope" IsChecked="{Binding WholeSet}" Content="{Binding WholeSetText}" />
+      <RadioButton x:Name="OnlyTemplateChoice" GroupName="Scope" IsChecked="{Binding OnlyTemplate}" Content="{Binding OnlyTemplateText}" />
+    </StackPanel>
+    <TextBlock Text="{Binding WholeSetText}" IsVisible="{Binding !HasScope}" />
+    <v:SizePicker x:Name="Picker" DataContext="{Binding Size}" />
+
+    <!-- The card now, and each way to fit its design, all at one measure -->
+    <Grid ColumnDefinitions="210,Auto,*" IsVisible="{Binding HasDesign}">
+      <StackPanel Spacing="6" Margin="0,8,0,15" VerticalAlignment="Bottom" DataContext="{Binding Before}">
+        <Image Source="{Binding Picture}" Width="{Binding Width}" Height="{Binding Height}" Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <TextBlock Classes="dim" HorizontalAlignment="Center" Text="{Binding Label}" />
+      </StackPanel>
+      <Border Grid.Column="1" Width="1" Margin="8" Background="{StaticResource Hammock.LineSoft}" />
+      <ListBox x:Name="DesignList" Grid.Column="2" HorizontalAlignment="Center" ItemsSource="{Binding Designs}" SelectedItem="{Binding Chosen}" Background="Transparent"
+               ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SizedCard">
+            <StackPanel Spacing="6" Margin="0,8" Width="200" VerticalAlignment="Bottom" ToolTip.Tip="{Binding Tip}">
+              <Image Source="{Binding Picture}" Width="{Binding Width}" Height="{Binding Height}" Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <TextBlock HorizontalAlignment="Center" Text="{Binding Label}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+
+    <ItemsControl x:Name="NoteList" ItemsSource="{Binding Notes}" IsVisible="{Binding HasNotes}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String"><TextBlock Classes="dim" TextWrapping="Wrap" Margin="0,0,0,4" Text="{Binding}" /></DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="ChangeButton" Classes="accent" Content="{x:Static res:Strings.CardSize_Change}" IsDefault="True" IsEnabled="{Binding CanChange}" />
+      <Button x:Name="CancelButton" Content="{x:Static res:Strings.Button_Cancel}" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

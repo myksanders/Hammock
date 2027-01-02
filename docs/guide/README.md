@@ -16,6 +16,7 @@ bar opens it too, and its search box looks through every page.
 | [Designing templates](designing-templates.md) | The Design tab: tools, layers, shapes, the pen, blending, colours and swatches, text frames and fonts |
 | [Starting layouts](starting-layouts.md) | Beginning from a finished design, matching it to your fields, and keeping layouts of your own |
 | [A template for each kind of card](templates-for-cards.md) | Different frames for units, spells and sagas in one set, copying layers between templates, and sideways cards |
+| [Card sizes](card-sizes.md) | Changing the size of your cards and their design with it, and large cards beside ordinary ones |
 | [Pictures and card art](pictures-and-card-art.md) | Placing frame pieces and icons, linking each card's own art, pixel art |
 | [Cards that follow their data](card-data-and-rules.md) | The Card data panel, colour by field, Show only when, and variant rules |
 | [Looks and the node panel](looks-and-nodes.md) | Shadows, bevels, faux foil, studs, counted stars and looks of your own, built from nodes; the recipe cards |
@@ -32,7 +33,7 @@ bar opens it too, and its search box looks through every page.
 - A **project** is a folder on your computer. It holds your game: its fields, sets, cards, templates, swatches, pictures and
   fonts. Hammock saves it by itself as you work; there is no Save command.
 - **Fields** are the columns of your card data (Name, Cost, Type…). You define them for your game.
-- A **set** is a group of cards with one card size, such as "Core set".
+- A **set** is a group of cards, such as "Core set". It has a [card size](card-sizes.md); a template can have one of its own.
 - A **template** is the design of a card: frames, panels, text and art, laid out like an Illustrator artboard. Every card
   in a set is drawn from it with its own data. A set can use one template, or a different one for each kind of card.
 - **Card art** is linked from a folder outside the project, not copied in, so your art stays where you keep it.

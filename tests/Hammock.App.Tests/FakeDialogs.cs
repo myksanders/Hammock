@@ -246,6 +246,15 @@ internal sealed class FakeDialogs : IDialogs
     /// <summary>What to do in the Templates for cards window: true for OK. Cancels unless set.</summary>
     public Func<TemplateUseViewModel, bool> Templates { get; set; } = _ => false;
 
+    /// <summary>What to do in the Card size window before pressing Change size (true) or Cancel (false).</summary>
+    public Func<CardSizeViewModel, Task<bool>> CardSize { get; set; } = _ => Task.FromResult(false);
+
+    public Task<bool> ChangeCardSizeAsync(CardSizeViewModel size)
+    {
+        Asked.Add(nameof(ChangeCardSizeAsync));
+        return CardSize(size);
+    }
+
     public Task<bool> ChooseTemplatesAsync(TemplateUseViewModel use)
     {
         Asked.Add(nameof(ChooseTemplatesAsync));

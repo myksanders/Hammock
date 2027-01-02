@@ -19,6 +19,7 @@ The **Templates** panel (top left) lists the project's templates.
   deleting, Hammock tells you what happens to the cards that use the template.
 - **Save layout…** keeps the template as a [starting layout of your own](starting-layouts.md#keeping-your-own), for any project.
 - **Sideways** turns the side you see to landscape, or back to upright.
+- **The size above the canvas**, such as 63 mm × 88 mm, changes the size of the set's cards, or only of this template's: see [Card sizes](card-sizes.md).
 - **Preview with** (above the canvas) picks which card's data the canvas shows while you design. Switch it to
   check a design against short and long names, different types, and so on. It is always the card selected in
   **Cards**: choose a card there (in the grid or the gallery, found with Find cards or not) and Design shows it

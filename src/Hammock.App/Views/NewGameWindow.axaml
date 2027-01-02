@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:Hammock.App.Resources"
         xmlns:vm="using:Hammock.App.ViewModels"
+        xmlns:v="using:Hammock.App.Views"
         xmlns:c="using:Hammock.App.Controls"
         x:Class="Hammock.App.Views.NewGameWindow"
         c:Help.Topic="getting-started.md"
@@ -146,10 +147,10 @@
       <!-- The card's size and layout -->
       <ScrollViewer x:Name="DesignPage" IsVisible="{Binding IsDesign}" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="10" Margin="0,0,14,0">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="{x:Static res:Strings.NewGame_CardSize}" VerticalAlignment="Center" />
-            <ComboBox x:Name="SizeList" ItemsSource="{x:Static vm:NewGameViewModel.CardSizes}" SelectedItem="{Binding CardSize}" MinWidth="260" />
-          </StackPanel>
+          <DockPanel>
+            <TextBlock Text="{x:Static res:Strings.NewGame_CardSize}" VerticalAlignment="Top" Margin="0,7,10,0" />
+            <v:SizePicker x:Name="Picker" DataContext="{Binding CardSize}" />
+          </DockPanel>
           <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SizeNote}" IsVisible="{Binding SizeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ListBox x:Name="LayoutList" ItemsSource="{Binding Starts}" SelectedItem="{Binding Start}" Background="Transparent" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemsPanel>

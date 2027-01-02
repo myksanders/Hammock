@@ -95,6 +95,9 @@ internal interface IDialogs
     /// <summary>Asks for a new template's name and what it starts from; false when cancelled.</summary>
     Task<bool> NewTemplateAsync(NewTemplateViewModel template);
 
+    /// <summary>The Card size window; true when the person chose to change it.</summary>
+    Task<bool> ChangeCardSizeAsync(CardSizeViewModel size);
+
     /// <summary>Shows which template each kind of card uses; true for OK.</summary>
     Task<bool> ChooseTemplatesAsync(TemplateUseViewModel use);
 

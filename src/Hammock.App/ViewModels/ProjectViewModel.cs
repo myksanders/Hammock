@@ -717,55 +717,29 @@ internal sealed partial class ProjectViewModel : ObservableObject, IAsyncDisposa
         }
     }
 
-    /// <summary>The card sizes with names of their own, the usual one first.</summary>
-    internal static IReadOnlyList<(string Name, PhysicalSize Size)> CardSizes { get; } =
-    [
-        (Strings.Size_Poker, PhysicalSize.Cards.Poker),
-        (Strings.Size_UsPoker, PhysicalSize.Cards.UsPoker),
-        (Strings.Size_Bridge, PhysicalSize.Cards.Bridge),
-        (Strings.Size_Japanese, PhysicalSize.Cards.Japanese),
-        (Strings.Size_Tarot, PhysicalSize.Cards.Tarot),
-        (Strings.Size_MiniAmerican, PhysicalSize.Cards.MiniAmerican),
-        (Strings.Size_MiniEuropean, PhysicalSize.Cards.MiniEuropean),
-    ];
-
     [RelayCommand]
     private async Task ChangeCardSizeAsync(SetItem? set)
     {
-        if ((set ?? SelectedSet) is not { } s)
+        if ((set ?? SelectedSet) is { } s && Document.Current.FindSet(s.Id) is { } cards)
         {
-            return;
-        }
-
-        var presets = CardSizes;
-        var options = presets.Select(p => new DialogOption(Wording.Format(Strings.Size_Preset, p.Name, SizeText(p.Size))))
-            .Append(new DialogOption(Strings.Size_Custom)).ToList();
-        var chosen = await _dialogs.ChooseAsync(Strings.Dialog_CardSizeTitle, Wording.Format(Strings.Dialog_CardSizeMessage, s.Name, s.CardSize), options);
-        if (chosen is not { } index)
-        {
-            return;
-        }
-
-        var size = index < presets.Count ? presets[index].Size : await AskCustomSizeAsync(Document.Current.FindSet(s.Id)!.CardSize);
-        if (size is { } newSize)
-        {
-            Try(() => Session.Commands.ChangeCardSize(s.Id, newSize));
+            await ChangeCardSizeAsync(cards, null, Document.Current.CardsIn(s.Id).FirstOrDefault(c => c.Id == Design.PreviewCard?.Id));
         }
     }
 
-    private async Task<PhysicalSize?> AskCustomSizeAsync(PhysicalSize current)
+    /// <summary>
+    /// The Card size window, and the change chosen in it. Returns the templates that were copied for it with their copies, or
+    /// null when nothing changed.
+    /// </summary>
+    internal async Task<IReadOnlyDictionary<TemplateId, TemplateId>?> ChangeCardSizeAsync(CardSet set, TemplateId? template, Card? card)
     {
-        string? Check(string t) => LengthText.TryParse(t, Wording.Culture, LengthUnit.Millimetre, out var l) && l > Length.Zero ? null : Strings.Error_NotALength;
-        var width = await _dialogs.PromptAsync(Strings.Dialog_CardSizeTitle, Strings.Dialog_CardWidth, LengthText.Format(current.Width, LengthUnit.Millimetre, Wording.Culture), Check);
-        var height = width is null ? null : await _dialogs.PromptAsync(Strings.Dialog_CardSizeTitle, Strings.Dialog_CardHeight, LengthText.Format(current.Height, LengthUnit.Millimetre, Wording.Culture), Check);
-        if (width is null || height is null)
+        IReadOnlyDictionary<TemplateId, TemplateId>? copies = null;
+        await using var size = new CardSizeViewModel(this, set, template, card);
+        if (await _dialogs.ChangeCardSizeAsync(size) && size.Result is { } change)
         {
-            return null;
+            Try(() => copies = Session.Commands.ChangeCardSize(change));
         }
 
-        LengthText.TryParse(width, Wording.Culture, LengthUnit.Millimetre, out var w);
-        LengthText.TryParse(height, Wording.Culture, LengthUnit.Millimetre, out var h);
-        return new PhysicalSize(w, h);
+        return copies;
     }
 
     [RelayCommand]

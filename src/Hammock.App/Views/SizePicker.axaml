@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Hammock.App.Resources"
+             xmlns:vm="using:Hammock.App.ViewModels"
+             x:Class="Hammock.App.Views.SizePicker"
+             x:DataType="vm:SizePickerViewModel">
+  <!-- A card size: by name, or typed. In the Card size and New project windows. -->
+  <StackPanel Spacing="6">
+    <WrapPanel ItemSpacing="10" LineSpacing="6">
+      <ComboBox x:Name="SizeList" ItemsSource="{x:Static vm:SizePickerViewModel.Choices}" SelectedItem="{Binding Choice}" Width="270" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBox x:Name="WidthBox" Width="86" Text="{Binding Width}" ToolTip.Tip="{x:Static res:Strings.Size_WidthTip}" />
+        <TextBlock VerticalAlignment="Center" Classes="dim" Text="{x:Static res:Strings.Size_By}" />
+        <TextBox x:Name="HeightBox" Width="86" Text="{Binding Height}" ToolTip.Tip="{x:Static res:Strings.Size_HeightTip}" />
+      </StackPanel>
+    </WrapPanel>
+    <TextBlock Classes="problem" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+  </StackPanel>
+</UserControl>

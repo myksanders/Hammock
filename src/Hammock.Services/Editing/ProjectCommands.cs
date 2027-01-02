@@ -189,8 +189,20 @@ public sealed class ProjectCommands(Document document)
     public void RenameSet(SetId set, string name) =>
         Document.Edit(EditLabels.RenameSet, t => t.UpdateSet(Set(set) with { Name = name.Trim() }));
 
-    public void ChangeCardSize(SetId set, PhysicalSize size) =>
-        Document.Edit(EditLabels.ChangeCardSize, t => t.UpdateSet(Set(set) with { CardSize = size }));
+    /// <summary>
+    /// Changes the size of cards: the set's or a template's, the templates' design and the art placed on cards by hand, as one
+    /// undo step (ADR 0065). Returns the templates that were copied, as others still use them at their old size, with their copies.
+    /// </summary>
+    public IReadOnlyDictionary<TemplateId, TemplateId> ChangeCardSize(CardResize resize)
+    {
+        ArgumentNullException.ThrowIfNull(resize);
+        IReadOnlyDictionary<TemplateId, TemplateId>? copies = null;
+        Document.Edit(EditLabels.ChangeCardSize, t => copies = resize.Apply(t));
+        return copies!;
+    }
+
+    /// <summary>Changes the size of a whole set's cards, their design scaled to fit.</summary>
+    public void ChangeCardSize(SetId set, PhysicalSize size) => ChangeCardSize(CardResize.Of(Document.Current, set, null, size, ResizeDesign.Scale));
 
     public void MoveSet(SetId set, int index) => Document.Edit(EditLabels.MoveSet, t => t.MoveSet(set, index));
 

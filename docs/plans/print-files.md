@@ -1,6 +1,6 @@
 # Ready to print, foil included
 
-> Status: **proposed** for 0.24, 2026-12-28. It builds part 4 of [finishes](finishes.md), which waited for a printer's rules, and takes in what the [print test](print-test.md) finds.
+> Status: **agreed** for 0.24 by the lead on 2027-01-02, card sizes first. Step 1 is built (ADR 0065). It builds part 4 of [finishes](finishes.md), which waited for a printer's rules, and takes in what the [print test](print-test.md) finds.
 
 ## Goal
 Hammock's cards have foil and gloss, but no printer can use them yet: the PDF holds the ink alone. After this, a deck leaves Hammock as the files a card printer asks for.
@@ -33,7 +33,7 @@ There are **two ways to make foil**, and they need opposite files:
 Hammock knows seven card sizes and any custom one, but you'd hardly know it. After New Project, the size is only in a right-click menu on the set. Choosing another one there changes the set's label and nothing
 else: the templates, the cards and the PDF all stay as they were, without a word.
 - **Changing the size changes the cards.** The set's templates are fitted to the new size as starting layouts already are: scaled evenly, with backgrounds and full-bleed art stretched to the new edges. Or the
-  layers stay where they are and only the card's edge moves, for a small change such as poker to US poker. One undo takes it all back.
+  layers stay the size they are, in the middle, for a small change such as poker to US poker. One undo takes it all back.
 - **The size is in sight** at the top of Design, and a click changes it.
 - **New Project** offers a custom size too, and more ready-made ones: Euro (59 × 91 mm), square (70 × 70 mm), mini square (51 × 51 mm) and jumbo (5 × 7 in).
 - **More than one size in a game.** Sets can each have their own today. A template gets its own size as well, so a set can hold large boss cards beside ordinary ones. Print Setup already starts a new sheet for another size.

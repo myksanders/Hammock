@@ -45,7 +45,7 @@ internal sealed class TemplatePreviews : IAsyncDisposable
     private readonly int _width;
     private readonly string _pictures = Path.Combine(Path.GetTempPath(), "hammock-previews-" + Guid.NewGuid().ToString("N"));
     private readonly Dictionary<StartingLayout, string> _folders = [];
-    private readonly Dictionary<TemplateStart, int> _latest = [];
+    private readonly Dictionary<object, int> _latest = [];
     private readonly SemaphoreSlim _one = new(1);
     private readonly CancellationTokenSource _closed = new();
     private readonly List<Task> _work = [];
@@ -71,10 +71,25 @@ internal sealed class TemplatePreviews : IAsyncDisposable
         {
             if (start.Kind != TemplateStartKind.Empty)
             {
-                _work.RemoveAll(t => t.IsCompleted);
-                _work.Add(DrawAsync(start));
+                Add(start, () => Prepare(start), _width, picture => start.Picture = picture);
             }
         }
+    }
+
+    /// <summary>
+    /// Draws a template as it is in <paramref name="project"/>, on a card of it or a stand-in, <paramref name="width"/> pixels
+    /// wide. Asked again for the same <paramref name="key"/>, only the last is shown.
+    /// </summary>
+    public void Draw(object key, Project project, Template template, Card? card, int width, Action<Bitmap> show)
+    {
+        LoadFonts([]);
+        Add(key, () => (Evaluate(project, template, card ?? StandIn(project.Schema, template)), card is null ? null : _source.ArtOf(card), _source.PictureOf), width, show);
+    }
+
+    private void Add(object key, Func<(DisplayList Drawing, string? Art, Func<string, string?> PictureOf)> prepare, int width, Action<Bitmap> show)
+    {
+        _work.RemoveAll(t => t.IsCompleted);
+        _work.Add(DrawAsync(key, prepare, width, show));
     }
 
     // One set of fonts for every layout, beside the project's own; loaded again only when another layout joins.
@@ -93,19 +108,19 @@ internal sealed class TemplatePreviews : IAsyncDisposable
         old?.Fonts.Dispose();
     }
 
-    private async Task DrawAsync(TemplateStart start)
+    private async Task DrawAsync(object key, Func<(DisplayList Drawing, string? Art, Func<string, string?> PictureOf)> prepare, int width, Action<Bitmap> show)
     {
-        var turn = _latest[start] = _latest.GetValueOrDefault(start) + 1;
+        var turn = _latest[key] = _latest.GetValueOrDefault(key) + 1;
         try
         {
-            var (drawing, art, pictureOf) = Prepare(start);
+            var (drawing, art, pictureOf) = prepare();
             var frames = drawing.Texts().Select(t => new Typesetting.SetFrame(t, _text!.Layout(t.Text))).ToList();
             await _one.WaitAsync(_closed.Token);
             try
             {
-                if (_latest[start] == turn && await Task.Run(() => Render(drawing, frames, art, pictureOf, _width), _closed.Token) is var bitmap)
+                if (_latest[key] == turn && await Task.Run(() => Render(drawing, frames, art, pictureOf, width), _closed.Token) is var bitmap)
                 {
-                    start.Picture = bitmap;
+                    show(bitmap);
                 }
             }
             finally

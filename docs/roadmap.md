@@ -82,7 +82,7 @@ proposed for 0.25.
 - Separations / spot plates in PDF output; printer presets for finishes.
 - **Exit**: a print shop accepts a foil + spot UV job from Hammock.
 
-**Status:** foil, gloss and height on cards are built (0.23, `docs/plans/finishes.md`). [Files for the printer](plans/print-files.md) are proposed for 0.24: four card printers publish what they ask for.
+**Status:** foil, gloss and height on cards are built (0.23, `docs/plans/finishes.md`). [Files for the printer](plans/print-files.md) are agreed for 0.24, after card sizes that work (built): four card printers publish what they ask for.
 
 ## Phase 8 — 3D finish preview
 - Embedded GPU viewer: tilt the card under studio lighting; foil, gloss, emboss rendered physically. *Built with the [finishes plan](plans/finishes.md), before

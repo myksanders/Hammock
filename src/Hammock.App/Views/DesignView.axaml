@@ -48,6 +48,7 @@
               <ContextMenu>
                 <MenuItem Header="{x:Static res:Strings.Design_UsedFor}" Command="{Binding ChooseTemplatesCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_DuplicateTemplate}" Command="{Binding DuplicateTemplateCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Sets_CardSize}" Command="{Binding ChangeCardSizeCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_RenameTemplate}" Command="{Binding RenameTemplateCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_SaveLayout}" Command="{Binding SaveLayoutCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Design_DeleteTemplate}" Command="{Binding DeleteTemplateCommand}" />
@@ -289,6 +290,7 @@
               <Binding Path="CanUseCardTools" />
             </MultiBinding>
           </StackPanel.IsVisible>
+          <Button x:Name="SizeButton" Command="{Binding ChangeCardSizeCommand}" Content="{Binding CardSize}" ToolTip.Tip="{x:Static res:Strings.Design_CardSizeTip}" />
           <Button x:Name="RulesButton" Command="{Binding ShowRulesCommand}" Content="{x:Static res:Strings.Rules_Open}" ToolTip.Tip="{x:Static res:Strings.Rules_OpenTip}" />
           <TextBlock Classes="dim" VerticalAlignment="Center" Text="{x:Static res:Strings.Design_PreviewWith}" />
           <ComboBox x:Name="PreviewPicker" ItemsSource="{Binding PreviewCards}" SelectedItem="{Binding PreviewCard}" Width="220">
